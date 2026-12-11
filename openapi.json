@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Dossiq",
-        "version": "0.4.76-unstable.20261129081813",
+        "version": "0.5.0-dev.0",
         "description": "The JSON API of Dossiq, the case management app for Nextcloud: cases and their tasks, deadlines, decisions, documents, mandates, work queues, intake and the settings behind them. The case objects themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Dossiq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -88,6 +88,10 @@
             "description": "Which groups see each dashboard widget dossiq contributes."
         },
         {
+            "name": "notice-texts",
+            "description": "The instance-wide text of each resident notice, edited on the General tab."
+        },
+        {
             "name": "belplan",
             "description": "REST API for belplannen and datagedreven routing."
         },
@@ -106,10 +110,6 @@
         {
             "name": "bezwaar-decision",
             "description": "Draft a decision on an objection, and send it to be decided."
-        },
-        {
-            "name": "bezwaar-hearing",
-            "description": "Controller for bezwaar hearing (hoorzitting) attendance capture."
         },
         {
             "name": "brk",
@@ -212,6 +212,10 @@
             "description": "Merge one case into another."
         },
         {
+            "name": "case-approval-route",
+            "description": "`GET /api/cases/{caseId}/approval-route`: `{routed, yourTurn, steps}`, the sign-off route decidiq holds for the case (board DqNota Parafen), 404 for a case the user may not read, 503 when the route cannot be read. `POST .../actions` records the reader's sign or return on their own step."
+        },
+        {
             "name": "case-next-status",
             "description": "`GET /api/cases/{caseId}/next-status`: `{name, number}`, `{}` at the last status, 404 for a case the user may not read."
         },
@@ -229,7 +233,7 @@
         },
         {
             "name": "case-recycle",
-            "description": "Lists deleted cases, restores one, and destroys one as a second act."
+            "description": "The two retention clocks of a live case. The deleted lens, the restore and the destroy are retired: cases are archival."
         },
         {
             "name": "case-relation",
@@ -304,6 +308,10 @@
             "description": "Answers a case type's terms in words."
         },
         {
+            "name": "case-type-phase-cards",
+            "description": "The Handling and Reusable steps cards of the case type page."
+        },
+        {
             "name": "case-version",
             "description": "Reads a case type's version chain, and moves a case along it."
         },
@@ -316,28 +324,20 @@
             "description": "Create, read, update and delete on checklist templates."
         },
         {
-            "name": "complaint",
-            "description": "Controller for the core complaint (klacht) lifecycle."
-        },
-        {
-            "name": "complaint-analytics",
-            "description": "Controller for complaint analytics and KPIs."
-        },
-        {
-            "name": "complaint-category",
-            "description": "Controller for complaint categories."
-        },
-        {
-            "name": "complaint-disposition",
-            "description": "Controller for complaint dispositions (afdoeningen)."
-        },
-        {
-            "name": "complaint-hearing",
-            "description": "Controller for complaint hearings (hoorgesprekken)."
-        },
-        {
             "name": "complaint-patterns",
             "description": "The complaint patterns, behind the reporting audience gate."
+        },
+        {
+            "name": "my-complaints",
+            "description": "The reader's open complaints for the Dashboard's My complaints tile."
+        },
+        {
+            "name": "milestone-board",
+            "description": "The milestone figures for the Dashboard's Milestone progress widget."
+        },
+        {
+            "name": "retention-report",
+            "description": "The retention report behind the Archiving card on the reports page."
         },
         {
             "name": "conflict-record",
@@ -556,8 +556,16 @@
             "description": "Public webhook endpoint for payout callbacks."
         },
         {
+            "name": "company-lookup",
+            "description": "Looking a company up by its KvK number."
+        },
+        {
             "name": "person-lookup",
             "description": "POST `{ term }`: the people with that BSN, for a caller allowed to look citizens up."
+        },
+        {
+            "name": "party-ownership",
+            "description": "Who owns a person or company, from integriq when installed."
         },
         {
             "name": "person-reachability",
@@ -790,6 +798,18 @@
         {
             "name": "zgw-mapping",
             "description": "Controller for managing ZGW API mapping configurations."
+        },
+        {
+            "name": "locations",
+            "description": "The locations on a case: whether a saved location is checked against the BAG."
+        },
+        {
+            "name": "priority-raise-rule",
+            "description": "The instance's rule that raises a case's priority as its term nears."
+        },
+        {
+            "name": "contract-decision",
+            "description": "Contracts that ask decidiq for a renewal or termination decision."
         }
     ],
     "paths": {
@@ -3170,67 +3190,6 @@
                 }
             }
         },
-        "/bezwaar/hearings/{sessionId}/attendance": {
-            "post": {
-                "operationId": "bezwaar-hearing-record-attendance",
-                "summary": "Append attendance entries to a hearingSession (REQ-BH-5)",
-                "description": "Append attendance entries to a hearingSession (REQ-BH-5). Within the one-hour grace window after the hearing concludes entries are appended freely; past the window the service requires a non-empty `correctionReason` per entry and writes an awb-art-7:7 audit entry. Neither rule is enforceable through a generic schema edit form, which is why this is a domain endpoint rather than manifest CRUD. The auth posture used to be `@NoAdminRequired` plus an explicit 401 and nothing else, on the reasoning that attendance is recorded by the behandelaar or the committee secretary, neither of whom is an administrator, so an admin-only posture would lock out exactly the roles that perform this task. That half was right — but \"not admin-only\" was implemented as \"any authenticated account\", which is a 401 where an authorisation check belongs. The posture is now per-case: the parent bezwaar case is resolved from the session and `CaseAccessGuard::hasCaseMutationAccess()` decides, which admits exactly the behandelaar the old comment was protecting. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "bezwaar-hearing"
-                ],
-                "parameters": [
-                    {
-                        "name": "sessionId",
-                        "in": "path",
-                        "required": true,
-                        "description": "UUID of the hearingSession.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "entries": {
-                                        "description": "The entries."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
         "/bezwaar/{objectionId}/decision": {
             "post": {
                 "operationId": "bezwaar-decision-draft",
@@ -4179,6 +4138,80 @@
                 }
             }
         },
+        "/case-types/{id}/list-columns/{name}": {
+            "put": {
+                "operationId": "case-type-list-column",
+                "summary": "Show or hide a field of a case type in its case list",
+                "description": "The In the list switch of the case type Fields table (dossiq#6402). Adds the field's name to the case type's x-index.columns, or takes it off; a case type without columns of its own starts from the shared ones. Answers the case type as saved. Admin only. Showing a name that is no field of the case type (own, shared or inherited), no shared column and no column it already has answers 422; hiding is always allowed.",
+                "tags": [
+                    "case-type"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's name.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "shown": {
+                                        "type": "boolean",
+                                        "description": "Whether the case list shows the field."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
         "/case-types/{id}/rights-by-role": {
             "get": {
                 "operationId": "case-type-rights-index",
@@ -4273,6 +4306,141 @@
                 "description": "The terms of a case type in words. Ordinary users read case types on the case page. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "case-type-terms"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/handling": {
+            "get": {
+                "operationId": "case-type-phase-cards-handling",
+                "summary": "How a case of this type is handled",
+                "description": "How a case of this type is handled: the handling group, the default handler, the automatic messages and the intake screen, read through the one reader of the handling block. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/reusable-steps": {
+            "get": {
+                "operationId": "case-type-phase-cards-reusable-steps",
+                "summary": "The reusable steps a case type uses",
+                "description": "The reusable steps a case type uses, each with a line in the reader's language naming who uses it and the number of case types that use it. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Answers 503 when the register cannot be read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/case-types/{id}/bound-forms": {
+            "get": {
+                "operationId": "case-type-phase-cards-bound-forms",
+                "summary": "The forms of other apps that open a case of this type",
+                "description": "The forms of other apps that open a case of this type, each with its owning app, how many fields it maps or its first finding, and whether its mapping still fits the case schema and the case type's intake requirements. The case type is first read with the caller's own rights; one the caller may not read answers 404, the same as a missing one. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-type-phase-cards"
                 ],
                 "parameters": [
                     {
@@ -5084,100 +5252,6 @@
                 "description": "Delete the case, into the recovery window OpenRegister keeps. The case is not gone after this. It reads as deleted, it is listed in the deleted lens with the date its window ends, and a handler who deleted the wrong bezwaar gets it back with one gesture. Destroying it is a second act and lives on {@see CaseRecycleController}. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "case-lifecycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/case/{caseId}/destroy": {
-            "post": {
-                "operationId": "case-recycle-destroy",
-                "summary": "Destroy a deleted case. A second act, recorded, with a role behind it",
-                "description": "Destroy a deleted case. A second act, recorded, with a role behind it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "waiveWindow": {
-                                        "description": "The waive window."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/case/{caseId}/destruction-preview": {
-            "get": {
-                "operationId": "case-recycle-destruction-preview",
-                "summary": "What a destruction of this case would take with it",
-                "description": "What a destruction of this case would take with it. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
                 ],
                 "parameters": [
                     {
@@ -6438,45 +6512,6 @@
                         }
                     }
                 },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/case/{caseId}/restore": {
-            "post": {
-                "operationId": "case-recycle-restore",
-                "summary": "Get a deleted case back, inside its window",
-                "description": "Get a deleted case back, inside its window. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "parameters": [
-                    {
-                        "name": "caseId",
-                        "in": "path",
-                        "required": true,
-                        "description": "The case UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -7787,37 +7822,6 @@
                     },
                     "400": {
                         "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
-        "/cases/deleted": {
-            "get": {
-                "operationId": "case-recycle-deleted",
-                "summary": "The cases this caller deleted, or handled, and can still recover",
-                "description": "The cases this caller deleted, or handled, and can still recover. THE LENS IS SCOPED TO THE CALLER. The trash holds every deleted case on the instance, so an unscoped lens would hand any signed-in user the number and title of every bezwaar anybody ever deleted. There is no per-object guard to run here because there is no object in the request, so the authority is resolved once and handed to the read: an administrator sees everything, and everybody else sees the cases they were assigned or deleted themselves. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "case-recycle"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
@@ -10172,6 +10176,127 @@
                 }
             }
         },
+        "/cases/{caseId}/approval-route": {
+            "get": {
+                "operationId": "case-approval-route-show",
+                "summary": "The case's sign-off route",
+                "description": "The case's sign-off route, one row per step: name, role, state, signed, at, waitingSince, comment. `routed` is false without decidiq or a route; `yourTurn` says whether the reader is the person on an open step. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-approval-route"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/approval-route/actions": {
+            "post": {
+                "operationId": "case-approval-route-record",
+                "summary": "Sign or return your step of the case's sign-off route",
+                "description": "The reader's act on their own open step of the route decidiq holds for the case: `sign` completes it with the verb its stage type takes (endorsement: endorsed, advisory: advised, otherwise approved), `return` sends the route back with the comment as its reason. 400 when the act is refused (unknown act, a return without a reason, not the reader's turn, or decidiq refuses), 404 for a case the reader may not read, 503 when decidiq cannot be reached. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-approval-route"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "act": {
+                                        "type": "string",
+                                        "enum": [
+                                            "sign",
+                                            "return"
+                                        ],
+                                        "description": "`sign` or `return`."
+                                    },
+                                    "comment": {
+                                        "type": "string",
+                                        "description": "The remark with the initials, or the reason for the return (required for `return`)."
+                                    }
+                                },
+                                "required": [
+                                    "act"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The act was recorded; the body is decidiq's approval action.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/cases/{caseId}/next-status": {
             "get": {
                 "operationId": "case-next-status-show",
@@ -10468,6 +10593,120 @@
                 "responses": {
                     "201": {
                         "description": "The finding was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings/{findingId}/approve": {
+            "post": {
+                "operationId": "case-finding-follow-up-approve",
+                "summary": "Approve a finding",
+                "description": "Approve a finding whose case type asks for approval (`caseType.findingApproval.genericRole`): only a person who holds that generic role on the case approves, once. Stores who approved and when on the finding. A case the user may not read, or a person without the role, answers 403; a case type that asks for no approval, or a finding approved already, answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The finding was approved.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/findings/{findingId}/letter": {
+            "post": {
+                "operationId": "case-finding-follow-up-letter",
+                "summary": "Write the letter that answers a finding",
+                "description": "Render the letter the case type declares for its verdict (`caseType.findingLetter`: a Filinq template by slug and namespace, the block it reads and the case fields that fill it), with the finding's verdict, label and motivation, today's date and the approver as signatory, and file it on the case as an outgoing letter. The finding stores the letter and when it was made. A case the user may not change answers 403; a case type that declares no letter, a verdict still waiting for approval, a letter made already, or a letter Filinq could not make answers 400. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-finding"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "findingId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The finding UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The letter was made and filed on the case.",
                         "headers": {
                             "API-Version": {
                                 "$ref": "#/components/headers/API-Version"
@@ -15375,303 +15614,6 @@
                 }
             }
         },
-        "/complaint-categories": {
-            "get": {
-                "operationId": "complaint-category-categories",
-                "summary": "List complaint categories",
-                "description": "List complaint categories. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-category"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "complaint-category-create-category",
-                "summary": "Create a complaint category (admin only)",
-                "description": "Create a complaint category (admin only). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-category"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "503": {
-                        "$ref": "#/components/responses/Problem503"
-                    }
-                }
-            }
-        },
-        "/complaint-categories/{id}": {
-            "put": {
-                "operationId": "complaint-category-update-category",
-                "summary": "Update a complaint category (admin only)",
-                "description": "Update a complaint category (admin only). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-category"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Category UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "503": {
-                        "$ref": "#/components/responses/Problem503"
-                    }
-                }
-            }
-        },
-        "/complaints": {
-            "get": {
-                "operationId": "complaint-index",
-                "summary": "List complaints with optional filters",
-                "description": "List complaints with optional filters. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "complaint-create",
-                "summary": "Create a new complaint",
-                "description": "Create a new complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/analytics": {
-            "get": {
-                "operationId": "complaint-analytics-analytics",
-                "summary": "Get complaint frequency analytics",
-                "description": "Get complaint frequency analytics. The employee threshold alerts are only built and returned for the alert audience (EmployeeAlertAudience); every other caller gets the frequency figures without the `employeeAlerts` key. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "dateFrom",
-                        "in": "query",
-                        "required": false,
-                        "description": "The date from.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "dateTo",
-                        "in": "query",
-                        "required": false,
-                        "description": "The date to.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/deadline-alerts": {
-            "get": {
-                "operationId": "complaint-deadline-alerts",
-                "summary": "Get complaints approaching or past their deadlines",
-                "description": "Get complaints approaching or past their deadlines. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "warningDays",
-                        "in": "query",
-                        "required": false,
-                        "description": "The warning days.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/kpi": {
-            "get": {
-                "operationId": "complaint-analytics-kpi",
-                "summary": "Get KPI cards for management dashboard",
-                "description": "Get KPI cards for management dashboard. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "dateFrom",
-                        "in": "query",
-                        "required": false,
-                        "description": "The date from.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "dateTo",
-                        "in": "query",
-                        "required": false,
-                        "description": "The date to.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
         "/complaints/patterns": {
             "get": {
                 "operationId": "complaint-patterns-index",
@@ -15732,24 +15674,13 @@
                 }
             }
         },
-        "/complaints/{id}": {
+        "/complaints/mine": {
             "get": {
-                "operationId": "complaint-show",
-                "summary": "Get a single complaint by ID",
-                "description": "Get a single complaint by ID. Needs a signed-in Nextcloud user.",
+                "operationId": "my-complaints-index",
+                "summary": "GET /api/complaints/mine",
+                "description": "The signed-in reader's open complaint cases for the Dashboard's My complaints tile: the open, late and due-within-five-working-days counts and one row per complaint with its category, deadline and working days left. `available` is false on an instance without the complaint case type. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
+                    "my-complaints"
                 ],
                 "responses": {
                     "200": {
@@ -15768,67 +15699,19 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    }
-                }
-            },
-            "put": {
-                "operationId": "complaint-update",
-                "summary": "Update a complaint",
-                "description": "Update a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
         },
-        "/complaints/{id}/disposition": {
+        "/milestones/board": {
             "get": {
-                "operationId": "complaint-disposition-get-disposition",
-                "summary": "Get the disposition for a complaint",
-                "description": "Get the disposition for a complaint. Needs a signed-in Nextcloud user.",
+                "operationId": "milestone-board-index",
+                "summary": "GET /api/milestones/board",
+                "description": "The milestone figures over the open cases the signed-in reader may read, for the Dashboard's Milestone progress widget: cases on schedule, cases with a late milestone, the on-time percentage, and per milestone the open cases waiting at it, with the pile-up marked. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "complaint-disposition"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
+                    "milestone-board"
                 ],
                 "responses": {
                     "200": {
@@ -15847,388 +15730,8 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "complaint-disposition-submit-disposition",
-                "summary": "Submit a disposition for a complaint",
-                "description": "Submit a disposition for a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-disposition"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/disposition/approve": {
-            "post": {
-                "operationId": "complaint-disposition-approve-disposition",
-                "summary": "Approve a disposition (coordinator endpoint)",
-                "description": "Approve a disposition (coordinator endpoint). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-disposition"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/disposition/letter": {
-            "post": {
-                "operationId": "complaint-disposition-generate-letter",
-                "summary": "Generate a formal response letter for a complaint",
-                "description": "Generate a formal response letter for a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-disposition"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/escalate": {
-            "post": {
-                "operationId": "complaint-escalate",
-                "summary": "Escalate a complaint to a formal case",
-                "description": "Escalate a complaint to a formal case. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/hearings": {
-            "get": {
-                "operationId": "complaint-hearing-hearings",
-                "summary": "List hearings for a complaint",
-                "description": "List hearings for a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-hearing"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "complaint-hearing-schedule-hearing",
-                "summary": "Schedule a new hearing for a complaint",
-                "description": "Schedule a new hearing for a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-hearing"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/hearings/{hearingId}": {
-            "put": {
-                "operationId": "complaint-hearing-record-hearing-outcome",
-                "summary": "Record the outcome of a completed hearing",
-                "description": "Record the outcome of a completed hearing. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint-hearing"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "hearingId",
-                        "in": "path",
-                        "required": true,
-                        "description": "Hearing UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/transition": {
-            "post": {
-                "operationId": "complaint-transition",
-                "summary": "Transition a complaint to a new status",
-                "description": "Transition a complaint to a new status. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/complaints/{id}/verdaging": {
-            "post": {
-                "operationId": "complaint-verdaging",
-                "summary": "Request a deadline extension (verdaging) for a complaint",
-                "description": "Request a deadline extension (verdaging) for a complaint. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "complaint"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Complaint UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -16353,6 +15856,62 @@
                 "operationId": "consultation-report-bottlenecks",
                 "summary": "Per advisory body, the late share over 30 days against the bottleneck threshold",
                 "description": "Per advisory body, the late share over 30 days against the bottleneck threshold. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation-report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/consultations/board": {
+            "get": {
+                "operationId": "consultation-report-board",
+                "summary": "The open advice requests of the reader's teams, and per advisory body the figures for a coordinator",
+                "description": "The waiting advice requests addressed to the reader's teams on cases the reader may read: open, overdue and the three nearest deadlines (Dashboard \"Open advice requests\"). For a coordinator also per advisory body the late share, the average response time and the on-time share over the last 30 days. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "consultation-report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/consultations/inbox": {
+            "get": {
+                "operationId": "consultation-report-inbox",
+                "summary": "The department advice inbox: one page of the open advice requests of the reader's teams",
+                "description": "The open advice requests addressed to the reader's teams on cases the reader may read, nearest deadline first, as `{results, total, page, pages, teams}`. A row's `id` is the case it is asked on and `consultationId` the request. Takes `_search`, `status`, `_order[field]=asc|desc`, `_page` and `_limit`. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "consultation-report"
                 ],
@@ -17901,55 +17460,55 @@
             }
         },
         "/decision-advice/case/{caseId}/form": {
-          "get": {
-            "operationId": "decision-advice-form",
-            "summary": "Read what the advice dialog asks on a case",
-            "description": "The decision table the case type names (`caseType.adviceDecisionTable`), the inputs it declares with the values its rules use, and the outcomes a handler can choose. `available` is false when the case type names no table. Needs a signed-in Nextcloud user who may read the case.",
-            "tags": [
-              "decision-advice"
-            ],
-            "parameters": [
-              {
-                "name": "caseId",
-                "in": "path",
-                "required": true,
-                "description": "The case UUID.",
-                "schema": {
-                  "type": "string"
+            "get": {
+                "operationId": "decision-advice-form",
+                "summary": "Read what the advice dialog asks on a case",
+                "description": "The decision table the case type names (`caseType.adviceDecisionTable`), the inputs it declares with the values its rules use, and the outcomes a handler can choose. `available` is false when the case type names no table. Needs a signed-in Nextcloud user who may read the case.",
+                "tags": [
+                    "decision-advice"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
                 }
-              }
-            ],
-            "responses": {
-              "200": {
-                "description": "The request succeeded.",
-                "headers": {
-                  "API-Version": {
-                    "$ref": "#/components/headers/API-Version"
-                  }
-                },
-                "content": {
-                  "application/json": {
-                    "schema": {}
-                  }
-                }
-              },
-              "400": {
-                "$ref": "#/components/responses/Problem400"
-              },
-              "401": {
-                "$ref": "#/components/responses/Problem401"
-              },
-              "403": {
-                "$ref": "#/components/responses/Problem403"
-              },
-              "404": {
-                "$ref": "#/components/responses/Problem404"
-              },
-              "409": {
-                "$ref": "#/components/responses/Problem409"
-              }
             }
-          }
         },
         "/decision-advice/override": {
             "post": {
@@ -19085,6 +18644,49 @@
                 }
             }
         },
+        "/locations/bag-check": {
+            "get": {
+                "operationId": "locationBagCheck-state",
+                "summary": "Whether a saved location is checked against the BAG",
+                "description": "Answers { state, reason }: off when integration.bag.check is not on; on when it is and integriq can read the BAG; unavailable with the reason (integriq-not-installed, integriq-has-no-bag-read) when it is on and integriq cannot. Asks the BAG nothing. The Add location dialog shows it before saving. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "locations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "on",
+                                                "off",
+                                                "unavailable"
+                                            ]
+                                        },
+                                        "reason": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/external/woz/value": {
             "get": {
                 "operationId": "woz-value",
@@ -19863,6 +19465,69 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/informatieobjecten/{uuid}/download": {
+            "get": {
+                "operationId": "case-documents-download-file",
+                "summary": "Download a document of a case the signed-in user may read",
+                "description": "The file of an informatieobject, for the case page's download links. Clearance-gated (vertrouwelijkheidaanduiding) and honours a `Range` header (206 with `Content-Range`). Needs a signed-in Nextcloud user; ZGW clients use the DRC download with a token.",
+                "tags": [
+                    "case-documents"
+                ],
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "description": "The informatieobject id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Range",
+                        "in": "header",
+                        "required": false,
+                        "description": "A byte range, `bytes=start-end`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The whole file.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "206": {
+                        "description": "The requested byte range.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "description": "The user's clearance is below the document's."
+                    },
+                    "404": {
+                        "description": "The document or its file is unknown."
                     }
                 }
             }
@@ -23237,6 +22902,67 @@
                 }
             }
         },
+        "/parties/{id}/ownership": {
+            "get": {
+                "operationId": "party-ownership-show",
+                "summary": "Who owns a person or company; 404 when the user may not read it",
+                "description": "Who owns a person or company, as integriq's synchronisation knows it: mode (source, source with local additions or local), source, synchronization, lastSeenAt, absentAtSource and sourceOwned. Without integriq it answers mode local, sourceOwned false. 404 when the user may not read the party. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "party-ownership"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The brpPerson or kvkCompany uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "query",
+                        "required": false,
+                        "description": "brpPerson (default) or kvkCompany.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "brpPerson",
+                                "kvkCompany"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/payments/callback": {
             "post": {
                 "operationId": "payout-callback-callback",
@@ -23306,6 +23032,53 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/companies/lookup": {
+            "post": {
+                "operationId": "company-lookup-lookup",
+                "summary": "The companies with the posted KvK number, and a notice when the registry was not asked",
+                "description": "The companies with the posted KvK number, from the register or the connected company registry, with a notice when no registry is connected. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "company-lookup"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "term": {
+                                        "description": "The term."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
@@ -24708,6 +24481,48 @@
                 }
             }
         },
+        "/reports/retention": {
+            "get": {
+                "operationId": "retention-report-index",
+                "summary": "GET /api/reports/retention?year=YYYY",
+                "description": "The retention report behind the Archiving card on the reports page: of the closed cases with an archive action date, those destroyed and those transferred in the year, those past their action date and still waiting, the cases per year their retention period ends, and the year's cases in date order. For the reporting audience; needs a signed-in Nextcloud user.",
+                "tags": [
+                    "retention-report"
+                ],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "description": "The year, four digits; the current year when empty.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/saas/tenants/{tenantId}/billing-overview": {
             "get": {
                 "operationId": "tenant-billing-overview",
@@ -25320,6 +25135,216 @@
                 }
             }
         },
+        "/settings/notice-texts": {
+            "get": {
+                "operationId": "notice-texts-index",
+                "summary": "The resident notice texts",
+                "description": "The four resident notices (acknowledgement of receipt, status change, reminder, decision) with their current and standard Dutch wording, the keys each fills and the channels it goes out through. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}": {
+            "put": {
+                "operationId": "notice-texts-save",
+                "summary": "Store one notice's wording",
+                "description": "Store the instance-wide Dutch subject and text of one notice; the next notice of that kind uses it. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subject": {
+                                        "type": "string",
+                                        "description": "The subject line."
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "description": "The text, with keys in braces."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}/restore": {
+            "post": {
+                "operationId": "notice-texts-restore",
+                "summary": "Put one notice's standard wording back",
+                "description": "Write the shipped wording of one notice back over the instance's own. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/notice-texts/{key}/preview": {
+            "post": {
+                "operationId": "notice-texts-preview",
+                "summary": "Preview one notice's wording",
+                "description": "The subject and text being edited, filled in for a case number (`caseNumber`) with example values for the other keys. Needs a Nextcloud administrator.",
+                "tags": [
+                    "notice-texts"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice: `ontvangstbevestiging`, `status-changed`, `hersteltermijn-reminder` or `decision-made`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "subject": {
+                                        "type": "string",
+                                        "description": "The subject line."
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "description": "The text, with keys in braces."
+                                    },
+                                    "caseNumber": {
+                                        "type": "string",
+                                        "description": "The case number to show."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The notice is unknown, the text is empty, or it uses a key the notice does not fill; `message` names it."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/settings/email": {
             "get": {
                 "operationId": "email-template-get-settings",
@@ -25693,6 +25718,17 @@
                 "description": "Report per-step setup status for the wizard. No step is required any more. Initialising the register and schemas moved to the admin settings page (wizard-dataset-card-load): its Re-import configuration button runs the same forced import the `init-register` action runs. `registerReady` travels as information, not as a step. Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
                     "setup"
+                ],
+                "parameters": [
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "required": false,
+                        "description": "`firstRun` adds every readiness item and the broken tour steps (`tourSteps`); without it `readiness` holds only the items the setup wizard's rows name.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -29431,6 +29467,553 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/sessions/{sessionId}/attendance": {
+            "post": {
+                "operationId": "case-session-attendance",
+                "summary": "Record the attendance of one of the case's sessions",
+                "description": "Add attendance entries to a session the case holds. Inside the session's grace window (`attendanceGraceHours` of its case type's `sessions[]` entry, one hour by default) entries are added freely; after it each entry needs a `correctionReason`, else 400 with the rule's sentence and nothing is written. A case the user may not change answers 403, and a session that is not this case's 404, before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-session"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sessionId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The session UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "entries"
+                                ],
+                                "properties": {
+                                    "entries": {
+                                        "type": "array",
+                                        "description": "Each {invitee, present, arrivalTime?, correctionReason?}.",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The attendance was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/sessions/waive": {
+            "post": {
+                "operationId": "case-session-waive",
+                "summary": "Record that a party waived one of the case's sessions",
+                "description": "Record a waiver of a session the case type declares waivable (`waivable` on its `sessions[]` entry), with the reason. A session that cannot be waived, or a waiver without a reason, answers 400 with the rule's sentence. A case the user may not change answers 403 before anything is written. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-session"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "sessionKey",
+                                    "reason"
+                                ],
+                                "properties": {
+                                    "sessionKey": {
+                                        "type": "string",
+                                        "description": "The `sessions[]` entry of the case type."
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "description": "Why the session was waived."
+                                    },
+                                    "payload": {
+                                        "type": "object",
+                                        "description": "Extra fields (invitees, ...)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The waiver was recorded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/scoring/matrix": {
+            "get": {
+                "operationId": "scoring-matrix",
+                "summary": "Read the evaluation matrix of a tender",
+                "description": "Per admissible bid of the tender, the average of the submitted scores per award criterion, the average total and the rank, as board DqTender draws the Beoordelingsmatrix. It writes nothing. Read in the caller's own scope; a caller who may not read the case gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "scoring"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/cases/{caseId}/case-meeting": {
+            "get": {
+                "operationId": "case-meeting-show",
+                "summary": "Read the meeting panel of a case",
+                "description": "The latest multidisciplinary meeting of a case, as the case page's meeting panel draws it. A caller who may not read the case gets 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-meeting"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/supervision-plans/planned-map": {
+            "get": {
+                "operationId": "supervision-plan-planned-map",
+                "summary": "Read the inspections planned for a month on a map",
+                "description": "The inspections planned for a month at their case's address, as a GeoJSON FeatureCollection with `month`, `total`, `placed`, `clusters` and `unplaced`. The month is `month` (Y-m), else the coming month; it reads the plan of that month's year, and without one the answer is an empty map. Read in the caller's own scope. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "supervision-plan"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "description": "The month, Y-m; the coming month when left out.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/case-objects/types": {
+            "get": {
+                "operationId": "case-object-types-index",
+                "summary": "List the object types a case can link",
+                "description": "The object types a case's Link object form offers, as `{value, label}` options in `results` with `total`: the types other apps ship and those an administrator made. A failed read answers 503, so the form falls back to a text field instead of an empty list. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "case-object-types"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/lhs/recommendations/{id}/violation": {
+            "get": {
+                "operationId": "lhs-recommendation-violation",
+                "summary": "Read the violation of an enforcement advice",
+                "description": "What the advice page's card The violation shows: the fields of the inspection behind the advice, with `legalisation` (none, pending, refused or legalised) and `legalisationCase` (the linked application `{id, identifier, title}`, or null) beside them. Legalised is derived from a case linked to the advice's case whose case type `legalisesViolations`: open is pending, closed with a result type that `grantsRequest` is legalised, any other result refused. An unknown advice, or one whose case the caller may not read, answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "lhs"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lhsRecommendation uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/priority/raise-rule": {
+            "get": {
+                "operationId": "priority-raise-rule-index",
+                "summary": "Read the instance's priority raise rule",
+                "description": "The thresholds of the rule as label and value rows, nearest the term last, and the instance's priorities in queue order with their colour (`levels`, highest first). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "priority-raise-rule"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/contracts/{id}/decision-request": {
+            "post": {
+                "operationId": "contract-decision-request",
+                "summary": "Ask decidiq to decide on renewing or terminating a contract",
+                "description": "Raises a decision in decidiq for the contract's renewal or termination and marks the contract. Body: `kind` is `renewal` or `termination`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "contract-decision"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contract's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "renewal",
+                                            "termination"
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/starter/case-types/{caseTypeId}/steps": {
+            "post": {
+                "operationId": "starter-content-save-step",
+                "summary": "Save a step of a case type as a reusable step",
+                "description": "The step menu's \"Save as reusable\". Answers the new step's id, 404 for an unknown case type, 409 when it could not be saved. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "starter-content"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseTypeId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case type's id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "leadTimeDays": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "assigneeRole": {
+                                        "type": "string"
+                                    }
+                                },
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
                     }
                 }
             }

@@ -13,7 +13,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,10 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
-use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
+use OCA\Dossiq\Service\Zgw\ZgwRequestParts;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
@@ -120,7 +122,9 @@ final class ZgwRequestInputStream {
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
  */
 final class ZgwServiceRequestTest extends TestCase {
 
@@ -152,12 +156,11 @@ final class ZgwServiceRequestTest extends TestCase {
 	private function service(): ZgwService {
 		return new ZgwService(
 			zgwMappingService: $this->createMock(originalClassName: ZgwMappingService::class),
-			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
-			notificationService: $this->createMock(originalClassName: NotificatieService::class),
-			businessRulesService: $this->createMock(originalClassName: ZgwBusinessRulesService::class),
-			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
+			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $this->createMock(originalClassName: ZgwBusinessRulesService::class), logger: new NullLogger()),
+			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
 			logger: new NullLogger(),
+			fieldMapping: new ZgwFieldMapping(mappingService: null),
 		);
 	}//end service()
 
@@ -194,7 +197,7 @@ final class ZgwServiceRequestTest extends TestCase {
 
 		$body = $this->served(
 			input: json_encode(value: ['omschrijving' => 'Melding', 'uuid' => 'body-uuid', 'statustypen' => ['st-1']]),
-			read: fn () => $service->getRequestBody(request: $request)
+			read: fn () => $service->requestParts()->body(request: $request)
 		);
 
 		$this->assertSame(
@@ -219,8 +222,8 @@ final class ZgwServiceRequestTest extends TestCase {
 		ZgwRequestInputStream::$opened = 0;
 		$service = $this->service();
 
-		$first  = $this->served(input: '{"a":1}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
-		$second = $this->served(input: '{"a":2}', read: fn () => $service->getRequestBody(request: $this->request(params: ['ignored' => true])));
+		$first  = $this->served(input: '{"a":1}', read: fn () => $service->requestParts()->body(request: $this->request(params: [])));
+		$second = $this->served(input: '{"a":2}', read: fn () => $service->requestParts()->body(request: $this->request(params: ['ignored' => true])));
 
 		$this->assertSame(expected: ['a' => 1], actual: $first);
 		$this->assertSame(expected: $first, actual: $second);
@@ -235,9 +238,9 @@ final class ZgwServiceRequestTest extends TestCase {
 	public function testInputThatIsNotJsonFallsBackToTheParameters(): void {
 		$service = $this->service();
 
-		$first  = $this->served(input: '{broken', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Formulier'])));
-		$second = $this->served(input: '{"titel":"json"}', read: fn () => $service->getRequestBody(request: $this->request(params: ['titel' => 'Anders'])));
-		$empty  = $this->served(input: '', read: fn () => $this->service()->getRequestBody(request: $this->request(params: ['leeg' => true])));
+		$first  = $this->served(input: '{broken', read: fn () => $service->requestParts()->body(request: $this->request(params: ['titel' => 'Formulier'])));
+		$second = $this->served(input: '{"titel":"json"}', read: fn () => $service->requestParts()->body(request: $this->request(params: ['titel' => 'Anders'])));
+		$empty  = $this->served(input: '', read: fn () => $this->service()->requestParts()->body(request: $this->request(params: ['leeg' => true])));
 
 		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $first);
 		$this->assertSame(expected: ['titel' => 'Formulier'], actual: $second);
@@ -252,12 +255,12 @@ final class ZgwServiceRequestTest extends TestCase {
 	public function testAFieldIsReplacedOnlyInABodyAlreadyRead(): void {
 		$service = $this->service();
 
-		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$first = $this->served(input: '{"informatieobjecttype":"Besluit"}', read: fn () => $service->getRequestBody(request: $this->request(params: [])));
+		$service->requestParts()->replaceField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$first = $this->served(input: '{"informatieobjecttype":"Besluit"}', read: fn () => $service->requestParts()->body(request: $this->request(params: [])));
 
-		$service->updateCachedBodyField(key: 'informatieobjecttype', value: 'iot-uuid');
-		$service->updateCachedBodyField(key: 'nieuw', value: ['x']);
-		$second = $service->getRequestBody(request: $this->request(params: []));
+		$service->requestParts()->replaceField(key: 'informatieobjecttype', value: 'iot-uuid');
+		$service->requestParts()->replaceField(key: 'nieuw', value: ['x']);
+		$second = $service->requestParts()->body(request: $this->request(params: []));
 
 		$this->assertSame(expected: ['informatieobjecttype' => 'Besluit'], actual: $first);
 		$this->assertSame(expected: ['informatieobjecttype' => 'iot-uuid', 'nieuw' => ['x']], actual: $second);
@@ -269,7 +272,6 @@ final class ZgwServiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUuidWinsOverTheInjectedOne(): void {
-		$service = $this->service();
 		$path    = $this->createMock(originalClassName: IRequest::class);
 		$path->method('getRequestUri')->willReturn(
 			value: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken/AAAAAAAA-1111-2222-3333-444444444444/audittrail/bbbbbbbb-1111-2222-3333-444444444444'
@@ -277,8 +279,10 @@ final class ZgwServiceRequestTest extends TestCase {
 		$none = $this->createMock(originalClassName: IRequest::class);
 		$none->method('getRequestUri')->willReturn('/index.php/apps/dossiq/api/zgw/zaken/v1/zaken');
 
-		$this->assertSame(expected: 'AAAAAAAA-1111-2222-3333-444444444444', actual: $service->resolvePathUuid(request: $path, uuid: 'injected'));
-		$this->assertSame(expected: 'injected', actual: $service->resolvePathUuid(request: $none, uuid: 'injected'));
+		// The answer moved off ZgwService to the request parts its callers take (zgw-service-split-by-concern 1).
+		$parts = new ZgwRequestParts();
+		$this->assertSame(expected: 'AAAAAAAA-1111-2222-3333-444444444444', actual: $parts->pathUuid(request: $path, uuid: 'injected'));
+		$this->assertSame(expected: 'injected', actual: $parts->pathUuid(request: $none, uuid: 'injected'));
 	}//end testThePathUuidWinsOverTheInjectedOne()
 
 	/**
@@ -293,7 +297,7 @@ final class ZgwServiceRequestTest extends TestCase {
 
 		$this->assertSame(
 			expected: 'https://dossiq.example/index.php/apps/dossiq/api/zgw/catalogi/v1/zaaktypen',
-			actual: $this->service()->buildBaseUrl(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen')
+			actual: $this->service()->requestParts()->baseUrl(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen')
 		);
 	}//end testTheBaseUrlNamesTheApiAndTheResource()
 }//end class

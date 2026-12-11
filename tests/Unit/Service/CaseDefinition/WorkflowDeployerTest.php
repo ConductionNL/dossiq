@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\CaseDefinition\WorkflowDeployer
  * @uses \OCA\Dossiq\Service\CaseDefinition\RowTarget
  * @uses \OCA\Dossiq\Service\CaseDefinition\WorkflowEntry
+ * @uses \OCA\Dossiq\Service\CaseDefinition\TemplateToStore
  */
 class WorkflowDeployerTest extends TestCase {
 

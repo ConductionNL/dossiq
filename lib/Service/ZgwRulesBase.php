@@ -236,7 +236,7 @@ abstract class ZgwRulesBase {
 	 *
 	 * @return bool True when the value is exactly a UUID
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	protected function isUuid(string $value): bool {
 		return $this->fieldValidator->isUuid($value);
@@ -249,7 +249,7 @@ abstract class ZgwRulesBase {
 	 *
 	 * @return bool True when the value is a real YYYY-MM-DD date
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-036
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-036
 	 */
 	protected function isValidDate(string $value): bool {
 		return $this->fieldValidator->isValidDate($value);
@@ -268,7 +268,7 @@ abstract class ZgwRulesBase {
 	 * @return array|null Validation error, or null if valid
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function validateTypeUrl(string $typeUrl, string $fieldName, string $schemaKey): ?array {
 		return $this->references->typeUrlError(typeUrl: $typeUrl, fieldName: $fieldName, schemaKey: $schemaKey);
@@ -282,7 +282,7 @@ abstract class ZgwRulesBase {
 	 * @return array|null Validation error, or null if valid
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function validateInformatieobjectUrl(string $ioUrl): ?array {
 		return $this->references->informatieobjectUrlError(ioUrl: $ioUrl);
@@ -297,7 +297,7 @@ abstract class ZgwRulesBase {
 	 * @return array|null Validation error, or null if valid
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function validateExternalUrl(string $url, string $fieldName): ?array {
 		return $this->references->externalUrlError(url: $url, fieldName: $fieldName);
@@ -399,7 +399,7 @@ abstract class ZgwRulesBase {
 	 *
 	 * @return OutboundUrlGuard
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function outboundGuard(): OutboundUrlGuard {
 		return new OutboundUrlGuard(logger: $this->logger);
@@ -416,7 +416,7 @@ abstract class ZgwRulesBase {
 	 *
 	 * @return string The response body.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function httpGet(string $url, array $options): string {
 		return (string)(new Client())->get($url, $options)->getBody();
@@ -522,7 +522,7 @@ abstract class ZgwRulesBase {
 	 * @return array|null Validation error if duplicate found, null if unique
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	protected function checkFieldUniqueness(
 		string $field1Value,

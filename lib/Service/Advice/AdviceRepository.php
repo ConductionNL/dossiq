@@ -43,7 +43,6 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -62,17 +61,25 @@ class AdviceRepository {
 	 *
 	 * @param SettingsService $settingsService The settings/config + ObjectService bridge.
 	 * @param LoggerInterface $logger The logger.
+	 * @param AdviceTaskStore|null $taskStore The advice_store gateway (advice-onto-task).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Load a single advice request by id.
+	 * Load a single advice request by id, past the caller's read rules.
+	 *
+	 * Every caller is guarded or a system path: a transition and a reminder
+	 * go through AdviceAuthorizationGuard (the adviseur, the case handler or
+	 * an admin), the expiry and the timer reminder run without a user. The
+	 * adviseur named on a request is often not in the row's organisation or
+	 * read rules, so a scoped read refused them their own request.
 	 *
 	 * @param string $adviceId The advice UUID.
 	 *
@@ -94,12 +101,20 @@ class AdviceRepository {
 		}
 
 		try {
-			$advice = $objectService->find($adviceId, new ObjectFindOptions(register: $register, schema: $schema));
+			$advice = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to load advice: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID]
 			);
+			return null;
+		}
+
+		// A row that is not there is null, never an empty array: every caller
+		// reads null as "no such request" and refuses, and an empty array
+		// passed the admin through the guard (a reminder for a made-up id
+		// answered "reminded").
+		if ($advice === null) {
 			return null;
 		}
 
@@ -163,19 +178,39 @@ class AdviceRepository {
 	 * @throws RuntimeException When OpenRegister is unavailable, not configured, or the write fails.
 	 *
 	 * @spec openspec/specs/advice-management/spec.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function save(array $update, string $adviceId): array {
 		[$objectService, $register, $schema] = $this->adviceStore();
 
+		// Read and saved whole past the caller's rules: the guard already let
+		// the caller in, and OpenRegister's patchObject() looks its target up
+		// under the caller's read rules whatever the flags.
 		try {
-			$advice = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema,
-				id: (string)$adviceId, changes: $update);
+			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $adviceId);
+			if ($stored === null) {
+				throw new RuntimeException('Advice request not found');
+			}
+
+			unset($stored['@self'], $stored['id'], $stored['uuid']);
+			$advice = $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				object: array_merge($stored, $update),
+				uuid: $adviceId
+			);
 		} catch (Throwable $e) {
 			$this->logTransitionFailed(error: $e);
 			throw new RuntimeException('Could not update advice request');
 		}
 
-		return $this->normalize(result: $advice);
+		$saved = $this->normalize(result: $advice);
+
+		// Dual-run: the transition follows onto the advice task, when advice_store says so.
+		$this->taskStore?->followAdviceRequest(rowId: (string)$adviceId, update: $update, row: $saved);
+
+		return $saved;
 	}//end save()
 
 	/**

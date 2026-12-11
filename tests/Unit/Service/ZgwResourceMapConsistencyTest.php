@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  *
  * @uses \OCA\Dossiq\Repair\LoadDefaultZgwMappings
  * @uses \OCA\Dossiq\Service\ZgwMappingService
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
 class ZgwResourceMapConsistencyTest extends TestCase {
 

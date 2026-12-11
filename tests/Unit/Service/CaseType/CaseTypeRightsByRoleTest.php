@@ -30,7 +30,9 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\OrganisationRoles;
 use OCA\Dossiq\Service\CaseType\CaseTypeRightsByRole;
 use OCA\Dossiq\Service\CaseTypeResolver;
-use OCA\Dossiq\Service\MandaatCheckService;
+use OCA\Dossiq\Service\CaseType\RoleMandateCeilings;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\RoleHolders;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/case-type-rights-by-role/specs/case-types/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
  */
 class CaseTypeRightsByRoleTest extends TestCase {
 
@@ -55,27 +57,53 @@ class CaseTypeRightsByRoleTest extends TestCase {
 	 *
 	 * @return CaseTypeRightsByRole
 	 */
-	private function service(?array $matrix, array $mandates = [], bool $registerUnreadable = false): CaseTypeRightsByRole {
+	private function service(?array $matrix, array $mandates = [], bool $registerUnreadable = false, array $acts = []): CaseTypeRightsByRole {
 		$resolver = $this->createMock(CaseTypeResolver::class);
-		$resolver->method('effectiveCaseType')->willReturn($matrix === null ? [] : ['id' => 'ct-1', 'slug' => 'omgevingsvergunning', 'rightsMatrix' => $matrix]);
+		$resolver->method('effectiveCaseType')->willReturn(
+			$matrix === null ? [] : ['id' => 'ct-1', 'slug' => 'omgevingsvergunning', 'rightsMatrix' => $matrix, 'decisionActs' => $acts]
+		);
 		$resolver->method('statusTypesFor')->willReturn([['id' => 'st-1', 'name' => 'Fase 1'], ['id' => 'st-2', 'name' => ['nl' => 'Fase 2', 'en' => 'Phase 2']]]);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
-		$mandateService = $this->createMock(MandaatCheckService::class);
-		if ($registerUnreadable === true) {
-			$mandateService->method('activeRows')->willThrowException(
-				new RefusedException(rule: 'mandaat-register-unreadable', sentence: 'unreadable', status: RefusedException::STATUS_INDETERMINATE)
-			);
-		} else {
-			$mandateService->method('activeRows')->willReturn($mandates);
-		}
-
 		$roles = $this->getMockBuilder(OrganisationRoles::class)->disableOriginalConstructor()->onlyMethods(['all'])->getMock();
 		$roles->method('all')->willReturn([['id' => 'r-vv', 'roleName' => 'Vergunningverlener'], ['id' => 'r-intake', 'roleName' => 'Intaker']]);
 
-		return new CaseTypeRightsByRole(resolver: $resolver, l10n: $l10n, mandates: $mandateService, roles: $roles);
+		return new CaseTypeRightsByRole(resolver: $resolver, l10n: $l10n, ceilings: $this->ceilings(mandates: $mandates, unreadable: $registerUnreadable, roles: $roles, l10n: $l10n));
 	}//end service()
+
+	/**
+	 * The Decide cells over a fake decidiq: each role key has one holder, `acct-<key>`,
+	 * who holds the mandates naming that key, as decidiq authorities.
+	 *
+	 * @param array<int, array<string, mixed>> $mandates   Rows `{ mandateeRole, terms: { plafondCents, acts } }`.
+	 * @param bool                             $unreadable Whether decidiq cannot answer.
+	 * @param OrganisationRoles                $roles      The roles.
+	 * @param IL10N                            $l10n       The words.
+	 *
+	 * @return RoleMandateCeilings
+	 */
+	private function ceilings(array $mandates, bool $unreadable, OrganisationRoles $roles, IL10N $l10n): RoleMandateCeilings {
+		$held = [];
+		foreach ($mandates as $mandate) {
+			$authority = ['allocation' => 'd-' . count($held), 'acts' => (array)($mandate['terms']['acts'] ?? ['any-act'])];
+			if (array_key_exists('plafondCents', (array)($mandate['terms'] ?? [])) === true) {
+				$authority['ceilingCents'] = $mandate['terms']['plafondCents'];
+			}
+
+			$held['acct-' . (string)($mandate['mandateeRole'] ?? '')][] = $authority;
+		}
+
+		$holders = $this->createMock(RoleHolders::class);
+		$holders->method('holdersOf')->willReturnCallback(
+			static fn (array $keys): array => array_map(static fn (string $key): string => 'acct-' . $key, $keys)
+		);
+		$decidiq = $this->createMock(DecidiqMandates::class);
+		$decidiq->method('heldBy')->willReturnCallback(static fn (string $account): ?array => $unreadable === true ? null : ($held[$account] ?? []));
+
+		return new RoleMandateCeilings(mandates: $decidiq, holders: $holders, roles: $roles, l10n: $l10n);
+	}//end ceilings()
+
 
 	/**
 	 * One row per role, in the order the roles first appear.
@@ -260,55 +288,52 @@ class CaseTypeRightsByRoleTest extends TestCase {
 	}//end testAnUnnamedStatusIsNamedByItsId()
 
 	/**
-	 * Only mandates for this case type count: one naming its id, slug or
-	 * identifier, or one naming no case type at all; one for another case
-	 * type is ignored.
+	 * Only authorities for an act the case type declares count; a case type that
+	 * declares no act counts every authority.
 	 *
 	 * @return void
 	 */
-	public function testOnlyMandatesForThisCaseTypeCount(): void {
+	public function testOnlyAuthoritiesForTheCaseTypesActsCount(): void {
 		$matrix = [['department' => '*', 'role' => 'r-vv', 'confidentiality' => 'intern', 'actions' => ['read']]];
 
-		$cell = fn (array $caseTypes): string => $this->service(
+		$cell = fn (array $acts, array $declared): string => $this->service(
 			$matrix,
-			[['mandateeRole' => 'r-vv', 'terms' => ['plafondCents' => 100000, 'caseTypes' => $caseTypes]]]
+			[['mandateeRole' => 'r-vv', 'terms' => ['plafondCents' => 100000, 'acts' => $acts]]],
+			false,
+			$declared
 		)->rowsFor(caseTypeId: 'ct-1')[0]['decide'];
 
-		$this->assertSame('Up to € 1.000', $cell(['ct-1']));
-		$this->assertSame('Up to € 1.000', $cell(['omgevingsvergunning']));
-		$this->assertSame('Up to € 1.000', $cell([]));
-		$this->assertSame('No', $cell(['kapvergunning']));
-		// An empty slug on the case type is not a key that matches an empty entry.
-		$this->assertSame('No', $cell(['']));
-	}//end testOnlyMandatesForThisCaseTypeCount()
+		$declared = ['toekenning' => 'ov-toekennen', 'rejection' => 'ov-weigeren', 'amendment' => ''];
+		$this->assertSame('Up to € 1.000', $cell(['ov-toekennen'], $declared));
+		$this->assertSame('Up to € 1.000', $cell(['kap-toekennen', 'ov-weigeren'], $declared));
+		$this->assertSame('No', $cell(['kap-toekennen'], $declared));
+		$this->assertSame('No', $cell([], $declared));
+		$this->assertSame('Up to € 1.000', $cell(['kap-toekennen'], []));
+	}//end testOnlyAuthoritiesForTheCaseTypesActsCount()
 
 	/**
-	 * The register is asked for the mandates active now, in this case type's context.
+	 * A role's holders are asked by the role's id and name, and an unreadable
+	 * assignment store says Unknown.
 	 *
 	 * @return void
 	 */
-	public function testTheRegisterIsAskedForThisCaseType(): void {
-		$resolver = $this->createMock(CaseTypeResolver::class);
-		$resolver->method('effectiveCaseType')->willReturn(['id' => 'ct-1', 'identifier' => 'OV-1', 'rightsMatrix' => [['department' => '*', 'role' => 'r-vv', 'actions' => ['read']]]]);
-		$resolver->method('statusTypesFor')->willReturn([]);
+	public function testHoldersAreAskedByTheRolesKeys(): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$before = new \DateTimeImmutable();
-		$mandateService = $this->createMock(MandaatCheckService::class);
-		$mandateService->expects($this->once())
-			->method('activeRows')
-			->with(
-				$this->callback(static fn (\DateTimeImmutable $date): bool => $date >= $before && $date <= new \DateTimeImmutable()),
-				['caseType' => 'ct-1']
-			)
-			->willReturn([['mandateeRole' => 'r-vv', 'terms' => ['plafondCents' => 250000, 'caseTypes' => ['OV-1']]]]);
 		$roles = $this->getMockBuilder(OrganisationRoles::class)->disableOriginalConstructor()->onlyMethods(['all'])->getMock();
-		$roles->method('all')->willReturn([]);
+		$roles->method('all')->willReturn([['id' => 'r-vv', 'roleName' => 'Vergunningverlener']]);
+		$holders = $this->createMock(RoleHolders::class);
+		$holders->expects($this->exactly(2))->method('holdersOf')
+			->with($this->callback(static fn (array $keys): bool => in_array('r-vv', $keys, true) && in_array('Vergunningverlener', $keys, true)))
+			->willReturnOnConsecutiveCalls(['pieter'], $this->throwException(new RefusedException(rule: 'role-assignments-unreadable', sentence: 'x', status: RefusedException::STATUS_INDETERMINATE)));
+		$decidiq = $this->createMock(DecidiqMandates::class);
+		$decidiq->expects($this->once())->method('heldBy')->with('pieter')->willReturn([['acts' => ['x'], 'ceilingCents' => 250000]]);
 
-		$rows = (new CaseTypeRightsByRole(resolver: $resolver, l10n: $l10n, mandates: $mandateService, roles: $roles))->rowsFor(caseTypeId: 'ct-1');
+		$ceilings = new RoleMandateCeilings(mandates: $decidiq, holders: $holders, roles: $roles, l10n: $l10n);
 
-		$this->assertSame('Up to € 2.500', $rows[0]['decide']);
-	}//end testTheRegisterIsAskedForThisCaseType()
+		$this->assertSame(['Vergunningverlener' => 'Up to € 2.500'], $ceilings->byRole(caseType: [], roles: ['Vergunningverlener']));
+		$this->assertSame(['r-vv' => 'Unknown'], $ceilings->byRole(caseType: [], roles: ['r-vv']));
+	}//end testHoldersAreAskedByTheRolesKeys()
 
 	/**
 	 * One mandate without a whole-cent ceiling makes the role Unlimited, and
@@ -358,11 +383,9 @@ class CaseTypeRightsByRoleTest extends TestCase {
 		$resolver->method('statusTypesFor')->willReturn($statuses);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
-		$mandateService = $this->createMock(MandaatCheckService::class);
-		$mandateService->method('activeRows')->willReturn([]);
 		$roles = $this->getMockBuilder(OrganisationRoles::class)->disableOriginalConstructor()->onlyMethods(['all'])->getMock();
 		$roles->method('all')->willReturn([]);
 
-		return new CaseTypeRightsByRole(resolver: $resolver, l10n: $l10n, mandates: $mandateService, roles: $roles);
+		return new CaseTypeRightsByRole(resolver: $resolver, l10n: $l10n, ceilings: $this->ceilings(mandates: [], unreadable: false, roles: $roles, l10n: $l10n));
 	}//end serviceOverRow()
 }//end class

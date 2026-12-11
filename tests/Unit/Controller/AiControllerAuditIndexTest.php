@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\AiController;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -57,7 +57,7 @@ class AiControllerAuditIndexTest extends TestCase {
 
 	private LoggerInterface $logger;
 
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	private AiController $controller;
 
@@ -73,10 +73,10 @@ class AiControllerAuditIndexTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		// Default: the caller works on the case. Individual tests override.
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('behandelaar-1');
@@ -204,9 +204,9 @@ class AiControllerAuditIndexTest extends TestCase {
 			['offset', '0', '0'],
 		]);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
+		$guard = $this->createMock(CaseAccessQuestion::class);
 		$guard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('someone-elses-case', $this->anything())
 			->willReturn(false);
 

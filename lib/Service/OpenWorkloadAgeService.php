@@ -54,6 +54,7 @@ use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\DayCount;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The age of the open workload, per status (REQ-TERM-069).
@@ -101,6 +102,7 @@ class OpenWorkloadAgeService implements OpenWorkloadAgeServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 */
+	#[Override]
 	public function report(?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(0, 0);
 		$rows = $this->openCases();

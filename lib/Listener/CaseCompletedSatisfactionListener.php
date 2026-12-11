@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hand a case that just closed to pipelinq's satisfaction loop.
@@ -65,7 +66,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 class CaseCompletedSatisfactionListener implements IEventListener {
 
@@ -99,8 +100,9 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;
@@ -123,7 +125,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
 	private function handOffIfClosed(ObjectUpdatedEvent $event): void {
 		$case = $this->payload(entity: $event->getNewObject());
@@ -147,7 +149,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+	 * @spec openspec/specs/pipelinq-consumption/spec.md
 	 */
 	private function handOff(array $case, string $after): void {
 		$outcome = $this->pipelinq->caseCompleted(
@@ -211,7 +213,7 @@ class CaseCompletedSatisfactionListener implements IEventListener {
 	 *
 	 * @return string The id, or the empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reference(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

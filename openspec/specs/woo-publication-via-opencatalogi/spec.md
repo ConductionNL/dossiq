@@ -602,3 +602,48 @@ SHALL be recorded, the publication SHALL stand, and `withheldRecord` SHALL answe
 - **GIVEN** opencatalogi installed without `WithheldDocuments`
 - **WHEN** the handler publishes
 - **THEN** the publication SHALL be created and `withheldRecord` SHALL answer `not-recorded` with `opencatalogi-too-old`
+
+### Requirement: A delivered set MUST be written by publishing only
+
+The case page SHALL offer no way to create a delivered set by hand. Its empty delivered-sets list SHALL name the Publish (Woo) action as the way a set is made.
+
+#### Scenario: A coordinator looks for the publish step
+
+- **GIVEN** a Woo request with no delivered set
+- **WHEN** the coordinator opens its delivered sets
+- **THEN** there is no Add button and no form asking for a hash or a state
+- **AND** the empty text reads "Vanuit deze zaak is nog niets aangeleverd voor publicatie. Publiceren (Woo) onder Meer maakt de aangeleverde set."
+- @e2e exclude covered by `manifestWooDeliveredSets.spec.js`
+
+### Requirement: The case links out to the publication on opencatalogi's publication page
+
+After a Woo decision is published from the case, the link the case carries to the publication (`wooPublicationUrl`,
+shown as "Published: view the publication") SHALL open opencatalogi's publication page for that publication,
+`/index.php/apps/opencatalogi/publications/<catalogSlug>/<publicationId>`. The same path SHALL be used wherever
+dossiq links a case to an opencatalogi publication. Publishing itself SHALL stay on the case, behind the publish
+dialog's confirm (board opencatalogi/OcPublish).
+
+#### Scenario: The handler opens the publication after publishing
+
+- **GIVEN** a Woo request whose decision is ready to publish, handled by the current user, and opencatalogi enabled
+- **WHEN** the handler chooses Publish (Woo) under More and confirms
+- **THEN** the case shows "Published: view the publication"
+- **AND** that link opens opencatalogi's publication page with the published decision
+
+#### Scenario: The link names opencatalogi's page route
+
+- **GIVEN** the publication catalogue slug `publication` and a publication `pub-1`
+- **WHEN** dossiq writes the publication link on the case
+- **THEN** the path is `/index.php/apps/opencatalogi/publications/publication/pub-1`
+
+### Requirement: The publication names the organisation that owns the case
+
+The publication dossiq writes for a Woo decision SHALL carry `organization`, the OpenRegister organisation that owns
+the case, so opencatalogi accepts it as published and derives its DiWoo publisher from it.
+
+#### Scenario: A Zuiddrecht case publishes as Gemeente Zuiddrecht
+
+- **GIVEN** a Woo request owned by the organisation Gemeente Zuiddrecht
+- **WHEN** its decision is published from the case
+- **THEN** the publication's `organization` is Gemeente Zuiddrecht's uuid
+- **AND** opencatalogi accepts the publication

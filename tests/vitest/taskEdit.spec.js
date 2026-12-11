@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const page = read('src/manifest.json').pages.find((entry) => entry.id === 'TaskDetail')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('editing a task', () => {
 	it('goes to the engine: no app route for edit and no header action of the same id', () => {

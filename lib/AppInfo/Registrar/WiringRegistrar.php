@@ -7,8 +7,9 @@
  * what this app gives OpenRegister's lifecycle engine, the services, each
  * component's Kernel contracts, and the event listeners, in that order. What
  * Application::register() states itself (the OpenRegister interface alias, the
- * setup checks, the capability, the MCP scan alias, the search provider and the
- * config lexicon) stays there, where the gates and the tests read it.
+ * DSO intake check, the capability, the MCP scan alias and the config lexicon)
+ * stays there, where the gates and the tests read it; the account-facing setup
+ * checks and the search provider go through PlatformHookRegistrar.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\AppInfo\Registrar
@@ -24,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +40,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Runs the lifecycle, service, contract and listener registrars.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class WiringRegistrar {
 	/**
@@ -49,7 +50,7 @@ class WiringRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		// What this app hands to OpenRegister's lifecycle engine.

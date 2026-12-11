@@ -502,7 +502,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-homed-document-keeps-its-record/specs/document-projection/spec.md#requirement-a-document-names-its-file-before-the-file-moves-into-the-case
+	 * @spec openspec/specs/document-projection/spec.md#requirement-a-document-names-its-file-before-the-file-moves-into-the-case
 	 */
 	public function testARecordNamesItsFileBeforeTheFileMoves(): void {
 		$steps = [];
@@ -564,7 +564,7 @@ class DocumentProjectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-a-file-written-without-a-user-is-projected-as-the-system/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
+	 * @spec openspec/specs/document-projection/spec.md#requirement-a-file-written-without-a-signed-in-user-is-projected-as-the-system-req-dpr-006
 	 */
 	public function testAsSystemRunsTheProjectionInsideTheSystemOperation(): void {
 		$objectService = new class {

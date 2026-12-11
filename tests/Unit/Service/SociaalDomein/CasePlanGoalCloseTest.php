@@ -83,10 +83,25 @@ class CasePlanGoalCloseTest extends TestCase {
 	 */
 	public function testAnUnknownGoalIsRefusedFirst(): void {
 		self::assertSame(
-			['goal-not-found', 422, 'That goal could not be found.'],
+			['goal-not-found', 404, 'That goal could not be found.'],
 			$this->refusal(goalId: 'nope', state: 'open', observation: '')
 		);
 	}//end testAnUnknownGoalIsRefusedFirst()
+
+	/**
+	 * A closed goal keeps its first closing: closing it again is refused with 409.
+	 *
+	 * @return void
+	 */
+	public function testAClosedGoalIsNotClosedAgain(): void {
+		$goalId = $this->goalId();
+		$this->goals->close(goalId: $goalId, state: 'met', observation: 'Lease signed on 1 December');
+
+		self::assertSame(
+			['goal-already-closed', 409, 'This goal is already closed.'],
+			$this->refusal(goalId: $goalId, state: 'not-met', observation: 'Second thoughts')
+		);
+	}//end testAClosedGoalIsNotClosedAgain()
 
 	/**
 	 * A state that does not close is refused before the observation is looked at.

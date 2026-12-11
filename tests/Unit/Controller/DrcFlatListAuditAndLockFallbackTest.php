@@ -22,9 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -33,10 +37,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * The OpenRegister ObjectService surface these paths call, without a lock system.
@@ -65,8 +72,21 @@ interface DrcFallbackObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  * @uses   \OCA\Dossiq\Controller\ZgwController
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Controller\EioDocument
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentDownload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 class DrcFlatListAuditAndLockFallbackTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	private const UUID = 'd0000000-1111-2222-3333-444455556666';
 
@@ -120,9 +140,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->zgw = $this->createMock(ZgwService::class);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->method('getLogger')->willReturn($this->logger);
-		$this->zgw->method('getObjectService')->willReturn($this->objects);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($this->objects);
 		$this->zgw->method('loadMappingConfig')->willReturn(self::MAPPING);
 	}//end setUp()
 
@@ -134,7 +153,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return DrcController
 	 */
 	private function controller(array $params=[]): DrcController {
-		return new DrcController(...$this->controllerArgs(params: $params));
+		return DrcControllers::documents(...$this->controllerArgs(params: $params));
 	}//end controller()
 
 	/**
@@ -143,7 +162,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return DrcFileController
 	 */
 	private function files(): DrcFileController {
-		return new DrcFileController(...$this->controllerArgs(params: []));
+		return DrcControllers::files(...$this->controllerArgs(params: []));
 	}//end files()
 
 	/**
@@ -151,7 +170,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N}
+	 * @return array{appName: string, request: IRequest, zgwService: mixed, l10n: IL10N, documents: ZgwDocumentService, mappings: ZgwMappingServiceInterface, logger: LoggerInterface, openRegister: OpenRegisterBridge}
 	 */
 	private function controllerArgs(array $params): array {
 		$request = $this->createMock(IRequest::class);
@@ -159,7 +178,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n];
+		return ['appName' => 'dossiq', 'request' => $request, 'zgwService' => $this->zgw, 'l10n' => $l10n, 'documents' => $this->createMock(originalClassName: ZgwDocumentService::class), 'mappings' => $this->createMock(originalClassName: ZgwMappingServiceInterface::class), 'logger' => $this->logger, 'openRegister' => $this->bridgeOf($this->zgw)];
 	}//end controllerArgs()
 
 	/**
@@ -168,8 +187,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testGebruiksrechtenListAsAPlainMappedArray(): void {
-		$this->zgw->expects($this->never())->method('handleIndex');
-		$this->zgw->method('translateQueryParams')->willReturnCallback(
+		$this->resourcesOf($this->zgw)->expects($this->never())->method('index');
+		$this->mappingOf($this->zgw)->method('queryFilters')->willReturnCallback(
 			static fn (array $params, array $mappingConfig): array => ['informatieobject' => $params['informatieobject']]
 		);
 		$this->objects->expects($this->once())->method('buildSearchQuery')
@@ -178,10 +197,10 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->objects->method('searchObjectsPaginated')->with(['q' => 'built'])->willReturn(
 			['results' => [['id' => 'g-1', 'omschrijving' => 'Eén'], ['id' => 'g-2', 'omschrijving' => 'Twee']]]
 		);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
-		$this->zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgw->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://zaken.example/drc/gebruiksrechten');
+		$this->mappingOf($this->zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgw)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl.'/'.$objectData['id'], 'omschrijving' => $objectData['omschrijving']]
 		);
 
 		$response = $this->controller(params: ['informatieobject' => 'eio-1'])->index(resource: 'gebruiksrechten');
@@ -202,7 +221,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingFlatListIs500AndOtherResourcesUseTheGenericList(): void {
-		$this->zgw->method('translateQueryParams')->willReturn([]);
+		$this->mappingOf($this->zgw)->method('queryFilters')->willReturn([]);
 		$this->objects->method('buildSearchQuery')->willThrowException(new RuntimeException('database down'));
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('DRC list objectinformatieobjecten error: database down'));
 
@@ -211,7 +230,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$this->assertSame(['detail' => 'Internal server error'], $failed->getData());
 
 		$generic = new JSONResponse(data: ['count' => 0, 'results' => []]);
-		$this->zgw->expects($this->once())->method('handleIndex')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten')->willReturn($generic);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('index')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten')->willReturn($generic);
 		$this->assertSame($generic, $this->controller()->index(resource: 'enkelvoudiginformatieobjecten'));
 	}//end testAFailingFlatListIs500AndOtherResourcesUseTheGenericList()
 
@@ -225,11 +244,11 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 		$notMapped = new JSONResponse(data: ['detail' => 'no mapping'], statusCode: Http::STATUS_NOT_FOUND);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
-		$zgw->method('getObjectService')->willReturnOnConsecutiveCalls(null, $this->objects);
-		$zgw->method('unavailableResponse')->willReturn($unavailable);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnOnConsecutiveCalls(null, $this->objects);
+		$this->answersOf($zgw)->method('unavailable')->willReturn($unavailable);
 		$zgw->method('loadMappingConfig')->willReturn(null);
-		$zgw->method('mappingNotFoundResponse')->with('documenten', 'gebruiksrechten')->willReturn($notMapped);
+		$this->answersOf($zgw)->method('mappingNotFound')->with('documenten', 'gebruiksrechten')->willReturn($notMapped);
 		$this->zgw = $zgw;
 
 		$this->assertSame($unavailable, $this->controller()->index(resource: 'gebruiksrechten'));
@@ -244,9 +263,9 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	public function testARefusedCallerReadsNothing(): void {
 		$refused = new JSONResponse(data: ['detail' => 'no token'], statusCode: Http::STATUS_FORBIDDEN);
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn($refused);
-		$zgw->expects($this->never())->method('getObjectService');
-		$zgw->expects($this->never())->method('handleAudittrailShow');
+		$this->authOf($zgw)->method('refusal')->willReturn($refused);
+		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
+		$this->auditOf($zgw)->expects($this->never())->method('entryAnswer');
 		$this->zgw = $zgw;
 
 		$this->assertSame($refused, $this->controller()->index(resource: 'gebruiksrechten'));
@@ -272,8 +291,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 				return ['id' => $id];
 			}
 		);
-		$this->zgw->expects($this->once())->method('handleAudittrailIndex')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)->willReturn($trail);
-		$this->zgw->expects($this->once())->method('handleAudittrailShow')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1')->willReturn($trail);
+		$this->auditOf($this->zgw)->expects($this->once())->method('listAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID)->willReturn($trail);
+		$this->auditOf($this->zgw)->expects($this->once())->method('entryAnswer')->with($this->anything(), 'documenten', 'enkelvoudiginformatieobjecten', self::UUID, 'a-1')->willReturn($trail);
 
 		$gone = $this->controller()->audittrailIndex(resource: 'enkelvoudiginformatieobjecten', uuid: 'gone');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $gone->getStatus());
@@ -290,7 +309,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	 */
 	public function testShowOfAnotherResourcePassesThrough(): void {
 		$shown = new JSONResponse(data: ['url' => 'x']);
-		$this->zgw->expects($this->once())->method('handleShow')->with($this->anything(), 'documenten', 'gebruiksrechten', self::UUID)->willReturn($shown);
+		$this->resourcesOf($this->zgw)->expects($this->once())->method('show')->with($this->anything(), 'documenten', 'gebruiksrechten', self::UUID)->willReturn($shown);
 		$this->objects->expects($this->never())->method('find');
 
 		$this->assertSame($shown, $this->controller()->show(resource: 'gebruiksrechten', uuid: self::UUID));
@@ -348,7 +367,7 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	public function testTheUnlockFallbackClearsTheLockInTheDocument(): void {
 		$this->objects->method('find')->willReturn(['@self' => [], 'id' => self::UUID, 'organisation' => 'org', 'titel' => 'Brief', 'locked' => true, 'lockId' => 'abc', 'beschrijving' => null]);
 		$this->objects->method('unlockObject')->willThrowException(new RuntimeException('no user session'));
-		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'abc']);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['lock' => 'abc']);
 
 		$response = $this->files()->unlock(uuid: self::UUID);
 
@@ -364,8 +383,8 @@ class DrcFlatListAuditAndLockFallbackTest extends TestCase {
 	public function testAnUnforcedUnlockWithTheWrongLockIsRefused(): void {
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(['locked' => true, 'lockId' => 'abc'], ['titel' => 'Brief']);
 		$this->objects->expects($this->never())->method('unlockObject');
-		$this->zgw->method('getRequestBody')->willReturn(['lock' => 'xyz']);
-		$this->zgw->method('consumerHasScope')->willReturn(false);
+		$this->partsOf($this->zgw)->method('body')->willReturn(['lock' => 'xyz']);
+		$this->authOf($this->zgw)->method('hasScope')->willReturn(false);
 
 		$wrong = $this->files()->unlock(uuid: self::UUID);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $wrong->getStatus());

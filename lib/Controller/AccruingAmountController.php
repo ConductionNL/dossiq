@@ -29,10 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\AnswersRefusedSteps;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Kernel\Contracts\AccruingAmountSettlerInterface;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -52,6 +53,7 @@ use Throwable;
  * @spec openspec/specs/authz-bypass-fixes/spec.md
  */
 class AccruingAmountController extends Controller {
+	use AnswersRefusedSteps;
 	use ReadsJsonRequests;
 
 	/**
@@ -63,7 +65,7 @@ class AccruingAmountController extends Controller {
 	 * @param AmountObjectionServiceInterface $objection Objection service.
 	 * @param SettingsServiceInterface $settings Settings.
 	 * @param IUserSession $userSession User session.
-	 * @param CaseAccessGuardInterface $caseAccess Per-case authorization guard.
+	 * @param CaseAccessQuestionInterface $caseAccess Per-case authorization guard.
 	 * @param OwningCaseResolverInterface $owningCase Resolves a berekening's owning case.
 	 */
 	public function __construct(
@@ -73,7 +75,7 @@ class AccruingAmountController extends Controller {
 		private readonly AmountObjectionServiceInterface $objection,
 		private readonly SettingsServiceInterface $settings,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly OwningCaseResolverInterface $owningCase,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -90,7 +92,7 @@ class AccruingAmountController extends Controller {
 	 *
 	 * A berekening has no owner field of its own. It belongs to a case through
 	 * `termijnInstance` -> `zaak`, so the decision is delegated to
-	 * {@see CaseAccessGuard} on the owning case, exactly as the other
+	 * {@see CaseAccessQuestion} on the owning case, exactly as the other
 	 * case-scoped surfaces in this app do.
 	 *
 	 * Fails closed at every branch: an unresolvable chain, an absent
@@ -124,6 +126,10 @@ class AccruingAmountController extends Controller {
 			return null;
 		}
 
+		if ($caseId === null && $this->stored(id: $calculationId) === null) {
+			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
 		return new JSONResponse(
 			['message' => 'Not authorized for accruing amount ' . $calculationId],
 			Http::STATUS_FORBIDDEN
@@ -147,10 +153,10 @@ class AccruingAmountController extends Controller {
 	 */
 	private function mayAccessCase(string $caseId, IUser $user, bool $mutation): bool {
 		if ($mutation === true) {
-			return $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			return $this->caseAccess->allowsHandle(caseId: $caseId, user: $user);
 		}
 
-		return $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
 	}//end mayAccessCase()
 
 	/**
@@ -177,19 +183,39 @@ class AccruingAmountController extends Controller {
 			return new JSONResponse(['message' => 'Service unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		try {
-			$row = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema));
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		$calculation = $this->normalise(value: $row);
+		$calculation = $this->stored(id: $id);
 		if ($calculation === null) {
 			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse($calculation);
 	}//end show()
+
+	/**
+	 * The stored accruing amount, or null when there is none (or the store is not configured).
+	 *
+	 * @param string $id The accruing amount id.
+	 *
+	 * @return array<string, mixed>|null The amount.
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 */
+	private function stored(string $id): ?array {
+		$objectService = $this->settings->getObjectService();
+		$register = (string)$this->settings->getConfigValue('register');
+		$schema = (string)$this->settings->getConfigValue('accruing_amount_schema');
+		if ($objectService === null || $register === '' || $schema === '') {
+			return null;
+		}
+
+		try {
+			$row = $objectService->find($id, new ObjectFindOptions(register: $register, schema: $schema));
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return $this->normalise(value: $row);
+	}//end stored()
 
 	/**
 	 * Normalise an OpenRegister result into a plain array.
@@ -243,12 +269,14 @@ class AccruingAmountController extends Controller {
 			return $denied;
 		}
 
-		$row = $this->settler->settle(schemaConfigKey: 'accruing_amount_schema', id: $id, status: 'gestopt-wegens-decision');
-		if ($row === null) {
-			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
-		}
+		return $this->refusable(step: function () use ($id): JSONResponse {
+			$row = $this->settler->settle(schemaConfigKey: 'accruing_amount_schema', id: $id, status: 'gestopt-wegens-decision');
+			if ($row === null) {
+				return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+			}
 
-		return new JSONResponse($row);
+			return new JSONResponse($row);
+		});
 	}//end settle()
 
 	/**
@@ -272,12 +300,9 @@ class AccruingAmountController extends Controller {
 		$basis = (string)($body['basis'] ?? 'AWB 7:1');
 		$rationale = (string)($body['rationale'] ?? '');
 
-		try {
-			$row = $this->objection->registerObjection($id, $basis, $rationale);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->refusableOrBadRequest(
+			step: fn (): JSONResponse => new JSONResponse($this->objection->registerObjection($id, $basis, $rationale))
+		);
 	}//end objection()
 
 	/**
@@ -304,12 +329,9 @@ class AccruingAmountController extends Controller {
 			return new JSONResponse(['message' => 'newBedragCents required and must be >= 0'], Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			$row = $this->objection->resolveObjection($id, $newAmount, $basis);
-			return new JSONResponse($row);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return $this->refusableOrBadRequest(
+			step: fn (): JSONResponse => new JSONResponse($this->objection->resolveObjection($id, $newAmount, $basis))
+		);
 	}//end reconsider()
 
 	/**

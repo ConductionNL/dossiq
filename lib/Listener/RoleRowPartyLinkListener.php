@@ -23,6 +23,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * A role row saved on a case links the party it names, so it shows on the
@@ -59,6 +60,7 @@ class RoleRowPartyLinkListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-you-add-a-party-from-the-case-page-with-the-case-filled-in-req-role-008
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false && $event instanceof ObjectUpdatedEvent === false) {
 			return;

@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import axios from '@nextcloud/axios'

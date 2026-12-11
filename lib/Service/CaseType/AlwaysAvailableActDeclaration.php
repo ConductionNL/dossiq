@@ -34,6 +34,12 @@ final class AlwaysAvailableActDeclaration {
 	/**
 	 * The acts a case type declares, normalised and in declared order.
 	 *
+	 * An entry is either an act of its own (an object with an `id`) or the key
+	 * of an action the case schema declares (`x-openregister-action`), given
+	 * as a bare string or as an object with `action`. A key is read like
+	 * `macrosFrom`: the case type says which declared actions it offers in
+	 * every phase, and OpenRegister decides and runs them.
+	 *
 	 * An act with no id names nothing a surface can invoke and is dropped: an
 	 * unidentifiable button is one that fails when pressed.
 	 *
@@ -46,24 +52,44 @@ final class AlwaysAvailableActDeclaration {
 	public function actsOn(array $caseType): array {
 		$acts = [];
 		foreach ((new WorkflowJsonProperty())->decodeList(raw: ($caseType[AlwaysAvailableActs::DECLARATION] ?? [])) as $act) {
-			if (is_array($act) === false) {
-				continue;
+			$normalised = $this->normalised(act: $act);
+			if ($normalised !== null) {
+				$acts[] = $normalised;
 			}
-
-			$id = trim((string)($act['id'] ?? ''));
-			if ($id === '') {
-				continue;
-			}
-
-			$acts[] = [
-				'id' => $id,
-				'label' => trim((string)($act['label'] ?? $id)),
-				'description' => trim((string)($act['description'] ?? '')),
-				'effect' => trim((string)($act['effect'] ?? '')),
-				'requiredRole' => trim((string)($act['requiredRole'] ?? '')),
-			];
 		}
 
 		return $acts;
 	}//end actsOn()
+
+	/**
+	 * One declared entry in its normal shape, or null when it names nothing.
+	 *
+	 * @param mixed $act The entry as stored: an object, or a declared action key.
+	 *
+	 * @return array<string, mixed>|null The act.
+	 */
+	private function normalised(mixed $act): ?array {
+		if (is_string($act) === true) {
+			$act = ['action' => $act];
+		}
+
+		if (is_array($act) === false) {
+			return null;
+		}
+
+		$action = trim((string)($act['action'] ?? ''));
+		$id     = trim((string)($act['id'] ?? $action));
+		if ($id === '') {
+			return null;
+		}
+
+		return [
+			'id' => $id,
+			'label' => trim((string)($act['label'] ?? $id)),
+			'description' => trim((string)($act['description'] ?? '')),
+			'effect' => trim((string)($act['effect'] ?? '')),
+			'requiredRole' => trim((string)($act['requiredRole'] ?? '')),
+			'action' => $action,
+		];
+	}//end normalised()
 }//end class

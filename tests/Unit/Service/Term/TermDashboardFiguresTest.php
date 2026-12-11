@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Term\TermLookups
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermDashboardFiguresTest extends TestCase {
 
@@ -195,9 +196,9 @@ class TermDashboardFiguresTest extends TestCase {
 
 	public function testOnTimeSharesSkipUndecidedTypesAndFallBackToTheKey(): void {
 		$perType = [
-			'woo-verzoek' => ['title' => 'Woo-verzoek', 'binnenTermijnPct' => 87.5],
-			'melding' => ['title' => '', 'binnenTermijnPct' => 100],
-			'bezwaar' => ['title' => 'Bezwaar', 'binnenTermijnPct' => null],
+			'woo-verzoek' => ['title' => 'Woo-verzoek', 'withinTermPct' => 87.5],
+			'melding' => ['title' => '', 'withinTermPct' => 100],
+			'bezwaar' => ['title' => 'Bezwaar', 'withinTermPct' => null],
 		];
 
 		$out = $this->figures(unconfigured: [MoneyConfigKeys::ACCRUING_AMOUNT_SCHEMA])

@@ -170,6 +170,17 @@ const RERATED_IDS = [
 	'11.25',
 	'12.14',
 	'5.20',
+	// Our own column on three proposals, re-rated from their archived
+	// changes (competitor-parity-2026-09 item 24, 3 Dec 2026).
+	'2.34',
+	'7.8',
+	'Q8.23',
+	// Our own column on four batch 7 and 9 proposals, re-rated from their
+	// archived changes (competitor-parity-2026-09 item 14, 7 Dec 2026).
+	'Q3.22',
+	'Q13.23',
+	'Q8.21',
+	'Q2.33',
 ]
 
 // Our column moved again on 2026-09-14, and for a different reason: the corpus

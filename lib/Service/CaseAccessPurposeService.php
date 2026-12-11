@@ -308,7 +308,7 @@ class CaseAccessPurposeService implements CaseAccessPurposeServiceInterface {
 	 *
 	 * @throws RefusedException When the entry cannot be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function write(CaseVisit $visit, array $entry): void {
 		['action' => $action, 'context' => $context] = $entry;

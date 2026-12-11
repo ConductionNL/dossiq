@@ -43,11 +43,12 @@ namespace OCA\Dossiq\Service\Relation;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\OutcomeCascadeInterface;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Runs a configured cascade on a target object.
@@ -75,13 +76,13 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService         $settingsService Register, schema keys, cascades and the object service.
-	 * @param StatusTransitionService $transitions     Runs a transition on a case.
+	 * @param GuardedMove $transitions     Runs a transition on a case.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly StatusTransitionService $transitions,
+		private readonly GuardedMove $transitions,
 	) {
 	}//end __construct()
 
@@ -98,6 +99,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
+	#[Override]
 	public function caseOf(string $name, string $targetId): string {
 		$cascade = $this->cascade(name: $name);
 		$target  = $this->target(cascade: $cascade, targetId: $targetId);
@@ -119,6 +121,7 @@ class OutcomeCascade implements OutcomeCascadeInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-linked-case-with-a-role/specs/linked-case-with-a-role/spec.md#requirement-an-outcome-cascade-runs-its-configured-steps-req-lcr-5
 	 */
+	#[Override]
 	public function run(string $name, string $targetId, array $inputs = []): array {
 		$cascade = $this->cascade(name: $name);
 		$steps   = ($cascade['steps'] ?? []);

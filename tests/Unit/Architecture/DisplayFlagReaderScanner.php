@@ -43,7 +43,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use RecursiveIteratorIterator;
 /**
  * Finds the display flags a schema declares and decides which ones are read.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 final class DisplayFlagReaderScanner {
 
@@ -108,7 +108,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return list<string> The declared flags, sorted.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function declaredFlags(): array {
 		$flags = [];
@@ -146,7 +146,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return list<string> The property names that stand for this flag.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function namesFor(string $flag): array {
 		$property = (string)(explode('.', $flag)[1] ?? '');
@@ -183,7 +183,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return list<string> The repo-relative paths that read it, sorted.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	public function readersOf(string $flag): array {
 		$names = $this->namesFor(flag: $flag);
@@ -214,7 +214,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return array<string, array<string, mixed>> The schemas by name.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function schemas(): array {
 		$register = json_decode((string)file_get_contents($this->registerFile), true);
@@ -242,7 +242,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return array<string, list<string>> Calculated property to its sources.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function calculations(): array {
 		$map = [];
@@ -271,7 +271,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return list<string> Absolute paths, authoring surfaces excluded.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function sourceFiles(): array {
 		$files = [];
@@ -317,7 +317,7 @@ final class DisplayFlagReaderScanner {
 	 *
 	 * @return bool True when a mention there is authoring.
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+	 * @spec openspec/specs/case-status-machinery/spec.md
 	 */
 	private function isAuthoring(string $path): bool {
 		foreach (self::AUTHORING_PATHS as $fragment) {

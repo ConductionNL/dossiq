@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Middleware;
 
 use OCA\Dossiq\Controller\ZgwController;
-use OCA\Dossiq\Kernel\Contracts\InformatieobjectAccessGuardInterface;
+use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
 use OCA\Dossiq\Service\Zgw\CredentialRefusal;
 use OCP\AppFramework\Http;
@@ -105,13 +105,6 @@ class ZgwAuthMiddleware extends Middleware {
 	 * @var string
 	 */
 	private const PUBLISH_SCOPE_SUFFIX = 'schrijven';
-
-	/**
-	 * Confidentiality levels from low to high.
-	 *
-	 * @var string[]
-	 */
-	private const CONFIDENTIALITY_ORDER = InformatieobjectAccessGuardInterface::HIERARCHY;
 
 	/**
 	 * Constructor.
@@ -420,8 +413,9 @@ class ZgwAuthMiddleware extends Middleware {
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 */
 	public function isConfidentialityAllowed(string $actual, string $max): bool {
-		$actualIndex = array_search(needle: $actual, haystack: self::CONFIDENTIALITY_ORDER);
-		$maxIndex = array_search(needle: $max, haystack: self::CONFIDENTIALITY_ORDER);
+		$order = (new DeclaredClassificationLevels())->ordered();
+		$actualIndex = array_search(needle: $actual, haystack: $order, strict: true);
+		$maxIndex = array_search(needle: $max, haystack: $order, strict: true);
 
 		if ($actualIndex === false || $maxIndex === false) {
 			return false;

@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Disclosure\ReportPeriod
  *
  * @spec openspec/specs/woo-review-reports/spec.md
+ * @uses \OCA\Dossiq\Controller\Support\RecordedReportRead
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooReportControllerTest extends TestCase {
 

@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Repair\Support;
  * the step skips, and so never attempts the write that would fail — which is
  * why this survived so long in so many apps.
  *
- * @spec openspec/changes/page-topology-cleanup/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
  */
 trait RunsUnderSystemIdentity {
 	/**
@@ -56,7 +56,7 @@ trait RunsUnderSystemIdentity {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-page-topology-cleanup/tasks.md
 	 */
 	private function withSystemIdentity(?object $objectService, callable $work): void {
 		if ($objectService !== null && method_exists($objectService, 'runAsSystem') === true) {

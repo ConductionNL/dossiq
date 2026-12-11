@@ -42,7 +42,7 @@ interface RestrictedDocumentReadersInterface {
 	 *
 	 * @return int How many documents changed.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-openregisters-own-api-applies-the-same-rule-to-the-record
 	 */
 	public function refreshCase(string $caseId): int;
 }//end interface

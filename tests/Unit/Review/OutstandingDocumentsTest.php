@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Review\OutstandingDocuments
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OutstandingDocumentsTest extends TestCase {
 

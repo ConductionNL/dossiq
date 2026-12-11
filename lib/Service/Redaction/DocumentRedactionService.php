@@ -73,7 +73,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @param RedactionEntities             $entities    One list of passages from every source.
 	 * @param IL10N                         $l10n        The refusals, in the officer's language.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly DisclosureDocumentAssessmentService $assessments,
@@ -95,7 +95,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return array<int, array<string, mixed>> `{documentRef, title, redactedDocumentRef, redaction}` per document.
 	 *
 	 * @spec openspec/specs/document-redaction/spec.md#requirement-the-redaction-panel-shows-what-filinq-and-hermiq-detected-req-drd-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function forCase(string $caseId): array {
 		$rows = [];
@@ -377,7 +377,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return array{redactedDocumentRef: string, redaction: array<string, mixed>}
 	 *
 	 * @throws RefusedException When the document is not partly public, the upload is empty, or it cannot be stored.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function uploadFor(RedactionRun $run, RedactedUpload $upload): array {
 		$run->assessment = $this->partlyPublic(caseId: $run->caseId, documentRef: $run->documentRef);
@@ -473,7 +473,7 @@ class DocumentRedactionService implements DocumentRedactionServiceInterface {
 	 * @return void
 	 *
 	 * @throws RefusedException When the document cannot be read or names no file.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readOriginal(RedactionRun $run): void {
 		$run->original = $this->originals->read(documentRef: $run->documentRef);

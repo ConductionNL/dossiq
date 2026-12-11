@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\StatusTypePaletteInterface;
+use Override;
 
 /**
  * The board colour of each shipped status name, and what each shipped row held before.
@@ -52,19 +53,25 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Melding ontvangen' => 'blue',
 		'Ontvangen' => 'blue',
 		'Ontvangst' => 'blue',
+		'Opstellen' => 'blue',
 		'Received' => 'blue',
+		'Verkenning' => 'blue',
 		'Voorbereiding' => 'blue',
 		'Wacht op deponering' => 'blue',
 		'Advies' => 'purple',
 		'Ambtelijk advies' => 'purple',
 		'Assessment' => 'purple',
 		'Beoordelen documenten' => 'purple',
+		'Beoordelen wijziging' => 'purple',
 		'Beoordeling' => 'purple',
 		'Beoordeling ontvankelijkheid' => 'purple',
 		'Besluit in voorbereiding' => 'purple',
+		'Bestellen' => 'purple',
 		'Bijstand loopt' => 'purple',
+		'Concept-antwoord' => 'purple',
 		'Constatering' => 'purple',
 		'Evaluatie' => 'purple',
+		'Gegevens overdragen' => 'purple',
 		'Hercontrole' => 'purple',
 		'Hoorgesprek' => 'purple',
 		'Hoorzitting afgerond' => 'purple',
@@ -75,13 +82,17 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'In uitvoering' => 'purple',
 		'Indicatie' => 'purple',
 		'Inhoudelijke toets' => 'purple',
+		'Inrichten' => 'purple',
 		'Inschrijving' => 'purple',
 		'Inspectie' => 'purple',
 		'Inspectie fase 1' => 'purple',
 		'Inspectie fase 2' => 'purple',
 		'Inspectie fase 3' => 'purple',
+		'Internetconsultatie' => 'purple',
 		'Investigation' => 'purple',
 		'Jeugdhulp loopt' => 'purple',
+		'Juridische toets' => 'purple',
+		'Offerte' => 'purple',
 		'Onderzoek' => 'purple',
 		'Ontvankelijkheidstoets' => 'purple',
 		'Oordeel' => 'purple',
@@ -100,7 +111,10 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Voorstel opstellen' => 'purple',
 		'Zitting afgerond' => 'purple',
 		'Zoeken documenten' => 'purple',
+		'Advies Raad van State' => 'orange',
+		'Afsluiten' => 'orange',
 		'Afspraak gepland' => 'orange',
+		'Afstemming' => 'orange',
 		'Begunstigingstermijn' => 'orange',
 		'Bij commissie' => 'orange',
 		'Geagendeerd' => 'orange',
@@ -109,8 +123,12 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Hoorzitting gepland' => 'orange',
 		'In liquidatie' => 'orange',
 		'Lakken / Anonimiseren' => 'orange',
+		'Ter besluitvorming' => 'orange',
 		'Ter goedkeuring' => 'orange',
+		'Toewijzen' => 'orange',
+		'Vastleggen' => 'orange',
 		'Vergadering' => 'orange',
+		'Verlenging' => 'orange',
 		'Verlenging aangevraagd' => 'orange',
 		'Verweerschrift ingediend' => 'orange',
 		'Vooraankondiging' => 'orange',
@@ -127,6 +145,9 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Decision' => 'teal',
 		'Gunning' => 'teal',
 		'Handhavingsbesluit' => 'teal',
+		'Hoofdlijnen' => 'teal',
+		'Interne afstemming' => 'teal',
+		'Uitgezet' => 'teal',
 		'Uitspraak ontvangen' => 'teal',
 		'Afgehandeld' => 'green',
 		'Afgerond' => 'green',
@@ -137,11 +158,15 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Completed' => 'green',
 		'Gegund' => 'green',
 		'Geleverd' => 'green',
+		'In werking getreden' => 'green',
 		'Ingeschreven' => 'green',
+		'Overeenstemming bereikt' => 'green',
 		'Publicatie' => 'green',
 		'Publiceren' => 'green',
 		'Schikking' => 'green',
 		'Uitgegeven' => 'green',
+		'Vastgesteld' => 'green',
+		'Verzonden' => 'green',
 		'Afgewezen' => 'red',
 		'Gestrand' => 'red',
 		'Geweigerd' => 'red',
@@ -152,10 +177,14 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 		'Verbeuring' => 'red',
 		'Beëindigd' => 'grey',
 		'Gearchiveerd' => 'grey',
+		'Geen overeenstemming' => 'grey',
 		'Ingetrokken' => 'grey',
 		'Ontbonden' => 'grey',
 		'Overgedragen' => 'grey',
 		'Uitgeschreven' => 'grey',
+		'Eerste Kamer' => 'orange-light',
+		'Ter ondertekening' => 'orange-light',
+		'Tweede Kamer' => 'orange-light',
 	];
 
 	/**
@@ -165,6 +194,9 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	 * @var array<string, string>
 	 */
 	public const PREVIOUSLY_SHIPPED = [
+		'1805e8a6-ae4d-56e2-9d67-ccb259a78e22' => 'orange',
+		'5715f8d4-37ad-516c-a747-c238cf21dbf4' => 'orange',
+		'93e9ca9f-1199-56f2-a229-5c08a478cda2' => 'blue',
 		'bp-completed' => 'green',
 		'bp-decision' => 'purple',
 		'bp-inprogress' => 'orange',
@@ -219,6 +251,7 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
+	#[Override]
 	public function recolour(array $row): ?string {
 		$target = $this->boardColourOf(row: $row);
 		$current = ($row['colour'] ?? null);
@@ -236,17 +269,36 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	/**
 	 * The board colour for a row's status name, or null for a name the palette does not know.
 	 *
+	 * The name is translatable, so a row read without a request language (a repair step) carries
+	 * it as a map of language to text, `{"nl": "Ontvangen", "en": "Received"}`; every text in it
+	 * is looked up, the source language (nl) first.
+	 *
 	 * @param array<string, mixed> $row The stored status type.
 	 *
 	 * @return string|null The colour.
 	 */
 	private function boardColourOf(array $row): ?string {
 		$name = ($row['name'] ?? null);
-		if (is_string($name) === false) {
+		if (is_string($name) === true) {
+			return (self::COLOURS[$name] ?? null);
+		}
+
+		if (is_array($name) === false) {
 			return null;
 		}
 
-		return (self::COLOURS[$name] ?? null);
+		$texts = $name;
+		if (isset($name['nl']) === true) {
+			$texts = (['nl' => $name['nl']] + $name);
+		}
+
+		foreach ($texts as $text) {
+			if (is_string($text) === true && isset(self::COLOURS[$text]) === true) {
+				return self::COLOURS[$text];
+			}
+		}
+
+		return null;
 	}//end boardColourOf()
 
 	/**

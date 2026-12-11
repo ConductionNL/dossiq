@@ -24,6 +24,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Keep one document record per file: the first one written.
@@ -75,6 +76,7 @@ class RemoveDocumentRecordTwins implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Keep one Dossiq document record per file';
 	}//end getName()
@@ -86,6 +88,7 @@ class RemoveDocumentRecordTwins implements IRepairStep {
 	 *
 	 * @spec openspec/specs/document-projection/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->onceWithObjectService(
 			output: $output,

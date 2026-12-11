@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use RuntimeException;
  * Stores a batch of assessments on one case.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AssessmentBatchWriter {
 
@@ -63,7 +63,7 @@ final class AssessmentBatchWriter {
 	 * @param DisclosureRefusalGrounds               $refusalGrounds The settled list a cited ground is checked against.
 	 * @param DocumentRelevanceInterface|null $reviews        Each document's relevance and pages seen; null skips both.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly AssessmentRecords $records,
@@ -82,7 +82,7 @@ final class AssessmentBatchWriter {
 	 * @return array<string, string> Validation errors keyed by field name; empty if valid
 	 *
 	 * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-dossiq-validates-assessments-against-the-list-req-wrg-005
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function validate(array $assessment): array {
 		return $this->validator->validate(assessment: $assessment);
@@ -102,7 +102,7 @@ final class AssessmentBatchWriter {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-reviewer-changes-only-the-records-they-made-req-cra-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function write(string $caseId, array $assessments, string $userId): array {
 		$target = $this->records->batchTarget(caseId: $caseId, userId: $userId);
@@ -182,7 +182,7 @@ final class AssessmentBatchWriter {
 	 *
 	 * @return array<string, mixed> `{error}` or `{saved, created, documentRef}`.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storeAssessment(array $assessment, AssessmentBatchTarget $target): array {
 		$existing = $this->records->storedOf(target: $target, documentRef: $assessment['documentRef']);
@@ -211,7 +211,7 @@ final class AssessmentBatchWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	private function markJudgedInScope(AssessmentBatchTarget $target, array $documentRefs): void {
 		$caseId = $target->caseId;

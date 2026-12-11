@@ -65,7 +65,7 @@
 					<span class="assessment-decision__label">{{ t('dossiq', 'Refusal grounds') }}</span>
 					<span class="assessment-decision__chips">
 						<span v-for="ground in grounds" :key="ground.code" class="assessment-decision__chip">
-							{{ n('dossiq', '{ground} · %n document', '{ground} · %n documents', ground.count, { ground: ground.code }) }}
+							{{ n('dossiq', '{ground} · %n document', '{ground} · %n documents', ground.count, { ground: ground.name }) }}
 						</span>
 					</span>
 					<span class="assessment-decision__hint">
@@ -88,6 +88,14 @@
 							}}
 						</li>
 					</ul>
+				</NcNoteCard>
+
+				<NcNoteCard
+					v-else-if="nothingToDecideOn"
+					type="warning"
+					class="assessment-decision__blocked"
+					data-testid="assessment-decision-no-documents">
+					{{ t('dossiq', 'No documents have been gathered yet. Gather documents, or record in the search plan that nothing was found; then the decision can be recorded.') }}
 				</NcNoteCard>
 
 				<template v-else-if="loadError === ''">
@@ -238,6 +246,7 @@ import GenerateDocumentDialog from './GenerateDocumentDialog.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { nextStepOf } from '../utils/caseNextStep.js'
+import { serverSentence } from '../utils/serverSentence.js'
 
 const PAGE_REFRESH = 'cn:page:refresh'
 
@@ -273,6 +282,33 @@ async function readAssessedDocuments(source, caseId) {
 		},
 	)
 	return data?.results || []
+}
+
+/**
+ * The refusal grounds' labels by code, from the register's ground catalogue
+ * (`wooRefusalGround`), so a chip names the ground as board DqDecision draws
+ * it ("5.1.2.e Eerbiediging van de persoonlijke levenssfeer"). A failure
+ * leaves the codes bare.
+ *
+ * @param {string} register The register the catalogue lives in.
+ * @return {Promise<object>} The label per code.
+ */
+async function readGroundLabels(register) {
+	try {
+		const { data } = await axios.get(
+			generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(register)}/wooRefusalGround`),
+			{ params: { _limit: 200 } },
+		)
+		const labels = {}
+		for (const row of data?.results || []) {
+			if (row?.code && row?.label) {
+				labels[String(row.code)] = String(row.label)
+			}
+		}
+		return labels
+	} catch {
+		return {}
+	}
 }
 
 /**
@@ -350,6 +386,16 @@ export default {
 				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
 		},
 
+		/**
+		 * Every document under review with its assessment, read to tell a case
+		 * without documents from one whose documents are all assessed. ''
+		 * skips the read.
+		 */
+		assessedUrl: {
+			type: String,
+			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
+		},
+
 		/** Where the decision is posted; `{caseId}` is filled in. Empty disables saving. */
 		decideUrl: {
 			type: String,
@@ -425,8 +471,12 @@ export default {
 			loading: true,
 			loadError: '',
 			outstanding: [],
+			// How many documents are under review, assessed or not; null until
+			// read or when the read failed (dossiq #5389).
+			documentTotal: null,
 			tally: {},
 			groundTally: {},
+			groundLabels: {},
 			kase: null,
 			decisionDate: new Date().toISOString().slice(0, 10),
 			countsError: '',
@@ -511,7 +561,11 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
 		grounds() {
-			return Object.entries(this.groundTally).map(([code, count]) => ({ code, count }))
+			return Object.entries(this.groundTally).map(([code, count]) => ({
+				code,
+				count,
+				name: this.groundLabels[code] ? `${code} ${this.groundLabels[code]}` : code,
+			}))
 		},
 
 		/** @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003 */
@@ -568,7 +622,25 @@ export default {
 				&& this.decideUrl !== ''
 				&& this.targetCaseId !== ''
 				&& this.outstanding.length === 0
+				&& this.nothingToDecideOn === false
 			)
+		},
+
+		/**
+		 * A case with no document under review that does not record its search
+		 * found nothing: there is nothing to decide on yet (board
+		 * DqVolgendeStap, dossiq #5389). The server refuses it too.
+		 *
+		 * @return {boolean} True when the decision has to wait.
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		nothingToDecideOn() {
+			if (this.documentTotal !== 0) {
+				return false
+			}
+			const nothingFound = String(this.kase?.documentSearchOutcome ?? '') === 'nothing_found'
+				&& String(this.kase?.documentSearchNote ?? '').trim() !== ''
+			return nothingFound === false
 		},
 	},
 
@@ -637,8 +709,28 @@ export default {
 		 */
 		async load() {
 			this.loading = true
-			await Promise.all([this.loadOutstanding(), this.loadCounts()])
+			await Promise.all([this.loadOutstanding(), this.loadCounts(), this.loadDocumentTotal()])
 			this.loading = false
+		},
+
+		/**
+		 * Count the documents under review. A failure leaves the count unknown
+		 * and blocks nothing: the server refuses a case without documents.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+		 */
+		async loadDocumentTotal() {
+			this.documentTotal = null
+			if (this.assessedUrl === '') {
+				return
+			}
+			try {
+				const { data } = await axios.get(this.urlOf(this.assessedUrl))
+				this.documentTotal = Number(data?.count ?? (data?.documents || []).length)
+			} catch {
+				this.documentTotal = null
+			}
 		},
 
 		/**
@@ -683,7 +775,11 @@ export default {
 			}
 
 			try {
-				const rows = await readAssessedDocuments(source, this.targetCaseId)
+				const [rows, labels] = await Promise.all([
+					readAssessedDocuments(source, this.targetCaseId),
+					readGroundLabels(source.register),
+				])
+				this.groundLabels = labels
 				const counts = assessmentCounts(rows, source.classificationField || 'classification')
 				this.tally = counts.tally
 				this.groundTally = counts.grounds
@@ -730,8 +826,8 @@ export default {
 				const { data } = await axios.post(this.letterUrl())
 				this.letterDeclaration = data?.declaration || this.letterDeclaration
 				this.letter = data?.document || null
-			} catch {
-				this.letterError = t('dossiq', 'The letter could not be drafted.')
+			} catch (failure) {
+				this.letterError = serverSentence(failure, t('dossiq', 'The letter could not be drafted.'))
 			} finally {
 				this.drafting = false
 			}

@@ -31,6 +31,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\CollectionPages
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalPagesTest extends TestCase {
 
@@ -153,9 +159,9 @@ class PortalPagesTest extends TestCase {
 			collections: $collections,
 			actions: [],
 			group: 'Zaken',
-			labels: ['lopendeZaken' => 'Mijn zaken']
+			labels: ['lopendeZaken' => 'Zaken van mij']
 		);
-		$this->assertContains(needle: 'Mijn zaken', haystack: array_column($own[0]['blocks'], 'label'));
+		$this->assertContains(needle: 'Zaken van mij', haystack: array_column($own[0]['blocks'], 'label'));
 	}//end testTheOverviewReadsInTheLanguageOfTheCall()
 
 	/**

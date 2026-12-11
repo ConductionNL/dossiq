@@ -42,6 +42,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Refuse a change of assignee on a case with private records unless a supervisor makes it.
@@ -88,6 +89,7 @@ class CaseReassignGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-with-private-records-changes-hands-only-through-a-supervisor-req-cra-005
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent === false && $event instanceof ObjectUpdatedEvent === false)) {
 			return;

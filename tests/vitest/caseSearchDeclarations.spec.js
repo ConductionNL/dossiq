@@ -70,7 +70,6 @@ const SILENT = [
 	'attentionFlag',
 	'attentionFlagHistory',
 	'attentionMarkers',
-	'casePlanState',
 	'commissieBesluit',
 	'conversations',
 	'erasureCounts',
@@ -85,6 +84,7 @@ const SILENT = [
 	'missingFields',
 	'outboundCommunications',
 	'portalDocuments',
+	'portalFacts',
 	'portalWrites',
 	'properties',
 	'publications',
@@ -109,10 +109,21 @@ const SILENT = [
 	// `visible: false` and are written by the register's own expressions, so
 	// there is no input to control.
 	'portalTurn',
+	// The case list's milestone line ("2/5 Besluit"), written by
+	// CaseMilestoneProgressListener on every milestone save or delete: a display
+	// value, never a filter (dossiq#5322).
+	'milestoneProgress',
 	// The channel as it arrived when it was not a slug: a ZGW URL kept so a ZGW
 	// client reads back what it wrote (decision 171), never a filter.
 	'communicationChannelSource',
 	'assignedGroupPublicName',
+	// The handler's name the resident reads (handler-public-name): written by
+	// dossiq on every save when the team opts in, `visible: false`, a portal
+	// line and never a desk filter, like the team's public name above.
+	'assigneePublicName',
+	// The case type's title copied onto the case for the portal's head line
+	// (case-type-name): a desk filters by caseType itself, never by this copy.
+	'caseTypeName',
 	// The earlier Woo request this one started from: a reference the draft search
 	// plan is copied from, `visible: false`, never a filter (woo-request-corpus-collection).
 	'wooStartFrom',
@@ -127,6 +138,26 @@ const SILENT = [
 	// only dossiq-sensitive reads them, so no desk list searches or filters on them.
 	'subjectBsn',
 	'sensitiveProperties',
+	// The co-applicant's pseudonymous portal subject (#7597): a one-way
+	// reference dossiq seats as a role row, never typed into a search box.
+	'coApplicantSubject',
+	// The case type's acknowledgement term copied as an ISO 8601 duration
+	// (#7861), a calculation the acknowledgement row reads, never a filter.
+	'acknowledgementTerm',
+	// How the deadline rule produced the deadline (0bec9e9ad, anchored terms):
+	// rows of objects written by CaseAnchoredDeadlineListener.
+	'deadlineBasis',
+	// The site form's answers as filed (#7828): a JSON document, never a filter.
+	'intakeAnswers',
+	// The applicant's words in the portal's other languages (#8145): a map
+	// dossiq writes on save and portaliq reads per language, `visible: false`,
+	// never typed into a search box or offered as a filter.
+	'portalTranslations',
+	// The case type's closing survey and its wait (#8300, survey-object hand-over):
+	// read-only calculations the closing-survey flow reads, `visible: false`,
+	// never typed into a search box or offered as a filter.
+	'closureSurvey',
+	'closureSurveyDelay',
 ]
 
 /**

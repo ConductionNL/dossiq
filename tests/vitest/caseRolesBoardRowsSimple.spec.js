@@ -8,14 +8,14 @@
  * "Geen geheimhouding" on the primary person, "Machtiging tot 31 dec" on a
  * representative and "Indicator: meerdere meldingen".
  *
- * @spec openspec/changes/case-roles-board-rows-r40/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
+ * @spec openspec/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 function fullRoles() {
 	const caseDetail = read('src/manifest.json').pages.find((page) => page.id === 'CaseDetail')

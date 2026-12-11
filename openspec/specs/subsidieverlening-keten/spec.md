@@ -4,8 +4,9 @@ status-note: |
   Downgraded from `done` on 2026-07-16 (procest#229). The prior note read
   "capability code confirmed present on development" — but code being present is
   not the same as the feature running, and REQ-SUB-007 and REQ-SUB-008 do not
-  run. Their capability methods are implemented and unit-tested yet have ZERO
-  callers, so no user or API path can reach them:
+  run. Their capability methods had ZERO callers, so no user or API path could
+  reach them; on Ruben's decision of 8 Dec 2026 (dossiq#1300) those orphans were
+  deleted rather than wired, until a grant pilot asks for the feature:
 
   - REQ-SUB-007 (bewijsstukken): PARTIALLY CLOSED on 2026-08-05. The
     immutability half now runs: `BewijsstukService::assertMutable()` is invoked
@@ -13,15 +14,17 @@ status-note: |
     PRE-persist `ObjectUpdatingEvent`/`ObjectDeletingEvent` and stops the save,
     so a bewijsstuk linked to a vaststelling can no longer be edited or deleted
     through the generic object write path the frontend uses (ADR-022). The rest
-    of the requirement is STILL not running: `::verifyHash()` has no caller so
-    no hash is verified on read, and there is no bewijsstuk route, no nightly
-    archief-trigger and no Docudesk PDF/A handover.
-  - REQ-SUB-008 (staatssteun): `StaatssteunClassifier::requiresStaatssteunGrondslag()`
-    is never invoked — no de-minimis gate runs on assessment, and no AGVV/TAM
-    melding is emitted.
-  - Related: `GrantService::isVoorschotReleasable()` has no caller, and
-    `TussenrapportageService::approveReport()` only sets a status — there is no
-    voorschot-release engine behind it, so an approved report releases nothing.
+    of the requirement is STILL not running: no hash is verified on read (the
+    uncalled `::verifyHash()` was removed), and there is no bewijsstuk route, no
+    nightly archief-trigger and no Docudesk PDF/A handover.
+  - REQ-SUB-008 (staatssteun): no de-minimis gate runs on assessment (the
+    uncalled `StaatssteunClassifier::requiresStaatssteunGrondslag()` was
+    removed), and no AGVV/TAM melding is emitted.
+  - Related: there is no voorschot-release engine (the uncalled
+    `GrantService::isVoorschotReleasable()` was removed), and
+    `TussenrapportageService::approveReport()` only sets a status, so an
+    approved report releases nothing. The BRK and WOZ adapters' uncalled
+    `isDormant()` went the same way; a lookup result still says `dormant`.
 
   The remaining REQ-SUB requirements are implemented and reachable. Completing
   007/008 is tracked feature work, not a bug fix: it needs a product decision on
@@ -252,3 +255,57 @@ The app SHALL ship the generic subsidie case type as the case definition package
 - **GIVEN** a subsidie case in status "In behandeling" without `beschiktBedrag`
 - **WHEN** a handler moves it to "Beschikt"
 - **THEN** the transition SHALL be refused naming `beschiktBedrag`
+
+### Requirement: Only a handler of the case signs, publishes, approves and settles (REQ-SUB-012)
+Signing or publishing a subsidiebeschikking, approving an interim report and finalising a vaststelling MUST be refused with 403 unless the caller may handle the case the aanvraag belongs to: its assignee, or a holder of a role the case type's rights grant handling. OpenRegister answers that question from the case schema's authorization (the case type's rights rows are projected onto it). The case is found along the record's links (beschikking -> aanvraag, report or vaststelling -> uitvoering -> aanvraag, then `aanvraag.case`); a record whose case cannot be found is refused, never allowed (Ruben, 8 Dec 2026, #829).
+
+#### Scenario: A caseworker without a handling role cannot sign
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a beschikking whose aanvraag belongs to case C
+- **AND** a signed-in user who is not C's assignee and holds no role with handling rights on C's case type
+- **WHEN** they POST the sign endpoint for that beschikking
+- **THEN** the system answers 403 and the beschikking is not signed
+
+#### Scenario: A record without a case is refused
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a vaststelling whose uitvoering's aanvraag has no case
+- **WHEN** any signed-in user finalises it
+- **THEN** the system answers 403
+
+### Requirement: A handler runs a grant from its case page (REQ-SUB-CASE-01)
+
+The case page of a grant case SHALL show the decision with its advance schedule, the interim reports with their assessment, the evidence and the settlement, and SHALL offer the actions to record and assess an interim report, settle the grant and start a recovery. Each action SHALL use the existing grant routes and record its outcome on the case history.
+
+#### Scenario: Recording and assessing an interim report
+
+- **GIVEN** a granted subsidy with an interim report due
+- **WHEN** the handler records the report and assesses it as sufficient
+- **THEN** the report SHALL be linked to the case with assessment "voldoende" and the history SHALL show both steps
+- @e2e tests/e2e/grant-case.spec.ts
+
+#### Scenario: Settling lower than granted starts a recovery
+
+- **GIVEN** a grant of 50.000 euro with 40.000 euro paid in advances
+- **WHEN** the handler settles it at 35.000 euro
+- **THEN** a recovery of 5.000 euro SHALL be proposed on the case
+- @e2e tests/e2e/grant-case.spec.ts
+
+#### Scenario: The Verlening section says what was asked for and granted
+
+- **GIVEN** a grant case whose application asks 27.500 euro under a scheme and whose verleningsbeschikking of 12 February grants 24.000 euro for 2026
+- **WHEN** the handler opens the case's Overview
+- **THEN** the Verlening section SHALL show the requester, the scheme's title, "€ 27.500 op" the day the case was received, "€ 24.000, beschikking van 12 feb 2026", the decision's kind and day, and the period, read from the application and its latest standing decision (`granting` on `GET /api/cases/{caseId}/grant-chain`) rather than from case fields nothing writes
+- @e2e exclude the rows are case type configuration over the grant-chain answer; asserted in PHPUnit (SettlementOverviewTest) and vitest (grantVerleningRows.spec.js); the board look is the 3.3 live pass
+
+### Requirement: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)
+
+A decision SHALL be able to carry a payment schedule (date and amount per instalment), and each instalment SHALL be raised with the finance app as a payable on its date, once.
+
+#### Scenario: An instalment is raised once on its date
+
+- **GIVEN** a decision with instalments on 1 January and 1 July
+- **WHEN** the schedule job runs on 1 January twice
+- **THEN** one payable for the January instalment SHALL be raised
+- @e2e exclude a scheduled job has no browser surface; asserted in PHPUnit

@@ -90,8 +90,10 @@ describe('appVersion', () => {
 	it('builds against a library that has the helper', () => {
 		const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 		const range = pkg.dependencies['@conduction/nextcloud-vue']
+		// A release from the library's dev channel carries a prerelease part (2.312.0-dev.5).
 		const [major, minor, patch] = range
 			.replace(/^[\^~]/, '')
+			.replace(/-.*$/, '')
 			.split('.')
 			.map(Number)
 		expect(major).toBe(2)

@@ -274,6 +274,28 @@ REQ-CRA-004.
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back
 
+### Requirement: A record's grants are made after an example set (REQ-CRA-013)
+
+An example set writes a case's private records through OpenRegister inside a system operation, so
+no object event reaches dossiq and no writer of dossiq shares them. When OpenRegister announces a
+finished install of a set that brought a dossiq fragment (`ExampleSetInstalledEvent`, OpenRegister
+REQ-EXS-025), the system SHALL run the reconcile walk of REQ-CRA-012 as the background service
+account, so the people on each case read its private records, and SHALL make sure every tenant a
+tenant record names (`tenantRef`) has its audit anchor. A failure SHALL be logged and SHALL NOT
+fail the install.
+
+#### Scenario: An example set's assessments reach the handler
+
+- **GIVEN** an example set that writes Woo document assessments on a Woo request case handled by Pieter
+- **WHEN** the set has been installed
+- **THEN** Pieter SHALL read the assessments of his case
+- **AND** the Woo decision he assembles SHALL count them
+
+#### Scenario: A set without a dossiq fragment
+
+- **WHEN** a set that brought no dossiq fragment is installed
+- **THEN** dossiq SHALL reconcile nothing for it
+
 ### Requirement: A case with private records changes hands only through a supervisor (REQ-CRA-005)
 
 When an update changes the `assignee` of a case whose case type declares reviewer access and that

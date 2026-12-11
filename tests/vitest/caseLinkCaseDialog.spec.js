@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const relationService = fs.readFileSync(path.join(ROOT, 'lib', 'Service', 'CaseRelationService.php'), 'utf8')
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
 

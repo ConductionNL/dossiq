@@ -69,11 +69,11 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcCheckboxRadioSwitch: control('NcCheckboxRadioSwitch'),
 	NcLoadingIcon: control('NcLoadingIcon'),
-	NcModal: control('NcModal'),
 	NcTextField: control('NcTextField'),
 }))
 
@@ -199,7 +199,7 @@ describe('FileRequestDialog controls', () => {
 	it("closes when the modal's own close fires", async () => {
 		const wrapper = await mountLoaded()
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})

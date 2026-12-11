@@ -7,7 +7,8 @@
  * download) and {@see DrcDocumentUpdate}: the inbound and outbound mapping of
  * an enkelvoudiginformatieobject, storing its base64 inhoud as a file, and
  * stamping the stored file's size and id on the object. The using class
- * provides `$zgwService` (ZgwServiceInterface) and `$objects`
+ * provides `$zgwService` (ZgwServiceInterface), `$openRegister`
+ * (OpenRegisterBridge, the object store) and `$objects`
  * (MappedObjectCalls). Bodies moved unchanged.
  *
  * @category Controller
@@ -19,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -27,9 +28,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller\Support;
 
 /**
- * Maps a document and stores its content.
+ * Maps a document and stores its content. The host holds the ZGW service as `$zgwService` and the
+ * document file store as `$documents`; it reaches the object store through `$openRegister`.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 trait MapsAndStoresDocumentContent {
 
@@ -43,9 +45,8 @@ trait MapsAndStoresDocumentContent {
 	 * @return array The mapped object.
 	 */
 	private function mapEioBody(array $body, array $mappingConfig): array {
-		$englishData = $this->zgwService->applyInboundMapping(
+		$englishData = $this->zgwService->fieldMapping()->inboundFor(
 			body: $body,
-			mapping: $this->zgwService->createInboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig
 		);
 
@@ -66,9 +67,8 @@ trait MapsAndStoresDocumentContent {
 	 * @return array The ZGW document.
 	 */
 	private function mapEioOut(array $objectData, array $mappingConfig, string $baseUrl): array {
-		return $this->zgwService->applyOutboundMapping(
+		return $this->zgwService->fieldMapping()->outboundFor(
 			objectData: $objectData,
-			mapping: $this->zgwService->createOutboundMapping(mappingConfig: $mappingConfig),
 			mappingConfig: $mappingConfig,
 			baseUrl: $baseUrl
 		);
@@ -87,7 +87,7 @@ trait MapsAndStoresDocumentContent {
 	private function storeInhoud(array $objectData, string $objectUuid, mixed $inhoud, array $mappingConfig): array {
 		$fileName = $this->documentFileName(objectData: $objectData);
 
-		$fileSize = $this->zgwService->getDocumentService()->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
+		$fileSize = $this->documents->storeBase64(uuid: $objectUuid, fileName: $fileName, content: $inhoud);
 
 		// The file id, and NOT only the size. Three surfaces resolve a
 		// document through `fileId` and each of them fails SILENTLY
@@ -164,7 +164,7 @@ trait MapsAndStoresDocumentContent {
 		// REPLACES, and a partial write drops the four properties the
 		// informatieobject schema requires (#1960).
 		$objectData['uuid'] = $objectUuid;
-		$this->objects->save(objectService: $this->zgwService->getObjectService(), data: $objectData, mapping: $mappingConfig);
+		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $mappingConfig);
 
 		return $objectData;
 	}//end saveWholeEio()
@@ -185,12 +185,12 @@ trait MapsAndStoresDocumentContent {
 	 */
 	private function resolveStoredFileId(string $uuid, string $fileName): int {
 		try {
-			return $this->zgwService->getDocumentService()->getFileId(
+			return $this->documents->getFileId(
 				uuid: $uuid,
 				fileName: $fileName
 			);
 		} catch (\Throwable $e) {
-			$this->zgwService->getLogger()->warning(
+			$this->logger->warning(
 				'DRC could not resolve the file id for ' . $uuid . ': ' . $e->getMessage(),
 				['exception' => $e]
 			);

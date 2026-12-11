@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * Reads the case an acknowledgement is about and writes what it owns on it.
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AcknowledgementCaseRecord {
 
@@ -75,7 +75,7 @@ final class AcknowledgementCaseRecord {
 	 * @throws RefusedException When the case cannot be read.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function readable(string $caseId, string $sentence): array {
 		return $this->read(caseId: $caseId) ?? throw new RefusedException(
@@ -95,7 +95,7 @@ final class AcknowledgementCaseRecord {
 	 * @throws RefusedException When the register is configured but the read fails.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function read(string $caseId): ?array {
 		$target = $this->target();
@@ -128,7 +128,7 @@ final class AcknowledgementCaseRecord {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function write(string $caseId, array $changes): void {
 		$target = $this->target();
@@ -156,7 +156,7 @@ final class AcknowledgementCaseRecord {
 	 *
 	 * @return array{objectService: object, register: string, schema: string}|null The target, as named arguments.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function target(): ?array {
 		$objectService = $this->settingsService->getObjectService();

@@ -28,9 +28,10 @@ use Throwable;
  * series with OpenRegister (ADR-022), so OpenRegister owns persistence and the
  * render contract.
  *
- * Each series is registered under its `dossiq-sla-` key and, for one release,
- * also under its earlier `procest-sla-` key: OpenRegister upserts on the key,
- * so a reader of the old key keeps a current series until it moves.
+ * Each series is registered under its `dossiq-sla-` key; the earlier
+ * `procest-sla-` keys were published beside them for one release
+ * (ui-facing-names-are-generic 7) and stored arrangements were rewritten
+ * by RewriteRenamedLayoutIds.
  * Publication never fails a report; an absent or failing leaf is logged.
  *
  * @spec openspec/specs/sla-charts-via-analytics-leaf/spec.md
@@ -51,19 +52,6 @@ class ProcessingTimeSeriesPublisher {
 	 * @var list<'sla'|'distribution'|'trend'|'throughput'>
 	 */
 	private const SERIES_BLOCKS = ['sla', 'distribution', 'trend', 'throughput'];
-
-	/**
-	 * Each series key => the key it was published under before. Both are
-	 * published for one release.
-	 *
-	 * @var array<string, string>
-	 */
-	public const LEGACY_KEYS = [
-		'dossiq-sla-compliance-by-type' => 'procest-sla-compliance-by-type',
-		'dossiq-sla-processing-time-distribution' => 'procest-sla-processing-time-distribution',
-		'dossiq-sla-monthly-trend' => 'procest-sla-monthly-trend',
-		'dossiq-sla-weekly-throughput' => 'procest-sla-weekly-throughput',
-	];
 
 	/**
 	 * Constructor.
@@ -105,7 +93,7 @@ class ProcessingTimeSeriesPublisher {
 	}//end publish()
 
 	/**
-	 * Register every series, each also under the key it was published under before.
+	 * Register every series.
 	 *
 	 * @param object                          $service OpenRegister's series service.
 	 * @param array<int, array<string, mixed>> $series  The series.
@@ -115,10 +103,6 @@ class ProcessingTimeSeriesPublisher {
 	private function registerEach(object $service, array $series): void {
 		foreach ($series as $entry) {
 			$service->registerSeries(draft: $this->draftOf(entry: $entry));
-			$legacy = (self::LEGACY_KEYS[$entry['seriesKey']] ?? null);
-			if ($legacy !== null) {
-				$service->registerSeries(draft: $this->draftOf(entry: array_merge($entry, ['seriesKey' => $legacy])));
-			}
 		}
 	}//end registerEach()
 

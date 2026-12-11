@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import register from '../../lib/Settings/dossiq_register.json'
 import manifest from '../../src/manifest.json'
 

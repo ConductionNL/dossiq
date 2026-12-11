@@ -46,6 +46,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Record, list, hand on and settle the reports inside a case.
@@ -76,6 +77,20 @@ class IncidentStore implements IncidentStoreInterface {
 	 * @var string
 	 */
 	public const UNWRITABLE = 'incident-unwritable';
+
+	/**
+	 * The rule that refuses settling an incident twice.
+	 *
+	 * @var string
+	 */
+	public const SETTLED = 'incident-already-settled';
+
+	/**
+	 * The rule that refuses an incident dated in the future.
+	 *
+	 * @var string
+	 */
+	public const FUTURE = 'incident-in-the-future';
 
 	/**
 	 * How many incidents one read takes at most.
@@ -115,6 +130,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function record(
 		string $caseId,
 		string $eventDate,
@@ -141,7 +157,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @return array<string, mixed> The stored incident.
 	 *
-	 * @throws RefusedException When the report is incomplete or cannot be written.
+	 * @throws RefusedException When the report is incomplete, dated in the future, or cannot be written.
 	 */
 	private function recordComplete(array $report): array {
 		$happened = $report['happened'];
@@ -150,6 +166,14 @@ class IncidentStore implements IncidentStoreInterface {
 				rule: self::INCOMPLETE,
 				sentence: 'A report needs a case, a date and a description, so nothing was recorded.',
 				status: RefusedException::STATUS_UNPROCESSABLE,
+			);
+		}
+
+		if ($happened > new DateTimeImmutable()) {
+			throw new RefusedException(
+				rule: self::FUTURE,
+				sentence: 'An incident cannot have happened in the future.',
+				status: 400,
 			);
 		}
 
@@ -177,6 +201,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function onCase(string $caseId): array {
 		$caseId = trim($caseId);
 		if ($caseId === '') {
@@ -322,6 +347,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-incident-carries-its-own-hand-off-req-cm-54
 	 */
+	#[Override]
 	public function assign(string $incidentId, string $assignee): array {
 		$incident = $this->require(incidentId: $incidentId);
 
@@ -347,10 +373,11 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @return array<string, mixed> The stored incident.
 	 *
-	 * @throws RefusedException When the incident is unknown, the outcome is empty, or the write fails.
+	 * @throws RefusedException When the incident is unknown, the outcome is empty, it is already settled, or the write fails.
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function settle(string $incidentId, string $outcome): array {
 		$outcome = trim($outcome);
 		if ($outcome === '') {
@@ -362,6 +389,15 @@ class IncidentStore implements IncidentStoreInterface {
 		}
 
 		$incident = $this->require(incidentId: $incidentId);
+		if (($incident['state'] ?? '') === 'afgehandeld') {
+			// The first outcome stays: a second settle would overwrite it unseen.
+			throw new RefusedException(
+				rule: self::SETTLED,
+				sentence: 'This incident is already settled.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		$incident['state'] = 'afgehandeld';
 		$incident['outcome'] = $outcome;
 
@@ -380,6 +416,7 @@ class IncidentStore implements IncidentStoreInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-holds-several-dated-incidents-req-cm-53
 	 */
+	#[Override]
 	public function recordingDelayDays(array $incident): ?int {
 		return $this->record->recordingDelayDays(incident: $incident);
 	}//end recordingDelayDays()

@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Substitution\SubstitutionAccessGuard
  *
  * @spec openspec/specs/handler-vervanging-waarneming/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 final class SubstitutionAccessGuardTest extends TestCase {
 	/**

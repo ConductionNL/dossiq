@@ -41,6 +41,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Files the mails a save connected to a case.
@@ -76,6 +77,7 @@ class CaseMailConnectedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

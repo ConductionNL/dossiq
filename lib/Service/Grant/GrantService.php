@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\TermTimerService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Core subsidy lifecycle service.
@@ -179,35 +180,6 @@ class GrantService implements GrantServiceInterface {
 	}//end voorschotSchemaReconciles()
 
 	/**
-	 * Decide whether a conditional voorschot may be released (REQ-SUB-001).
-	 *
-	 * A voorschot with no voorwaarde is unconditional. A voorwaarde of the
-	 * form "tussenrapportage:{id}" requires that id to appear in the set of
-	 * approved tussenrapportage ids.
-	 *
-	 * @param array<string, mixed> $voorschot The disbursement row.
-	 * @param array<int, string> $approvedReports Approved tussenrapportage ids.
-	 *
-	 * @return bool True when the voorschot is releasable.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
-	 */
-	public function isVoorschotReleasable(array $voorschot, array $approvedReports): bool {
-		$voorwaarde = trim((string)($voorschot['voorwaarde'] ?? ''));
-		if ($voorwaarde === '' || $voorwaarde === 'unconditional') {
-			return true;
-		}
-
-		if (str_starts_with($voorwaarde, 'tussenrapportage:') === true) {
-			$required = substr($voorwaarde, strlen('tussenrapportage:'));
-			return in_array($required, $approvedReports, true);
-		}
-
-		// Unknown condition shapes fail closed — never auto-release.
-		return false;
-	}//end isVoorschotReleasable()
-
-	/**
 	 * Identify verplichtingen that are not yet voldaan (REQ-SUB-003). These
 	 * become korting-grounds at vaststelling.
 	 *
@@ -242,6 +214,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[Override]
 	public function createAanvraag(array $payload, int $termWeken = self::DEFAULT_AANVRAAG_TERMIJN_WEKEN): array {
 		$payload = array_diff_key($payload, CallerIdentity::KEYS);
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
@@ -342,7 +315,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rowsOf(mixed $value): array {
 		return (new RowList())->from(value: $value);
@@ -360,6 +333,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[Override]
 	public function transitionAanvraag(string $id, string $toStatus): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 
@@ -402,6 +376,7 @@ class GrantService implements GrantServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-req-sub-002-awb-termijn-binding-for-each-phase
 	 */
+	#[Override]
 	public function listAanvragen(array $filters = []): array {
 		[$objectService, $register, $schema] = $this->resolve(schemaConfigKey: 'subsidie_aanvraag_schema');
 

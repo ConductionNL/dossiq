@@ -7,7 +7,7 @@
  * the menu's own 16px at the sides made them 560 (r24), and its 8px above and
  * 16px below made the dialog 24px taller (r30).
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/case-management/spec.md#requirement-the-lifecycle-dialogs-acts-start-and-end-on-the-dialog-bodys-padding
  */
 

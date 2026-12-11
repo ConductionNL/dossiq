@@ -1,0 +1,445 @@
+{
+  "caseType": [
+    {
+      "id": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "identifier": "beleidsdossier",
+      "title": {
+        "nl": "Beleidsdossier",
+        "en": "Policy dossier"
+      },
+      "shortName": "Beleidsdossier",
+      "category": "Beleid en wetgeving",
+      "colour": "blue",
+      "icon": "FolderOutline",
+      "description": {
+        "nl": "Een beleids- of wetgevingsdossier van verkenning tot inwerkingtreding: de nota's, Kamervragen, documenten en notities van één traject bij elkaar.",
+        "en": "A policy or legislative dossier from exploration to entry into force: the notes, parliamentary questions, documents and notes of one trajectory together."
+      },
+      "purpose": {
+        "nl": "Het voorstel doorloopt zijn fasen en treedt op de beoogde datum in werking.",
+        "en": "The proposal passes its phases and enters into force on the intended date."
+      },
+      "trigger": {
+        "nl": "Een opdracht van de directie om beleid of wetgeving te maken.",
+        "en": "A commission from the directorate to make policy or legislation."
+      },
+      "subject": {
+        "nl": "Beleid of wetgeving maken",
+        "en": "Making policy or legislation"
+      },
+      "extensionAllowed": false,
+      "suspensionAllowed": false,
+      "confidentiality": "intern",
+      "legalBasis": "public_task",
+      "processesPersonalData": false,
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        {
+          "id": "case-files",
+          "label": {
+            "nl": "Documenten",
+            "en": "Documents"
+          }
+        },
+        {
+          "id": "case-related-panel",
+          "label": {
+            "nl": "Nota's en Kamervragen",
+            "en": "Notes and questions"
+          }
+        },
+        {
+          "id": "case-notes-panel",
+          "label": {
+            "nl": "Notities",
+            "en": "Notes"
+          }
+        },
+        {
+          "id": "case-people-panel",
+          "label": {
+            "nl": "Betrokkenen",
+            "en": "Parties"
+          }
+        },
+        {
+          "id": "case-timeline-panel",
+          "label": {
+            "nl": "Verloop",
+            "en": "History"
+          }
+        }
+      ],
+      "overviewCards": [
+        "case-overview-sections",
+        "case-documents-list"
+      ],
+      "sideCards": [
+        "side-related-cases",
+        "side-social-people",
+        "side-case-course"
+      ],
+      "overviewSections": [
+        {
+          "id": "kerngegevens",
+          "title": {
+            "nl": "Kerngegevens",
+            "en": "Key facts"
+          },
+          "columns": 3,
+          "rows": [
+            {
+              "label": {
+                "nl": "Dossiernummer",
+                "en": "Dossier number"
+              },
+              "field": "identifier"
+            },
+            {
+              "label": {
+                "nl": "Beleidsterrein",
+                "en": "Policy area"
+              },
+              "field": "beleidsterrein"
+            },
+            {
+              "label": {
+                "nl": "Directie",
+                "en": "Directorate"
+              },
+              "field": "assignedGroupPublicName"
+            },
+            {
+              "label": {
+                "nl": "Opdrachtgever",
+                "en": "Commissioner"
+              },
+              "field": "opdrachtgever"
+            },
+            {
+              "label": {
+                "nl": "Beoogde inwerkingtreding",
+                "en": "Intended entry into force"
+              },
+              "field": "beoogdeInwerkingtreding"
+            },
+            {
+              "label": {
+                "nl": "Rubricering",
+                "en": "Classification"
+              },
+              "field": "rubricering"
+            }
+          ]
+        }
+      ],
+      "initialStatus": "4d7d96ce-9b82-5d59-8073-ae8e66d4867e"
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "e90fad23-9012-5628-8cd6-38bbdff19e09",
+      "name": "beleidsterrein",
+      "definition": "Beleidsterrein",
+      "description": "Het beleidsterrein waar het dossier over gaat.",
+      "propertyType": "string",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "89ba6215-ad47-553a-b58e-32ac1d8d754e",
+      "name": "opdrachtgever",
+      "definition": "Opdrachtgever",
+      "description": "Wie het dossier in opdracht geeft, met functie.",
+      "propertyType": "string",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "416c0345-edbb-5883-b620-0cd14d021fcf",
+      "name": "beoogdeInwerkingtreding",
+      "definition": "Beoogde inwerkingtreding",
+      "description": "De datum waarop het voorstel in werking moet treden.",
+      "propertyType": "date",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "c4d7c4e1-7cab-5a3f-8f24-9e7333d8e218",
+      "name": "rubricering",
+      "definition": "Rubricering",
+      "description": "De rubricering van de stukken in het dossier.",
+      "propertyType": "string",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    }
+  ],
+  "documentTypes": [
+    {
+      "id": "e522ccae-3450-55f5-bfd7-6f7ae78829c9",
+      "name": {
+        "nl": "Wettekst",
+        "en": "Bill text"
+      },
+      "description": {
+        "nl": "De tekst van het voorstel en de toelichting.",
+        "en": "The text of the proposal and its explanatory memorandum."
+      },
+      "isRequired": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "e924a802-00d5-5317-8e23-e886c6e98d51",
+      "name": {
+        "nl": "Consultatiereactie",
+        "en": "Consultation response"
+      },
+      "description": {
+        "nl": "Een reactie uit de internetconsultatie.",
+        "en": "A response from the public consultation."
+      },
+      "isRequired": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "b105ac6f-688a-526f-84fd-19034b7fe5fd",
+      "name": {
+        "nl": "Advies",
+        "en": "Advice"
+      },
+      "description": {
+        "nl": "Een advies over het voorstel.",
+        "en": "An advice on the proposal."
+      },
+      "isRequired": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "4d7d96ce-9b82-5d59-8073-ae8e66d4867e",
+      "phase": "Verkennen",
+      "name": {
+        "nl": "Verkenning",
+        "en": "Exploration"
+      },
+      "description": {
+        "nl": "Probleem, doelen en opties worden verkend.",
+        "en": "The problem, goals and options are explored."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "1a5829fd-8223-57b8-82c2-4a059255d9d7",
+      "phase": "Uitwerken",
+      "name": {
+        "nl": "Hoofdlijnen",
+        "en": "Main lines"
+      },
+      "description": {
+        "nl": "De hoofdlijnen worden uitgewerkt en vastgesteld.",
+        "en": "The main lines are worked out and adopted."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "teal",
+      "role": "in-progress"
+    },
+    {
+      "id": "eca2c039-45b4-5b0e-a2df-9683b196257f",
+      "phase": "Consulteren",
+      "name": {
+        "nl": "Internetconsultatie",
+        "en": "Public consultation"
+      },
+      "description": {
+        "nl": "Het concept ligt voor reacties open en de reacties worden verwerkt.",
+        "en": "The draft is open for comments and the comments are processed."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "66230039-b3c0-568b-9155-1492ad540f6f",
+      "phase": "Advies",
+      "name": {
+        "nl": "Advies Raad van State",
+        "en": "Council of State advice"
+      },
+      "description": {
+        "nl": "Het voorstel ligt voor advies bij de Raad van State.",
+        "en": "The proposal is with the Council of State for advice."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "orange",
+      "role": "review"
+    },
+    {
+      "id": "68b8ece7-f14c-5dc0-869a-57a062ecc18d",
+      "phase": "Parlement",
+      "name": {
+        "nl": "Tweede Kamer",
+        "en": "House of Representatives"
+      },
+      "description": {
+        "nl": "Het voorstel is ingediend bij de Tweede Kamer.",
+        "en": "The proposal has been submitted to the House of Representatives."
+      },
+      "order": 5,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "b771cab9-1562-57b0-b568-00fd1c41c860",
+      "phase": "Parlement",
+      "name": {
+        "nl": "Eerste Kamer",
+        "en": "Senate"
+      },
+      "description": {
+        "nl": "Het voorstel ligt bij de Eerste Kamer.",
+        "en": "The proposal is with the Senate."
+      },
+      "order": 6,
+      "isFinal": false,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "orange-light",
+      "role": "review"
+    },
+    {
+      "id": "cfed80c9-d57a-5bc3-8fd9-2b9341d61ad6",
+      "phase": "Afronden",
+      "name": {
+        "nl": "In werking getreden",
+        "en": "In force"
+      },
+      "description": {
+        "nl": "Het voorstel is aangenomen en in werking getreden.",
+        "en": "The proposal has been adopted and is in force."
+      },
+      "order": 90,
+      "isFinal": true,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "green",
+      "role": "closed",
+      "offPath": true
+    },
+    {
+      "id": "1166d13d-310d-5cee-837d-c6f611eba9d3",
+      "phase": "Afronden",
+      "name": {
+        "nl": "Ingetrokken",
+        "en": "Withdrawn"
+      },
+      "description": {
+        "nl": "Het voorstel is ingetrokken.",
+        "en": "The proposal has been withdrawn."
+      },
+      "order": 91,
+      "isFinal": true,
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d",
+      "colour": "grey",
+      "role": "closed",
+      "offPath": true
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "1319104d-e914-5de4-97b3-d842a470ab08",
+      "name": {
+        "nl": "Eigenaar",
+        "en": "Owner"
+      },
+      "description": {
+        "nl": "De beleidsmedewerker die het dossier trekt",
+        "en": "The policy officer who leads the dossier"
+      },
+      "genericRole": "handler",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "13307b06-d6ae-5423-9803-701340534bce",
+      "name": {
+        "nl": "Opdrachtgever",
+        "en": "Commissioner"
+      },
+      "description": {
+        "nl": "De directeur die het dossier in opdracht geeft",
+        "en": "The director who commissions the dossier"
+      },
+      "genericRole": "initiator",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "4de1eac6-6e6f-5913-9839-e2713ee2a445",
+      "name": {
+        "nl": "Juridisch adviseur",
+        "en": "Legal adviser"
+      },
+      "description": {
+        "nl": "De wetgevingsjurist die het voorstel toetst",
+        "en": "The legislative lawyer who reviews the proposal"
+      },
+      "genericRole": "advisor",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "7cbe26ee-fde6-562b-bca9-7a52ea158293",
+      "name": {
+        "nl": "Betrokkene",
+        "en": "Party involved"
+      },
+      "description": {
+        "nl": "Een collega of organisatie die bijdraagt of geraadpleegd wordt",
+        "en": "A colleague or organisation that contributes or is consulted"
+      },
+      "genericRole": "stakeholder",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "f51e88d9-6242-5cc1-9461-1cec3801a46d",
+      "name": {
+        "nl": "In werking getreden",
+        "en": "In force"
+      },
+      "description": {
+        "nl": "Het voorstel is in werking getreden.",
+        "en": "The proposal is in force."
+      },
+      "archivalPeriod": "P20Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    },
+    {
+      "id": "4f66e22e-af8a-5db3-9ac0-784d4cb19011",
+      "name": {
+        "nl": "Ingetrokken",
+        "en": "Withdrawn"
+      },
+      "description": {
+        "nl": "Het voorstel is ingetrokken.",
+        "en": "The proposal has been withdrawn."
+      },
+      "archivalPeriod": "P20Y",
+      "archivalAction": "blijvend_bewaren",
+      "caseType": "5a5f8507-8895-5b1c-b59f-76dc32d9075d"
+    }
+  ]
+}

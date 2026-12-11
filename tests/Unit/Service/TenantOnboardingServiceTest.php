@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
+ * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Service\TenantOnboardingService
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingServiceTest extends TestCase {
 	private TenantOnboardingService $svc;
@@ -99,4 +101,60 @@ class TenantOnboardingServiceTest extends TestCase {
 		$this->assertFalse($r['activated']);
 		$this->assertArrayHasKey('missing', $r);
 	}
+	/**
+	 * Go-live names every acceptance criterion the tenant does not yet meet,
+	 * and is ready once each schema holds a row for the tenant.
+	 *
+	 * @return void
+	 */
+	public function testValidateGoLiveNamesWhatIsMissing(): void {
+		$store = new class {
+			/**
+			 * The row count each schema answers.
+			 *
+			 * @var array<string, int>
+			 */
+			public array $counts = [];
+
+			/**
+			 * The filters asked, in order.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $asked = [];
+
+			/**
+			 * Mimic ObjectService::findAll().
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function findAll(array $config): array {
+				$this->asked[] = $config['filters'];
+				return array_fill(0, ($this->counts[$config['filters']['schema']] ?? 0), ['id' => 'x']);
+			}
+		};
+
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(['openregister']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+		$svc = new TenantOnboardingService(
+			appManager: $apps,
+			container: $container,
+			logger: $this->createMock(LoggerInterface::class),
+			billingService: $this->createMock(\OCA\Dossiq\Service\TenantBillingService::class),
+			tenantService: $this->createMock(\OCA\Dossiq\Service\TenantService::class),
+			steps: $this->createMock(\OCA\Dossiq\Service\Task\OnboardingSteps::class),
+			userSession: $this->createMock(\OCP\IUserSession::class),
+		);
+
+		$this->assertSame(['ready' => false, 'missing' => ['caseType', 'mandate', 'tenant_admin']], $svc->validateGoLive('tenant-1'));
+		$this->assertSame(['tenantRef' => 'tenant-1', 'role' => 'tenant_admin'], array_diff_key($store->asked[2], ['register' => true, 'schema' => true]));
+		$this->assertSame('tenantUser', $store->asked[2]['schema']);
+
+		$store->counts = ['caseType' => 1, 'tenantMandate' => 1, 'tenantUser' => 1];
+		$this->assertSame(['ready' => true, 'missing' => []], $svc->validateGoLive('tenant-1'));
+	}//end testValidateGoLiveNamesWhatIsMissing()
 }

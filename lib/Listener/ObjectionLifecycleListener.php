@@ -7,7 +7,7 @@
  * schemas and mirrors lifecycle-relevant signals onto the linked dossiq case
  * via the status-transition-engine. Pure observer — does NOT bypass the engine
  * with bespoke case-mutation logic. All side effects route through:
- *   - OCA\Dossiq\Service\StatusTransitionService (transitions)
+ *   - OCA\Dossiq\Service\Transitions\GuardedMove (transitions)
  *   - OpenRegister object events (sister-capability hooks per REQ-BL-8)
  *
  * Guards on legal-posture transitions are declared on the seeded
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Routes bezwaar/objection/hearing/advisory/decision events onto the
@@ -89,6 +90,7 @@ class ObjectionLifecycleListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false
 			&& ($event instanceof ObjectUpdatedEvent) === false
@@ -107,7 +109,7 @@ class ObjectionLifecycleListener implements IEventListener {
 		}
 
 		// Log only — actual state machine work happens inside
-		// StatusTransitionService.execute(), driven by user-initiated
+		// GuardedMove::execute(), driven by user-initiated
 		// transitions via the controller layer. This listener exists
 		// so the wiring is observable; sister capabilities trigger
 		// their own engine calls via their own listeners. Per ADR
@@ -136,7 +138,7 @@ class ObjectionLifecycleListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		$object = null;

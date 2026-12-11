@@ -28,7 +28,7 @@ use stdClass;
 /**
  * Tests for StartableFlowLookup.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * @covers \OCA\Dossiq\Service\Flow\StartableFlowLookup
  */
@@ -57,7 +57,7 @@ class StartableFlowLookupTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testFlowIdsOfReadsPlainAndPickerEntries(): void {
 		$lookup = $this->lookup();
@@ -75,7 +75,7 @@ class StartableFlowLookupTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAsArrayReadsEveryAnswerShape(): void {
 		$lookup = $this->lookup();

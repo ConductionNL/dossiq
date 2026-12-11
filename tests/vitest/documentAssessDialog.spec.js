@@ -79,6 +79,7 @@ async function mountDialog(lists = [THREE], extra = {}) {
 		global: {
 			stubs: {
 				NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],
@@ -333,6 +334,9 @@ describe('DocumentAssessDialog', () => {
 			global: {
 				stubs: {
 					NcDialog: {
+						template: '<div><slot /><slot name="actions" /></div>',
+					},
+					CnDialog: {
 						template: '<div><slot /><slot name="actions" /></div>',
 					},
 					NcButton: true,

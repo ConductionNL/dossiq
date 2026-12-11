@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Term\TermsByKind
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class TermsByKindTest extends TestCase {
 
@@ -38,7 +38,7 @@ class TermsByKindTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheFirstTermOfAKindIsAnswered(): void {
 		$terms = [
@@ -60,7 +60,7 @@ class TermsByKindTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAKindIsOverdueWhenOneOfItsTermsIs(): void {
 		$flags = (new TermsByKind())->overdueFlags(

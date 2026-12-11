@@ -50,7 +50,7 @@ final class ReferencedUuid {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inDossierReference(mixed $value): string {
 		return $this->read(value: $value, fromRow: $this->underDossierKey(...));
@@ -65,7 +65,7 @@ final class ReferencedUuid {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function inReference(mixed $value): string {
 		return $this->read(value: $value, fromRow: static fn (array $row): string => trim((string)($row['id'] ?? '')));
@@ -79,7 +79,7 @@ final class ReferencedUuid {
 	 *
 	 * @return string The uuid, or an empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function read(mixed $value, callable $fromRow): string {
 		if (is_string($value) === true) {
@@ -100,7 +100,7 @@ final class ReferencedUuid {
 	 *
 	 * @return string The uuid, or an empty string.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function underDossierKey(array $row): string {
 		foreach (self::DOSSIER_KEYS as $key) {

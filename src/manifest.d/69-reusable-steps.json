@@ -1,0 +1,61 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"board": "DqZaaktype",
+		"why": "dossiq#5840: reusable process steps were built on the server (ReusableProcessStepService, schema reusableStep, caseType.reusableSteps) with no screen. This list shows them, lets an administrator add and edit one (an edit reaches every case type that names the step: a reference, never a copy), and deletes through the server so a step a case type still uses is refused with that case type named. The case type's own card and 'Save as reusable' on a step are still to come."
+	},
+	"menu": [
+		{
+			"id": "ReusableStepsMenu",
+			"label": "Reusable steps",
+			"icon": "SourceBranch",
+			"route": "ReusableSteps",
+			"section": "settings",
+			"order": 98,
+			"permission": "admin"
+		}
+	],
+	"pages": [
+		{
+			"id": "ReusableSteps",
+			"route": "/settings/reusable-steps",
+			"type": "index",
+			"title": "Reusable steps",
+			"permission": "admin",
+			"config": {
+				"register": "dossiq",
+				"schema": "reusableStep",
+				"headerMeta": "A step that runs in more case types; a change reaches every case type that uses it",
+				"columns": [
+					{ "key": "name", "label": "Step" },
+					{ "key": "leadTimeDays", "label": "Lead time (days)" },
+					{ "key": "description", "label": "Description" }
+				],
+				"includeFields": ["name", "description", "leadTimeDays", "assigneeRole"],
+				"fieldOverrides": {
+					"name": { "order": 1 },
+					"description": { "order": 2, "widget": "textarea" },
+					"leadTimeDays": { "order": 3 },
+					"assigneeRole": { "order": 4 }
+				},
+				"_deleteNote": "Built-in Delete is off: it would delete straight from OpenRegister past the server's in-use refusal. The row's Delete goes through DELETE /api/starter/steps/{id}.",
+				"showDeleteAction": false,
+				"actions": [
+					{
+						"id": "delete-step",
+						"label": "Delete",
+						"icon": "Delete",
+						"handler": "deleteReusableStep",
+						"type": "handler"
+					}
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				},
+				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		}
+	]
+}

@@ -292,7 +292,7 @@ class ThresholdShares {
 
 		// The rung sits where that share of the term has elapsed, so the
 		// engine's offset, which counts BACK from the end, is the rest of it.
-		$elapsed = (int)round($share * $slaDays);
+		$elapsed = (int)round($share * (float)$slaDays);
 
 		return max(0, ($slaDays - $elapsed));
 	}//end shareOffset()

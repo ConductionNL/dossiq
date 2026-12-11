@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Publication\PublishPreconditions
  *
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
  */
 class PublishPreconditionsTest extends TestCase {
 

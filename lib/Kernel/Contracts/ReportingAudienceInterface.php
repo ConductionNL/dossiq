@@ -57,4 +57,23 @@ interface ReportingAudienceInterface {
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
 	public function isInAudience(?IUser $user): bool;
+
+	/**
+	 * The sentence a caller refused the Procesanalyse reports reads.
+	 */
+	public const PROCESS_ANALYSIS_REFUSAL = 'Process analysis covers every case, so it is for the controller, beheerder and coordinator roles.';
+
+	/**
+	 * Whether this caller may read the two Procesanalyse reports (process
+	 * mining and complaint patterns): the reporting audience plus the
+	 * coordinators, whom board DqProcessAnalysis draws reading the page.
+	 * Read-only; every other fleet-wide report keeps {@see self::isInAudience()}.
+	 *
+	 * @param IUser|null $user The caller, null for no session.
+	 *
+	 * @return bool True when they hold one of the roles.
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function isInProcessAnalysisAudience(?IUser $user): bool;
 }//end interface

@@ -49,6 +49,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Unit tests for PublicationChecks.
  *
  * @covers \OCA\Dossiq\Service\CaseType\PublicationChecks
+ * @uses \OCA\Dossiq\Service\CaseTypeAcknowledgement
+ * @uses \OCA\Dossiq\Service\CaseTypeResolver
+ * @uses \OCA\Dossiq\Service\CaseTypeStore
+ * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeDeclarationChecks
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeReachability
+ * @uses \OCA\Dossiq\Service\CaseType\ReachableStatuses
+ * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
+ * @uses \OCA\Dossiq\Service\DecisionDocument\RemedyClauseDeclaration
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\UnreadTriggerService
  */
 class PublicationChecksTest extends TestCase {
 

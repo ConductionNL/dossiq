@@ -13,13 +13,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
-use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -38,6 +39,16 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses \OCA\Dossiq\Service\Zgw\RuleFlags
  * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperations
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwResourceWrite
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteRules
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwWriteStore
  */
 class ZgwCreateDropsCallerIdentityTest extends TestCase {
 
@@ -59,16 +70,6 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 					'_directFields' => ['id' => 'victim-1', 'uuid' => 'victim-1', '@self' => ['id' => 'victim-1'], 'statusTypes' => ['st-1']],
 				],
 			]
-		);
-
-		$service = new ZgwService(
-			zgwMappingService: $mappings,
-			paginationHelper: $this->createMock(originalClassName: ZgwPaginationHelper::class),
-			documentService: $this->createMock(originalClassName: ZgwDocumentService::class),
-			notificationService: $this->createMock(originalClassName: NotificatieService::class),
-			businessRulesService: $rules,
-			credentials: $this->createMock(originalClassName: ApiCredentialResolver::class),
-			logger: new NullLogger(),
 		);
 
 		$objects = new class () {
@@ -102,12 +103,19 @@ class ZgwCreateDropsCallerIdentityTest extends TestCase {
 				return ['title' => (string)($input['omschrijving'] ?? '')];
 			}
 		};
+		$service = new ZgwService(
+			zgwMappingService: $mappings,
+			notifications: $this->createMock(originalClassName: ZgwNotifications::class),
+			operations: new ZgwResourceOperationsFactory(pagination: $this->createMock(originalClassName: ZgwPaginationHelper::class), rules: $rules, logger: new NullLogger()),
+			callerAuth: $this->createMock(originalClassName: ZgwCallerAuth::class),
+			logger: new NullLogger(),
+			fieldMapping: new ZgwFieldMapping(mappingService: $mapper),
+		);
 		(new ReflectionProperty(class: ZgwService::class, property: 'objectService'))->setValue(objectOrValue: $service, value: $objects);
-		(new ReflectionProperty(class: ZgwService::class, property: 'mappingService'))->setValue(objectOrValue: $service, value: $mapper);
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: ['omschrijving' => 'Nieuw zaaktype']);
 
-		$service->handleCreate(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
+		$service->resources()->create(request: $request, zgwApi: 'catalogi', resource: 'zaaktypen', caseClosed: null, hasForceer: true);
 
 		$this->assertCount(expectedCount: 1, haystack: $objects->saved);
 		$this->assertSame(expected: ['title' => 'Nieuw zaaktype', 'statusTypes' => ['st-1']], actual: $objects->saved[0]['object']);

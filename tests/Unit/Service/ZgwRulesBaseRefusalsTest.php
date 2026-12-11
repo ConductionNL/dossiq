@@ -35,7 +35,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwRulesBaseRefusalsTest extends TestCase {
 
@@ -44,7 +45,7 @@ class ZgwRulesBaseRefusalsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testATypeUrlWithoutAUuidIsABadUrl(): void {
 		$this->assertSame(
@@ -63,7 +64,7 @@ class ZgwRulesBaseRefusalsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnInformatieobjectUrlThatIsNoUrlIsRefused(): void {
 		$this->assertSame(
@@ -82,7 +83,7 @@ class ZgwRulesBaseRefusalsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnExternalUrlThatIsNoUrlIsRefused(): void {
 		$rules = $this->rules();

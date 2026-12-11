@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Service\Kcc;
  * holds a record whose owner field names them; a caller who sees every agent
  * holds them all.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class KccCaller {
 
@@ -51,7 +51,7 @@ final class KccCaller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function seesEveryAgent(): bool {
 		return $this->seesEveryAgent;
@@ -64,7 +64,7 @@ final class KccCaller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function holds(string $ownerRef): bool {
 		return $this->seesEveryAgent === true || $ownerRef === $this->agentId;
@@ -78,7 +78,7 @@ final class KccCaller {
 	 *
 	 * @return array<string, mixed> The filters to search with.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function scoped(array $query, string $ownerField): array {
 		if ($this->seesEveryAgent === false) {

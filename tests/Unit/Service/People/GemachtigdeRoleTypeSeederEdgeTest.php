@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Dossiq\Service\People\GemachtigdeRoleTypeSeeder
  * @uses \OCA\Dossiq\Service\People\RoleTypeStore
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class GemachtigdeRoleTypeSeederEdgeTest extends TestCase {
 

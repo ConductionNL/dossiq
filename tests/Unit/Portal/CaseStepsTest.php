@@ -201,4 +201,29 @@ class CaseStepsTest extends TestCase {
 		$this->assertCount(5, $steps);
 		$this->assertArrayNotHasKey('date', $steps[0]);
 	}//end testNoStatusTypesMeansNoStepsAndABadHistoryCostsOnlyTheDates()
+/**
+	 * In English the steps read their English public labels, fold as in
+	 * Dutch, and a status with a Dutch-only public label reads it in Dutch,
+	 * never its handler name in English.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testTheStepsReadInTheReadersLanguage(): void {
+		$statuses = [
+			['id' => 's1', 'order' => 1, 'name' => ['nl' => 'Ontvangen', 'en' => 'Received'], 'publicLabel' => ['nl' => 'Ontvangen', 'en' => 'Received']],
+			['id' => 's2', 'order' => 2, 'name' => ['nl' => 'Zoeken', 'en' => 'Searching'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'In progress']],
+			['id' => 's3', 'order' => 3, 'name' => ['nl' => 'Derden', 'en' => 'Third parties'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'Being handled']],
+			['id' => 's4', 'order' => 4, 'name' => ['nl' => 'Toets B', 'en' => 'Check B'], 'publicLabel' => ['nl' => 'Besluit']],
+		];
+
+		$english = (new CaseSteps())->forCase(case: ['status' => 's3'], statusTypes: $statuses, language: 'en_GB');
+		$this->assertSame(['Received', 'In progress', 'Besluit'], array_column($english, 'label'));
+		$this->assertSame('current', $english[1]['state']);
+		$this->assertArrayNotHasKey('key', $english[0]);
+
+		$dutch = (new CaseSteps())->forCase(case: ['status' => 's3'], statusTypes: $statuses);
+		$this->assertSame(['Ontvangen', 'In behandeling', 'Besluit'], array_column($dutch, 'label'));
+	}//end testTheStepsReadInTheReadersLanguage()
 }//end class

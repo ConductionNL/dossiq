@@ -5,7 +5,7 @@
  * The admin page keeps the open tab in the fragment; an older ?tab= address
  * still opens its tab and its section.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 
 import fs from 'fs'

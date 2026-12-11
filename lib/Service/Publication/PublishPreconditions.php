@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\Assessment\NothingToDisclose;
  * pages-seen reader nothing waits for a page, and without the nothing-to-disclose
  * reader an empty disclosable set is refused.
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class PublishPreconditions {
 
@@ -55,7 +55,7 @@ class PublishPreconditions {
 	 *                                                   required ones.
 	 * @param NothingToDisclose|null  $nothingToDisclose Whether the case records that nothing can be made public.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly ?PagesSeenInterface $pagesSeen = null,
@@ -71,7 +71,7 @@ class PublishPreconditions {
 	 *
 	 * @return array<string, list<int>> The unseen pages by document; empty without the pages-seen reader.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 */
 	public function unseenPages(string $caseId): array {
@@ -91,7 +91,7 @@ class PublishPreconditions {
 	 *
 	 * @return array<string, mixed>|null The refusal.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function deliveryRefusal(array $case, string $caseId, array $delivery): ?array {
 		$refusal = $this->documentCheck->refusal(documents: $delivery['documents']);

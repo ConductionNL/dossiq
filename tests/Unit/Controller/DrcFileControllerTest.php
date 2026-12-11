@@ -22,30 +22,51 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
 use OCA\Dossiq\Controller\DrcFileController;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * @covers \OCA\Dossiq\Controller\DrcFileController
  * @uses   \OCA\Dossiq\Controller\DrcController
  * @uses   \OCA\Dossiq\Controller\ZgwController
  * @uses   \OCA\Dossiq\Controller\Support\DrcDocumentActs
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentDownload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class DrcFileControllerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -118,14 +139,18 @@ class DrcFileControllerTest extends TestCase {
 	public function testEveryFileRouteStopsAtTheToken(): void {
 		$refused = new JSONResponse(data: ['code' => 'not_authenticated'], statusCode: 401);
 		$zgw     = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('validateJwtAuth')->willReturn($refused);
-		$zgw->expects($this->never())->method('getObjectService');
+		$this->authOf($zgw)->method('refusal')->willReturn($refused);
+		$this->bridgeOf($zgw)->expects($this->never())->method('objectService');
 
-		$files = new DrcFileController(
+		$files = DrcControllers::files(
 			appName: 'dossiq',
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $zgw,
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$this->assertSame(expected: $refused, actual: $files->download(uuid: 'd-1'));

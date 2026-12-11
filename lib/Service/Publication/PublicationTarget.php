@@ -55,7 +55,7 @@ final class PublicationTarget {
 	 *
 	 * @return ObjectFindOptions
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function findOptions(): ObjectFindOptions {
 		return new ObjectFindOptions(register: $this->register, schema: $this->schema);
@@ -68,7 +68,7 @@ final class PublicationTarget {
 	 *
 	 * @return ObjectSaveOptions
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function saveOptions(?string $uuid): ObjectSaveOptions {
 		return new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema), uuid: $uuid);

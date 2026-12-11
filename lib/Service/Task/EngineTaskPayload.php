@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Task;
  * every call to the engine and this class keeps the field mapping. The
  * reasons for each field are on {@see EngineTaskGateway::toEnginePayload()}.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class EngineTaskPayload {
 
@@ -48,6 +48,12 @@ final class EngineTaskPayload {
         // loses the date it was completed on, and reconciliation has
         // to read that from the register row while both stores exist.
         'priority'       => 'priority',
+        // An advice task's kind, performer type and requester (advice-onto-task D2),
+        // and the outcome a moved row was closed with (4.6).
+        'kind'           => 'kind',
+        'outcome'        => 'outcome',
+        'performerType'  => 'performerType',
+        'requester'      => 'requester',
         'workflowStepId' => 'workflowStepId',
         'flowRun'        => 'runUuid',
         'flowNode'       => 'nodeId',
@@ -62,7 +68,8 @@ final class EngineTaskPayload {
      *
      * @return array<string, mixed> The engine payload.
      *
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+     * @spec openspec/changes/advice-onto-task/design.md
      */
     public function build(array $task, string $caseId): array {
         $payload = [

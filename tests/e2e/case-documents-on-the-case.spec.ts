@@ -370,6 +370,16 @@ test.describe('Documents live on the case', () => {
 		await expect(page.getByTestId('cn-files-browser-upload-button')).toHaveText(
 			/^\s*(Add files|Bestanden toevoegen)\s*$/,
 		)
+		// The hint stands UNDER A LIST, so CnFilesBrowser draws it only when the
+		// folder holds something; an empty folder shows the empty state instead.
+		// The row is the file the first test in this file dropped. When that
+		// upload was refused (OpenRegister refuses every upload until
+		// files_antivirus has a working scanner, REQ-UMS-001) the folder is
+		// empty and this says so, instead of failing on a missing hint.
+		await expect(
+			page.locator(`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`),
+			'the case folder holds the file the first test dropped; without it there is no list to stand under',
+		).toHaveCount(1, { timeout: 20_000 })
 		await expect(page.getByTestId('cn-files-browser-drop-hint')).toHaveText(
 			/(Or drag files onto this list\.|Of sleep bestanden op deze lijst\.)/,
 		)
@@ -446,9 +456,11 @@ test.describe('Documents live on the case', () => {
 		await expect(
 			page.getByTestId('cn-files-browser-linked-open').locator('a'),
 		).toHaveAttribute('href', /\/f\/\d+/)
+		// The signed-in download route (REQ-ZAK-009b, #9483); the ZGW DRC URL is
+		// for ZGW clients with a token and signs a session user out.
 		await expect(
 			page.getByTestId('cn-files-browser-linked-download').locator('a'),
-		).toHaveAttribute('href', /enkelvoudiginformatieobjecten/)
+		).toHaveAttribute('href', /\/api\/informatieobjecten\/[0-9a-f-]{36}\/download$/)
 		await expect(page.getByTestId('cn-files-browser-action-rename')).toHaveCount(
 			0,
 		)

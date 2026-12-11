@@ -12,19 +12,25 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Support;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Zgw\ZgwOutboundMapping;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The row trait, through a minimal host class.
  *
  * @covers \OCA\Dossiq\Support\MapsZgwRows
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZrcUsageRights
  */
 final class MapsZgwRowsTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The ZGW service the host delegates to.
@@ -46,10 +52,12 @@ final class MapsZgwRowsTest extends TestCase {
 	/**
 	 * A host composing the trait, exposing its private methods.
 	 *
+	 * @param LoggerInterface|null $logger The logger the host writes to; a silent mock when null.
+	 *
 	 * @return object The host.
 	 */
-	private function host(): object {
-		return new class($this->zgwService) {
+	private function host(?LoggerInterface $logger = null): object {
+		return new class($this->zgwService, $logger ?? $this->createMock(LoggerInterface::class)) {
 			use MapsZgwRows;
 			use NormalisesObjectRows;
 
@@ -57,9 +65,11 @@ final class MapsZgwRowsTest extends TestCase {
 			 * Constructor.
 			 *
 			 * @param ZgwServiceInterface $zgwService The ZGW service.
+			 * @param LoggerInterface     $logger     The logger the trait writes failures to.
 			 */
 			public function __construct(
 				private readonly ZgwServiceInterface $zgwService,
+				private readonly LoggerInterface $logger,
 			) {
 			}//end __construct()
 
@@ -83,7 +93,7 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testFilteredRowsSearchTheMappedRegister(): void {
-		$this->zgwService->method('translateQueryParams')->willReturn(['case' => 'c1']);
+		$this->mappingOf($this->zgwService)->method('queryFilters')->willReturn(['case' => 'c1']);
 		$objectService = new class {
 			/**
 			 * The parameters the last query was built from.
@@ -134,9 +144,9 @@ final class MapsZgwRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutboundRowsMapEachRow(): void {
-		$this->zgwService->expects($this->once())->method('createOutboundMapping')->willReturn(new \stdClass());
-		$this->zgwService->method('applyOutboundMapping')->willReturnCallback(
-			static fn (array $objectData, object $mapping, array $mappingConfig, string $baseUrl): array => ['url' => $baseUrl . '/' . $objectData['id']]
+		$this->mappingOf($this->zgwService)->expects($this->once())->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturnCallback(
+			static fn (array $objectData, ZgwOutboundMapping $outbound): array => ['url' => $outbound->baseUrl . '/' . $objectData['id']]
 		);
 
 		$rows = $this->host()->call('outboundRows', ['rows' => [['id' => 'a'], ['id' => 'b']], 'mappingConfig' => [], 'baseUrl' => 'https://x']);
@@ -152,8 +162,7 @@ final class MapsZgwRowsTest extends TestCase {
 	public function testFailuresAreLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('error')->with('X: boom');
-		$this->zgwService->method('getLogger')->willReturn($logger);
-		$host = $this->host();
+		$host = $this->host(logger: $logger);
 		$e = new \RuntimeException('boom');
 
 		$server = $host->call('loggedServerError', ['logPrefix' => 'X: ', 'e' => $e]);

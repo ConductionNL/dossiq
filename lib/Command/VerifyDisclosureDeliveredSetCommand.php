@@ -31,6 +31,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Override;
 
 /**
  * Verify one delivered set and print every item.
@@ -57,6 +58,7 @@ class VerifyDisclosureDeliveredSetCommand extends Command {
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-set-is-re-verifiable-req-wds-003
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:woo:verify-delivered-set')
 			->setDescription('Check that the files of a delivered Woo set are still the files that went out.')
@@ -73,6 +75,7 @@ class VerifyDisclosureDeliveredSetCommand extends Command {
 	 *
 	 * @spec openspec/specs/woo-delivered-set/spec.md#requirement-a-set-is-re-verifiable-req-wds-003
 	 */
+	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set = $this->verifier->find(setId: (string)$input->getArgument('setId'));
 		if ($set === null) {

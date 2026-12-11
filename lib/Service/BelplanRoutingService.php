@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Routes inbound calls onto available specialists per belplan.
@@ -99,6 +100,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[Override]
 	public function routeCall(string $phoneNumber, string $menuSelection): array {
 		$belplan = $this->getActiveBelplan(phoneNumber: $phoneNumber);
 		if ($belplan === null) {
@@ -106,7 +108,10 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 		}
 
 		$vaardigheid = $this->resolveVaardigheid(belplan: $belplan, menuSelection: $menuSelection);
-		$specialists = $this->getSpecialistBeschikbaarheid(vaardigheid: $vaardigheid);
+		// The plan routes to every specialist with the skill, so the agent
+		// routing the call reads the availability past their RBAC (within the
+		// organisation), as the plans themselves are read in loadBelplannen().
+		$specialists = $this->availability(vaardigheid: $vaardigheid, pastReadRules: true);
 
 		$available = self::availableByQueue(specialists: $specialists);
 
@@ -194,7 +199,20 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T06
 	 */
+	#[Override]
 	public function getSpecialistBeschikbaarheid(string $vaardigheid = ''): array {
+		return $this->availability(vaardigheid: $vaardigheid, pastReadRules: false);
+	}//end getSpecialistBeschikbaarheid()
+
+	/**
+	 * The availability records for a vaardigheid, read with or past the caller's RBAC.
+	 *
+	 * @param string $vaardigheid   The vaardigheid / expertise code, empty for all.
+	 * @param bool   $pastReadRules Whether to read past the caller's RBAC (routing only), within the organisation.
+	 *
+	 * @return array<int, array<string, mixed>> The availability records.
+	 */
+	private function availability(string $vaardigheid, bool $pastReadRules): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
 			return [];
@@ -207,7 +225,16 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 		}
 
 		try {
-			$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+			if ($pastReadRules === true) {
+				$results = $this->searchObjectsAsArraysPastReadRules(
+					objectService: $objectService,
+					register: $register,
+					schema: $schema,
+					filters: ['_limit' => 200]
+				);
+			} else {
+				$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+			}
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to fetch specialist beschikbaarheid: ' . $e->getMessage(),
@@ -217,7 +244,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 		}
 
 		return $this->withExpertise(results: $results, vaardigheid: $vaardigheid);
-	}//end getSpecialistBeschikbaarheid()
+	}//end availability()
 
 	/**
 	 * The availability records, kept only when they list the vaardigheid (all of them for an empty one).
@@ -324,7 +351,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	}//end estimateWait()
 
 	/**
-	 * Load all belplan records.
+	 * Load all belplan records, for routing only.
 	 *
 	 * @return array<int, array<string, mixed>> The belplan records.
 	 */
@@ -334,9 +361,17 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 			return [];
 		}
 
+		// Belplannen are configuration, not personal data, and routing a call
+		// needs every active plan: read past the caller's RBAC (the agent who
+		// routes holds no read grant on belplan), within the organisation.
 		[$objectService, $register, $schema] = $source;
 		try {
-			$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
+			$results = $this->searchObjectsAsArraysPastReadRules(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				filters: ['_limit' => 200]
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to load belplannen: ' . $e->getMessage(),
@@ -391,7 +426,7 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray($result): array {
 		return (new CastArray())->toArray(value: $result);

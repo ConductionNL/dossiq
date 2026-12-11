@@ -8,7 +8,7 @@
   editor, download as JSON), its first active checklist as the phone shows
   it, and the DSO field mapping, which integriq keeps.
 
-  @spec openspec/changes/vth-cases-run-end-to-end
+  @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 -->
 <template>
 	<div class="dq-workflows-band" data-testid="package-workflows-band">

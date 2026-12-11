@@ -3,7 +3,7 @@
 /**
  * Which moves a case offers, and which it withholds and why.
  *
- * Split out of {@see \OCA\Dossiq\Service\StatusTransitionService} because the
+ * Split out of the former `StatusTransitionService` because the
  * per-transition decision grew a fifth question and pushed that class over
  * PHPMD's complexity ceiling. The split is not an arithmetic dodge: the
  * questions asked here, is this move from the right status, is its destination
@@ -255,8 +255,7 @@ class OfferedTransitions {
 			// Additive, and empty for every template shipped today: the
 			// documented StatusTransition shape carries no `description`. It is
 			// published so a template that does write one reaches
-			// CaseActionProvider, which has no other sight of the transition
-			// definition.
+			// the case page's move list.
 			'description' => (string)($transition['description'] ?? ''),
 			// The sentence an administrator wrote for the moment of choosing,
 			// which is the only moment guidance is worth anything. Empty

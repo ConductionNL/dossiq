@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\CaseStepReroute
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseStepRerouteTest extends TestCase {
 
@@ -113,4 +113,39 @@ final class CaseStepRerouteTest extends TestCase {
 
 		$this->assertSame(expected: [['stepId' => 's-1', 'order' => 4, 'assignees' => ['anna']]], actual: $affected);
 	}//end testTheHandedInConversionsReadTheCaseAndItsSteps()
+
+	/**
+	 * A case id OpenRegister does not know is refused as 404, and no rule is resolved.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCaseIsNotFound(): void {
+		$objects = new class {
+			/**
+			 * No object has any id.
+			 *
+			 * @param string            $id      The id.
+			 * @param ObjectFindOptions $options Where to look.
+			 *
+			 * @return object
+			 */
+			public function find(string $id, ObjectFindOptions $options): object {
+				throw new \OCP\AppFramework\Db\DoesNotExistException('No object ' . $id);
+			}
+		};
+		$resolver = $this->createMock(originalClassName: RoleResolverServiceInterface::class);
+		$resolver->expects($this->never())->method('resolve');
+
+		try {
+			(new CaseStepReroute(settingsService: $this->settings(objectService: $objects), resolver: $resolver))->affectedSteps(
+				caseId: 'made-up',
+				toArray: static fn (mixed $value): array => (array)$value,
+				decodeSteps: static fn (mixed $value): array => []
+			);
+			$this->fail(message: 'an unknown case must be refused');
+		} catch (\OCA\Dossiq\Exception\RefusedException $e) {
+			$this->assertSame(expected: 404, actual: $e->getStatus());
+			$this->assertSame(expected: 'case-not-found', actual: $e->getRule());
+		}
+	}//end testAnUnknownCaseIsNotFound()
 }//end class

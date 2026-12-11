@@ -196,7 +196,7 @@ v-if="showsChanges"
 <script>
 import { CnBulkJobProgress, CnDialog, CnSelectionScope } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -367,15 +367,15 @@ export default {
 			const count = this.caseIds.length
 
 			if (this.mode === 'suspend') {
-				return t('dossiq', 'Suspend {count} cases', { count })
+				return n('dossiq', 'Suspend {count} case', 'Suspend {count} cases', count, { count })
 			}
 
 			if (this.mode === 'resume') {
-				return t('dossiq', 'Resume {count} cases', { count })
+				return n('dossiq', 'Resume {count} case', 'Resume {count} cases', count, { count })
 			}
 
 			if (this.mode === 'extend') {
-				return t('dossiq', 'Extend the term of {count} cases', { count })
+				return n('dossiq', 'Extend the term of {count} case', 'Extend the term of {count} cases', count, { count })
 			}
 
 			return t('dossiq', 'Other status')
@@ -390,7 +390,7 @@ export default {
 		 */
 		eyebrow() {
 			return this.isTransition
-				? t('dossiq', '{count} cases selected · see first what changes', { count: this.caseIds.length })
+				? n('dossiq', '{count} case selected · see first what changes', '{count} cases selected · see first what changes', this.caseIds.length, { count: this.caseIds.length })
 				: ''
 		},
 
@@ -412,7 +412,7 @@ export default {
 		 * @spec openspec/specs/case-bulk-status-transition/spec.md#requirement-the-status-dialog-shows-what-changes
 		 */
 		changesTitle() {
-			return t('dossiq', 'What changes: {count} cases', { count: this.changeRows.length })
+			return n('dossiq', 'What changes: {count} case', 'What changes: {count} cases', this.changeRows.length, { count: this.changeRows.length })
 		},
 
 		/**
@@ -445,7 +445,7 @@ export default {
 		 * @spec openspec/specs/case-bulk-status-transition/spec.md#requirement-the-result-names-every-changed-case
 		 */
 		resultTitle() {
-			return t('dossiq', '{applied} of {total} cases changed', { applied: this.job.counts.applied, total: this.job.total })
+			return n('dossiq', '{applied} of {total} case changed', '{applied} of {total} cases changed', this.job.total, { applied: this.job.counts.applied, total: this.job.total })
 		},
 
 		/**

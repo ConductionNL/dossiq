@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
  * @covers \OCA\Dossiq\Service\Import\RecordValues
  * @uses   \OCA\Dossiq\Service\CaseDateNormaliser
- * @uses \OCA\Dossiq\Service\Import\RecordMappingRun
+ * @covers \OCA\Dossiq\Service\Import\RecordMappingRun
  */
 class RecordCaseMappingTest extends TestCase {
 

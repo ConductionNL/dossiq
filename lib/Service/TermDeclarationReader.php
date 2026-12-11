@@ -82,7 +82,7 @@ class TermDeclarationReader {
 	 *               suspensionAllowed: bool, extensionAllowed: bool, statutoryTermDefinition: string}
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	public function forCaseType(string $caseTypeId): array {
 		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId);

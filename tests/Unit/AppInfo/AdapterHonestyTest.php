@@ -104,6 +104,7 @@ class NotAnAdapter {
  * @uses \OCA\Dossiq\Service\DecisionDocument\FilinqTemplateEngineAdapter
  * @uses \OCA\Dossiq\Service\Registrar\ConfiguredAdapter
  * @uses \OCA\Dossiq\Service\DecisionDocument\TemplateAdapterChoice
+ * @uses \OCA\Dossiq\Service\Registrar\AdapterBinding
  */
 class AdapterHonestyTest extends TestCase {
 

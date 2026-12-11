@@ -42,6 +42,7 @@ use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Thin HTTP client for Hermiq's local case-assistant-surface API.
@@ -83,6 +84,7 @@ class HermiqAssistantClient implements HermiqAssistantClientInterface {
 	 *
 	 * @spec openspec/specs/case-assistant-via-hermiq/spec.md
 	 */
+	#[Override]
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForUser('hermiq');
 	}//end isAvailable()

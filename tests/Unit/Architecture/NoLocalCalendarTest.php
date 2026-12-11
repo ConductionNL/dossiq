@@ -34,7 +34,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 declare(strict_types=1);
@@ -156,7 +156,7 @@ class NoLocalCalendarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testNoFileUnderLibHoldsACalendar(): void {
 		$unexcused = array_values(array_diff($this->holders(), $this->allowlisted()));
@@ -180,7 +180,7 @@ class NoLocalCalendarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testTheAllowlistHoldsNoFileThatHasStoppedHoldingOne(): void {
 		$stale = array_values(array_diff($this->allowlisted(), $this->holders()));
@@ -198,7 +198,7 @@ class NoLocalCalendarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testEveryEntryNamesItsRetirement(): void {
 		foreach (($this->allowlist()['entries'] ?? []) as $entry) {
@@ -228,7 +228,7 @@ class NoLocalCalendarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAFileThatOnlyNamesHolidaysIsNotAHolder(): void {
 		$source = (string)file_get_contents(self::ROOT.'/lib/Service/Term/WorkingDayRoll.php');
@@ -245,7 +245,7 @@ class NoLocalCalendarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testTheOneRealCalendarIsFound(): void {
 		$this->assertContains('lib/Service/WorkingDayCalculator.php', $this->holders());

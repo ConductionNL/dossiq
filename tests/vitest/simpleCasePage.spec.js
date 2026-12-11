@@ -109,9 +109,11 @@ describe('the stage', () => {
 		const calculation =
 			caseSchema.configuration['x-openregister-calculations'].statusRole
 		expect(calculation.materialise).toBe(true)
-		// No coalesce: a status without a role must leave the stage EMPTY, so
-		// the page degrades instead of pretending the case is in handling.
-		expect(calculation.expression).toEqual({ prop: '@ref.statusType.role' })
+		// Never another role: a status without a role must leave the stage
+		// EMPTY, so the page degrades instead of pretending the case is in
+		// handling. The empty-string fallback (#9446) clears the role a
+		// previous status left; a bare null would keep it.
+		expect(calculation.expression).toEqual({ coalesce: [{ prop: '@ref.statusType.role' }, ''] })
 		expect(caseSchema.properties.statusRole).toMatchObject({
 			type: 'string',
 			readOnly: true,
@@ -271,7 +273,7 @@ describe('the stage', () => {
 describe('the actions', () => {
 	const ids = original.headerActions.map((action) => action.id)
 
-	it('patches only actions that exist, and leaves none of the 55 unplaced', () => {
+	it('patches only actions that exist, and leaves none of the 59 unplaced', () => {
 		const patched = Object.keys(overlay.configPatch.headerActions)
 		for (const id of patched) {
 			expect(ids, id).toContain(id)
@@ -303,10 +305,12 @@ describe('the actions', () => {
 		// 52: Record award decision (award-propose) joined Case beside Score bid (tenders-run-on-the-tender-case-type 3.2).
 		// 53: Impose recovery joined Case beside Settle grant (grant-cases-from-application-to-settlement 1.2b).
 		// 55: Pay an advance and Record finding joined Case (case-type-declares-its-header-actions 2).
-		expect(placed).toHaveLength(55)
+		// 56: Record minutes joined Case (board DqComplaints 'Verslag vastleggen', complaints-are-a-case-type).
+		// 59: Initial, Initial with a remark and Back to the writer joined Case (board DqNota, nota-paraaf-route-actions).
+		expect(placed).toHaveLength(59)
 		expect(count('quick')).toBe(3)
 		expect(count('top')).toBe(1)
-		expect(count('Case')).toBe(40)
+		expect(count('Case')).toBe(44)
 		expect(count('Publication')).toBe(4)
 		expect(count('Dossier')).toBe(5)
 		expect(count('admin')).toBe(2)
@@ -414,7 +418,7 @@ describe('the tabs', () => {
 		// Besluiten, Historie, Meer).
 		expect(
 			strip.tabs.filter((tab) => tab.overflow).map((tab) => tab.label),
-		).toEqual(['Advances', 'Notes', 'Parties', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
+		).toEqual(['Advances', 'Notes', 'Parties involved', 'Decisions', 'Related', 'Fees and payments', 'Merge into one PDF', 'Archiving', 'Knowledge', 'Publication', 'Review'])
 		// Proposals is not a fixed overflow tab: it shows while proposals wait
 		// (feat/case-proposals-tab), checked in caseProposalsTabInStrip.spec.js.
 		expect(strip.tabs.find((tab) => tab.label === 'Proposals').visibleWhen.appInstalled).toBe('portaliq')
@@ -432,10 +436,10 @@ describe('the tabs', () => {
 		expect(relatedTab.widgetIds[0]).toBe('case-related-cases-card')
 		// planninq's Projecten card is the board's own, not one of the related panel's sections.
 		expect(relatedTab.widgetIds).toContain('case-projects-card')
-		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card')
+		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference')
 		expect(sectionCards.map((id) => id.replace(/-card$/, ''))).toEqual(['case-related', 'case-sub-cases', 'case-objects', 'case-programme'])
 		// The object-type link is a link under the objects, as the board draws it.
-		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
+		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
 		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).
@@ -446,10 +450,10 @@ describe('the tabs', () => {
 		expect(chain.content.rowAction).toMatchObject({ endpoint: '/apps/dossiq/api/beschikkingen/{id}/successor?decisionType=amendment', method: 'POST', labels: { field: 'state', map: { replaced: '', draft: '' } } })
 		expect(chain.content.pill.cases.map((entry) => entry.label)).toEqual(['In force now', 'Replaced by {replacedBy}', 'Replaced'])
 		const advice = simple.widgets.find((widget) => widget.id === 'case-advice-requests')
-		expect(advice.content).toMatchObject({ register: 'dossiq', schema: 'adviesAanvraag', filter: { case: '@objectId' } })
+		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
 		// The Betrokkenen tab holds the people panel's sections as cards (DqCaseParties).
 		const peopleSections = find(original, 'case-people-panel').content.sections.map((section) => section.widget.id)
-		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties')
+		const peopleTab = strip.tabs.find((tab) => tab.label === 'Parties involved')
 		// Toegang, the case's access links, and the shares outside the organisation are the simple page's own cards after them.
 		expect(peopleTab.widgetIds.slice(-2)).toEqual(['case-access-card', 'case-shares-card'])
 		expect(peopleTab.widgetIds.slice(0, -2).map((id) => id.replace(/-card$/, '')).sort()).toEqual([...peopleSections].sort())
@@ -603,14 +607,24 @@ describe('the tabs', () => {
 		added.push('case-grant-recovery')
 		added.push('case-grant-evidence')
 		added.push('case-overview-sections')
+		// voorbeeldzaken-nota-board 5b (board DqNota Documenten): the case's documents, a card of the Overview tab a case type lists.
+		added.push('case-documents-list')
+		// voorbeeldzaken-nota-board 5c (board DqNota Parafen): the case's sign-off route as decidiq holds it, a card of the Overview tab a case type lists.
+		added.push('case-approval-route')
 		// social-domain-consent-and-safeguards 5.2: DqSocialDomain's meeting panel, a card of the Case meeting tab.
 		added.push('case-social-meeting-panel')
 		// complaints-are-a-case-type REQ-CMP-CT-08: a case type's other open cases about to expire and expired, a card of the Overview tab.
 		added.push('case-type-terms-at-risk')
 		// tenders-run-on-the-tender-case-type: the lots and questions tabs, and the evaluation and award cards of Overview.
 		added.push('case-tender-lots', 'case-tender-questions', 'case-tender-ranking', 'case-tender-award', 'case-tender-notices')
+		// tenders-run-on-the-tender-case-type 4.2 (board DqTender 'Wezenlijke wijziging na publicatie'): the material-change notice, a card of Overview.
+		added.push('case-tender-material-change')
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
+		// Board DqZaakHistorie (#5378): the failed automatic actions, the History tab's last card.
+		added.push('case-failed-actions')
+		// case-management REQ-CM-50: the split note and a link to the new case, second in the Related tab of a split original.
+		added.push('case-split-reference')
 		expect(others(simple)).toEqual(others(original))
 		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).
@@ -621,7 +635,8 @@ describe('the tabs', () => {
 			_contentNote: expect.any(String),
 			content: {
 				...find(original, 'case-banner-stack').content,
-				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories'),
+				// The full profile's milestone strip (case-milestone-progress) is not on this card: DqCase's Status card draws no Voortgang.
+				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories' && section.widget?.id !== 'case-milestone-progress'),
 			},
 		})
 		// Its attention strip asks the reason behind one button, with the board's hint.
@@ -686,12 +701,20 @@ describe('the tabs', () => {
 		expect(simple.showTypeEyebrow).toBe(false)
 		// The trail ends in the case number, as DqCase draws "Alle zaken / 2026-0082".
 		// A sub-case carries its parent's number between the two (deelzaak-support).
+		// A complaint's trail names the Complaints view instead, as DqComplaints
+		// draws "Klachten / <number>" (#7820); exactly one of the two shows.
+		const complaint = { field: 'caseTypeIdentifier', value: 'klacht-behandeling' }
 		expect(simple.breadcrumb).toEqual([
-			{ label: 'All cases', route: 'Cases', currentField: 'identifier', separator: '/' },
+			{ label: 'All cases', route: 'Cases', currentField: 'identifier', separator: '/', visibleWhen: { ...complaint, op: 'neq' } },
+			{ label: 'Complaints', route: 'Cases', query: { savedView: 'default:complaints' }, currentField: 'identifier', separator: '/', visibleWhen: { ...complaint, op: 'eq' } },
 			{ parent: 'parentCase', labelField: 'identifier', route: 'CaseDetail' },
 		])
 		expect(original.showTypeEyebrow).toBeUndefined()
-		expect(original.breadcrumb).toEqual(simple.breadcrumb)
+		// The full profile keeps the one trail, the simple page's without its complaint fork.
+		expect(original.breadcrumb).toEqual([
+			{ label: 'All cases', route: 'Cases', currentField: 'identifier', separator: '/' },
+			{ parent: 'parentCase', labelField: 'identifier', route: 'CaseDetail' },
+		])
 		expect(casePage(simpleFile).route).toBeDefined()
 		expect(
 			build(simpleFile).pages.some(
@@ -785,8 +808,18 @@ describe('the tabs', () => {
 describe('the header and the side column', () => {
 	it('reads the pills and the cards from fields the case carries', () => {
 		expect(onTheCase(simple.statusPill.field)).toBe(true)
-		expect(onTheCase(simple.breadcrumb[0].currentField)).toBe(true)
-		expect(onTheCase(simple.breadcrumb[1].labelField)).toBe(true)
+		// Every crumb reads a field the case carries: the list crumbs (All cases,
+		// or Complaints for a complaint) end in the case number, the parent crumb
+		// names the parent's number, and the fork reads the case's type identifier.
+		for (const crumb of simple.breadcrumb) {
+			const field = crumb.currentField ?? crumb.labelField
+			expect(field, crumb.label ?? crumb.parent).toBeTruthy()
+			expect(onTheCase(field), field).toBe(true)
+			if (crumb.visibleWhen) {
+				expect(onTheCase(crumb.visibleWhen.field), crumb.visibleWhen.field).toBe(true)
+			}
+		}
+		expect(simple.breadcrumb.at(-1).labelField).toBe('identifier')
 		expect(onTheCase(simple.typePill.field)).toBe(true)
 		// The cards every case shows; the case-type cards are gated and checked below.
 		const cards = simple.sideColumn.filter((card) => typeof card === 'object' && !card.visibleWhen && card.type !== 'banner')
@@ -859,12 +892,12 @@ describe('the header and the side column', () => {
 	it('adds the tabs of a case type domain only for that category, each over records linked to this case', () => {
 		const find = (config, id) => config.widgets.find((widget) => widget.id === id)
 		const tabs = find(simple, 'case-panels').content.tabs
-		// Proposals is gated on waiting proposals and Synced from on integriq's
-		// provenance, not on a case type domain.
+		// Proposals is gated on waiting proposals, Synced from on integriq's
+		// provenance and Calls on integriq's call log, not on a case type domain.
 		// Investigation lists the case's own answer (investigationStepsTab.spec.js), not linked records.
 		// A grant case's Reports tab is a stack of the grant's own cards
 		// (grantAccountability.spec.js), not one list of linked records.
-		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
+		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-calls-panel', 'case-investigation-steps'].includes(tab.widgetId))
 		// A tab that stacks a panel over its list names itself by its id
 		// (Case meeting: DqSocialDomain's meeting panel over every meeting).
 		expect(gated.map((tab) => tab.widgetId || tab.id)).toEqual([
@@ -893,6 +926,12 @@ describe('the header and the side column', () => {
 		for (const tab of gated) {
 			const list = find(simple, tab.widgetId || tab.id)
 			expect(list.type).toBe('object-list')
+			if (list.id === 'case-tender-lots') {
+				// A tender's lots are its sub-cases of the tender's own case type,
+				// so a Consensusoverleg sub-case is no lot (#8014, REQ-EVA-004).
+				expect(list.content.filter).toEqual({ parentCase: '@objectId', caseType: '@object.caseType' })
+				continue
+			}
 			expect(Object.values(list.content.filter)).toEqual(['@objectId'])
 		}
 		// Subsidy records name the application, not the case: they are reached

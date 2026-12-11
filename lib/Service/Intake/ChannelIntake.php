@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Opens a case for a routed channel message, or refuses it in writing.
@@ -107,12 +108,14 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param IntakeLog           $log             The surface, and the duplicate ledger.
 	 * @param LoggerInterface     $logger          Logger.
 	 * @param MessageFacts        $facts           What a routed message says about itself.
+	 * @param RoutedFilesFiling|null $files        Files the message's files on the case it opens.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IntakeLog $log,
 		private readonly LoggerInterface $logger,
 		private readonly MessageFacts $facts,
+		private readonly ?RoutedFilesFiling $files = null,
 	) {
 	}//end __construct()
 
@@ -128,6 +131,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
+	#[Override]
 	public function isForACase(string $targetSchema): bool {
 		$target = strtolower(trim($targetSchema));
 		if ($target === '') {
@@ -145,12 +149,14 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param array<string, mixed> $message       The message, as integriq stored it.
 	 * @param array<string, mixed> $targetPayload The rule's field mapping, already applied.
 	 * @param string               $ruleName      The rule that matched, for the log.
+	 * @param array<int, mixed>    $files         The message's attachments and media, bytes included; filed on a case it opens.
 	 *
 	 * @return string The case id, or '' when no case was opened.
 	 *
 	 * @spec openspec/specs/intake-from-a-channel/spec.md
 	 */
-	public function caseFor(array $message, array $targetPayload, string $ruleName = ''): string {
+	#[Override]
+	public function caseFor(array $message, array $targetPayload, string $ruleName = '', array $files = []): string {
 		$channel = trim((string)($message['channelId'] ?? ''));
 		$externalId = trim((string)($message['externalId'] ?? ''));
 		$routed = new RoutedMessage(
@@ -158,7 +164,8 @@ class ChannelIntake implements ChannelIntakeInterface {
 			payload: $targetPayload,
 			ruleName: $ruleName,
 			channel: $channel,
-			externalId: $externalId
+			externalId: $externalId,
+			files: $files
 		);
 
 		return $this->openOnce(routed: $routed);
@@ -276,6 +283,10 @@ class ChannelIntake implements ChannelIntakeInterface {
 			caseId: $caseId
 		);
 
+		// The files go on the case only when this message opened it: a second
+		// delivery answers the first case above and files nothing twice.
+		$this->files?->fileOn(caseId: $caseId, routed: $routed);
+
 		return $caseId;
 	}//end openCase()
 
@@ -367,6 +378,33 @@ class ChannelIntake implements ChannelIntakeInterface {
 	}//end writtenCaseId()
 
 	/**
+	 * The case's `intakeChannel` value for an integriq channel id.
+	 *
+	 * `intakeChannel` is an enum of dossiq's own channel words, and integriq
+	 * names its channels by id (`teams`, `form-submission`, ...). Writing the id
+	 * as it came made the case save refuse every channel message, so no routed
+	 * message ever opened a case. A channel the enum has a word for gets that
+	 * word; any other channel is `other`, and its id stays on the intake log
+	 * and on integriq's message.
+	 *
+	 * @param string $channelId The integriq channel id.
+	 *
+	 * @return string A value of the case's `intakeChannel` enum.
+	 *
+	 * @spec openspec/specs/intake-from-a-channel/spec.md
+	 */
+	public static function intakeChannelOf(string $channelId): string {
+		$channelId = strtolower(trim($channelId));
+
+		return match (true) {
+			$channelId === 'form-submission' || $channelId === 'forms' => 'forms',
+			$channelId === 'email' || str_starts_with($channelId, 'mail') => 'email',
+			$channelId === 'website' || $channelId === 'phone' || $channelId === 'post' => $channelId,
+			default => 'other',
+		};
+	}//end intakeChannelOf()
+
+	/**
 	 * The case a routed message opens, before it is written.
 	 *
 	 * @param string        $caseTypeId The case type the message routed to.
@@ -380,7 +418,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 		$object = [
 			'title' => $this->facts->titleFor(message: $message, payload: $payload),
 			'caseType' => $caseTypeId,
-			'intakeChannel' => trim((string)($message['channelId'] ?? '')),
+			'intakeChannel' => self::intakeChannelOf(channelId: (string)($message['channelId'] ?? '')),
 			// The statutory clock starts the day it came in. `deadline` is
 			// dateAdd(startDate, caseType.processingDeadline), so a startDate
 			// left out means no deadline at all.

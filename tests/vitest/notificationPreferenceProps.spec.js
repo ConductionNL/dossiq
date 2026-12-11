@@ -10,7 +10,7 @@
  * administrator forced it OFF. And an id split at the wrong dash, which writes
  * to a notification nobody has.
  *
- * @spec openspec/changes/notification-settings-on-the-shared-screen/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { describe, expect, it } from 'vitest'
 import {

@@ -38,7 +38,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
 
 declare(strict_types=1);
@@ -47,11 +47,12 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Kernel\Contracts\IntakeObjectDrainInterface;
 use Throwable;
+use Override;
 
 /**
  * Drains intake objects into cases, or reports why not.
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
  */
 class IntakeObjectDrain implements IntakeObjectDrainInterface {
 
@@ -73,7 +74,7 @@ class IntakeObjectDrain implements IntakeObjectDrainInterface {
 	 *
 	 * @return array{case?: array<string, mixed>, findings?: array<int, array<string, string>>} The case, or findings.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function caseFor(array $source, array $plan): array {
 		$kind = trim((string)($source[(string)($plan['caseTypeField'] ?? '')] ?? ''));
@@ -159,8 +160,9 @@ class IntakeObjectDrain implements IntakeObjectDrainInterface {
 	 *
 	 * @return array{delivered: array<int, array<string, string>>, already: array<int, string>, refused: array<int, array<string, mixed>>} The report.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
+	#[Override]
 	public function drain(array $sources, array $plan, callable $existing, callable $submit, callable $markSource, bool $apply): array {
 		$run = ['plan' => $plan, 'existing' => $existing, 'submit' => $submit, 'markSource' => $markSource, 'apply' => $apply];
 		$report = ['delivered' => [], 'already' => [], 'refused' => []];

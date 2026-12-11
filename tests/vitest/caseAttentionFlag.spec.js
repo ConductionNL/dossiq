@@ -20,7 +20,7 @@
  * than described, because a chip that quietly changed its filter is exactly
  * the kind of thing that reads fine in a diff.
  *
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

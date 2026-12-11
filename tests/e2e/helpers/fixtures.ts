@@ -32,6 +32,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomInt } from 'node:crypto'
 import { OWNS_INSTANCE, SHARED_INSTANCE_FLAG } from '../base-url.ts'
+import { confirmSessionPassword } from './auth.ts'
 import { occPurge } from './occ.ts'
 import { isStaleResidue, residueMinAgeMs, sweepsAllResidue } from './residue.ts'
 
@@ -216,6 +217,12 @@ export const FIXTURE_SCHEMAS = [
 	// A running statutory term holds its case: CaseDeleteGuardListener refuses
 	// the delete, the CLI purge included, while a term instance is open.
 	'deadlineInstance',
+	// The result a case was closed with. CaseResultWriter writes it on the
+	// move into a final status, carrying the case uuid and none of our text,
+	// and it names its resultType: left behind, it makes CaseTypePartDelete
+	// Guard refuse the resultType delete ("referenced by 1 case"), so every
+	// spec that closes a case with a result left its result type behind.
+	'result',
 	'case',
 	'roleType',
 	// The team a case names. After `case` for the same reason `caseType` is:
@@ -294,6 +301,40 @@ export function objectId(obj: any): string {
 	return String(obj?.['@self']?.id ?? obj?.uuid ?? obj?.id ?? '')
 }
 
+/** Dossiq's app config, through the provisioning API. */
+const APP_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/dossiq'
+
+/**
+ * The sender address mail to an applicant leaves from (OutboundCaseMail).
+ * Without it every letter through Nextcloud's mailer is refused.
+ */
+export const SENDER_KEY = 'email_from_address'
+
+/**
+ * Set one of dossiq's app config keys, and answer what it was, so it can be put back.
+ *
+ * @param api   Authenticated (admin) request context.
+ * @param token The request token.
+ * @param key   The config key.
+ * @param value The value to write, or null to delete the key.
+ * @return The value before, or null when the key was not set.
+ */
+export async function pinAppConfig(
+	api: APIRequestContext,
+	token: string,
+	key: string,
+	value: string | null,
+): Promise<string | null> {
+	const headers = { 'OCS-APIRequest': 'true', requesttoken: token }
+	const read = await api.get(`${APP_CONFIG}/${key}?format=json`, { headers })
+	const before = String((await read.json().catch(() => ({})))?.ocs?.data?.data ?? '')
+	const written = value === null
+		? await api.delete(`${APP_CONFIG}/${key}?format=json`, { headers })
+		: await api.post(`${APP_CONFIG}/${key}?format=json`, { headers, form: { value } })
+	expect(written.ok(), `setting dossiq ${key}: ${await written.text()}`).toBeTruthy()
+	return before === '' ? null : before
+}
+
 /**
  * Create one object of `schema` in the dossiq register.
  *
@@ -334,9 +375,12 @@ export async function createObject(
 export async function listObjects(
 	api: APIRequestContext,
 	schema: string,
-	params: Record<string, string> = {},
+	params: Record<string, string | number | boolean> = {},
 ): Promise<any[]> {
-	const qs = new URLSearchParams({ _limit: '200', ...params }).toString()
+	const qs = new URLSearchParams({
+		_limit: '200',
+		...Object.fromEntries(Object.entries(params).map(([key, value]) => [key, String(value)])),
+	}).toString()
 	const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${qs}`)
 	expect(res.ok(), `list ${schema} -> ${res.status()}`).toBeTruthy()
 	return unwrapList(await res.json())
@@ -773,6 +817,7 @@ export async function ensureTeam(
 		.toLowerCase()
 		.replace(/[^a-z0-9_.-]+/g, '-')
 	const name = `${RUN_PREFIX} ${department}`
+	await confirmSessionPassword(api)
 	const created = await api.post('/ocs/v2.php/cloud/groups?format=json', {
 		headers: { 'OCS-APIRequest': 'true' },
 		form: { groupid: id, displayname: name },
@@ -798,6 +843,9 @@ export async function ensureTeam(
  * @return Nothing.
  */
 export async function removeTeams(api: APIRequestContext): Promise<void> {
+	if (teamsCreated.length > 0) {
+		await confirmSessionPassword(api).catch(() => undefined)
+	}
 	while (teamsCreated.length > 0) {
 		const id = teamsCreated.pop() as string
 		await api
@@ -851,7 +899,7 @@ export async function uploadFixtureFile(
  * File an informatieobject that satisfies its schema.
  *
  * `informatieobject` requires title, fileName, vertrouwelijkheidaanduiding
- * and informatieobjecttype (lib/Settings/register.d/70-document-zaakdossier.json,
+ * and informatieobjecttype (lib/Settings/register.d/70-documents-of-the-case.json,
  * since 96aa93a23; `titel` became `title` in f3ca3f782). A spec that filed a
  * bare `{ titel }` was refused in its setup and never reached the behaviour it
  * was written for, so the required fields are supplied here once. The type is
@@ -984,7 +1032,7 @@ export async function ensureCaseType(
 export async function seedCase(
 	api: APIRequestContext,
 	token: string,
-	fields: Record<string, unknown> & { title: string; caseType: string },
+	fields: Record<string, unknown> & { title: string; caseType: string; resultTypeId?: string },
 ): Promise<any> {
 	// A case is BORN IN ITS LIFECYCLE'S INITIAL STATUS. OpenRegister refuses a
 	// create that names any other status (422 lifecycle-invalid-initial), so a
@@ -992,7 +1040,9 @@ export async function seedCase(
 	// and then moves it with a PATCH of the status alone. A PATCH, not
 	// updateObject's whole-object PUT: the stored case carries its JSON-encoded
 	// properties decoded, and a PUT of them back is refused by validation.
-	const { status, ...atCreate } = fields
+	// `resultTypeId` is not a case field: a move into a final status needs a
+	// result (422 result_type_required without one), so it rides on the move.
+	const { status, resultTypeId, ...atCreate } = fields
 	const created = await createCase(api, token, atCreate)
 	if (
 		status === undefined
@@ -1003,15 +1053,19 @@ export async function seedCase(
 		return created
 	}
 	const id = objectId(created)
-	const moved = await api.patch(`${API_BASE}/${REGISTER}/case/${id}`, {
+	// Under OpenRegister's edges lifecycle a plain PATCH may only follow an
+	// edge, and a fixture's status is often one no edge reaches from the
+	// initial one. So the case is moved the way an administrator moves it off
+	// the edges: dossiq's free-form move, audited and recorded.
+	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
 		headers: writeHeaders(token),
-		data: { status },
+		data: { toStatusId: status, comment: 'e2e fixture', ...(resultTypeId ? { resultTypeId } : {}) },
 	})
 	expect(
 		moved.ok(),
 		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
 	).toBeTruthy()
-	return unwrapObject(await moved.json())
+	return showObject(api, 'case', id)
 }
 
 /**
@@ -1032,7 +1086,7 @@ async function createCase(
 		// impact and urgency on every save, so a fixture that seeded a priority
 		// directly would have it silently replaced and would stop meaning
 		// anything. medium + medium derives `normal`, which is what this seeded
-		// before. See openspec/changes/case-priority-impact-urgency.
+		// before. See openspec/changes/archive/2026-10-10-case-priority-impact-urgency.
 		impact: 'medium',
 		urgency: 'medium',
 		intakeChannel: 'manual',
@@ -1063,6 +1117,8 @@ export interface StateMachine {
 	statusReceived: string
 	statusInProgress: string
 	statusDone: string
+	/** The workflowTemplate the machine's transitions hang off. */
+	workflowTemplateId: string
 	/** ids of every object created, child-first, for ordered cleanup. */
 	created: Array<[string, string]>
 }
@@ -1172,8 +1228,51 @@ export async function seedStateMachine(
 		statusReceived,
 		statusInProgress,
 		statusDone,
+		workflowTemplateId: objectId(wf),
 		created,
 	}
+}
+
+/**
+ * Give a spec's own case type the lifecycle OpenRegister's edges need.
+ *
+ * Case status moves on OpenRegister's edges (dossiq#8543): a case type with no
+ * active workflow template has no moves at all, so a case can neither be seeded
+ * into a later status (seedCase's free-form move answers 'not a state this
+ * lifecycle knows') nor moved by a PATCH. Per the 6 Dec decision a spec seeds
+ * the template rather than expect free moves. The first status is where a case
+ * starts; the template walks the statuses in the order given, so every one of
+ * them is a state the lifecycle knows and each next one is one edge away.
+ *
+ * @param api        Authenticated request context.
+ * @param token      CSRF request-token.
+ * @param caseTypeId The spec's case type.
+ * @param statuses   Its status type ids, initial status first.
+ * @return The workflow template's id.
+ */
+export async function seedLinearLifecycle(
+	api: APIRequestContext,
+	token: string,
+	caseTypeId: string,
+	statuses: string[],
+): Promise<string> {
+	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: statuses[0] })
+	const transitions = statuses.slice(1).map((toStatus, index) => ({
+		id: `e2e-step-${index + 1}`,
+		label: `${RUN_PREFIX} step ${index + 1}`,
+		fromStatus: statuses[index],
+		toStatus,
+		guards: [],
+	}))
+	const template = await createObject(api, token, 'workflowTemplate', {
+		title: `${RUN_PREFIX} Lifecycle ${nextFixtureSuffix()}`,
+		caseType: caseTypeId,
+		isActive: true,
+		isDraft: false,
+		version: 1,
+		transitions: JSON.stringify(transitions),
+	})
+	return objectId(template)
 }
 
 const DOSSIQ_API = '/index.php/apps/dossiq/api'
@@ -1235,6 +1334,36 @@ export async function getTransitionHistory(
 		headers: writeHeaders(token),
 	})
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
+}
+
+/**
+ * Write only the given fields of an object (PATCH), leaving the rest as stored.
+ *
+ * `updateObject()` sends the whole object back, which a schema that stores a
+ * JSON string (workflowTemplate.transitions) refuses once the read decoded it.
+ *
+ * @param api    The request context.
+ * @param token  The request token.
+ * @param schema The schema slug.
+ * @param id     The object id.
+ * @param patch  The fields to write.
+ */
+export async function patchObject(
+	api: APIRequestContext,
+	token: string,
+	schema: string,
+	id: string,
+	patch: Record<string, unknown>,
+): Promise<any> {
+	const res = await api.patch(`${API_BASE}/${REGISTER}/${schema}/${id}`, {
+		headers: writeHeaders(token),
+		data: patch,
+	})
+	expect(
+		res.ok(),
+		`patch ${schema}/${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
+	return unwrapObject(await res.json())
 }
 
 /**

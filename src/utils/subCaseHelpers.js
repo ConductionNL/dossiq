@@ -9,26 +9,26 @@
 // vitest suite (node environment) can pin the exact rendered copy without a
 // browser. formatters.js consumes them.
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 
 /**
  * Badge label for a sub-case count.
  *
  * Returns an empty string for counts <= 0 so the caller renders NO badge for
  * cases without sub-cases (spec REQ-DZS-005-B). For positive counts it
- * returns the translated "{count} sub-cases" — the English source literal,
- * rendered as "N deelzaken" in Dutch via `l10n/nl.json`.
+ * returns "1 sub-case" or "{count} sub-cases" through n(), rendered as
+ * "1 deelzaak" or "N deelzaken" in Dutch.
  *
  * @param {number} count Number of sub-cases for the case.
  * @return {string} Badge label, or '' when no badge should be shown.
  * @spec openspec/changes/archive/2026-06-13-deelzaak-support/tasks.md#T10
  */
 export function subCaseCountBadge(count) {
-	const n = Number(count)
-	if (!Number.isFinite(n) || n <= 0) {
+	const total = Number(count)
+	if (!Number.isFinite(total) || total <= 0) {
 		return ''
 	}
-	return t('dossiq', '{count} sub-cases', { count: n })
+	return n('dossiq', '{count} sub-case', '{count} sub-cases', total, { count: total })
 }
 
 /**

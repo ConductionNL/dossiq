@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T04
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T04
  */
 
 declare(strict_types=1);

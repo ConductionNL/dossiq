@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Term\DayCount
@@ -58,6 +59,11 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\TimerArmRun
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
 class DeadlinePauseExtensionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

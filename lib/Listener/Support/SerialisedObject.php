@@ -47,7 +47,7 @@ final class SerialisedObject {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fromEvent(Event $event, array $methods): ?array {
 		foreach ($methods as $method) {
@@ -73,7 +73,7 @@ final class SerialisedObject {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fromValue(mixed $value): ?array {
 		if (is_array($value) === true) {
@@ -102,7 +102,7 @@ final class SerialisedObject {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function called(object $value, string $method): ?array {
 		if (method_exists($value, $method) === false) {

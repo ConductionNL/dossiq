@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Finding\FindingRecorder
  * @uses   \OCA\Dossiq\Service\Support\CaseRegisterReads
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class FindingRecorderTest extends TestCase {
 

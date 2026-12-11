@@ -28,12 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
-use OCA\Dossiq\Service\ComplaintAnalyticsService;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
 use OCA\Dossiq\Service\SubCaseService;
 use OCA\Dossiq\Service\DoorlooptijdService;
 use OCA\Dossiq\Service\Email\CaseEmailRepository;
-use OCA\Dossiq\Service\HearingService;
 use OCA\Dossiq\Service\Milestone\MilestoneRepository;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\SettingsService;
@@ -45,17 +43,16 @@ use ReflectionNamedType;
 /**
  * Each loader reads its own schema, or answers an empty list.
  *
- * @covers \OCA\Dossiq\Service\ComplaintAnalyticsService
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationRepository
  * @covers \OCA\Dossiq\Service\SubCaseService
  * @covers \OCA\Dossiq\Service\DoorlooptijdService
  * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
- * @covers \OCA\Dossiq\Service\HearingService
  * @covers \OCA\Dossiq\Service\Milestone\MilestoneRepository
  * @covers \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ConfiguredSchemaReadsTest extends TestCase {
 	/**
@@ -74,14 +71,7 @@ class ConfiguredSchemaReadsTest extends TestCase {
 			'milestone records' => [MilestoneRepository::class . '::findRecords', ['c-1'], 'milestone_record_schema', ['case' => 'c-1', '_limit' => 100]],
 			'email templates' => [CaseEmailRepository::class . '::findTemplatesForCaseType', ['ct-1'], 'email_template_schema', ['caseType' => 'ct-1', '_limit' => 100]],
 			'consultations' => [ConsultationRepository::class . '::getConsultationsForCase', ['c-1'], 'consultation_schema', ['parentCase' => 'c-1', '_limit' => 100]],
-			'hearings' => [HearingService::class . '::getHearingsForComplaint', ['k-1'], 'hearing_schema', ['complaint' => 'k-1']],
 			'sub-cases' => [SubCaseService::class . '::listSubCases', ['c-1'], 'case_schema', ['parentCase' => 'c-1', '_limit' => 200]],
-			'complaints in range' => [
-				ComplaintAnalyticsService::class . '::fetchComplaintsInRange',
-				['2026-01-01', '2026-03-31'],
-				'complaint_schema',
-				['ontvangstdatum>=' => '2026-01-01', 'ontvangstdatum<=' => '2026-03-31', '_limit' => 10000],
-			],
 		];
 	}//end loaders()
 

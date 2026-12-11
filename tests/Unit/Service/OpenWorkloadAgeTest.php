@@ -30,6 +30,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Service\OpenWorkloadAgeService
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class OpenWorkloadAgeTest extends TestCase {
 	/**

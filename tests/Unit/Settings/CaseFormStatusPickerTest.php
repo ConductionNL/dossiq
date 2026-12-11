@@ -155,4 +155,49 @@ class CaseFormStatusPickerTest extends TestCase {
 			'The case type has no initialStatus to prefill from'
 		);
 	}
+
+	/**
+	 * Choosing a case type plans the case's end on that type's processing term (dossiq#5327).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-005-the-form-answers-what-the-case-type-already-knows
+	 */
+	public function testTheChosenCaseTypePlansTheEndOnItsTerm(): void {
+		$properties = (array)$this->caseSchema()['properties'];
+		$prefill = (array)(((array)$properties['caseType'])['x-openregister-prefill'] ?? []);
+		$fields = (array)($prefill['fields'] ?? []);
+
+		$this->assertSame(
+			expected: ['from' => 'processingDeadline', 'as' => 'dateAfter'],
+			actual: ($fields['plannedEndDate'] ?? null),
+			message: 'Choosing a case type must fill the planned end date from its processing term'
+		);
+		$this->assertArrayHasKey(key: 'plannedEndDate', array: $properties);
+
+		$register = json_decode((string)file_get_contents(self::ROOT . '/lib/Settings/dossiq_register.json'), true);
+		$caseType = (array)(((array)((array)$register)['components'] ?? [])['schemas']['caseType'] ?? []);
+		$this->assertArrayHasKey(key: 'processingDeadline', array: (array)($caseType['properties'] ?? []));
+	}
+
+	/**
+	 * The case type's questions open a section named after it, in both languages (dossiq#5326).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-003-a-case-type-brings-its-own-questions
+	 */
+	public function testTheCaseTypesQuestionsOpenASectionNamedAfterIt(): void {
+		$properties = (array)$this->caseSchema()['properties'];
+		$section = (array)((((array)$properties['caseType'])['x-openregister-extends-form'] ?? [])['section'] ?? []);
+
+		$this->assertSame(expected: 'Details of the {label}', actual: ($section['heading'] ?? null));
+		$this->assertNotSame(expected: '', actual: (string)($section['note'] ?? ''));
+		$this->assertNotSame(expected: '', actual: (string)($section['fallback'] ?? ''));
+
+		$dutch = (array)(json_decode((string)file_get_contents(self::ROOT . '/l10n/source/nl.json'), true)['translations'] ?? []);
+		foreach (['heading', 'note', 'fallback'] as $part) {
+			$this->assertArrayHasKey(key: $section[$part], array: $dutch, message: $part.' has no Dutch translation');
+		}
+	}
 }

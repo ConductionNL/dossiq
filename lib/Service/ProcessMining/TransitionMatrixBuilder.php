@@ -77,7 +77,7 @@ class TransitionMatrixBuilder {
 
 		$reworkPercent = 0.0;
 		if ($tally->totalCount !== 0) {
-			$reworkPercent = round((($tally->reworkSum / $tally->totalCount) * 100), 1);
+			$reworkPercent = round((((float)$tally->reworkSum / (float)$tally->totalCount) * 100.0), 1);
 		}
 
 		return [

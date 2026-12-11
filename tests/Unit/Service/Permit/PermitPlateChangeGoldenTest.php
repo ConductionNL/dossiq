@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Permit\PermitRegister
  * @covers \OCA\Dossiq\Service\Permit\PlateChange
  * @covers \OCA\Dossiq\Service\Permit\PlateChangeRequest
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PermitPlateChangeGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

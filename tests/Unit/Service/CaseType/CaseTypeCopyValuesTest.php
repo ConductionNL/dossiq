@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zaaktype-copy/tasks.md#T13
+ * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T13
  */
 
 declare(strict_types=1);
@@ -89,7 +89,7 @@ class CaseTypeCopyValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testATargetSavesIntoItsRegisterAndSchema(): void {
 		$objects = $this->recordingStore();
@@ -106,7 +106,7 @@ class CaseTypeCopyValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testATargetFindsInItsRegisterAndSchemaAndLetsARefusalThrough(): void {
 		$objects = $this->recordingStore();

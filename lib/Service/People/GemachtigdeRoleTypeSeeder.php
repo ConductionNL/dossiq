@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Seeds the role type every case type offers: the authorised representative.
@@ -111,6 +112,7 @@ class GemachtigdeRoleTypeSeeder implements GemachtigdeRoleTypeSeederInterface {
 	 *
 	 * @spec openspec/specs/roles-decisions/spec.md#requirement-every-case-type-offers-a-gemachtigde-role-req-role-009
 	 */
+	#[Override]
 	public function seed(): array {
 		$nothing = $this->nothingDone();
 

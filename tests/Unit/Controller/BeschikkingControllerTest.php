@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\BeschikkingService;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -70,9 +71,9 @@ class BeschikkingControllerTest extends TestCase {
 	/**
 	 * The per-case access guard double.
 	 *
-	 * @var \OCA\Dossiq\Service\CaseAccessGuard&\PHPUnit\Framework\MockObject\MockObject
+	 * @var \OCA\Dossiq\Service\Access\CaseAccessQuestion&\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private \OCA\Dossiq\Service\CaseAccessGuard $guard;
+	private \OCA\Dossiq\Service\Access\CaseAccessQuestion $guard;
 
 	/**
 	 * The controller under test.
@@ -96,7 +97,7 @@ class BeschikkingControllerTest extends TestCase {
 			->getMockForAbstractClass();
 		$this->userSession = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$this->guard = $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class);
+		$this->guard = $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class);
 
 		$this->controller = new BeschikkingController(
 			'dossiq',
@@ -168,7 +169,7 @@ class BeschikkingControllerTest extends TestCase {
 	public function testAHandlerWithMutationAccessIssuesTheSuccessor(): void {
 		$this->authenticate();
 		$this->service->method('find')->willReturn(['id' => 'besch-1', 'caseId' => 'case-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParams')->willReturn(
 			['id' => 'besch-1', 'decisionType' => 'amendment', 'rationale' => 'herzien', 'reference' => 'B-1999-000001']
 		);
@@ -191,7 +192,7 @@ class BeschikkingControllerTest extends TestCase {
 		$this->service->expects($this->never())->method('issueSuccessor');
 		$this->userSession->method('getUser')->willReturnOnConsecutiveCalls(null, $this->createMock(IUser::class), $this->createMock(IUser::class));
 		$this->service->method('find')->willReturnOnConsecutiveCalls(null, ['id' => 'besch-1', 'caseId' => 'case-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->successor('besch-1')->getStatus());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->successor('nope')->getStatus());
@@ -206,7 +207,7 @@ class BeschikkingControllerTest extends TestCase {
 	public function testSuccessorRefusalCarriesItsStatusAndAFailureLeaksNothing(): void {
 		$this->authenticate();
 		$this->service->method('find')->willReturn(['id' => 'besch-1', 'caseId' => 'case-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['decisionType' => 'amendment', 'templateId' => 'tpl-2']);
 		$this->service->method('issueSuccessor')->willReturnOnConsecutiveCalls(
 			$this->throwException(new \OCA\Dossiq\Exception\RefusedException(rule: 'already-superseded', sentence: 'Replaced by B-2026-000124.')),
@@ -227,7 +228,7 @@ class BeschikkingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAFailedReadOfTheOriginalIsAGeneric500(): void {
 		$this->authenticate();
@@ -312,6 +313,40 @@ class BeschikkingControllerTest extends TestCase {
 	}//end testCreateSuccess()
 
 	/**
+	 * OpenRegister refusing the caller create rights on the schema is a 403, not the generic 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateRefusedByOpenRegisterIs403(): void {
+		$this->authenticate('outsider');
+		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
+		$this->service->method('compose')->willThrowException(
+			new NotAuthorizedException("User 'outsider' does not have permission to 'create' objects in schema 'Beschikking'")
+		);
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['error' => 'You may not do this'], $response->getData());
+	}//end testCreateRefusedByOpenRegisterIs403()
+
+	/**
+	 * Any other failure on compose stays the generic 500.
+	 *
+	 * @return void
+	 */
+	public function testCreateOtherFailureIs500(): void {
+		$this->authenticate();
+		$this->request->method('getContent')->willReturn('{"caseId":"zaak-1"}');
+		$this->service->method('compose')->willThrowException(new \LogicException('broken'));
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Could not complete the request'], $response->getData());
+	}//end testCreateOtherFailureIs500()
+
+	/**
 	 * Insufficient mandaat maps to 403.
 	 *
 	 * @return void
@@ -360,7 +395,7 @@ class BeschikkingControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signing-through-filinq/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
+	 * @spec openspec/specs/libresign-besluit-signing/spec.md#requirement-a-document-is-signed-through-filinq
 	 */
 	public function testOndertekenAnswersAcceptedOrUnavailable(): void {
 		$this->authenticate();

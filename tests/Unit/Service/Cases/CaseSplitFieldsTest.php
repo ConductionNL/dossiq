@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Cases\CaseSplitFields
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseSplitFieldsTest extends TestCase {
 
@@ -78,6 +78,32 @@ final class CaseSplitFieldsTest extends TestCase {
 			actual: json_decode((new CaseSplitFields())->relationBack(sourceId: 'case-1', actor: 'jan'), true)
 		);
 	}//end testTheRelationBackIsEncoded()
+
+	/**
+	 * The original gains a typed follow-up link to the second case, beside its existing links, once.
+	 *
+	 * @return void
+	 */
+	public function testTheOriginalLinksToTheSecondCase(): void {
+		$links = (new CaseSplitFields())->linkToSecondCase(
+			case: [
+				'followUpCases' => ['case-0'],
+				'relatedCases' => json_encode([['caseId' => 'case-0', 'aardRelatie' => 'vervolg'], ['caseId' => 'case-2', 'aardRelatie' => 'vervolg']]),
+			],
+			newId: 'case-2',
+			actor: 'jan'
+		);
+
+		$this->assertSame(expected: ['case-0', 'case-2'], actual: $links['followUpCases']);
+		$this->assertSame(
+			expected: [
+				['caseId' => 'case-0', 'aardRelatie' => 'vervolg'],
+				['caseId' => 'case-2', 'aardRelatie' => 'vervolg', 'notes' => 'Split into this case by jan'],
+			],
+			actual: json_decode((string)$links['relatedCases'], true)
+		);
+		$this->assertSame(expected: [], actual: (new CaseSplitFields())->linkToSecondCase(case: [], newId: '', actor: 'jan'));
+	}//end testTheOriginalLinksToTheSecondCase()
 
 	/**
 	 * Earlier moved items come first and keep their stamp; junk is dropped; each new reference is stamped now.

@@ -30,7 +30,7 @@
  * @spec exclude A declaration-only mirror of another app's event contract, not
  * behaviour of this one: the requirement it serves is OpenRegister's merge, and
  * the dossiq side it lets the analysers see is specified in
- * openspec/changes/case-merge/specs/case-management/spec.md.
+ * openspec/specs/case-management/spec.md.
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ class ObjectsMergedEvent extends Event {
 	 *
 	 * @return string The uuid.
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function getSurvivorUuid(): string {
 		return $this->survivorUuid;
@@ -77,7 +77,7 @@ class ObjectsMergedEvent extends Event {
 	 *
 	 * @return array<int, string> The uuids.
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function getMergedFromUuids(): array {
 		return $this->mergedFromUuids;
@@ -88,7 +88,7 @@ class ObjectsMergedEvent extends Event {
 	 *
 	 * @return string The uuid.
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function getMergeOperationId(): string {
 		return $this->mergeOperationId;
@@ -99,7 +99,7 @@ class ObjectsMergedEvent extends Event {
 	 *
 	 * @return bool True when it is a reversal.
 	 *
-	 * @spec openspec/changes/case-merge/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function isReversal(): bool {
 		return $this->isReversal;

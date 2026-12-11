@@ -51,7 +51,7 @@
   },
   {
     "slug": "termijn-binding",
-    "title": "Termijnbewaking",
+    "title": "Deadline monitoring",
     "title_nl": "Termijnbewaking",
     "summary": "You track statutory deadlines daily, and pause, extend or escalate on time.",
     "summary_nl": "Je bewaakt wettelijke termijnen dagelijks, en pauzeert, verlengt of escaleert op tijd.",
@@ -61,7 +61,7 @@
   },
   {
     "slug": "dwangsom-calculation",
-    "title": "Dwangsom and ingebrekestelling",
+    "title": "Penalty payments and notices of default",
     "title_nl": "Dwangsom en ingebrekestelling",
     "summary": "You calculate the dwangsom automatically when a decision runs late.",
     "summary_nl": "Je berekent de dwangsom automatisch zodra een besluit te laat is.",
@@ -71,7 +71,7 @@
   },
   {
     "slug": "bezwaar-beroep-workflow",
-    "title": "Bezwaar en beroep",
+    "title": "Objection and appeal",
     "title_nl": "Bezwaar en beroep",
     "summary": "You handle objections with committee, hearings, decisions and dossier export.",
     "summary_nl": "Je behandelt bezwaren met commissie, hoorzittingen, besluiten en dossier-export.",
@@ -81,7 +81,7 @@
   },
   {
     "slug": "vth-module",
-    "title": "VTH met LHS",
+    "title": "Permits, supervision and enforcement (VTH) with LHS",
     "title_nl": "VTH met LHS",
     "summary": "You run permits, supervision and enforcement with LHS classification and beschikkingen.",
     "summary_nl": "Je voert vergunningen, toezicht en handhaving met LHS-classificatie en beschikkingen.",
@@ -91,7 +91,7 @@
   },
   {
     "slug": "leges-heffingen",
-    "title": "Leges en heffingen",
+    "title": "Fees and levies",
     "title_nl": "Leges en heffingen",
     "summary": "You calculate fees from your verordening and bill them through Shillinq.",
     "summary_nl": "Je berekent leges uit je verordening en factureert ze via Shillinq.",
@@ -101,7 +101,7 @@
   },
   {
     "slug": "archief-edepot-handover",
-    "title": "Archivering naar e-Depot",
+    "title": "Archiving to an e-Depot",
     "title_nl": "Archivering naar e-Depot",
     "summary": "You hand over cases to the e-Depot with MDTO metadata and proof of transfer.",
     "summary_nl": "Je draagt zaken over aan het e-Depot met MDTO-metadata en bewijs van overdracht.",
@@ -113,7 +113,7 @@
   },
   {
     "slug": "zgw-api-mapping",
-    "title": "ZGW API-koppeling",
+    "title": "ZGW API connection",
     "title_nl": "ZGW API-koppeling",
     "summary": "You connect to Zaken, Catalogi, Besluiten and Documenten APIs out of the box.",
     "summary_nl": "Je koppelt direct aan de Zaken-, Catalogi-, Besluiten- en Documenten-API's.",
@@ -123,7 +123,7 @@
   },
   {
     "slug": "doorlooptijd-dashboard",
-    "title": "Doorlooptijd-dashboards",
+    "title": "Processing time dashboards",
     "title_nl": "Doorlooptijd-dashboards",
     "summary": "You see throughput times and bottlenecks, and export KPI reports.",
     "summary_nl": "Je ziet doorlooptijden en knelpunten, en exporteert KPI-rapporten.",
@@ -164,7 +164,7 @@
   },
   {
     "slug": "kcc-werkplek-zaaksysteem-bridge",
-    "title": "KCC-werkplek",
+    "title": "Customer contact centre workspace",
     "title_nl": "KCC-werkplek",
     "summary": "Medewerkers log contactmomenten, route calls and read cases from het klantcontactcentrum.",
     "summary_nl": "Medewerkers leggen contactmomenten vast, routeren gesprekken en lezen zaken vanuit het klantcontactcentrum.",
@@ -175,7 +175,7 @@
   {
     "slug": "case-email-integration",
     "status": "stable",
-    "title": "Zaakgericht mailen",
+    "title": "Case-based email",
     "title_nl": "Zaakgericht mailen",
     "summary": "You file incoming mail on the right case, and open a case from a message.",
     "summary_nl": "Je koppelt binnenkomende mail aan de juiste zaak, en opent een zaak vanuit een bericht.",
@@ -184,7 +184,7 @@
   },
   {
     "slug": "zaakportaal-mijngemeente",
-    "title": "Burgerportaal Mijn Zaken",
+    "title": "Resident portal My cases",
     "title_nl": "Burgerportaal Mijn Zaken",
     "summary": "Citizens follow their case status and get Berichtenbox notifications.",
     "summary_nl": "Inwoners volgen hun zaakstatus en krijgen Berichtenbox-meldingen.",
@@ -194,7 +194,7 @@
   },
   {
     "slug": "stuf-zkn-outbound",
-    "title": "StUF-ZKN-koppeling",
+    "title": "StUF-ZKN connection",
     "title_nl": "StUF-ZKN-koppeling",
     "summary": "You exchange zaak-messages with systems that still speak StUF.",
     "summary_nl": "Je wisselt zaakberichten uit met systemen die nog StUF spreken.",
@@ -225,7 +225,7 @@
   },
   {
     "slug": "case-map-overview",
-    "title": "Kaartweergave met PDOK",
+    "title": "Map view with PDOK",
     "title_nl": "Kaartweergave met PDOK",
     "summary": "You plot location-bound cases on a map with PDOK and WMS/WFS layers.",
     "summary_nl": "Je plot locatiegebonden zaken op een kaart met PDOK en WMS/WFS-lagen.",
@@ -235,7 +235,7 @@
   },
   {
     "slug": "appointment-booking",
-    "title": "Afspraken maken",
+    "title": "Appointment booking",
     "title_nl": "Afspraken maken",
     "summary": "Citizens book an appointment through a public link.",
     "summary_nl": "Inwoners maken een afspraak via een openbare link.",
@@ -245,7 +245,7 @@
   },
   {
     "slug": "ai-assistance",
-    "title": "AI-assistentie",
+    "title": "AI assistance",
     "title_nl": "AI-assistentie",
     "summary": "You classify, summarize and route documents with your own AI model.",
     "summary_nl": "Je classificeert, vat samen en routeert documenten met je eigen AI-model.",
@@ -256,7 +256,7 @@
   },
   {
     "slug": "dossiq-sociaal-domein-wmo",
-    "title": "Sociaal domein (Wmo, Jeugdwet, Participatiewet)",
+    "title": "Social domain (Wmo, Youth Act, Participation Act)",
     "title_nl": "Sociaal domein (Wmo, Jeugdwet, Participatiewet)",
     "summary": "You handle social-domain cases on a shared data model.",
     "summary_nl": "Je behandelt sociaal-domeinzaken op een gedeeld datamodel.",
@@ -266,7 +266,7 @@
   },
   {
     "slug": "digid-eherkenning",
-    "title": "DigiD en eHerkenning",
+    "title": "DigiD and eHerkenning",
     "title_nl": "DigiD en eHerkenning",
     "summary": "Citizens and companies sign in with DigiD and eHerkenning.",
     "summary_nl": "Inwoners en bedrijven loggen in met DigiD en eHerkenning.",
@@ -277,7 +277,7 @@
   },
   {
     "slug": "brp-integration",
-    "title": "BRP-koppeling (Haal Centraal)",
+    "title": "BRP connection (Haal Centraal)",
     "title_nl": "BRP-koppeling (Haal Centraal)",
     "summary": "You resolve a BSN to a person via the BRP Personen-API.",
     "summary_nl": "Je zoekt een BSN op tot een persoon via de BRP Personen-API.",
@@ -288,7 +288,7 @@
   },
   {
     "slug": "kvk-integration",
-    "title": "KvK-koppeling (Handelsregister)",
+    "title": "KvK connection (Trade Register)",
     "title_nl": "KvK-koppeling (Handelsregister)",
     "summary": "You resolve a KvK number to a company via the Handelsregister Zoeken API.",
     "summary_nl": "Je zoekt een KvK-nummer op tot een bedrijf via de Handelsregister Zoeken-API.",

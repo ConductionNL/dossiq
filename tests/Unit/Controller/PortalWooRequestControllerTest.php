@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Controller\PortalWooRequestController
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
+ * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
 class PortalWooRequestControllerTest extends TestCase {
 

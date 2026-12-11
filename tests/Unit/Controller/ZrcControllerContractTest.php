@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Service\Zgw\ZrcStatusEffects;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
@@ -49,6 +50,10 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * Wire-contract tests for ZrcController.
@@ -66,8 +71,19 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Controller\ZgwController
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseDecisions
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRequestParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
+ * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
  */
 class ZrcControllerContractTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	use MakesCaseDateNormaliser;
 
 
@@ -128,18 +144,23 @@ class ZrcControllerContractTest extends TestCase {
 
 		$this->l10n->method('t')->willReturnArgument(0);
 
-		$this->controller = new ZrcController(
+		$this->controller = ZrcControllerOver::build(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			l10n: $this->l10n,
 			caseRelationService: $this->caseRelationService,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 		$this->nested = new ZrcNestedController(
 			request: $this->request,
 			zgwService: $this->zgwService,
 			zaken: $this->controller,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($this->zgwService)
 		);
 	}//end setUp()
 
@@ -151,7 +172,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function refuseJwt(int $status = Http::STATUS_UNAUTHORIZED): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(
 			new JSONResponse(data: ['detail' => 'JWT missing'], statusCode: $status)
 		);
 	}//end refuseJwt()
@@ -162,7 +183,7 @@ class ZrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -176,7 +197,6 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testAllZaakSubResourceEndpointsRefuseAnUnauthenticatedCaller(): void {
 		$this->refuseJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
 		$responses = [
 			'zaakeigenschappenIndex' => $this->nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'),
@@ -220,8 +240,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$expected = new JSONResponse(data: [['url' => 'https://example.test/e-1']]);
 
-		$this->zgwService->expects($this->once())
-			->method('handleIndex')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('index')
 			->with($this->request, 'zaken', 'zaakeigenschappen')
 			->willReturn($expected);
 
@@ -241,8 +261,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1']);
 
-		$this->zgwService->expects($this->once())
-			->method('handleShow')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('show')
 			->with($this->request, 'zaken', 'zaakeigenschappen', 'eigenschap-9')
 			->willReturn($expected);
 
@@ -260,8 +280,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenCreateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -278,10 +298,9 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenUpdateDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -298,10 +317,9 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenPatchDemandsTheBijwerkenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('resolvePathUuid')->willReturnArgument(1);
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
@@ -321,8 +339,8 @@ class ZrcControllerContractTest extends TestCase {
 	public function testZaakeigenschappenDestroyDemandsTheVerwijderenScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.verwijderen')
 			->willReturn(false);
 
@@ -341,8 +359,8 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakbesluitenIndexReturns503WhenTheObjectStoreIsUnavailable(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(null);
-		$this->zgwService->method('unavailableResponse')->willReturn(
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(null);
+		$this->answersOf($this->zgwService)->method('unavailable')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'OpenRegister is not available'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -363,7 +381,7 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakbesluitenIndexReturns404WhenTheBesluitMappingIsMissing(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('getObjectService')->willReturn(new \stdClass());
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn(new \stdClass());
 		$this->zgwService->method('loadMappingConfig')->willReturn(null);
 
 		$response = $this->nested->zaakbesluitenIndex(zaakUuid: 'zaak-1');
@@ -382,8 +400,8 @@ class ZrcControllerContractTest extends TestCase {
 		$this->acceptJwt();
 		$results = [['identificatie' => 'ZAAK-2026-0001']];
 
-		$this->zgwService->expects($this->once())
-			->method('handleIndex')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('index')
 			->with($this->request, 'zaken', 'zaken')
 			->willReturn(new JSONResponse(data: $results));
 

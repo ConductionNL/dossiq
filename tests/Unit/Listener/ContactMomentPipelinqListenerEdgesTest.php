@@ -35,6 +35,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\ContactMomentPipelinqListener
  * @uses   \OCA\Dossiq\Listener\Support\CreatedCaseRecord
  * @uses   \OCA\Dossiq\Listener\Support\EventObjectPayload
+ * @uses \OCA\Dossiq\Service\CaseAttentionConditionService
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class ContactMomentPipelinqListenerEdgesTest extends TestCase {
 

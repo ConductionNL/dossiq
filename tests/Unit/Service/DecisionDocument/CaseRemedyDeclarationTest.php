@@ -90,6 +90,7 @@ class CaseRemedyDeclarationTest extends TestCase {
 				'id' => '',
 				'label' => 'Bezwaar maken',
 				'description' => '',
+				'onExpiry' => [],
 			],
 			actual: $declaration
 		);

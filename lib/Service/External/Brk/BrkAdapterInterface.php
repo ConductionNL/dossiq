@@ -13,7 +13,7 @@
  * authoritative kadastrale-aanduiding or perceel-id resolution — e.g.
  * confirming a perceel's oppervlakte or its zakelijk-gerechtigde references
  * before an enforcement decision — see
- * `openspec/changes/brk-woz-register-adapters/design.md`.
+ * `openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md`.
  *
  * The port is intentionally narrow — two methods returning a shared result
  * value-object — so the live binding (Kadaster BRK Bevragen v2, `X-Api-Key`
@@ -104,14 +104,4 @@ interface BrkAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function lookupObject(string $id, array $context = []): BrkLookupResult;
-
-	/**
-	 * Whether the adapter is dormant — i.e. wired but not contacting
-	 * Kadaster.
-	 *
-	 * @return bool TRUE when the adapter is a log-only stub.
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	public function isDormant(): bool;
 }//end interface

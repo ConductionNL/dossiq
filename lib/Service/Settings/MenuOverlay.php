@@ -73,6 +73,8 @@ class MenuOverlay {
 	 * @param string $stored The stored appconfig value.
 	 *
 	 * @return array<string, mixed> The known keys with a value of the right type; empty without an overlay.
+	 *
+	 * @spec openspec/specs/nav-dedup-and-grouping/spec.md
 	 */
 	public function decode(string $stored): array {
 		if (trim($stored) === '') {

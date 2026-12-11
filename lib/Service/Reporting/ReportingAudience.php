@@ -19,6 +19,7 @@ use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Service\Support\ReadsGroupMembership;
 use OCP\IGroupManager;
 use OCP\IUser;
+use Override;
 
 /**
  * The gate a fleet-wide reporting endpoint asks before it answers.
@@ -66,6 +67,17 @@ class ReportingAudience implements ReportingAudienceInterface {
 	public const ALLOWED_GROUPS = ['controllers', 'beheerders', 'admin'];
 
 	/**
+	 * The groups that may read the two Procesanalyse reports: the reporting
+	 * audience plus the coordinators. Board DqProcessAnalysis draws the
+	 * Woo-coordinator reading the page, and the coordinator already gets the
+	 * page's bottleneck notice (decision 6 Dec 2026, FINISH-ORDER DECISIONS
+	 * 2026-12-06T23:35:28Z). Read only; no other report widens.
+	 *
+	 * @var array<int, string>
+	 */
+	public const PROCESS_ANALYSIS_GROUPS = [...self::ALLOWED_GROUPS, 'dossiq-coordinators'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IGroupManager $groupManager Resolves the caller's membership.
@@ -91,6 +103,7 @@ class ReportingAudience implements ReportingAudienceInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[Override]
 	public function isInAudience(?IUser $user): bool {
 		if ($user === null) {
 			return false;
@@ -101,4 +114,25 @@ class ReportingAudience implements ReportingAudienceInterface {
 			groups: array_values(array_diff(self::ALLOWED_GROUPS, ['admin']))
 		);
 	}//end isInAudience()
+
+	/**
+	 * Whether this caller may read the two Procesanalyse reports.
+	 *
+	 * @param IUser|null $user The caller, null for no session.
+	 *
+	 * @return bool True when they hold one of the roles.
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	#[Override]
+	public function isInProcessAnalysisAudience(?IUser $user): bool {
+		if ($user === null) {
+			return false;
+		}
+
+		return $this->inGroupsOrAdmin(
+			uid: $user->getUID(),
+			groups: array_values(array_diff(self::PROCESS_ANALYSIS_GROUPS, ['admin']))
+		);
+	}//end isInProcessAnalysisAudience()
 }//end class

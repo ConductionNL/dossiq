@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/tasks.md#2.2
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Session\SessionDefinitionReader
  * @covers \OCA\Dossiq\Service\Session\SessionDefinition
  *
- * @spec openspec/changes/case-session-with-parties-and-minutes/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes/tasks.md#2.2
  */
 class BezwaarPackageHearingSessionTest extends TestCase {
 

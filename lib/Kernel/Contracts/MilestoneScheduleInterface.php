@@ -47,7 +47,7 @@ interface MilestoneScheduleInterface {
 	 *
 	 * @return string[] The identifiers on the cycle, in the order they chain, or [].
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	public function cycle(array $definitions): array;
 }//end interface

@@ -31,6 +31,7 @@ namespace OCA\Dossiq\Service\Sharing;
 
 use OCA\Dossiq\Kernel\Contracts\CaseShareListInterface;
 use OCP\IL10N;
+use Override;
 
 /**
  * Lists the shares of a case in the share list shape.
@@ -79,6 +80,7 @@ class CaseShareList implements CaseShareListInterface {
 	 *
 	 * @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-the-case-lists-its-shares-and-a-refused-revoke-is-a-card-notice
 	 */
+	#[Override]
 	public function rows(string $caseId, string $uid): array {
 		$rows = [];
 		foreach ($this->linkShares->listForCase(caseId: $caseId) as $share) {

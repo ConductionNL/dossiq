@@ -6,5 +6,21 @@
   "sidebar.tutorialSidebar.category.Dossiq Features": {
     "message": "Dossiq Functionaliteiten",
     "description": "The label for category 'Dossiq Features' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Use Cases": {
+    "message": "Toepassingen",
+    "description": "The label for category 'Use Cases' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.Integrations": {
+    "message": "Koppelingen",
+    "description": "The label for category 'Integrations' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.User Guide": {
+    "message": "Handleiding",
+    "description": "The label for category 'User Guide' in sidebar 'tutorialSidebar'"
+  },
+  "sidebar.tutorialSidebar.category.User guide": {
+    "message": "Voor gebruikers",
+    "description": "The label for category 'User guide' in sidebar 'tutorialSidebar'"
   }
 }

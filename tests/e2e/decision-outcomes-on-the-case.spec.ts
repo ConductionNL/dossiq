@@ -529,7 +529,12 @@ test.describe('decision outcomes on the case', () => {
 		const id = objectId(await compose(request, token, caseId))
 
 		// Straight to sent through the stored state: the mandate and signing
-		// steps are the beschikking lane's and have their own spec.
+		// steps are the beschikking lane's and have their own spec. A new
+		// beschikking starts in draft and `sign` leaves only from approved
+		// (x-openregister-lifecycle on the beschikking schema), so approve first.
+		await updateObject(request, token, 'beschikking', id, {
+			currentStatus: 'approved',
+		})
 		await updateObject(request, token, 'beschikking', id, {
 			currentStatus: 'signed',
 		})

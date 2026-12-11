@@ -97,17 +97,22 @@
 					},
 					{
 						"id": "volledigheid",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Volledigheid toetsen",
 						"position": {
 							"x": 30,
 							"y": 230
 						},
 						"config": {
-							"question": "Volledigheid toetsen",
-							"details": "Kijk of de aanvraag compleet is: aanvraagformulier, bouwtekening en situatieschets.",
-							"assignee": "{{cast:vergunningen.gid}}",
-							"dueInDays": "5"
+							"title": "Volledigheid toetsen",
+							"description": "Kijk of de aanvraag compleet is: aanvraagformulier, bouwtekening en situatieschets.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:vergunningen.gid}}"
+							},
+							"dueAt": "+5 days",
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						}
 					},
 					{
@@ -198,7 +203,7 @@
 						"to": "ontvangstbericht"
 					},
 					{
-						"from": "volledigheid",
+						"from": "ontvangstbericht",
 						"to": "welstand"
 					},
 					{

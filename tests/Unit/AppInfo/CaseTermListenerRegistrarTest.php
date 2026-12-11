@@ -12,6 +12,8 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\Dossiq\Listener\CasePlannedEndListener;
+use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -27,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseTermListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
@@ -48,6 +50,9 @@ class CaseTermListenerRegistrarTest extends TestCase {
 				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],
+				[ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
+				[ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
+				[ObjectCreatingEvent::class, CasePlannedEndListener::class, CaseTypeListenerRegistrar::PLANNED_END_PRIORITY],
 				[ObjectCreatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 				[ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 			],
@@ -64,6 +69,6 @@ class CaseTermListenerRegistrarTest extends TestCase {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(expected: [], actual: $this->services);
-		self::assertCount(expectedCount: 5, haystack: $this->listeners);
+		self::assertCount(expectedCount: 8, haystack: $this->listeners);
 	}//end testNothingElseIsRegistered()
 }//end class

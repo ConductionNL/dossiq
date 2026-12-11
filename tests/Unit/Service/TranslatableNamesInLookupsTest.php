@@ -56,6 +56,9 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\ZgwRulesBase
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
 class TranslatableNamesInLookupsTest extends TestCase {
 
@@ -175,7 +178,7 @@ class TranslatableNamesInLookupsTest extends TestCase {
 	 */
 	public function testTheSameNameSearchUsesTheNameAsText(): void {
 		$lookup = $this->getMockBuilder(ZtcRelatedTypeLookup::class)
-			->setConstructorArgs([$this->createMock(ZgwService::class)])
+			->setConstructorArgs([$this->createMock(ZgwService::class), $this->createMock(LoggerInterface::class)])
 			->onlyMethods(['findIn'])
 			->getMock();
 		$lookup->method('findIn')->willReturn(['name' => ['nl' => 'Aanvraagformulier']]);

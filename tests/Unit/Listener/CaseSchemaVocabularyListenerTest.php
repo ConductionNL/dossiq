@@ -31,7 +31,7 @@ use RuntimeException;
  * which names only the generic party roles; the instance's role types are put
  * back at once, so the Roles card keeps naming them.
  *
- * @spec openspec/changes/case-roles-survive-a-schema-reimport/specs/people-on-the-case/spec.md#requirement-the-case-schemas-role-vocabulary-survives-a-rewrite-of-the-schema
+ * @spec openspec/specs/people-on-the-case/spec.md#requirement-the-case-schemas-role-vocabulary-survives-a-rewrite-of-the-schema
  */
 class CaseSchemaVocabularyListenerTest extends TestCase {
 

@@ -32,6 +32,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses   \OCA\Dossiq\Service\TermKind
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDeadlineMirrorTest extends TestCase {
 
@@ -395,4 +396,50 @@ class CaseDeadlineMirrorTest extends TestCase {
 
 		return $settings;
 	}//end settingsWith()
+	/**
+	 * A term being saved (its after-save event withheld) decides with the stored ones, and the case's
+	 * own save is told that deadline while the term is not stored yet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function testATermBeingSavedMovesItsCaseBeforeItIsStored(): void {
+		$this->objects->seed('case', ['id' => 'case-1', 'title' => 'Losse stoeptegels', 'deadline' => '2026-12-18']);
+		$seen = [];
+		$this->objects->onSave = function (string $schema, array $object) use (&$seen): void {
+			if ($schema === 'case') {
+				$seen[] = $this->mirror->deadlineFor('case-1');
+			}
+		};
+
+		$incoming = ['case' => 'case-1', 'kind' => 'statutory', 'status' => 'lopend', 'startDate' => '2026-12-04T08:40:00+01:00', 'endDateCurrent' => '2026-12-16'];
+		self::assertTrue($this->mirror->followIncoming($incoming, ''));
+
+		$case = $this->objects->get('case', 'case-1');
+		self::assertSame('2026-12-16', $case[CaseDeadlineMirror::FIELD]);
+		self::assertSame(['2026-12-16'], $seen, 'Inside the case save, the term not yet stored decides.');
+		self::assertNull($this->mirror->deadlineFor('case-1'), 'After the write the store answers again: the term is not stored in this test.');
+	}//end testATermBeingSavedMovesItsCaseBeforeItIsStored()
+
+	/**
+	 * An update of a stored term counts in its new form, a completed one only when nothing else runs,
+	 * and a planned term or an unknown case writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function testAnIncomingTermReplacesItsStoredVersionAndOnlyAStatutoryOneCounts(): void {
+		$this->objects->seed('case', ['id' => 'case-1', 'deadline' => '2026-11-02']);
+		$this->instance('t1', ['endDateCurrent' => '2026-11-12']);
+
+		$moved = ['id' => 't1', 'case' => 'case-1', 'status' => 'lopend', 'startDate' => '2026-09-01T09:00:00+02:00', 'endDateCurrent' => '2026-11-20'];
+		self::assertTrue($this->mirror->followIncoming($moved, 't1'));
+		self::assertSame('2026-11-20', $this->objects->get('case', 'case-1')[CaseDeadlineMirror::FIELD], 'The new end, not the stored one.');
+
+		self::assertFalse($this->mirror->followIncoming(['case' => 'case-1', 'kind' => TermKind::PLANNED, 'endDateCurrent' => '2026-10-01'], ''));
+		self::assertFalse($this->mirror->followIncoming(['case' => 'no-such-case', 'endDateCurrent' => '2026-10-01'], ''));
+		self::assertFalse($this->mirror->followIncoming(['endDateCurrent' => '2026-10-01'], ''), 'No case named: nothing to move.');
+	}//end testAnIncomingTermReplacesItsStoredVersionAndOnlyAStatutoryOneCounts()
 }//end class

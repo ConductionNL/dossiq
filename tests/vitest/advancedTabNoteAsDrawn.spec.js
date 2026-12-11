@@ -24,7 +24,7 @@ describe('the Geavanceerd tab path note', () => {
 
 	it('reads it in Dutch as the board does', () => {
 		for (const lang of ['nl', 'nl_NL']) {
-			const file = path.resolve(__dirname, '../../l10n', `${lang}.json`)
+			const file = path.resolve(__dirname, '../../l10n/source', `${lang}.json`)
 			if (!fs.existsSync(file)) {
 				continue
 			}

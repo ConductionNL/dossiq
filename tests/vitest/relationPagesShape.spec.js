@@ -41,7 +41,9 @@ describe.each(['ContactDetail', 'OrganisationDetail'])(
 					'contact-card',
 					'contact-open-cases',
 					'contact-open-tickets',
+					...(id === 'ContactDetail' ? ['contact-latest-documents'] : []),
 					'contact-latest-moments',
+					...(id === 'ContactDetail' ? ['contact-notes'] : []),
 				],
 				label: 'Overview',
 			})

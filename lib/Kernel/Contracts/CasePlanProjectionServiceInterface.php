@@ -46,7 +46,7 @@ interface CasePlanProjectionServiceInterface {
 	 *
 	 * @return array{projected: boolean, reason: string} What it did, and why.
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	public function projectForCase(string $caseId, string $caseTypeId): array;
 }//end interface

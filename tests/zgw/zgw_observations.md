@@ -80,6 +80,13 @@ prerequisite 400s reports its own bugs as ENOTFOUND on an unset variable.
 - **Measured 2026-09-12**: 25 of the 31 error responses left in the OAS collection, and most of the 19 requests that are never sent. The four distinct messages are "Het is niet toegestaan om een zaaktype met concept=false te verwijderen" and its besluittype and informatieobjecttype equivalents, plus "Het is niet toegestaan om typen van een gepubliceerd zaaktype aan te passen".
 - **Our behaviour is correct and stays.** Relaxing either rule to make the assertions green would turn a standard into a suggestion.
 - **The fix belongs upstream**: `pm.environment.set` in "Create concept Zaaktype", or an `pm.environment.unset` before the global write.
+- **Patched in our copy (7 Dec 2026)**: `data/ZGW OAS tests.postman_collection.json` now writes the URL with `pm.environment.set` in "Create concept Zaaktype" and "Create concept Informatieobjecttype", so the sub-resource sections run against the concept. Measured on NC 34 + PG16 with OpenRegister main: the OAS run drops from 59 to 33 failed assertions and the eigenschap, resultaattype, roltype, statustype and relatie PUT/PATCH/DELETE refusals are gone. Still red, and correct: "Verwijder een ZAAKTYPE/BESLUITTYPE/INFORMATIEOBJECTTYPE geeft 204" right after the publish (ztc-009 forbids deleting a published type).
+
+### ztc-009 ran on a client without ZTC write scopes
+
+- **Sequence**: ztc-009's "set restricted token" switched `client_id`/`secret` to the limited consumer (`zaaktypen.lezen` only) and nothing in the ztc folder switched back (the ztc-010 folder scripts only reset `jwt_token`, which the collection's JWT auth does not read). Every create in ztc-009 and ztc-010 answered 403, the publishes were never sent, and the concept assertions failed on empty responses.
+- **Patched in our copy (7 Dec 2026)**: that item now restores the full client, as the other "set full token" items do. ztc-009 and ztc-010 go from 27 failing items to 3; the three left are ztc-010d, whose resultaattype needs a reachable selectielijst.
+- **App fix found by it**: a PATCH that only ends the validity of a published type (ztc-009c/g/k) was refused, because `ZtcConceptRules::onlyEndsValidity` looked for the English `endValidity` while the rules see the ZGW body (`eindeGeldigheid`). It now accepts both spellings.
 
 ## Open in dossiq, not in the collection
 

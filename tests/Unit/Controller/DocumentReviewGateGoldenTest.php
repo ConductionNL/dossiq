@@ -34,7 +34,7 @@ use OCA\Dossiq\Review\BatchSelection;
 use OCA\Dossiq\Review\ReviewBatches;
 use OCA\Dossiq\Review\ReviewSummary;
 use OCA\Dossiq\Review\ReviewWrites;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -54,9 +54,9 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session double.
@@ -78,7 +78,7 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
 		$this->review = [
 			'writes' => $this->createMock(originalClassName: ReviewWrites::class),
@@ -95,11 +95,11 @@ class DocumentReviewGateGoldenTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'summary' => ['summary', 'hasCaseReadAccess'],
-			'relevance' => ['relevance', 'hasCaseMutationAccess'],
-			'batches' => ['batches', 'hasCaseReadAccess'],
-			'create batch' => ['createBatch', 'hasCaseMutationAccess'],
-			'pages seen' => ['pagesSeen', 'hasCaseReadAccess'],
+			'summary' => ['summary', 'allowsRead'],
+			'relevance' => ['relevance', 'allowsHandle'],
+			'batches' => ['batches', 'allowsRead'],
+			'create batch' => ['createBatch', 'allowsHandle'],
+			'pages seen' => ['pagesSeen', 'allowsRead'],
 		];
 	}//end endpoints()
 
@@ -134,7 +134,7 @@ class DocumentReviewGateGoldenTest extends TestCase {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$this->guard->expects(self::once())->method($access)->with('c-1', $user)->willReturn(false);
-		$other = ['hasCaseReadAccess' => 'hasCaseMutationAccess', 'hasCaseMutationAccess' => 'hasCaseReadAccess'][$access];
+		$other = ['allowsRead' => 'allowsHandle', 'allowsHandle' => 'allowsRead'][$access];
 		$this->guard->expects(self::never())->method($other);
 		$this->expectNoReviewWork();
 

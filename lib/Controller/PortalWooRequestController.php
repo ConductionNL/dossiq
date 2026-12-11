@@ -109,7 +109,7 @@ class PortalWooRequestController extends Controller {
 	 * @param LoggerInterface                  $logger      Logger.
 	 * @param IFactory|null                    $l10n        Gives the translator a refusal is worded in.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -133,7 +133,7 @@ class PortalWooRequestController extends Controller {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-from-the-portal-req-portal-020
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -202,7 +202,7 @@ class PortalWooRequestController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-portal-submission-is-made-once/specs/portal-contribution/spec.md#requirement-a-repeated-portal-submission-returns-the-first-ones-answer-req-psm-001
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function open(array $request, string $key): JSONResponse {
 		try {

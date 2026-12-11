@@ -11,7 +11,7 @@
  * (nextcloud-vue CnFactsWidget, `emptyActions`). What keeps the fix is that
  * the declaration names the title by that token, and the dialog takes it.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 import fs from 'fs'
 import path from 'path'

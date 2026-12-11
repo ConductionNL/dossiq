@@ -317,6 +317,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -625,6 +626,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -634,6 +639,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -683,6 +689,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -724,6 +731,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -747,6 +757,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -844,6 +858,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -863,6 +878,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -872,26 +888,6 @@
                     },
                     "subjectFrom": "subject"
                 }
-            },
-            {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
             },
             {
                 "id": "mijnVergunningen",
@@ -998,6 +994,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1006,7 +1006,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -1054,6 +1055,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -1091,6 +1093,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -1118,6 +1123,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1127,6 +1136,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -1176,6 +1186,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -1217,6 +1228,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -1240,6 +1254,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -1368,6 +1386,10 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "assigneePublicName",
+                "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -1377,6 +1399,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -1426,6 +1449,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -1467,6 +1491,9 @@
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
                 },
+                "portalFacts": {
+                    "format": "facts"
+                },
                 "portalTurn": {
                     "valueLabels": {
                         "applicant": "Wacht op u",
@@ -1490,6 +1517,10 @@
             "steps": {
                 "label": "Waar staat uw aanvraag?",
                 "provider": "caseSteps"
+            },
+            "appointments": {
+                "label": "Afspraak",
+                "provider": "caseAppointments"
             },
             "turnField": "portalTurn",
             "dueField": "deadline",
@@ -1536,6 +1567,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "low",
                 "fields": [
                     "title",
@@ -1593,6 +1625,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "low",
                 "fields": [
                     "title",
@@ -1958,6 +1991,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -2266,6 +2300,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2275,6 +2313,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -2324,6 +2363,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2365,6 +2405,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -2388,6 +2431,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -2486,6 +2533,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -2505,6 +2553,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -2518,21 +2567,47 @@
             {
                 "id": "verzoeken",
                 "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
+                "schema": "case",
+                "scopeField": "portalSubject",
+                "filter": {
+                    "caseType": [
+                        "ct-bezwaar",
+                        "ct-klacht"
+                    ]
+                },
                 "label": "Mijn verzoeken",
                 "listable": true,
                 "minTrust": "low",
                 "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
+                    "identifier",
+                    "title",
+                    "caseType",
                     "status",
-                    "submittedAt",
+                    "statusPublicLabel",
+                    "statusPublicDescription",
+                    "resultPublicLabel",
+                    "resultPublicDescription",
+                    "startDate",
+                    "endDate",
                     "deadline",
-                    "withinTerm"
+                    "portalTurn",
+                    "waitingOnApplicant",
+                    "waitingOn",
+                    "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
+                    "isFinalStatus",
+                    "receivedAt",
+                    "termStartsAt",
+                    "receivedOutsideWorkingHours",
+                    "wooPublicationUrl",
+                    "termNote",
+                    "legalDecisionDate",
+                    "resultLink",
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ]
             },
             {
@@ -2640,6 +2715,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2648,7 +2727,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -2696,6 +2776,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2733,6 +2814,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -2760,6 +2844,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2769,6 +2857,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -2818,6 +2907,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2859,6 +2949,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -2882,6 +2975,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -3010,6 +3107,10 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "assigneePublicName",
+                "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -3019,6 +3120,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -3068,6 +3170,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -3109,6 +3212,9 @@
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
                 },
+                "portalFacts": {
+                    "format": "facts"
+                },
                 "portalTurn": {
                     "valueLabels": {
                         "applicant": "Wacht op u",
@@ -3132,6 +3238,10 @@
             "steps": {
                 "label": "Waar staat uw aanvraag?",
                 "provider": "caseSteps"
+            },
+            "appointments": {
+                "label": "Afspraak",
+                "provider": "caseAppointments"
             },
             "turnField": "portalTurn",
             "dueField": "deadline",
@@ -3482,6 +3592,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "defaults": {
                     "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
                     "intakeChannel": "website"
@@ -3776,6 +3887,7 @@
                 "register": "dossiq",
                 "schema": "case",
                 "scopeField": "portalSubject",
+                "partyField": "portalParty",
                 "minTrust": "substantial",
                 "fields": [
                     "title",
@@ -3844,6 +3956,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -3853,6 +3969,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -3902,6 +4019,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -3943,6 +4061,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -3966,6 +4087,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -4063,6 +4188,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -4082,6 +4208,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -4091,26 +4218,6 @@
                     },
                     "subjectFrom": "subject"
                 }
-            },
-            {
-                "id": "verzoeken",
-                "register": "dossiq",
-                "schema": "portaalVerzoek",
-                "scopeField": "submitterRef",
-                "label": "Mijn verzoeken",
-                "listable": true,
-                "minTrust": "low",
-                "fields": [
-                    "kind",
-                    "category",
-                    "subject",
-                    "rationale",
-                    "reference",
-                    "status",
-                    "submittedAt",
-                    "deadline",
-                    "withinTerm"
-                ]
             },
             {
                 "id": "mijnVergunningen",
@@ -4217,6 +4324,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4225,7 +4336,8 @@
                     "termNote",
                     "legalDecisionDate",
                     "resultLink",
-                    "plannedDecisionDate"
+                    "plannedDecisionDate",
+                    "portalTranslations"
                 ],
                 "columns": [
                     {
@@ -4273,6 +4385,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -4310,6 +4423,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -4337,6 +4453,10 @@
                     "waitingOnApplicant",
                     "waitingOn",
                     "assignedGroupPublicName",
+                    "assigneePublicName",
+                    "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4346,6 +4466,7 @@
                     "legalDecisionDate",
                     "resultLink",
                     "plannedDecisionDate",
+                    "portalTranslations",
                     "portalBranch",
                     "portalParty"
                 ],
@@ -4395,6 +4516,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -4436,6 +4558,9 @@
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
                     },
+                    "portalFacts": {
+                        "format": "facts"
+                    },
                     "portalTurn": {
                         "valueLabels": {
                             "applicant": "Wacht op u",
@@ -4459,6 +4584,10 @@
                 "steps": {
                     "label": "Waar staat uw aanvraag?",
                     "provider": "caseSteps"
+                },
+                "appointments": {
+                    "label": "Afspraak",
+                    "provider": "caseAppointments"
                 },
                 "turnField": "portalTurn",
                 "dueField": "deadline",
@@ -4587,6 +4716,10 @@
                 "waitingOnApplicant",
                 "waitingOn",
                 "assignedGroupPublicName",
+                "assigneePublicName",
+                "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -4596,6 +4729,7 @@
                 "legalDecisionDate",
                 "resultLink",
                 "plannedDecisionDate",
+                "portalTranslations",
                 "portalBranch",
                 "portalParty"
             ],
@@ -4645,6 +4779,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -4686,6 +4821,9 @@
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
                 },
+                "portalFacts": {
+                    "format": "facts"
+                },
                 "portalTurn": {
                     "valueLabels": {
                         "applicant": "Wacht op u",
@@ -4709,6 +4847,10 @@
             "steps": {
                 "label": "Waar staat uw aanvraag?",
                 "provider": "caseSteps"
+            },
+            "appointments": {
+                "label": "Afspraak",
+                "provider": "caseAppointments"
             },
             "turnField": "portalTurn",
             "dueField": "deadline",

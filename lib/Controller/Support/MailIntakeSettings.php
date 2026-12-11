@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IAppConfig;
  * The mail intake settings behind EmailSettingsController.
  *
  * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailIntakeSettings {
 
@@ -92,7 +92,7 @@ final class MailIntakeSettings {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function keys(): array {
 		return self::IMAP_KEYS;

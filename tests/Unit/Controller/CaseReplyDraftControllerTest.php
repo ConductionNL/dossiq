@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseReplyDraftController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -50,8 +50,8 @@ class CaseReplyDraftControllerTest extends TestCase {
 	 * @return CaseReplyDraftController
 	 */
 	private function controller(bool $read = true): CaseReplyDraftController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn(value: $read);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn(value: $read);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn(value: 'handler-1');
 		$session = $this->createMock(originalClassName: IUserSession::class);

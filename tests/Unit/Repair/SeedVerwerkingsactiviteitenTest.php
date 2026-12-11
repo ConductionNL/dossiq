@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -58,6 +59,13 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 	private InMemoryVerwerkingsactiviteitMapperDouble $mapper;
 
 	/**
+	 * The mocked app config holding OpenRegister's default organisation.
+	 *
+	 * @var IAppConfig|\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private IAppConfig $appConfig;
+
+	/**
 	 * The repair step under test.
 	 *
 	 * @var SeedVerwerkingsactiviteiten
@@ -74,11 +82,13 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->mapper = new InMemoryVerwerkingsactiviteitMapperDouble();
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 
 		$this->step = new SeedVerwerkingsactiviteiten(
 			settingsService: $this->settingsService,
 			container: $this->container,
 			logger: $this->createMock(LoggerInterface::class),
+			appConfig: $this->appConfig,
 		);
 
 	}//end setUp()
@@ -139,6 +149,80 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 		$this->assertContains($default->getLegalBasis(), Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY);
 
 	}//end testFreshRunInsertsCatalogueAsDrafts()
+
+	/**
+	 * Every seeded activity belongs to OpenRegister's default organisation.
+	 *
+	 * OpenRegister hides an activity bound to no organisation from every
+	 * non-admin; the live pass of admin-processing-register (7 Dec 2026) found
+	 * the DPO's processing register reading "no activities" for that reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 */
+	public function testSeededActivitiesBelongToTheDefaultOrganisation(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->container->method('get')->willReturn($this->mapper);
+		$this->appConfig->method('getValueString')
+			->with('openregister', 'defaultOrganisation', '')
+			->willReturn('org-default');
+
+		$this->step->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
+		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaak-archivering')->getOrganisationId());
+
+	}//end testSeededActivitiesBelongToTheDefaultOrganisation()
+
+	/**
+	 * An activity seeded before the binding gets the default organisation on
+	 * the next run; one bound to an organisation keeps it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 */
+	public function testARefreshBindsAnUnboundActivityAndKeepsABoundOne(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->container->method('get')->willReturn($this->mapper);
+		$default = '';
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function () use (&$default): string {
+				return $default;
+			}
+		);
+
+		// Seeded before the binding: every activity unbound.
+		$this->step->run($this->createMock(originalClassName: IOutput::class));
+		$this->assertNull(actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
+		$this->mapper->findByCode(code: 'zaak-archivering')->setOrganisationId('org-tenant');
+
+		$default = 'org-default';
+		$this->step->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: 'org-default', actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
+		$this->assertSame(expected: 'org-tenant', actual: $this->mapper->findByCode(code: 'zaak-archivering')->getOrganisationId());
+
+	}//end testARefreshBindsAnUnboundActivityAndKeepsABoundOne()
+
+	/**
+	 * Without a default organisation the activities stay unbound, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-data-access/spec.md#requirement-the-processing-register-shows-the-dpos-three-rows-req-fg-001
+	 */
+	public function testNoDefaultOrganisationLeavesTheActivityUnbound(): void {
+		$this->settingsService->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->container->method('get')->willReturn($this->mapper);
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$this->step->run($this->createMock(originalClassName: IOutput::class));
+
+		$this->assertNull(actual: $this->mapper->findByCode(code: 'zaakafhandeling')->getOrganisationId());
+
+	}//end testNoDefaultOrganisationLeavesTheActivityUnbound()
 
 	/**
 	 * A refused catalogue is REPORTED, not summarised as an empty success.
@@ -220,7 +304,12 @@ class SeedVerwerkingsactiviteitenTest extends TestCase {
 				$warnings[] = $line;
 			}
 		);
-		$step = new SeedVerwerkingsactiviteiten(settingsService: $this->settingsService, container: $this->container, logger: $logger);
+		$step = new SeedVerwerkingsactiviteiten(
+			settingsService: $this->settingsService,
+			container: $this->container,
+			logger: $logger,
+			appConfig: $this->appConfig,
+		);
 
 		$step->run($output);
 

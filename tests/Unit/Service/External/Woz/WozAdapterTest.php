@@ -15,7 +15,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 
 declare(strict_types=1);
@@ -126,8 +126,6 @@ class WozAdapterTest extends TestCase {
 	public function testLogAdapterDefersAndIsDormant(): void {
 		$adapter = new LogWozAdapter(logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertTrue($adapter->isDormant());
-
 		$addressResult = $adapter->lookupAddress(postcode: '1234AB', houseNumber: '10');
 		$this->assertSame('LOOKUP_DEFERRED', $addressResult->lookupStatus);
 		$this->assertTrue($addressResult->dormant);
@@ -139,23 +137,6 @@ class WozAdapterTest extends TestCase {
 		$this->assertSame('LOOKUP_DEFERRED', $objectResult->lookupStatus);
 		$this->assertTrue($objectResult->dormant);
 	}//end testLogAdapterDefersAndIsDormant()
-
-	/**
-	 * A live adapter is never dormant.
-	 *
-	 * @return void
-	 */
-	public function testApiAdapterIsNeverDormant(): void {
-		$captured = [];
-		$adapter = new WozApiAdapter(
-			clientService: $this->clientCapturing(200, json_encode(['_embedded' => ['wozObjecten' => []]]), $captured),
-			mode: $this->mode(['integration.woz.mode' => 'test']),
-			mapper: new WozResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
-
-		$this->assertFalse($adapter->isDormant());
-	}//end testApiAdapterIsNeverDormant()
 
 	/**
 	 * Address lookup builds the request against the correct resource,

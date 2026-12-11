@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentRedactionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DossierUploadHandlerInterface;
 use OCP\AppFramework\Controller;
@@ -54,7 +54,7 @@ class DocumentRedactionController extends Controller {
 	 * @param string                   $appName     The app name.
 	 * @param IRequest                 $request     The request.
 	 * @param DocumentRedactionServiceInterface $redactions  The redaction step.
-	 * @param CaseAccessGuardInterface          $caseAccess  Per-case mutation authorization (fails closed).
+	 * @param CaseAccessQuestionInterface          $caseAccess  Per-case mutation authorization (fails closed).
 	 * @param DossierUploadHandlerInterface     $uploads     Reads an uploaded file and refuses executables.
 	 * @param IUserSession             $userSession The signed-in officer.
 	 * @param IL10N                    $l10n        The refusals this controller writes itself.
@@ -63,7 +63,7 @@ class DocumentRedactionController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly DocumentRedactionServiceInterface $redactions,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly DossierUploadHandlerInterface $uploads,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
@@ -197,7 +197,7 @@ class DocumentRedactionController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'not-the-handler', 'message' => $this->l10n->t('Only the handler of this case can redact its documents.')],
 				Http::STATUS_FORBIDDEN

@@ -24,6 +24,7 @@ vi.mock('@nextcloud/axios', () => ({
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 vi.mock('../../src/services/caseTermsApi.js', () => ({ requestInformation: vi.fn() }))
 
@@ -36,7 +37,7 @@ vi.mock('../../src/services/caseTermsApi.js', () => ({ requestInformation: vi.fn
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading'],
+		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading', 'placeholder'],
 		emits: ['update:modelValue', 'close', 'click'],
 		render() {
 			return h('div', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.() ?? [])

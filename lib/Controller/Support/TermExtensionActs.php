@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * The term extension and the notice to the requester.
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class TermExtensionActs {
 
@@ -49,7 +49,7 @@ class TermExtensionActs {
 	 * @param ExtensionNoticeInterface|null $extensionNotice Tells the requester about an extension, with the
 	 *        reason and the new end. Absent, the answer says the requester was not told.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly DisclosureDeadlineServiceInterface $deadlineService,
@@ -66,7 +66,7 @@ class TermExtensionActs {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function extend(string $caseId, mixed $reason): JSONResponse {
 		try {

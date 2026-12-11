@@ -382,6 +382,16 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 					toStatus: authored.review,
 					guards: [],
 				},
+				// The way a flow addressing the in-progress role moves the case.
+				// Under OpenRegister's edges (#8543) a move only follows an edge,
+				// so without this one the role step failed no_edge_to_status.
+				{
+					id: 'csa-to-in-behandeling',
+					label: `${RUN_PREFIX} In behandeling nemen`,
+					fromStatus: authored.intake,
+					toStatus: authored.progress,
+					guards: [],
+				},
 			]),
 		})
 

@@ -50,7 +50,7 @@ class HoorzittingAfzienGuard implements LifecycleGuardInterface {
 	 * @return GuardResult Allow when hearingWaived is true, deny otherwise.
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-migrate-status-engine-to-or-lifecycle/tasks.md#P-3.2
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[Override]
 	public function check(array $object, string $action, string $userId): GuardResult {

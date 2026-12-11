@@ -8,7 +8,7 @@
  *
  * These endpoints have no per-object owner to check against: the subject is a
  * citizen, not a case, and a KCC agent legitimately answers a call from a
- * citizen they have never handled before. `CaseAccessGuard` therefore does not
+ * citizen they have never handled before. `CaseAccessQuestion` therefore does not
  * apply — the question is not "does this user handle this case?" but "is this
  * user a klantcontactcentrum handler at all?".
  *
@@ -20,7 +20,7 @@
  * change (finding PROC-IDOR-01).
  *
  * Fails closed, and deliberately in the opposite direction to the bug
- * `CaseAccessGuard` was written for: there, a group that did not exist made
+ * `CaseAccessQuestion` was written for: there, a group that did not exist made
  * `groupExists() && !isInGroup()` short-circuit to "authorized". Here the
  * absence of every listed group grants nothing — only an actual membership, or
  * Nextcloud admin, passes.
@@ -76,6 +76,7 @@ use OCA\Dossiq\Service\Support\ReadsGroupMembership;
 use OCP\IGroupManager;
 use OCP\IUser;
 use Throwable;
+use Override;
 
 /**
  * Guards citizen-identifier lookups against the caller's KCC role.
@@ -192,6 +193,7 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
 	 */
+	#[Override]
 	public function maySeeSensitiveFields(IUser $user): bool {
 		$uid = $user->getUID();
 		if ($uid === '') {
@@ -234,7 +236,7 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 							return $row;
 						}
 
-						return array_diff_key($row, array_flip(self::SENSITIVE_CONTACT_FIELDS));
+						return self::redactedRow(row: $row);
 					},
 					$payload[$key]
 				);
@@ -243,6 +245,35 @@ class CitizenLookupGuard implements CitizenLookupGuardInterface {
 
 		return $payload;
 	}//end redactForCaller()
+
+	/**
+	 * One contact row without its sensitive fields, also where `@self` echoes them.
+	 *
+	 * OpenRegister copies field values into `@self.summary` and `@self.description`
+	 * (display text) and keys `@self.relations` by property path, so stripping the
+	 * top-level keys alone left the data readable one level down.
+	 *
+	 * @param array<string, mixed> $row The contact row.
+	 *
+	 * @return array<string, mixed> The row, redacted.
+	 */
+	private static function redactedRow(array $row): array {
+		$row = array_diff_key($row, array_flip(self::SENSITIVE_CONTACT_FIELDS));
+		if (is_array(($row['@self'] ?? null)) === false) {
+			return $row;
+		}
+
+		unset($row['@self']['summary'], $row['@self']['description']);
+		if (is_array(($row['@self']['relations'] ?? null)) === true) {
+			$row['@self']['relations'] = array_filter(
+				$row['@self']['relations'],
+				static fn (mixed $path): bool => in_array(explode('.', (string)$path)[0], self::SENSITIVE_CONTACT_FIELDS, true) === false,
+				ARRAY_FILTER_USE_KEY
+			);
+		}
+
+		return $row;
+	}//end redactedRow()
 
 	/**
 	 * Which of the sensitive fields this caller was answered.

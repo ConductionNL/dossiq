@@ -29,21 +29,19 @@
  *
  * 🔴 THE LEDGER IS WHAT LETS A RULE COME OFF AGAIN. Merging alone can only ever
  * add, so a case type whose last rule was deleted would keep restricting the
- * field forever. `configuration.x-dossiq-field-roles` records what each case
- * type currently projects, keyed by case type uuid, so a publish can drop what
- * that type no longer declares and leave every other key alone. It lives in
- * `configuration` rather than beside the grants because a marker inside a grant
- * is a key OpenRegister does not know, and an unknown key is dropped in
- * silence — a provenance marker that disappears is worse than none.
+ * field forever. The ledger records what each case type currently projects,
+ * keyed by case type uuid, so a publish can drop what that type no longer
+ * declares and leave every other key alone. It lives in dossiq's app config
+ * ({@see FieldRoleLedgerStore}), not on the schema: OpenRegister keeps only the
+ * schema configuration keys it knows and dropped the old
+ * `configuration.x-dossiq-field-roles` on every save, so no rule could ever be
+ * withdrawn (live-dossiq-1, 7 Dec 2026). A ledger that was never recorded is
+ * rebuilt from the published case types, and the grants it cannot account for
+ * are cleared.
  *
- * What it costs when the ledger is lost: an import that clears the schema
- * configuration takes the ledger with it, and the next publish cannot tell
- * which grants were its own. The grants stay on the properties, so the failure
- * is a rule that outlives its declaration — a field withheld from somebody who
- * should have got it back. That is visible and complainable, which is the
- * direction a security rule should fail in; the same import wiping the
- * PROPERTIES instead would hand the field back to everyone in silence, which is
- * why {@see reapply()} runs on every reconcile.
+ * The register import rewrites the PROPERTIES from the register JSON, which
+ * would hand every withheld field back to everyone in silence; that is why
+ * {@see reapply()} runs on every reconcile.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Access
@@ -67,7 +65,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Access;
 
 use OCA\Dossiq\Kernel\Contracts\CaseFieldRoleProjectorInterface;
-use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
@@ -75,6 +72,7 @@ use OCA\Dossiq\Service\Support\ReadsMergedRegisterConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Projects a case type's per-role field rules onto the live case schema.
@@ -94,7 +92,9 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	public const CASE_SCHEMA_SLUG = 'case';
 
 	/**
-	 * The configuration key recording what each case type currently projects.
+	 * The schema configuration key the ledger was once written to.
+	 *
+	 * OpenRegister drops it on save; it is only removed when found.
 	 */
 	public const LEDGER_KEY = 'x-dossiq-field-roles';
 
@@ -117,18 +117,16 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CaseTypeStore          $store       Reads the case type row.
-	 * @param FieldRoleRuleDeclaration $declaration Turns one case type's rules into OpenRegister's shape.
-	 * @param FieldRoleLedger        $ledger      Keeps the record and merges it onto the properties.
+	 * @param FieldRoleLedger        $ledger      Merges the record onto the properties.
+	 * @param FieldRoleLedgerStore   $records     Keeps the record and reads what a case type declares.
 	 * @param SchemaSlugResolver     $slugs       Resolves the case schema inside our own register.
 	 * @param RegisterFragmentMerger $fragments   Folds the register fragments onto the base JSON.
 	 * @param ContainerInterface     $container   The DI container, for OpenRegister's SchemaMapper.
 	 * @param LoggerInterface        $logger      The logger.
 	 */
 	public function __construct(
-		private readonly CaseTypeStore $store,
-		private readonly FieldRoleRuleDeclaration $declaration,
 		private readonly FieldRoleLedger $ledger,
+		private readonly FieldRoleLedgerStore $records,
 		private readonly SchemaSlugResolver $slugs,
 		private readonly RegisterFragmentMerger $fragments,
 		private readonly ContainerInterface $container,
@@ -155,9 +153,7 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 			return false;
 		}
 
-		$own = $this->declaration->propertyAuthorization(
-			caseType: $this->store->readCaseType(caseTypeId: $caseTypeId)
-		);
+		$own = $this->records->declaredBy(caseTypeId: $caseTypeId);
 
 		return $this->write(caseTypeId: $caseTypeId, own: $own);
 	}//end publish()
@@ -177,9 +173,34 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 	 *
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
+	#[Override]
 	public function reapply(): bool {
 		return $this->write(caseTypeId: '', own: []);
 	}//end reapply()
+
+	/**
+	 * Take a deleted case type's rules off the case schema.
+	 *
+	 * Every case type projects onto the one shared `case` schema, so a rule
+	 * that stays after its case type is gone keeps restricting the field on
+	 * EVERY case: a later write of it answers 403 for everybody outside the
+	 * named groups, administrators included. A publish cannot do this, because
+	 * nothing publishes a case type that no longer exists.
+	 *
+	 * @param string $caseTypeId The deleted case type's UUID.
+	 *
+	 * @return bool True when the schema was rewritten.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md
+	 */
+	#[Override]
+	public function withdraw(string $caseTypeId): bool {
+		if ($caseTypeId === '') {
+			return false;
+		}
+
+		return $this->write(caseTypeId: $caseTypeId, own: []);
+	}//end withdraw()
 
 	/**
 	 * The authorization the register JSON declares on the case schema.
@@ -303,33 +324,74 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 		$configuration = $this->arrayOf(value: $schema->getConfiguration());
 		$properties = $this->arrayOf(value: $schema->getProperties());
 
-		$ledger = $this->arrayOf(value: ($configuration[self::LEDGER_KEY] ?? []));
-		[$updatedLedger, $updatedProperties] = $this->projected(caseTypeId: $caseTypeId, own: $own, ledger: $ledger, properties: $properties);
+		[$updatedLedger, $updatedProperties] = $this->projected(
+			caseTypeId: $caseTypeId,
+			own: $own,
+			onRecord: $this->ledgerOnRecord(configuration: $configuration, properties: $properties),
+			properties: $properties
+		);
 
-		if ($updatedLedger === $ledger && $updatedProperties === $properties) {
-			return false;
+		$rewritten = false;
+		if ($updatedProperties !== $properties || array_key_exists(self::LEDGER_KEY, $configuration) === true) {
+			unset($configuration[self::LEDGER_KEY]);
+			$schema->setConfiguration($configuration);
+			$schema->setProperties($updatedProperties);
+			$schemaMapper->update($schema);
+			$rewritten = true;
 		}
 
-		$schema->setConfiguration($this->configurationWith(configuration: $configuration, updatedLedger: $updatedLedger));
-		$schema->setProperties($updatedProperties);
-		$schemaMapper->update($schema);
+		// Recorded after the schema write, so a write that throws leaves the
+		// old record standing and the next projection tries again from it.
+		if ($updatedLedger !== $this->records->recorded()) {
+			$this->records->record(ledger: $updatedLedger);
+		}
 
-		return true;
+		return $rewritten;
 	}//end projectOnto()
+
+	/**
+	 * The ledger to project from, and the one it replaces.
+	 *
+	 * With a record, both are the record. Without one (an instance that ran
+	 * the schema-configuration ledger OpenRegister never kept), the ledger is
+	 * rebuilt from the published case types and the one it replaces is every
+	 * case property grant the register does not declare, so a grant nobody
+	 * declares any more comes off.
+	 *
+	 * @param array<string, mixed> $configuration The case schema's configuration.
+	 * @param array<string, mixed> $properties    The case schema's properties.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The ledger and the previous one.
+	 */
+	private function ledgerOnRecord(array $configuration, array $properties): array {
+		$recorded = $this->records->recorded();
+		if ($recorded !== null) {
+			return [$recorded, $recorded];
+		}
+
+		$legacy = $this->arrayOf(value: ($configuration[self::LEDGER_KEY] ?? []));
+		if ($legacy !== []) {
+			return [$legacy, $legacy];
+		}
+
+		return [
+			$this->records->rebuilt(),
+			$this->records->unrecorded(properties: $properties, base: $this->registerBase()),
+		];
+	}//end ledgerOnRecord()
 
 	/**
 	 * The ledger with this case type's projection, and the properties that ledger implies.
 	 *
-	 * @param string               $caseTypeId The case type being published, or '' for a reapply.
-	 * @param array<string, mixed> $own        What that case type now projects.
-	 * @param array<string, mixed> $ledger     The stored ledger.
-	 * @param array<string, mixed> $properties The stored schema properties.
+	 * @param string               $caseTypeId The case type UUID, '' for a reapply.
+	 * @param array<string, mixed> $own        This case type's blocks.
+	 * @param array{0: array<string, mixed>, 1: array<string, mixed>} $onRecord   The ledger to project from, and the one it replaces.
+	 * @param array<string, mixed> $properties The case schema's properties.
 	 *
-	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The updated ledger and properties.
-	 *
-	 * @spec openspec/specs/security-hardening/spec.md
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The ledger and the properties.
 	 */
-	private function projected(string $caseTypeId, array $own, array $ledger, array $properties): array {
+	private function projected(string $caseTypeId, array $own, array $onRecord, array $properties): array {
+		[$ledger, $previous] = $onRecord;
 		$updatedLedger = $this->ledger->ledgerWith(
 			ledger: $ledger,
 			caseTypeId: $caseTypeId,
@@ -340,7 +402,7 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 			properties: $properties,
 			base: $this->registerBase(),
 			ledger: $updatedLedger,
-			previous: $ledger
+			previous: $previous
 		);
 
 		return [$updatedLedger, $updatedProperties];
@@ -366,23 +428,4 @@ class CaseFieldRoleProjector implements CaseFieldRoleProjectorInterface {
 
 		return [$schemaMapper, $schema];
 	}//end mapperAndCaseSchema()
-
-	/**
-	 * The schema configuration with the ledger replaced, or dropped when empty.
-	 *
-	 * @param array<string, mixed> $configuration The schema configuration.
-	 * @param array<string, mixed> $updatedLedger The new ledger.
-	 *
-	 * @return array<string, mixed> The configuration to store.
-	 *
-	 * @spec openspec/specs/security-hardening/spec.md
-	 */
-	private function configurationWith(array $configuration, array $updatedLedger): array {
-		unset($configuration[self::LEDGER_KEY]);
-		if ($updatedLedger !== []) {
-			$configuration[self::LEDGER_KEY] = $updatedLedger;
-		}
-
-		return $configuration;
-	}//end configurationWith()
 }//end class

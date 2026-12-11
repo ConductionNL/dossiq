@@ -15,6 +15,7 @@ import StufEnvelopeDialog from '../../src/dialogs/StufEnvelopeDialog.vue'
 
 const STUBS = {
 	NcDialog: { emits: ['closing'], template: '<div class="dialog" @click="$emit(\'closing\')"><slot /></div>' },
+	CnDialog: { emits: ['closing'], template: '<div class="dialog" @click="$emit(\'closing\')"><slot /></div>' },
 }
 
 /**

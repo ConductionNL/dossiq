@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Service\Permit;
 use OCA\Dossiq\Kernel\Contracts\PermitPlateChangeInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Throwable;
+use Override;
 
 /**
  * A resident asks for a new licence plate on a permit they hold, and a case opens for it.
@@ -51,6 +52,7 @@ class PermitPlateChange implements PermitPlateChangeInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function request(string $subjectRef, string $permitId, string $plate): array {
 		$request = new PlateChangeRequest(subjectRef: $subjectRef, permitId: $permitId, plate: self::normalisePlate(plate: $plate));
 		if ($request->isUsable() === false) {

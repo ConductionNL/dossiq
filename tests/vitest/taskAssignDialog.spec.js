@@ -8,7 +8,7 @@
  * up and Hand back only; the engine decides who may assign, and its refusal
  * is shown as it said it.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -37,6 +37,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.jso
 
 const STUBS = {
 	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { props: ['disabled'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { props: ['modelValue'], emits: ['update:modelValue'], template: '<input class="search" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />' },
 	NcCheckboxRadioSwitch: { props: ['modelValue', 'value'], emits: ['update:modelValue'], template: '<label><input type="radio" :checked="modelValue === value" @change="$emit(\'update:modelValue\', value)" /><slot /></label>' },

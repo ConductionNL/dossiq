@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * contract collections.
  *
  * @covers \OCA\Dossiq\Repair\LoadDefaultZgwMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwDefaultMappings
+ * @uses \OCA\Dossiq\Repair\Support\ZgwMappingFiles
  */
 class ZgwMappingSchemaTypeTest extends TestCase {
 

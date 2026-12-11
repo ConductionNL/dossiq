@@ -81,7 +81,6 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 *                                           on the next repair pass.
 	 * @param LoggerInterface   $logger          Logger.
 	 * @param LanguageMapText $text A translatable title or name as one string.
-	 * @param CaseFlowSeedPhaseBackfill $phaseBackfill Which stored statuses still lack the seed's phase.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -89,7 +88,6 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 		private readonly CaseFlowSeedIndex $index,
 		private readonly LoggerInterface $logger,
 		private readonly LanguageMapText $text = new LanguageMapText(),
-		private readonly CaseFlowSeedPhaseBackfill $phaseBackfill = new CaseFlowSeedPhaseBackfill(),
 	) {
 	}//end __construct()
 
@@ -284,7 +282,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 *
 	 * @return integer The cases created.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function seedCasesOf(CaseFlowSeedRun $run, string $caseTypeId): int {
 		return (new CaseFlowSeedCases(statuses: $this->statuses, index: $this->index))->plant(run: $run, caseTypeId: $caseTypeId);
@@ -305,11 +303,12 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 * @return string The case type id, '' when it has none.
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function seedOne(CaseFlowSeedRun $run, array $caseType): string {
 		$statusTypes = ($caseType['statusTypes'] ?? []);
-		unset($caseType['statusTypes']);
+		$declared = $caseType;
+		unset($caseType['statusTypes'], $caseType['lifecycle']);
 
 		$existing = $this->existingCaseType(schemas: $run->schemas, caseType: $caseType);
 
@@ -332,6 +331,11 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 
 		$run->caseTypeId = $caseTypeId;
 		$run->counts['statuses'] += $this->seedStatuses(run: $run, statusTypes: $statusTypes);
+		$this->lifecycle()->apply(
+			run: $run,
+			caseType: $declared,
+			templates: (string)$this->settingsService->getConfigValue(key: 'workflow_template_schema')
+		);
 
 		return $caseTypeId;
 	}//end seedOne()
@@ -380,7 +384,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 			statuses: $this->missingStatuses(statusTypes: $statusTypes, present: $present)
 		);
 
-		$this->backfillPhases(run: $run, statusTypes: $statusTypes);
+		$this->lifecycle()->backfillPhases(run: $run, statusTypes: $statusTypes);
 
 		return $created;
 	}//end seedStatuses()
@@ -422,7 +426,7 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	 * @return integer How many were created.
 	 *
 	 * @spec openspec/specs/case-flow-human-steps/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function createStatuses(CaseFlowSeedRun $run, array $statuses): int {
 		$created = 0;
@@ -439,36 +443,13 @@ class CaseFlowSeedDataRepairStep implements IRepairStep {
 	}//end createStatuses()
 
 	/**
-	 * Give the statuses an earlier run stored without a phase the seed's phase.
+	 * What the seed declares about statuses and moves, applied to the rows already stored.
 	 *
-	 * A status is only created once, so one seeded before statuses carried a
-	 * phase kept none, and the process analysis drew it as a column of its own.
-	 * A phase an administrator set is left alone: only an empty one is filled.
-	 *
-	 * @param CaseFlowSeedRun  $run         The run, with the owning case type as its `caseTypeId`.
-	 * @param array<int,mixed> $statusTypes The statuses declared in the seed.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/seed-status-phases-backfill/spec.md#requirement-a-seeded-status-without-a-phase-gets-the-seeds-phase
+	 * @return CaseFlowSeedLifecycle
 	 */
-	private function backfillPhases(CaseFlowSeedRun $run, array $statusTypes): void {
-		$caseTypeId = $run->caseTypeId;
-		$pending = $this->phaseBackfill->pending(
-			statusTypes: $statusTypes,
-			rows: $this->statuses->rowsOf(caseTypeId: $caseTypeId),
-			caseTypeId: $caseTypeId
-		);
-		foreach ($pending as $id => $phase) {
-			$this->patchObjectAsArray(
-				objectService: $run->objectService,
-				register: $run->schemas['register'],
-				schema: $run->schemas['statusType'],
-				id: (string)$id,
-				changes: ['phase' => $phase]
-			);
-		}
-	}//end backfillPhases()
+	private function lifecycle(): CaseFlowSeedLifecycle {
+		return new CaseFlowSeedLifecycle(statuses: $this->statuses);
+	}//end lifecycle()
 
 	/**
 	 * The id of a saved object, whatever shape the store returned.

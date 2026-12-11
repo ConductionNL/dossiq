@@ -27,15 +27,53 @@ v-for="section in sections"
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
+			<div
+v-if="section.choices.length > 0"
+				role="radiogroup"
+				class="case-overview-sections__choices"
+				:aria-labelledby="`case-section-${section.id}`"
+				data-testid="case-overview-section-choices">
+				<label v-for="choice in section.choices" :key="choice.key" class="case-overview-sections__choice">
+					<input
+						type="radio"
+						:name="`case-section-${section.id}-choice`"
+						:value="choice.key"
+						:checked="picked === choice.key"
+						@change="pick(choice.key)">
+					<span>
+						<strong>{{ choice.label }}</strong>
+						<span v-if="choice.hint" class="case-overview-sections__choice-hint">{{ choice.hint }}</span>
+					</span>
+				</label>
+			</div>
 			<dl
 v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
 				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
 				<div v-for="row in section.rows" :key="row.label">
 					<dt>{{ row.label }}</dt>
-					<dd>{{ row.value }}</dd>
+					<dd :class="{ 'case-overview-sections__value--muted': row.muted }">
+						{{ row.value }}
+					</dd>
 				</div>
 			</dl>
+			<NcButton
+v-if="section.pendingAction"
+				class="case-overview-sections__pending"
+				disabled
+				data-testid="case-overview-section-pending-action">
+				{{ section.pendingAction }}
+			</NcButton>
+			<div v-if="section.actions.length > 0" class="case-overview-sections__actions">
+				<NcButton
+v-for="action in section.actions"
+					:key="action.id"
+					:disabled="!action.enabled || busy !== ''"
+					:data-testid="`case-overview-section-action-${action.id}`"
+					@click="run(action)">
+					{{ action.label }}
+				</NcButton>
+			</div>
 			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
 				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
 					{{ section.table.title }}
@@ -74,16 +112,30 @@ v-if="section.rows.length > 0"
 				{{ paragraph }}
 			</p>
 		</section>
+		<RecordFindingDialog
+			v-if="picked !== '' && caseId !== ''"
+			:caseId="caseId"
+			:initialVerdict="picked"
+			@done="loadRecords"
+			@close="picked = ''" />
 	</div>
 </template>
 
 <script>
 import axios from '@nextcloud/axios'
+import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
+
+	components: {
+		NcButton,
+		RecordFindingDialog: () => import('../../../dialogs/RecordFindingDialog.vue'),
+	},
 
 	inject: {
 		// The records the detail page's `visibilityContext` read beside the case
@@ -101,7 +153,7 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {}, lookups: {}, sources: {} }
+		return { declared: [], records: {}, lookups: {}, sources: {}, caseType: null, picked: '', busy: '' }
 	},
 
 	computed: {
@@ -111,7 +163,27 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources)
+			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources, this.caseTypeRow)
+		},
+
+		/**
+		 * The case type row, from the page's `@context` read or our own.
+		 *
+		 * @return {object|null}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		caseTypeRow() {
+			return this.cnDetailVisibilityRows?.value?.caseType ?? this.caseType
+		},
+
+		/**
+		 * The case's uuid.
+		 *
+		 * @return {string}
+		 */
+		caseId() {
+			return String(this.objectData?.uuid ?? this.objectData?.id ?? '')
 		},
 
 		/**
@@ -154,7 +226,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 		 */
 		sourceKey() {
 			const id = this.objectData?.id ?? this.objectData?.uuid ?? ''
@@ -183,7 +255,7 @@ export default {
 			 *
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+			 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 			 */
 			handler() {
 				this.loadSources()
@@ -284,7 +356,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when every endpoint is read.
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#3.3
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 		 */
 		async loadSources() {
 			const key = this.sourceKey
@@ -334,6 +406,46 @@ export default {
 			if (key === this.lookupKey) {
 				this.lookups = Object.fromEntries(read)
 			}
+		},
+
+		/**
+		 * Press a section action: post to its case endpoint, then read the
+		 * records again so the card shows what changed. The server's refusal
+		 * is shown as it words it.
+		 *
+		 * @param {{id: string, label: string, path: string}} action The resolved action.
+		 *
+		 * @return {Promise<void>} Resolves when the post is answered.
+		 *
+		 * @spec openspec/specs/complaint-reply-letter/spec.md
+		 */
+		async run(action) {
+			if (this.busy !== '') {
+				return
+			}
+			this.busy = action.id
+			try {
+				await axios.post(generateUrl('/apps/dossiq' + action.path))
+				showSuccess(t('dossiq', 'Done: {action}', { action: action.label }))
+				await this.loadRecords()
+			} catch (error) {
+				showError(error?.response?.data?.message || t('dossiq', 'This could not be done. Try again later.'))
+			} finally {
+				this.busy = ''
+			}
+		},
+
+		/**
+		 * Open the record-finding dialog with the picked choice.
+		 *
+		 * @param {string} key The choice's key.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
+		 */
+		pick(key) {
+			this.picked = key
 		},
 
 		/**
@@ -391,8 +503,10 @@ export default {
 				const { data } = await axios.get(
 					generateUrl('/apps/openregister/api/objects/dossiq/caseType/' + encodeURIComponent(id)),
 				)
+				this.caseType = data ?? null
 				this.declared = data?.overviewSections || []
 			} catch {
+				this.caseType = null
 				this.declared = []
 			}
 		},
@@ -401,6 +515,38 @@ export default {
 </script>
 
 <style scoped>
+/* DqComplaints Oordeel: the verdicts as an inline choice, two per row. */
+.case-overview-sections .case-overview-sections__choices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.case-overview-sections .case-overview-sections__choice {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px 14px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.case-overview-sections .case-overview-sections__choice input {
+	margin: 3px 0 0;
+	accent-color: var(--color-primary-element);
+}
+
+.case-overview-sections .case-overview-sections__choice strong {
+	display: block;
+}
+
+.case-overview-sections .case-overview-sections__choice-hint {
+	color: var(--color-text-maxcontrast);
+}
+
 /* DqGrant Bewijsstukken: a small data table inside the card, header muted. */
 .case-overview-sections .case-overview-sections__table h4 {
 	margin: 4px 0 8px;
@@ -548,6 +694,23 @@ export default {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
+}
+
+/* DqComplaints Oordeel: the Antwoordbrief line reads muted, and the button
+   that makes it waits, disabled, until the verdict is approved. */
+.case-overview-sections .case-overview-sections__rows dd.case-overview-sections__value--muted {
+	color: var(--color-text-maxcontrast);
+}
+
+.case-overview-sections .case-overview-sections__pending {
+	align-self: flex-start;
+}
+
+/* DqComplaints Oordeel: Oordeel goedkeuren, then Antwoordbrief maken. */
+.case-overview-sections .case-overview-sections__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 @media (max-width: 720px) {

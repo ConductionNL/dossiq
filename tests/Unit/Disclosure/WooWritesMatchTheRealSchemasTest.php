@@ -85,6 +85,19 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
+ * @uses \OCA\Dossiq\Service\AssembledDecision
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
+ * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
+ * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
  */
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 
@@ -179,6 +192,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
 		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
+		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID]);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 

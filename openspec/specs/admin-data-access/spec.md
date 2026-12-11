@@ -64,3 +64,58 @@ A user in `dossiq-sociaal-domein` SHALL be able to read, create and update indic
 
 - **WHEN** dossiq's repair steps run on an instance without the groups
 - **THEN** both groups exist, seeded with the administrators
+
+### Requirement: The data breach register shows the board's columns (REQ-DLK-001)
+
+The data breach register SHALL list each breach with its number, the date it happened, what happened, how many people
+it concerns and its status, and SHALL open a breach from its row. The number SHALL be issued by the system as
+DL-<year>-<sequence> from the register's own counter, never repeated. The status SHALL be one of being assessed,
+closed without a notification, or reported to the Autoriteit Persoonsgegevens, and a new breach SHALL start as being
+assessed. The register SHALL offer to report a breach and to export the listed breaches. The register SHALL stay on the
+in-app page offered to holders of the privacy permission; the admin settings SHALL only link to it.
+
+#### Scenario: a privacy officer records a breach
+
+- **GIVEN** a user with the privacy permission on the data breach register
+- **WHEN** they report a breach with its date, what happened and 12 people affected
+- **THEN** the breach is listed with a number like DL-2026-001, the count 12 and the status being assessed
+
+#### Scenario: an export for the AP
+
+- **GIVEN** the register filtered to this year
+- **WHEN** the privacy officer exports it
+- **THEN** a CSV or Excel file of the listed breaches is downloaded
+
+#### Scenario: the admin settings link to the register
+
+- **GIVEN** an administrator on the Advanced tab of the admin settings
+- **WHEN** they look for the data breaches
+- **THEN** they find a link to the register and no breach data on the settings page
+
+### Requirement: The processing register shows the DPO's three rows (REQ-FG-001)
+
+Dossiq SHALL offer the data protection officer an in-app processing overview, limited to dossiq's registers, with three
+rows: the processing catalogue (dossiq's activities in OpenRegister's processing register, how many are confirmed and
+when one last changed, opening OpenRegister), the unclassified processing (the case types that name no processing
+activity, with a way to classify them) and the subject access request per person (the export OpenRegister makes and
+logs). The page SHALL be offered only to holders of the `fg` permission: members of OpenRegister's FG group, admins and
+beheerders. OpenRegister's default FG group SHALL be provisioned with dossiq's role groups. The admin settings SHALL
+only link to the page.
+
+#### Scenario: the DPO reads the overview
+
+- **GIVEN** a member of OpenRegister's FG group, dossiq's seven activities in the register of which two are published, and one case type without a processing activity
+- **WHEN** they open the processing register
+- **THEN** the catalogue row says 2 of 7 activities confirmed and the unclassified row says 1 to classify
+
+#### Scenario: a privacy officer who is not the DPO
+
+- **GIVEN** a member of dossiq-privacy who is not in OpenRegister's FG group
+- **WHEN** they look for the processing register
+- **THEN** the menu shows no entry and the page does not open
+
+#### Scenario: the admin settings link to the page
+
+- **GIVEN** an administrator on the Advanced tab of the admin settings
+- **WHEN** they look for the processing overview
+- **THEN** they find a link to the processing register and no processing data on the settings page

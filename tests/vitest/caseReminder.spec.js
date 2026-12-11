@@ -14,7 +14,7 @@
  * creates, assigns and notifies perfectly, and is simply missing from the one
  * lens that exists to find it.
  *
- * @spec openspec/changes/case-reminder-as-task/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 
 import fs from 'fs'

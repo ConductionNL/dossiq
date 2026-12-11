@@ -29,6 +29,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Repair\ArmTermijnEngineTimers
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ArmTermijnEngineTimersBranchesTest extends TestCase {
 

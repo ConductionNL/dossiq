@@ -7,7 +7,7 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the translated sentence per act,
  * the transition and remedy kinds, the extend variants and the fallbacks.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const KEY = '_related[caseObject][case][objectUrl]'
-const catalogue = (lang) => JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', `${lang}.json`), 'utf8')).translations
+const catalogue = (lang) => JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${lang}.json`), 'utf8')).translations
 
 describe('the object filter chip on the case list', () => {
 	it.each([

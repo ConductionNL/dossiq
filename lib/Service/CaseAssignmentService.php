@@ -51,6 +51,7 @@ use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Who holds a case, and the two gestures that change that.
@@ -98,6 +99,7 @@ class CaseAssignmentService implements CaseAssignmentServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function state(string $caseId, string $userId): array {
 		return $this->describe(caseId: $caseId, userId: $userId, assignee: $this->readAssignee(caseId: $caseId));
 	}//end state()
@@ -114,6 +116,7 @@ class CaseAssignmentService implements CaseAssignmentServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function claim(string $caseId, string $userId): array {
 		$assignee = $this->readAssignee(caseId: $caseId);
 		if ($assignee === $userId) {
@@ -141,6 +144,7 @@ class CaseAssignmentService implements CaseAssignmentServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function release(string $caseId, string $userId): array {
 		$assignee = $this->readAssignee(caseId: $caseId);
 		if ($assignee === '') {
@@ -173,7 +177,7 @@ class CaseAssignmentService implements CaseAssignmentServiceInterface {
 	 *
 	 * @throws RuntimeException With code `receiver_required`, `case_not_found`, `already_assigned` or `assignment_write_failed`.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-206-human-approval-of-ai-writes-is-hermiqs-policy
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-206-human-approval-of-ai-writes-is-hermiqs-policy
 	 */
 	public function reassign(string $caseId, string $toUser, string $actorId): array {
 		$toUser = trim($toUser);

@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Registrar\MailIntakeRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
  */
 class ServiceRegistrarTest extends TestCase {
 

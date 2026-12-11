@@ -1,5 +1,5 @@
 {
-    "_source": "Snapshot of what OpenRegister's schema import accepts, read from GET /apps/openregister/api/schemas/property-vocabulary and GET /apps/openregister/api/schemas/extending-forms (openregister branch fix/extends-form-hide-on-create, 2026-10-11). Refresh it from a running instance when OpenRegister's vocabulary moves, never by hand to make a red go green: the test that reads it exists because a value OpenRegister refuses made the import reject a whole schema while the app reported success.",
+    "_source": "Snapshot of what OpenRegister's schema import accepts, read from GET /apps/openregister/api/schemas/property-vocabulary and GET /apps/openregister/api/schemas/extending-forms (openregister main 246a8e23, 2026-12-04). Refresh it from a running instance when OpenRegister's vocabulary moves, never by hand to make a red go green: the test that reads it exists because a value OpenRegister refuses made the import reject a whole schema while the app reported success.",
     "keys": [
         "type",
         "format",
@@ -36,6 +36,7 @@
         "uploadMaxFiles",
         "uploadMaxSizeMb",
         "title",
+        "titles",
         "description",
         "example",
         "order",
@@ -51,6 +52,9 @@
         "groupLabel",
         "deprecated",
         "facetable",
+        "portal",
+        "indexed",
+        "searchable",
         "facetConfig",
         "matchType",
         "inputControl",
@@ -60,6 +64,8 @@
         "calculation",
         "computed",
         "onDelete",
+        "referenceSchema",
+        "referenceKey",
         "cascade",
         "cascadeDelete",
         "inversedBy",
@@ -79,8 +85,12 @@
         "authorization",
         "scope",
         "x-openregister-property-source",
+        "x-openregister-required-when",
         "table",
         "widget",
+        "columns",
+        "totals",
+        "addFrom",
         "defaultBehavior",
         "conceptScheme",
         "$id",
@@ -102,7 +112,9 @@
         "dependentRequired",
         "contentMediaType",
         "contentEncoding",
-        "extends"
+        "extends",
+        "enumNames",
+        "enumLabels"
     ],
     "localisation": {
         "keys": [
@@ -114,6 +126,11 @@
     },
     "vendorExtensionPrefix": "x-",
     "allowedValues": {
+        "portal": [
+            "none",
+            "read",
+            "edit"
+        ],
         "matchType": [
             "exact",
             "prefix",
@@ -136,7 +153,10 @@
             "definition": "description"
         },
         "formRoles": [
-            "hideOnCreate"
+            "hideOnCreate",
+            "sort",
+            "group",
+            "placeholder"
         ]
     }
 }

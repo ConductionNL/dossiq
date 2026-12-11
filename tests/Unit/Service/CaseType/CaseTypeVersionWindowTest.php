@@ -43,6 +43,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Unit tests for CaseTypeVersionWindow.
  *
  * @covers \OCA\Dossiq\Service\CaseType\CaseTypeVersionWindow
+ * @uses \OCA\Dossiq\Service\CaseTypeStore
+ * @uses \OCA\Dossiq\Service\CaseType\AlwaysAvailableActs
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class CaseTypeVersionWindowTest extends TestCase {
 

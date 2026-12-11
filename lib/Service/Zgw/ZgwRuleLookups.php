@@ -107,7 +107,7 @@ class ZgwRuleLookups {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function schemaOf(string $schemaKey): mixed {
 		return $this->settingsService->getConfigValue(key: $schemaKey);

@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Sync\DottedPath
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DottedPathTest extends TestCase {
 
@@ -37,7 +37,7 @@ class DottedPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAValueIsReadThroughMapsAndLists(): void {
 		$data = ['responses' => [['comment' => 'eerste'], ['comment' => 'tweede']], 'title' => 'Melding'];
@@ -54,7 +54,7 @@ class DottedPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAValueIsSetAndMissingStepsAreMade(): void {
 		$paths = new DottedPath();

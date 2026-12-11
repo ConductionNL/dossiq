@@ -55,6 +55,19 @@ class ZgwStoredStringFieldsTest extends TestCase {
 	}//end testEachResourceReadsItsOwnSchema()
 
 	/**
+	 * A zaakobject names the caseObject lenses; a resource without lenses names none.
+	 *
+	 * @return void
+	 */
+	public function testAZaakobjectNamesTheCaseObjectLenses(): void {
+		$this->assertSame(expected: ['objectStatus', 'objectTitle'], actual: (new ZgwStoredStringFields())->lensesOf(
+			mappingConfig: ['zgwResource' => 'zaakobject']
+		));
+		$this->assertSame(expected: [], actual: (new ZgwStoredStringFields())->lensesOf(mappingConfig: ['zgwResource' => 'zaak']));
+		$this->assertSame(expected: [], actual: (new ZgwStoredStringFields())->lensesOf(mappingConfig: []));
+	}//end testAZaakobjectNamesTheCaseObjectLenses()
+
+	/**
 	 * A resource without JSON strings, or without a schema, has none.
 	 *
 	 * @return void

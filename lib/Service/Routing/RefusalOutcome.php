@@ -54,6 +54,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refusing a case at intake, to a declared department and role.
@@ -81,6 +82,13 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 * The rule a refusal with nowhere to go names.
 	 */
 	public const RULE_NO_DESTINATION = 'refusal-destination-not-configured';
+
+	/**
+	 * The rule that refuses refusing a case twice.
+	 *
+	 * @var string
+	 */
+	public const RULE_ALREADY_REFUSED = 'case-already-refused';
 
 	/**
 	 * The rule a refusal with no reason names.
@@ -119,6 +127,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function destinationFor(array $caseType): array {
 		$declared = ($caseType[self::PROPERTY] ?? null);
 		if (is_array($declared) === false) {
@@ -140,6 +149,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function canRefuse(array $caseType): bool {
 		$destination = $this->destinationFor(caseType: $caseType);
 
@@ -155,13 +165,23 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @return array<string, mixed> `{refused: true, department, role, reason, refusedBy, refusedAt}`.
 	 *
-	 * @throws RefusedException When there is no reason, no destination, or no readable case.
+	 * @throws RefusedException When there is no reason, no destination, no readable case, or it is already refused.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
+	#[Override]
 	public function refuse(string $caseId, string $reason, string $refusedBy): array {
 		$why = $this->requiredReason(reason: $reason);
 		$case = $this->readableCase(caseId: $caseId);
+		if ($this->refusalOn(case: $case) !== []) {
+			// The first refusal stays: a second would overwrite who refused it, why and when.
+			throw new RefusedException(
+				rule: self::RULE_ALREADY_REFUSED,
+				sentence: 'This case is already refused.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		$destination = $this->declaredDestination(case: $case);
 
 		$record = [
@@ -275,6 +295,9 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 		$team = $this->teamFor(destination: $destination);
 		if ($team !== '') {
 			$changes['assignedGroup'] = $team;
+			// The case moves to that team's queue unclaimed: the handler who
+			// refused it no longer holds it (decision dossiq-a5, 10 Dec 2026).
+			$changes['assignee'] = '';
 		}
 
 		return $changes;

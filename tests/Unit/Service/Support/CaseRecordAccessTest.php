@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\CaseRecordAccess;
@@ -24,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Support\CaseRecordAccess
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class CaseRecordAccessTest extends TestCase {
 
@@ -182,4 +184,32 @@ final class CaseRecordAccessTest extends TestCase {
 		$records->write(caseId: 'c1', case: $case, rule: 'move-not-written');
 		self::assertSame(expected: [['c1', ['id' => 'c1', 'title' => 'Bouwvergunning', 'status' => 'behandeling']]], actual: $store->writes);
 	}//end testAFoundCaseIsReadAndWrittenBack()
+
+	/**
+	 * A changed status is saved as it was and then moved off the edges.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
+	 */
+	public function testAChangedStatusIsSavedAsItWasThenMovedOffTheEdges(): void {
+		$objects = new class {
+			/** @var list<array<string, mixed>> */
+			public array $saved = [];
+			public function updateObject(string $objectId, array $data): array {
+				$this->saved[] = $data;
+				return $data;
+			}//end updateObject()
+		};
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
+		$moves->expects(self::once())->method('moveOffTheEdges')->with('c1', 'st-new', 'Case moved')->willReturn([]);
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnMap([['register', '', 'reg'], ['case_schema', '', 'case']]);
+		$records = new CaseRecordAccess(settingsService: $settings, store: new CaseTypeStore(settingsService: $settings), done: 'moved', moves: $moves);
+
+		$records->writeMovingStatus(caseId: 'c1', case: ['caseType' => 'ct-2', 'status' => 'st-new'], rule: 'version-move-not-written', fromStatus: 'st-old');
+
+		self::assertSame([['caseType' => 'ct-2', 'status' => 'st-old']], $objects->saved);
+	}//end testAChangedStatusIsSavedAsItWasThenMovedOffTheEdges()
 }//end class

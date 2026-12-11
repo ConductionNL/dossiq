@@ -203,7 +203,7 @@ class SettingsControllerWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheSettingsWriteRefusesEveryoneButAnAdmin(): void {
 		foreach (['update', 'create'] as $endpoint) {

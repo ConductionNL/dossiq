@@ -86,7 +86,7 @@ class RedactionEntities {
 	 * Spans over a text, as entities.
 	 *
 	 * A span names its passage by `text` when it carries one, else by its
-	 * offsets into the text it was found in.
+	 * character offsets into the text it was found in.
 	 *
 	 * @param array<int, array<string, mixed>> $spans The spans: `{start, end, category, text?, source?}`.
 	 * @param string                           $text  The text the spans point into.
@@ -100,7 +100,7 @@ class RedactionEntities {
 		foreach ($spans as $span) {
 			$value = (string)($span['text'] ?? '');
 			if ($value === '' && is_int($span['start'] ?? null) === true && is_int($span['end'] ?? null) === true) {
-				$value = substr($text, $span['start'], ($span['end'] - $span['start']));
+				$value = mb_substr($text, $span['start'], ($span['end'] - $span['start']), 'UTF-8');
 			}
 
 			$source = 'hermiq';

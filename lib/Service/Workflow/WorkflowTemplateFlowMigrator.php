@@ -29,6 +29,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Dossiq\Service\Transitions\TransitionLabel;
+use Override;
 
 /**
  * Project each `workflowTemplate` onto an OpenRegister flow.
@@ -45,7 +46,7 @@ use OCA\Dossiq\Service\Transitions\TransitionLabel;
  * under `occ upgrade` has none. It is an occ command a person runs.
  *
  * 🔴 THE FLOW ARRIVES DISABLED. A workflowTemplate that is live today drives
- * cases through `StatusTransitionService`; the projected flow is a second thing
+ * cases through `GuardedMove`; the projected flow is a second thing
  * that could drive them too. Creating it enabled would mean every status change
  * fires twice from the moment the migration runs. Adopting the flow stays a
  * deliberate act, which is also how the shipped `x-openregister-flows` arrive.
@@ -102,8 +103,9 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 *
 	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function migrate(IUser $user, bool $dryRun): array {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {
@@ -134,7 +136,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 	 *
 	 * @return array<string, mixed> The summary.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function migrateAll(object $flowService, bool $dryRun): array {
 		$templates = $this->fetchTemplates();
@@ -350,7 +352,7 @@ class WorkflowTemplateFlowMigrator implements WorkflowTemplateFlowMigratorInterf
 			'description' => $this->description(template: $template),
 			'app' => AppIdentity::APP_ID,
 			// DISABLED. The template still drives cases through
-			// StatusTransitionService; an enabled projection would move the
+			// `GuardedMove`; an enabled projection would move the
 			// same case a second time on every status change.
 			'enabled' => false,
 			'trigger' => 'manual',

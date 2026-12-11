@@ -6,6 +6,8 @@ retrofit_extensions:
 
 ## Purpose
 
+The VTH case types come with their workflow templates (omgevingsvergunning, toezicht, handhaving), shipped in the vth package and as draft flows.
+
 ## Requirements
 
 ### Requirement: Omgevingsvergunning workflow template

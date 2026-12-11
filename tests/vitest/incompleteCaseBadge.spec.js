@@ -17,7 +17,7 @@
  * nothing, and the three states are read together anyway: what a handler wants
  * to know is whether this row needs something before it can be worked.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { resolveRowIndicators } from '@conduction/nextcloud-vue/src/utils/rowIndicators.js'

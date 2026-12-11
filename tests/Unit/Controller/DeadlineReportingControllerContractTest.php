@@ -68,6 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Reporting\AnnualPayoutStatement
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineReportingControllerContractTest extends TestCase {
 
@@ -589,7 +590,7 @@ class DeadlineReportingControllerContractTest extends TestCase {
 		$data = $controller->quarterlyReport(period: '2026-Q4')->getData();
 
 		$this->assertSame(['woo-verzoek'], array_keys($data['perType']));
-		$this->assertSame(2, $data['perType']['woo-verzoek']['totaal']);
+		$this->assertSame(2, $data['perType']['woo-verzoek']['total']);
 		$this->assertSame([], $data['metadata']['unresolvedInstances']);
 	}//end testTheQuarterlyRouteGroupsByCaseType()
 

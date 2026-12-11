@@ -34,8 +34,20 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
  * @uses \OCA\Dossiq\Portal\CitizenManifest
  * @uses \OCA\Dossiq\Portal\PortalConversation
+ * @uses \OCA\Dossiq\Portal\CitizenCaseCollection
+ * @uses \OCA\Dossiq\Portal\CollectionPages
+ * @uses \OCA\Dossiq\Portal\InspectorPortalContribution
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalStarts
+ * @uses \OCA\Dossiq\Portal\PortalThemes
+ * @uses \OCA\Dossiq\Portal\ResidentDocumentsPage
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
+ * @uses \OCA\Dossiq\Portal\SharedCaseCollection
+ * @uses \OCA\Dossiq\Portal\SupplierPortalContribution
+ * @uses \OCA\Dossiq\Portal\PageStartAction
  */
 class PortalContributionManifestGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/../golden/portal-contribution-manifests.json';

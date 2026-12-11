@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Access\CaseRecordLookup
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseRecordLookupTest extends TestCase {
 
@@ -171,4 +172,45 @@ class CaseRecordLookupTest extends TestCase {
 		self::assertSame([], $this->lookup->caseRow(caseId: ''));
 		self::assertSame([], $this->lookup->caseTypeOf(case: []), 'a case without a case type has none');
 	}//end testTheCaseAndItsCaseType()
+
+	/**
+	 * A reconcile reads the case regardless of who runs it: the background service account may read no case.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseIsReadRegardlessOfTheCallerForAReconcile(): void {
+		$objects = new class {
+			/**
+			 * The case, answered only to a read that asks no permission check.
+			 *
+			 * @param int|string $id            The id.
+			 * @param mixed      $options       The find options.
+			 * @param bool       $_rbac         Whether the caller's rights apply.
+			 * @param bool       $_multitenancy Whether the caller's organisation applies.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function find(int|string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				if ($_rbac === true || $_multitenancy === true) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('not for this caller');
+				}
+
+				return ['id' => (string)$id, 'assignee' => 'pieter', 'caseType' => 'ct-woo'];
+			}//end find()
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default
+		);
+		$lookup = new CaseRecordLookup(
+			settingsService: $settings,
+			caseTypes: new CaseTypeStore(settingsService: $settings),
+			resolver: $this->createMock(originalClassName: CaseTypeResolver::class)
+		);
+
+		self::assertSame(expected: [], actual: $lookup->caseRow(caseId: 'c-woo'), message: 'the caller-scoped read stays scoped');
+		self::assertSame(expected: 'pieter', actual: ($lookup->caseRowRegardless(caseId: 'c-woo')['assignee'] ?? null));
+		self::assertSame(expected: [], actual: $lookup->caseRowRegardless(caseId: ''));
+	}//end testTheCaseIsReadRegardlessOfTheCallerForAReconcile()
 }//end class

@@ -44,7 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeRightsRowsListener
  *
- * @uses \OCA\Dossiq\Service\Access\CaseRightsRowSources
+ * @covers \OCA\Dossiq\Service\Access\CaseRightsRowSources
  * @uses \OCA\Dossiq\Service\CaseTypeStore
  */
 class CaseTypeRightsRowsListenerTest extends TestCase {
@@ -287,7 +287,32 @@ class CaseTypeRightsRowsListenerTest extends TestCase {
 		}
 
 		$class = CaseTypeRightsRowsListener::EVENT;
+		if ((new \ReflectionClass($class))->getConstructor()?->getNumberOfParameters() === 1) {
+			return new $class($provider);
+		}
 
-		return new $class($provider);
+		// OpenRegister itself is loaded: its event takes the schema first. A
+		// subclass records each addRows() call the way the double above does.
+		return new class(new \OCA\OpenRegister\Db\Schema(), $provider) extends \OCA\OpenRegister\Event\MatrixRowsRequestedEvent {
+			/**
+			 * Every addRows() call, as [appId, rows].
+			 *
+			 * @var array<int, array{0: string, 1: array<int, mixed>}>
+			 */
+			public array $added = [];
+
+			/**
+			 * Record the call, then add the rows as OpenRegister does.
+			 *
+			 * @param array<int, mixed> $rows  The rows.
+			 * @param string            $appId The app adding them.
+			 *
+			 * @return void
+			 */
+			public function addRows(array $rows, string $appId = ''): void {
+				$this->added[] = [$appId, $rows];
+				parent::addRows(rows: $rows, appId: $appId);
+			}//end addRows()
+		};
 	}//end rowsEvent()
 }//end class

@@ -4,7 +4,7 @@
  * Dossiq Process Mining Service
  *
  * Computes bottleneck-analysis metrics from the `statusRecord` chain that
- * {@see StatusTransitionService} already writes on every case transition
+ * {@see Transitions\CaseMoveLedger} already writes on every case transition
  * (ADR-Leaf-First: dossiq ships the data provider, nc-vue leaves render
  * it — no bespoke chart components here). Four metric families, all
  * derived from the same single read path via OpenRegister's ObjectService:
@@ -22,7 +22,7 @@
  * assembly: resolving the reporting period, grouping the loaded cases per
  * case type, and handing each group to the calculators.
  *
- * See openspec/changes/process-mining-bottlenecks/design.md for why the
+ * See openspec/changes/archive/2026-07-14-process-mining-bottlenecks/design.md for why the
  * `statusRecord` register (rather than a new event log) is the source of
  * truth.
  *
@@ -56,6 +56,7 @@ use OCA\Dossiq\Service\ProcessMining\PhaseSummary;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningAnalysers;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\Support\LanguageMapText;
+use Override;
 
 /**
  * Computes process-mining bottleneck metrics from recorded status history.
@@ -104,6 +105,7 @@ class ProcessMiningService implements ProcessMiningServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[Override]
 	public function getReport(array $params): array {
 		$report = $this->buildReport(params: $params);
 		return [...$report, ...$this->phases->forPage(caseTypes: $report['caseTypes'])];

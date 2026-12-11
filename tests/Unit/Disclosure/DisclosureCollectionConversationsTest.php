@@ -60,6 +60,9 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\CaseTypeStore
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureCollectionConversationsTest extends TestCase {
 

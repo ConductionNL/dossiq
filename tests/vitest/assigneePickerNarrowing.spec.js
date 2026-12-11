@@ -21,7 +21,7 @@
  * requirement exists to prevent, so the third team is driven explicitly rather
  * than left to a length assertion.
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

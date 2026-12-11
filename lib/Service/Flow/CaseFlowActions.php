@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Start an allowed flow for a case, and plan a follow-up case.
@@ -99,6 +100,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function startableFlows(string $caseId): array {
 		$uuids = $this->startableFlowIds(caseId: $caseId);
 		if ($uuids === []) {
@@ -188,10 +190,12 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array{id: string, title: string, date: string, caseType: string, recurrence: string, until: string, count: int} The planned follow-up.
 	 *
-	 * @throws RuntimeException `flows_unavailable`, `invalid_date`, `invalid_recurrence`, `invalid_end`, `plan_failed`.
+	 * @throws RuntimeException `invalid_case_type`, `flows_unavailable`, `invalid_date`, `date_in_past`,
+	 *                          `invalid_recurrence`, `invalid_end`, `plan_failed`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function plan(
 		string $caseId,
 		string $caseTypeId,
@@ -202,6 +206,8 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 		string $until = '',
 		int $count = 0,
 	): array {
+		$this->document->knownCaseType(caseTypeId: $caseTypeId);
+
 		$plan = ['caseId' => $caseId, 'caseTypeId' => $caseTypeId, 'title' => $title, 'uid' => $uid];
 		$plan += $this->scheduleOf(date: $date, rule: ['recurrence' => $recurrence, 'until' => $until, 'count' => $count]);
 		$service = $this->flowService();
@@ -218,14 +224,18 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<string, mixed> The schedule: due, recurrence, until, count.
 	 *
-	 * @throws RuntimeException `invalid_date`, `invalid_recurrence`, `invalid_end`.
+	 * @throws RuntimeException `invalid_date`, `date_in_past`, `invalid_recurrence`, `invalid_end`.
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	private function scheduleOf(string $date, array $rule): array {
-		$due = $this->document->dueDate(date: $date);
+		$due = $this->document->upcomingDueDate(date: $date);
 		$mode = $this->document->recurrenceOf(recurrence: $rule['recurrence']);
 		$end = $this->document->endOf(recurrence: $mode, until: $rule['until'], count: $rule['count']);
+		// A series that ends before its first date has no occurrence at all.
+		if ($end['until'] !== '' && $end['until'] < $due->format('Y-m-d')) {
+			throw new RuntimeException('invalid_end');
+		}
 
 		return ['due' => $due, 'recurrence' => $mode, 'until' => $end['until'], 'count' => $end['count']];
 	}//end scheduleOf()
@@ -359,6 +369,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function planned(string $caseId): array {
 		$query = new PlannedFlowQuery(caseId: $caseId, today: new DateTimeImmutable('today'));
 
@@ -449,6 +460,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function stopSeries(string $caseId, string $flowId, string $uid): array {
 		return $this->ledger->stopSeries(caseId: $caseId, flowId: $flowId, uid: $uid);
 	}//end stopSeries()
@@ -462,6 +474,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
+	#[Override]
 	public function retireSpent(?DateTimeImmutable $today = null): int {
 		return $this->ledger->retireSpent(today: $today);
 	}//end retireSpent()
@@ -502,7 +515,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<int, string> The flow uuids.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function flowIdsOfType(StartableFlowLookup $lookup, array $caseRow): array {
 		$caseTypeId = (string)($caseRow['caseType'] ?? '');
@@ -571,7 +584,7 @@ class CaseFlowActions implements CaseFlowActionsInterface {
 	 *
 	 * @return array<string, mixed>|null The object, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function fetch(StartableFlowLookup $lookup, string $schema, string $id): ?array {
 		if ($id === '') {

@@ -9,7 +9,7 @@
  * keeps a refusal in the dialog. Also checks that the case page offers the
  * three actions on a grant case type only, and that the registry knows them.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -35,6 +35,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],

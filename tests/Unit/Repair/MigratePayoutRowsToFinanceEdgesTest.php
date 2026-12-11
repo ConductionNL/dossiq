@@ -38,6 +38,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Repair\PayoutRowStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class MigratePayoutRowsToFinanceEdgesTest extends TestCase {
 

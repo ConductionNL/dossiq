@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -160,6 +160,12 @@ class AcknowledgementCaseStore {
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses \OCA\Dossiq\Service\Term\TermNotice
  * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
+ * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
+ * @uses \OCA\Dossiq\Service\Notification\AcknowledgementLetterFiling
  */
 class AcknowledgementDutyTest extends TestCase {
 	use MakesRealTermNoticeSender;
@@ -363,7 +369,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-receipt-also-by-email/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
 	public function testACaseTypeDeclaresAnEmailCopy(): void {
 		$asked = [];
@@ -396,7 +402,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-receipt-also-by-email/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
+	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-case-type-may-send-its-acknowledgement-by-e-mail-as-well-req-ack-copy-001
 	 */
 	public function testACopyThatIsNotSentLeavesTheDutyMet(): void {
 		$requester = $this->createMock(originalClassName: RequesterNoticeSender::class);
@@ -444,7 +450,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testACaseTypeSwitchesTheFormsAcknowledgementOff(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms']);
@@ -467,7 +473,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testADraftIsNotConfirmedUntilItIsSent(): void {
 		$caseId = $this->seedCase(overrides: ['intakeChannel' => 'forms', '@self' => ['status' => 'draft']]);
@@ -495,7 +501,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/burger-notifications/spec.md#requirement-the-acknowledgement-of-receipt-has-a-trigger-req-term-020
 	 */
 	public function testAnAddressThatFailsValidationIsNeverMailed(): void {
 		$caseId = $this->seedCase(
@@ -617,6 +623,32 @@ class AcknowledgementDutyTest extends TestCase {
 		self::assertNotSame(expected: '', actual: (string)$duty['metAt']);
 		self::assertCount(expectedCount: 1, haystack: $this->store->cases[$caseId]['outboundCommunications']);
 	}//end testAHandlerCanRecordThatItWasMetAnotherWay()
+
+	/**
+	 * 🔴 A duty already met keeps its record: a second confirmation by hand is refused.
+	 *
+	 * It overwrote who confirmed receipt, when and how.
+	 *
+	 * @return void
+	 */
+	public function testAMetDutyIsNotConfirmedAgain(): void {
+		$caseId = $this->seedCase();
+		$service = $this->service();
+		$service->recordMetAnotherWay(caseId: $caseId, how: 'Confirmed by post', recordedBy: 'ruben');
+
+		try {
+			$service->recordMetAnotherWay(caseId: $caseId, how: 'By phone', recordedBy: 'anna');
+			self::fail('A second confirmation was recorded');
+		} catch (RefusedException $e) {
+			self::assertSame(expected: 'acknowledgement-already-met', actual: $e->getRule());
+			self::assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$duty = $this->store->cases[$caseId]['acknowledgementDuty'];
+		self::assertSame(expected: 'ruben', actual: $duty['metBy']);
+		self::assertSame(expected: 'Confirmed by post', actual: $duty['metHow']);
+		self::assertCount(expectedCount: 1, haystack: $this->store->cases[$caseId]['outboundCommunications']);
+	}//end testAMetDutyIsNotConfirmedAgain()
 
 	/**
 	 * Clearing the duty without saying how is refused.
@@ -876,7 +908,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	public function testTheSentLetterIsFiledOnTheCase(): void {
 		$caseId = $this->seedCase();
@@ -907,7 +939,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	public function testALetterThatCannotBeFiledLeavesTheDutyMet(): void {
 		$caseId = $this->seedCase();

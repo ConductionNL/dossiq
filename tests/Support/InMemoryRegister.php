@@ -186,6 +186,10 @@ class InMemoryRegister {
 			$this->unscopedReads[] = (string)$schema . '/' . (string)$id;
 		}
 
+		if (in_array((string)$schema, $this->missingSchemas, true) === true) {
+			throw new \RuntimeException('Schema ' . (string)$schema . ' not found');
+		}
+
 		if ($_rbac === true && in_array((string)$schema, $this->refusedToCaller, true) === true) {
 			throw new \RuntimeException("User 'Anonymous' does not have permission to 'read' objects in schema '" . (string)$schema . "'");
 		}

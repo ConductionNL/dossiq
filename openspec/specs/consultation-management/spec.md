@@ -161,6 +161,16 @@ The system SHALL support an independent consultation lifecycle with status progr
 - **AND** the acknowledgment timestamp and user MUST be recorded
 - **AND** the requesting case worker MUST receive a notification: "Adviesaanvraag ADV-2026-0015 ontvangen door Brandweer"
 
+#### Scenario: The assignee answers a request outside their organisation's read rules
+
+@e2e exclude Backend storage boundary with no browser surface; covered by `ConsultationRepositoryTest::testOneConsultationIsReadPastTheCallersReadRules` and the consultation service tests of the whole-row write; the flows collection asserts it as the non-admin assignee.
+
+- **GIVEN** consultation `ADV-2026-0015` whose `assignee` is a Brandweer user, stored in an organisation or under read rules that do not show the row to that user
+- **WHEN** the assignee opens it, moves its status, answers it or asks for an extension
+- **THEN** the system MUST read the request past the caller's read rules and let `ConsultationAccessGuard` decide (aanvrager, assignee or admin)
+- **AND** it MUST write the change past the caller's write rules, so the assignee is not answered 404 on their own request
+- **AND** any other non-admin user MUST still be refused with 403
+
 #### Scenario: Deadline warning at 5 days before due
 - **GIVEN** consultation `ADV-2026-0015` has `uiterlijkeReactiedatum` of 2026-04-15
 - **AND** the current date is 2026-04-10
@@ -481,3 +491,36 @@ When `consultation_external_response_url` is an https address, inviting an exter
 #### Scenario: A plain user
 - GIVEN a signed-in user outside those groups
 - THEN the report answers 403
+
+### Requirement: A case type lists its advice types and places the mandatory ones (REQ-CN-CT-01)
+
+A case type SHALL hold the advice types its cases know (`caseType.adviceTypes`): for each, a name, whether it is mandatory, a default advisor from the advisory body registry and a default term. When a case of the type is received (created as anything but a draft, or a draft sent), the system SHALL place one mandatory consultation for each mandatory advice type that the case does not carry yet. The consultation goes to the default advisor and is due after the default term, or after the instance's default advice term when the type names none. Placing SHALL run off the request, so that a failure to place does not stop the case being received, and running it twice SHALL NOT place a second request of the same type. An optional advice type SHALL place nothing.
+
+#### Scenario: a mandatory advice is placed on receipt
+
+- **GIVEN** case type Omgevingsvergunning with advice types Brandveiligheid (mandatory, Brandweer, 4 weeks) and Welstandstoets (optional)
+- **WHEN** a case of the type is received on 7 December 2026
+- **THEN** the case carries one mandatory consultation Brandveiligheid for the Brandweer, due on 4 January 2027
+- **AND** no Welstandstoets consultation
+
+#### Scenario: placing twice places once
+
+- **GIVEN** a received case that already carries a Brandveiligheid consultation
+- **WHEN** the placing runs again
+- **THEN** no second Brandveiligheid consultation is placed
+
+#### Scenario: a draft is not received
+
+- **GIVEN** a case of the type saved as a draft
+- **WHEN** it is saved
+- **THEN** no consultation is placed until the draft is sent
+
+### Requirement: The case type page lists its advice types (REQ-CN-CT-02)
+
+The Phases and tasks tab of the case type page SHALL show the case type's advice types as a table of advice type, mandatory or optional, default advisor and default term. An administrator SHALL be able to add, edit and remove an entry there, picking the advisor from the advisory body registry.
+
+#### Scenario: the board's table
+
+- **WHEN** an administrator opens Phases and tasks of the Omgevingsvergunning case type
+- **THEN** "Adviezen bij dit zaaktype" reads Brandveiligheid · Verplicht · Brandweer · 4 weken
+- **AND** "Adviestype toevoegen" adds an entry

@@ -8,7 +8,7 @@
  * save, which task they create, what they leave in the store, and how they
  * fail. The clock is frozen.
  *
- * @spec openspec/changes/retrofit-2026-05-24-advice-management/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-advice-management/tasks.md
  */
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -41,7 +41,7 @@ interface MenuCaseTypesServiceInterface {
 	 *
 	 * @param array<int, string> $identifiers The case type identifiers.
 	 *
-	 * @return array<string, array{id: string, title: string}> The case types found.
+	 * @return array<string, array{id: string, title: string, description?: string}> The case types found.
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/role-based-step-routing/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * The stored role records of a case.
  *
  * @spec openspec/specs/role-based-step-routing/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseRoleSource {
 
@@ -47,7 +47,7 @@ final class CaseRoleSource {
 	 * @param SettingsService $settingsService The settings and OpenRegister access.
 	 * @param LoggerInterface $logger          Logs a read that failed before it is refused.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -65,7 +65,7 @@ final class CaseRoleSource {
 	 * @throws RefusedException When the role register could not be read at all.
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordsOf(string $caseId): mixed {
 		$source = $this->roleSource();
@@ -81,7 +81,7 @@ final class CaseRoleSource {
 	 *
 	 * @return array{0: object, 1: string, 2: string}|null The source.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function roleSource(): ?array {
 		$objectService = $this->settingsService->getObjectService();
@@ -108,7 +108,7 @@ final class CaseRoleSource {
 	 *
 	 * @throws RefusedException When the role register could not be read at all.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readRoles(array $source, string $caseId): mixed {
 		[$objectService, $register, $schema] = $source;

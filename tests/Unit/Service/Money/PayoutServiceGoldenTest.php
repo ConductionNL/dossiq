@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Money\MoneyStore
  * @uses \OCA\Dossiq\Service\Money\PayoutCallback
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PayoutServiceGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use Throwable;
+use Override;
 
 /**
  * Re-verifies the stored checksums of documents, a batch at a time.
@@ -83,6 +84,7 @@ class DocumentIntegrityVerifier implements DocumentIntegrityVerifierInterface {
 	 *
 	 * @spec openspec/specs/document-integrity-check/spec.md#requirement-stored-checksums-are-checked-again-and-the-check-is-recorded
 	 */
+	#[Override]
 	public function verifyNext(int $batch = 200): int {
 		$store = $this->documentStore();
 		if ($store === null) {

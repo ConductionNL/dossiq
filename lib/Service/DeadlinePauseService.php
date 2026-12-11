@@ -37,6 +37,7 @@ use OCA\Dossiq\Service\Pause\ChaseSchedule;
 use OCA\Dossiq\Service\Pause\PauseReasonReader;
 use OCA\Dossiq\Service\Term\DayCount;
 use RuntimeException;
+use Override;
 
 /**
  * AWB 4:5 / 4:15 pause + resume on a TermijnInstance.
@@ -44,6 +45,15 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
  */
 class DeadlinePauseService implements DeadlinePauseServiceInterface {
+	/**
+	 * The sentence a handler's resume records: days suspended (`dag` or `dagen`), then the reason.
+	 *
+	 * TermEventEntry reads the same shape back into a translatable key.
+	 *
+	 * @var string
+	 */
+	public const RESUME_RATIONALE = 'Termijn hervat na %d %s opschorting: %s';
+
 	/**
 	 * What a resume clears besides the end date. The reason and its counters
 	 * go with the pause. A resumed term that still read "chased twice" would
@@ -122,6 +132,7 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function registerPauze(
 		string $termInstanceId,
 		int $durationDays,
@@ -520,14 +531,18 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @param string $termInstanceId Instance id.
 	 * @param DateTimeImmutable|null $aanvullingDatum When aanvulling received (default now).
+	 * @param string                 $reason          The handler's resume reason; when given, the
+	 *        event says it and how many days the case was suspended (CM-17b).
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When instance missing or not paused.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-03-pause-extension/tasks.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null): array {
+	#[Override]
+	public function resumeAfterPauze(string $termInstanceId, ?DateTimeImmutable $aanvullingDatum = null, string $reason = ''): array {
 		$aanvullingDatum = ($aanvullingDatum ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);
 		$unused = $this->unusedPauseDays(instance: $instance, received: $aanvullingDatum);
@@ -549,13 +564,45 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 			termInstanceId: $termInstanceId,
 			type: 'hervat',
 			basis: 'AWB 4:15',
-			rationale: 'Aanvulling ontvangen; termijn hervat',
+			rationale: $this->resumeRationale(instance: $instance, received: $aanvullingDatum, reason: $reason),
 			daysImpact: (-1 * $unused),
 			moment: $aanvullingDatum,
 		);
 
 		return $updated ?? $instance;
 	}//end resumeAfterPauze()
+
+	/**
+	 * The sentence a resume records: the handler's reason and the days suspended, or the fixed supplement sentence.
+	 *
+	 * A handler who resumes by hand gives a reason, and the history has to say
+	 * it, with how long the case stood still (CM-17b). A resume without one
+	 * (a supplement that arrived, a transition) keeps the fixed sentence.
+	 *
+	 * @param array<string, mixed> $instance The paused instance.
+	 * @param DateTimeImmutable    $received When the case resumed.
+	 * @param string               $reason   The handler's reason, or ''.
+	 *
+	 * @return string The sentence.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function resumeRationale(array $instance, DateTimeImmutable $received, string $reason): string {
+		$reason = trim($reason);
+		if ($reason === '') {
+			return 'Aanvulling ontvangen; termijn hervat';
+		}
+
+		$start = new DateTimeImmutable((string)($instance['pauzeStartDatum'] ?? $received->format('Y-m-d')));
+		$days = max(0, $this->days->between(from: $start, to: $received));
+
+		$unit = 'dagen';
+		if ($days === 1) {
+			$unit = 'dag';
+		}
+
+		return sprintf(self::RESUME_RATIONALE, $days, $unit, $reason);
+	}//end resumeRationale()
 
 	/**
 	 * Resume a term whose pause ran out without an answer (REQ-TERM-080).
@@ -577,8 +624,9 @@ class DeadlinePauseService implements DeadlinePauseServiceInterface {
 	 *
 	 * @throws RuntimeException When the instance is missing or no longer paused.
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
+	#[Override]
 	public function resumeAfterExpiry(string $termInstanceId, array $notice = [], ?DateTimeImmutable $moment = null): array {
 		$moment = ($moment ?? new DateTimeImmutable());
 		$instance = $this->pausedInstance(termInstanceId: $termInstanceId);

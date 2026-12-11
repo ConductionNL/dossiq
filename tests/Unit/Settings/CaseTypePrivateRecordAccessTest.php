@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/case-reviewer-access/spec.md#requirement-a-case-type-says-per-record-who-on-the-case-may-update-it-req-cra-010
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTypePrivateRecordAccessTest extends TestCase {
 

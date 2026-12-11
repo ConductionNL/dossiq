@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class BatchSelectionTest extends TestCase {
 

@@ -51,4 +51,15 @@ interface CaseFieldRoleProjectorInterface {
 	 * @spec openspec/specs/security-hardening/spec.md
 	 */
 	public function reapply(): bool;
+
+	/**
+	 * Take a deleted case type's rules off the case schema.
+	 *
+	 * @param string $caseTypeId The deleted case type's UUID.
+	 *
+	 * @return bool True when the schema was rewritten.
+	 *
+	 * @spec openspec/specs/security-hardening/spec.md
+	 */
+	public function withdraw(string $caseTypeId): bool;
 }//end interface

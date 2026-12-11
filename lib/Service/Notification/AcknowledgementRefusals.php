@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Dossiq\Exception\RefusedException;
  * Builds the refusals an acknowledgement of receipt answers with.
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AcknowledgementRefusals {
 
@@ -50,7 +50,7 @@ final class AcknowledgementRefusals {
 	 * @throws RefusedException When no answer was given.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function howStated(string $how): string {
 		$how = trim($how);
@@ -66,6 +66,36 @@ final class AcknowledgementRefusals {
 	}//end howStated()
 
 	/**
+	 * Refuse to record a confirmation on a duty that is already met.
+	 *
+	 * The met duty already names who confirmed receipt, when and how, or the
+	 * channel the acknowledgement went out on. A second confirmation by hand
+	 * overwrote that record, so an auditor asking "did we confirm receipt"
+	 * read the later hand note instead of the acknowledgement that was sent.
+	 *
+	 * @param array<string, mixed> $case      The case as read.
+	 * @param string               $metStatus The status a met duty carries.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 409 when the duty on the case is already met.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	public function notYetMet(array $case, string $metStatus): void {
+		$duty = ($case['acknowledgementDuty'] ?? null);
+		if (is_array($duty) === false || ($duty['status'] ?? '') !== $metStatus) {
+			return;
+		}
+
+		throw new RefusedException(
+			rule: 'acknowledgement-already-met',
+			sentence: 'Receipt is already confirmed on this case; that record stays as it is.',
+			status: RefusedException::STATUS_REFUSED,
+		);
+	}//end notYetMet()
+
+	/**
 	 * The refusal for an acknowledgement no transport took.
 	 *
 	 * @param NoticeNotSentException $notice What the sender answered.
@@ -73,7 +103,7 @@ final class AcknowledgementRefusals {
 	 * @return RefusedException The refusal, carrying the transport's sentence.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function notSent(NoticeNotSentException $notice): RefusedException {
 		if ($notice->getReasonCode() === 'no-channel') {

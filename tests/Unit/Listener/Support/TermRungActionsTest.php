@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -101,6 +101,25 @@ class TermRungActionsTest extends TestCase {
 			metadata: []
 		);
 	}//end testTheBreachRungFlipsTheTermAndNotifiesOnTheFreshRow()
+
+	/**
+	 * A remedy term running out is marked exceeded under Awb 6:7 and tells nobody; its reminders and a completed term do nothing.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 *
+	 * @return void
+	 */
+	public function testARemedyTermRunningOutIsMarkedSilently(): void {
+		$this->terms->expects(self::once())->method('updateTermijnInstance')->with('ti-r', ['status' => 'exceeded']);
+		$this->terms->expects(self::once())->method('recordEvent')->with('ti-r', 'exceeded', 'Awb 6:7', 'Rechtsmiddeltermijn verstreken', 0);
+		$this->escalation->expects(self::never())->method('notifyThreshold');
+		$remedy = ['kind' => 'remedy'];
+
+		$this->actions()->route(rungKey: 'slaBreached:0', instance: ['id' => 'ti-r', 'status' => 'lopend'], instanceId: 'ti-r', metadata: $remedy);
+		$this->actions()->route(rungKey: 'preBreach:7:calendarDays', instance: ['id' => 'ti-r', 'status' => 'lopend'], instanceId: 'ti-r', metadata: $remedy);
+		$this->actions()->route(rungKey: 'slaBreached:0', instance: ['id' => 'ti-r', 'status' => 'completed'], instanceId: 'ti-r', metadata: $remedy);
+		$this->actions()->route(rungKey: 'slaBreached:0', instance: ['id' => 'ti-r', 'status' => 'exceeded'], instanceId: 'ti-r', metadata: $remedy);
+	}//end testARemedyTermRunningOutIsMarkedSilently()
 
 	/**
 	 * A pre-breach rung notifies its bucket; a finished term and an unreadable key notify nobody.

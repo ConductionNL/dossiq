@@ -56,6 +56,13 @@ describe('case location record golden', () => {
 		})
 	})
 
+	it('rounds PDOK coordinates to the 6 decimals OpenRegister stores', () => {
+		// PDOK's centroid for Grote Markt 6, Dordrecht; OpenRegister refused 51.8164142 (live, 10 Dec 2026).
+		const record = caseLocationRecord('c', { result: {}, coordinates: { lat: 51.8164142, lng: 4.66671129 }, address: 'A' })
+		expect(record.latitude).toBe(51.816414)
+		expect(record.longitude).toBe(4.666711)
+	})
+
 	it('keeps a zero coordinate and an empty designation', () => {
 		const record = caseLocationRecord('c', { result: { nummeraanduiding_id: '' }, coordinates: { lat: 0, lng: -0.5 }, address: 'A' })
 		expect(record.latitude).toBe(0)

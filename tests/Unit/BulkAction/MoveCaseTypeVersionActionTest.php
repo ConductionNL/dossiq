@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\BulkAction\MoveCaseTypeVersionAction
  * @uses   \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class MoveCaseTypeVersionActionTest extends TestCase {
 

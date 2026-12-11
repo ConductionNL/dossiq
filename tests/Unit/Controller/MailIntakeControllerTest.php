@@ -44,7 +44,7 @@ use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Controller\Support\ForwardActs;
 use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Kernel\Contracts\FilingFollowUpsInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Email\BounceAction;
 use OCA\Dossiq\Service\Email\Filters\FilterPipeline;
 use OCA\Dossiq\Service\Email\InboundMailIntake;
@@ -75,6 +75,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
  * @uses \OCA\Dossiq\Controller\Support\IntakeRoleGate
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
+ * @uses \OCA\Dossiq\Service\Intake\MessagePreview
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 final class MailIntakeControllerTest extends TestCase {
 
@@ -109,9 +113,9 @@ final class MailIntakeControllerTest extends TestCase {
 	/**
 	 * Whether this caller may read the case they picked.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The Link to case dialog's choices.
@@ -132,11 +136,11 @@ final class MailIntakeControllerTest extends TestCase {
 		// The per-case guard the `file-on-case` act needs
 		// (inbound-messages-consume-integriq). Permissive by default so the
 		// four older acts, which never ask it anything, keep passing unchanged.
-		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->log = $this->createMock(IntakeLog::class);
 		$this->log->method('search')->willReturn([['sender' => 'aanvrager@voorbeeld.nl']]);
@@ -399,11 +403,11 @@ final class MailIntakeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFileOnCaseRefusesACaseTheCallerMayNotRead(): void {
-		$guard = $this->getMockBuilder(CaseAccessGuard::class)
+		$guard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
-		$guard->method('hasCaseReadAccess')->willReturn(false);
+		$guard->method('allowsRead')->willReturn(false);
 		$this->caseAccessGuard = $guard;
 
 		$this->intake->expects($this->never())->method('fileOnCase');
@@ -561,11 +565,11 @@ final class MailIntakeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFileOnCaseWithoutASessionIsUnauthenticated(): void {
-		$guard = $this->getMockBuilder(CaseAccessGuard::class)
+		$guard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseReadAccess'])
+			->onlyMethods(['allowsRead'])
 			->getMock();
-		$guard->expects(self::never())->method('hasCaseReadAccess');
+		$guard->expects(self::never())->method('allowsRead');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$time = $this->createMock(ITimeFactory::class);

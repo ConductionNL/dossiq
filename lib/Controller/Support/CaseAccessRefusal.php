@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -45,13 +45,13 @@ final class CaseAccessRefusal {
 	 * Constructor.
 	 *
 	 * @param IUserSession             $userSession The session.
-	 * @param CaseAccessGuardInterface $guard       Decides case access.
+	 * @param CaseAccessQuestionInterface $guard       Decides case access.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 	) {
 	}//end __construct()
 
@@ -96,7 +96,7 @@ final class CaseAccessRefusal {
 			return $this->notAuthenticated();
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->notAuthorized();
 		}
 
@@ -118,7 +118,7 @@ final class CaseAccessRefusal {
 			return $this->notAuthenticated();
 		}
 
-		if ($this->guard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->notAuthorized();
 		}
 

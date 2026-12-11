@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const cases = readJson('src', 'manifest.json').pages.find((page) => page.id === 'Cases').config
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the bulk band over the case board (DqWorkBoard)', () => {
 	const board = cases.bulkBandViews.board

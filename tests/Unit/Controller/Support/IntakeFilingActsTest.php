@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\Dossiq\Controller\Support\IntakeEntries;
 use OCA\Dossiq\Controller\Support\IntakeRoleGate;
 use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakePolicyInterface;
 use OCP\AppFramework\Http;
@@ -43,9 +43,9 @@ final class IntakeFilingActsTest extends TestCase {
 	/**
 	 * The case access guard the entries ask, when a test sets one.
 	 *
-	 * @var CaseAccessGuardInterface|null
+	 * @var CaseAccessQuestionInterface|null
 	 */
-	private ?CaseAccessGuardInterface $caseAccessGuard = null;
+	private ?CaseAccessQuestionInterface $caseAccessGuard = null;
 
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
@@ -66,7 +66,7 @@ final class IntakeFilingActsTest extends TestCase {
 			log: $log,
 			roleGate: new IntakeRoleGate(userSession: $session, policy: $policy),
 			userSession: $session,
-			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessGuardInterface::class),
+			caseAccessGuard: $this->caseAccessGuard ?? $this->createMock(originalClassName: CaseAccessQuestionInterface::class),
 		);
 	}//end entries()
 
@@ -105,8 +105,8 @@ final class IntakeFilingActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFilingNeedsACaseAReasonAndReadAccess(): void {
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$acts = new IntakeFilingActs(
 			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class)),
 			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),

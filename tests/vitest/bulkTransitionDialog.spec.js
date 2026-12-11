@@ -30,7 +30,7 @@
  * Nextcloud runtime. The stubs still render slots and still emit, so the
  * bindings under test are exercised rather than skipped.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -95,7 +95,10 @@ vi.mock('@nextcloud/l10n', () => ({
 		String(text).replace(/\{(\w+)\}/g, (match, key) =>
 			vars && key in vars ? String(vars[key]) : match,
 		),
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
+	translatePlural: (app, one, many, count, vars) =>
+		String(count === 1 ? one : many).replace(/\{(\w+)\}/g, (match, key) =>
+			vars && key in vars ? String(vars[key]) : match,
+		),
 }))
 
 vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
@@ -237,6 +240,14 @@ describe('BulkTransitionDialog, the three lifecycle modes', () => {
 		})
 	}
 
+	it('names one case in the singular and more in the plural', async () => {
+		expect((await open('suspend', { caseIds: ['case-1'] })).vm.title).toBe('Suspend 1 case')
+		expect((await open('suspend')).vm.title).toBe('Suspend 2 cases')
+		expect((await open('resume', { caseIds: ['case-1'] })).vm.title).toBe('Resume 1 case')
+		expect((await open('extend', { caseIds: ['case-1'] })).vm.title).toBe('Extend the term of 1 case')
+		expect((await open('transition', { caseIds: ['case-1'] })).vm.eyebrow).toBe('1 case selected · see first what changes')
+	})
+
 	it('extend also waits for a new deadline, not only for the reason', async () => {
 		const wrapper = await open('extend')
 		await typeReason(wrapper, 'Complex case')
@@ -299,7 +310,7 @@ describe('BulkTransitionDialog, the rehearsal is not the act', () => {
 			wrapper.get('[data-testid="bulk-job-progress"]').attributes('data-props'),
 		)
 		expect(handed.job.state).toBe('previewed')
-		expect(handed.labels.commit).toBe('Apply to {total} cases')
+		expect(handed.labels.commit).toBe('Apply to {total} {total|case|cases}')
 	})
 
 	it('the rehearsed job replaces the form, so the counts are what is read next', async () => {

@@ -124,6 +124,11 @@ class RemedyLodging implements RemedyLodgingInterface {
 			]
 		);
 
+		if ($isTimely === true) {
+			// A remedy term completed in time breaches no more, so its declared expiry acts never run.
+			$this->caseRemedy->completeTerm(caseId: $caseId, decisionId: (string)($decision['id'] ?? ($decision['uuid'] ?? '')));
+		}
+
 		return self::lodged(record: $record, opened: $opened, isTimely: $isTimely);
 	}//end lodge()
 
@@ -211,7 +216,8 @@ class RemedyLodging implements RemedyLodgingInterface {
 	 *
 	 * @param string $caseId The decided case.
 	 *
-	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
+	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string,
+	 *               description: string, onExpiry: array<int, string>}
 	 *         The remedy declaration.
 	 *
 	 * @throws RefusedException When the case type declares no remedy case type.

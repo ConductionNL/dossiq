@@ -271,11 +271,13 @@
     "workload": [
         {
             "handler": "jan",
-            "openCaseCount": 5
+            "openCaseCount": 5,
+            "overdueCount": 1
         },
         {
             "handler": "marie",
-            "openCaseCount": 1
+            "openCaseCount": 1,
+            "overdueCount": 0
         }
     ],
     "waitingAll": {
@@ -326,6 +328,16 @@
                     "cov-3"
                 ],
                 "_limit": 1000
+            }
+        ],
+        "caseType": [
+            {
+                "_ids": [
+                    "wide",
+                    "narrow",
+                    "missing"
+                ],
+                "_limit": 3
             }
         ],
         "caseTask": [

@@ -40,6 +40,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Service for logging KCC contactmomenten and case activity.
@@ -95,6 +96,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
 	 */
+	#[Override]
 	public function createContactMoment(array $data): array {
 		$data = array_merge($data, $this->defaultsFor(record: $data));
 		$this->validateInput(data: $data);
@@ -287,6 +289,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
+	#[Override]
 	public function listForBurger(string $burgerId, int $limit = 50): array {
 		$target = $this->burgerSearchTarget(burgerId: $burgerId);
 		if ($target === null) {
@@ -333,11 +336,21 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @return array<int, array<string, mixed>> The raw rows.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
+	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-answers-only-the-fields-the-caller-may-read-req-sec-cl-1
 	 */
 	private function searchForBurger(array $target, array $filters): array {
 		[$objectService, $register, $schema] = $target;
 
-		return $this->searchObjectsAsArrays(
+		// Past the read rules, within the organisation (coordinator DECISION,
+		// 6 Dec 2026, option a). The filter is on `geidentificeerdeBurgerId`,
+		// a property only dossiq-sensitive may read, and OpenRegister refuses
+		// a filter on a property the caller cannot read, so a kcc handler
+		// outside that group got an empty history. Every caller of this list
+		// has passed dossiq's own gate first (the kcc role, the hourly rate
+		// limit, the audit row), it is an exact match on the citizen the
+		// handler entered, and every row passes redactForCaller before it
+		// leaves, so the sensitive fields still never reach such a caller.
+		return $this->searchObjectsAsArraysPastReadRules(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
@@ -387,6 +400,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
+	#[Override]
 	public function recordActivity(
 		string $caseId,
 		string $interactionId,
@@ -457,15 +471,15 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @param array<string, mixed>                                                           $case  The case.
 	 * @param array{type: string, interactionId: string, employee: string, summary: string} $entry The entry to append, without its time.
 	 *
-	 * @return array<int, mixed> The activity list.
+	 * @return string The activity list, JSON-encoded as the case schema declares it (#3453).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
-	private function activityWith(array $case, array $entry): array {
-		$activity = array_values((array)($case['activity'] ?? []));
+	private function activityWith(array $case, array $entry): string {
+		$activity = array_values((new CastArray())->decoded(value: ($case['activity'] ?? null)));
 		$activity[] = $entry + ['timestamp' => $this->dates->nowAsMoment()];
 
-		return $activity;
+		return (string)json_encode($activity);
 	}//end activityWith()
 
 	/**
@@ -560,7 +574,7 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalize($result): array {
 		return (new CastArray())->toArray(value: $result);

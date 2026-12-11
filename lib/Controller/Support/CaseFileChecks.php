@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Throwable;
  * Finds a case file in the store and refuses one the caller may not read or write.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseFileChecks {
 
@@ -61,7 +61,7 @@ class CaseFileChecks {
 	 * @param FileDocumentLookupInterface $documents  Which document record names a file.
 	 * @param ContainerInterface          $container  Resolves OpenRegister's restriction guard.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
@@ -84,7 +84,7 @@ class CaseFileChecks {
 	 * @return File|null
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function caseFile(string $caseId, int $fileId): ?File {
 		if ($fileId <= 0) {
@@ -113,7 +113,7 @@ class CaseFileChecks {
 	 * @return JSONResponse|null The refusal, or null when the file may be edited.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function fileRefusal(IUser $user, int $fileId): ?JSONResponse {
 		$refusal = $this->readRefusal(fileId: $fileId);

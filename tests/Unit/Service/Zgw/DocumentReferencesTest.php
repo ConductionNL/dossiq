@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -92,6 +92,13 @@ final class SearchTableObjectService {
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\DocumentReferences
+ * @uses \OCA\Dossiq\Controller\EioRelationLookup
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\RelationSearch
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScope
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
+ * @uses \OCA\Dossiq\Service\Zgw\ZtcHelperFactory
  */
 final class DocumentReferencesTest extends TestCase {
 	private const DOC = '11111111-2222-3333-4444-555555555555';
@@ -123,7 +130,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheFirstSchemaWithARelationAnswersExactBeforeFullText(): void {
 		$service = new SearchTableObjectService(answers: [
@@ -155,7 +162,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNoRelationAnswersNone(): void {
 		$service = new SearchTableObjectService();
@@ -170,7 +177,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUncheckedDeleteIsRefusedAsNotVerified(): void {
 		$refusal = $this->references()->relationCheckRefusal(uuid: self::DOC, cause: 'search down');
@@ -185,7 +192,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheUsageRightsOfADocumentAreDeleted(): void {
 		$service = new SearchTableObjectService(answers: [
@@ -209,7 +216,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnsearchableMappingIsNotSearched(): void {
 		$service = new SearchTableObjectService();
@@ -226,7 +233,7 @@ final class DocumentReferencesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCountIsTheSearchTotal(): void {
 		$params = ['document' => self::DOC, '_limit' => 1];

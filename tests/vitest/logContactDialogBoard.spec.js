@@ -7,21 +7,21 @@
  * "Wie belde" marked optional, and "Vastleggen" with a phone icon where it said
  * "Opslaan". Every field and choice stays.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
  */
 
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: {} })), post: vi.fn() } }))
 vi.mock('../../src/services/pipelinqCaseApi.js', () => ({ logContactMoment: vi.fn(() => Promise.resolve({ contactmoment: {} })), refusalOf: () => '', refusalSentence: () => '' }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: () => {}, subscribe: () => {}, unsubscribe: () => {} }))
 function stub (name) {
-  return defineComponent({ name, props: ['modelValue', 'label', 'type', 'value', 'name', 'disabled', 'variant', 'inputLabel', 'options', 'reduce'], render() {
-	return h('div', { class: name, 'data-label': this.inputLabel || this.label, 'data-options': JSON.stringify((this.options || []).map((o) => o.value)) }, [this.$slots.icon?.(), this.$slots.default?.()])
+  return defineComponent({ name, props: ['modelValue', 'label', 'ariaLabel', 'type', 'value', 'name', 'disabled', 'variant', 'inputLabel', 'options', 'reduce'], render() {
+	return h('div', { class: name, 'data-label': this.inputLabel || this.label || this.ariaLabel, 'data-options': JSON.stringify((this.options || []).map((o) => o.value)) }, [this.$slots.icon?.(), this.$slots.default?.()])
 } })
 }
 vi.mock('@nextcloud/vue', async () => ({ NcButton: stub('NcButton'), NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch'), NcDateTimePicker: stub('NcDateTimePicker'), NcTextArea: stub('NcTextArea'), NcTextField: stub('NcTextField'), NcNoteCard: stub('NcNoteCard') }))

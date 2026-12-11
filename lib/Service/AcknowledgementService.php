@@ -117,7 +117,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @param LoggerInterface              $logger    The logger.
 	 * @param AcknowledgementTimelineLines $lines     The sent and not-sent lines on the case timeline.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly AcknowledgementCaseRecord $cases,
@@ -202,7 +202,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @return array<string, mixed> The duty, with `documentId` when the letter was filed.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	private function withFiledLetter(string $caseId, array $payload, array $met): array {
 		$documentId = ($this->delivery->filing?->file(caseId: $caseId, payload: $payload, met: $met) ?? '');
@@ -345,7 +345,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 *
 	 * @return array<string, mixed>|null `{sent: false, reason, duty}`, or null when the acknowledgement is due.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function nothingToSend(string $caseId, array $case, array $caseType): ?array {
 		if ((new AcknowledgementOnCase())->isDraft(case: $case) === true) {
@@ -380,7 +380,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @return RefusedException The refusal, carrying the transport's sentence.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function notSent(string $caseId, NoticeNotSentException $notice): RefusedException {
 		$this->lines->notSent(caseId: $caseId, notice: $notice);
@@ -455,11 +455,13 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @throws RefusedException When the case cannot be read.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordMetAnotherWay(string $caseId, string $how, string $recordedBy): array {
 		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so nothing was recorded.');
-		$how = (new AcknowledgementRefusals())->howStated(how: $how);
+		$refusals = new AcknowledgementRefusals();
+		$how = $refusals->howStated(how: $how);
+		$refusals->notYetMet(case: $case, metStatus: self::STATUS_MET);
 
 		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: $recordedBy, how: $how, status: self::STATUS_MET);
 
@@ -506,7 +508,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @return array<string, mixed> The duty, empty when the case cannot be read.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dutyFor(string $caseId): array {
 		$case = $this->cases->read(caseId: $caseId);

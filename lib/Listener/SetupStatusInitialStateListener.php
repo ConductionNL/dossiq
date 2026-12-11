@@ -28,6 +28,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Preloads `setup_status: {forbidden: true}` on dossiq's own page for a user
@@ -77,6 +78,7 @@ class SetupStatusInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-a-users-page-does-not-ask-for-the-admin-only-setup-status
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(event: $event, provide: fn () => $this->preloadUnlessAdmin());
 	}//end handle()

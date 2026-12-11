@@ -6,7 +6,7 @@
  * another competent authority, or start a collaboration with one. The server
  * checks the caller may change the case and records the outcome on it.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import axios from '@nextcloud/axios'
@@ -19,7 +19,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {string} caseId The case.
  * @param {string} action The route's last segment.
  * @return {string} The URL.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function dsoCaseUrl(caseId, action) {
 	return generateUrl('/apps/dossiq/api/dso/cases/{caseId}/{action}', { caseId, action })
@@ -32,7 +32,7 @@ export function dsoCaseUrl(caseId, action) {
  * @param {string} authority The authority it goes to.
  * @param {string} reason Why.
  * @return {Promise<object>} The server's answer.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export async function forwardCase(caseId, authority, reason) {
 	const { data } = await axios.post(dsoCaseUrl(caseId, 'doorsturen'), {
@@ -49,7 +49,7 @@ export async function forwardCase(caseId, authority, reason) {
  * @param {string} authority The authority asked to collaborate.
  * @param {string} rationale Why.
  * @return {Promise<object>} The collaboration request the server made.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export async function startCollaboration(caseId, authority, rationale) {
 	const { data } = await axios.post(dsoCaseUrl(caseId, 'samenwerking'), {
@@ -64,7 +64,7 @@ export async function startCollaboration(caseId, authority, rationale) {
  *
  * @param {object} error The axios error.
  * @return {string} The sentence.
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 export function dsoErrorOf(error) {
 	const status = error?.response?.status

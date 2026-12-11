@@ -26,8 +26,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\StatusTransitionController;
-use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -41,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * Regression tests for StatusTransitionController body parsing.
  *
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class StatusTransitionControllerBodyRegressionTest extends TestCase {
 
@@ -50,9 +54,9 @@ class StatusTransitionControllerBodyRegressionTest extends TestCase {
 	private IRequest $request;
 
 	/**
-	 * @var StatusTransitionService&MockObject
+	 * @var GuardedMove&MockObject
 	 */
-	private StatusTransitionService $transitionEngine;
+	private GuardedMove $transitionEngine;
 
 	/**
 	 * @var IUserSession&MockObject
@@ -78,16 +82,16 @@ class StatusTransitionControllerBodyRegressionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->transitionEngine = $this->createMock(StatusTransitionService::class);
+		$this->transitionEngine = $this->createMock(GuardedMove::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$caseAccessGuard = $this->createMock(CaseAccessGuard::class);
-		$caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
+		$caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->controller = new StatusTransitionController(
 			'dossiq',
 			$this->request,
-			$this->transitionEngine,
+			new CaseStatusMoves($this->createMock(CaseStatusPanel::class), $this->transitionEngine, $this->createMock(FreeFormMove::class)),
 			$this->userSession,
 			$this->logger,
 			$caseAccessGuard,

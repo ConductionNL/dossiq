@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Exception\NoticeNotSentException
  * @uses   \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AcknowledgementPiecesTest extends TestCase {
 
@@ -43,7 +43,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCaseSaysWhetherItIsADraftAndWhatItsDutyIs(): void {
 		$onCase = new AcknowledgementOnCase();
@@ -61,7 +61,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testADutyMetByHandNamesWhoHowAndWhen(): void {
 		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: 'behandelaar', how: 'Per post', status: 'met');
@@ -79,7 +79,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testHowReceiptWasConfirmedMustBeSaid(): void {
 		$refusals = new AcknowledgementRefusals();
@@ -100,7 +100,7 @@ class AcknowledgementPiecesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testANoticeNoTransportTookIsRefusedByItsReason(): void {
 		$refusals = new AcknowledgementRefusals();
@@ -114,6 +114,31 @@ class AcknowledgementPiecesTest extends TestCase {
 		$this->assertSame(expected: RefusedException::STATUS_INDETERMINATE, actual: $failed->getStatus());
 		$this->assertSame(expected: 'The mail server refused.', actual: $failed->getSentence());
 	}//end testANoticeNoTransportTookIsRefusedByItsReason()
+
+	/**
+	 * A duty already met is refused a second confirmation; any other duty, or none, passes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	public function testAMetDutyIsNotConfirmedTwice(): void {
+		$refusals = new AcknowledgementRefusals();
+
+		$refusals->notYetMet(case: [], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => 'met'], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => ['status' => 'pending']], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => []], metStatus: 'met');
+
+		try {
+			$refusals->notYetMet(case: ['acknowledgementDuty' => ['status' => 'met']], metStatus: 'met');
+			$this->fail(message: 'A met duty was confirmed again.');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: 'acknowledgement-already-met', actual: $refused->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refused->getStatus());
+			$this->assertSame(expected: 'Receipt is already confirmed on this case; that record stays as it is.', actual: $refused->getSentence());
+		}
+	}//end testAMetDutyIsNotConfirmedTwice()
 
 	/**
 	 * A notice no transport took, with its reason code.

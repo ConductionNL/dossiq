@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 
 declare(strict_types=1);
@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseRelationController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseFlowActionsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationDetailsInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
@@ -34,7 +34,7 @@ class CaseRelationStartTest extends TestCase {
 
 	private RelatedCaseStarterInterface&MockObject $starter;
 
-	private CaseAccessGuardInterface&MockObject $guard;
+	private CaseAccessQuestionInterface&MockObject $guard;
 
 	private ?IUser $user;
 
@@ -45,7 +45,7 @@ class CaseRelationStartTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->starter = $this->createMock(RelatedCaseStarterInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->user = $this->createMock(IUser::class);
 	}//end setUp()
 
@@ -82,8 +82,8 @@ class CaseRelationStartTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyACallerWhoMayChangeTheCaseEscalatesIt(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->starter->expects($this->never())->method('start');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->start(caseId: 'case-1')->getStatus());
@@ -107,7 +107,7 @@ class CaseRelationStartTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNewCaseIsAnswered(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->starter->expects($this->once())->method('start')
 			->with('case-1', 'type-onderzoek', 'Intern onderzoek')
 			->willReturn(['id' => 'case-9', 'linked' => true]);
@@ -124,7 +124,7 @@ class CaseRelationStartTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownCaseTypeIsNotFound(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->starter->method('start')->willThrowException(new RuntimeException('case_type_not_found'));
 
 		$response = $this->controller()->start(caseId: 'case-1');

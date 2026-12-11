@@ -51,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The dossiq consequences of an OpenRegister merge on a `case`.
@@ -132,6 +133,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
 	 */
+	#[Override]
 	public function resolveSurvivor(string $caseId): string {
 		$current = trim($caseId);
 		if ($current === '') {
@@ -184,12 +186,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 * @return string
 	 */
 	private function mergedInto(string $current): string {
-		$case = $this->store->readCase(caseId: $current);
-		if ($case === null) {
-			return '';
-		}
-
-		$next = $this->store->referencedId(value: ($case['mergedInto'] ?? null));
+		$next = $this->store->mergedIntoOf(caseId: $current);
 		if ($next === '' || $next === $current) {
 			return '';
 		}
@@ -261,6 +258,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
+	#[Override]
 	public function requestMerge(string $mergedId, string $survivorId, string $reason, string $actor): array {
 		$merger = $this->settingsService->getOpenRegisterClass(class: self::MERGE_SERVICE_CLASS);
 
@@ -375,6 +373,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
+	#[Override]
 	public function applyMerge(string $mergedId, string $survivorId): bool {
 		if ($mergedId === '' || $survivorId === '' || $mergedId === $survivorId) {
 			return false;
@@ -406,6 +405,7 @@ class CaseMergeService implements CaseMergeServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
+	#[Override]
 	public function applyReversal(string $mergedId, string $survivorId): bool {
 		if ($mergedId === '') {
 			return false;

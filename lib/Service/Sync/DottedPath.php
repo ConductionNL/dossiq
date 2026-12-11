@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\Support\ReadsLooseValues;
 /**
  * Reads and writes the value at a dot path.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DottedPath {
 	use ReadsLooseValues {
@@ -48,7 +48,7 @@ final class DottedPath {
 	 *
 	 * @return mixed The value.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function valueAt(array $data, string $path): mixed {
 		$node = $data;
@@ -72,7 +72,7 @@ final class DottedPath {
 	 *
 	 * @return array<string, mixed> The data with the value in place.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withValueAt(array $data, string $path, mixed $value): array {
 		$segments = explode('.', $path);

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Orchestrates warm doorverbindingen with immutable context-overdracht.
@@ -82,6 +83,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[Override]
 	public function initiateWarmTransfer(array $data): array {
 		$interactionId = trim((string)($data['interactionId'] ?? ''));
 		$fromEmployeeId = trim((string)($data['fromEmployeeId'] ?? ''));
@@ -118,7 +120,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 			'transferReason' => (string)($data['transferReason'] ?? ''),
 			'contextTransfer' => (string)($data['contextTransfer'] ?? ''),
 			'contextSnapshot' => (string)($data['contextSnapshot'] ?? '{}'),
-			'accepted' => null,
+			'geaccepteerd' => null,
 			'warmTransferStarted' => date('c'),
 		];
 	}//end transferRecord()
@@ -164,16 +166,20 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[Override]
 	public function acceptTransfer(string $doorverbindingId, string $callerUid = ''): array {
-		$this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		$answer = [
+			'geaccepteerd' => true,
+			'acceptanceTime' => date('c'),
+			'contextSnapshot' => self::snapshotOf(record: $current),
+		];
 
-		return $this->update(
-			doorverbindingId: $doorverbindingId,
-			patch: [
-				'accepted' => true,
-				'acceptanceTime' => date('c'),
-			],
-		);
+		if ($asAddressee === true) {
+			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
+		}
+
+		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
 	}//end acceptTransfer()
 
 	/**
@@ -189,36 +195,55 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T08
 	 */
+	#[Override]
 	public function rejectTransfer(string $doorverbindingId, string $reason, string $callerUid = ''): array {
 		$reason = trim($reason);
 		if ($reason === '') {
 			throw new RuntimeException('Rejection reason is required');
 		}
 
-		$this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		[$asAddressee, $current] = $this->assertAnswerable(doorverbindingId: $doorverbindingId, callerUid: $callerUid);
+		$answer = [
+			'geaccepteerd' => false,
+			'rejectedReason' => $reason,
+			'contextSnapshot' => self::snapshotOf(record: $current),
+		];
 
-		return $this->update(
-			doorverbindingId: $doorverbindingId,
-			patch: [
-				'accepted' => false,
-				'rejectedReason' => $reason,
-			],
-		);
+		if ($asAddressee === true) {
+			return $this->updateAsAddressee(doorverbindingId: $doorverbindingId, patch: $answer);
+		}
+
+		return $this->update(doorverbindingId: $doorverbindingId, patch: $answer);
 	}//end rejectTransfer()
 
 	/**
 	 * Refuse when the doorverbinding is already answered or the caller is not its recipient.
 	 *
+	 * A transfer is created by the agent and OpenRegister lets only its owner
+	 * read it, so the named specialist could never answer it. When the caller's
+	 * own read finds nothing, the transfer is read past the caller's RBAC (within
+	 * the organisation) and admitted only when `toEmployeeId` names the caller;
+	 * for anyone else it stays not found (coordinator decision, 9 Dec 2026).
+	 *
 	 * @param string $doorverbindingId The doorverbinding UUID.
 	 * @param string $callerUid        The UID of the medewerker answering, or ''.
 	 *
-	 * @return void
+	 * @return array{0: bool, 1: array<string, mixed>} Whether the transfer was read as its addressee
+	 *                                                (past the caller's RBAC), and the transfer as read.
 	 *
-	 * @throws RuntimeException When already answered or the caller is not the assigned recipient.
+	 * @throws RuntimeException When not found, already answered or the caller is not the assigned recipient.
 	 */
-	private function assertAnswerable(string $doorverbindingId, string $callerUid): void {
-		$current = $this->load(doorverbindingId: $doorverbindingId);
-		if (($current['accepted'] ?? null) !== null) {
+	private function assertAnswerable(string $doorverbindingId, string $callerUid): array {
+		$asAddressee = false;
+		try {
+			$current = $this->load(doorverbindingId: $doorverbindingId);
+		} catch (RuntimeException $notReadable) {
+			$current = $this->loadAsAddressee(doorverbindingId: $doorverbindingId, callerUid: $callerUid, notFound: $notReadable);
+			$asAddressee = true;
+		}
+
+		// The schema field is `geaccepteerd`; rows written before that fix may carry `accepted`.
+		if (($current['geaccepteerd'] ?? ($current['accepted'] ?? null)) !== null) {
 			throw new RuntimeException('Doorverbinding already answered');
 		}
 
@@ -226,7 +251,66 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		if ($assignedTo !== null && $callerUid !== '' && $assignedTo !== $callerUid) {
 			throw new RuntimeException('Not authorized to answer this doorverbinding');
 		}
+
+		return [$asAddressee, $current];
 	}//end assertAnswerable()
+
+	/**
+	 * The transfer's context snapshot as the JSON string the schema stores.
+	 *
+	 * OpenRegister reads a JSON-looking string back as an array, and a patch that
+	 * leaves the key out re-encodes it: an empty `{}` came back as `[]`. The answer
+	 * therefore writes the snapshot it read, unchanged.
+	 *
+	 * @param array<string, mixed> $record The transfer as read.
+	 *
+	 * @return string The snapshot, `{}` when there is none.
+	 */
+	private static function snapshotOf(array $record): string {
+		$snapshot = ($record['contextSnapshot'] ?? '{}');
+		if (is_string($snapshot) === true) {
+			return $snapshot;
+		}
+
+		if (is_array($snapshot) === false || $snapshot === []) {
+			return '{}';
+		}
+
+		return (string)json_encode($snapshot, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}//end snapshotOf()
+
+	/**
+	 * A transfer the caller may not read, read past their RBAC when it names them as its addressee.
+	 *
+	 * @param string           $doorverbindingId The doorverbinding UUID.
+	 * @param string           $callerUid        The UID of the medewerker answering, or ''.
+	 * @param RuntimeException $notFound         The refusal of the caller's own read, rethrown for anyone else.
+	 *
+	 * @return array<string, mixed> The record.
+	 *
+	 * @throws RuntimeException When the transfer does not exist or does not name the caller.
+	 */
+	private function loadAsAddressee(string $doorverbindingId, string $callerUid, RuntimeException $notFound): array {
+		if ($callerUid === '') {
+			throw $notFound;
+		}
+
+		[$objectService, $register, $schema] = $this->resolve();
+		try {
+			$record = $this->toArray(
+				result: $objectService->find($doorverbindingId, new ObjectFindOptions(register: $register, schema: $schema), _rbac: false)
+			);
+		} catch (Throwable $e) {
+			throw $notFound;
+		}
+
+		if ((string)($record['toEmployeeId'] ?? '') !== $callerUid) {
+			// Do not disclose a transfer to anyone but its addressee.
+			throw $notFound;
+		}
+
+		return $record;
+	}//end loadAsAddressee()
 
 	/**
 	 * Append handover notes to a doorverbinding without overwriting prior notes.
@@ -267,19 +351,23 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		[$objectService, $register, $schema] = $this->resolve();
 
 		try {
-			$record = $objectService->find($doorverbindingId, new ObjectFindOptions(register: $register, schema: $schema));
+			$record = $this->toArray(result: $objectService->find($doorverbindingId, new ObjectFindOptions(register: $register, schema: $schema)));
 		} catch (Throwable $e) {
 			throw new RuntimeException('Doorverbinding not found');
 		}
 
-		return $this->toArray(result: $record);
+		if ($record === []) {
+			throw new RuntimeException('Doorverbinding not found');
+		}
+
+		return $record;
 	}//end load()
 
 	/**
 	 * Persist a partial update to a doorverbinding.
 	 *
-	 * @param string $doorverbindingId The doorverbinding UUID.
-	 * @param array<string, mixed> $patch The fields to update.
+	 * @param string               $doorverbindingId The doorverbinding UUID.
+	 * @param array<string, mixed> $patch            The fields to update.
 	 *
 	 * @return array<string, mixed> The updated record.
 	 *
@@ -291,15 +379,64 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 		try {
 			$updated = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId, changes: $patch);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: failed to update doorverbinding: ' . $e->getMessage(),
-				['app' => AppIdentity::APP_ID],
-			);
+			$this->logUpdateFailure(error: $e);
 			throw new RuntimeException('Could not update doorverbinding');
 		}
 
 		return $this->toArray(result: $updated);
 	}//end update()
+
+	/**
+	 * Persist the addressee's answer past their RBAC, after assertAnswerable() read the transfer as its addressee.
+	 *
+	 * @param string               $doorverbindingId The doorverbinding UUID.
+	 * @param array<string, mixed> $patch            The fields to update.
+	 *
+	 * @return array<string, mixed> The updated record.
+	 *
+	 * @throws RuntimeException When the update fails.
+	 */
+	private function updateAsAddressee(string $doorverbindingId, array $patch): array {
+		[$objectService, $register, $schema] = $this->resolve();
+
+		// OpenRegister's patchObject() looks its target up under the caller's
+		// read rules whatever the flags, so the addressee's patch found nothing
+		// ("Object not found in magic table"). Read and save past RBAC instead.
+		try {
+			$stored = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $doorverbindingId);
+			if ($stored === null) {
+				throw new RuntimeException('Doorverbinding not found');
+			}
+
+			unset($stored['@self'], $stored['id'], $stored['uuid']);
+			$updated = $this->saveObjectAsArrayUnscoped(
+				objectService: $objectService,
+				register: $register,
+				schema: $schema,
+				object: array_merge($stored, $patch),
+				uuid: $doorverbindingId
+			);
+		} catch (Throwable $e) {
+			$this->logUpdateFailure(error: $e);
+			throw new RuntimeException('Could not update doorverbinding');
+		}
+
+		return $this->toArray(result: $updated);
+	}//end updateAsAddressee()
+
+	/**
+	 * Log a failed doorverbinding write.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logUpdateFailure(Throwable $error): void {
+		$this->logger->error(
+			'Dossiq: failed to update doorverbinding: ' . $error->getMessage(),
+			['app' => AppIdentity::APP_ID],
+		);
+	}//end logUpdateFailure()
 
 	/**
 	 * Resolve the ObjectService, register and schema for doorverbinding.
@@ -330,7 +467,7 @@ class DoorverbindingService implements DoorverbindingServiceInterface {
 	 *
 	 * @return array<string, mixed> The normalised record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray($result): array {
 		return (new CastArray())->toArray(value: $result);

@@ -26,14 +26,16 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\NotificatieService;
 use OCA\Dossiq\Service\Zgw\ApiCredentialResolver;
+use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
+use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
+use OCA\Dossiq\Service\Zgw\ZgwResourceOperationsFactory;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
-use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwMappingService;
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Service\Zgw\ZgwNotifications;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +46,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\ZgwService
  * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
+ * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwCallerAuth
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
  */
 class ZgwServiceAuthenticationTest extends TestCase {
 
@@ -78,12 +83,11 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ZgwService(
 			$this->createMock(ZgwMappingService::class),
-			$this->createMock(ZgwPaginationHelper::class),
-			$this->createMock(ZgwDocumentService::class),
-			$this->createMock(NotificatieService::class),
-			$this->createMock(ZgwBusinessRulesService::class),
-			$this->resolver,
+			$this->createMock(ZgwNotifications::class),
+			$this->createMock(ZgwResourceOperationsFactory::class),
+			new ZgwCallerAuth(credentials: $this->resolver, consumerMapper: null, logger: $this->logger),
 			$this->logger,
+			new ZgwFieldMapping(mappingService: null),
 		);
 	}//end setUp()
 
@@ -96,7 +100,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$this->resolver->expects($this->once())->method('resolve')->with($request)->willReturn(new \stdClass());
 
-		$this->assertNull($this->service->validateJwtAuth($request));
+		$this->assertNull($this->service->callerAuth()->refusal($request));
 	}//end testAResolvedCallerPasses()
 
 	/**
@@ -109,7 +113,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 	public function testNoCredentialIs401(): void {
 		$this->resolver->method('resolve')->willReturn(null);
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame(401, $response?->getStatus());
 		$this->assertSame(
@@ -134,7 +138,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 		$this->resolver->method('resolve')->willThrowException(new ZgwAuthValidationException('Unknown API key'));
 		$this->logger->expects($this->once())->method('warning')->with('ZGW authentication failed: Unknown API key', ['app' => 'dossiq']);
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame(401, $response?->getStatus());
 		$this->assertSame('The API key is not known.', $response?->getData()['detail']);
@@ -149,7 +153,7 @@ class ZgwServiceAuthenticationTest extends TestCase {
 	public function testAnUnknownIssuerIsNotNamed(): void {
 		$this->resolver->method('resolve')->willThrowException(new ZgwAuthValidationException('Unknown issuer'));
 
-		$response = $this->service->validateJwtAuth($this->createMock(IRequest::class));
+		$response = $this->service->callerAuth()->refusal($this->createMock(IRequest::class));
 
 		$this->assertSame('The token is not valid.', $response?->getData()['detail']);
 	}//end testAnUnknownIssuerIsNotNamed()

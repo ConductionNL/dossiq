@@ -33,9 +33,6 @@ use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
 use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
-use OCA\Dossiq\Service\Objection\HearingMinutesRecorder;
-use OCA\Dossiq\Service\Objection\HearingSchedulePlanner;
-use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -166,27 +163,6 @@ trait MakesBezwaarAuditTrail {
 
 		return $settings;
 	}//end bezwaarSettings()
-
-	/**
-	 * The real HearingService over the shared store and the given audit writer.
-	 *
-	 * @param ObjectionAuditTrail       $trail      The audit writer.
-	 * @param OwningCaseResolver|null $owningCase Resolves a session's case, or null for a double that resolves none.
-	 *
-	 * @return HearingService The service.
-	 */
-	private function realHearingService(ObjectionAuditTrail $trail, ?OwningCaseResolver $owningCase = null): HearingService {
-		$logger = $this->createMock(LoggerInterface::class);
-
-		return new HearingService(
-			settingsService: $this->bezwaarSettings(),
-			logger: $logger,
-			auditTrail: $trail,
-			planner: new HearingSchedulePlanner(),
-			minutes: new HearingMinutesRecorder(auditTrail: $trail),
-			owningCase: $owningCase ?? $this->createMock(OwningCaseResolver::class),
-		);
-	}//end realHearingService()
 
 	/**
 	 * The real AdvisoryCommitteeService over the shared store and the given audit writer.

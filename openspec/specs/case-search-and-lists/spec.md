@@ -138,6 +138,14 @@ Built by `columns-follow-the-case-type`, archived 2026-09-20.
 - **THEN** the columns SHALL follow the case type
 - **AND** clearing it SHALL bring the shared columns back
 
+#### Scenario: Picking one case type under Filter in the simple profile (dossiq#5321)
+@e2e exclude the pane-less scope is asserted by nextcloud-vue tests/components/CnIndexPageFolderPaneOff.spec.js and the overlay by tests/vitest/simpleListAndDashboard.spec.js; a live check on All cases follows the nextcloud-vue bump.
+
+- **GIVEN** the simple menu profile, whose Cases list draws no case type pane
+- **WHEN** a handler picks one case type under Filter, Case type
+- **THEN** the columns SHALL follow that case type and the field filters of its filterable fields SHALL show
+- **AND** removing the Case type chip SHALL bring the shared columns back and hide the field filters
+
 ### Requirement: A saved list of cases is a lens, not a place (REQ-CSL-05)
 
 A saved view on the Cases and Queue pages SHALL be applied in place. The page's own
@@ -389,3 +397,28 @@ Stated here rather than left for a reader to discover.
   analytics, not on a saved search.
 - **A filter on what a case has ever been.** Every transition is stored and queried
   by process mining, and no list filter asks "was ever in status X".
+
+### Requirement: A handler saves a search as a view of their own (REQ-CRS-08)
+
+A handler SHALL be able to save the current filters, search term and sort of the Cases page as a named view. The view SHALL be offered to that handler only, and applying it SHALL restore the list as it was saved.
+
+Rows: `9.3` (dossiq matrix).
+
+#### Scenario: A handler saves and reapplies a view
+@e2e exclude saved views are OpenRegister's, switched on by allowSavedViews; covered by tests/vitest/manifestSavedViews.spec.js, sharing by tests/e2e/case-views-shared.spec.ts
+- **GIVEN** a handler who filtered the Cases page to their open permits
+- **WHEN** they save it as "My permits" and later apply it
+- **THEN** the list shows the same filters and only they see the view
+
+### Requirement: The search page finds a document by the text in it (REQ-CRS-09)
+
+The search page SHALL find a case document by a word that appears only in its file's text, read as the reader, and SHALL show the passage around the word with the word marked. The document's Kind SHALL read "Document" over "hit in the content". A document the reader may not read SHALL not appear.
+
+Rows: `9.6` (dossiq matrix). Board DqZoekresultaten. Issue dossiq#6607.
+
+#### Scenario: A word only in a document's text finds it
+@e2e exclude needs OpenRegister text extraction of an uploaded file on the rig (live pass); the source is covered by nextcloud-vue tests/composables/indexSourcesSearchContent.spec.js and the manifest by tests/vitest
+- **GIVEN** a case document whose file reads "de masten langs de Lindelaan worden vervangen door ledarmaturen" and whose title and file name do not hold "Lindelaan"
+- **WHEN** a handler who may read the case opens `/apps/dossiq/search?q=Lindelaan`
+- **THEN** the document is a result, its Kind reads "Document" over "hit in the content"
+- **AND** the Result cell shows "de masten langs de **Lindelaan** worden vervangen" with Lindelaan marked

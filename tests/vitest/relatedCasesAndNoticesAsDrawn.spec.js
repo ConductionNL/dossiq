@@ -17,7 +17,7 @@ const root = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 const layout = read('src/menu-layout.simple.json')
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 /**
  * The first object at any depth whose id is `id`.
@@ -43,7 +43,8 @@ function byId(node, id) {
 }
 
 describe('related cases as drawn', () => {
-	const content = byId(layout, 'case-related-cases-card').content
+	// The Related tab carries the same id (d3ccb7438), so read the widget itself.
+	const content = layout.pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === 'case-related-cases-card').content
 
 	it('heads a group by what the other case is to this one, for the label the relation type reads', () => {
 		const group = content.valueLabels.group

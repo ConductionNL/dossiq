@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * The share of a store file for editing: the grant, its acceptance and the editor link.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class EditShare {
 
@@ -75,7 +75,7 @@ class EditShare {
 	 * @param ContainerInterface $container    Resolves OpenRegister's sharing handler and the share manager.
 	 * @param LoggerInterface    $logger       Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
@@ -96,7 +96,7 @@ class EditShare {
 	 * @psalm-suppress UndefinedClass OpenRegister is an optional dependency; a missing class is caught below.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function share(IUser $user, File $node): JSONResponse {
 		try {

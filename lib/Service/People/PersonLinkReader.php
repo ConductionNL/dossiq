@@ -16,6 +16,7 @@ namespace OCA\Dossiq\Service\People;
 use OCA\Dossiq\Kernel\Contracts\PersonLinkReaderInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Throwable;
+use Override;
 
 /**
  * The people linked to a case, read from OpenRegister.
@@ -54,6 +55,7 @@ class PersonLinkReader implements PersonLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 */
+	#[Override]
 	public function peopleOn(string $caseId): array {
 		$people = $this->settingsService->getOpenRegisterClass(class: self::PEOPLE_SERVICE);
 		if ($people === null) {
@@ -103,6 +105,7 @@ class PersonLinkReader implements PersonLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 */
+	#[Override]
 	public function emailOf(array $link): string {
 		return trim((string)($link['email'] ?? ''));
 	}//end emailOf()
@@ -116,6 +119,7 @@ class PersonLinkReader implements PersonLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-005-a-file-request-shall-be-addressed-to-a-party-of-the-case
 	 */
+	#[Override]
 	public function nameOf(array $link): string {
 		$name = trim((string)($link['displayName'] ?? ''));
 		if ($name !== '') {

@@ -30,7 +30,7 @@ describe('the incident state pills', () => {
 
 	it('label each state, open as the board\'s "Open"', () => {
 		expect(Object.keys(state.labels).sort()).toEqual(Object.keys(state.colorMap).sort())
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[state.labels.open]).toBe('Open')
 	})
 })

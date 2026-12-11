@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\FileRequestServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PartyIndicatorReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonLinkReaderInterface;
@@ -37,7 +37,7 @@ class FileRequestController extends Controller {
 	 * @param PersonLinkReaderInterface $people The people on the case.
 	 * @param FileRequestServiceInterface $fileRequests Sends the request.
 	 * @param PartyIndicatorReaderInterface $indicators What the parties' indicators refuse.
-	 * @param CaseAccessGuardInterface $access Whether this handler may see this case at all.
+	 * @param CaseAccessQuestionInterface $access Whether this handler may see this case at all.
 	 * @param IUserSession $userSession The signed-in handler.
 	 */
 	public function __construct(
@@ -45,7 +45,7 @@ class FileRequestController extends Controller {
 		private readonly PersonLinkReaderInterface $people,
 		private readonly FileRequestServiceInterface $fileRequests,
 		private readonly PartyIndicatorReaderInterface $indicators,
-		private readonly CaseAccessGuardInterface $access,
+		private readonly CaseAccessQuestionInterface $access,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -72,7 +72,7 @@ class FileRequestController extends Controller {
 
 		// Who is on a case is as sensitive as the case: scope it to this
 		// handler's own access rather than to being signed in at all.
-		if ($this->access->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -127,7 +127,7 @@ class FileRequestController extends Controller {
 		// Asking a party for a file shares this case's folder with them, so it
 		// takes the same access as changing the case, and a handler who cannot
 		// see the case is told it does not exist rather than that it does.
-		if ($this->access->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->access->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Case not found'], Http::STATUS_NOT_FOUND);
 		}
 

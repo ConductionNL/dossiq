@@ -711,9 +711,11 @@ export const useWorkflowStore = defineStore('workflow', {
 				if (unchecked.length > 0) {
 					return {
 						met: false,
-						message: t(
+						message: n(
 							'dossiq',
-							'{count} checklist item(s) not completed: {items}',
+							'{count} checklist item not completed: {items}',
+							'{count} checklist items not completed: {items}',
+							unchecked.length,
 							{
 								count: unchecked.length,
 								items: unchecked.map((i) => i.label).join(', '),
@@ -1189,13 +1191,20 @@ export const useWorkflowStore = defineStore('workflow', {
 			const missingRoles = (importData.manifest?.roleTypes || []).filter(
 				(name) => !roleNameMap[name],
 			)
+			// The export writes the document types too (dossiq#5835); a step
+			// that asks for one the target lacks is as broken as a missing status.
+			const docNames = new Set((docTypes || []).map((d) => d.name))
+			const missingDocs = (importData.manifest?.documentTypes || []).filter(
+				(name) => !docNames.has(name),
+			)
 
-			if (missingStatuses.length > 0 || missingRoles.length > 0) {
+			if (missingStatuses.length > 0 || missingRoles.length > 0 || missingDocs.length > 0) {
 				return {
 					success: false,
 					missingTypes: {
 						statusTypes: missingStatuses,
 						roleTypes: missingRoles,
+						documentTypes: missingDocs,
 					},
 					template: null,
 				}
@@ -1240,6 +1249,37 @@ export const useWorkflowStore = defineStore('workflow', {
 
 			this.currentTemplate = template
 			return { success: true, template, missingTypes: null }
+		},
+
+		/**
+		 * Create the types an import named and the case type lacks, on that
+		 * case type, so the import can go ahead (dossiq#5835). A new status
+		 * type goes after the existing ones; a role or document type carries
+		 * its name only, to be completed on the case type page.
+		 *
+		 * @param {string} caseTypeId   UUID of the target case type
+		 * @param {object} missingTypes {statusTypes, roleTypes, documentTypes}, names
+		 * @param {number} statusCount  How many status types the case type has
+		 * @return {Promise<number>} How many types were created
+		 * @spec openspec/specs/workflow-import-export/spec.md
+		 */
+		async createMissingTypes(caseTypeId, missingTypes, statusCount = 0) {
+			const objectStore = useObjectStore()
+			let created = 0
+			const statuses = missingTypes?.statusTypes || []
+			for (let i = 0; i < statuses.length; i++) {
+				await objectStore.saveObject('statusType', { name: statuses[i], caseType: caseTypeId, order: statusCount + i + 1 })
+				created++
+			}
+			for (const name of missingTypes?.roleTypes || []) {
+				await objectStore.saveObject('roleType', { name, caseType: caseTypeId })
+				created++
+			}
+			for (const name of missingTypes?.documentTypes || []) {
+				await objectStore.saveObject('documentType', { name, caseType: caseTypeId })
+				created++
+			}
+			return created
 		},
 
 		// --- Step/Transition Helpers ---

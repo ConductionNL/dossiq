@@ -46,7 +46,7 @@ interface ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> The sheet; `refusal` names why nothing can be scored.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function forCase(string $caseId, string $userId): array;
 
@@ -61,7 +61,7 @@ interface ScoringSheetInterface {
 	 *
 	 * @return array<string, mixed> `{evaluationId, total}`, or `{refusal}` when it cannot be scored.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 	 */
 	public function score(string $caseId, string $submissionId, array $scores, string $userId): array;
 }//end interface

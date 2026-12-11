@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Custody\DossierRegister;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * Anonymises a case list by the identifying fields of each case's case type.
@@ -103,6 +104,7 @@ class AnonymisedCaseExport implements AnonymisedCaseExportInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-list-can-be-exported-anonymised-req-sdc-anon-01
 	 */
+	#[Override]
 	public function export(array $caseIds, string $userId): array {
 		$ids = $this->listedIds(caseIds: $caseIds);
 		$register = new DossierRegister(settingsService: $this->settingsService);

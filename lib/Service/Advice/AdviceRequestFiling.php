@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -32,18 +32,22 @@ namespace OCA\Dossiq\Service\Advice;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Saves a new advice request and raises the decidesk Decision it is made in.
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AdviceRequestFiling {
+	use SearchesObjects;
 
 	/**
 	 * Constructor.
@@ -51,16 +55,18 @@ final class AdviceRequestFiling {
 	 * @param AdviceDelegationService $delegation      Advice delegation to decidesk (ADR-019).
 	 * @param SettingsService         $settingsService Names the adviceRequest schema.
 	 * @param LoggerInterface         $logger          The logger.
+	 * @param AdviceTaskStore|null    $taskStore       The advice_store gateway (advice-onto-task 4.1).
 	 */
 	public function __construct(
 		private readonly AdviceDelegationService $delegation,
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?AdviceTaskStore $taskStore = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Save the advice request, raise its decidesk Decision and store the reference on it.
+	 * Save the advice request, raise its decidesk Decision, store the reference on it and file its task.
 	 *
 	 * @param array{objectService: object, register: string, data: array, payload: array} $advice The OpenRegister ObjectService,
 	 *        the register id, the request data and the adviceRequest payload.
@@ -70,16 +76,76 @@ final class AdviceRequestFiling {
 	 * @throws RuntimeException If decidesk fails closed
 	 *
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/advice-onto-task/tasks.md
 	 */
 	public function file(array $advice): array {
 		$savedRecord     = $this->savedAdvice(advice: $advice);
 		$advice['saved'] = $savedRecord;
 
-		$this->delegateAdviceDecision(advice: $advice);
+		// The status the row holds now: the advice timer expires a request
+		// with a deadline already past on its first save.
+		$status = $this->delegateAdviceDecision(advice: $advice);
+		if ($status !== null) {
+			$savedRecord['status'] = $status;
+		}
+
+		// Dual-run (advice-onto-task 4.2): the task beside the row, in the row's state, when advice_store says so.
+		$this->taskStore?->fileAdviceRequest(
+			request: array_merge($advice['payload'], array_filter(['status' => $status])),
+			rowId: (string)($savedRecord['id'] ?? ($savedRecord['uuid'] ?? ''))
+		);
 
 		return $savedRecord;
 	}//end file()
+
+	/**
+	 * The case's advice requests from the task store, or null when the schema store answers.
+	 *
+	 * Only tasks that stand for an `adviesAanvraag` row (their id is that row,
+	 * not the task) are advice on the case; a consultation's or an objection
+	 * referral's task on the same object is not. Null under `schema`, and when
+	 * the engine cannot be asked, so the caller reads the rows (dual-run).
+	 * Newest request first.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<int, array<string, mixed>>|null The request rows, or null.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function requestsOnCase(string $caseId): ?array {
+		$rows = $this->taskStore?->adviceRequestsOn(caseId: $caseId);
+		if ($rows === null) {
+			return null;
+		}
+
+		$requests = array_values(array_filter($rows, static fn (array $row): bool => $row['id'] !== $row['task']));
+		// Newest first, as the case card lists them: an endpoint's rows are shown in the order they come.
+		usort($requests, static fn (array $a, array $b): int => strcmp((string)($b['requestedAt'] ?? ''), (string)($a['requestedAt'] ?? '')));
+
+		return $requests;
+	}//end requestsOnCase()
+
+	/**
+	 * The case's advice requests, the most recently requested first; rows without a request date last.
+	 *
+	 * The case advice card reads the rows from an endpoint, which applies no sort of its own.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The advice requests.
+	 *
+	 * @return array<int, array<string, mixed>> The same rows, newest first.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-case-advice-card-reads-the-store-the-setting-names-req-adv-task-04
+	 */
+	public function newestFirst(array $rows): array {
+		usort(
+			$rows,
+			static fn (array $left, array $right): int => strcmp((string)($right['requestedAt'] ?? ''), (string)($left['requestedAt'] ?? ''))
+		);
+
+		return $rows;
+	}//end newestFirst()
 
 	/**
 	 * Save the adviceRequest payload and answer the stored record.
@@ -126,11 +192,11 @@ final class AdviceRequestFiling {
 	 *
 	 * @param array<string, mixed> $advice The advice request.
 	 *
-	 * @return void
+	 * @return string|null The status the row holds after the reference was stored, or null when not known.
 	 *
 	 * @throws RuntimeException If decidesk fails closed
 	 */
-	private function delegateAdviceDecision(array $advice): void {
+	private function delegateAdviceDecision(array $advice): ?string {
 		// REQ-PDRD-001 / REQ-PDRD-002: the advice is *made* in decidesk. Raise a
 		// decidesk `advice` Decision for this request and persist its ref. Fail
 		// CLOSED — never author an advice outcome locally as a fallback.
@@ -148,36 +214,98 @@ final class AdviceRequestFiling {
 				payload: $this->decisionPayload(advice: $advice),
 			);
 
-			if ($adviceId !== '') {
-				$this->storeDecisionRef(advice: $advice + ['adviceId' => $adviceId], decisionRef: $decisionRef);
+			if ($adviceId === '') {
+				return null;
 			}
+
+			return $this->storeDecisionRef(advice: $advice + ['adviceId' => $adviceId], decisionRef: $decisionRef);
 		} catch (RuntimeException $e) {
 			$this->logger->error(
 				'Dossiq: requestAdvice: decidesk advice Decision raise failed — failing closed: ' . $e->getMessage(),
 				['app' => AppIdentity::APP_ID]
 			);
+			// Failing closed also means no request is left behind: the row was
+			// saved first (decidesk needs its id), so it goes again.
+			$this->withdraw(advice: $advice, adviceId: $adviceId);
 			// REQ-PDRD-002: fail closed; surface the error.
 			throw new RuntimeException('Decision service unavailable: ' . $e->getMessage(), 0, $e);
 		}//end try
 	}//end delegateAdviceDecision()
 
+	/**
+	 * Delete an advice request whose decision could not be raised.
+	 *
+	 * A delete that fails too is logged, not thrown: the caller is told about
+	 * the decision service, which is what refused.
+	 *
+	 * @param array<string, mixed> $advice   The filing context: objectService and register.
+	 * @param string               $adviceId The saved row's id, '' when nothing was saved.
+	 *
+	 * @return void
+	 */
+	private function withdraw(array $advice, string $adviceId): void {
+		if ($adviceId === '') {
+			return;
+		}
+
+		try {
+			$advice['objectService']->deleteObject(
+				new ObjectDeletion(uuid: $adviceId, target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()))
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq: requestAdvice: the advice request without a decision could not be removed: ' . $e->getMessage(),
+				['app' => AppIdentity::APP_ID, 'adviceId' => $adviceId]
+			);
+		}
+	}//end withdraw()
+
 
 	/**
 	 * Persist the decidesk Decision reference on the saved adviceRequest.
 	 *
+	 * Only the reference is written. The first save already ran the
+	 * request's listeners, and the advice timer expires a request whose
+	 * deadline has passed on that save; writing the first save's copy back
+	 * whole put `requested` over `expired`, which the lifecycle refuses, so
+	 * asking for advice with a past deadline failed. An object service with
+	 * neither a patch nor a read (no installed OpenRegister has none) keeps
+	 * the whole save.
+	 *
 	 * @param array<string, mixed> $advice      The advice request, with its `adviceId`.
 	 * @param string               $decisionRef The decidesk Decision reference.
 	 *
-	 * @return void
+	 * @return string|null The status the stored row holds, or null when the store did not say.
+	 *
+	 * @spec openspec/specs/advice-management/spec.md
 	 */
-	private function storeDecisionRef(array $advice, string $decisionRef): void {
-		$advice['objectService']->saveObject(
+	private function storeDecisionRef(array $advice, string $decisionRef): ?string {
+		$service = $advice['objectService'];
+		if (method_exists($service, 'patchObject') === true || method_exists($service, 'find') === true) {
+			$stored = $this->patchObjectAsArray(
+				objectService: $service,
+				register: $advice['register'],
+				schema: $this->adviceSchema(),
+				id: $advice['adviceId'],
+				changes: ['decisionRef' => $decisionRef]
+			);
+			$status = $stored['status'] ?? null;
+			if (is_string($status) === false || $status === '') {
+				return null;
+			}
+
+			return $status;
+		}
+
+		$service->saveObject(
 			object: array_merge(array_diff_key($advice['saved'], ['@self' => true]), ['decisionRef' => $decisionRef]),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $advice['register'], schema: $this->adviceSchema()),
 				uuid: $advice['adviceId']
 			)
 		);
+
+		return null;
 	}//end storeDecisionRef()
 
 

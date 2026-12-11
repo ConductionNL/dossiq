@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\ReviewWrites
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class StoppingRulesTest extends TestCase {
 

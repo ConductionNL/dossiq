@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
  */
 class ZgwReferenceResolverTest extends TestCase {
 
@@ -67,7 +67,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testAPublishedTypePasses(): void {
 		$resolver = $this->resolver(store: $this->store(answer: ['isDraft' => false]));
@@ -80,7 +80,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testAStoredObjectIsReadThroughItsSerialisation(): void {
 		$row = new class implements \JsonSerializable {
@@ -104,7 +104,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testADraftTypeIsRefused(): void {
 		$expected = $this->refusal(field: 'zaaktype', code: 'not-published', detail: 'Zaaktype is nog in concept.', reason: 'Zaaktype is nog in concept.');
@@ -123,7 +123,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testAMissingTypeIsABadUrl(): void {
 		$expected = $this->refusal(
@@ -146,7 +146,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testWithoutARegisterOrSchemaTheTypeIsNotRead(): void {
 		$store = $this->store(answer: new \RuntimeException('must not be read'));
@@ -161,7 +161,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testADocumentUrlIsRefusedOnlyWhenItCannotNameADocument(): void {
 		$store = $this->store(answer: new \RuntimeException('not here'));
@@ -188,7 +188,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testWithoutAStoreADocumentUrlPasses(): void {
 		$this->logger->expects($this->never())->method('debug');
@@ -201,7 +201,7 @@ class ZgwReferenceResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md#task-decomp-041
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md#task-decomp-041
 	 */
 	public function testAnExternalUrlMustEndInAUuid(): void {
 		$resolver = $this->resolver(store: null);

@@ -22,9 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Kcc;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\Kcc\RoutingTableEvaluator;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests for RoutingTableEvaluator's engine use and compile edges.
@@ -124,4 +128,22 @@ class RoutingTableEvaluatorEdgesTest extends TestCase {
 		$this->expectExceptionMessage('invalid_table');
 		(new RoutingTableEvaluator(engine: $broken))->route($rules, [], new DateTimeImmutable('2026-06-10T08:00:00'));
 	}//end testOnlyANoMatchRefusalIsNoRoute()
+
+	/**
+	 * Without OpenRegister's evaluator and with none injected, routing is refused rather than guessed.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheEvaluatorRoutingIsRefused(): void {
+		$rules = [$this->rule([['type' => 'keyword', 'value' => 'paspoort']])];
+		$evaluator = new RoutingTableEvaluator();
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister\'s decision-table evaluator is not available; KCC routing is refused rather than guessed.');
+		FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => $class !== DecisionTableEvaluator::class && \class_exists($class),
+			static fn (): ?array => $evaluator->route($rules, ['subject' => 'paspoort'], new DateTimeImmutable('2026-06-10T08:00:00'))
+		);
+	}//end testWithoutTheEvaluatorRoutingIsRefused()
 }//end class

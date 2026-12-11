@@ -1,0 +1,106 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2, REQ-EVA-004 (board DqTender 'Consensusoverleg plannen'). A calibration session is a sub-case of the tender of case type tender-calibration (Consensusoverleg, aanbesteding package). When such a session reaches its final status Overeenstemming bereikt, this flow moves every evaluation of the session's tender that is still submitted to calibrated through the evaluation's own lifecycle (calibrate), so dossiq has no calibration service of its own. The flow reads the updated case again and goes on only when it sits at the agreed status's fixed id from the package, so it acts for this case type only. evaluation 1.1.0 so an existing instance re-imports the schema with its flow.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "evaluation": {
+        "version": "1.1.0",
+        "configuration": {
+          "x-openregister-flows": [
+            {
+              "name": "Consensusoverleg kalibreert de scores",
+              "app": "dossiq",
+              "description": "When a calibration session (Consensusoverleg, a sub-case of the tender) reaches Overeenstemming bereikt, every evaluation of its tender that is still submitted moves to calibrated through the evaluation's lifecycle.",
+              "trigger": "object.updated",
+              "triggerRegister": "dossiq",
+              "executionMode": "sync",
+              "limits": {
+                "maxTransitions": 50
+              },
+              "nodes": [
+                {
+                  "id": "start",
+                  "type": "openregister.trigger-object",
+                  "config": {
+                    "event": "object.updated",
+                    "register": "dossiq",
+                    "schema": "case",
+                    "changedFields": [
+                      "status"
+                    ]
+                  }
+                },
+                {
+                  "id": "session-agreed",
+                  "type": "openregister.object-read",
+                  "_note": "Reads the updated case again rather than filtering the trigger's item, which can carry the case as it stood before the save that moved its status (measured live 3 Dec 2026: changedFields named status while the item still read Gepland). It answers the case only when it now sits at a4f73754-e589-58a6-bba8-d45aaf27ea10, the aanbesteding package's status Overeenstemming bereikt of case type tender-calibration; otherwise nothing and the run ends.",
+                  "config": {
+                    "register": "dossiq",
+                    "schema": "case",
+                    "filters": {
+                      "id": "{{id}}",
+                      "status": "a4f73754-e589-58a6-bba8-d45aaf27ea10"
+                    },
+                    "fanOut": true,
+                    "limit": 1
+                  }
+                },
+                {
+                  "id": "submitted-evaluations",
+                  "type": "openregister.object-read",
+                  "config": {
+                    "register": "dossiq",
+                    "schema": "evaluation",
+                    "filters": {
+                      "tender": "{{parentCase}}",
+                      "state": "submitted"
+                    },
+                    "fanOut": true,
+                    "limit": 200
+                  }
+                },
+                {
+                  "id": "calibrate",
+                  "type": "openregister.transition",
+                  "config": {
+                    "action": "calibrate"
+                  }
+                },
+                {
+                  "id": "end",
+                  "type": "openregister.end",
+                  "config": {}
+                }
+              ],
+              "edges": [
+                {
+                  "id": "e-start",
+                  "from": "start",
+                  "to": "session-agreed"
+                },
+                {
+                  "id": "e-agreed",
+                  "from": "session-agreed",
+                  "to": "submitted-evaluations"
+                },
+                {
+                  "id": "e-read",
+                  "from": "submitted-evaluations",
+                  "to": "calibrate"
+                },
+                {
+                  "id": "e-end",
+                  "from": "calibrate",
+                  "to": "end"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

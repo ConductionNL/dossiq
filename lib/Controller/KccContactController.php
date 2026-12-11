@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use Closure;
+use OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals;
 use OCA\Dossiq\Controller\Support\ReadsKccBodies;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CallbackServiceInterface;
@@ -42,6 +43,7 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Throwable;
 
 /**
  * Controller exposing KCC contact-moment and callback endpoints.
@@ -51,6 +53,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-13-kcc-klantcontact-integratie/tasks.md#TASK-KCC-16
  */
 class KccContactController extends Controller {
+	use AnswersOpenRegisterRefusals;
 	use ReadsKccBodies;
 
 	/**
@@ -255,6 +258,14 @@ class KccContactController extends Controller {
 			return $call($agentId);
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], $failStatus);
+		} catch (Throwable $e) {
+			// OpenRegister's refusal of the caller is 403, a record that breaks the schema 400.
+			$refusal = $this->openRegisterRefusal(failure: $e);
+			if ($refusal === null) {
+				throw $e;
+			}
+
+			return $refusal;
 		}
 	}//end asAgent()
 

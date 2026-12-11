@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Consultation;
 use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Controller\ConsultationController;
 use OCA\Dossiq\Controller\ConsultationReportController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Cases\CaseRebindGate;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\Consultation\ConsultationReports;
@@ -84,8 +84,8 @@ class ConsultationListAccessTest extends TestCase {
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $who, string $group): bool => ($who === $uid && in_array($group, $groups, true) === true)
 		);
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturnCallback(
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->method('allowsRead')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => ($readable[$caseId] ?? false)
 		);
 		$serviceAccount = $this->createMock(BackgroundServiceAccount::class);

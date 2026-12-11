@@ -7,7 +7,7 @@
  * route, the label of an execution and an amount in euro as the reader
  * writes it.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 
 import axios from '@nextcloud/axios'
@@ -23,7 +23,7 @@ export { t }
  * @param {string} caseId The case uuid.
  * @return {Promise<Array<object>>} The executions, each with its reports and settlements.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export async function loadGrantChain(caseId) {
 	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-chain`))
@@ -36,7 +36,7 @@ export async function loadGrantChain(caseId) {
  * @param {string} caseId The case uuid.
  * @return {Promise<Array<object>>} The recoveries, each with its amount, status and whether the manager approved it.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export async function loadRecoveries(caseId) {
 	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-accountability`))
@@ -49,7 +49,7 @@ export async function loadRecoveries(caseId) {
  * @param {object} execution An execution of the grant chain.
  * @return {string}
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export function executionLabel(execution) {
 	const number = String(execution?.applicationNumber ?? '')
@@ -62,7 +62,7 @@ export function executionLabel(execution) {
  * @param {number|null|undefined} amount The amount.
  * @return {string} The amount, or an empty string when there is none.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export function formatAmount(amount) {
 	if (amount === null || amount === undefined || Number.isFinite(Number(amount)) === false) {
@@ -78,7 +78,7 @@ export function formatAmount(amount) {
  * @param {string} fallback What to say when the server said nothing.
  * @return {string}
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export function refusalOf(e, fallback) {
 	return e?.response?.data?.error || e?.response?.data?.message || fallback
@@ -89,7 +89,7 @@ export function refusalOf(e, fallback) {
  * grant chain on mount (the dialog's `afterLoad()` picks a row), and post the
  * step, closing on success and keeping a refusal in the dialog.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export const grantStep = {
 	props: {
@@ -120,7 +120,7 @@ export const grantStep = {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async load() {
 			this.loading = true
@@ -141,7 +141,7 @@ export const grantStep = {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		afterLoad() {},
 
@@ -154,7 +154,7 @@ export const grantStep = {
 		 * @param {string} failure What to say when the server says nothing.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async send(path, body, success, failure) {
 			this.saving = true

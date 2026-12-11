@@ -213,6 +213,12 @@ class ShippedLifecycleAnnotationTest extends TestCase {
 			return $this->validateProviderMode(annotation: $annotation, schema: $schema);
 		}
 
+		// Edges mode (OpenRegister lifecycle-edges-read-from-a-definition-object):
+		// the transitions live on a definition object, so there is no static list.
+		if (isset($annotation['edges']) === true) {
+			return $this->validateEdgesMode(annotation: $annotation, schema: $schema);
+		}
+
 		if (isset($annotation['graph']) === true && is_array($annotation['graph']) === true && $annotation['graph'] !== []) {
 			return $this->validateGraphMode(annotation: $annotation, schema: $schema);
 		}
@@ -260,6 +266,41 @@ class ShippedLifecycleAnnotationTest extends TestCase {
 
 		return $errors;
 	}//end validate()
+
+	/**
+	 * Edges mode as OpenRegister's LifecycleEdgesValidator reads it.
+	 *
+	 * @param array<string, mixed> $annotation The block.
+	 * @param array<string, mixed> $schema     The schema it sits on.
+	 *
+	 * @return array<int, string> The errors, empty when it holds.
+	 */
+	private function validateEdgesMode(array $annotation, array $schema): array {
+		$errors = [];
+		$field = (string)($annotation['field'] ?? '');
+		if ($field === '' || isset(($schema['properties'] ?? [])[$field]) === false) {
+			$errors[] = sprintf('field "%s" is not declared in `properties`', $field);
+		}
+
+		$edges = $annotation['edges'];
+		if (is_array($edges) === false) {
+			return array_merge($errors, ['`edges` must be an object']);
+		}
+
+		foreach (['schema', 'match', 'list'] as $key) {
+			if (isset($edges[$key]) === false) {
+				$errors[] = sprintf('x-openregister-lifecycle.edges is missing required key "%s".', $key);
+			}
+		}
+
+		foreach (['id', 'from', 'to'] as $key) {
+			if (is_string(($edges['keys'] ?? [])[$key] ?? null) === false) {
+				$errors[] = sprintf('x-openregister-lifecycle.edges.keys.%s must be a string', $key);
+			}
+		}
+
+		return $errors;
+	}//end validateEdgesMode()
 
 	/**
 	 * The provider-mode third of the contract.

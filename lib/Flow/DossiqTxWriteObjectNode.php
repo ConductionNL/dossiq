@@ -28,7 +28,7 @@ use OCP\IURLGenerator;
  * action runs OpenRegister's object-write node with the case's answers
  * addressable as `answers.<name>`.
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 class DossiqTxWriteObjectNode extends DossiqTransitionNode {
 
@@ -80,7 +80,7 @@ class DossiqTxWriteObjectNode extends DossiqTransitionNode {
      *
      * @return string The translated name.
      *
-     * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+     * @spec openspec/specs/automatic-actions/spec.md
      */
     public function getDisplayName(): string {
         return $this->l10n->t('Write an object from the case');
@@ -93,7 +93,7 @@ class DossiqTxWriteObjectNode extends DossiqTransitionNode {
      *
      * @return string The translated description.
      *
-     * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+     * @spec openspec/specs/automatic-actions/spec.md
      */
     public function getDescription(): string {
         return $this->l10n->t('Create, update or upsert an object in a register from the case; the case\'s answers are available as answers.<name>.');

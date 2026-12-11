@@ -42,6 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Repair\Support\InformatieobjectFileWrite
  * @uses   \OCA\Dossiq\Repair\Support\RunsUnderSystemIdentity
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Repair\InformatieobjectTarget
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class BackfillInformatieobjectMetadataTest extends TestCase {
 	/** 2025-10-12 12:00 UTC: the same calendar day in every time zone within twelve hours. */

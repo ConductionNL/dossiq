@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for the listeners that act when an objection enters "Hearing planned".
+ * Golden test for the listener that acts when an objection enters "Hearing planned".
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Listener
@@ -23,9 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
-use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\HearingService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -40,12 +38,12 @@ use RuntimeException;
  * What each listener does with each kind of update, per world.
  *
  * @covers \OCA\Dossiq\Listener\ObjectionAdviceRequestedListener
- * @covers \OCA\Dossiq\Listener\ObjectionHearingScheduledListener
  * @covers \OCA\Dossiq\Listener\Support\ObjectUpdatePayload
  * @covers \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @covers \OCA\Dossiq\Listener\Support\ActsOnStatusEntry
  *
  * @spec openspec/specs/bezwaar-hearing/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SerialisedObject
  */
 class StatusEntryListenersGoldenTest extends TestCase {
 	use MatchesGoldenFiles;
@@ -81,7 +79,7 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			'no new object' => [null, $was, 'objection', false],
 			'the service throws' => [$moved, $was, 'objection', true],
 		];
-		foreach (['advice' => ObjectionAdviceRequestedListener::class, 'hearing' => ObjectionHearingScheduledListener::class] as $key => $listener) {
+		foreach (['advice' => ObjectionAdviceRequestedListener::class] as $key => $listener) {
 			foreach ($worlds as $name => $world) {
 				$out[$key . ' ' . $name] = array_merge([$listener], $world);
 			}
@@ -184,26 +182,14 @@ class StatusEntryListenersGoldenTest extends TestCase {
 			}
 		};
 
-		if ($class === ObjectionAdviceRequestedListener::class) {
-			$service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
-			$service->method('autoAssignDefaultCommittee')->willReturnCallback(
-				function (string $objectionId) use ($record): array {
-					$record($objectionId);
-					return [];
-				}
-			);
-
-			return new ObjectionAdviceRequestedListener(bacService: $service, settingsService: $settings, logger: $logger);
-		}
-
-		$service = $this->createMock(originalClassName: HearingService::class);
-		$service->method('seedDefaultHearing')->willReturnCallback(
-			function (string $objectionId) use ($record): ?array {
+		$service = $this->createMock(originalClassName: AdvisoryCommitteeService::class);
+		$service->method('autoAssignDefaultCommittee')->willReturnCallback(
+			function (string $objectionId) use ($record): array {
 				$record($objectionId);
-				return null;
+				return [];
 			}
 		);
 
-		return new ObjectionHearingScheduledListener(hearingService: $service, settingsService: $settings, logger: $logger);
+		return new ObjectionAdviceRequestedListener(bacService: $service, settingsService: $settings, logger: $logger);
 	}//end listener()
 }//end class

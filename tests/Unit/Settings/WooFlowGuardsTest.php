@@ -46,6 +46,7 @@ use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\AuthoredText;
 
 /**
  * The shipped Woo request flow, asked of the engine the case page reads.
@@ -58,7 +59,7 @@ use RuntimeException;
  * `TransitionDeclarations` and `TransitionPreconditions`; only the reads of
  * the register are doubles.
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class WooFlowGuardsTest extends TestCase {
 	use MakesStatusDeclarations;
@@ -486,7 +487,7 @@ class WooFlowGuardsTest extends TestCase {
 				continue;
 			}
 
-			$this->assertNotEmpty($move['requiresSettled'] ?? [], $move['label'] . ' closes the case without a reason');
+			$this->assertNotEmpty($move['requiresSettled'] ?? [], AuthoredText::plain($move['label'] ?? '') . ' closes the case without a reason');
 		}
 	}//end testEveryExitWithoutADecisionWaitsForAReason()
 }//end class

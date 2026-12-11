@@ -1,0 +1,161 @@
+{
+  "_note": "DOSSIQ-FIXES batch 12 (procurement). #6042: a contract card is titled by its subject and a supplier card by its legal name (configuration.objectNameField), not the UUID. #6043: a contract keeps a copy of its supplier's legal name (`supplierName`, a calculation the register materialises through the supplierRef reference and refreshes when the supplier is renamed), so 'Search a contract or supplier' finds a supplier's contracts. #6044: the contract form picks the supplier by legal name (x-label-field), the account manager with the Nextcloud user picker (referenceType nextcloud-user), requires a subject, and the renewal warning's help says what the switch is; the schema title is Contract, so the dialog reads Create/Edit Contract. #6045 and #6047: supplier status and quality and the portal account's role and status read their labels (x-enum-labels) instead of the stored values, and the portal account's labels are sentence case. supplierContract 1.6.0 (1.6.0 adds decisionRef and decisionOutcome for #6041: a contract asks decidiq for its renewal or termination, and decidiq's outcome comes back onto it), supplier 1.4.0, supplierUser 1.1.0. After deploying, run occ openregister:rematerialise-calculations to fill supplierName on existing contracts.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "supplierContract": {
+        "version": "1.6.0",
+        "title": "Contract",
+        "required": ["subject"],
+        "configuration": {
+          "objectNameField": "subject",
+          "x-openregister-references": {
+            "supplier": {
+              "mode": "relatedObject",
+              "schema": "supplier",
+              "field": "supplierRef"
+            }
+          },
+          "x-openregister-calculations": {
+            "decisionRef": {
+            "type": "string",
+            "title": "Decision in decidiq",
+            "description": "The renewal or termination decision the contract last asked decidiq for (#6041). Written when the request goes out; the outcome comes back onto the contract.",
+            "visible": false
+          },
+          "decisionOutcome": {
+            "type": "string",
+            "title": "Outcome of the decision",
+            "description": "What decidiq decided on the renewal or termination the contract asked for. Empty while the decision is open.",
+            "enum": ["approved", "rejected", "withdrawn"],
+            "x-enum-labels": {
+              "approved": "Approved",
+              "rejected": "Rejected",
+              "withdrawn": "Withdrawn"
+            }
+          },
+          "supplierName": {
+              "type": "string",
+              "materialise": true,
+              "description": "The legal name of the supplier the contract is with, copied from the supplier so a search over contracts finds them by supplier. Empty while the contract names no supplier. Recomputed when the contract is saved and when the supplier is renamed.",
+              "expression": {
+                "coalesce": [
+                  {
+                    "prop": "@ref.supplier.legalName"
+                  },
+                  ""
+                ]
+              }
+            }
+          }
+        },
+        "properties": {
+          "supplierRef": {
+            "title": "Supplier",
+            "x-label-field": "legalName"
+          },
+          "caseRef": {
+            "title": "Procurement case"
+          },
+          "accountManager": {
+            "title": "Account manager",
+            "referenceType": "nextcloud-user",
+            "description": "The colleague who manages this contract and is told when it nears its end"
+          },
+          "renewalOption": {
+            "title": "Renewal option",
+            "x-enum-labels": {
+              "auto": "Renews automatically",
+              "manual_request": "Renewal on request",
+              "none": "No renewal"
+            }
+          },
+          "renewalWarning": {
+            "title": "Renewal warning",
+            "description": "On while the contract ends within six months and a renewal or termination needs deciding"
+          },
+          "supplierName": {
+            "type": "string",
+            "readOnly": true,
+            "visible": false,
+            "title": "Supplier name",
+            "description": "The supplier's legal name, written by the supplierName calculation. Declared as a property so OpenRegister stores the value where a search over contracts reads it."
+          }
+        }
+      },
+      "supplier": {
+        "version": "1.4.0",
+        "configuration": {
+          "objectNameField": "legalName"
+        },
+        "properties": {
+          "legalName": {
+            "title": "Legal name"
+          },
+          "status": {
+            "x-enum-labels": {
+              "active": "Active",
+              "inactive": "Inactive",
+              "blacklisted": "Excluded",
+              "suspended": "Temporarily barred"
+            }
+          },
+          "qualityStatus": {
+            "x-enum-labels": {
+              "good": "Good",
+              "fair": "Fair",
+              "poor": "Poor"
+            }
+          }
+        }
+      },
+      "supplierUser": {
+        "version": "1.1.0",
+        "title": "Portal account",
+        "properties": {
+          "supplierRef": {
+            "title": "Supplier",
+            "x-label-field": "legalName"
+          },
+          "userRef": {
+            "title": "eHerkenning identifier"
+          },
+          "role": {
+            "x-enum-labels": {
+              "admin": "Administrator",
+              "finance": "Finance",
+              "contracts": "Contracts",
+              "sales": "Sales",
+              "read_only": "Read only"
+            }
+          },
+          "status": {
+            "x-enum-labels": {
+              "invited": "Invited",
+              "active": "Active",
+              "revoked": "Revoked"
+            }
+          },
+          "eherkenningLevel": {
+            "title": "eHerkenning level"
+          },
+          "activationToken": {
+            "title": "Activation token"
+          },
+          "addedBy": {
+            "title": "Added by"
+          },
+          "addedAt": {
+            "title": "Added on"
+          },
+          "lastLoginAt": {
+            "title": "Last login"
+          }
+        }
+      }
+    }
+  }
+}

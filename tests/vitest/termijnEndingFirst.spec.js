@@ -16,7 +16,7 @@ const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/m
 const page = manifest.pages.find((entry) => entry.id === 'TermijnDashboard')
 const widget = page.config.widgets.find((entry) => entry.id === 'deadline-report-ending-first')
 const placed = (id) => page.config.layout.find((entry) => entry.widgetId === id)
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 describe('Ending first on the term dashboard (DqDeadlines)', () => {
 	it('stands between the notices of default and the quarterly report', () => {

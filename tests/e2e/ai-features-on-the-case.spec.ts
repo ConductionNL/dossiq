@@ -13,7 +13,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md
+ * @spec openspec/specs/ai-features-on-the-case/spec.md
  */
 import { expect, test } from '@playwright/test'
 import { openCaseSidebar } from './helpers/case-panels.ts'
@@ -48,8 +48,10 @@ const SUMMARY = {
  * @param group The report-group answer.
  */
 async function fakeHermiq(page: Page, group: object): Promise<void> {
+	// OpenRegister's object reads answer under /api/v1/objects/ now (the
+	// app's axios rewrites them); match both spellings.
 	await page.route(
-		'**/apps/openregister/api/objects/dossiq/caseType/**',
+		/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/caseType\//,
 		async (route) => {
 			const response = await route.fetch()
 			const body = await response.json()
@@ -66,7 +68,7 @@ async function fakeHermiq(page: Page, group: object): Promise<void> {
 		route.fulfill({ json: group }),
 	)
 	await page.route(
-		`**/apps/openregister/api/objects/dossiq/case/${caseId}/files`,
+		new RegExp(`/apps/openregister/api/(v1/)?objects/dossiq/case/${caseId}/files$`),
 		(route) =>
 			route.fulfill({
 				json: { results: [{ id: 42, title: 'offerte-verlichting.pdf' }] },
@@ -111,7 +113,7 @@ test.afterAll(async () => {
 })
 
 test.describe('AI features on the case', () => {
-	// @e2e openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#the-case-type-screen-shows-where-each-feature-runs
+	// @e2e openspec/specs/ai-features-on-the-case/spec.md#the-case-type-screen-shows-where-each-feature-runs
 	test('each feature shows the provider and where it runs, as hermiq answers', async ({
 		page,
 	}) => {
@@ -123,7 +125,7 @@ test.describe('AI features on the case', () => {
 		).toHaveText('Hermiq, runs in on-premise')
 	})
 
-	// @e2e openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#an-unredacted-document-is-refused-in-words-a-handler-can-act-on
+	// @e2e openspec/specs/ai-features-on-the-case/spec.md#an-unredacted-document-is-refused-in-words-a-handler-can-act-on
 	test('a redaction refusal names the feature and the gate', async ({ page }) => {
 		await fakeHermiq(page, { declared: false, available: false, group: null })
 		await openAssistant(page)
@@ -140,8 +142,8 @@ test.describe('AI features on the case', () => {
 		await expect(refusal).toContainText('redaction')
 	})
 
-	// @e2e openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#a-report-shows-the-count-of-its-group
-	// @e2e openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#the-near-duplicates-are-visible-beside-the-group
+	// @e2e openspec/specs/ai-features-on-the-case/spec.md#a-report-shows-the-count-of-its-group
+	// @e2e openspec/specs/ai-features-on-the-case/spec.md#the-near-duplicates-are-visible-beside-the-group
 	test('the group shows its count, with the uncertain member beside it', async ({
 		page,
 	}) => {
@@ -166,7 +168,7 @@ test.describe('AI features on the case', () => {
 			'case-9',
 		)
 	})
-	// @e2e openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#the-prompts-offered-on-a-case-come-from-hermiq
+	// @e2e openspec/specs/ai-features-on-the-case/spec.md#the-prompts-offered-on-a-case-come-from-hermiq
 	test("the questions offered are hermiq's prompts, in hermiq's order", async ({
 		page,
 	}) => {

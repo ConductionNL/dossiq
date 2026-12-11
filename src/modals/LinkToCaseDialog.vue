@@ -1,20 +1,17 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal size="normal" labelId="link-to-case-title" @close="$emit('close')">
-		<!-- In the board look, so the theme's paragraph and heading sizes, which spare only .cn-look-board, leave the board's type alone. -->
-		<!-- Escape closes the dialog also from the search field, which NcModal's hotkey ignores. -->
+	<!-- The board look draws the eyebrow, title and lead from the shell; the theme's type sizes spare .cn-look-board. -->
+	<CnDialog
+		look="board"
+		:kicker="t('dossiq', 'Inbox')"
+		:name="t('dossiq', 'Link to case')"
+		:subtitle="t('dossiq', 'The message and its attachments go on the case. It leaves the inbox.')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
+		<!-- Escape closes the dialog also from the search field, which the modal's hotkey ignores. -->
 		<div class="link-to-case cn-look-board" data-testid="link-to-case-dialog" @keydown.esc.stop="$emit('close')">
-			<p class="link-to-case__eyebrow">
-				{{ t('dossiq', 'Inbox') }}
-			</p>
-			<h2 id="link-to-case-title" class="link-to-case__title">
-				{{ t('dossiq', 'Link to case') }}
-			</h2>
-			<p class="link-to-case__lead">
-				{{ t('dossiq', 'The message and its attachments go on the case. It leaves the inbox.') }}
-			</p>
-
 			<div class="link-to-case__message" data-testid="link-to-case-message">
 				<span class="link-to-case__avatar" aria-hidden="true">{{ initials }}</span>
 				<div class="link-to-case__message-text">
@@ -118,34 +115,35 @@ v-if="handlerName"
 			<p v-if="error" class="link-to-case__error" role="alert">
 				{{ error }}
 			</p>
-
-			<div class="link-to-case__footer">
-				<NcButton variant="secondary" @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-variant="primary"
-					:disabled="!canLink"
-					data-testid="link-to-case-confirm"
-					@click="link">
-					<template #icon>
-						<LinkVariant :size="20" />
-					</template>
-					{{ chosen ? t('dossiq', 'Link to case {number}', { number: chosen.identifier }) : t('dossiq', 'Link to case') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton variant="secondary" @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+variant="primary"
+				:disabled="!canLink"
+				data-testid="link-to-case-confirm"
+				@click="link">
+				<template #icon>
+					<LinkVariant :size="20" />
+				</template>
+				{{ chosen ? t('dossiq', 'Link to case {number}', { number: chosen.identifier }) : t('dossiq', 'Link to case') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcModal, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Paperclip from 'vue-material-design-icons/Paperclip.vue'
@@ -187,7 +185,7 @@ export function caseRow(row) {
 export default {
 	name: 'LinkToCaseDialog',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcModal, NcTextField, LinkVariant, Magnify, Paperclip },
+	components: { CnDialog, NcButton, NcCheckboxRadioSwitch, NcTextField, LinkVariant, Magnify, Paperclip },
 
 	props: {
 		/** The inbox row: subject, sender, time, channel, preview, attachments and the suggestion. */
@@ -404,20 +402,6 @@ export default {
 	padding: 24px;
 }
 
-.link-to-case__eyebrow {
-	margin: 0;
-	color: var(--color-primary-element);
-	font-size: 13px;
-	font-weight: 600;
-}
-
-.link-to-case__title {
-	margin: 0;
-	font-size: 20px;
-	font-weight: 700;
-}
-
-.link-to-case__lead,
 .link-to-case__hint {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
@@ -575,14 +559,5 @@ export default {
 .link-to-case__error {
 	margin: 0;
 	color: var(--color-error-text);
-}
-
-.link-to-case__footer {
-	display: flex;
-	gap: 10px;
-	justify-content: flex-end;
-	margin-top: 12px;
-	padding-top: 16px;
-	border-top: 1px solid var(--color-border);
 }
 </style>

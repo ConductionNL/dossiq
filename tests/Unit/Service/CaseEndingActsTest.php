@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Lifecycle\CaseArchiveState;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
@@ -47,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class CaseEndingActsTest extends TestCase {
 
@@ -250,7 +252,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAbortIsNotABesluit(): void {
 		$this->acts->abort(caseId: 'case-1', reason: 'Ingetrokken door aanvrager', resultTypeId: 'rt-withdrawn');
@@ -275,7 +277,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testFinishingWritesTheArchivalNominationAndAbortingDoesNot(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
@@ -291,7 +293,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEarlyCloseRecordsTheSkippedPhases(): void {
 		$answer = $this->acts->abort(
@@ -316,7 +318,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOrdinaryCloseRecordsNoSkippedPhases(): void {
 		$this->case['status'] = 'st-4';
@@ -334,7 +336,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheResultGuardStillRunsOnAnEarlyClose(): void {
 		$results = $this->createMock(originalClassName: CaseResultWriter::class);
@@ -370,7 +372,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnActTheRoleForbidsNamesTheRole(): void {
 		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
@@ -411,7 +413,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenCaseCannotBeArchived(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -425,7 +427,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingWritesTheRetentionRule(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -446,7 +448,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingMarksTheCaseOnThePlatform(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -464,7 +466,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringClearsTheMarkerAndTheZgwField(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -488,7 +490,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringKeepsTheNomination(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -505,7 +507,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringACaseThatIsNotArchivedIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -519,7 +521,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testRestoringWithoutAReasonIsRefused(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -538,7 +540,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnderivableRetentionDateIsSaidOutLoud(): void {
 		$results = $this->createMock(originalClassName: CaseResultWriter::class);
@@ -567,7 +569,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheEndingNamesWhoEndedItAndWhen(): void {
 		$this->acts->finish(caseId: 'case-1', reason: 'Verleend', resultTypeId: 'rt-granted');
@@ -589,7 +591,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testFinishingAnIncompleteCaseIsRefusedByName(): void {
 		$this->case['isIncomplete'] = true;
@@ -613,7 +615,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAbortingAnIncompleteCaseStillWorks(): void {
 		$this->case['isIncomplete'] = true;
@@ -629,7 +631,7 @@ class CaseEndingActsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEndingWithoutAReasonIsRefused(): void {
 		$this->store->expects($this->never())->method('saveCase');
@@ -639,4 +641,193 @@ class CaseEndingActsTest extends TestCase {
 
 		$this->acts->finish(caseId: 'case-1', reason: '   ', resultTypeId: 'rt-granted');
 	}//end testAnEndingWithoutAReasonIsRefused()
+
+	/**
+	 * A case that already ended is refused a second ending, and nothing is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAnEndedCaseIsRefusedASecondEnding(): void {
+		$this->case['endingAct'] = 'finish';
+		$this->store->expects($this->never())->method('saveCase');
+
+		$this->expectException(exception: RefusedException::class);
+		$this->expectExceptionMessage(message: 'case_already_ended');
+
+		$this->acts->abort(caseId: 'case-1', reason: 'Withdrawn', resultTypeId: 'rt-granted');
+	}//end testAnEndedCaseIsRefusedASecondEnding()
+
+	/**
+	 * Under the edges an ending is saved with the status unchanged and moves off the edges.
+	 *
+	 * OpenRegister refuses a save that changes the status along no edge, and
+	 * an ending skips phases (archive-opens-its-own-dialog, 500 act-failed).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testUnderTheEdgesTheEndingMovesOffTheEdges(): void {
+		$savedStatuses = [];
+		$this->store->method('saveCase')->willReturnCallback(
+			function (array $case) use (&$savedStatuses): array {
+				$savedStatuses[] = $case['status'];
+				$this->case = $case;
+				return $case;
+			}
+		);
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->once())
+			->method('moveOffTheEdges')
+			->with('case-1', 'st-5', 'Finish: Vergunning verleend')
+			->willReturn([]);
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+		$answer = $acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+
+		$this->assertSame(expected: ['st-2'], actual: $savedStatuses);
+		$this->assertSame(expected: 'st-5', actual: $answer['status']);
+		$this->assertSame(expected: 'finish', actual: $this->case['endingAct']);
+	}//end testUnderTheEdgesTheEndingMovesOffTheEdges()
+
+	/**
+	 * Under the edges a case with no status is refused by name before anything is saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testUnderTheEdgesACaseWithoutStatusIsRefusedByName(): void {
+		$this->case['status'] = '';
+		$this->store->expects($this->never())->method('saveCase');
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->never())->method('moveOffTheEdges');
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		$this->expectException(exception: RefusedException::class);
+		$this->expectExceptionMessage(message: 'case_has_no_status');
+
+		$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+	}//end testUnderTheEdgesACaseWithoutStatusIsRefusedByName()
+
+	/**
+	 * A refused off-edge move puts the case back: no result, end date or ending is left behind.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testARefusedOffEdgeMoveLeavesTheCaseAsItWas(): void {
+		$before = $this->case;
+		$moves  = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->method('moveOffTheEdges')->willThrowException(new \RuntimeException('off-edge-refused: no lifecycle'));
+		$this->store->expects($this->never())->method('writeStatusRecord');
+
+		$acts = new CaseEndingActs(
+			store: $this->store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		try {
+			$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+			$this->fail(message: 'the refusal reaches the caller');
+		} catch (\RuntimeException $refused) {
+			$this->assertSame(expected: 'off-edge-refused: no lifecycle', actual: $refused->getMessage());
+		}
+
+		$this->assertSame(expected: $before, actual: $this->case);
+	}//end testARefusedOffEdgeMoveLeavesTheCaseAsItWas()
+	/**
+	 * A refused move puts back only what the ending wrote, never a read-only field it recalculated.
+	 *
+	 * The register recalculates read-only properties on the ending save
+	 * (portalTurn follows the end date) and refuses a later save that writes
+	 * their old value. Saving the case as loaded turned the move's refusal
+	 * into a 500 and left an end date and an ending on a case whose status
+	 * never moved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testARefusedMovePutsBackOnlyWhatTheEndingWrote(): void {
+		$this->case['portalTurn'] = 'us';
+		$this->case['endDate'] = null;
+		$this->case['endingAct'] = null;
+		$store = $this->createMock(originalClassName: CaseStatusStore::class);
+		$store->method('loadCase')->willReturnCallback(fn (): array => $this->case);
+		$store->method('saveCase')->willReturnCallback(
+			function (array $case): array {
+				if (array_key_exists('portalTurn', $case) === true && $case['portalTurn'] !== $this->case['portalTurn']) {
+					throw new \RuntimeException('Cannot modify readOnly property: portalTurn');
+				}
+
+				$case['portalTurn'] = '';
+				if (($case['endDate'] ?? null) === null) {
+					$case['portalTurn'] = 'us';
+				}
+
+				$this->case = $case;
+				return $case;
+			}
+		);
+		$moves = $this->createMock(originalClassName: OpenRegisterCaseMovesInterface::class);
+		$moves->method('moveOffTheEdges')->willThrowException(
+			new RefusedException(rule: 'lifecycle-off-edge-refused', sentence: 'No lifecycle.', status: RefusedException::STATUS_REFUSED)
+		);
+
+		$acts = new CaseEndingActs(
+			store: $store,
+			results: $this->results,
+			statuses: $this->statuses,
+			gate: $this->gate,
+			incompleteness: $this->incompleteness(),
+			journal: new CaseJournal(userSession: $this->session(uid: 'ahmed')),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			archiveState: $this->archiveState(),
+			moves: $moves,
+		);
+
+		try {
+			$acts->finish(caseId: 'case-1', reason: 'Vergunning verleend', resultTypeId: 'rt-granted');
+			$this->fail(message: 'the refusal reaches the caller');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refused->getStatus());
+		}
+
+		$this->assertNull(actual: $this->case['endDate']);
+		$this->assertNull(actual: $this->case['endingAct']);
+		$this->assertSame(expected: 'st-2', actual: $this->case['status']);
+		$this->assertSame(expected: 'us', actual: $this->case['portalTurn']);
+	}//end testARefusedMovePutsBackOnlyWhatTheEndingWrote()
 }//end class

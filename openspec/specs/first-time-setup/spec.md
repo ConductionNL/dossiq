@@ -110,6 +110,15 @@ readiness item SHALL block it.
 - **THEN** the item SHALL report not done
 - **AND** it SHALL name the failure
 
+#### Scenario: the boot status carries only what the wizard reads
+@e2e tests/e2e/first-run-and-the-tour.spec.ts
+
+- **GIVEN** an administrator opening any dossiq page
+- **WHEN** the shell reads `GET /api/setup/status` without `include`
+- **THEN** `readiness` SHALL hold only the items the setup wizard's rows name (`readinessItem`)
+- **AND** the status SHALL carry no `tourSteps`
+- **AND** with `include=firstRun`, as the first run screen asks, it SHALL carry every declared item and `tourSteps`
+
 ### Requirement: Every readiness item names the screen that satisfies it (REQ-SETUP-011)
 
 Each readiness item SHALL name the screen an administrator goes to in order

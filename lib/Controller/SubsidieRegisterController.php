@@ -228,7 +228,7 @@ class SubsidieRegisterController extends Controller {
 	 *
 	 * @return array<string, mixed> The array form.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

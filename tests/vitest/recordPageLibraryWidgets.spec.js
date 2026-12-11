@@ -13,12 +13,12 @@
  * This file holds dossiq to its half: that the page declares them, with the
  * endpoints, words and ids its users depend on, in both structure profiles.
  *
- * @spec openspec/changes/archived-cases-leave-the-lenses/specs/case-management/spec.md
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
- * @spec openspec/changes/markers-and-assessments-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/status-transition-engine/spec.md
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-jeugdwet/spec.md
+ * @spec openspec/specs/pipelinq-consumption/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-jeugdwet/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -111,10 +111,10 @@ describe('the dossiq copies are gone', () => {
 describe('the banner row', () => {
 	const stack = find(fullCase, 'case-banner-stack')
 
-	it('is one size-to-content row of five strips, above the panels', () => {
+	it('is one size-to-content row of six strips, above the panels', () => {
 		expect(stack.type).toBe('sections')
 		expect(stack.content.dividers).toBe(false)
-		expect(stack.content.sections.map((s) => s.widgetId)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories'])
+		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories', 'case-milestone-progress'])
 		const row = fullCase.config.layout.find((cell) => cell.widgetId === 'case-banner-stack')
 		const panels = fullCase.config.layout.find((cell) => cell.widgetId === 'case-panels')
 		expect(row.sizeToContent).toBe(true)
@@ -197,6 +197,9 @@ describe('the parties', () => {
 		expect(parties.type).toBe('parties')
 		expect(parties.content.rolesObjects).toEqual({ register: 'dossiq', schema: 'role', field: 'case' })
 		expect(parties.content.roleLabels.gemachtigde).toBe('Authorised representative')
+		expect(parties.content.roleLabels.behandelaar).toBe('Handler')
+		expect(parties.content.roleLabels.adviseur).toBe('Advisor')
+		expect(parties.content.roleLabels.initiator).toBe('Initiator')
 		expect(parties.content.kindsSource.url).toBe('/apps/dossiq/api/cases/@objectId/pipelinq/party-kinds')
 		expect(parties.content.kindsSource.enforce).toBe('pipelinq')
 		expect(parties.content.extraLines[0].endpoint).toBe('/apps/dossiq/api/cases/@objectId/pipelinq/parties/{party}/language')

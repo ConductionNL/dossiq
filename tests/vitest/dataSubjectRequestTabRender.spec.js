@@ -27,6 +27,7 @@ function slotted (name, props = []) {
 }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (_app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`)),
+	translatePlural: (_app, one, other, count, vars = {}) => (count === 1 ? one : other).replace(/\{(\w+)\}/g, (_m, k) => String(vars[k] ?? `{${k}}`)),
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: slotted('NcButton', ['disabled', 'variant', 'href']) }))
 vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: slotted('NcEmptyContent', ['name', 'description']) }))

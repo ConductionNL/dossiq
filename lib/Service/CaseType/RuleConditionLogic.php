@@ -249,9 +249,29 @@ class RuleConditionLogic {
 	 */
 	private function typed(mixed $value): mixed {
 		if (is_string($value) === true && is_numeric($value) === true) {
-			return ($value + 0);
+			return $this->numberOf(text: $value);
 		}
 
 		return $value;
 	}//end typed()
+
+	/**
+	 * A numeric text as PHP reads it: an integer when it is written as one, a float otherwise.
+	 *
+	 * Up to 18 digits always fit an int; a longer integer text stays a float, as
+	 * PHP's own arithmetic reads one that overflows.
+	 *
+	 * @param string $text A text is_numeric() accepts.
+	 *
+	 * @return int|float
+	 *
+	 * @spec openspec/specs/case-types/spec.md#requirement-rules-are-evaluated-by-the-engines-that-own-the-actions
+	 */
+	private function numberOf(string $text): int|float {
+		if (preg_match('/^\s*[+-]?\d{1,18}\s*$/', $text) === 1) {
+			return (int) $text;
+		}
+
+		return (float) $text;
+	}//end numberOf()
 }//end class

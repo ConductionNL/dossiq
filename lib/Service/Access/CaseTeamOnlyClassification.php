@@ -40,7 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Access;
 
-use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
+use OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -53,17 +53,16 @@ use Throwable;
 class CaseTeamOnlyClassification {
 
 	/**
-	 * OpenRegister's record of what an app shipped for a schema.
-	 */
-	private const BASELINE_STORE = 'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param CaseTeamOnlyScale $scale Builds the block.
+	 * @param CaseTeamOnlyScale         $scale     Builds the block.
+	 * @param ShippedAnnotationBaseline $baseline  Records the block in the shipped baseline.
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function __construct(
 		private readonly CaseTeamOnlyScale $scale=new CaseTeamOnlyScale(),
+		private readonly ShippedAnnotationBaseline $baseline=new ShippedAnnotationBaseline(),
 	) {
 	}//end __construct()
 
@@ -112,15 +111,10 @@ class CaseTeamOnlyClassification {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-type-can-require-a-special-category-classification-and-keep-cases-to-its-team-req-sdc-safe-01
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	public function withScale(array $configuration, ?array $block): array {
-		if ($block === null) {
-			unset($configuration[CaseTeamOnlyScale::ANNOTATION]);
-			return $configuration;
-		}
-
-		$configuration[CaseTeamOnlyScale::ANNOTATION] = $block;
-		return $configuration;
+		return $this->baseline->withAnnotation(configuration: $configuration, annotation: CaseTeamOnlyScale::ANNOTATION, block: $block);
 	}//end withScale()
 
 	/**
@@ -134,44 +128,20 @@ class CaseTeamOnlyClassification {
 	 * @param array<string, mixed>|null $block     The scale.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-clearance/spec.md#requirement-a-documents-clearance-rule-is-declared-on-its-schema-req-dcl-001
 	 */
 	private function alignBaseline(ContainerInterface $container, LoggerInterface $logger, ?array $block): void {
-		if ($container->has(self::BASELINE_STORE) === false) {
-			return;
-		}
-
 		try {
-			$baselines = $container->get(self::BASELINE_STORE);
-			$subject   = $baselines->schemaSubject(slug: CaseTeamAccessProjector::CASE_SCHEMA_SLUG);
-			$baseline  = $baselines->read(subject: $subject);
-			if (is_array($baseline['definition'] ?? null) === false) {
-				return;
-			}
-
-			$definition = $baseline['definition'];
-			$stored     = ($definition['configuration'] ?? []);
-			if (is_array($stored) === false) {
-				$stored = [];
-			}
-
-			$aligned = $this->withScale(configuration: $stored, block: $block);
-			if ($aligned === $stored && array_key_exists(CaseTeamOnlyScale::ANNOTATION, $definition) === false) {
-				return;
-			}
-
-			// The nested form wins over a top-level annotation on read, so a
-			// top-level copy is dropped rather than left to disagree.
-			unset($definition[CaseTeamOnlyScale::ANNOTATION]);
-			$definition['configuration'] = $aligned;
-			$baselines->record(
-				subject: $subject,
-				shipped: new ShippedDefinition(definition: $definition, app: $baseline['app'], appVersion: $baseline['appVersion']),
+			$this->baseline->align(
+				container: $container,
+				target: ['slug' => CaseTeamAccessProjector::CASE_SCHEMA_SLUG, 'annotation' => CaseTeamOnlyScale::ANNOTATION, 'block' => $block],
 			);
 		} catch (Throwable $e) {
 			$logger->warning(
 				'Dossiq: the case schema\'s shipped baseline was not aligned with the team-only classification',
 				['exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 	}//end alignBaseline()
 }//end class

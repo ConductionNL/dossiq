@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
  */
 
 declare(strict_types=1);
@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
 use OCA\Dossiq\Listener\FileRestrictionAdmitListener;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\AccessExceptionNames;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseWriteGuard;
@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * Who reads a document that names its readers, and who OpenRegister is told to admit to its file.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-with-an-exception-is-readable-only-by-its-listed-people-the-cases-handler-and-administrators
  */
 class DocumentAccessExceptionRuleTest extends TestCase {
 
@@ -53,15 +53,11 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 		parent::setUp();
 		$this->store = $this->createMock(DocumentCaseIds::class);
 		$this->store->method('caseIdsOf')->willReturn(['case-1']);
-		$cases = $this->createMock(CaseAccessGuard::class);
-		$cases->method('hasCaseMutationAccess')->willReturnCallback(
+		$cases = $this->createMock(CaseAccessQuestion::class);
+		$cases->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, IUser $user): bool => $caseId === 'case-1' && in_array($user->getUID(), ['hanna', 'root'], true)
 		);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('getUserGroupIds')->willReturnCallback(
-			static fn (IUser $user): array => $user->getUID() === 'kees' ? ['woo-team'] : ['dossiq-medewerkers']
-		);
-		$this->rule = new DocumentAccessExceptionRule(caseIds: $this->store, cases: $cases, groupManager: $groupManager);
+		$this->rule = new DocumentAccessExceptionRule(caseIds: $this->store, cases: $cases);
 	}//end setUp()
 
 	/**
@@ -78,37 +74,27 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 		return $user;
 	}//end user()
 
-	public function testADocumentWithoutAnExceptionIsNotNarrowed(): void {
-		$this->assertTrue($this->rule->admits(user: $this->user('anna'), record: ['id' => 'doc-verzoek']));
-	}//end testADocumentWithoutAnExceptionIsNotNarrowed()
-
 	public function testAnExceptionThatNamesNobodyIsNone(): void {
 		$record = ['id' => 'x', 'accessException' => ['users' => [' '], 'groups' => [], 'reason' => 'r']];
 
 		$this->assertNull($this->rule->exceptionOf(record: $record));
-		$this->assertTrue($this->rule->admits(user: $this->user('anna'), record: $record));
 	}//end testAnExceptionThatNamesNobodyIsNone()
 
-	public function testAReaderOfTheCaseWhoIsNotListedIsRefused(): void {
-		$this->assertFalse($this->rule->admits(user: $this->user('anna'), record: $this->record));
-	}//end testAReaderOfTheCaseWhoIsNotListedIsRefused()
-
-	public function testAListedPersonAGroupMemberTheHandlerAndAnAdministratorAreAdmitted(): void {
-		foreach (['pieter', 'kees', 'hanna', 'root'] as $uid) {
-			$this->assertTrue($this->rule->admits(user: $this->user($uid), record: $this->record), $uid);
+	public function testOnlyWhoMayChangeACaseOfTheDocumentHandlesIt(): void {
+		foreach (['hanna' => true, 'root' => true, 'anna' => false, 'pieter' => false] as $uid => $handles) {
+			$this->assertSame($handles, $this->rule->handlesACaseOf(user: $this->user($uid), documentId: 'doc-offerte'), $uid);
 		}
-	}//end testAListedPersonAGroupMemberTheHandlerAndAnAdministratorAreAdmitted()
+	}//end testOnlyWhoMayChangeACaseOfTheDocumentHandlesIt()
 
 	public function testAFailingCaseLookupRefuses(): void {
 		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willThrowException(new RuntimeException('OpenRegister down'));
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $store,
-			cases: $this->createMock(CaseAccessGuard::class),
-			groupManager: $this->createMock(IGroupManager::class)
+			cases: $this->createMock(CaseAccessQuestion::class),
 		);
 
-		$this->assertFalse($rule->admits(user: $this->user('hanna'), record: $this->record));
+		$this->assertFalse($rule->handlesACaseOf(user: $this->user('hanna'), documentId: 'doc-offerte'));
 	}//end testAFailingCaseLookupRefuses()
 
 	/**
@@ -182,48 +168,4 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 
 		$this->assertSame(['doc-a' => true, 'doc-b' => false, 'doc-c' => true], $verdicts);
 	}//end testTheListingSaysPerDocumentWhetherTheCallerMayChangeItAskingEachCaseOnce()
-
-	/**
-	 * A user without a uid is never admitted to a document with an exception.
-	 *
-	 * @return void
-	 */
-	public function testAUserWithoutAUidIsRefused(): void {
-		$this->store->expects(self::never())->method('caseIdsOf');
-
-		self::assertFalse($this->rule->admits($this->user(''), $this->record));
-	}//end testAUserWithoutAUidIsRefused()
-
-	/**
-	 * A group lookup that fails counts as no groups: the case handler still reads, anyone else does not.
-	 *
-	 * @return void
-	 */
-	public function testAFailingGroupLookupFallsBackToTheCaseHandler(): void {
-		$cases = $this->createMock(CaseAccessGuard::class);
-		$cases->method('hasCaseMutationAccess')->willReturnCallback(
-			static fn (string $caseId, IUser $user): bool => $user->getUID() === 'hanna'
-		);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('getUserGroupIds')->willThrowException(new RuntimeException('ldap down'));
-		$rule = new DocumentAccessExceptionRule(caseIds: $this->store, cases: $cases, groupManager: $groupManager);
-
-		self::assertFalse($rule->admits($this->user('kees'), $this->record), 'the group that would admit kees cannot be read');
-		self::assertTrue($rule->admits($this->user('hanna'), $this->record));
-		self::assertTrue($rule->admits($this->user('pieter'), $this->record), 'a listed user needs no group lookup');
-	}//end testAFailingGroupLookupFallsBackToTheCaseHandler()
-
-	/**
-	 * A record without a usable id cannot be traced to a case, so only listed people read it.
-	 *
-	 * @return void
-	 */
-	public function testARecordWithoutAnIdAdmitsOnlyListedPeople(): void {
-		$this->store->expects(self::never())->method('caseIdsOf');
-		$exception = ['users' => ['pieter'], 'groups' => ['woo-team'], 'reason' => 'Prijzen'];
-
-		self::assertFalse($this->rule->admits($this->user('hanna'), ['accessException' => $exception]));
-		self::assertFalse($this->rule->admits($this->user('hanna'), ['id' => ['not', 'scalar'], 'accessException' => $exception]));
-		self::assertTrue($this->rule->admits($this->user('kees'), ['accessException' => $exception]));
-	}//end testARecordWithoutAnIdAdmitsOnlyListedPeople()
 }//end class

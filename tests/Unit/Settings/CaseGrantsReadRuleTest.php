@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/specs/case-page/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @coversNothing
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/specs/case-page/spec.md
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md
  */
 class CaseGrantsReadRuleTest extends TestCase {
 

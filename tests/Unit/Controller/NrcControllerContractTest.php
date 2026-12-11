@@ -52,6 +52,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Wire-contract tests for NrcController.
@@ -67,6 +68,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  */
 class NrcControllerContractTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The IRequest mock.
@@ -113,7 +116,7 @@ class NrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function refuseJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(
 			new JSONResponse(
 				data: ['detail' => 'JWT ontbreekt of is ongeldig'],
 				statusCode: Http::STATUS_UNAUTHORIZED
@@ -127,7 +130,7 @@ class NrcControllerContractTest extends TestCase {
 	 * @return void
 	 */
 	private function acceptJwt(): void {
-		$this->zgwService->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($this->zgwService)->method('refusal')->willReturn(null);
 	}//end acceptJwt()
 
 	/**
@@ -193,7 +196,7 @@ class NrcControllerContractTest extends TestCase {
 	public function testNotificatieCreateCurrentlyConsultsNoZgwScope(): void {
 		$this->acceptJwt();
 		$this->request->method('getParams')->willReturn(['kanaal' => 'zaken']);
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
 
 		$response = $this->controller->notificatieCreate();
 
@@ -208,8 +211,8 @@ class NrcControllerContractTest extends TestCase {
 	 */
 	public function testPatchReturnsTheJwtRefusalBeforeCheckingAnyScope(): void {
 		$this->refuseJwt();
-		$this->zgwService->expects($this->never())->method('consumerHasScope');
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->authOf($this->zgwService)->expects($this->never())->method('hasScope');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
 
@@ -230,11 +233,11 @@ class NrcControllerContractTest extends TestCase {
 	public function testPatchDemandsTheNotificatiesPubliceranScopeAndRefusesWithout(): void {
 		$this->acceptJwt();
 
-		$this->zgwService->expects($this->once())
-			->method('consumerHasScope')
+		$this->authOf($this->zgwService)->expects($this->once())
+			->method('hasScope')
 			->with($this->request, 'nrc', 'notificaties.publiceren')
 			->willReturn(false);
-		$this->zgwService->expects($this->never())->method('handleUpdate');
+		$this->resourcesOf($this->zgwService)->expects($this->never())->method('update');
 
 		$response = $this->controller->patch(resource: 'abonnement', uuid: 'ab-1');
 
@@ -256,11 +259,11 @@ class NrcControllerContractTest extends TestCase {
 	 */
 	public function testPatchDelegatesAsAPartialUpdateNotAFullReplace(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 
 		$expected = new JSONResponse(data: ['url' => 'https://example.test/abonnementen/ab-1']);
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->with($this->request, 'notificaties', 'abonnement', 'ab-1', true)
 			->willReturn($expected);
 
@@ -278,10 +281,10 @@ class NrcControllerContractTest extends TestCase {
 	 */
 	public function testPatchAddressesTheResourceNamedInTheUrl(): void {
 		$this->acceptJwt();
-		$this->zgwService->method('consumerHasScope')->willReturn(true);
+		$this->authOf($this->zgwService)->method('hasScope')->willReturn(true);
 
-		$this->zgwService->expects($this->once())
-			->method('handleUpdate')
+		$this->resourcesOf($this->zgwService)->expects($this->once())
+			->method('update')
 			->with($this->request, 'notificaties', 'kanaal', 'kan-9', true)
 			->willReturn(new JSONResponse(data: ['naam' => 'zaken']));
 

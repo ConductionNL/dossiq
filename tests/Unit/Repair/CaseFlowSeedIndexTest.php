@@ -136,6 +136,24 @@ class CaseFlowSeedIndexTest extends TestCase {
 	}//end testAnAbsentCaseTypeIsNull()
 
 	/**
+	 * A store answer that is no list reads as no rows.
+	 */
+	public function testAnAnswerThatIsNoListReadsAsNothing(): void {
+		$this->assertNull($this->index('unexpected')->caseTypeByTitle(schemas: self::SCHEMAS, title: 'X'));
+	}//end testAnAnswerThatIsNoListReadsAsNothing()
+
+	/**
+	 * A seed that names no version is version 0; a named one is used trimmed.
+	 */
+	public function testTheSeedVersionDefaultsToZero(): void {
+		$index = $this->index([]);
+
+		$this->assertSame('0', $index->seedVersion(data: []));
+		$this->assertSame('0', $index->seedVersion(data: ['version' => '  ']));
+		$this->assertSame('3', $index->seedVersion(data: ['version' => ' 3 ']));
+	}//end testTheSeedVersionDefaultsToZero()
+
+	/**
 	 * A paged envelope answers the same as a bare list.
 	 */
 	public function testAPagedEnvelopeIsReadTheSameAsABareList(): void {

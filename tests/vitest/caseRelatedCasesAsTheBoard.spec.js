@@ -14,33 +14,11 @@ import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
 const layout = JSON.parse(fs.readFileSync(path.join(root, 'src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/nl.json'), 'utf8')).translations
-
-/**
- * The first object at any depth whose id is `id`.
- *
- * @param {unknown} node A node.
- * @param {string} id The id.
- * @return {object|null}
- */
-function byId(node, id) {
-	if (node === null || typeof node !== 'object') {
-		return null
-	}
-	if (!Array.isArray(node) && node.id === id) {
-		return node
-	}
-	for (const child of Object.values(node)) {
-		const hit = byId(child, id)
-		if (hit !== null) {
-			return hit
-		}
-	}
-	return null
-}
+const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the related cases card', () => {
-	const content = byId(layout, 'case-related-cases-card').content
+	// The Related tab carries the same id (d3ccb7438), so read the widget itself.
+	const content = layout.pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === 'case-related-cases-card').content
 
 	it('leads each row with the type initials on the primary tint, ruled', () => {
 		expect(content.avatar).toEqual({ text: ['{caseTypeTitle}', '{plannedKind}'], size: 32, tone: 'primary', letters: 2 })

@@ -30,6 +30,12 @@ use OCA\Dossiq\Flow\DossiqTxSendMessageNode;
 use OCA\Dossiq\Flow\DossiqTxSetCaseAnswerNode;
 use OCA\Dossiq\Flow\DossiqTxRaiseDecisionNode;
 use OCA\Dossiq\Flow\DossiqTxSuspendTermNode;
+use OCA\Dossiq\Flow\DossiqTxWriteObjectNode;
+use OCA\Dossiq\Flow\DossiqCaseHoldNode;
+use OCA\Dossiq\Flow\DossiqCaseIncompletenessNode;
+use OCA\Dossiq\Flow\DossiqCaseApprovalNode;
+use OCA\Dossiq\Flow\DossiqCaseEndingNode;
+use OCA\Dossiq\Flow\DossiqCasePublicationNode;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +50,7 @@ use RuntimeException;
  * editor — and looks identical to one that works, right up until somebody tries
  * to build a flow with it.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class DossiqFlowNodeListenerTest extends TestCase {
 
@@ -64,6 +70,12 @@ class DossiqFlowNodeListenerTest extends TestCase {
         DossiqTxRaiseDecisionNode::class => 'dossiq.raiseDecision',
         DossiqTxSendMessageNode::class => 'dossiq.sendMessage',
         DossiqTxSetCaseAnswerNode::class => 'dossiq.setCaseAnswer',
+        DossiqTxWriteObjectNode::class => 'dossiq.writeObject',
+        DossiqCaseHoldNode::class => 'dossiq.case-hold',
+        DossiqCaseIncompletenessNode::class => 'dossiq.case-incompleteness',
+        DossiqCaseApprovalNode::class => 'dossiq.case-approval',
+        DossiqCaseEndingNode::class => 'dossiq.case-ending',
+        DossiqCasePublicationNode::class => 'dossiq.case-publication',
     ];
 
 
@@ -133,7 +145,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testEveryActionIsRegistered(): void {
         $registry = $this->registry();
@@ -154,7 +166,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testUnrelatedEventIsIgnored(): void {
         $other = new class extends Event {
@@ -176,7 +188,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testOneUnbuildableNodeDoesNotCostTheRest(): void {
         $registry = $this->registry();
@@ -203,7 +215,7 @@ class DossiqFlowNodeListenerTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+     * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
      */
     public function testNodesOwnedElsewhereAreNotOffered(): void {
         $registry = $this->registry();

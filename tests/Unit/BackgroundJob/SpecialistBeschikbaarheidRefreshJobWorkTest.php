@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SpecialistBeschikbaarheidRefreshJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;

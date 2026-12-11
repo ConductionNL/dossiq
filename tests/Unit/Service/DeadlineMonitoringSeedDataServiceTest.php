@@ -29,13 +29,17 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DeadlineMonitoringSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+require_once __DIR__ . '/../../Support/function-shadows.php';
+
 /**
  * @covers \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
- * @uses \OCA\Dossiq\Service\DefinitionSeedRun
+ * @covers \OCA\Dossiq\Service\DefinitionSeedRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 	private FakeTermijnObjectService $objects;
@@ -189,6 +193,60 @@ class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 	}
 
 	/**
+	 * A store that cannot be listed (no findObjects, or a failing search) gives no
+	 * existing rows, so every shipped definition is written rather than skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableStoreSkipsNothing(): void {
+		$writeOnly = new class {
+			public int $saves = 0;
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				return $object + ['id' => 'row-' . $this->saves];
+			}
+		};
+		$failingSearch = new class {
+			public int $saves = 0;
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saves++;
+				return $object + ['id' => 'row-' . $this->saves];
+			}
+
+			public function findObjects(string $register, string $schema, array $filters = []): array {
+				throw new \RuntimeException('search down');
+			}
+
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters = []): array {
+				throw new \RuntimeException('search down');
+			}
+
+			public function searchObjects(array $query = []): array {
+				throw new \RuntimeException('search down');
+			}
+		};
+
+		foreach ([$writeOnly, $failingSearch] as $objects) {
+			$settings = $this->createMock(SettingsService::class);
+			$settings->method('getObjectService')->willReturn($objects);
+			$settings->method('getConfigValue')->willReturnCallback(
+				static fn (string $key): string => ['register' => 'dossiq', 'termijn_definitie_schema' => 'deadlineDefinition'][$key] ?? ''
+			);
+			$service = new DeadlineMonitoringSeedDataService($settings, $this->createMock(LoggerInterface::class));
+
+			$service->seed();
+			$second = $service->seed();
+
+			self::assertTrue($second['success']);
+			self::assertSame(0, $second['skipped']);
+			self::assertSame($this->shippedDefinitionCount(), $second['definities']);
+			self::assertSame(2 * $this->shippedDefinitionCount(), $objects->saves);
+		}
+	}
+
+	/**
 	 * Without OpenRegister, or without the schema configured, nothing is seeded and the reason is given.
 	 *
 	 * @return void
@@ -206,6 +264,30 @@ class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 		);
 		$service = new DeadlineMonitoringSeedDataService($settings, $this->createMock(LoggerInterface::class));
 		self::assertSame(['success' => false, 'message' => 'Termijn schemas not configured'], $service->seed());
+	}
+
+	/**
+	 * A missing or malformed seed file fails the seed with its reason, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableSeedFileSaysWhy(): void {
+		$isSeed = static fn (string $path): bool => str_ends_with($path, 'termijnbewaking_seed_data.json');
+
+		$missing = FunctionShadow::with(
+			'file_exists',
+			static fn (string $path): bool => $isSeed($path) === false && \file_exists($path),
+			$this->service->seed(...)
+		);
+		$malformed = FunctionShadow::with(
+			'file_get_contents',
+			static fn (string $path): string|false => $isSeed($path) === true ? 'not json' : \file_get_contents($path),
+			$this->service->seed(...)
+		);
+
+		self::assertSame(['success' => false, 'message' => 'Seed file not found'], $missing);
+		self::assertSame(['success' => false, 'message' => 'Invalid seed JSON'], $malformed);
+		self::assertSame([], $this->objects->store);
 	}
 
 	/**

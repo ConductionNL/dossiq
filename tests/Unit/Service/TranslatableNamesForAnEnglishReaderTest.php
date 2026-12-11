@@ -62,6 +62,7 @@ use ReflectionMethod;
  * @uses \OCA\Dossiq\Service\Transitions\StatusTypeLookup
  * @uses \OCA\Dossiq\Service\Ai\CaseTypeAiFeatures
  * @uses \OCA\Dossiq\Service\ProcessMining\StatusLabels
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionDestination
  */
 class TranslatableNamesForAnEnglishReaderTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -42,7 +42,7 @@ use Throwable;
  *
  * No number and no part of an answer is logged here.
  *
- * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+ * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
  */
 class PersonRelationReader {
 	/**
@@ -86,7 +86,7 @@ class PersonRelationReader {
 	 *
 	 * @return array{available:bool,reason:string,relations:array<int,array{relation:string,burgerservicenummer:string}>}
 	 *
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function read(string $burgerservicenummer): array {
 		$leaf = new IntegriqLeaf(container: $this->container, appManager: $this->appManager);
@@ -115,7 +115,7 @@ class PersonRelationReader {
 	 *
 	 * @return array{available:bool,reason:string,relations:array<int,array{relation:string,burgerservicenummer:string}>}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false || is_bool($answer['available'] ?? null) === false) {

@@ -18,7 +18,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const manifest = read('src/manifest.json')
 const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const appended = (id) => simple.configAppend.widgets.find((widget) => widget.id === id)
 
 /**

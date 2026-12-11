@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -93,7 +93,7 @@ abstract class PreferencesDouble implements NotificationPreferencesInterface {
 /**
  * The seam onto OpenRegister's layered preference read.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+ * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
  */
 class NotificationRoutingTest extends TestCase {
 
@@ -210,7 +210,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testNothingRoutesWhenThePlatformIsAbsent(): void {
 		$routing = $this->routing(service: null);
@@ -228,7 +228,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testAServiceWithoutTheLayeredReadIsTreatedAsAbsent(): void {
 		$old = new class {
@@ -253,7 +253,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testANonListAnswerReadsAsUnrouted(): void {
 		$odd = new class {
@@ -282,7 +282,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testAReadOnlyServiceDoesNotStoreTheSwitch(): void {
 		$readOnly = new class {
@@ -326,7 +326,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testNoSwitchIsStoredWithoutAPerson(): void {
 		$platform = $this->platform(entries: []);
@@ -340,7 +340,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testNoDigestEntryMeansNothingDecided(): void {
 		$other = $this->digestEntry(enabled: true, source: 'user-override');
@@ -356,7 +356,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testAnEntryWithoutLayerIsTheGlobalSchemaDefault(): void {
 		$bare = $this->digestEntry(enabled: true, source: 'x');
@@ -373,7 +373,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testTheDecidingLayerComesBackWithTheValue(): void {
 		$routing = $this->routing(
@@ -396,7 +396,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testAPersonsOwnValueIsNamedAsTheirs(): void {
 		$routing = $this->routing(
@@ -417,7 +417,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-notification-preference-says-which-layer-decided-it-req-urs-05
 	 */
 	public function testAScopeAskedForReachesThePlatform(): void {
 		$platform = $this->platform(entries: [$this->digestEntry(enabled: true, source: 'schema-default')]);
@@ -435,7 +435,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testAnotherRulesEntryIsNotTheDigest(): void {
 		$otherSchema = $this->digestEntry(enabled: false, source: 'group-default');
@@ -466,7 +466,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testTheSwitchIsWrittenAsTheirOwnOverride(): void {
 		$platform = $this->platform(entries: []);
@@ -494,7 +494,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testAThrowingReadPropagatesRatherThanReadingAsUnrouted(): void {
 		$angry = new class extends PreferencesDouble {
@@ -541,7 +541,7 @@ class NotificationRoutingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-daily-digest-switch-is-a-notification-preference-req-urs-06
 	 */
 	public function testAThrowingWriteIsReportedAsNotRouted(): void {
 		$angry = new class extends PreferencesDouble {

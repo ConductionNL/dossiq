@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Ai\AiRequest;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service for AI-assisted case processing.
@@ -261,6 +262,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function classifyDocument(string $caseId, string $documentId, string $userId): array {
 		return $this->operate(
 			request: new AiRequest(
@@ -283,6 +285,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function extractData(string $caseId, ?string $documentId, string $userId): array {
 		return $this->operate(
 			request: new AiRequest(
@@ -305,6 +308,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function askQuestion(string $caseId, string $question, string $userId): array {
 		// The one prompt carrying free text a person typed: the audit entry
 		// records it as scrubbed, never the raw question.
@@ -330,6 +334,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function summarize(string $caseId, string $type, ?string $documentId, string $userId): array {
 		return $this->operate(
 			request: new AiRequest(
@@ -351,6 +356,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function suggestRouting(string $caseId, string $userId): array {
 		return $this->operate(
 			request: new AiRequest(
@@ -372,6 +378,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function suggestNextStep(string $caseId, string $userId): array {
 		return $this->operate(
 			request: new AiRequest(
@@ -400,6 +407,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function testHealth(): array {
 		$startTime = microtime(true);
 
@@ -412,7 +420,7 @@ class AiService implements AiServiceInterface {
 				'status' => 'connected',
 				'model' => $this->getModelIdentifier(),
 				'message' => 'Connected to ' . $this->getModelIdentifier(),
-				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000),
+				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000.0),
 			];
 		} catch (\Exception $e) {
 			return [
@@ -420,7 +428,7 @@ class AiService implements AiServiceInterface {
 				'status' => 'error',
 				'model' => $this->getModelIdentifier(),
 				'message' => $e->getMessage(),
-				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000),
+				'responseTimeMs' => (int)((microtime(true) - $startTime) * 1000.0),
 			];
 		}//end try
 	}//end testHealth()
@@ -432,6 +440,7 @@ class AiService implements AiServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getAiSettings(): array {
 		return [
 			'ai_enabled' => $this->isEnabled(),
@@ -686,7 +695,7 @@ class AiService implements AiServiceInterface {
 	 * @spec openspec/specs/ai-assistance/spec.md
 	 */
 	private function elapsedMs(float $startTime): int {
-		return (int)((microtime(true) - $startTime) * 1000);
+		return (int)((microtime(true) - $startTime) * 1000.0);
 	}//end elapsedMs()
 
 	/**

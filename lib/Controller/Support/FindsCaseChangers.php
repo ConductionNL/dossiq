@@ -52,7 +52,7 @@ trait FindsCaseChangers {
 			return $this->notSignedIn();
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => $refusal], Http::STATUS_FORBIDDEN);
 		}
 

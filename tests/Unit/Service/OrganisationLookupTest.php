@@ -140,4 +140,62 @@ class OrganisationLookupTest extends TestCase {
 		self::assertSame(expected: $organisation, actual: $lookup->byUuid(mapper: $found, uuid: 'org-1'));
 		self::assertNull(actual: $lookup->byUuid(mapper: $missing, uuid: 'org-1'));
 	}//end testByUuidAnswersTheOrganisationOrNull()
+
+	/**
+	 * A slug answers its Organisation's trimmed uuid; an empty slug, a mapper
+	 * without findBySlug and an answer without a uuid getter all read as absent.
+	 *
+	 * @return void
+	 */
+	public function testUuidOfSlugAnswersTheUuidOrEmpty(): void {
+		$mapper = new class () {
+			/**
+			 * Slugs asked for.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $asked = [];
+
+			/**
+			 * Find one Organisation by slug.
+			 *
+			 * @param string $slug The slug.
+			 *
+			 * @return object The Organisation.
+			 */
+			public function findBySlug(string $slug): object {
+				$this->asked[] = $slug;
+				if ($slug === 'missing') {
+					throw new RuntimeException('not found');
+				}
+
+				if ($slug === 'no-getter') {
+					return new stdClass();
+				}
+
+				return new class () {
+					/**
+					 * The uuid.
+					 *
+					 * @return string The uuid.
+					 */
+					public function getUuid(): string {
+						return ' org-uuid ';
+					}//end getUuid()
+				};
+			}//end findBySlug()
+		};
+
+		$lookup = new OrganisationLookup(
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(originalClassName: ContainerInterface::class)
+		);
+
+		self::assertSame(expected: 'org-uuid', actual: $lookup->uuidOfSlug(mapper: $mapper, slug: 'gemeente'));
+		self::assertSame(expected: '', actual: $lookup->uuidOfSlug(mapper: $mapper, slug: 'no-getter'));
+		self::assertSame(expected: '', actual: $lookup->uuidOfSlug(mapper: $mapper, slug: 'missing'));
+		self::assertSame(expected: '', actual: $lookup->uuidOfSlug(mapper: $mapper, slug: ''));
+		self::assertSame(expected: '', actual: $lookup->uuidOfSlug(mapper: new stdClass(), slug: 'gemeente'));
+		self::assertSame(expected: ['gemeente', 'no-getter', 'missing'], actual: $mapper->asked);
+	}//end testUuidOfSlugAnswersTheUuidOrEmpty()
 }//end class

@@ -154,12 +154,10 @@ async function mainBundleSource(page: Page): Promise<string> {
 // So the citation claimed a deferred task's subject while proving something
 // else, and it read as coverage of the seven tabs for as long as it stood.
 //
-// WHERE THE REAL REQUIREMENTS ARE, AND THAT THEY ARE UNCOVERED. The seven
-// tabs are `case-types` REQ-CT-15, scenarios CT-15a through CT-15g.
-// Measured 2026-09-12: not one of them is cited by any test in this suite,
-// so the integration TASK-CT-13 deferred is still unverified in a browser.
-// That is worth more as a stated gap than as six citations pointing at the
-// task that deferred it.
+// WHERE THE REAL REQUIREMENTS ARE. The tabs are `case-types` REQ-CT-15. It
+// described wireframe 3.7's six tabs, which the page no longer has; since
+// dossiq#2591 it states board DqCaseType's tabs, and
+// `case-type-page-tabs.spec.ts` covers CT-15a and CT-15b in a browser.
 //
 // NO SCENARIO STATES WHAT THESE SIX DO PROVE. `case-types` has no scenario
 // for row-menu labels, and none anywhere in `openspec/specs` states the
@@ -625,12 +623,11 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 // one of first-time-setup's four live scenarios would attach these to
 // requirements they never touch, which reads as coverage and survives review.
 //
-// Searched 2026-09-12: no `openspec/specs/**` capability mentions the
-// walkthrough at all, so there is no scenario to move to. The honest outcome
-// is an uncited group and a named gap. These four are good tests, one of them
-// reading the SERVED bundle rather than the manifest on disk precisely so a
-// stale build cannot pass; what they lack is a requirement that says the tour
-// should exist.
+// Since then the tour has a capability, `getting-started-tour` (dossiq#2591).
+// Its "The tour has the six steps of board DqTour" is what the first test
+// proves, and it cites it. The other three prove behaviour no scenario states
+// (the tour opening for a user who has not seen it, each menu stop anchoring
+// to its nav item); they stay uncited on purpose, as regression guards.
 //
 // ⚠️ AND ONE OF THEM CANNOT FAIL THE WAY IT READS. "the tour opens for a user
 // who has not seen it" ends on
@@ -643,7 +640,7 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 test.describe('Walkthrough — it points at the configuration surfaces', () => {
 	test.setTimeout(120_000)
 
-	// Uncited on purpose: see the note above this describe.
+	// @e2e openspec/specs/getting-started-tour/spec.md#requirement-the-tour-has-the-six-steps-of-board-dqtour
 	test('the tour a user actually gets has the six stops of board DqTour', async ({
 		page,
 	}) => {
@@ -712,7 +709,14 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 		const tour = page
 			.getByRole('dialog')
 			.filter({ hasText: 'Welcome to Dossiq' })
-		if (await tour.isVisible({ timeout: 20000 }).catch(() => false)) {
+		// `isVisible` answers at once and ignores its timeout, so right after the
+		// reload it raced the tour and read a tour still mounting as absent.
+		const opened = await tour
+			.first()
+			.waitFor({ state: 'visible', timeout: 20_000 })
+			.then(() => true)
+			.catch(() => false)
+		if (opened) {
 			// The counter reads "Step 1 of 6" (board DqTour: "Stap 1 van 6").
 			await expect(tour).toContainText(/\b(?:of|van) 6\b/)
 			return

@@ -5,6 +5,7 @@
             "reasoning": "r",
             "bezwaar": "obj-1",
             "status": "draft",
+            "currentStatus": "draft",
             "id": "dec-new"
         },
         "calls": [
@@ -40,7 +41,8 @@
                         "dispositionType": "dismissed",
                         "reasoning": "r",
                         "bezwaar": "obj-1",
-                        "status": "draft"
+                        "status": "draft",
+                        "currentStatus": "draft"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -55,6 +57,7 @@
             "bezwaar": "obj-1",
             "status": "draft",
             "note": "n",
+            "currentStatus": "draft",
             "id": "dec-new"
         },
         "calls": [
@@ -96,7 +99,8 @@
                         "dispositionType": "dismissed",
                         "bezwaar": "obj-1",
                         "status": "draft",
-                        "note": "n"
+                        "note": "n",
+                        "currentStatus": "draft"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -110,7 +114,8 @@
             "dispositionType": "dismissed",
             "reasoning": "r",
             "bezwaar": "obj-1",
-            "status": "draft"
+            "status": "draft",
+            "currentStatus": "draft"
         },
         "calls": [
             [
@@ -145,7 +150,8 @@
                         "dispositionType": "dismissed",
                         "reasoning": "r",
                         "bezwaar": "obj-1",
-                        "status": "draft"
+                        "status": "draft",
+                        "currentStatus": "draft"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -194,7 +200,8 @@
                         "dispositionType": "dismissed",
                         "reasoning": "r",
                         "bezwaar": "obj-1",
-                        "status": "draft"
+                        "status": "draft",
+                        "currentStatus": "draft"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -319,14 +326,17 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
                 "gemachtigde:advocaat",
                 "primair-beslisser:team-a",
                 "bac-secretaris:bac-1"
-            ]
+            ],
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -411,14 +421,17 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
                             "gemachtigde:advocaat",
                             "primair-beslisser:team-a",
                             "bac-secretaris:bac-1"
-                        ]
+                        ],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -432,7 +445,6 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
@@ -444,7 +456,11 @@
                 "awarded": true,
                 "awardedPoints": 2,
                 "totalAmount": 1250.0
-            }
+            },
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -537,7 +553,6 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
@@ -549,7 +564,11 @@
                             "awarded": true,
                             "awardedPoints": 2,
                             "totalAmount": 1250.0
-                        }
+                        },
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -563,7 +582,6 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
@@ -573,7 +591,11 @@
             ],
             "legalCostsCompensation": {
                 "totalAmount": 0.0
-            }
+            },
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -658,7 +680,6 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
@@ -668,7 +689,11 @@
                         ],
                         "legalCostsCompensation": {
                             "totalAmount": 0.0
-                        }
+                        },
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -682,7 +707,6 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
@@ -693,7 +717,11 @@
             "legalCostsCompensation": {
                 "0": "x",
                 "totalAmount": 5.5
-            }
+            },
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -780,7 +808,6 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
@@ -791,7 +818,11 @@
                         "legalCostsCompensation": {
                             "0": "x",
                             "totalAmount": 5.5
-                        }
+                        },
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -805,14 +836,17 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
                 "gemachtigde:advocaat",
                 "primair-beslisser:team-a",
                 "bac-secretaris:bac-1"
-            ]
+            ],
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -895,14 +929,17 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
                             "gemachtigde:advocaat",
                             "primair-beslisser:team-a",
                             "bac-secretaris:bac-1"
-                        ]
+                        ],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -916,10 +953,13 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1"
-            ]
+            ],
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -986,10 +1026,13 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1"
-                        ]
+                        ],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -1003,8 +1046,11 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
-            "notifiedRecipients": []
+            "notifiedRecipients": [],
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -1069,8 +1115,11 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
-                        "notifiedRecipients": []
+                        "notifiedRecipients": [],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -1084,12 +1133,15 @@
             "id": "dec-1",
             "patched": true,
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:x",
                 "bezwaarmaker:x",
                 "gemachtigde:x"
-            ]
+            ],
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "x",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -1160,15 +1212,127 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:x",
                             "bezwaarmaker:x",
                             "gemachtigde:x"
-                        ]
+                        ],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "x",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
+                }
+            ]
+        ],
+        "logs": []
+    },
+    "publish, already raised: the core refuses before anything is raised": {
+        "answer": {
+            "thrown": "RuntimeException",
+            "message": "A decision cannot move from approved to approved.",
+            "code": 0,
+            "previous": "decision_document_transition"
+        },
+        "calls": [
+            [
+                "SettingsService::getObjectService",
+                []
+            ],
+            [
+                "SettingsService::getConfigValue",
+                {
+                    "key": "register"
+                }
+            ],
+            [
+                "SettingsService::getConfigValue",
+                {
+                    "key": "bezwaar_decision_schema"
+                }
+            ],
+            [
+                "ObjectServiceInterface::find",
+                {
+                    "id": "dec-1",
+                    "register": "reg",
+                    "schema": "dec"
+                }
+            ],
+            [
+                "DecisionValidator::assertPublishable",
+                {
+                    "decision": {
+                        "id": "dec-1",
+                        "bezwaar": "obj-1",
+                        "title": "Beslissing op bezwaar",
+                        "dispositionType": "upheld_revoke",
+                        "reasoning": "Gegrond",
+                        "legalBasis": "Awb 7:11",
+                        "replacementDecision": "besluit-2",
+                        "bezwaarmaker": "piet",
+                        "authorisedRepresentative": "advocaat",
+                        "primairBeslisser": "team-a",
+                        "advisoryOpinion": "bac-1",
+                        "status": "awaiting-decidesk",
+                        "decisionRef": "decision-ref-0"
+                    }
+                }
+            ]
+        ],
+        "logs": []
+    },
+    "publish, already published: refused": {
+        "answer": {
+            "thrown": "RuntimeException",
+            "message": "A decision cannot move from sent to approved.",
+            "code": 0,
+            "previous": "decision_document_transition"
+        },
+        "calls": [
+            [
+                "SettingsService::getObjectService",
+                []
+            ],
+            [
+                "SettingsService::getConfigValue",
+                {
+                    "key": "register"
+                }
+            ],
+            [
+                "SettingsService::getConfigValue",
+                {
+                    "key": "bezwaar_decision_schema"
+                }
+            ],
+            [
+                "ObjectServiceInterface::find",
+                {
+                    "id": "dec-1",
+                    "register": "reg",
+                    "schema": "dec"
+                }
+            ],
+            [
+                "DecisionValidator::assertPublishable",
+                {
+                    "decision": {
+                        "id": "dec-1",
+                        "bezwaar": "obj-1",
+                        "title": "Beslissing op bezwaar",
+                        "dispositionType": "upheld_revoke",
+                        "reasoning": "Gegrond",
+                        "legalBasis": "Awb 7:11",
+                        "replacementDecision": "besluit-2",
+                        "bezwaarmaker": "piet",
+                        "authorisedRepresentative": "advocaat",
+                        "primairBeslisser": "team-a",
+                        "advisoryOpinion": "bac-1",
+                        "currentStatus": "published"
+                    }
                 }
             ]
         ],
@@ -1566,14 +1730,17 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
                             "gemachtigde:advocaat",
                             "primair-beslisser:team-a",
                             "bac-secretaris:bac-1"
-                        ]
+                        ],
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -1602,7 +1769,6 @@
             "primairBeslisser": "team-a",
             "advisoryOpinion": "bac-1",
             "decisionRef": "decision-ref-1",
-            "status": "awaiting-decidesk",
             "notifiedRecipients": [
                 "actor:jurist-1",
                 "bezwaarmaker:piet",
@@ -1612,7 +1778,11 @@
             ],
             "legalCostsCompensation": {
                 "totalAmount": 3.0
-            }
+            },
+            "currentStatus": "awaiting-decidesk",
+            "approvedBy": "jurist-1",
+            "approvedAt": "2026-12-11T00:00:00+00:00",
+            "status": "awaiting-decidesk"
         },
         "calls": [
             [
@@ -1697,7 +1867,6 @@
                     "objectId": "dec-1",
                     "data": {
                         "decisionRef": "decision-ref-1",
-                        "status": "awaiting-decidesk",
                         "notifiedRecipients": [
                             "actor:jurist-1",
                             "bezwaarmaker:piet",
@@ -1707,7 +1876,11 @@
                         ],
                         "legalCostsCompensation": {
                             "totalAmount": 3.0
-                        }
+                        },
+                        "currentStatus": "awaiting-decidesk",
+                        "approvedBy": "jurist-1",
+                        "approvedAt": "2026-12-11T00:00:00+00:00",
+                        "status": "awaiting-decidesk"
                     },
                     "register": "reg",
                     "schema": "dec"
@@ -1813,7 +1986,7 @@
                 }
             ],
             [
-                "StatusTransitionService::execute",
+                "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
                     "transitionId": "beslissing-op-bezwaar",
@@ -1911,7 +2084,7 @@
                 }
             ],
             [
-                "StatusTransitionService::execute",
+                "GuardedMove::execute",
                 {
                     "caseId": " case-1 ",
                     "transitionId": "beslissing-op-bezwaar",

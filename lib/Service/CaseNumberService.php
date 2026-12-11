@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SystemOperation;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Gives a case its number when OpenRegister has not.
@@ -160,6 +161,7 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function assign(array $case): string {
 		if (trim((string)($case['identifier'] ?? '')) !== '') {
 			return '';
@@ -280,14 +282,23 @@ class CaseNumberService implements CaseNumberServiceInterface {
 	 *
 	 * @param array{0: object, 1: string, 2: string} $scope The OpenRegister ObjectService, register and case schema.
 	 *
+	 * Read as the system, not as the user who made the case: a user's search
+	 * returns only the cases they may see, so MAX + 1 over it handed a case
+	 * made from a mail a number another case already held.
+	 *
 	 * @return array<string> The identifiers in use.
 	 */
 	private function identifiersInUse(array $scope): array {
-		$rows = $this->searchObjectsAsArrays(
-			objectService: $scope[0],
-			register: $scope[1],
-			schema: $scope[2],
-			filters: ['_limit' => 10000]
+		$rows = [];
+		(new SystemOperation())->run(
+			function () use ($scope, &$rows): void {
+				$rows = $this->searchObjectsAsArrays(
+					objectService: $scope[0],
+					register: $scope[1],
+					schema: $scope[2],
+					filters: ['_limit' => 10000]
+				);
+			}
 		);
 
 		$identifiers = [];

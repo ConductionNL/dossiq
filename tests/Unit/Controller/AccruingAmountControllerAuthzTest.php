@@ -46,7 +46,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use JsonSerializable;
 use OCA\Dossiq\Controller\AccruingAmountController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\AmountObjectionService;
 use OCA\Dossiq\Service\Money\AccruingAmountSettler;
 use OCA\Dossiq\Service\SettingsService;
@@ -130,7 +130,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 	 * Build a controller with the collaborators each test needs.
 	 *
 	 * @param OwningCaseResolver $owningCase The owning-case resolver.
-	 * @param CaseAccessGuard $caseAccess The per-case guard.
+	 * @param CaseAccessQuestion $caseAccess The per-case guard.
 	 * @param AccruingAmountSettler $calc The accrual settler.
 	 * @param AmountObjectionService $objection The bezwaar service.
 	 * @param mixed $found What ObjectService::find() returns.
@@ -139,7 +139,7 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 	 */
 	private function makeController(
 		OwningCaseResolver $owningCase,
-		CaseAccessGuard $caseAccess,
+		CaseAccessQuestion $caseAccess,
 		AccruingAmountSettler $calc,
 		AmountObjectionService $objection,
 		mixed $found = null,
@@ -183,9 +183,9 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
 		$owningCase->method('resolveVia')->willReturn(self::CASE_ID);
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturn(false);
-		$caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->method('allowsRead')->willReturn(false);
+		$caseAccess->method('allowsHandle')->willReturn(false);
 
 		$calc = $this->createMock(AccruingAmountSettler::class);
 		$calc->expects($this->never())->method('settle');
@@ -220,9 +220,9 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
 		$owningCase->method('resolveVia')->willReturn(null);
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->expects($this->never())->method('hasCaseReadAccess');
-		$caseAccess->expects($this->never())->method('hasCaseMutationAccess');
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->expects($this->never())->method('allowsRead');
+		$caseAccess->expects($this->never())->method('allowsHandle');
 
 		$controller = $this->makeController(
 			$owningCase,
@@ -254,8 +254,8 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
 		$owningCase->method('resolveVia')->willReturn(self::CASE_ID);
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->method('allowsRead')->willReturn(true);
 
 		$controller = $this->makeController(
 			$owningCase,
@@ -281,8 +281,8 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
 		$owningCase->method('resolveVia')->willReturn(self::CASE_ID);
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
+		$caseAccess->method('allowsRead')->willReturn(true);
 
 		$controller = $this->makeController(
 			$owningCase,
@@ -304,11 +304,11 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 		$owningCase = $this->createMock(OwningCaseResolver::class);
 		$owningCase->method('resolveVia')->willReturn(self::CASE_ID);
 
-		$caseAccess = $this->createMock(CaseAccessGuard::class);
+		$caseAccess = $this->createMock(CaseAccessQuestion::class);
 		$caseAccess->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->willReturn(false);
-		$caseAccess->expects($this->never())->method('hasCaseReadAccess');
+		$caseAccess->expects($this->never())->method('allowsRead');
 
 		$controller = $this->makeController(
 			$owningCase,
@@ -320,4 +320,25 @@ class AccruingAmountControllerAuthzTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->settle(self::BEREKENING_ID)->getStatus());
 	}//end testWriteVerbsConsultMutationAccess()
+
+	/**
+	 * A made-up id (no owning case, nothing stored) answers 404 on every verb, and no service is reached.
+	 *
+	 * @return void
+	 */
+	public function testAMadeUpIdIsNotFound(): void {
+		$owningCase = $this->createMock(OwningCaseResolver::class);
+		$owningCase->method('resolveVia')->willReturn(null);
+
+		$calc = $this->createMock(AccruingAmountSettler::class);
+		$calc->expects($this->never())->method('settle');
+		$objection = $this->createMock(originalClassName: AmountObjectionService::class);
+		$objection->expects($this->never())->method('registerObjection');
+
+		$controller = $this->makeController($owningCase, $this->createMock(CaseAccessQuestion::class), $calc, $objection, null);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show('made-up')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->settle('made-up')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->objection('made-up')->getStatus());
+	}//end testAMadeUpIdIsNotFound()
 }//end class

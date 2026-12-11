@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\AiController;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -97,9 +97,9 @@ class AiControllerContractTest extends TestCase {
 	/**
 	 * Per-case access, allowed unless a test says otherwise.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * Build the controller with all collaborators mocked.
@@ -113,7 +113,7 @@ class AiControllerContractTest extends TestCase {
 		$this->aiService = $this->createMock(AiService::class);
 		$this->auditService = $this->createMock(AiAuditService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new AiController(
 			request: $this->request,
@@ -389,7 +389,7 @@ class AiControllerContractTest extends TestCase {
 		);
 
 		$written = ['id' => 'audit-1'];
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
@@ -420,7 +420,7 @@ class AiControllerContractTest extends TestCase {
 	public function testRecordActionForwardsAbsentOptionalsAsNull(): void {
 		$this->authenticate();
 		$this->withParams(['caseId' => 'case-1', 'type' => 'routing', 'userAction' => 'accepted']);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
@@ -441,7 +441,7 @@ class AiControllerContractTest extends TestCase {
 	public function testRecordActionOnACaseTheCallerMayNotReadIsForbidden(): void {
 		$this->authenticate();
 		$this->withParams(['caseId' => 'case-1', 'type' => 'qa', 'userAction' => 'accepted']);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$this->auditService->expects($this->never())->method('recordUserAction');
 
 		$response = $this->controller->recordAction();
@@ -468,7 +468,7 @@ class AiControllerContractTest extends TestCase {
 				'suggestionId' => 's-1',
 			]
 		);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->auditService->expects($this->once())
 			->method('recordUserAction')
 			->with(

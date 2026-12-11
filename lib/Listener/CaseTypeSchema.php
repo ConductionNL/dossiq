@@ -42,7 +42,7 @@ final class CaseTypeSchema {
 	 *
 	 * @param SettingsServiceInterface $settingsService Holds the configured case type schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -58,7 +58,7 @@ final class CaseTypeSchema {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function contains(array $object): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: $this->settingsService->getConfigValue('case_type_schema'));

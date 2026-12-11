@@ -68,7 +68,7 @@ use RuntimeException;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) The eleventh is sendMessage(),
  *  the outbound half of the same Mail coupling (inbound-mail-filters 8.1). Design D-1
@@ -200,7 +200,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @param MailMessageSource  $mailTables Read-only access to the Mail tables.
 	 * @param LoggerInterface    $logger     Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IAppManager $appManager,
@@ -240,7 +240,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return boolean True when intake can read messages.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isAvailable(): bool {
 		return $this->services->isAvailable();
@@ -316,7 +316,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return string The source, or '' when it cannot be read.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function source(int $accountId, string $mailbox, int $uid): string {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getSource');
@@ -344,7 +344,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return boolean True only when the account really holds it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function holdsMessageId(int $accountId, string $messageId): bool {
 		$bare = trim($messageId, " \t<>");
@@ -371,7 +371,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return boolean True when the mail server confirmed the move.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function moveMessage(int $accountId, string $mailbox, int $uid, string $target): bool {
 		if ($mailbox === '' || $target === '' || $mailbox === $target) {
@@ -400,7 +400,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return string One of the {@see AuthenticationResult} values.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function dkimResult(string $source): string {
 		return $this->senders->dkimResult(
@@ -420,7 +420,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return boolean True when the address is trusted.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isTrustedSender(string $email): bool {
 		return $this->senders->isTrustedSender(
@@ -439,7 +439,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return array<int, array{name: string, mimeType: string, size: int}> The attachments.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function attachments(int $accountId, string $mailbox, int $uid): array {
 		$call = $this->services->accountWith(accountId: $accountId, name: self::MAIL_MANAGER, method: 'getMailAttachments');
@@ -485,7 +485,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *         The unpacked event, or null when it is not one intake reads.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unpackSynchronisation(object $event): ?array {
 		if (is_a($event, self::NEW_MESSAGES_EVENT) === false) {
@@ -514,7 +514,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 * @return array{state: string, outboxId: int|null} What became of it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md#requirement-outbound-mail-leaves-through-the-same-account-with-no-dossiq-credential-req-imf-11
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function sendMessage(int $accountId, array $message): array {
 		$account = $this->services->account(accountId: $accountId);
@@ -542,7 +542,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function saveDraft(string $userId, array $message): array {
 		$unavailable = ['state' => MailDraftHandoff::STATE_UNAVAILABLE, 'accountId' => null, 'draftsMailboxId' => null];
@@ -565,7 +565,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @return object|null The outbox.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function outbox(): ?object {
 		$outbox = $this->services->serviceWith(name: self::OUTBOX_SERVICE, method: 'saveMessage');
@@ -586,7 +586,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @throws RuntimeException When Mail moved its outbox row class; the delivery treats it as unavailable.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function localMessage(int $accountId, array $message): object {
 		$class = self::LOCAL_MESSAGE;
@@ -617,7 +617,7 @@ class NextcloudMailGateway implements MailGatewayInterface {
 	 *
 	 * @throws RuntimeException When Mail moved its draft row class; saveDraft() checked it first.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	private function draftRow(int $accountId, array $message): object {
 		$class = self::LOCAL_MESSAGE;

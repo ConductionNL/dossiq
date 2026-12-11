@@ -7,7 +7,7 @@
  * what it names (REQ-CRS-04, row 5.4). The lists were there; a documents row
  * opened only its case and a contact-moment row opened nothing.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 
 import { mount } from '@vue/test-utils'
@@ -36,6 +36,7 @@ function widget(pageId, widgetId) {
 
 const STUBS = {
 	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { props: ['href'], emits: ['click'], template: '<a v-if="href" :href="href"><slot /></a><button v-else @click="$emit(\'click\')"><slot /></button>' },
 }
 

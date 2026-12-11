@@ -208,3 +208,24 @@ state that a share reaches them, before the share is made.
 - **GIVEN** a case with two deelzaken
 - **WHEN** a handler opens the Sharing tab
 - **THEN** it SHALL state that a share reaches the deelzaken
+
+### Requirement: Many sub-cases are detached outside the request (REQ-DZ-22)
+
+Detaching every sub-case of a parent (`POST /api/deelzaken/{caseId}/unlink`) SHALL save each sub-case
+in the request only while the parent has at most `SubCaseUnlinkJob::SYNC_LIMIT` (25) sub-cases. A
+parent with more SHALL have the unlink queued as `SubCaseUnlinkJob`, run as the background service
+account, and the endpoint SHALL answer 202 with `queued: true` and the number waiting (#793). The
+parent SHALL NOT be deletable while any sub-case still names it.
+
+#### Scenario: A parent with many sub-cases is unlinked by a job
+
+- **GIVEN** a parent case with 30 sub-cases and a caller who may handle it
+- **WHEN** the caller asks to unlink its sub-cases
+- **THEN** the endpoint SHALL answer 202 with `queued: true` and `total` 30, without saving a sub-case in the request
+- **AND** the queued job SHALL detach the sub-cases as the background service account
+
+#### Scenario: A parent with few sub-cases is unlinked in the request
+
+- **GIVEN** a parent case with 3 sub-cases
+- **WHEN** the caller asks to unlink its sub-cases
+- **THEN** the endpoint SHALL detach them in the request and answer 200 with `complete: true`

@@ -46,6 +46,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads a case type's answer to a failing verdict.
@@ -214,6 +215,7 @@ class IntakePolicy implements IntakePolicyInterface {
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
 	 */
+	#[Override]
 	public function mayRunIntake(string $userId): bool {
 		if ($userId === '') {
 			return false;

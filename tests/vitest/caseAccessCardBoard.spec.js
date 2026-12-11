@@ -10,8 +10,8 @@
  * case, read from OpenRegister's grants list ("Team Woo en informatie · via
  * het zaaktype", "Juridische zaken · gedeeld door Pieter Jansen").
  *
- * @spec openspec/changes/people-tab-access-card/specs/case-page/spec.md#requirement-the-simple-people-tab-lists-the-cases-access-links
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
+ * @spec openspec/specs/case-page/spec.md#requirement-the-simple-people-tab-lists-the-cases-access-links
+ * @spec openspec/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
  */
 
 import fs from 'fs'
@@ -22,8 +22,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const caseDetail = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const card = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-access-card')
 const sectionOf = (url) => card.content.sections.find((section) => section.endpointSource.url.includes(url))
 const links = sectionOf('/api/access-links/case/')
@@ -105,7 +105,7 @@ describe('the Toegang card', () => {
 		expect(nl[links.title].replace('{label}', 'Sanne de Vries')).toBe('Link voor Sanne de Vries')
 		expect(nl[links.meta].replace('{capabilities}', nl[links.valueLabels.capabilities.read])).toBe('Alleen lezen, zonder account · de link kan eindigen')
 		expect(nl[links.pill.label]).toBe('Verloopt {expiresAt|date}')
-		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog.')
+		expect(nl[card.content.footnote]).toBe('Wie het BSN of een ander gevoelig veld leest, komt in het verwerkingenlog. Een geweigerde wijziging komt van OpenRegister: Dossiq heeft geen eigen rechtenregels, ook niet op een deelzaak.')
 	})
 
 	it('puts the holder\'s initials in a 32px circle', () => {
@@ -148,15 +148,14 @@ describe('the Toegang card\'s grant rows', () => {
 		expect(card.content.presentation).toBe('rows')
 	})
 
-	it('draws a group icon for a group and the initials for a user at 32px, with the name as the title', () => {
-		expect(grants.avatar).toEqual({ text: '{principal.displayName}', size: 32, icon: { field: 'principal.type', map: { group: 'AccountGroup' } } })
-		expect(icons).toMatch(/^\tAccountGroup,$/m)
+	it('draws the initials at 32px, a group\'s on the info tone as the board draws WI and JZ, with the name as the title', () => {
+		expect(grants.avatar).toEqual({ text: '{principal.displayName}', size: 32, tone: { field: 'principal.type', map: { group: 'info' } } })
 		expect(grants.title).toEqual(['{principal.displayName}', '{principal.id}'])
 		expect(grants.rowAction).toBeUndefined()
 	})
 
-	it('hides the background service, which holds rights on every case', () => {
-		expect(grants.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service'] })
+	it('hides the background service, which holds rights on every case, and the system owner of a case written without a user', () => {
+		expect(grants.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service', '__system__'] })
 	})
 
 	it('says what each holder may do and where the grant came from, as the board draws it', () => {

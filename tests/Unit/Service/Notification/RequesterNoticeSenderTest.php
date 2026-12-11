@@ -53,6 +53,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Support\FleetAppId
  * @uses \OCA\Dossiq\Service\Term\TermNotice
  * @uses \OCA\Dossiq\Service\Term\TermNoticeRun
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
+ * @uses \OCA\Dossiq\Service\OptOutQuestion
  */
 class RequesterNoticeSenderTest extends TestCase {
 	use MakesRealTermNoticeSender;

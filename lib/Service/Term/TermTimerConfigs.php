@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\TimerArmRun;
  * Builds the engine arm configuration of a term's timer.
  *
  * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermTimerConfigs {
 
@@ -62,7 +62,7 @@ final class TermTimerConfigs {
 	 * @param ThresholdShares      $shares Resolves a declared ladder's rungs to offsets.
 	 * @param WorkingDayRoll|null  $roll   Counts a term in working days; null when not wired.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseDateNormaliser $dates,
@@ -82,13 +82,53 @@ final class TermTimerConfigs {
 	 * @return array<string, mixed> The configuration.
 	 *
 	 * @spec openspec/changes/archive/2026-11-21-termijnbewaking-op-engine-timers/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function beslistermijn(array $instance, array $definitie, string $instanceId, DateTimeImmutable $start): array {
 		$run = new TimerArmRun(instance: $instance, definitie: $definitie, instanceId: $instanceId, start: $start);
 
 		return $this->beslistermijnConfig(run: $run);
 	}//end beslistermijn()
+
+	/**
+	 * The engine arm configuration of a remedy term: it only runs out.
+	 *
+	 * No escalation ladder and no handler notice: nobody owes anything while a
+	 * bezwaartermijn runs. The one rung is the term running out, on which the
+	 * term core runs what the case type declares (`remedy.onExpiry`).
+	 *
+	 * @param array<string, mixed> $instance The TermijnInstance row.
+	 * @param int                  $days     How many calendar days the term runs.
+	 * @param DateTimeImmutable    $start    The day the decision went out.
+	 *
+	 * @return array<string, mixed> The arm configuration.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	public function remedy(array $instance, int $days, DateTimeImmutable $start): array {
+		return (new TermTimerFields())->subject(instance: $instance, label: 'Rechtsmiddeltermijn') + [
+			'legalEffect' => 'none',
+			'sla' => [
+				'value' => $days,
+				'unit' => 'calendarDays',
+			],
+			'escalationRules' => [
+				[
+					'trigger' => 'slaBreached',
+					'offset' => 0,
+					'offsetUnit' => 'calendarDays',
+					'notifyRole' => [],
+					'escalateToRole' => [],
+					'priority' => 'medium',
+					'message' => 'rechtsmiddeltermijn-verlopen',
+					'openIncident' => false,
+				],
+			],
+			'anchorEvent' => 'decision_sent',
+			'anchorEventAt' => $this->anchorFor(start: $start),
+			'metadata' => (new TermTimerFields())->metadata(instance: $instance, kind: TermTimerServiceInterface::KIND_REMEDY),
+		];
+	}//end remedy()
 
 	/**
 	 * The engine arm configuration of a hersteltermijn (AWB 4:5).
@@ -100,7 +140,7 @@ final class TermTimerConfigs {
 	 * @return array<string, mixed> The arm configuration.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function hersteltermijn(array $instance, array $chase): array {
 		return (new TermTimerFields())->subject(instance: $instance, label: 'Hersteltermijn') + [
@@ -165,18 +205,10 @@ final class TermTimerConfigs {
 	 *
 	 * @return array{value: int, unit: string} The SLA.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `TermDefinitions::countingModeOf()` is a
-	 *  pure function of the array handed to it: no state, no collaborators, and
-	 *  nothing resolved implicitly, so the hidden dependency this rule exists to
-	 *  catch is not present. Reading `countingMode` here instead would put the
-	 *  rule that decides calendar against working days in two places, and the two
-	 *  disagreeing is how a ten day term silently becomes fourteen. It was
-	 *  `TermService::countingModeOf()` until the definitions got their own
-	 *  class; injecting either is still not open, because TermService already
-	 *  depends on this one.
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function slaFor(TimerArmRun $run): array {
-		$mode = TermDefinitions::countingModeOf(definitie: $run->definitie);
+		$mode = (new TermDefinitionReadings())->countingModeOf(definitie: $run->definitie);
 		$slaUnit = WorkingDayRoll::UNIT_CALENDAR_DAYS;
 		if ($mode === WorkingDayRoll::MODE_WORKING_DAYS) {
 			$slaUnit = WorkingDayRoll::UNIT_BUSINESS_DAYS;

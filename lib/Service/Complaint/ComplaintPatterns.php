@@ -29,11 +29,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Complaint;
 
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
+use OCA\Dossiq\Service\Finding\FindingRecorder;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IL10N;
 use Throwable;
+use Override;
 
 /**
  * The complaint patterns answer. It never carries an employee: the
@@ -66,44 +69,56 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @param SettingsService         $settingsService The app settings, for the object service, schemas and targets.
 	 * @param IL10N                   $l10n            Translates the notes and the report.
 	 * @param ComplaintPatternFigures $figures         Counts the patterns.
+	 * @param ComplaintCaseRows       $rows            Reads the complaint cases as the rows the figures count.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
 		private readonly ComplaintPatternFigures $figures,
+		private readonly ComplaintCaseRows $rows = new ComplaintCaseRows(),
 	) {
 	}//end __construct()
 
 	/**
-	 * The patterns of one quarter.
+	 * The patterns of one quarter, read from the cases of the complaint case type.
+	 *
+	 * Complaints are cases (REQ-CMP-CT-01); the legacy complaint records are
+	 * only the source the upgrade carries into cases, so reading them as well
+	 * would count a carried complaint twice.
 	 *
 	 * @param QuarterPeriod $period The quarter.
 	 *
-	 * @return array<string, mixed> The answer; `available` false when complaints are not set up.
+	 * @return array<string, mixed> The answer; `available` false when cases are not set up.
 	 *
-	 * @throws Throwable When the complaints cannot be read; an empty answer would read "no complaints".
+	 * @throws Throwable When the cases cannot be read; an empty answer would read "no complaints".
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
+	#[Override]
 	public function forQuarter(QuarterPeriod $period): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('complaint_schema');
+		$schema = (string)$this->settingsService->getConfigValue('case_schema');
 		if ($objectService === null || $register === '' || $schema === '') {
 			return ['available' => false];
 		}
 
 		$months = $period->trailingMonths();
 		$filters = $this->receiptFilters(period: $period, months: $months);
-		$complaints = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
-		$dispositions = $this->dispositions(objectService: $objectService, register: $register);
-		$figures = $this->figures->compute(period: $period, complaints: $complaints, dispositions: $dispositions);
+		$cases = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+		$findings = $this->recordedFindings(objectService: $objectService, cases: $cases);
+		$figures = $this->figures->compute(
+			period: $period,
+			complaints: $this->rows->complaints(cases: $cases),
+			dispositions: $this->rows->dispositions(cases: $cases, findings: $findings)
+		);
 
 		return $this->patterns(period: $period, figures: $figures);
 	}//end forQuarter()
 
 	/**
-	 * The search filters for the complaints received in the trailing months and the quarter before.
+	 * The search filters for the complaint cases started in the trailing months and the quarter before.
 	 *
 	 * @param QuarterPeriod $period The quarter.
 	 * @param array<int, string> $months The trailing months, oldest first.
@@ -111,10 +126,12 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @return array<string, mixed> The filters.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
 	private function receiptFilters(QuarterPeriod $period, array $months): array {
 		return [
-			'receiptDate' => ['gte' => min($months[0].'-01', $period->previous()->firstDay()), 'lte' => $period->lastDay()],
+			'caseTypeIdentifier' => ComplaintCaseRows::CASE_TYPE,
+			'startDate' => ['gte' => min($months[0].'-01', $period->previous()->firstDay()), 'lte' => $period->lastDay()],
 			'_limit' => 10000,
 		];
 	}//end receiptFilters()
@@ -140,37 +157,72 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 			'findings' => $this->findings(period: $period, byCategory: $figures['byCategory']),
 			'byCategory' => $figures['byCategory'],
 			'byDepartment' => $figures['byDepartment'],
-			'byChannel' => $figures['byChannel'],
+			'byChannel' => $this->channelsInWords(byChannel: $figures['byChannel']),
 			'byMonth' => $figures['byMonth'] + ['target' => array_fill(0, count($months), $targets[self::TARGET_PER_MONTH])],
 			'resolutionByCategory' => $figures['handling']['resolutionByCategory'],
 		];
 	}//end patterns()
 
 	/**
-	 * The final disposition per complaint id; one awaiting approval is not final.
+	 * The channel breakdown with each intake channel in words, as the case schema's
+	 * `x-enum-labels` name them; a channel without a label keeps its stored value.
 	 *
-	 * @param object $objectService The OpenRegister object service.
-	 * @param string $register      The register id.
+	 * @param array{labels: list<string>, counts: list<int>} $byChannel The channel breakdown.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array{labels: list<string>, counts: list<int>} The same breakdown, labelled.
+	 *
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
 	 */
-	private function dispositions(object $objectService, string $register): array {
-		$schema = (string)$this->settingsService->getConfigValue('complaint_disposition_schema');
-		if ($schema === '') {
+	private function channelsInWords(array $byChannel): array {
+		$words = [
+			'manual' => $this->l10n->t('Manual'),
+			'balie' => $this->l10n->t('Counter'),
+			'phone' => $this->l10n->t('Phone'),
+			'email' => $this->l10n->t('Email'),
+			'post' => $this->l10n->t('Letter'),
+			'website' => $this->l10n->t('Website'),
+			'forms' => $this->l10n->t('Web form'),
+			'other' => $this->l10n->t('Other'),
+			'zgw-api' => $this->l10n->t('ZGW API'),
+		];
+		$byChannel['labels'] = array_map(
+			static fn (string $channel): string => ($words[$channel] ?? $channel),
+			$byChannel['labels']
+		);
+
+		return $byChannel;
+	}//end channelsInWords()
+
+	/**
+	 * The findings recorded on the complaint cases read.
+	 *
+	 * Findings are read by slug, as FindingRecorder writes them.
+	 *
+	 * @param object                     $objectService The OpenRegister object service.
+	 * @param list<array<string, mixed>> $cases         The complaint cases.
+	 *
+	 * @return list<array<string, mixed>> The findings of those cases.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-complaint-patterns-read-complaint-cases/specs/complaint-management/spec.md#requirement-the-complaint-patterns-sit-on-the-process-analysis-page
+	 */
+	private function recordedFindings(object $objectService, array $cases): array {
+		$closed = array_filter($cases, static fn (array $case): bool => trim((string)($case['endDate'] ?? '')) !== '');
+		if ($closed === []) {
 			return [];
 		}
 
-		$final = [];
-		$rows = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 10000]);
-		foreach ($rows as $row) {
-			$complaint = (string)($row['complaint'] ?? '');
-			if ($complaint !== '' && (string)($row['approvalStatus'] ?? '') !== 'awaiting_approval') {
-				$final[$complaint] = $row;
-			}
-		}
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: AppIdentity::REGISTER_SLUG,
+			schema: FindingRecorder::SCHEMA,
+			filters: ['_limit' => 10000]
+		);
+		$ids = array_flip(
+			array_map(static fn (array $case): string => (string)($case['id'] ?? ($case['@self']['id'] ?? '')), $closed)
+		);
 
-		return $final;
-	}//end dispositions()
+		return array_values(array_filter($rows, static fn (array $row): bool => isset($ids[(string)($row['case'] ?? '')]) === true));
+	}//end recordedFindings()
 
 	/**
 	 * The organisation's targets, each falling back to its default.
@@ -253,14 +305,15 @@ class ComplaintPatterns implements ComplaintPatternsInterface {
 	 * @return string The phrase.
 	 */
 	private function risePhrase(array $byCategory, int $index): string {
-		$count = $byCategory['counts'][$index];
 		$before = (string)$byCategory['previousCounts'][$index];
 
+		// The count is %n: Nextcloud picks the plural form only through %n, and
+		// a plural without it renders both forms joined by a pipe.
 		return $this->l10n->n(
-			'%1$s (%2$s complaint, from %3$s to %2$s)',
-			'%1$s (%2$s complaints, from %3$s to %2$s)',
-			$count,
-			[$byCategory['labels'][$index], (string)$count, $before]
+			'%1$s (%n complaint, from %2$s to %n)',
+			'%1$s (%n complaints, from %2$s to %n)',
+			$byCategory['counts'][$index],
+			[$byCategory['labels'][$index], $before]
 		);
 	}//end risePhrase()
 

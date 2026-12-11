@@ -13,7 +13,7 @@
  * error texts. The two failure answers are routed, so the texts are checked
  * without a second account or a broken server.
  *
- * @spec openspec/changes/case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
+ * @spec openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants/specs/case-page/spec.md#requirement-the-toegang-card-lists-the-teams-and-groups-that-can-open-the-case
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -85,7 +85,7 @@ async function accessCard(page: Page) {
 	await dismissSupportDialog(page)
 	const subtitle = page.getByText('Who may open this case, and why').first()
 	if (!(await subtitle.isVisible())) {
-		await page.getByRole('tab', { name: /^Parties$/ }).first().click()
+		await page.getByRole('tab', { name: /^(Parties|Parties involved|Betrokkenen)$/ }).first().click()
 	}
 	await expect(subtitle).toBeVisible()
 	return subtitle.locator('xpath=ancestor::*[.//*[contains(., "No links on this case yet") or contains(., "Link for")]][1]')

@@ -81,6 +81,7 @@ class FakeCaseObjectService {
 
 /**
  * @covers \OCA\Dossiq\Service\Assistant\CaseAssistantService
+ * @uses \OCA\Dossiq\Service\Assistant\AssistantTurn
  */
 class CaseAssistantServiceTest extends TestCase {
 	/**
@@ -326,4 +327,27 @@ class CaseAssistantServiceTest extends TestCase {
 		$this->assertLessThanOrEqual(503, strlen($capturedContext['contextData']['description']));
 		$this->assertStringEndsWith('…', $capturedContext['contextData']['description']);
 	}//end testLongDescriptionIsTruncated()
+
+	/**
+	 * A case the object service answers as a plain array is summarised as it is.
+	 *
+	 * @return void
+	 */
+	public function testAPlainArrayCaseIsSummarised(): void {
+		$this->settingsService->method('getObjectService')->willReturn(new FakeCaseObjectService(returnValue: ['title' => 'Kapvergunning', 'identifier' => '2026-0043', 'initiatorDisplayName' => 'Jan Jansen']));
+		$capturedContext = null;
+		$this->hermiqClient->method('converse')->willReturnCallback(
+			static function (?string $sessionId, string $message, array $context) use (&$capturedContext): array {
+				$capturedContext = $context;
+				return ['sessionId' => 's-1', 'reply' => 'ok', 'usage' => []];
+			}
+		);
+
+		$result = $this->service()->converse(userId: 'alice', caseId: 'case-2', message: 'Status?');
+
+		$this->assertSame('ok', $result['reply']);
+		$this->assertSame('Kapvergunning', $capturedContext['contextData']['title']);
+		$this->assertSame('2026-0043', $capturedContext['contextData']['identifier']);
+		$this->assertArrayNotHasKey('initiatorDisplayName', $capturedContext['contextData']);
+	}//end testAPlainArrayCaseIsSummarised()
 }//end class

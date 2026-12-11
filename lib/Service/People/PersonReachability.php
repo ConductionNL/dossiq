@@ -27,7 +27,9 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\TrustedRevealRead;
 use OCP\IL10N;
+use Psr\Container\ContainerInterface;
 use Throwable;
+use Override;
 
 /**
  * Board DqContact "Bereikbaar via": the portal mailbox when the person has a
@@ -49,16 +51,18 @@ class PersonReachability implements PersonReachabilityInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService   $settingsService The register and the object service.
-	 * @param IL10N             $l10n            The user's language.
-	 * @param TrustedRevealRead $trusted         Reads the BSN the presence question needs.
-	 * @param object|null       $presence        portaliq's PortalAccountPresence; looked up when not given.
+	 * @param SettingsService         $settingsService The register and the object service.
+	 * @param IL10N                   $l10n            The user's language.
+	 * @param TrustedRevealRead       $trusted         Reads the BSN the presence question needs.
+	 * @param object|null             $presence        portaliq's PortalAccountPresence; looked up when not given.
+	 * @param ContainerInterface|null $container       The container the presence service is looked up in.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly IL10N $l10n,
 		private readonly TrustedRevealRead $trusted,
 		private readonly ?object $presence = null,
+		private readonly ?ContainerInterface $container = null,
 	) {
 	}//end __construct()
 
@@ -73,6 +77,7 @@ class PersonReachability implements PersonReachabilityInterface {
 	 *
 	 * @spec openspec/specs/party-pages/spec.md#requirement-a-contact-says-how-the-person-can-be-reached
 	 */
+	#[Override]
 	public function forPerson(string $personId): ?array {
 		$person = $this->person(personId: $personId);
 		if ($person === null) {
@@ -161,19 +166,17 @@ class PersonReachability implements PersonReachabilityInterface {
 	 * @return object|null
 	 *
 	 * @throws Throwable When the container cannot build it.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `\OCP\Server::get()` is the public container lookup for another app's service.
 	 */
 	private function presenceService(): ?object {
 		if ($this->presence !== null) {
 			return $this->presence;
 		}
 
-		if (class_exists(self::PRESENCE_CLASS) === false) {
+		if ($this->container === null || class_exists(self::PRESENCE_CLASS) === false) {
 			return null;
 		}
 
-		return \OCP\Server::get(self::PRESENCE_CLASS);
+		return $this->container->get(self::PRESENCE_CLASS);
 	}//end presenceService()
 
 	/**

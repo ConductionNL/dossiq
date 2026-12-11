@@ -18,6 +18,7 @@ use OCA\Dossiq\Listener\CaseSchemaVocabularyListener;
 use OCA\Dossiq\Listener\CoApplicantSeatListener;
 use OCA\Dossiq\Listener\PersonLinkListener;
 use OCA\Dossiq\Listener\RoleGenericRoleStampListener;
+use OCA\Dossiq\Listener\RoleHolderUidStampListener;
 use OCA\Dossiq\Listener\RoleRowPartyLinkListener;
 use OCA\Dossiq\Listener\RoleTypeVocabularyListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -104,6 +105,12 @@ class PersonListenerRegistrar {
 		// shared-cases join can filter on the row itself (REQ-PORTAL-031).
 		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
 			$context->registerEventListener(event: $event, listener: RoleGenericRoleStampListener::class);
+		}
+
+		// A role row carries the Nextcloud uid it binds, so the case's read rule
+		// can admit that person on that case (case-role-binding-grants-read).
+		foreach (self::ROLE_ROW_SAVE_EVENTS as $event) {
+			$context->registerEventListener(event: $event, listener: RoleHolderUidStampListener::class);
 		}
 
 		// A co-applicant a portal filing named sits on the received case (REQ-PORTAL-032).

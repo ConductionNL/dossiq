@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Completes the answer of a zaak-document join.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcJoinAnswer {
 
@@ -53,7 +53,7 @@ class ZrcJoinAnswer {
 	 *
 	 * @return array The enriched mapped data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichZioResponse(array $mapped, array $body): array {
 		// Zrc-004a: aardRelatieWeergave is always "Hoort bij, omgekeerd: kent".
@@ -78,7 +78,7 @@ class ZrcJoinAnswer {
 	 *
 	 * @return JSONResponse The enriched response
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichZioJsonResponse(JSONResponse $response): JSONResponse {
 		$data = $response->getData();

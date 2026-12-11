@@ -46,8 +46,9 @@ describe('a case type picks the tabs of its cases', () => {
 		expect(ids).toEqual(expect.arrayContaining(['overview', 'case-files', 'case-tasks-card', 'case-timeline-panel', 'case-decisions-panel']))
 	})
 
-	it('declares tabs as an optional list of distinct ids on the case type', () => {
-		expect(caseType.tabs).toMatchObject({ type: 'array', items: { type: 'string' }, uniqueItems: true, default: [] })
+	it('declares tabs as an optional list of distinct entries on the case type: an id, or { id, label } naming the tab', () => {
+		expect(caseType.tabs).toMatchObject({ type: 'array', uniqueItems: true, default: [] })
+		expect(caseType.tabs.items.type).toBeUndefined()
 	})
 
 	it('edits the case page keys in the case type\'s Case page card, in both structures', () => {

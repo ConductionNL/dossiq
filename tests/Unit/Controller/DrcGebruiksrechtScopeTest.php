@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\DrcController;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -38,7 +40,10 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\DrcControllers;
 
 /**
  * OpenRegister's search path, with the int cast that loses a slug.
@@ -178,6 +183,9 @@ final class FakeOpenRegisterStore {
  * Deleting the last gebruiksrecht, from `DrcController::destroy()` down.
  */
 final class DrcGebruiksrechtScopeTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+	use StubsZgwServiceParts;
 	/**
 	 * The uuid of the document under test.
 	 *
@@ -242,17 +250,16 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		];
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturn(true);
-		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn($this->store);
 		$zgwService->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $zgwApi, string $resource): ?array => ($mappings[$resource] ?? null)
 		);
 		// The delete really removes the row, so the count that follows is the
 		// count of what SURVIVES it, as it is in production.
 		$store = $this->store;
-		$zgwService->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgwService)->method('destroy')->willReturnCallback(
 			static function (...$args) use ($store): JSONResponse {
 				unset($store->objects[(string)$args[3]]);
 
@@ -263,11 +270,15 @@ final class DrcGebruiksrechtScopeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new DrcController(
+		return DrcControllers::documents(
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,
 			l10n: $l10n,
+			documents: $this->createMock(ZgwDocumentService::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end controllerWith()
 

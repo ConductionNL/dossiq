@@ -16,7 +16,7 @@
  * the next term, is pinned server-side in
  * tests/Unit/Service/WorkingDaysAreAdministeredTest.php.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 import fs from 'fs'

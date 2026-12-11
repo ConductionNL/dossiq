@@ -79,7 +79,7 @@
             "description": "Looking a company up in the chamber-of-commerce register.",
             "order": 90,
             "available": false,
-            "unavailableMessage": "Dossiq ships no KvK client, and no screen or service in dossiq looks a company up. Integriq holds the KvK source.",
+            "unavailableMessage": "Dossiq ships no KvK client. The party picker looks a company up by KvK number through OpenRegister, which asks the company registry connected there. Integriq holds the KvK source.",
             "sourceTemplate": "kvk"
         },
         {

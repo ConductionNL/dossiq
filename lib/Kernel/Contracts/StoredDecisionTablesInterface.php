@@ -53,7 +53,7 @@ interface StoredDecisionTablesInterface {
 	 *
 	 * @throws RuntimeException When the register cannot be read (OpenRegister absent, or the register not imported yet).
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function idOf(string $storedKey): ?string;
 
@@ -69,7 +69,7 @@ interface StoredDecisionTablesInterface {
 	 *
 	 * @return string The stored key, or empty for an empty key.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function keyFor(string $key): string;
 
@@ -82,7 +82,7 @@ interface StoredDecisionTablesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the table.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function save(array $table): array;
 }//end interface

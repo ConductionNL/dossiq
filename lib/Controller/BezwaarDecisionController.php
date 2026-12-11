@@ -10,7 +10,7 @@
  * advisory opinion, and then had nowhere to write the decision those three
  * steps exist to produce. This is the door.
  *
- * 🔴 EVERY ENDPOINT RESOLVES THE CASE FIRST. `CaseAccessGuard` answers per
+ * 🔴 EVERY ENDPOINT RESOLVES THE CASE FIRST. `CaseAccessQuestion` answers per
  * case and an objection names its case, so the ordinary per-case guard applies
  * here exactly as it does on the hearing beside it. An unresolvable objection
  * denies: `#[NoAdminRequired]` with no per-object guard is an IDOR, and this
@@ -44,7 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DecisionServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -69,7 +69,7 @@ class BezwaarDecisionController extends Controller {
 	 * @param string          $appName     The app name.
 	 * @param IRequest        $request     The request.
 	 * @param DecisionServiceInterface $decisions   The Awb 7:11 decision on an objection.
-	 * @param CaseAccessGuardInterface $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession    $userSession The session.
 	 *
 	 * @return void
@@ -80,7 +80,7 @@ class BezwaarDecisionController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly DecisionServiceInterface $decisions,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -157,7 +157,7 @@ class BezwaarDecisionController extends Controller {
 		}
 
 		if ($caseId === null
-			|| $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false
+			|| $this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false
 		) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}

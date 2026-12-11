@@ -77,7 +77,7 @@ class LinkedDocumentsControllerTest extends TestCase {
 			['id' => 'rec-secret', 'name' => 'b.pdf'],
 		]);
 		$this->reader->method('guardReadable')->willReturnCallback(
-			static function (IUser $user, string $infoObjectId): ?JSONResponse {
+			static function (string $infoObjectId): ?JSONResponse {
 				if ($infoObjectId === 'rec-secret') {
 					return new JSONResponse(['error' => 'clearance'], Http::STATUS_FORBIDDEN);
 				}

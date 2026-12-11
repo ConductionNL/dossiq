@@ -12,7 +12,7 @@
  * its `visibleWhen`, but no layout entry named it, so a Toezichtzaak Bouw
  * case showed no inspection panel at all.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/tasks.md
  */
 
 import fs from 'fs'

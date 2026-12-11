@@ -45,9 +45,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseLifecycleServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Service\Transitions\TransitionAuthorizer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -90,8 +90,8 @@ class CaseLifecycleController extends Controller {
 	 * @param string $appName The app name
 	 * @param IRequest $request The HTTP request
 	 * @param CaseLifecycleServiceInterface $lifecycle The lifecycle gestures
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
-	 * @param StatusTransitionServiceInterface $transitionEngine Consulted for the reopen authority
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param TransitionAuthorizer $authorizer Consulted for the reopen authority
 	 * @param IUserSession $userSession The current session
 	 * @param LoggerInterface $logger The logger
 	 */
@@ -99,8 +99,8 @@ class CaseLifecycleController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseLifecycleServiceInterface $lifecycle,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
-		private readonly StatusTransitionServiceInterface $transitionEngine,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
+		private readonly TransitionAuthorizer $authorizer,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -204,7 +204,7 @@ class CaseLifecycleController extends Controller {
 		return $this->guarded(
 			caseId: $caseId,
 			run: fn (): array => $this->lifecycle->reopen(caseId: $caseId, reason: $reason),
-			gate: fn (IUser $user): bool => $this->transitionEngine->isAdmin(userId: $user->getUID()),
+			gate: fn (IUser $user): bool => $this->authorizer->isAdmin(userId: $user->getUID()),
 		);
 	}//end reopen()
 
@@ -223,7 +223,7 @@ class CaseLifecycleController extends Controller {
 	 *
 	 * @return JSONResponse Always a refusal: 401 without a session, 403 otherwise.
 	 *
-	 * @spec openspec/changes/cases-are-archival-no-delete/specs/case-management/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-cases-are-archival-no-delete/specs/case-management/spec.md
 	 */
 	#[NoAdminRequired]
 	public function delete(string $caseId): JSONResponse {
@@ -278,7 +278,7 @@ class CaseLifecycleController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

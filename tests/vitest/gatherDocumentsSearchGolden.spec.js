@@ -8,7 +8,7 @@
  * kind makes, the group it answers, and how the recorded plan prefills the
  * search.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  */
 
 import axios from '@nextcloud/axios'

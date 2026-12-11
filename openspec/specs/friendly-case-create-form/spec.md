@@ -43,6 +43,14 @@ When a case type is chosen, the form SHALL render one field per property definit
 
 This sentence used to require the opposite: `caseProperty` rows written AFTER the case exists, never on the case itself. `f7c9f87c` moved the declaration to `mode: array` once nextcloud-vue 2.35.0 shipped array mode, so the answers now save in the same write as the case instead of a second write that can be left behind. The `caseProperty` schema still exists and still holds the rows `FoldCasePropertiesOntoCase` projected, deliberately undeleted so the projection can be redone; nothing writes a new one. A case filed today SHALL therefore carry no `caseProperty` row.
 
+The case type's questions SHALL follow a heading of their own across the form, "Details of the <case type>" ("Gegevens van het <zaaktype>"), with the line "These fields come from the case type. Another case type asks other fields." under it, as the board DqNieuweZaak draws them; choosing another case type SHALL rename the heading (dossiq#5326).
+
+#### Scenario: The case type's questions have their own heading
+
+- **GIVEN** a handler has opened the New case dialog
+- **WHEN** they choose the case type Woo-verzoek
+- **THEN** its questions SHALL follow the heading "Details of the Woo-verzoek" and the line saying they come from the case type
+
 #### Scenario: Choosing a case type adds its questions
 
 - **GIVEN** the case type "Cultuursubsidie 2026" has property definitions `plafond` (number, default 800000) and `interimReportFrequency` (enum)
@@ -83,7 +91,7 @@ The case-type properties tab SHALL write only fields the `propertyDefinition` sc
 
 ### Requirement: REQ-FCF-005 the form answers what the case type already knows
 
-`case.caseType` SHALL declare `x-openregister-prefill`, mapping the case's `title`, `status` and `assignee` to the chosen case type's `title`, `initialStatus` and `defaultAssignee`.
+`case.caseType` SHALL declare `x-openregister-prefill`, mapping the case's `title`, `status` and `assignee` to the chosen case type's `title`, `initialStatus` and `defaultAssignee`, and the case's `plannedEndDate` to the date the case type's `processingDeadline` lies after today (`{ from: processingDeadline, as: dateAfter }`; dossiq#5327).
 
 Only an EMPTY target SHALL be written, so a value the person typed survives both the first choice and every later one. Prefill SHALL run in create mode only: in edit mode a blank field is a decision someone already made about an existing record. A source the chosen record leaves empty SHALL write nothing rather than blanking the target.
 
@@ -101,6 +109,13 @@ Only an EMPTY target SHALL be written, so a value the person typed survives both
 - **WHEN** they choose a case type
 - **THEN** the title SHALL still read what they typed
 - **AND** the fields they left empty SHALL still take the case type's answers
+
+#### Scenario: The case type's term fills the planned end date
+
+- **GIVEN** a handler has opened the New case dialog on 8 December 2026 and left Planned end date empty
+- **WHEN** they choose the case type Woo-verzoek, whose `processingDeadline` is P28D
+- **THEN** Planned end date SHALL read 5 January 2027
+- **AND** the handler SHALL still be able to change it
 
 #### Scenario: The starting status is stored but never asked for
 
@@ -120,6 +135,23 @@ Two columns SHALL be opt-in per action, so that no other form in the fleet is re
 - **GIVEN** a handler opens the New case dialog
 - **THEN** the single-line fields SHALL occupy two distinct columns
 - **AND** the description textarea SHALL span the full width
+
+Case type SHALL have the first row to itself, and Title and Requester SHALL share the second row, Title on the left, as the board DqNieuweZaak draws them (dossiq#5331).
+
+A property definition a shipped case type declares as `object` or `json` SHALL NOT be asked on the New case form: it SHALL carry `hideOnCreate` and SHALL NOT be required there, so no handler is asked to type JSON (dossiq#5328). The social domain case types ask the special categories through the case's own `gdprClassification` and refuse a case without them (`requiresSpecialCategory`).
+
+#### Scenario: Case type stands alone on the first row
+
+- **GIVEN** a handler opens the New case dialog
+- **THEN** Case type SHALL be the only field on the first row
+- **AND** Title and Requester SHALL share the second row
+
+#### Scenario: No JSON editor for a social domain case type
+
+- **GIVEN** a handler opens the New case dialog
+- **WHEN** they choose the case type Wmo-melding
+- **THEN** the form SHALL show no JSON editor
+- **AND** it SHALL ask the special categories as the case's own choices
 
 ### Requirement: REQ-FCF-007 a field kept off the create form stays reachable on the case
 
@@ -159,7 +191,7 @@ the platform's matches as a warning with links before save.
 
 ### Requirement: REQ-FCF-011 the same New case dialog from a mail
 
-When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open dossiq's own New case dialog: the `new-case` open-form action of dossiq's pages, with the case type questions, the requester picker (person, organisation or contact) and the duplicate check, seeded with the values OpenRegister filled from the mail over the action's own seeds. Dossiq offers the dialog through OpenRegister's extension point for an app's own create dialog (`window.OCA.OpenRegister.mailCreateDialogs`, from a small script dossiq loads on Mail's page for a signed-in user); the dialog's code loads only when the button is pressed. The dialog resolves with the created case, which the panel then connects to the mail, or with null when it closes without a case. Without dossiq, the panel's generic form stays.
+When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open dossiq's own New case dialog: the `new-case` open-form action of dossiq's pages, with the case type questions, the requester picker (person, organisation or contact) and the duplicate check, seeded with the values OpenRegister filled from the mail over the action's own seeds. Dossiq offers the dialog through OpenRegister's extension point for an app's own create dialog (`window.OCA.OpenRegister.mailCreateDialogs`, from a small script dossiq loads on Mail's page for a signed-in user); the dialog's code loads only when the button is pressed. The dialog resolves with the created case, which the panel then connects to the mail, or with null when it closes without a case. Without dossiq, the panel's generic form stays. The offered dialog SHALL carry the case schema's name in the reader's language as its `title`, which the panel uses to title the case section.
 
 #### Scenario: New case from a mail opens dossiq's dialog
 - **GIVEN** a signed-in user on Mail's page with dossiq installed
@@ -178,8 +210,40 @@ When OpenRegister's Mail panel offers "+ New case from this mail", it SHALL open
 - **WHEN** the person closes it without saving
 - **THEN** nothing MUST be created or connected
 
+#### Scenario: The case section reads in the reader's language
+- **GIVEN** a person whose Nextcloud language is Dutch, on Mail's page with dossiq installed
+- **WHEN** the person opens OpenRegister's panel on a mail
+- **THEN** the case section MUST be titled "Zaak", not the case schema's stored English title
+
 #### Scenario: Dossiq offers nothing on other pages
 - **GIVEN** a page of any app other than Mail, or Mail's page without a signed-in user
 - **WHEN** the page renders
 - **THEN** dossiq MUST NOT load its Mail-page script
 
+### Requirement: REQ-FCF-012 a new case plans to end on its deadline
+
+A case created without a planned end date SHALL store as `plannedEndDate` the date part of the deadline the save stores: the case type's processing term counted from the start date, or an anchored, inherited or statutory term's end where one decides the deadline. A planned end date given at create SHALL be kept. A case without a deadline SHALL keep an empty planned end date. An update SHALL NOT fill an empty planned end date (dossiq#5327).
+
+#### Scenario: A Woo request plans on its term
+
+- **GIVEN** the case type Woo-verzoek with `processingDeadline: P28D`
+- **WHEN** a handler files a case on 8 December 2026 and leaves Planned end date empty
+- **THEN** the case SHALL store `plannedEndDate` 2027-01-05
+
+#### Scenario: A typed planned end is kept
+
+- **GIVEN** a handler types 20 December 2026 as Planned end date
+- **WHEN** they file the case
+- **THEN** the case SHALL store `plannedEndDate` 2026-12-20
+
+### Requirement: A multi-step form shows or skips a step by a condition (REQ-CRS-30)
+
+A step of a multi-step form SHALL be able to carry a condition on earlier answers. The step SHALL be shown when the condition holds and skipped when it does not.
+
+Rows: `3.12` (dossiq matrix).
+
+#### Scenario: A skipped step
+@e2e exclude the form is buildiq's, rendered by nextcloud-vue CnFormPage; covered there (tests/components/CnFormPage.spec.js) and verified live 3 Dec 2026 (tasks.md 1.15)
+- **GIVEN** a form whose step "Company details" shows only when the requester is a company
+- **WHEN** a person answers that they apply as a private person
+- **THEN** the form goes on without showing Company details

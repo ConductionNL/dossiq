@@ -20,8 +20,8 @@ const simple = readJson('src', 'menu-layout.simple.json')
 const overlay = simple.pages.find((entry) => entry.id === 'Dashboard')
 const tiles = overlay.configAppend.widgets
 const tile = (id) => tiles.find((widget) => widget.id === id)
-const nl = readJson('l10n', 'nl.json').translations
-const en = readJson('l10n', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
 
 const SIGNAL_TILES = ['my-open-work', 'teams-queue-signal', 'deadline-signals', 'task-reminders', 'woo-deadlines']
 const OPEN = { isFinalStatus: false, statusHiddenInLists: false, isDraft: false }

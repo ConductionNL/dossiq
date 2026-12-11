@@ -33,6 +33,8 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Setup\FirstRunReadiness
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Setup\ShippedManifestCache
  */
 class FirstRunReadinessTest extends TestCase {
 
@@ -230,7 +232,7 @@ class FirstRunReadinessTest extends TestCase {
 		self::assertSame([1], $organisations->limits);
 		self::assertSame(
 			[
-				['dossiq', 'caseType', ['isDraft' => false]],
+				['dossiq', 'caseType', ['isDraft' => false, '_limit' => 1]],
 				['dossiq', 'role', []],
 			],
 			$objects->calls

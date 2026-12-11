@@ -1,0 +1,25 @@
+{
+  "_note": "dossiq#2792 (gap register Q13.25): a role names the verbs it grants, picked from OpenRegister's published permission catalogue (GET /apps/openregister/api/permissions). Only the verbs are stored; OpenRegister still decides access. Optional; the version moves so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "organisatieRol": {
+        "version": "1.7.0",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "title": "Permissions",
+            "description": "The verbs this role grants, each one a verb from OpenRegister's permission catalogue (read, create, update, delete, destroy, list, manage, or a verb an app declares)."
+          }
+        }
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Lifecycle\StatusRows
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class StatusRowsTest extends TestCase {
 
@@ -48,7 +48,7 @@ class StatusRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheNamedTerminalStatusWinsElseTheFirstInOrder(): void {
 		$terminal = [
@@ -60,6 +60,10 @@ class StatusRowsTest extends TestCase {
 		$this->assertSame(expected: 'late', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'late'));
 		$this->assertSame(expected: 'early', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'other'));
 		$this->assertSame(expected: 'early', actual: $this->rows()->namedTerminal(terminal: $terminal, named: ''));
+
+		// A status named by its name lands there too, whatever the case of the letters.
+		$terminal[] = ['id' => 'aborted', 'name' => 'Afgebroken', 'order' => 8, 'isFinal' => true];
+		$this->assertSame(expected: 'aborted', actual: $this->rows()->namedTerminal(terminal: $terminal, named: 'afgebroken'));
 	}//end testTheNamedTerminalStatusWinsElseTheFirstInOrder()
 
 	/**
@@ -67,7 +71,7 @@ class StatusRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheSkippedPhasesAreNamedInProcessOrder(): void {
 		$rows = [

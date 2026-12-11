@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/task-as-a-first-class-record/specs/process-step-configuration/spec.md
+ * @spec openspec/specs/process-step-configuration/spec.md
  */
 
 declare(strict_types=1);
@@ -39,12 +39,13 @@ class AlwaysAvailableActDeclarationTest extends TestCase {
 	 * @return array<string, array{0: array<string, mixed>, 1: array<int, array<string, string>>}>
 	 */
 	public static function declarations(): array {
-		$act = static fn (string $id, string $label, string $description = '', string $effect = '', string $role = ''): array => [
+		$act = static fn (string $id, string $label, string $description = '', string $effect = '', string $role = '', string $action = ''): array => [
 			'id' => $id,
 			'label' => $label,
 			'description' => $description,
 			'effect' => $effect,
 			'requiredRole' => $role,
+			'action' => $action,
 		];
 
 		return [
@@ -55,13 +56,28 @@ class AlwaysAvailableActDeclarationTest extends TestCase {
 			'a JSON scalar' => [['alwaysAvailableActs' => '"x"'], []],
 			'entries without an id are dropped, the rest trimmed' => [
 				['alwaysAvailableActs' => [
-					'skip-me',
+					'   ',
+					7,
 					['label' => 'no id'],
 					['id' => '   '],
 					['id' => 'suspend'],
 					['id' => ' ask ', 'label' => ' Vraag ', 'description' => ' d ', 'effect' => ' pause ', 'requiredRole' => ' Jurist '],
 				]],
 				[$act('suspend', 'suspend'), $act('ask', 'Vraag', 'd', 'pause', 'Jurist')],
+			],
+			'a bare string is a declared action key' => [
+				['alwaysAvailableActs' => [' hold ']],
+				[$act('hold', 'hold', action: 'hold')],
+			],
+			'an entry naming an action keeps its own label and id' => [
+				['alwaysAvailableActs' => [
+					['action' => ' record-incompleteness ', 'label' => 'Onvolledig melden'],
+					['id' => 'pauze', 'action' => 'hold', 'requiredRole' => 'Jurist'],
+				]],
+				[
+					$act('record-incompleteness', 'Onvolledig melden', action: 'record-incompleteness'),
+					$act('pauze', 'pauze', role: 'Jurist', action: 'hold'),
+				],
 			],
 		];
 	}//end declarations()

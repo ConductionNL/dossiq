@@ -80,7 +80,8 @@ class AlwaysAvailableActs {
 	 * @param string $caseId The case.
 	 * @param string $userId Who is asking.
 	 *
-	 * @return array<int, array{id: string, label: string, description: string, alwaysAvailable: bool, available: bool, reason: string}> The acts.
+	 * @return array<int, array<string, string|bool>> The acts: id, label, description, alwaysAvailable,
+	 *                                             available, reason and action.
 	 *
 	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
@@ -129,6 +130,10 @@ class AlwaysAvailableActs {
 				'alwaysAvailable' => true,
 				'available' => $available,
 				'reason' => $reason,
+				// The declared action this act runs, '' for an act of the case
+				// type's own. A surface reads OpenRegister's verdict for it and
+				// posts it to OpenRegister's action route.
+				'action' => (string)($act['action'] ?? ''),
 			];
 		}
 

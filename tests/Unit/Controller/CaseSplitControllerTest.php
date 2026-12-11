@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseSplitController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseSplitExecutorInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -55,9 +55,9 @@ class CaseSplitControllerTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The session double.
@@ -87,7 +87,7 @@ class CaseSplitControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->splits = $this->createMock(CaseSplitExecutorInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -119,7 +119,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSplitWithoutMutationAccessIsForbidden(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->splits->expects($this->never())->method('split');
 
 		$response = $this->controller()->split(caseId: 'case-1');
@@ -139,7 +139,7 @@ class CaseSplitControllerTest extends TestCase {
 	public function testSplitWithoutASessionIsForbidden(): void {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn(null);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$this->splits->expects($this->never())->method('split');
 
 		$response = $this->controller()->split(caseId: 'case-1');
@@ -153,7 +153,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSplitPassesTheChoiceToTheExecutor(): void {
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')
+		$this->guard->expects($this->once())->method('allowsHandle')
 			->with('case-1', $this->isInstanceOf(IUser::class))
 			->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([
@@ -189,7 +189,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSplitRefusalIsTranslatedIntoItsStatus(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturnArgument(1);
 		$this->splits->method('split')->willThrowException(
 			new RefusedException(rule: 'split-nothing-chosen', sentence: '', status: RefusedException::STATUS_UNPROCESSABLE)
@@ -216,7 +216,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDivisibleWithoutMutationAccessIsForbidden(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->splits->expects($this->never())->method('divisibleParts');
 
 		$response = $this->controller()->divisible(caseId: 'case-1');
@@ -231,7 +231,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDivisibleReturnsTheAllowedParts(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->splits->expects($this->once())->method('divisibleParts')->with('case-1')
 			->willReturn(['documents', 'tasks']);
 
@@ -247,7 +247,7 @@ class CaseSplitControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDivisibleIndeterminateIsA503Warning(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->splits->method('divisibleParts')->willThrowException(
 			new RefusedException(rule: 'case-type-unreadable', sentence: '', status: RefusedException::STATUS_INDETERMINATE)
 		);

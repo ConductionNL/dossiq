@@ -262,7 +262,7 @@ test.describe('a reader chooses which columns a list shows', () => {
 		await page.close()
 	})
 
-	// @e2e openspec/changes/lists-let-the-reader-choose-columns/specs/case-search-and-lists/spec.md#requirement-a-reader-chooses-which-columns-a-list-shows-req-csl-col-01
+	// @e2e openspec/specs/case-search-and-lists/spec.md#requirement-a-reader-chooses-which-columns-a-list-shows-req-csl-col-01
 	test('the Tasks list offers a switch for every column it shows', async () => {
 		const page = await handlerContext.newPage()
 		await page.goto(TASKS_URL, PAGE_LOAD)

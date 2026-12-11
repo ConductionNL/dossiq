@@ -252,4 +252,17 @@ class StatusDeclarationsTest extends TestCase {
 		self::assertSame(expected: 0, actual: $case['currentStatusDwellDays']);
 		self::assertFalse(condition: $case['statusDwellBreached']);
 	}//end testAStatusChangeBooksTheDaysSpentAndRestartsTheClock()
+	/**
+	 * `isNameOf()` asks the status-type lookup and answers what it says.
+	 *
+	 * @return void
+	 */
+	public function testIsNameOfAsksTheLookup(): void {
+		$declarations = $this->declarations();
+		$this->lookup->expects($this->exactly(count: 2))->method('isNameOf')
+			->willReturnCallback(static fn (string $id, string $text): bool => $id === 'st-1' && $text === 'Ontvangen');
+
+		self::assertTrue(condition: $declarations->isNameOf(statusTypeId: 'st-1', text: 'Ontvangen'));
+		self::assertFalse(condition: $declarations->isNameOf(statusTypeId: 'st-1', text: 'Afgehandeld'));
+	}//end testIsNameOfAsksTheLookup()
 }//end class

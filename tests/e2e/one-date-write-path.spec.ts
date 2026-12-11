@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * One date in, one stored value out, across the write paths that set a case
- * date (openspec/changes/one-date-write-path, proposed register row 8.22).
+ * date (openspec/changes/archive/2026-10-07-one-date-write-path, proposed register row 8.22).
  *
  * Why this runs against a live instance rather than only in PHPUnit
  * ----------------------------------------------------------------
@@ -211,18 +211,6 @@ test.describe('Every date on a case is written through one path', () => {
 			if (woo.status < 300 && woo.json?.receiptDate !== undefined) {
 				stored[`woo receiptDate <- ${shape.label}`] = storedDay(
 					woo.json.receiptDate,
-				)
-			}
-
-			// Path 3, ComplaintController: POST /api/complaints.
-			const complaint = await post(request, token, '/api/complaints', {
-				complainant: 'admin',
-				summary: `${RUN_PREFIX} klacht`,
-				receiptDate: shape.value,
-			})
-			if (complaint.status < 300) {
-				stored[`klacht receiptDate <- ${shape.label}`] = storedDay(
-					complaint.json?.receiptDate,
 				)
 			}
 		}

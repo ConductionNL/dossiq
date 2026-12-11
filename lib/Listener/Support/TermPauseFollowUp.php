@@ -21,14 +21,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Support;
 
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseObjectReaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlinePauseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
@@ -36,24 +36,24 @@ use OCA\Dossiq\Kernel\Contracts\PauseChaseServiceInterface;
 /**
  * The optional collaborators of a suspended term.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermPauseFollowUp {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param AanvullingsverzoekResolutionServiceInterface|null $aanvullingen The request the hersteltermijn
+	 * @param SupplementRequestResolutionInterface|null $aanvullingen The request the hersteltermijn
 	 *        belonged to, so the day it runs out is recorded on the request too.
 	 * @param PauseChaseServiceInterface|null $chases The reminders on a suspended term: whether one is due.
 	 * @param DeadlinePauseServiceInterface|null $pauses Resumes a term whose pause ran out (REQ-TERM-080).
 	 * @param CaseObjectReaderInterface|null $cases Reads the case behind the term, for the handler the
 	 *        resume is told to and the title it names.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
-		public readonly ?AanvullingsverzoekResolutionServiceInterface $aanvullingen = null,
+		public readonly ?SupplementRequestResolutionInterface $aanvullingen = null,
 		public readonly ?PauseChaseServiceInterface $chases = null,
 		public readonly ?DeadlinePauseServiceInterface $pauses = null,
 		public readonly ?CaseObjectReaderInterface $cases = null,

@@ -43,7 +43,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -93,7 +93,6 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
@@ -103,6 +102,14 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermLookups
  * @uses \OCA\Dossiq\Service\ExtensionRun
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
+ * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
+ * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
+ * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
+ * @uses \OCA\Dossiq\Controller\Support\PublicationActs
+ * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
+ * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
+ * @uses \OCA\Dossiq\Service\ExtensionLimits
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class StatutoryTermParityTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -339,7 +346,7 @@ class StatutoryTermParityTest extends TestCase {
 		self::assertSame(1, $row['running']);
 		self::assertSame(1, $row['suspended']);
 		self::assertSame(50.0, $row['metShare']);
-		self::assertSame(50.0, $row['binnenTermijnPct'], 'The published share is the same figure.');
+		self::assertSame(50.0, $row['withinTermPct'], 'The published share is the same figure.');
 	}//end testTermsReportCountsEveryOutcome()
 
 	/**
@@ -358,7 +365,7 @@ class StatutoryTermParityTest extends TestCase {
 
 		self::assertSame(2, $row['running']);
 		self::assertNull($row['metShare']);
-		self::assertNull($row['binnenTermijnPct']);
+		self::assertNull($row['withinTermPct']);
 	}//end testAShareOfNothingIsNotFullCompliance()
 
 	/**
@@ -390,8 +397,6 @@ class StatutoryTermParityTest extends TestCase {
 			),
 		);
 		$deadlines = new DisclosureDeadlineService(
-			settingsService: $settings,
-			notificationManager: $this->createMock(INotificationManager::class),
 			logger: new NullLogger(),
 			dates: $this->caseDates(),
 			definitions: $definitions,
@@ -413,7 +418,7 @@ class StatutoryTermParityTest extends TestCase {
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
 				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $this->signedIn(),
-				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessGuard::class),
+				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessQuestion::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
 				'l10n' => $this->createMock(originalClassName: IL10N::class),
 				'handlerActs' => $this->createMock(originalClassName: \OCA\Dossiq\Service\Cases\HandlerActsAsSystem::class),

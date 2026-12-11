@@ -6,7 +6,7 @@
  * panels read what they are given (StepConfigPanel / TransitionConfigPanel):
  * the JSON-or-array lists and the step config with its defaults.
  *
- * @spec openspec/changes/retrofit-2026-05-25-process-step-configuration/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-process-step-configuration/tasks.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

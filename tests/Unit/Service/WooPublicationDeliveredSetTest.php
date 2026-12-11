@@ -52,6 +52,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Publication\PublishPreconditions
  * @uses \OCA\Dossiq\Service\Publication\DecisionPublicationRecord
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublicationDeliveredSetTest extends TestCase {
 

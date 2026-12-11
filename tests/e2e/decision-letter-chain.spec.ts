@@ -52,6 +52,18 @@ async function saveMenuStructure(value: string): Promise<void> {
 	expect(saved.status(), `POST /api/settings menu_structure=${value}`).toBe(200)
 }
 
+/**
+ * Sign a beschikking the way its lifecycle allows: a new one starts in
+ * draft, and `sign` leaves only from an approved state (x-openregister-
+ * lifecycle on the beschikking schema), so it is approved first.
+ *
+ * @param id The beschikking's id.
+ */
+async function sign(id: string): Promise<void> {
+	await updateObject(api, token, 'beschikking', id, { currentStatus: 'approved' })
+	await updateObject(api, token, 'beschikking', id, { currentStatus: 'signed' })
+}
+
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
@@ -72,9 +84,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		caseId,
 		reference: `${RUN_PREFIX}-B1`,
 		decisionType: 'toekenning',
-		currentStatus: 'signed',
 		announcementDate: '2026-08-12',
 	})
+	await sign(objectId(first))
 	let previous = objectId(first)
 	numbers.push(String(first.reference))
 	for (let index = 0; index < 2; index++) {
@@ -83,7 +95,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		})
 		expect(res.status(), `successor of ${previous}`).toBe(201)
 		const successor = await res.json()
-		await updateObject(api, token, 'beschikking', objectId(successor), { currentStatus: 'signed' })
+		await sign(objectId(successor))
 		numbers.push(String(successor.reference))
 		previous = objectId(successor)
 	}
@@ -113,7 +125,8 @@ test.describe('the decision letters of a case', () => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(`${APP_URL}cases/${caseId}#case-decisions-panel`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByText(/Decision letters on this case|Beschikkingen van deze zaak/).first()).toBeVisible()
+		// The first visit after the menu switch renders the page cold.
+		await expect(page.getByText(/Decision letters on this case|Beschikkingen van deze zaak/).first()).toBeVisible({ timeout: 30_000 })
 		const card = page.locator('[data-testid="cn-record-list"]').filter({ hasText: numbers[0] })
 		const rows = card.locator('[data-testid="cn-record-list-item"]')
 		await expect(rows).toHaveCount(3)

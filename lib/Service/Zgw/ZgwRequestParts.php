@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IRequest;
  * (a resolved field can replace one in it), and answers the uuid in the path
  * and the base url of the resource.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwRequestParts {
 
@@ -61,7 +61,7 @@ class ZgwRequestParts {
 	 *
 	 * @return array The parsed request body
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function body(IRequest $request): array {
 		if ($this->body !== null) {
@@ -96,7 +96,7 @@ class ZgwRequestParts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function replaceField(string $key, mixed $value): void {
 		if ($this->body !== null) {
@@ -115,7 +115,7 @@ class ZgwRequestParts {
 	 *
 	 * @return string The uuid from the path, or the injected one
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function pathUuid(IRequest $request, string $uuid): string {
 		$uri = $request->getRequestUri();
@@ -135,7 +135,7 @@ class ZgwRequestParts {
 	 *
 	 * @return string The base url
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function baseUrl(IRequest $request, string $zgwApi, string $resource): string {
 		return $request->getServerProtocol() . '://' . $request->getServerHost() . '/index.php/apps/dossiq/api/zgw/' . $zgwApi . '/v1/' . $resource;
@@ -146,7 +146,7 @@ class ZgwRequestParts {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function jsonInput(): mixed {
 		$rawBody = file_get_contents('php://input');

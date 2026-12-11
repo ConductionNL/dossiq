@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Says whether a case needs a coordinator before signing, and refuses when it does.
@@ -100,6 +101,7 @@ class CoordinatorRequirement implements CoordinatorRequirementInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-type-may-require-a-coordinator-before-signing-req-hand-06
 	 */
+	#[Override]
 	public function applies(string $caseId): bool {
 		$case = $this->caseOf(caseId: $caseId);
 		if ($case === []) {

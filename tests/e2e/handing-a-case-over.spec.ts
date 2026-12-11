@@ -46,7 +46,6 @@ import { expect, test } from '@playwright/test'
 import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
-	createObject,
 	ensureCaseType,
 	getRequestToken,
 	objectId,
@@ -191,6 +190,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	// @e2e case-management::an-unaccepted-handover-does-not-vanish
 	test('an unaccepted handover is listed as outstanding for the sending team', async ({
 		page,
 	}) => {
@@ -245,19 +245,29 @@ test.describe('handing a case over', () => {
 		)
 		test.skip(!coordinator, 'This instance declares no coordinator role type.')
 
-		await createObject(api, token, 'role', {
-			name: `${RUN_PREFIX} casemanager`,
-			roleType: objectId(coordinator),
-			case: cases.seats,
-			participant: 'user:admin',
-		})
-
-		const seats = await api.get(
-			`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
-			{ headers: { requesttoken: token } },
+		// A teamleider names the coordinator in Parties: a person link in the
+		// coordinator role type. PersonLinkListener projects the link onto a
+		// `role` record, which the seats read. A raw `role` row written
+		// straight into the register is no link, so Parties never drew it
+		// (Parties reads OpenRegister person links, manifest case-parties).
+		const linked = await api.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.seats}/contacts`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+				data: { userId: 'admin', role: objectId(coordinator), note: `${RUN_PREFIX} casemanager` },
+			},
 		)
-		expect(seats.ok()).toBeTruthy()
-		expect((await seats.json()).coordinator).toBe('admin')
+		expect(linked.ok(), `the coordinator link must be created, got ${linked.status()}`).toBeTruthy()
+
+		await expect
+			.poll(async () => {
+				const seats = await api.get(
+					`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
+					{ headers: { requesttoken: token } },
+				)
+				return seats.ok() ? (await seats.json()).coordinator : null
+			}, { timeout: 20_000, message: 'the link must seat the coordinator' })
+			.toBe('admin')
 
 		await page.goto(`${APP_URL}cases/${cases.seats}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -272,7 +282,12 @@ test.describe('handing a case over', () => {
 		// openregister, decidiq and integriq only). The seat itself is
 		// asserted over the API above; the name on screen only where the
 		// section can draw it.
-		const parties = page.getByTestId('cn-section-case-parties')
+		// The full profile draws Parties as a section (cn-section-case-parties);
+		// the shipped simple layout as its own card, a region named Parties.
+		const parties = page
+			.getByTestId('cn-section-case-parties')
+			.or(page.getByRole('region', { name: 'Parties', exact: true }))
+			.first()
 		const needsContacts = parties.getByText(/needs the Contacts app/)
 		await expect(parties).toBeVisible()
 		if (await needsContacts.isVisible()) {
@@ -305,6 +320,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
+	// @e2e case-management::one-list-answers-for-both-kinds
 	test('an externally homed case is in the same list and points at its home', async ({
 		page,
 	}) => {
@@ -316,6 +332,29 @@ test.describe('handing a case over', () => {
 			await page.goto(`${CASES_URL}?title=${encodeURIComponent(title)}`, PAGE_LOAD)
 			await dismissSupportDialog(page)
 			await expect(page.getByRole('row', { name: new RegExp(title, 'i') })).toBeVisible({ timeout: 30_000 })
+			// Listed WITH its type, status and term, read under the list's own
+			// column headers: the externally homed case is a row like any other.
+			const headers = (await page.getByRole('columnheader').allInnerTexts()).map((h) => h.trim())
+			const cells = (
+				await page.getByRole('row', { name: new RegExp(title, 'i') }).first().getByRole('cell').allInnerTexts()
+			).map((c) => c.trim())
+			// The case type column is 'Type' in the shipped simple layout
+			// (menu-layout.simple.json, board DqZaken) and 'Case type' in the
+			// full profile; the claim is the column, not its wording.
+			const labels: Record<string, string[]> = {
+				'Case type': ['Case type', 'Type'],
+				Status: ['Status'],
+				Deadline: ['Deadline'],
+			}
+			for (const [column, names] of Object.entries(labels)) {
+				const at = headers.findIndex((h) => names.includes(h))
+				expect(at, `the list has a ${column} column`).toBeGreaterThan(-1)
+				expect(cells[at], `${title}: ${column}`).not.toMatch(/^(—|)$/)
+			}
+			// The full profile states the term in days, the simple layout as
+			// the due date (widget date); either way it names the term.
+			const deadline = headers.indexOf('Deadline')
+			expect(cells[deadline]).toMatch(/day|\d{4}/)
 		}
 
 		await page.goto(`${APP_URL}cases/${cases.elsewhere}`, PAGE_LOAD)
@@ -325,6 +364,19 @@ test.describe('handing a case over', () => {
 		// The identifier is on the data card and in the stage strip's reason
 		// line ('handled in Suite4Sociaal Domein, as ...'); either says it.
 		await expect(page.getByText(`${RUN_PREFIX}-SD-4417`).first()).toBeVisible()
+		// AND it SHALL offer the link: 'Link to the work' in the Handled
+		// elsewhere section (the Publication tab in the shipped layout, the
+		// Overview's data sections in the full one) is a link to the home that
+		// opens in a new tab, not an editable text cell.
+		const home = page.locator('[data-testid="cn-object-data-link-externalUrl"]')
+		if ((await home.count()) === 0) {
+			await openCaseTab(page, /^(Publication|Publicatie)\b/)
+		}
+		await expect(home).toBeVisible()
+		await expect(home).toHaveAttribute('href', 'https://suite.example.org/zaken/4417')
+		await expect(home).toHaveAttribute('target', '_blank')
+		await expect(home.locator('xpath=ancestor::*[contains(@class, "cn-object-data-widget__value")][1]'))
+			.not.toHaveClass(/cn-object-data-widget__value--editable/)
 	})
 
 	/**

@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackagePartRules
  * @uses \OCA\Dossiq\Service\CaseDefinition\PackageSettingRules
+ * @uses \OCA\Dossiq\Service\CaseDefinition\PackageAdminTab
  */
 class ShippedPackageRulesTest extends TestCase {
 

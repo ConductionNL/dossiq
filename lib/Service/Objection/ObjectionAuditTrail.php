@@ -49,6 +49,7 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes bezwaar entries onto OpenRegister's audit trail of their record.
@@ -125,7 +126,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entry(string $event, array $payload, string $tag = ''): array {
 		$entry = ['event' => $event];
@@ -193,6 +194,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
+	#[Override]
 	public function write(string $register, string $schema, string $objectUuid, string $action, array $context, ?string $actorId = null): void {
 		$row = [
 			'register' => $register,
@@ -275,7 +277,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeEvent(object $object, array $row): void {
 		$action = $row['action'];
@@ -347,7 +349,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @throws ObjectionEntryNotWrittenException When the entry could not be written; the record is deleted first.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordOrDelete(object $objectService, ObjectionEntryCommand $command): void {
 		try {

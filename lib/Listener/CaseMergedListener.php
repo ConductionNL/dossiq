@@ -43,6 +43,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Applies dossiq's half of an OpenRegister merge on a `case`.
@@ -73,6 +74,7 @@ class CaseMergedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-two-cases-merge-into-one-through-the-platform-req-cm-37
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getSurvivorUuid') === false
 			|| method_exists($event, 'getMergedFromUuids') === false

@@ -3,7 +3,7 @@
 /**
  * Dossiq GuardFailedException.
  *
- * Thrown by `StatusTransitionService::execute()` when server-side guard
+ * Thrown by `GuardedMove::execute()` when server-side guard
  * re-evaluation rejects the transition (REQ-STE-4-002). Carries the list of
  * failed guard snapshots so the caller can render specific messages.
  *

@@ -21,6 +21,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Intake\IntakeCaseTypes
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeCaseTypesStartableTest extends TestCase {
 

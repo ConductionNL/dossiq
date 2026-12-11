@@ -18,7 +18,7 @@ const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTyp
 const overlay = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
 const widgets = applyPageOverlay(full, overlay).config.widgets
 const widget = (id) => widgets.find((entry) => entry.id === id)
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('case type Fields tab texts (DqCaseTypeFields)', () => {
 	it('subtitles the Fields card', () => {

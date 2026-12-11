@@ -109,7 +109,7 @@ class ShippedFingerprint {
 	 *
 	 * @return boolean True when untouched.
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function untouched(
 		array $object,
@@ -145,7 +145,7 @@ class ShippedFingerprint {
 	 *
 	 * @return boolean True when the shipped keys are untouched.
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function matchesShipped(array $object, string $fingerprint, array $shippedKeys): bool {
 		$projected = [];

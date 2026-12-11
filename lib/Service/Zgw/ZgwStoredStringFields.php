@@ -25,6 +25,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Repair\Support\ZgwMappingFiles;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
+use OCA\Dossiq\Service\Support\LensProperties;
 
 /**
  * Which stored fields of a mapped ZGW resource must stay JSON strings on a PATCH.
@@ -50,6 +51,31 @@ final class ZgwStoredStringFields {
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
 	public function fieldsOf(array $mappingConfig): array {
+		return $this->listedFor(mappingConfig: $mappingConfig, map: JsonEncodedStringProperties::PROPERTIES);
+	}//end fieldsOf()
+
+	/**
+	 * The lens keys of the schema behind a mapping: computed on read, refused on write.
+	 *
+	 * @param array<string, mixed> $mappingConfig The ZGW mapping (`zgwResource`).
+	 *
+	 * @return list<string> The lens keys, none for a resource without a known schema.
+	 *
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+	 */
+	public function lensesOf(array $mappingConfig): array {
+		return $this->listedFor(mappingConfig: $mappingConfig, map: LensProperties::PROPERTIES);
+	}//end lensesOf()
+
+	/**
+	 * The properties a slug-keyed map lists for the schema behind a mapping.
+	 *
+	 * @param array<string, mixed>              $mappingConfig The ZGW mapping (`zgwResource`).
+	 * @param array<string, array<int, string>> $map           Schema slug => property names.
+	 *
+	 * @return list<string> The property names.
+	 */
+	private function listedFor(array $mappingConfig, array $map): array {
 		$setting = $this->schemaSettingOf(zgwResource: (string)($mappingConfig['zgwResource'] ?? ''));
 		if ($setting === null) {
 			return [];
@@ -57,11 +83,11 @@ final class ZgwStoredStringFields {
 
 		$fields = [];
 		foreach (array_keys(SchemaSlugMap::SLUG_TO_CONFIG_KEY, $setting, true) as $slug) {
-			$fields = array_merge($fields, (JsonEncodedStringProperties::PROPERTIES[$slug] ?? []));
+			$fields = array_merge($fields, ($map[$slug] ?? []));
 		}
 
 		return array_values(array_unique($fields));
-	}//end fieldsOf()
+	}//end listedFor()
 
 	/**
 	 * The schema setting of the default mapping for a ZGW resource.

@@ -200,16 +200,12 @@ class ProcessingTimeSeriesPublisherTest extends TestCase {
 		self::assertSame(
 			[
 				'dossiq-sla-compliance-by-type',
-				'procest-sla-compliance-by-type',
 				'dossiq-sla-processing-time-distribution',
-				'procest-sla-processing-time-distribution',
 				'dossiq-sla-monthly-trend',
-				'procest-sla-monthly-trend',
 				'dossiq-sla-weekly-throughput',
-				'procest-sla-weekly-throughput',
 			],
 			$service->keys,
-			'Each series is published under its new key and, for one release, its old one.'
+			'Each series is published under its dossiq-sla key only; the procest-sla keys went after one release.'
 		);
 		$this->assertSame(['private'], array_values(array_unique($service->visibility)));
 	}//end testPublishRegistersEachSeries()

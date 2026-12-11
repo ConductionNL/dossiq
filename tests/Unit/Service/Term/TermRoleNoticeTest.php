@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * An overdue complaint is escalated to its coordinator (board DqComplaints, under Verlopen).
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class TermRoleNoticeTest extends TestCase {
 

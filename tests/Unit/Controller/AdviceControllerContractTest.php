@@ -12,7 +12,7 @@
  *    a client cannot handle both the same way, so the shape of each refusal is
  *    asserted rather than "some error came back";
  *  - `getForCase` and, since #799, `createForCase` are both behind
- *    `CaseAccessGuard`, and each must consult it with the CASE uuid from the
+ *    `CaseAccessQuestion`, and each must consult it with the CASE uuid from the
  *    route and the SESSION user — passing the wrong id or a different user is
  *    the realistic defect. `createForCase` asks for MUTATION access because it
  *    writes and notifies; `getForCase` asks for READ access;
@@ -43,7 +43,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use LogicException;
 use OCA\Dossiq\Controller\AdviceController;
 use OCA\Dossiq\Service\AdviceService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
@@ -317,6 +317,8 @@ class AdviceControllerRequestStub implements IRequest {
  * @covers \OCA\Dossiq\Controller\AdviceController
  * @uses \OCA\Dossiq\Controller\Support\AdviceWrites
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class AdviceControllerContractTest extends TestCase {
 
@@ -337,9 +339,9 @@ class AdviceControllerContractTest extends TestCase {
 	/**
 	 * The per-case read guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The logger mock.
@@ -359,7 +361,7 @@ class AdviceControllerContractTest extends TestCase {
 
 		$this->adviceService = $this->createMock(AdviceService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
@@ -392,6 +394,15 @@ class AdviceControllerContractTest extends TestCase {
 	private function bodylessController(): AdviceController {
 		return $this->controller(request: new AdviceControllerRequestStub(content: '{}'));
 	}//end bodylessController()
+
+	/**
+	 * A controller whose request names the advisor, the one field a request for advice cannot go without.
+	 *
+	 * @return AdviceController
+	 */
+	private function controllerWithAnAdvisor(): AdviceController {
+		return $this->controller(request: new AdviceControllerRequestStub(content: '{"advisor":"jurist"}'));
+	}//end controllerWithAnAdvisor()
 
 	/**
 	 * Mark the session as authenticated for user `alice`.
@@ -435,7 +446,7 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testCreateForCaseOverridesCaseRefRequestedByAndStatusFromTheBody(): void {
 		$this->authenticate();
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 
 		$body = json_encode(
 			[
@@ -443,6 +454,7 @@ class AdviceControllerContractTest extends TestCase {
 				'requestedBy' => 'mallory',
 				'status' => 'received',
 				'question' => 'Is dit vergunningplichtig?',
+				'advisor' => 'jurist',
 			]
 		);
 
@@ -479,11 +491,11 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testCreateForCaseReturns500WhenTheServiceFails(): void {
 		$this->authenticate();
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->adviceService->method('requestAdvice')
 			->willThrowException(new RuntimeException('OpenRegister is not available'));
 
-		$response = $this->bodylessController()->createForCase(id: 'case-1');
+		$response = $this->controllerWithAnAdvisor()->createForCase(id: 'case-1');
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertArrayHasKey('error', $response->getData());
@@ -501,7 +513,7 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testCreateForCaseRefusesAnAccountThatDoesNotHandleTheCase(): void {
 		$this->authenticate();
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(false);
 		$this->adviceService->expects($this->never())->method('requestAdvice');
 
 		$response = $this->bodylessController()->createForCase(id: 'someone-elses-case');
@@ -523,7 +535,7 @@ class AdviceControllerContractTest extends TestCase {
 		$user = $this->authenticate();
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-1', $user)
 			->willReturn(false);
 
@@ -543,7 +555,7 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testGetForCaseThrowsForbiddenForAnAnonymousCaller(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->adviceService->expects($this->never())->method('getAdviceForCase');
 
 		$this->expectException(OCSForbiddenException::class);
@@ -552,7 +564,7 @@ class AdviceControllerContractTest extends TestCase {
 	}//end testGetForCaseThrowsForbiddenForAnAnonymousCaller()
 
 	/**
-	 * getForCase consults CaseAccessGuard with the CASE uuid from the route and
+	 * getForCase consults CaseAccessQuestion with the CASE uuid from the route and
 	 * the SESSION user, and answers 403 without listing anything when the guard
 	 * denies. Advice requests carry the substance of a permit assessment, so a
 	 * list served past the guard is the disclosure.
@@ -563,7 +575,7 @@ class AdviceControllerContractTest extends TestCase {
 		$user = $this->authenticate();
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('case-1', $user)
 			->willReturn(false);
 
@@ -583,7 +595,7 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testGetForCaseReturnsTheListForTheApprovedCase(): void {
 		$this->authenticate();
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$rows = [['id' => 'advice-1', 'status' => 'requested']];
 
@@ -678,12 +690,12 @@ class AdviceControllerContractTest extends TestCase {
 	 */
 	public function testTheLegacyPathsAnswerAsTheGenericOnes(): void {
 		$this->authenticate();
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->adviceService->method('requestAdvice')->willReturn(['id' => 'advice-1']);
 		$this->adviceService->method('getAdviceForCase')->willReturn([['id' => 'advice-1']]);
 
-		$created = $this->bodylessController()->createForCaseLegacyPath(id: 'case-1');
+		$created = $this->controllerWithAnAdvisor()->createForCaseLegacyPath(id: 'case-1');
 		$listed = $this->bodylessController()->getForCaseLegacyPath(id: 'case-1');
 
 		$this->assertSame(expected: Http::STATUS_CREATED, actual: $created->getStatus());

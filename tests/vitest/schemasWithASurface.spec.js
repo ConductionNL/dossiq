@@ -18,7 +18,7 @@
  * rather than a fallback, a page naming a schema the register does not declare
  * renders an empty list, and a credential in a column renders perfectly.
  *
- * @spec openspec/changes/no-schema-without-a-surface/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 import fs from 'fs'
@@ -46,9 +46,12 @@ function declaredSchemas() {
 			data?.components?.schemas ?? {},
 		)) {
 			// A fragment may carry only part of a schema (92-admin-data-access
-			// adds just `authorization`), so later files merge into earlier ones.
+			// adds just `authorization`), so later files merge into earlier ones,
+			// property by property as the loader does (a fragment that only
+			// labels a property keeps the base's other properties).
 			const slug = schema?.slug || key
-			out[slug] = { ...(out[slug] ?? {}), ...schema }
+			const before = out[slug] ?? {}
+			out[slug] = { ...before, ...schema, properties: { ...(before.properties ?? {}), ...(schema.properties ?? {}) } }
 		}
 	}
 	return out
@@ -141,7 +144,7 @@ describe.each([
 	it('shows only columns the schema actually has', () => {
 		const declared = Object.keys(schemas[slug].properties ?? {})
 		for (const column of page(pageId).config.columns) {
-			expect(declared).toContain(column)
+			expect(declared).toContain(typeof column === 'string' ? column : column.key)
 		}
 	})
 })
@@ -152,7 +155,8 @@ describe('what the supplier accounts page does not show', () => {
 		// it, and a list is the wrong place: an admin screenshotting the page
 		// would be handing out account access. The sidebar still has it for
 		// anyone who genuinely needs it.
-		expect(page('SupplierUsers').config.columns).not.toContain('activationToken')
+		const keys = page('SupplierUsers').config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		expect(keys).not.toContain('activationToken')
 		expect(schemas.supplierUser.properties.activationToken).toBeTruthy()
 	})
 })
@@ -260,7 +264,7 @@ describe('what the sociaal domein pages do not show', () => {
 
 describe('the supplier reads their own performance figures', () => {
 	const provider = fs.readFileSync(
-		path.join(ROOT, 'lib', 'Portal', 'PortalContributionProvider.php'),
+		path.join(ROOT, 'lib', 'Portal', 'SupplierPortalContribution.php'),
 		'utf8',
 	)
 
@@ -270,10 +274,10 @@ describe('the supplier reads their own performance figures', () => {
 		// The supplier collections are one constant, and every entry of it
 		// is emitted with the supplierRef scope.
 		const constant = provider.slice(
-			provider.indexOf('SUPPLIER_COLLECTIONS = ['),
+			provider.indexOf('COLLECTIONS = ['),
 		).split('];')[0]
 		const emitter = provider.slice(
-			provider.indexOf('foreach (self::SUPPLIER_COLLECTIONS'),
+			provider.indexOf('foreach (self::COLLECTIONS'),
 		).split('}')[0]
 		expect(constant).toContain("'schema' => 'supplierKpi'")
 		expect(emitter).toContain("'scopeField' => 'supplierRef'")

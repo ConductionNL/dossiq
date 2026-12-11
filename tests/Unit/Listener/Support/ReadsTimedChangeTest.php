@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
  * In schema and changed, outside the schema, unchanged, and no object.
  *
  * @covers \OCA\Dossiq\Listener\Support\ReadsTimedChange
+ * @uses \OCA\Dossiq\Listener\DeliberationStartGuard
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 final class ReadsTimedChangeTest extends TestCase {
 

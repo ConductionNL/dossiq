@@ -11,7 +11,7 @@
  * are registered, and the writes go to OpenRegister's read state of the
  * message itself and nowhere else.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

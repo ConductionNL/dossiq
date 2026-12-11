@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -134,6 +134,44 @@ class DrcLockCheckTest extends TestCase {
 
 		$this->assertSame(expected: 'from-lock-system', actual: $this->check->storedLockId(document: $document));
 	}//end testStoredLockIdPrefersTheLockSystem()
+
+	/**
+	 * A lock system that fails, or knows no lock, leaves the object's own lock id to answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOrEmptyLockSystemFallsBackToTheObject(): void {
+		$store = new class extends DrcFakeObjectService {
+			/**
+			 * Whether the lock system throws.
+			 *
+			 * @var bool
+			 */
+			public bool $fails = true;
+
+			/**
+			 * The lock system's answer.
+			 *
+			 * @param string $uuid The object.
+			 *
+			 * @return array<string, string>
+			 */
+			public function getLockInfo(string $uuid): array {
+				if ($this->fails === true) {
+					throw new \RuntimeException('lock system down');
+				}
+
+				return ['lock_id' => ''];
+			}//end getLockInfo()
+		};
+		$store->objects['doc-1'] = ['id' => 'doc-1', 'locked' => true, 'lockId' => 'from-object'];
+		$document = new EioDocument(objectService: $store, mappingConfig: self::MAPPING, uuid: 'doc-1');
+
+		$this->assertSame(expected: 'from-object', actual: $this->check->storedLockId(document: $document));
+
+		$store->fails = false;
+		$this->assertSame(expected: 'from-object', actual: $this->check->storedLockId(document: $document));
+	}//end testAFailingOrEmptyLockSystemFallsBackToTheObject()
 
 	/**
 	 * An update of an unlocked document is refused (drc-009a/b).

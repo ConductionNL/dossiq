@@ -30,7 +30,7 @@
  *    a registry key renders an empty panel and logs nothing, and an icon that
  *    is not in src/icons.js renders no glyph at all.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

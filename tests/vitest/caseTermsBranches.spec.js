@@ -5,9 +5,9 @@
  * Every branch of the case-terms sentences: the tone, the days-left count,
  * the pause sentence and the move lines.
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-reporting/spec.md
- * @spec openspec/changes/pause-reason-with-chasing/specs/termijn-pause-extension/spec.md
- * @spec openspec/changes/terms-on-the-engine-calendar/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijn-reporting/spec.md
+ * @spec openspec/specs/termijn-pause-extension/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -57,10 +57,12 @@ describe('daysLeftSentence', () => {
 		[null, 'dossiq|No end date'],
 		[{ endDate: '2026-11-01', daysLeft: '3' }, 'dossiq|No end date'],
 		[{ daysLeft: 3 }, 'dossiq|No end date'],
-		[{ endDate: '2026-11-01', daysLeft: -4, overdue: true }, 'dossiq|{days} days over|{"days":4}'],
+		[{ endDate: '2026-11-01', daysLeft: -4, overdue: true }, '4 days over'],
+		[{ endDate: '2026-11-01', daysLeft: -1, overdue: true }, '1 day over'],
 		[{ endDate: '2026-11-01', daysLeft: 0 }, 'dossiq|Due today'],
-		[{ endDate: '2026-11-01', daysLeft: 0, overdue: true }, 'dossiq|{days} days over|{"days":0}'],
-		[{ endDate: '2026-11-01', daysLeft: -2 }, 'dossiq|{days} days left|{"days":-2}'],
+		[{ endDate: '2026-11-01', daysLeft: 0, overdue: true }, '0 days over'],
+		[{ endDate: '2026-11-01', daysLeft: 1 }, '1 day left'],
+		[{ endDate: '2026-11-01', daysLeft: -2 }, '-2 days left'],
 	])('words %j', (term, words) => {
 		expect(daysLeftSentence(term, t3)).toBe(words)
 	})
@@ -71,8 +73,8 @@ describe('pauseSentence', () => {
 		[null, ''],
 		[{ status: 'running', pauseReason: 'x' }, ''],
 		[{ status: 'paused' }, 'dossiq|Suspended'],
-		[{ status: 'paused', chasesSent: 2 }, 'dossiq|Suspended, {chases} reminders sent|{"chases":2}'],
-		[{ status: 'paused', chasesSent: 1, pauseReason: '' }, 'dossiq|Suspended, {chases} reminders sent|{"chases":1}'],
+		[{ status: 'paused', chasesSent: 2 }, 'Suspended, 2 reminders sent'],
+		[{ status: 'paused', chasesSent: 1, pauseReason: '' }, 'Suspended, 1 reminder sent'],
 		[{ status: 'paused', chasesSent: NaN, pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. No reminder sent yet.|{"reason":"docs"}'],
 		[{ status: 'paused', chasesSent: '3', pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. No reminder sent yet.|{"reason":"docs"}'],
 		[{ status: 'paused', chasesSent: 1, pauseReason: 'docs' }, 'dossiq|Suspended: {reason}. One reminder sent.|{"reason":"docs"}'],

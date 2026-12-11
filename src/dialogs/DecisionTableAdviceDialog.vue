@@ -9,7 +9,7 @@
 	table come from the case type's configuration. Every verdict, including
 	"a deviation needs a reason", is the server's; the dialog only says it.
 
-	@spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+	@spec openspec/specs/enforcement-lhs/spec.md
 -->
 <template>
 	<CnDialog
@@ -151,27 +151,27 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		canAsk() {
 			return this.busy === false
 				&& (this.form?.inputs || []).every((input) => String(this.values[input.name] ?? '').trim() !== '')
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		outcomes() {
 			const recommended = String(this.advice?.recommendation ?? '')
 			const listed = (this.form?.outcomes || []).filter((value) => value !== recommended)
 			return recommended === '' ? listed : [recommended, ...listed]
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		deviates() {
 			return this.advice !== null
 				&& this.outcome !== ''
 				&& this.outcome !== String(this.advice.recommendation ?? '')
 		},
 
-		/** @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md */
+		/** @spec openspec/specs/enforcement-lhs/spec.md */
 		savedSentence() {
 			if (this.decided?.accepted === true) {
 				return t('dossiq', 'The advice is accepted and recorded on this case.')
@@ -192,7 +192,7 @@ export default {
 		 * Read what the case type's decision table asks.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -217,7 +217,7 @@ export default {
 		 * @param {string} name The input.
 		 * @param {string} value What was picked.
 		 * @return {void}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		setValue(name, value) {
 			this.values = { ...this.values, [name]: value ?? '' }
@@ -227,7 +227,7 @@ export default {
 		 * Ask the table for a recommendation; the server stores it on the case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async ask() {
 			if (!this.canAsk) {
@@ -250,7 +250,7 @@ export default {
 		 * Record the choice: the recommendation, or another outcome with a reason.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/enforcement-intervention-from-the-case/specs/enforcement-lhs/spec.md
+		 * @spec openspec/specs/enforcement-lhs/spec.md
 		 */
 		async save() {
 			if (this.advice === null || this.outcome === '') {

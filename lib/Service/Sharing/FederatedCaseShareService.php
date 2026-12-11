@@ -16,7 +16,7 @@
  * same-instance sharing. This service fails CLOSED throughout — an unavailable
  * federation leaf, an unconfigured schema, an unshareable field or an
  * unattached document each return an error and write nothing. That is the
- * opposite of CaseAccessPolicy's deliberate fail-open, because there is
+ * opposite of the old sharing policy's deliberate fail-open, because there is
  * nothing safe to fall back to once a request crosses an org boundary.
  *
  * Revocation writes the OR `FederatedShare.status`, which is the single source
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/federated-case-collaboration/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class FederatedCaseShareService {
 	/**
@@ -75,7 +75,7 @@ class FederatedCaseShareService {
 	 * @param LoggerInterface $logger The logger
 	 * @param TenantAuditTrailService $auditTrailService Audit-trail emitter for cross-org actions
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -211,7 +211,7 @@ class FederatedCaseShareService {
 	 *                                                                     and share schema, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function federatedShareConfig(array $sharedFields): array {
 		$refusal = $this->snapshot->fieldRefusal(sharedFields: $sharedFields);
@@ -240,7 +240,7 @@ class FederatedCaseShareService {
 	 * @return array The snapshot record, or an error array
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-case-share-is-a-redacted-snapshot-never-the-live-case
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function buildShareData(FederatedShareRequest $request, FederatedShareStore $store, string $caseSchema): array {
 		$caseData = $this->loadCaseForFederatedShare(store: $store, caseId: $request->caseId, caseSchema: (int)$caseSchema);
@@ -290,7 +290,7 @@ class FederatedCaseShareService {
 			store: $store,
 		);
 		if ($federatedShare === null) {
-			return ['error' => 'Could not mint the federated share token'];
+			return $this->closeUndelivered(store: $store, shareData: $resultData);
 		}
 
 		$resultData['federationShareId'] = $federatedShare->getId();
@@ -304,6 +304,7 @@ class FederatedCaseShareService {
 		$this->auditTrailService->emit(
 			[
 				'action' => 'federated_case_share_created',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $request->createdBy,
 				'resource' => $caseId,
 				'tenantId' => $remoteCloudId,
@@ -317,6 +318,25 @@ class FederatedCaseShareService {
 
 		return $resultData;
 	}//end publishShareSnapshot()
+
+	/**
+	 * Close a snapshot whose share never reached the other instance, and say so.
+	 *
+	 * @param FederatedShareStore  $store     Where the snapshot is saved.
+	 * @param array<string, mixed> $shareData The snapshot as saved, still `pending`.
+	 *
+	 * @return array{error: string} The error the caller answers.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
+	 */
+	private function closeUndelivered(FederatedShareStore $store, array $shareData): array {
+		$store->objectService->saveObject(
+			object: $this->snapshot->undelivered(shareData: $shareData),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (int)$store->register, schema: (int)$store->shareSchema))
+		);
+
+		return ['error' => 'Could not mint the federated share token'];
+	}//end closeUndelivered()
 
 	/**
 	 * Revoke a federated case share. Sets the OR `FederatedShare.status` to
@@ -394,8 +414,14 @@ class FederatedCaseShareService {
 
 		[$register, $shareSchema] = $target;
 
-		$shareObj = $objectService->find($shareId, new ObjectFindOptions(register: (int)$register, schema: (int)$shareSchema));
+		try {
+			$shareObj = $objectService->find($shareId, new ObjectFindOptions(register: (int)$register, schema: (int)$shareSchema));
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			$shareObj = null;
+		}
+
 		if ($shareObj === null) {
+			// The text is CaseSharingServiceInterface::SHARE_NOT_FOUND, which the controller answers as 404.
 			return ['error' => 'Federated share not found'];
 		}
 
@@ -464,7 +490,7 @@ class FederatedCaseShareService {
 	 * @return array The updated share data
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storeRevokedShare(FederatedShareStore $store, array $shareData, string $shareId, string $userId): array {
 		$shareData = $this->snapshot->revoked(shareData: $shareData, userId: $userId);
@@ -477,6 +503,7 @@ class FederatedCaseShareService {
 		$this->auditTrailService->emit(
 			[
 				'action' => 'federated_case_share_revoked',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $userId,
 				'resource' => (string)($shareData['caseId'] ?? ''),
 				'tenantId' => (string)($shareData['remoteCloudId'] ?? ''),
@@ -534,7 +561,7 @@ class FederatedCaseShareService {
 	 * @return string|null The caseId, or null when not found
 	 *
 	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readShareCaseId(FederatedShareStore $store, string $shareId): ?string {
 		$shareObj = $store->objectService->find($shareId, new ObjectFindOptions(register: (int)$store->register, schema: (int)$store->shareSchema));
@@ -604,6 +631,9 @@ class FederatedCaseShareService {
 					// Always 'read' — the case-summary share never grants
 					// the remote org write access to the case.
 					'permissions' => 'read',
+					// Only the snapshot's own data crosses: its document
+					// references are data, its files and timeline stay here.
+					'crosses' => ['data'],
 				]
 			);
 		} catch (\Throwable $e) {

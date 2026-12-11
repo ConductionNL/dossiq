@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  *
  * @covers \OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository
  * @uses \OCA\Dossiq\Service\Workflow\DefinitionRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WorkflowDefinitionRepositoryReadsTest extends TestCase {
 

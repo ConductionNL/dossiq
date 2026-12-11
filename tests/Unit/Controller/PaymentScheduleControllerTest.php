@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-a-handler-runs-a-grant-from-its-case-page-req-sub-case-01
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\PaymentScheduleController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\PaymentScheduleOverview;
 use OCA\Dossiq\Service\Money\PaymentScheduleRaiser;
 use OCP\AppFramework\Http;
@@ -42,15 +42,15 @@ class PaymentScheduleControllerTest extends TestCase {
 	/** @var PaymentScheduleRaiser&MockObject */
 	private PaymentScheduleRaiser $raiser;
 
-	/** @var CaseAccessGuard&MockObject */
-	private CaseAccessGuard $caseAccess;
+	/** @var CaseAccessQuestion&MockObject */
+	private CaseAccessQuestion $caseAccess;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $session;
 
 	protected function setUp(): void {
 		$this->overview   = $this->createMock(originalClassName: PaymentScheduleOverview::class);
-		$this->caseAccess = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->caseAccess = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->raiser     = $this->createMock(originalClassName: PaymentScheduleRaiser::class);
 		$this->session    = $this->createMock(originalClassName: IUserSession::class);
 		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
@@ -63,7 +63,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheSchedule(): void {
 		$schedule = ['instalments' => [['label' => '1e voorschot', 'state' => 'paid']], 'totals' => ['total' => 4800.0]];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->anything())->willReturn(true);
 		$this->overview->expects($this->once())->method('forCase')->with('case-1', $this->anything())->willReturn($schedule);
 
 		$response = $this->controller()->forCase(caseId: ' case-1 ');
@@ -78,7 +78,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderIsRefusedBeforeAnythingIsRead(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
 		$this->overview->expects($this->never())->method('forCase');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->forCase(caseId: 'case-1')->getStatus());
@@ -112,7 +112,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
 		$this->overview->method('forCase')->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller()->forCase(caseId: 'case-1');
@@ -131,7 +131,7 @@ class PaymentScheduleControllerTest extends TestCase {
 			'decisionId' => 'd-1', 'instalment' => 2, 'label' => '2e voorschot',
 			'amountCents' => 120000, 'plannedOn' => '2026-12-15', 'payableId' => 'pay-2',
 		];
-		$this->caseAccess->method('hasCaseMutationAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->with('case-1', $this->anything())->willReturn(true);
 		$this->raiser->expects($this->once())->method('advanceNext')->with('case-1', $this->anything())->willReturn($raised);
 
 		$response = $this->controller()->advance(caseId: ' case-1 ');
@@ -146,7 +146,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdvanceIsRefusedToSomeoneWhoMayNotChangeTheCase(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(false);
+		$this->caseAccess->method('allowsHandle')->willReturn(false);
 		$this->raiser->expects($this->never())->method('advanceNext');
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->advance(caseId: 'case-1')->getStatus());
@@ -158,7 +158,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithNothingLeftToPayAnswersConflict(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->raiser->method('advanceNext')->willReturn(null);
 
 		$response = $this->controller()->advance(caseId: 'case-1');
@@ -173,7 +173,7 @@ class PaymentScheduleControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedAdvanceAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
 		$this->raiser->method('advanceNext')->willThrowException(new RuntimeException('finance down'));
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $this->controller()->advance(caseId: 'case-1')->getStatus());

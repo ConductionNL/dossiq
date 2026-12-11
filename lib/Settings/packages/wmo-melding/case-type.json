@@ -112,6 +112,12 @@
             "from": "@id"
           },
           {
+            "to": "gdprClassification",
+            "value": [
+              "health"
+            ]
+          },
+          {
             "to": "properties",
             "property": {
               "definition": "c39b8924-dc45-5735-9dde-bb7878b634ac",
@@ -316,7 +322,8 @@
       "category": "Wmo",
       "propertyType": "object",
       "caseType": "6c5c213b-c5c3-5a07-9ecf-0cbf08e71f53",
-      "isRequired": true
+      "isRequired": false,
+      "hideOnCreate": true
     },
     {
       "id": "03e896f1-5c87-532b-bc8e-2a52f3c6da6d",

@@ -44,7 +44,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 
 declare(strict_types=1);
@@ -63,13 +63,14 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuse a milestone definition whose `dependsOn` closes a loop.
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+ * @spec openspec/specs/milestone-tracking/spec.md
  */
 class MilestoneDependencyCycleListener implements IEventListener {
 
@@ -119,8 +120,9 @@ class MilestoneDependencyCycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspect(event: $event, inspect: $this->inspect(...));
 	}//end handle()
@@ -188,7 +190,7 @@ class MilestoneDependencyCycleListener implements IEventListener {
 	 *
 	 * @return array<mixed>|null
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	private function storedDefinitions(string $caseTypeId): ?array {
 		try {
@@ -213,7 +215,7 @@ class MilestoneDependencyCycleListener implements IEventListener {
 	 *
 	 * @return array<mixed>
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	private function withSaved(array $stored, array $payload): array {
 		$identifier = trim((string)($payload['identifier'] ?? ''));
@@ -236,7 +238,7 @@ class MilestoneDependencyCycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-dependencies-and-the-next-planned-action/specs/milestone-tracking/spec.md
+	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
 	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $cycle): void {
 		$event->setErrors(

@@ -21,7 +21,7 @@
  * 🔴 WHAT ENFORCES THE PRIVACY, EXACTLY. Two things, and neither is a new
  * permission model. The lists exclude `isDraft: true`, so a draft is in
  * nobody's queue, count or report. And dossiq's own case endpoints already go
- * through `CaseAccessGuard`, which grants a case to its assignee, its
+ * through `CaseAccessQuestion`, which grants a case to its assignee, its
  * assignees and an administrator and denies everyone else; a draft is created
  * assigned to its author, so those endpoints answer the author alone. What
  * this change does NOT add is a per-object grant inside OpenRegister: a reader
@@ -100,12 +100,21 @@ class DraftCaseActs {
 	 *
 	 * @return array<string, mixed> How the case now reads.
 	 *
-	 * @throws RefusedException When the case cannot be read or is already ended.
+	 * @throws RefusedException When the case cannot be read, is already ended, or is already a draft.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function begin(string $caseId): array {
 		$case = $this->load(caseId: $caseId);
+		if ($this->isDraft(case: $case) === true) {
+			// The first draft record stays: a second begin would reset
+			// draftCreatedAt and hide how long the draft has waited.
+			throw new RefusedException(
+				rule: 'case-already-draft',
+				sentence: 'This case is already a draft.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
 
 		$case[self::DRAFT_FIELD] = true;
 		$case[self::BEGUN_FIELD] = (new DateTimeImmutable())->format('c');
@@ -119,7 +128,7 @@ class DraftCaseActs {
 		$case['plannedEndDate'] = null;
 		if (trim((string)($case['assignee'] ?? '')) === '') {
 			// A draft with no assignee is a draft nobody owns, which is a
-			// draft nobody can reach: `CaseAccessGuard` grants by assignee.
+			// draft nobody can reach: `CaseAccessQuestion` grants by assignee.
 			$case['assignee'] = $this->journal->actor();
 		}
 

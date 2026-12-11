@@ -83,7 +83,7 @@ class CaseJournal {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function entries(array $case): array {
 		$raw = ($case[self::FIELD] ?? '');

@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 
 declare(strict_types=1);
@@ -230,4 +230,16 @@ class TransferredCaseActListenerTest extends TestCase {
 
 		return $event;
 	}//end task()
+
+	/**
+	 * An event that is neither a task, a comment nor a saved record is no act.
+	 *
+	 * @return void
+	 */
+	public function testAForeignEventIsNoAct(): void {
+		$listener = $this->listener();
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		$this->assertSame(expected: [], actual: $this->recorded);
+	}//end testAForeignEventIsNoAct()
 }//end class

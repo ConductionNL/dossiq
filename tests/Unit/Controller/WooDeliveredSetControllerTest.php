@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Command\VerifyDisclosureDeliveredSetCommand;
 use OCA\Dossiq\Controller\WooDeliveredSetController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\FileSet\FileSetItemFiles;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -51,6 +51,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
  * @uses \OCA\Dossiq\Service\FileSet\FileSetItemFiles
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooDeliveredSetControllerTest extends TestCase {
 
@@ -113,8 +114,8 @@ class WooDeliveredSetControllerTest extends TestCase {
 	 * @return WooDeliveredSetController
 	 */
 	private function controller(bool $mayRead): WooDeliveredSetController {
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($mayRead);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($mayRead);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 

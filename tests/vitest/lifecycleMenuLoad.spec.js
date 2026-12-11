@@ -7,7 +7,7 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the three reads, how fulfilled,
  * empty and refused answers land on the menu, and the preset act.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

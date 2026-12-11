@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\DocumentAssessmentController;
 use OCA\Dossiq\Service\Assessment\AssessedDocuments;
 use OCA\Dossiq\Service\Assessment\OutstandingDocuments;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -56,8 +56,8 @@ class DocumentAssessmentControllerTest extends TestCase {
 		?OutstandingDocuments $outstanding = null,
 		?AssessedDocuments $assessed = null,
 	): DocumentAssessmentController {
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($mayRead);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($mayRead);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 		$l10n = $this->createMock(IL10N::class);
@@ -234,8 +234,8 @@ class DocumentAssessmentControllerTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->expects($this->once())->method('hasCaseReadAccess')->with('case-7', $user)->willReturn(false);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->expects($this->once())->method('allowsRead')->with('case-7', $user)->willReturn(false);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 

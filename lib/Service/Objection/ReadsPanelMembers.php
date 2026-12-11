@@ -27,7 +27,7 @@ use RuntimeException;
 /**
  * Reads stored panel members and authors as UIDs: trimmed, without blanks.
  *
- * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+ * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
  */
 trait ReadsPanelMembers {
 
@@ -41,7 +41,7 @@ trait ReadsPanelMembers {
 	 *
 	 * @return list<string> The members.
 	 *
-	 * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	private function panelMembers(array $panel): array {
 		if ($this->hasOddPanelEntry(panel: $panel) === true) {
@@ -66,7 +66,7 @@ trait ReadsPanelMembers {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	private function hasOddPanelEntry(array $panel): bool {
 		foreach ($panel as $member) {
@@ -87,7 +87,7 @@ trait ReadsPanelMembers {
 	 *
 	 * @throws RuntimeException When a member is not a user id, or no member is left.
 	 *
-	 * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	private function requirePanelMembers(array $panel): array {
 		if ($this->hasOddPanelEntry(panel: $panel) === true) {
@@ -109,7 +109,7 @@ trait ReadsPanelMembers {
 	 *
 	 * @return string|null The UID, or null when it is not a scalar or is blank.
 	 *
-	 * @spec openspec/changes/creating-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	private function uidOf(mixed $value): ?string {
 		if (is_scalar($value) === false) {

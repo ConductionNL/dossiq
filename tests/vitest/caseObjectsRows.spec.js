@@ -26,6 +26,6 @@ describe('the case objects table', () => {
 	})
 
 	it('names the status column as drawn', () => {
-		expect(read('l10n/nl.json').translations['Object status']).toBe('Objectstatus')
+		expect(read('l10n/source/nl.json').translations['Object status']).toBe('Objectstatus')
 	})
 })

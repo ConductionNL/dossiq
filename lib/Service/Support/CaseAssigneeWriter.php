@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseAssigneeWriterInterface;
 use OCA\Dossiq\Service\SettingsService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * The single-case half of a reassignment, with nothing looping around it.
@@ -73,6 +74,7 @@ class CaseAssigneeWriter implements CaseAssigneeWriterInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function reassignOne(
 		string $caseId,
 		array $case,
@@ -128,6 +130,7 @@ class CaseAssigneeWriter implements CaseAssigneeWriterInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function newBatchId(): string {
 		return $this->generateBatchId();
 	}//end newBatchId()

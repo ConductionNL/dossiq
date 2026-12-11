@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Service\CaseDefinition;
 /**
  * One install of a valid package.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class PackageInstallRun {
 
@@ -96,7 +96,7 @@ final class PackageInstallRun {
 	 *
 	 * @return array<int, string> The requirements.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function requirements(): array {
 		$requires = $this->requires;
@@ -112,7 +112,7 @@ final class PackageInstallRun {
 	 *
 	 * @return array<mixed> The settings.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function settings(): array {
 		if (in_array('settings', $this->parts, true) === false) {

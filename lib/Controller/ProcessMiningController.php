@@ -35,6 +35,8 @@ use OCA\Dossiq\Controller\Support\AllowsGroupMembers;
 use OCA\Dossiq\Kernel\Contracts\ProcessMiningServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ReportAnswerInterface;
 use OCA\Dossiq\Kernel\Contracts\ReportRequestInterface;
+use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
+use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -57,11 +59,12 @@ class ProcessMiningController extends Controller {
 	use AllowsGroupMembers;
 
 	/**
-	 * Groups that may read the process-mining report — same gate shape as
-	 * the same allowed-group shape the retired IV3 report used: it spans the
-	 * whole case population, not just the caller's own work.
+	 * Groups that may read the process-mining report: it spans the whole case
+	 * population, not just the caller's own work. The reporting audience plus
+	 * the coordinators, as board DqProcessAnalysis draws the page
+	 * ({@see ReportingAudience::PROCESS_ANALYSIS_GROUPS}).
 	 */
-	private const ALLOWED_GROUPS = ['controllers', 'beheerders', 'admin'];
+	private const ALLOWED_GROUPS = ReportingAudience::PROCESS_ANALYSIS_GROUPS;
 
 	/**
 	 * Constructor.
@@ -100,7 +103,7 @@ class ProcessMiningController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse Report body, the CSV, 401 when
 	 *                                          unauthenticated, 403 when the caller lacks the
-	 *                                          controller/beheerder/admin role, or 400 on
+	 *                                          controller/beheerder/coordinator/admin role, or 400 on
 	 *                                          invalid parameters.
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T02
@@ -168,7 +171,7 @@ class ProcessMiningController extends Controller {
 
 		if ($this->isAllowed(uid: $user->getUID()) === false) {
 			return new JSONResponse(
-				['message' => 'Process-mining report access requires the controller/beheerder role'],
+				['message' => ReportingAudienceInterface::PROCESS_ANALYSIS_REFUSAL],
 				Http::STATUS_FORBIDDEN,
 			);
 		}

@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 
 declare(strict_types=1);
@@ -35,6 +35,7 @@ use OCA\Dossiq\AppInfo\Application;
 use OCA\Dossiq\Kernel\Contracts\OrganisationQuotaLimitsInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantQuotaServiceInterface;
+use OCA\Dossiq\Service\SatelliteOrphanScanner;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -43,11 +44,12 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Rename storage rows to megabytes and move user limits onto the Organisation.
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 
@@ -97,8 +99,9 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Count tenant storage in megabytes and move user limits onto the organisation';
 	}//end getName()
@@ -110,8 +113,9 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(Application::APP_ID, self::CONFIG_KEY, '') === self::DONE) {
 			return;
@@ -152,7 +156,7 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 	 *
 	 * @return array<string, mixed>|null The rewritten row.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	public function rewritten(array $row): ?array {
 		$type = (string)($row['quotaType'] ?? '');
@@ -199,7 +203,9 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 					$new = $this->rewritten(row: $row);
 				}
 
-				if ($row === null || $new === null) {
+				// The tier templates belong to no tenant and have no organisation
+				// to hand a limit to; tiers are initialised from TIER_DEFAULTS.
+				if ($row === null || $new === null || $this->isTierTemplate(row: $row) === true) {
 					continue;
 				}
 
@@ -218,6 +224,17 @@ class MoveTenantQuotaLimitsOntoOrganisation implements IRepairStep {
 
 		return $tally;
 	}//end carry()
+
+	/**
+	 * Whether a row is one of the shipped tier quota templates.
+	 *
+	 * @param array<string, mixed> $row A stored tenantQuota row.
+	 *
+	 * @return bool
+	 */
+	private function isTierTemplate(array $row): bool {
+		return in_array((string)($row['tenantRef'] ?? ''), SatelliteOrphanScanner::TIER_TEMPLATE_REFS, true);
+	}//end isTierTemplate()
 
 	/**
 	 * Hand a user limit to the Organisation when it has none, then store the row.

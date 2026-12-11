@@ -57,9 +57,14 @@ registerNcDashboardWidgets([
 	{
 		id: 'procest_deadline_alerts_widget',
 		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _order: { deadline: 'asc' } } },
+			// Board DqNextcloudDashboard: "number · case type" under the title; the
+			// case type is extended so its title reads, not its uuid.
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _extend: ['caseType'], _order: { deadline: 'asc' } } },
 			limit: 10,
-			due: { field: 'deadline', ...DUE },
+			meta: ['#{identifier}', '{caseType.title}'],
+			// DASH-V1-001b: overdue (deadline ascending, so the most overdue first)
+			// reads red, today and the next three days amber; each also in words.
+			due: { field: 'deadline', ...DUE, soonWithin: 3 },
 			href: CASE_HREF,
 			viewAll: CASES,
 			emptyText: 'No deadline alerts',
@@ -68,9 +73,15 @@ registerNcDashboardWidgets([
 	{
 		id: 'procest_stalled_cases_widget',
 		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, '@self': { lastUserActivity: { lt: '@today-7d', orNull: true } }, _order: { '@self.lastUserActivity': 'asc' } } },
+			// Idle by `lastActivityAt`, the moment someone last worked on the case, as
+			// the in-app Stalled cases card reads it (menu-layout.simple.json), with
+			// the register's virtual `daysSinceActivity` as the count. Not
+			// `@self.lastUserActivity`: OpenRegister leaves it empty on every case an
+			// import or an example set wrote, so the widget listed any such case with
+			// a dash for its idle time (board DqNextcloudDashboard draws "31 dagen stil").
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, lastActivityAt: { lt: '@today-7d' }, _extend: ['calculations'], _order: { lastActivityAt: 'asc' } } },
 			limit: 5,
-			subtitle: '{@self.lastUserActivity|days} days inactive',
+			subtitle: '{daysSinceActivity} days idle',
 			href: CASE_HREF,
 			viewAll: CASES,
 			emptyText: 'All cases active',
@@ -81,6 +92,9 @@ registerNcDashboardWidgets([
 		config: {
 			source: { ...MY_TASKS, params: { scope: 'assigned', isTerminal: 'false', dueBefore: '@today+3d', sort: 'due' } },
 			limit: 10,
+			// Board DqNextcloudDashboard: "zaak N · priority" under the title.
+			meta: ['Case {subject.identifier}', '{priority}'],
+			valueLabels: { priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' } },
 			due: { field: 'dueAt', ...DUE },
 			href: TASK_HREF,
 			viewAll: TASKS,

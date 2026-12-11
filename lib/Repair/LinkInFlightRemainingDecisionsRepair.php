@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Repair;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AdviceDelegationServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\BezwaarDecisionDelegationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\JsonEncodedStringPropertiesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -112,14 +112,14 @@ class LinkInFlightRemainingDecisionsRepair implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param BezwaarDecisionDelegationServiceInterface $objectionDelegation Bezwaar decision delegation service.
+	 * @param ObjectionDecisionDelegationInterface $objectionDelegation Bezwaar decision delegation service.
 	 * @param AdviceDelegationServiceInterface $adviceDelegation Advice delegation service.
 	 * @param SettingsServiceInterface $settingsService Settings / ObjectService resolver.
 	 * @param JsonEncodedStringPropertiesInterface $jsonProperties Restores the declared string shape of JSON-encoded properties.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly BezwaarDecisionDelegationServiceInterface $objectionDelegation,
+		private readonly ObjectionDecisionDelegationInterface $objectionDelegation,
 		private readonly AdviceDelegationServiceInterface $adviceDelegation,
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly JsonEncodedStringPropertiesInterface $jsonProperties,

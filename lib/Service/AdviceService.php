@@ -54,7 +54,7 @@ use RuntimeException;
  * reminders and the payload.
  *
  * @spec openspec/specs/authz-bypass-fixes/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceService implements AdviceServiceInterface {
 
@@ -93,7 +93,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @param AdviceNotifier $notifier Advice notification fan-out
 	 * @param CaseDateNormaliser $dates The one date write path.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -330,7 +330,9 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function applyWorkflowGuard(string $caseId): array {
-		$all = $this->getAdviceForCase(caseId: $caseId);
+		// The rows, not the task store: an external advice's task stays open after
+		// its row is received until the portal answer lands (advice-onto-task 4.5).
+		$all = $this->repository->findForCase(caseId: $caseId);
 		$pending = [];
 
 		foreach ($all as $advice) {
@@ -355,7 +357,10 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
 	public function getAdviceForCase(string $caseId): array {
-		return $this->repository->findForCase(caseId: $caseId);
+		// Advice-onto-task 4.3: the task store answers when advice_store says so, newest first either way.
+		return $this->filing->newestFirst(
+			rows: $this->filing->requestsOnCase(caseId: $caseId) ?? $this->repository->findForCase(caseId: $caseId)
+		);
 	}//end getAdviceForCase()
 
 	/**
@@ -424,7 +429,7 @@ class AdviceService implements AdviceServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-vth-module/tasks.md#task-6
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md
 	 * @spec openspec/specs/remaining-decision-delegation/spec.md#requirement-req-pdrd-002-delegation-fails-closed-when-decidesk-is-unavailable
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requestAdvice(string $caseId, array $data, string $requestedBy): array {
 		$objectService = $this->requireObjectService();

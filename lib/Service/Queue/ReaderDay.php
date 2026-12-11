@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Queue;
 
+use DateTimeImmutable;
 use DateTimeZone;
+use Throwable;
 
 /**
  * The reader whose day is worked out, and that day in their own time zone.
@@ -48,4 +50,26 @@ final class ReaderDay {
 		public readonly DateTimeZone $zone,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether a moment falls on this day in the reader's time zone; a blank
+	 * or unreadable moment does not.
+	 *
+	 * @param string $moment The moment, as an ISO 8601 string.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
+	 */
+	public function includes(string $moment): bool {
+		if ($moment === '') {
+			return false;
+		}
+
+		try {
+			return (new DateTimeImmutable($moment))->setTimezone($this->zone)->format('Y-m-d') === $this->today;
+		} catch (Throwable $e) {
+			return false;
+		}
+	}//end includes()
 }//end class

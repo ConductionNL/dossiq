@@ -136,10 +136,15 @@ an optional `caseType` filter MUST restrict the report to that one case type.
 - **AND** `caseTypeFilter` in the response MUST be `"ct-1"`
 
 ### Requirement: Report endpoint authorization
-The process-mining report endpoint MUST be restricted to the
-controllers/beheerders/admin roles, matching `Iv3ReportController`'s gate —
-the report spans the whole tenant's case population, not the caller's own
-work.
+The process-mining report endpoint and the complaint patterns endpoint (the
+two reports of the Procesanalyse page) MUST be restricted to the
+controllers/beheerders/dossiq-coordinators/admin roles: the reports span the
+whole tenant's case population, not the caller's own work. Board
+DqProcessAnalysis draws the Woo-coordinator reading the page, so the
+coordinators read it; every other fleet-wide report keeps the
+controllers/beheerders/admin audience. A refused caller MUST read a sentence
+naming who the page is for, and the page MUST show that sentence instead of an
+empty page (procesanalyse-access, decided 6 Dec 2026).
 
 #### Scenario: An unauthenticated request is rejected
 - **GIVEN** no active user session
@@ -148,7 +153,7 @@ work.
 
 #### Scenario: A user outside the allowed groups is denied
 - **GIVEN** an authenticated user who is not an NC admin and not in
-  `controllers`/`beheerders`
+  `controllers`/`beheerders`/`dossiq-coordinators`
 - **WHEN** they call `GET /api/reports/process-mining`
 - **THEN** the response MUST be `403 Forbidden` and MUST NOT include report
   data
@@ -158,6 +163,20 @@ work.
   admin)
 - **WHEN** they call `GET /api/reports/process-mining`
 - **THEN** the response MUST be `200 OK` with the report JSON body
+
+#### Scenario: A coordinator receives the report
+- **GIVEN** an authenticated user in the `dossiq-coordinators` group (not an
+  NC admin, not in `controllers`)
+- **WHEN** they call `GET /api/reports/process-mining` or
+  `GET /api/complaints/patterns`
+- **THEN** the response MUST be `200 OK`
+
+#### Scenario: A refused reader is told who the page is for
+- **GIVEN** an authenticated user outside the four roles
+- **WHEN** they open the Procesanalyse page
+- **THEN** the reports MUST answer `403` with `Process analysis covers every
+  case, so it is for the controller, beheerder and coordinator roles.`
+- **AND** the page MUST show that sentence and no Download action
 
 #### Scenario: An invalid from/to date is rejected
 - **GIVEN** an authenticated coordinator
@@ -170,3 +189,21 @@ work.
 - **THEN** the response MUST be `500` with a static message
 - **AND** the response body MUST NOT contain the underlying exception's
   message text
+
+### Requirement: Process analytics shows dwell time as a heatmap (REQ-CRS-36)
+
+The process analytics page SHALL show a heatmap of statuses against weeks, shaded by median dwell time. Each cell SHALL name its value when read. A column SHALL be named by its week (`W12`), with the year before it only on the first column and where a new ISO year starts (`2026 W12`), and a cell SHALL print whole hours, so half a year of weeks stays legible on one row.
+
+Rows: `10.4` (dossiq matrix).
+
+#### Scenario: A slow week stands out
+@e2e exclude needs weeks of status history; covered by tests/Unit/Service/ProcessMining/DwellHeatmapTest.php and tests/vitest/dwellHeatmap.spec.js
+- **GIVEN** cases that waited far longer in Review in week 12 than in other weeks
+- **WHEN** you open the heatmap
+- **THEN** the Review cell for week 12 is the darkest and names its median
+
+#### Scenario: Half a year of weeks stays legible
+@e2e exclude needs weeks of status history; covered by tests/Unit/Service/ProcessMining/DwellHeatmapTest.php
+- **GIVEN** visits entered in the last week of 2026 and the first weeks of 2027
+- **WHEN** you open the heatmap
+- **THEN** the columns read `2026 W52`, `W53`, `2027 W01`, `W02`

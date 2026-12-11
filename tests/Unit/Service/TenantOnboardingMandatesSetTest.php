@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+ * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
  */
 
 declare(strict_types=1);
@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\TenantOnboardingService
  * @uses   \OCA\Dossiq\Command\Backfill\OpenRegisterRowNormaliser
+ * @uses \OCA\Dossiq\Service\Onboarding\LegacyStepRows
+ * @uses \OCA\Dossiq\Service\Onboarding\OnboardingRegisterReads
  */
 class TenantOnboardingMandatesSetTest extends TestCase {
 	private OnboardingSteps&MockObject $steps;

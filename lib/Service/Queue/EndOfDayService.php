@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Works out the reader's day from the queue, OpenRegister's read state and the notes.
@@ -63,6 +64,11 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * The timeline: it knows which notes are the text of a written entry.
 	 */
 	private const TIMELINE = 'OCA\\OpenRegister\\Notifications\\Service\\Timeline\\TimelineWriteService';
+
+	/**
+	 * A case id that is its uuid, so its read state can be asked for without the case.
+	 */
+	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * How many items "First thing tomorrow" lists.
@@ -99,6 +105,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 *
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
+	#[Override]
 	public function dayFor(string $userId, ?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable());
 		$queue = $this->queue->forPerson(userId: $userId, now: $now);
@@ -151,21 +158,28 @@ class EndOfDayService implements EndOfDayServiceInterface {
 		$open = [];
 		$recorded = [];
 		$untouched = [];
+		$touched = [];
 		foreach ($candidates as $item) {
-			$row = $this->rowOf(item: $item);
 			$note = $this->noteOfToday(item: $item, day: $day);
+			if ($note !== null || $this->openedToday(item: $item, day: $day) === true) {
+				$touched[] = [$item, $note];
+				continue;
+			}
+
+			$untouched[] = $this->rowOf(item: $item);
+		}
+
+		// The rows that show a meta line read their cases and statuses together.
+		$this->rowMeta->prime(items: array_column($touched, 0));
+		foreach ($touched as [$item, $note]) {
+			$row = $this->rowOf(item: $item);
+			$facts = $this->rowMeta->factsOf(item: $item);
 			if ($note !== null) {
-				$facts = $this->rowMeta->factsOf(item: $item);
 				$recorded[] = $row + $note + ['recordedMeta' => $this->rowMeta->recordedLine(facts: $facts, time: $note['recordedTime'])];
 				continue;
 			}
 
-			if ($this->openedToday(item: $item, day: $day) === true) {
-				$open[] = $row + ['meta' => $this->rowMeta->openLine(facts: $this->rowMeta->factsOf(item: $item))];
-				continue;
-			}
-
-			$untouched[] = $row;
+			$open[] = $row + ['meta' => $this->rowMeta->openLine(facts: $facts)];
 		}
 
 		usort($recorded, static fn (array $left, array $right): int => strcmp((string)$right['recordedAt'], (string)$left['recordedAt']));
@@ -258,12 +272,13 @@ class EndOfDayService implements EndOfDayServiceInterface {
 			$seen = (string)($state->jsonSerialize()['lastSeenAt'] ?? '');
 		}
 
-		return $this->isToday(moment: $seen, day: $day);
+		return $day->includes(moment: $seen);
 	}//end openedToday()
 
 	/**
-	 * The reader's read state of a queue item, or null: a case's through its
-	 * register object, a task's through the task engine by the task's uuid.
+	 * The reader's read state of a queue item, or null: a case named by its
+	 * uuid by that uuid, another case through its register object, a task's
+	 * through the task engine by the task's uuid.
 	 *
 	 * @param array<string, mixed> $item   The queue item.
 	 * @param string               $userId The reader.
@@ -273,6 +288,17 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-the-day-lists-are-worked-out-on-the-server
 	 */
 	private function readStateOf(array $item, string $userId): ?object {
+		$subjectId = (string)$item['subjectId'];
+		if ($item['subjectType'] === 'case' && preg_match(self::UUID, $subjectId) === 1) {
+			// The case came from the reader's own queue, which the register
+			// already searched with the reader's rights, and the read state
+			// is the reader's own row by the case's uuid: rendering the whole
+			// case only to learn that uuid cost ~3 ms per row.
+			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
+
+			return $states?->findOne(userId: $userId, objectUuid: $subjectId);
+		}
+
 		if ($item['subjectType'] === 'task') {
 			$task = $this->tasks->find(taskId: (string)$item['subjectId']);
 			$states = $this->settings->getOpenRegisterClass(class: self::READ_STATES);
@@ -363,7 +389,7 @@ class EndOfDayService implements EndOfDayServiceInterface {
 	 * @return bool True when the note is not the reader's of today.
 	 */
 	private function isOtherNote(mixed $note, string $created, ReaderDay $day): bool {
-		return (($note['actorId'] ?? '') !== $day->userId || $this->isToday(moment: $created, day: $day) === false);
+		return (($note['actorId'] ?? '') !== $day->userId || $day->includes(moment: $created) === false);
 	}//end isOtherNote()
 
 	/**
@@ -420,26 +446,6 @@ class EndOfDayService implements EndOfDayServiceInterface {
 
 		return array_slice($due, 0, self::TOMORROW_LIMIT);
 	}//end tomorrowFirst()
-
-	/**
-	 * Whether a moment falls on today in the reader's zone.
-	 *
-	 * @param string    $moment An ISO 8601 moment, or ''.
-	 * @param ReaderDay $day    Today, `Y-m-d`, and the reader's zone.
-	 *
-	 * @return bool
-	 */
-	private function isToday(string $moment, ReaderDay $day): bool {
-		if ($moment === '') {
-			return false;
-		}
-
-		try {
-			return (new DateTimeImmutable($moment))->setTimezone($day->zone)->format('Y-m-d') === $day->today;
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end isToday()
 
 	/**
 	 * One sentence per queue source that could not be read, '' when all were.

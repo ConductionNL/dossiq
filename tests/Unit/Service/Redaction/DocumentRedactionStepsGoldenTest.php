@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Redaction\FilinqRedaction
  * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
  * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
+ * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
  */
 class DocumentRedactionStepsGoldenTest extends TestCase {
 

@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
 const cases = manifest.pages.find((page) => page.id === 'Cases')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 describe('the Cases page names the case type an identifier filter means', () => {
 	it('labels caseTypeIdentifier as the case type, read by its identifier', () => {

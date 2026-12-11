@@ -48,7 +48,7 @@ namespace OCA\Dossiq\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\EvidenceMetadataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TranscriptionServiceInterface;
@@ -78,7 +78,7 @@ class FieldEvidenceController extends Controller {
 	 * @param EvidenceMetadataServiceInterface $metadata      Validates the capture and builds the record.
 	 * @param TranscriptionServiceInterface    $transcription Queues a voice memo to be transcribed.
 	 * @param SettingsServiceInterface         $settings      Register and schema resolution.
-	 * @param CaseAccessGuardInterface         $accessGuard   Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface         $accessGuard   Per-case authorization, failing closed.
 	 * @param IUserSession            $userSession   The session.
 	 *
 	 * @return void
@@ -90,7 +90,7 @@ class FieldEvidenceController extends Controller {
 		private readonly EvidenceMetadataServiceInterface $metadata,
 		private readonly TranscriptionServiceInterface $transcription,
 		private readonly SettingsServiceInterface $settings,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -268,7 +268,7 @@ class FieldEvidenceController extends Controller {
 			return false;
 		}
 
-		return $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+		return $this->accessGuard->allowsHandle(caseId: $caseId, user: $user);
 	}//end mayCapture()
 
 	/**

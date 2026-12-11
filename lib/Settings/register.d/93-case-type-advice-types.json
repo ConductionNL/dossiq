@@ -1,0 +1,50 @@
+{
+  "_note": "case-type-advice-types. The advice requests a case type knows, as board DqCaseType draws them on the Phases and tasks tab (Adviezen bij dit zaaktype): the advice type, whether it is mandatory, the advisory body that gives it by default and its default term. A mandatory one is placed on a case of the type as soon as the case is received (MandatoryAdviceOnReceiptListener); an optional one is asked for by hand and holds nothing up. A list on the case type rather than a schema of its own, like `variants`: the entries belong to the type, are copied with it and are versioned with it.",
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.72.0",
+        "properties": {
+          "adviceTypes": {
+            "type": "array",
+            "title": "Advice types",
+            "description": "Which advice requests a case of this type knows. A mandatory one is placed when the case is received and holds the step to the decision until its advice is in; an optional one is asked for by hand.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "title": "Advice type",
+                  "description": "What the advice is about, for example Brandveiligheid.",
+                  "maxLength": 255
+                },
+                "mandatory": {
+                  "type": "boolean",
+                  "title": "Mandatory",
+                  "description": "Placed on every case of this type when it is received, and holding the step to the decision until the advice is in.",
+                  "default": false
+                },
+                "advisoryBody": {
+                  "type": "string",
+                  "format": "uuid",
+                  "$ref": "advisoryBody",
+                  "title": "Default advisor",
+                  "description": "The advisory body a request of this type goes to unless the handler picks another."
+                },
+                "defaultTerm": {
+                  "type": "string",
+                  "title": "Default term",
+                  "description": "How long the advisor has, as an ISO 8601 period such as P4W. Empty means the instance's default advice term.",
+                  "pattern": "^P(\\d+W|\\d+D)$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

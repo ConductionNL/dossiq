@@ -33,6 +33,6 @@ describe('the bulk band of the case list in the simple profile', () => {
 	})
 
 	it('reads "zaken" in Dutch', () => {
-		expect(readJson('l10n', 'nl.json').translations.cases).toBe('zaken')
+		expect(readJson('l10n', 'source', 'nl.json').translations.cases).toBe('zaken')
 	})
 })

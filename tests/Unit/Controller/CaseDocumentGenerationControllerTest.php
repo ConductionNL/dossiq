@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\CaseDocumentGenerationController
  *
  * @uses \OCA\Dossiq\Service\Actions\ActionResult
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class CaseDocumentGenerationControllerTest extends TestCase {
 

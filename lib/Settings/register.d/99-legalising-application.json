@@ -1,0 +1,33 @@
+{
+  "_note": "dossiq#6065 (Ruben's decision, 8 Dec 2026): whether a violation is legalised is derived from a linked case, not typed by hand. A case type says its cases can legalise a violation (a permit application); a result type says it grants what the case asked for. CaseLegalisation reads both over the case's related cases. Optional; the versions move so an existing instance re-imports the schemas.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "caseType": {
+        "version": "1.74.0",
+        "properties": {
+          "legalisesViolations": {
+            "type": "boolean",
+            "default": false,
+            "title": "Legalises a violation",
+            "description": "A case of this type is an application that can legalise a violation (a permit application). When a case linked to an enforcement case is of this type, the enforcement advice says whether the violation is legalised, pending or refused."
+          }
+        }
+      },
+      "resultType": {
+        "version": "1.2.0",
+        "properties": {
+          "grantsRequest": {
+            "type": "boolean",
+            "default": false,
+            "title": "Grants the request",
+            "description": "A case closed with this result got what it asked for (the permit is granted). Read where a closed case's outcome matters to another case, such as whether a violation is legalised."
+          }
+        }
+      }
+    }
+  }
+}

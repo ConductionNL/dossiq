@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+ * @spec openspec/specs/burger-notifications/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\AcknowledgementController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\AcknowledgementService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -65,9 +65,9 @@ class AcknowledgementControllerContractTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -90,7 +90,7 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->acknowledgement = $this->createMock(originalClassName: AcknowledgementService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
 		$this->request = $this->createMock(originalClassName: IRequest::class);
 
@@ -139,14 +139,14 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesAnAnonymousReader(): void {
 		$anonymous = $this->createMock(originalClassName: IUserSession::class);
 		$anonymous->method('getUser')->willReturn(null);
 		$this->userSession = $anonymous;
 
-		$this->guard->expects($this->never())->method('hasCaseReadAccess');
+		$this->guard->expects($this->never())->method('allowsRead');
 		$this->acknowledgement->expects($this->never())->method('dutyFor');
 
 		$response = $this->controller()->duty(caseId: 'case-1');
@@ -159,10 +159,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesAUserWithoutReadAccess(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->acknowledgement->expects($this->never())->method('dutyFor');
 
 		$response = $this->controller()->duty(caseId: 'case-1');
@@ -176,10 +176,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyAnswersTheRecordedAcknowledgement(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->acknowledgement->expects($this->once())
 			->method('dutyFor')
 			->with('case-1')
@@ -197,10 +197,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testDutyRefusesWhenTheCaseCannotBeRead(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
+		$this->guard->method('allowsRead')->willReturn(true);
 		$this->acknowledgement->method('dutyFor')
 			->willThrowException(
 				new RefusedException(
@@ -227,10 +227,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetRefusesAUserWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->acknowledgement->expects($this->never())->method('recordMetAnotherWay');
 
 		$response = $this->controller()->recordMet(caseId: 'case-1');
@@ -244,10 +244,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetNamesWhoSaidSo(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->with('how', '')->willReturn('Confirmed by post on 14 September');
 		$this->acknowledgement->expects($this->once())
 			->method('recordMetAnotherWay')
@@ -266,10 +266,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetAnswersARefusalWithItsRuleAndSentence(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturn('');
 		$this->acknowledgement->method('recordMetAnotherWay')
 			->willThrowException(
@@ -298,10 +298,10 @@ class AcknowledgementControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/ontvangstbevestiging/specs/burger-notifications/spec.md
+	 * @spec openspec/specs/burger-notifications/spec.md
 	 */
 	public function testRecordMetHidesAnUnexpectedFailure(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturn('At the counter');
 		$this->acknowledgement->method('recordMetAnotherWay')
 			->willThrowException(new RuntimeException('SQLSTATE[HY000] connection refused on db-1'));

@@ -5,7 +5,6 @@
         "schemas": [
           "beschikking",
           "stateMachineLog",
-          "bezwaarTrigger",
           "mandateArrangement"
         ]
       }
@@ -14,7 +13,7 @@
       "beschikking": {
         "slug": "beschikking",
         "icon": "FileCertificateOutline",
-        "version": "1.2.0",
+        "version": "1.4.0",
         "x-schema-org": "schema:GovernmentPermit",
         "title": "Beschikking",
         "description": "Formal decision (Awb besluit) with full lifecycle: ontwerp -> akkoord-mandaat -> ondertekend -> verzonden -> ontvangen-bevestiging -> gearchiveerd. Immutable once ondertekend. State transitions are guarded by mandaat-verificatie (akkoord) and TSP-handtekening (onderteken) and logged via stateMachineLog.",
@@ -24,6 +23,147 @@
           "decisionType",
           "currentStatus"
         ],
+        "x-openregister-lifecycle": {
+          "field": "currentStatus",
+          "initial": "draft",
+          "transitions": {
+            "approve": {
+              "from": [
+                "draft"
+              ],
+              "to": "approved-mandate"
+            },
+            "approve-document": {
+              "from": [
+                "draft"
+              ],
+              "to": "approved"
+            },
+            "return-to-draft": {
+              "from": [
+                "approved-mandate",
+                "approved"
+              ],
+              "to": "draft"
+            },
+            "sign": {
+              "from": [
+                "approved-mandate",
+                "approved"
+              ],
+              "to": "signed"
+            },
+            "send": {
+              "from": [
+                "signed"
+              ],
+              "to": "sent"
+            },
+            "confirm-receipt": {
+              "from": [
+                "sent"
+              ],
+              "to": "received-confirmation"
+            },
+            "archive": {
+              "from": [
+                "sent",
+                "received-confirmation"
+              ],
+              "to": "archived"
+            }
+          },
+          "states": {
+            "signed": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "sent": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "received-confirmation": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            },
+            "archived": {
+              "refusesDelete": true,
+              "refusesDeleteMessage": "This beschikking has been signed and cannot be deleted. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead.",
+              "fields": {
+                "readOnly": [
+                  {
+                    "fields": [
+                      "rationale",
+                      "decision",
+                      "addressee",
+                      "decisionType",
+                      "legalRemediesClause",
+                      "feeAmount",
+                      "templateId",
+                      "reference",
+                      "supersedes"
+                    ],
+                    "message": "This beschikking has been signed and cannot be edited. Issue a wijzigingsbeschikking or an intrekkingsbeschikking instead."
+                  }
+                ]
+              }
+            }
+          }
+        },
         "properties": {
           "caseId": {
             "type": "string",
@@ -64,7 +204,8 @@
           "supersededBy": {
             "type": "string",
             "title": "Replaced by",
-            "description": "The beschikking that corrected or withdrew this one. Written once, and empty while this one is in force.",
+            "description": "The beschikking that corrected or withdrew this one. Written once (immutable: OpenRegister refuses any change after the first value), and empty while this one is in force.",
+            "immutable": true,
             "facetable": true
           },
           "templateId": {
@@ -90,6 +231,7 @@
             "enum": [
               "draft",
               "approved-mandate",
+              "approved",
               "signed",
               "sent",
               "received-confirmation",
@@ -235,8 +377,8 @@
             "title": "Mandate Granted",
             "description": "Point-in-time mandaat record captured at the akkoord step (ADR design D3)",
             "properties": {
-              "mandateSchemeId": { "type": "string", "title": "Mandate Regulation ID", "description": "Reference to the mandaatRegeling in effect at the time of approval" },
-              "mandateLevel": { "type": "string", "title": "Mandate Level", "description": "Authorization level used (e.g. consulent, afdelingsmanager)" },
+              "mandateSchemeId": { "type": "string", "title": "Mandate Regulation ID", "description": "The decidiq mandate allocation that authorised the approval" },
+              "mandateLevel": { "type": "string", "title": "Mandate Level", "description": "The mandate act decidiq checked, as the case type declares it for this kind of decision" },
               "approvedBy": { "type": "string", "title": "Approved by", "description": "Nextcloud UID of the approver" },
               "approvedDate": { "type": "string", "title": "Approval Date", "description": "Timestamp at which the mandate approval was recorded", "format": "date-time" }
             }
@@ -381,52 +523,6 @@
           }
         }
       },
-      "bezwaarTrigger": {
-        "slug": "bezwaarTrigger",
-        "icon": "Alarm",
-        "version": "1.0.1",
-        "searchable": false,
-        "x-schema-org": "schema:Schedule",
-        "title": "Bezwaar Trigger",
-        "description": "Scheduling record created when a beschikking is verzonden. Drives the daily BezwaarTermijnJob: when the bezwaartermijn lapses without a bezwaarschrift, archival is triggered.",
-        "type": "object",
-        "required": [
-          "decisionId",
-          "objectionTermEndDate"
-        ],
-        "properties": {
-          "decisionId": {
-            "type": "string",
-            "title": "Decision ID",
-            "description": "The beschikking this trigger belongs to",
-            "facetable": true
-          },
-          "announcementDate": { "type": "string", "title": "Announcement Date", "description": "Date the beschikking was publicly announced", "format": "date" },
-          "objectionTermEndDate": { "type": "string", "title": "Objection Period End Date", "description": "End date of the 6-week bezwaartermijn", "format": "date" },
-          "reminderDate": { "type": "string", "title": "Reminder Date", "description": "Reminder date, one week before the bezwaarTermijnEindDatum", "format": "date" },
-          "objectionReceived": {
-            "type": "boolean",
-            "title": "Objection Received",
-            "default": false,
-            "description": "Whether a bezwaarschrift has been received",
-            "facetable": true
-          },
-          "objectionCaseId": { "type": "string", "title": "Objection Case ID", "description": "Linked bezwaar case, if any" },
-          "archiveTriggerActive": {
-            "type": "boolean",
-            "title": "Archive Trigger Active",
-            "default": true,
-            "description": "Whether the archival trigger is still active",
-            "facetable": true
-          },
-          "archiveDate": {
-            "type": "string",
-            "title": "Archive Date",
-            "format": "date",
-            "description": "Date on which archival becomes due"
-          }
-        }
-      },
       "mandateArrangement": {
         "slug": "mandateArrangement",
         "icon": "AccountTieOutline",
@@ -480,7 +576,37 @@
         "processingDeadline": "P42D",
         "internalOrExternal": "extern",
         "confidentiality": "zaakvertrouwelijk",
-        "isDraft": false
+        "isDraft": false,
+        "initialStatus": "@ref:statusType:wmo-melding-melding-ontvangen"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "wmo-melding-melding-ontvangen"
+        },
+        "phase": "Ontvangst",
+        "name": "Melding ontvangen",
+        "description": "De melding is binnen en geregistreerd.",
+        "caseType": "@ref:caseType:wmo-melding",
+        "order": 1,
+        "isFinal": false,
+        "role": "intake",
+        "colour": "blue"
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "statusType",
+          "slug": "wmo-melding-afgehandeld"
+        },
+        "name": "Afgehandeld",
+        "description": "De melding is afgehandeld.",
+        "caseType": "@ref:caseType:wmo-melding",
+        "order": 7,
+        "isFinal": true,
+        "role": "closed",
+        "colour": "green"
       },
       {
         "@self": {
@@ -492,6 +618,7 @@
         "description": "Melding van een inwoner die hulp in het huishouden nodig heeft; toegekend bij beschikking Z/2026/04832/B01.",
         "identifier": "2026-4832",
         "caseType": "@ref:caseType:wmo-melding",
+        "status": "@ref:statusType:wmo-melding-afgehandeld",
         "startDate": "2026-02-19",
         "confidentiality": "zaakvertrouwelijk",
         "intakeChannel": "manual",

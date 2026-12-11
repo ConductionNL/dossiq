@@ -39,9 +39,9 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
 use OCP\AppFramework\Controller;
@@ -73,22 +73,22 @@ class CaseTermsController extends Controller {
 	 * @param IRequest $request Request.
 	 * @param CaseTermsServiceInterface $terms The four clocks on a case.
 	 * @param OpenWorkloadAgeServiceInterface $workload The age of what is still standing.
-	 * @param CaseAccessGuardInterface $guard The per-case check, asked of every endpoint below.
+	 * @param CaseAccessQuestionInterface $guard The per-case check, asked of every endpoint below.
 	 * @param IUserSession $userSession User session.
 	 * @param LoggerInterface $logger Logger.
 	 * @param AanvullingsverzoekServiceInterface $aanvullingen The request as a record.
-	 * @param AanvullingsverzoekResolutionServiceInterface $resolution The answer, item by item.
+	 * @param SupplementRequestResolutionInterface $resolution The answer, item by item.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly CaseTermsServiceInterface $terms,
 		private readonly OpenWorkloadAgeServiceInterface $workload,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly AanvullingsverzoekServiceInterface $aanvullingen,
-		private readonly AanvullingsverzoekResolutionServiceInterface $resolution,
+		private readonly SupplementRequestResolutionInterface $resolution,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -315,7 +315,9 @@ class CaseTermsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function aanvullingsverzoeken(string $caseId): JSONResponse {
-		$denied = $this->refuseUnlessSignedIn();
+		// The case's read guard, as on every sibling read: a caller who may not
+		// read the case got 200 with an empty list (cov-newman-5, 10 Dec).
+		$denied = $this->refuseUnlessMayRead(caseId: $caseId);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -435,7 +437,7 @@ class CaseTermsController extends Controller {
 			return $this->anonymous();
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['message' => 'You cannot read this case.', 'error' => 'case-read-refused'],
 				Http::STATUS_FORBIDDEN
@@ -463,7 +465,7 @@ class CaseTermsController extends Controller {
 			return $this->anonymous();
 		}
 
-		if ($this->guard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['message' => 'You cannot change this case.', 'error' => 'case-change-refused'],
 				Http::STATUS_FORBIDDEN

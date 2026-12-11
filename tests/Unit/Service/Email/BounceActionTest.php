@@ -52,6 +52,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Email\AuthenticationVerdict
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
+ * @uses \OCA\Dossiq\Service\Email\Bounce
+ * @uses \OCA\Dossiq\Service\Email\BounceSender
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
+ * @uses \OCA\Dossiq\Service\Email\MailMove
  */
 class BounceActionTest extends TestCase {
 

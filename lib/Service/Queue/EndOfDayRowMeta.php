@@ -49,6 +49,25 @@ class EndOfDayRowMeta {
 	private const SEPARATOR = ' · ';
 
 	/**
+	 * An id that is a uuid, the only kind one search by `_ids` can answer.
+	 */
+	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+
+	/**
+	 * Objects read ahead for this request's rows, by schema and uuid.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $read = [];
+
+	/**
+	 * The case each task row is on, by task id, read once per request.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $taskCases = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settings The app's OpenRegister configuration.
@@ -75,10 +94,7 @@ class EndOfDayRowMeta {
 	 */
 	public function factsOf(array $item): array {
 		$task = (($item['subjectType'] ?? '') === 'task');
-		$caseId = (string)($item['subjectId'] ?? '');
-		if ($task === true) {
-			$caseId = $this->caseOfTask(taskId: $caseId);
-		}
+		$caseId = $this->caseIdOf(item: $item);
 
 		$case = $this->objectData(id: $caseId, schema: $this->config(key: 'case_schema', default: 'case'));
 		$status = '';
@@ -94,6 +110,42 @@ class EndOfDayRowMeta {
 			'caseTitle' => trim((string)($case['title'] ?? '')),
 		];
 	}//end factsOf()
+
+	/**
+	 * Read the cases of these rows in one search and their status types in a
+	 * second, so the row lines that follow do not read them one by one. What
+	 * the searches do not answer is left to the per-row read; a store that
+	 * cannot search leaves every row to it.
+	 *
+	 * @param array<int, array<string, mixed>> $items The queue items the rows are of.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	public function prime(array $items): void {
+		$objectService = $this->settings->getObjectService();
+		if ($objectService === null
+			|| (method_exists($objectService, 'searchObjects') === false && method_exists($objectService, 'searchObjectsBySlug') === false)
+		) {
+			return;
+		}
+
+		$caseSchema = $this->config(key: 'case_schema', default: 'case');
+		$caseIds = array_map(fn (array $item): string => $this->caseIdOf(item: $item), $items);
+		$cases = $this->readAhead(objectService: $objectService, schema: $caseSchema, ids: $caseIds);
+
+		$statusIds = [];
+		foreach ($cases as $case) {
+			$statusIds[] = (string)($case['status'] ?? '');
+		}
+
+		$this->readAhead(
+			objectService: $objectService,
+			schema: $this->config(key: 'status_type_schema', default: 'statusType'),
+			ids: $statusIds
+		);
+	}//end prime()
 
 	/**
 	 * The line under an open row: "2026-4836 · In behandeling", or for a task
@@ -138,6 +190,72 @@ class EndOfDayRowMeta {
 	}//end recordedLine()
 
 	/**
+	 * The case a row is about: a case row's own id, a task row's case.
+	 *
+	 * @param array<string, mixed> $item The queue item.
+	 *
+	 * @return string The case id, '' when unknown.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	private function caseIdOf(array $item): string {
+		$id = (string)($item['subjectId'] ?? '');
+		if (($item['subjectType'] ?? '') !== 'task') {
+			return $id;
+		}
+
+		if (array_key_exists($id, $this->taskCases) === false) {
+			$this->taskCases[$id] = $this->caseOfTask(taskId: $id);
+		}
+
+		return $this->taskCases[$id];
+	}//end caseIdOf()
+
+	/**
+	 * Read the objects of one schema by their uuids in one search and keep
+	 * them for objectData().
+	 *
+	 * @param object             $objectService OpenRegister's object service.
+	 * @param string             $schema        The schema.
+	 * @param array<int, string> $ids           The ids; non-uuids and ids already read are skipped.
+	 *
+	 * @return array<int, array<string, mixed>> The objects found.
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	private function readAhead(object $objectService, string $schema, array $ids): array {
+		$wanted = [];
+		foreach ($ids as $id) {
+			if (preg_match(self::UUID, $id) === 1 && isset($this->read[$schema . '/' . $id]) === false) {
+				$wanted[$id] = $id;
+			}
+		}
+
+		if ($wanted === []) {
+			return [];
+		}
+
+		// A store that fails to answer is an error here as in the per-row read.
+		$rows = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $this->config(key: 'register', default: 'dossiq'),
+			schema: $schema,
+			filters: ['_ids' => array_values($wanted), '_limit' => count($wanted)]
+		);
+
+		$found = [];
+		foreach ($rows as $row) {
+			$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
+			if (isset($wanted[$id]) === true) {
+				$this->read[$schema . '/' . $id] = $row;
+				$found[] = $row;
+			}
+		}
+
+		return $found;
+	}//end readAhead()
+
+	/**
 	 * The uuid of the case a task is on, '' when the engine does not say.
 	 *
 	 * @param string $taskId The task.
@@ -156,7 +274,8 @@ class EndOfDayRowMeta {
 	}//end caseOfTask()
 
 	/**
-	 * A register object's data, [] when it does not exist.
+	 * A register object's data, [] when it does not exist; read ahead by
+	 * prime() when it was.
 	 *
 	 * @param string $id     The uuid.
 	 * @param string $schema The schema.
@@ -164,6 +283,10 @@ class EndOfDayRowMeta {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(string $id, string $schema): array {
+		if (isset($this->read[$schema . '/' . $id]) === true) {
+			return $this->read[$schema . '/' . $id];
+		}
+
 		$objectService = $this->settings->getObjectService();
 		if ($id === '' || $objectService === null) {
 			return [];

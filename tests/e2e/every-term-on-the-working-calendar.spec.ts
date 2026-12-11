@@ -22,7 +22,7 @@
  * WHAT THIS SUITE DOES NOT ASSERT. The `rollToWorkingDay` false half of the
  * fixture pairs. That flag is declared by `terms-on-the-engine-calendar` and
  * is not on a definition yet, so the raw half is pinned in
- * `tests/Unit/Service/DecisionDocument/ObjectionTermSchedulerTest.php` and
+ * `tests/Unit/Service/DecisionDocument/ObjectionTermDatesTest.php` and
  * `tests/Unit/Service/TermijnTimerRollTest.php` instead, both by name.
  */
 
@@ -33,11 +33,13 @@ import {
 	cleanupRunObjects,
 	createObject,
 	deleteObject,
+	FIXTURE_SCHEMAS,
 	getRequestToken,
 	objectId,
 	RUN_PREFIX,
 	seedCase,
 	seedSuspendableCaseType,
+	trackCreatedObject,
 } from './helpers/fixtures.ts'
 
 /** The app's own API, which is the door a handler's action goes through. */
@@ -63,7 +65,10 @@ test.describe('Every statutory term lands on a working day', () => {
 		for (const id of seededTerms) {
 			await deleteObject(api, token, 'deadlineInstance', id)
 		}
-		await cleanupRunObjects(api, token)
+		// The notice registered through the app's own endpoint, and the penalty
+		// calculation it starts, are tracked by id in the test; swept first,
+		// before the term and case they name.
+		await cleanupRunObjects(api, token, ['penaltyPaymentCalculation', 'noticeOfDefault', ...FIXTURE_SCHEMAS])
 		await api.dispose()
 	})
 
@@ -219,6 +224,11 @@ test.describe('Every statutory term lands on a working day', () => {
 			registered.status,
 			`the notice must be accepted: ${JSON.stringify(registered.body)}`,
 		).toBeLessThan(300)
+		// Created by the app, not by a fixture helper: without these two lines
+		// the notice outlived its case, and /termijn-dashboard then listed a
+		// notice with no case (found by a live sweep, 8 Dec 2026).
+		trackCreatedObject('noticeOfDefault', String(registered.body?.id ?? registered.body?.uuid ?? ''))
+		trackCreatedObject('penaltyPaymentCalculation', String(registered.body?.penaltyPaymentCalculation?.id ?? registered.body?.penaltyPaymentCalculation?.uuid ?? ''))
 		expect(
 			registered.body?.gevalideerd,
 			'the notice must be valid, or no calculation is created and the date below would be undefined',

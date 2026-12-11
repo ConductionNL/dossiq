@@ -44,6 +44,7 @@ use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\Ip\IFactory;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use WeakMap;
@@ -89,14 +90,15 @@ class ApiCredentialResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param ZgwJwtValidator $jwtValidator   Decodes and verifies a bearer JWT.
-	 * @param SettingsService $settings       Reads the certificate header setting.
-	 * @param IConfig         $config         Reads Nextcloud's `trusted_proxies`.
-	 * @param IFactory        $ipFactory      Matches an address against a proxy range.
-	 * @param IUserManager    $userManager    Finds the consumer's user.
-	 * @param IUserSession    $userSession    Binds the consumer's user.
-	 * @param LoggerInterface $logger         Logger.
-	 * @param object|null     $consumerMapper OpenRegister's ConsumerMapper; looked up on first use when null.
+	 * @param ZgwJwtValidator    $jwtValidator    Decodes and verifies a bearer JWT.
+	 * @param SettingsService    $settings        Reads the certificate header setting.
+	 * @param IConfig            $config          Reads Nextcloud's `trusted_proxies`.
+	 * @param IFactory           $ipFactory       Matches an address against a proxy range.
+	 * @param IUserManager       $userManager     Finds the consumer's user.
+	 * @param IUserSession       $userSession     Binds the consumer's user.
+	 * @param LoggerInterface    $logger          Logger.
+	 * @param ContainerInterface $container       Finds OpenRegister's ConsumerMapper on first use.
+	 * @param object|null        $consumerMapper  OpenRegister's ConsumerMapper; looked up on first use when null.
 	 */
 	public function __construct(
 		private readonly ZgwJwtValidator $jwtValidator,
@@ -106,6 +108,7 @@ class ApiCredentialResolver {
 		private readonly IUserManager $userManager,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ContainerInterface $container,
 		?object $consumerMapper = null,
 	) {
 		$this->consumerMapper = $consumerMapper;
@@ -323,7 +326,7 @@ class ApiCredentialResolver {
 	 *
 	 * @return string The connecting address, '' when unknown.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function remoteAddress(IRequest $request): string {
 		return (string)($request->server['REMOTE_ADDR'] ?? '');
@@ -338,7 +341,7 @@ class ApiCredentialResolver {
 	 */
 	private function consumers(): array {
 		try {
-			$this->consumerMapper ??= \OC::$server->get('OCA\OpenRegister\Db\ConsumerMapper');
+			$this->consumerMapper ??= $this->container->get('OCA\OpenRegister\Db\ConsumerMapper');
 			return array_values((array)$this->consumerMapper->findAll());
 		} catch (Throwable $e) {
 			// No OpenRegister, or its consumers cannot be read: refuse, never pass.

@@ -10,7 +10,7 @@
  * to leave open. Both look like a working wizard until somebody installs the
  * app on a fresh instance and cannot get past it.
  *
- * @spec openspec/changes/first-run-and-the-tour/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 import fs from 'fs'
@@ -152,7 +152,7 @@ describe('the screen an administrator reads it on', () => {
 		expect(tab).toContain("{{ t('dossiq', item.title) }}")
 		expect(tab).toContain("{{ t('dossiq', item.body) }}")
 		expect(tab.indexOf('first-run-tab__body')).toBeLessThan(tab.indexOf('class="first-run-tab__state"'))
-		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		for (const item of readiness.items) {
 			expect(nl[item.title], item.id).toBeTruthy()
 			expect(nl[item.body], item.id).toBeTruthy()

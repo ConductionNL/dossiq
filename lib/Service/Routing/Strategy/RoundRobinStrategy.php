@@ -32,6 +32,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\Routing\PoolMembership;
 use OCA\Dossiq\Service\Routing\RoutingStrategyInterface;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Round-robin strategy.
@@ -58,6 +59,7 @@ class RoundRobinStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function name(): string {
 		return 'round-robin';
 	}//end name()
@@ -76,6 +78,7 @@ class RoundRobinStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function resolve(array $rule, array $case, array $roles): array {
 		$participants = $this->rotationFor(rule: $rule, roles: $roles);
 		if (count($participants) === 0) {

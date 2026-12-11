@@ -12,7 +12,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const board = manifest.pages.find((page) => page.id === 'FeaturesRoadmap').config.board
 
 describe('the features and roadmap page', () => {

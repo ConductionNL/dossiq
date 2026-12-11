@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use Throwable;
  * Refuses a case at intake and records its admissibility verdict, each answered as such.
  *
  * @spec openspec/specs/kcc-routing/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class CaseIntakeActs {
 
@@ -51,7 +51,7 @@ class CaseIntakeActs {
 	 * @param AdmissibilityJudgementInterface $admissibility The admissibility verdict at intake.
 	 * @param LoggerInterface                 $logger        Logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly RefusalOutcomeInterface $refusal,
@@ -70,7 +70,7 @@ class CaseIntakeActs {
 	 * @return JSONResponse The refusal record, or the refusal of the refusal.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function refuseCase(string $caseId, string $reason, IUser $user): JSONResponse {
 		try {
@@ -104,7 +104,7 @@ class CaseIntakeActs {
 	 * @return JSONResponse What was recorded, or the refusal.
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function recordAdmissibility(string $caseId, array $judgement): JSONResponse {
 		try {

@@ -63,15 +63,21 @@ const stubs = {
  * @param {object} answers What each read answers.
  * @return {void}
  */
-function answer({ assessed = [], kase = null, letter = undefined } = {}) {
+function answer({ assessed = [], kase = null, letter = undefined, grounds = undefined, total = undefined } = {}) {
 	axios.get.mockImplementation((url, config) => {
 		const u = String(url)
+		if (u.endsWith(`/apps/dossiq/api/cases/${CASE_ID}/document-assessments`) && total !== undefined) {
+			return Promise.resolve({ data: { count: total, outstanding: 0, documents: [] } })
+		}
 		if (u.endsWith(`/apps/dossiq/api/cases/${CASE_ID}/document-assessments/outstanding`)) {
 			return Promise.resolve({ data: { documents: [] } })
 		}
 		if (u.endsWith('/apps/openregister/api/objects/dossiq/assessment')) {
 			expect(config.params).toEqual({ caseRef: CASE_ID, _limit: 500 })
 			return Promise.resolve({ data: { results: assessed } })
+		}
+		if (u.endsWith('/apps/openregister/api/objects/dossiq/wooRefusalGround') && grounds !== undefined) {
+			return Promise.resolve({ data: { results: grounds } })
 		}
 		if (u.endsWith(`/apps/openregister/api/objects/dossiq/case/${CASE_ID}`)) {
 			return Promise.resolve({ data: kase })
@@ -106,6 +112,27 @@ afterEach(() => {
 })
 
 describe('AssessmentDecisionDialog, further paths', () => {
+	it('says no documents were gathered and offers nothing to save on a case without documents (#5389)', async () => {
+		answer({ total: 0, kase: { identifier: '2026-4856' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(true)
+		expect(w.vm.canSave).toBe(false)
+	})
+
+	it('lets a case without documents be decided once it records that nothing was found', async () => {
+		answer({ total: 0, kase: { identifier: '2026-4856', documentSearchOutcome: 'nothing_found', documentSearchNote: 'Searched the mail archive.' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(false)
+		expect(w.vm.nothingToDecideOn).toBe(false)
+	})
+
+	it('does not block when the case has documents, all assessed', async () => {
+		answer({ total: 3, kase: { identifier: '2026-4856' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(false)
+		expect(w.vm.nothingToDecideOn).toBe(false)
+	})
+
 	it('reads the case from the route when handed an unresolved token, and proposes the one outcome used', async () => {
 		answer({
 			assessed: [
@@ -124,6 +151,21 @@ describe('AssessmentDecisionDialog, further paths', () => {
 		expect([w.find('.cn-dialog').attributes('data-eyebrow'), w.vm.heading]).toEqual(['Decide request', 'Decide request'])
 	})
 
+	it('names each refusal ground from the catalogue, and keeps a code it does not know bare (DqDecision)', async () => {
+		answer({
+			assessed: [
+				{ verdict: 'open', weigeringsgronden: ['5.1.2.e', { code: '5.2' }] },
+				{ verdict: 'open', weigeringsgronden: ['5.1.2.e'] },
+			],
+			grounds: [{ code: '5.1.2.e', label: 'Eerbiediging van de persoonlijke levenssfeer' }, { code: '5.1.1.c' }],
+		})
+		const w = await build({ assessments: SOURCE, classifications: CLASSIFICATIONS })
+		expect(w.findAll('.assessment-decision__chip').map((c) => c.text())).toEqual([
+			'5.1.2.e Eerbiediging van de persoonlijke levenssfeer · %n documents',
+			'5.2 · %n document',
+		])
+	})
+
 	it('without configuration says the counts are not shown and reads no letter', async () => {
 		answer()
 		const w = await build()
@@ -132,6 +174,8 @@ describe('AssessmentDecisionDialog, further paths', () => {
 		expect(w.find('.assessment-decision__chip').exists()).toBe(false)
 		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
 			`/index.php/apps/dossiq/api/cases/${CASE_ID}/document-assessments/outstanding`,
+			// The documents under review, to tell "none gathered" from "all assessed" (#5389).
+			`/index.php/apps/dossiq/api/cases/${CASE_ID}/document-assessments`,
 			`/index.php/apps/openregister/api/objects/dossiq/case/${CASE_ID}`,
 		])
 		expect(byId(w, 'letter').exists()).toBe(false)

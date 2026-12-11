@@ -50,7 +50,7 @@ class BootRegistrar {
 	 * @spec openspec/specs/bezwaar-lifecycle/spec.md
 	 */
 	public function boot(IEventDispatcher $dispatcher, $server): void {
-		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ObjectionSubscriptionRegistrar(container: $server))->subscribe(dispatcher: $dispatcher);
 		(new MapCspRegistrar())->register(server: $server);
 	}//end boot()
 }//end class

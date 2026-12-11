@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const view = fs.readFileSync(path.join(ROOT, 'src/views/settings/ShippedConfiguration.vue'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the shipped configuration state', () => {
 	it('is a pill per state', () => {

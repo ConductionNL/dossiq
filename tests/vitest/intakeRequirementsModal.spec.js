@@ -37,9 +37,9 @@ function control(name) {
 	})
 }
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
-	NcModal: control('NcModal'),
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
@@ -165,7 +165,7 @@ describe('IntakeRequirementsModal', () => {
 			props: { declaration: {} },
 		})
 
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		wrapper.findAllComponents({ name: 'NcButton' })[0].vm.$emit('click')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)

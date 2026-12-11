@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\MigrateWorkflowDefinitions;
+use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Workflow\BackfilledTemplateLabels;
 use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
@@ -54,6 +55,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Workflow\BackfilledTemplateShape
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
 class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 
@@ -282,6 +285,7 @@ class MigrateWorkflowDefinitionsLabelsTest extends TestCase {
 				$this->createMock(WorkflowDefinitionRepository::class),
 				$this->createMock(LoggerInterface::class),
 			),
+			jsonProperties: new JsonEncodedStringProperties(),
 		);
 		$step->run($this->createMock(IOutput::class));
 	}//end runStep()

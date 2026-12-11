@@ -37,7 +37,7 @@ use DateTimeImmutable;
  * under: both follow from the reason and the reminder number it carries.
  *
  * @spec openspec/specs/termijn-pause-extension/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class PauseStep {
 
@@ -110,7 +110,7 @@ final class PauseStep {
 	 * @return string The sentence.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function chasedSentence(): string {
 		$name = trim((string)$this->reason['name']);
@@ -129,7 +129,7 @@ final class PauseStep {
 	 * @return string The sentence.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function escalatedSentence(int $sent): string {
 		$sentence = 'No reply after ' . $sent . ' reminders.';
@@ -147,7 +147,7 @@ final class PauseStep {
 	 * @return string The basis, Awb 4:5 when the reason declares none.
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function basis(): string {
 		$basis = trim((string)$this->reason['legalBasis']);

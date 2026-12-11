@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Dashboard;
 
+use Override;
+
 /**
  * Dashboard widget showing deadline alerts for cases.
  *
@@ -44,6 +46,7 @@ class DeadlineAlertsWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getId(): string {
 		// FROZEN at the old app-id prefix — see CasesOverviewWidget::getId().
 		return 'procest_deadline_alerts_widget';
@@ -57,6 +60,7 @@ class DeadlineAlertsWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Deadline signals');
 	}//end getTitle()
@@ -69,6 +73,7 @@ class DeadlineAlertsWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getOrder(): int {
 		return 11;
 	}//end getOrder()

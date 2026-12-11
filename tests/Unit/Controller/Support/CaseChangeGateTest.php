@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
@@ -39,8 +39,8 @@ final class CaseChangeGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedCallerIsStopped(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$guard->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('not yours'));
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('not yours'));
 
 		$this->expectException(exception: OCSForbiddenException::class);
 
@@ -55,8 +55,8 @@ final class CaseChangeGateTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
 	 */
 	public function testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller(): void {
-		$refusing = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$refusing->method('assertCaseMutationAccess')->willThrowException(new OCSForbiddenException('not yours'));
+		$refusing = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$refusing->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException('not yours'));
 		$user = $this->createMock(originalClassName: IUser::class);
 
 		$refusal = (new CaseChangeGate(caseAccessGuard: $refusing))->refusal(caseId: 'c-1', user: $user);
@@ -64,8 +64,8 @@ final class CaseChangeGateTest extends TestCase {
 		$this->assertSame(expected: 403, actual: $refusal->getStatus());
 		$this->assertSame(expected: ['error' => 'Not authorized'], actual: $refusal->getData());
 
-		$allowing = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$allowing->expects($this->once())->method('assertCaseMutationAccess')->with('c-1', $user);
+		$allowing = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$allowing->expects($this->once())->method('assertAllowsHandle')->with('c-1', $user);
 		$this->assertNull(actual: (new CaseChangeGate(caseAccessGuard: $allowing))->refusal(caseId: 'c-1', user: $user));
 	}//end testTheRefusalIsA403AnswerAndNoneForAnAllowedCaller()
 }//end class

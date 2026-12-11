@@ -1,0 +1,42 @@
+{
+  "_note": "document-clearance-declared-on-the-schema 1.1 (or-12 classification-clearance 6.1, first half): the informatieobject schema declares its clearance rule for OpenRegister (x-openregister-classification), so OpenRegister's own object API enforces the same vertrouwelijkheidaanduiding hierarchy dossiq's InformatieobjectAccessGuard enforces today. The eight ZGW levels from openbaar to zeer_geheim, read from vertrouwelijkheidaanduiding; administrators at the top (administratorClearance top, as the guard does); a public share refused at or above vertrouwelijk (the guard's PUBLISH_THRESHOLD); and the floor read from the document type's own vertrouwelijkheidaanduiding behind the informatieobjecttype reference (the guard's isClassificationAllowed). clearances and default ship empty and intern: DocumentClearanceProjector writes the tenant's dossier_clearance_group_map and dossier_default_clearance into the block after every register import and on every settings save, so the two rules give the same answer (design D-2). informatieobject moves to 1.8.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "informatieobject": {
+        "version": "1.8.0",
+        "configuration": {
+          "x-openregister-classification": {
+            "property": "vertrouwelijkheidaanduiding",
+            "levels": [
+              "openbaar",
+              "beperkt_openbaar",
+              "intern",
+              "zaakvertrouwelijk",
+              "vertrouwelijk",
+              "confidentieel",
+              "geheim",
+              "zeer_geheim"
+            ],
+            "default": "intern",
+            "clearances": [],
+            "administratorClearance": "top",
+            "ceilings": [
+              {
+                "scope": "public",
+                "atOrAbove": "vertrouwelijk"
+              }
+            ],
+            "floor": {
+              "property": "vertrouwelijkheidaanduiding",
+              "sourceRelation": "informatieobjecttype"
+            }
+          }
+        }
+      }
+    }
+  }
+}

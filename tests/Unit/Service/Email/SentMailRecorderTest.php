@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SentMailRecorder.
  *
  * @covers \OCA\Dossiq\Service\Email\SentMailRecorder
+ * @uses \OCA\Dossiq\Service\Email\SentCaseMail
  */
 final class SentMailRecorderTest extends TestCase {
 
@@ -104,6 +105,7 @@ final class SentMailRecorderTest extends TestCase {
 						'sender' => 'zaken@gemeente.test',
 					],
 					'public',
+					[],
 					[],
 				],
 			],

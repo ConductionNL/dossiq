@@ -56,7 +56,7 @@ interface AuthResolverObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\WorkflowStepAuthorizationResolver
  *
- * @spec openspec/changes/migrate-role-routing-to-or-rbac/tasks.md#P-6.1
+ * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-6.1
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */

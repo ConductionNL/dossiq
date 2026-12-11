@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermKind;
 use Throwable;
+use Override;
 
 /**
  * Lists the statutory terms that end first.
@@ -80,6 +81,7 @@ class TermsEndingFirst implements TermsEndingFirstInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/termijn-reporting/spec.md#requirement-the-term-dashboard-lists-the-terms-that-end-first
 	 */
+	#[Override]
 	public function list(int $limit = self::DEFAULT_LIMIT, ?DateTimeImmutable $now = null): array {
 		$store = $this->termStore();
 		if ($store === null) {
@@ -160,7 +162,7 @@ class TermsEndingFirst implements TermsEndingFirstInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isRunningStatutory(array $instance): bool {
 		$end = (string)($instance['endDateCurrent'] ?? ($instance['endDateCalculated'] ?? ''));

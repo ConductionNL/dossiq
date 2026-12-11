@@ -567,17 +567,19 @@ describe('attributes are in folders', () => {
 	})
 
 	it('shows the category as a column too', () => {
-		expect(attributes().config.columns).toContain('category')
-		expect(attributes().config.columns).toContain('name')
+		const keys = attributes().config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		expect(keys).toContain('category')
+		expect(keys).toContain('name')
 	})
 
 	it('binds every column to a property the schema declares', () => {
 		const properties = Object.keys(schema('propertyDefinition').properties)
 		for (const column of attributes().config.columns) {
+			const key = typeof column === 'string' ? column : column.key
 			expect(
 				properties,
-				`${column} is a propertyDefinition property`,
-			).toContain(column)
+				`${key} is a propertyDefinition property`,
+			).toContain(key)
 		}
 	})
 
@@ -673,7 +675,7 @@ describe('the header actions', () => {
 	const action = (id) =>
 		page('CaseTypeDetail').config.headerActions.find((entry) => entry.id === id)
 
-	it('offers Export, Import, Duplicate, New version, Deprecate and Publish', () => {
+	it('offers Export, Import, Duplicate, New version, Deprecate, Withdraw, Restore and Publish', () => {
 		// Sentence case throughout, and the order is the one an author meets
 		// them in: what the type IS, then what to do with it, then the two acts
 		// that make the next version and close the last one.
@@ -685,6 +687,8 @@ describe('the header actions', () => {
 			'Duplicate',
 			'New version',
 			'Deprecate',
+			'Withdraw',
+			'Restore',
 			'Publish',
 		])
 	})

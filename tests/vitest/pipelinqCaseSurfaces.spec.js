@@ -11,7 +11,7 @@
  * preference is never a choice, and a refusal reaches the handler with its
  * reason.
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 
 import { fillTemplate } from '@conduction/nextcloud-vue/src/utils/fillTemplate.js'

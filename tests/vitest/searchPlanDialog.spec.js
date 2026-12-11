@@ -129,6 +129,7 @@ async function mountDialog(plan = null) {
 		global: {
 			stubs: {
 				NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],
@@ -306,6 +307,14 @@ describe('SearchPlanDialog', () => {
 				'/apps/openregister/api/objects/dossiq/wooSearchPlan/plan-1/audit-trails',
 			),
 		)
+	})
+
+	it('keeps each custodian row\'s Remove button from shrinking (#5381)', async () => {
+		const { wrapper } = await mountDialog()
+		await wrapper.vm.$nextTick()
+		const row = wrapper.find('.woo-search-plan__custodian')
+		expect(row.exists()).toBe(true)
+		expect(row.find('.woo-search-plan__remove').text()).toBe('Remove')
 	})
 
 	it('fills the form from a partial plan and from none', async () => {

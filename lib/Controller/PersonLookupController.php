@@ -77,15 +77,15 @@ class PersonLookupController extends Controller {
 		}
 
 		try {
-			$people = $this->lookup->find(user: $user, bsn: (string)$this->request->getParam('term', ''));
+			$answer = $this->lookup->findWithRegistry(user: $user, bsn: (string)$this->request->getParam('term', ''));
 		} catch (Throwable) {
 			return new JSONResponse(['message' => 'The lookup could not be completed. Try again later.'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		if ($people === null) {
+		if ($answer === null) {
 			return new JSONResponse(['message' => 'You may not look a citizen up by BSN.'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse(['results' => $people, 'total' => count($people)]);
+		return new JSONResponse($answer + ['total' => count($answer['results'])]);
 	}//end lookup()
 }//end class

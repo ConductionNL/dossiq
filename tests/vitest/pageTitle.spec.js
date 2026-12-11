@@ -128,7 +128,7 @@ describe('pageTitleFor on a list narrowed to one case type', () => {
 	it('has the fallback name in both catalogues', () => {
 		const read = (lang) =>
 			JSON.parse(
-				readFileSync(resolve(here, `../../l10n/${lang}.json`), 'utf8'),
+				readFileSync(resolve(here, `../../l10n/source/${lang}.json`), 'utf8'),
 			).translations
 		expect(read('en')[FILTERED_CASES_TITLE]).toBe(FILTERED_CASES_TITLE)
 		expect(read('nl')[FILTERED_CASES_TITLE]).toBe('Zaken van één zaaktype')

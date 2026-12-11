@@ -144,7 +144,7 @@ class TenantOnboardingController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-07-onboarding-workflow/tasks.md
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function initialise(string $tenantId): JSONResponse {

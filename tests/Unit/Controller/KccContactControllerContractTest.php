@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * Wire-contract tests for the KccContactController callback endpoints.
  *
  * @covers \OCA\Dossiq\Controller\KccContactController
+ * @uses \OCA\Dossiq\Service\Kcc\KccCaller
  */
 class KccContactControllerContractTest extends TestCase {
 

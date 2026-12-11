@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Controller\Support;
  * What a compose request names: its template and the fields it sets.
  *
  * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ComposeRequestBody {
 
@@ -55,7 +55,7 @@ final class ComposeRequestBody {
 	 * @return string|null The template id.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function templateId(): ?string {
 		$templateId = null;
@@ -72,7 +72,7 @@ final class ComposeRequestBody {
 	 * @return array<string, mixed> The fields to merge.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fields(): array {
 		$overrides = (array)($this->body['addressee'] ?? []);

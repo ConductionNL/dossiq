@@ -19,6 +19,7 @@
                 "bottlenecks": [],
                 "dwellHeatmap": {
                     "columns": [],
+                    "labels": [],
                     "rows": []
                 },
                 "transitionMatrix": [],
@@ -126,6 +127,10 @@
                         "2026-W10",
                         "2026-W11"
                     ],
+                    "labels": [
+                        "2026 W10",
+                        "W11"
+                    ],
                     "rows": [
                         {
                             "statusId": "st-rev",
@@ -185,6 +190,7 @@
                 "bottlenecks": [],
                 "dwellHeatmap": {
                     "columns": [],
+                    "labels": [],
                     "rows": []
                 },
                 "transitionMatrix": [

@@ -306,7 +306,9 @@ document not yet joined to a case. Range handling and clearance gating are uncha
 
 #### Scenario: REQ-ZAK-009b Download blocked when user lacks clearance
 - **GIVEN** a document with `vertrouwelijkheidaanduiding` geheim
-- **WHEN** a user below that clearance requests the download
+- **WHEN** a signed-in user below that clearance requests the case page's download
+  `GET /api/informatieobjecten/{uuid}/download` (the ZGW URL is for ZGW clients with a token;
+  Nextcloud's CORS handling signs a session user out there)
 - **THEN** the response MUST be 403, whichever folder the file is in
 
 ### Requirement: REQ-ZAK-010 Existing linked files MUST be back-filled with ZGW informatieobject metadata
@@ -453,7 +455,7 @@ that matched nothing cannot report success.
 
 An `informatieobject` SHALL carry `keywords`, an optional list of free-text
 strings of at most 64 characters each, declared facetable on the schema
-(`lib/Settings/register.d/70-document-zaakdossier.json`). A keyword carries no
+(`lib/Settings/register.d/70-documents-of-the-case.json`). A keyword carries no
 confidentiality default and no type: a document has one type and any number of
 keywords. A handler SHALL edit them in the Document properties dialog that the
 Files tab offers on every file row (`src/modals/DocumentMetadataDialog.vue`,
@@ -724,12 +726,18 @@ The Files tab on a case SHALL offer, next to the name, the columns board DqCaseD
 
 ### Requirement: The Viewer loads with an object's page, not with every page
 
-A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, so the Viewer reaches the page once the bundle opens an object's page. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
+A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surfaces page SHALL dispatch it beside the Files app's additional-scripts event, and the bundle SHALL fetch that page when a files browser mounts on an object's page (nextcloud-vue's CnFilesBrowser emits `cn:files:surfaces-needed`; the bundle answers with `cn:files:surfaces-loaded` once the scripts ran), not on every object page it opens. A file opened before the Viewer has loaded SHALL open through the library's fallback (in-page preview, a new tab or the Files app).
 
 #### Scenario: A list page carries no viewer scripts
 - **GIVEN** the Cases list
 - **WHEN** it loads
 - **THEN** the page SHALL NOT carry the viewer, text viewer or PDF viewer scripts
+
+#### Scenario: A case page loads the files surfaces when its Files tab opens
+- **GIVEN** a case's page whose files sit in its Files tab
+- **WHEN** the page loads
+- **THEN** the bundle SHALL NOT fetch the files surfaces
+- **AND** when the handler opens the Files tab, it SHALL fetch them once
 
 #### Scenario: A case page gets the Viewer
 - **GIVEN** a case's page with a files tab

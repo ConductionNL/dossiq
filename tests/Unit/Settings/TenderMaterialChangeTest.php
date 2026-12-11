@@ -158,6 +158,8 @@ class TenderMaterialChangeTest extends TestCase {
 			['tender' => '@objectId', 'state' => 'confirmed', 'isMaterialChange' => true],
 			$banner['content']['visibleWhen']['source']['filter']
 		);
+		// The newest flagging notice decides: shown while its change is not the one waived.
+		$this->assertSame(['field' => 'materialChangeOpen', 'op' => 'eq', 'value' => true], array_intersect_key($banner['content']['visibleWhen'], ['field' => 1, 'op' => 1, 'value' => 1]));
 
 		$create = $banner['content']['actions'][0];
 		$this->assertSame('open-modal', $create['type']);
@@ -168,5 +170,35 @@ class TenderMaterialChangeTest extends TestCase {
 			$create['props']['values']
 		);
 		$this->assertStringContainsString("CreateRecordDialog: {", (string)file_get_contents(self::ROOT . '/src/registry.js'));
+
+		// Board 'Toch zonder rectificatie (motivering verplicht)': the reason is
+		// required and is stored on the notice with the change it was given for.
+		$waive  = $banner['content']['actions'][1];
+		$config = $waive['props']['config'];
+		$this->assertSame('CnActionDialog', $waive['target']);
+		$this->assertSame('@subject.id', $waive['props']['objectId']);
+		$this->assertTrue($config['reason']['required']);
+		$this->assertSame('materialChangeWaiverReason', $config['reason']['field']);
+		$this->assertSame('PATCH', $config['confirm']['request']['method']);
+		$this->assertSame(['materialChangeWaivedSummary' => '{materialChangeSummary}'], $config['confirm']['request']['body']);
 	}//end testTheOverviewNoticeRecommendsACorrigendum()
+
+	/**
+	 * A waived change stays quiet; a different change raises the notice again
+	 * (materialChangeOpen compares the waived summary with the current one).
+	 *
+	 * @return void
+	 */
+	public function testAWaivedChangeStaysQuietUntilTheChangeDiffers(): void {
+		$schema = self::json(path: 'lib/Settings/register.d/99-publication-notice-waiver-of-material-change.json')['components']['schemas']['publicationNotice'];
+		$open   = $schema['configuration']['x-openregister-calculations']['materialChangeOpen']['expression'];
+
+		$this->assertSame([['prop' => 'isMaterialChange'], false], $open['and'][0]['eq'][0]['coalesce']);
+		$waived  = ['coalesce' => [['prop' => 'materialChangeWaivedSummary'], '']];
+		$summary = ['coalesce' => [['prop' => 'materialChangeSummary'], '']];
+		$this->assertSame([$waived, $summary], $open['and'][1]['ne']);
+		// OpenRegister trims the stored text; the summary ends in '. '.
+		$this->assertSame([['concat' => [$waived, ' ']], $summary], $open['and'][2]['ne']);
+		$this->assertTrue($schema['properties']['materialChangeOpen']['readOnly']);
+	}//end testAWaivedChangeStaysQuietUntilTheChangeDiffers()
 }//end class

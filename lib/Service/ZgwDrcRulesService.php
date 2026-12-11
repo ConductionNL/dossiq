@@ -112,7 +112,7 @@ class ZgwDrcRulesService extends ZgwRulesBase {
 	 * @param SettingsService $settingsService The settings service.
 	 * @param FieldValidator $fieldValidator The field validator.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(LoggerInterface $logger, SettingsService $settingsService, FieldValidator $fieldValidator) {
 		parent::__construct(logger: $logger, settingsService: $settingsService, fieldValidator: $fieldValidator);
@@ -281,7 +281,7 @@ class ZgwDrcRulesService extends ZgwRulesBase {
 	 * @link https://vng-realisatie.github.io/gemma-zaken/standaard/documenten/
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rulesEnkelvoudiginformatieobjectenUpdate(
 		array $body,

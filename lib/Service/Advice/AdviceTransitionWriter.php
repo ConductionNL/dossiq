@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * The write of an advice request's transition (REQ-BAT-003).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceTransitionWriter {
 
@@ -66,7 +66,7 @@ class AdviceTransitionWriter {
 	 *
 	 * @throws RuntimeException When the signature cannot be recorded; nothing is changed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
 	public function apply(array $request, array $update): array {

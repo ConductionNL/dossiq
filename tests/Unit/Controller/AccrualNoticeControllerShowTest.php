@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\AccrualNoticeController;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Money\MoneyConfigKeys;
 use OCP\AppFramework\Http;
@@ -77,9 +77,9 @@ class AccrualNoticeControllerShowTest extends TestCase {
 	/**
 	 * The guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * Fresh doubles.
@@ -91,7 +91,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 		$this->settings = $this->createMock(SettingsServiceInterface::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 	}//end setUp()
 
 	/**
@@ -282,7 +282,7 @@ class AccrualNoticeControllerShowTest extends TestCase {
 		$this->signIn();
 		$this->service->method('statutoryTermOf')->with('case-1')
 			->willReturn(['id' => 'term-1', 'case' => 'case-1']);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->service->method('prematureReason')->willReturn('');
 		$this->service->expects($this->once())->method('registerNotice')
 			->willThrowException(new RuntimeException('schema missing'));

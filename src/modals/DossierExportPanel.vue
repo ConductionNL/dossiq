@@ -18,12 +18,13 @@
 	Spec: openspec/specs/bezwaar-beroep-workflow/spec.md
 -->
 <template>
-	<NcModal v-if="open" size="normal" @close="$emit('close')">
+	<CnDialog
+		v-if="open"
+		:name="t('dossiq', 'Dossier for the court')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="dossier-export-panel">
-			<h4 class="dossier-export-panel__title">
-				{{ t('dossiq', 'Dossier for the court') }}
-			</h4>
-
 			<NcLoadingIcon v-if="loading" :size="24" />
 
 			<NcEmptyContent v-else-if="error !== ''" :name="error">
@@ -66,13 +67,14 @@
 				</ol>
 			</template>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcEmptyContent, NcLoadingIcon, NcModal } from '@nextcloud/vue'
+import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
@@ -88,7 +90,7 @@ export default {
 	components: {
 		NcEmptyContent,
 		NcLoadingIcon,
-		NcModal,
+		CnDialog,
 		AlertCircleOutline,
 		FileDocumentOutline,
 	},
@@ -170,10 +172,6 @@ export default {
 <style scoped>
 .dossier-export-panel {
 	padding: 12px;
-}
-
-.dossier-export-panel__title {
-	margin: 0 0 8px;
 }
 
 .dossier-export-panel__count {

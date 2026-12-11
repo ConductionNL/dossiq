@@ -35,9 +35,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class BrcDocumentLinkRulesTest extends TestCase {
 	use MakesZrcRuleGroup;

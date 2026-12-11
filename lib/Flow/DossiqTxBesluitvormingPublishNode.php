@@ -28,7 +28,7 @@ use OCP\IURLGenerator;
  * SideEffectDispatcher actually fires on every status change, which is why it
  * takes the plain `dossiq.besluitvormingPublish` id.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class DossiqTxBesluitvormingPublishNode extends DossiqTransitionNode {
 
@@ -80,7 +80,7 @@ class DossiqTxBesluitvormingPublishNode extends DossiqTransitionNode {
      *
      * @return string The translated name.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getDisplayName(): string {
         return $this->l10n->t('Publish decision');
@@ -93,7 +93,7 @@ class DossiqTxBesluitvormingPublishNode extends DossiqTransitionNode {
      *
      * @return string The translated description.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getDescription(): string {
         return $this->l10n->t('Publish the decision to DROP/LVBB.');

@@ -1,16 +1,12 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<NcModal size="normal" @close="$emit('close')">
+	<CnDialog
+		:name="isEdit ? t('dossiq', 'Document properties') : t('dossiq', 'Document metadata')"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="dossier-metadata-dialog">
-			<h2 class="dossier-metadata-dialog__title">
-				{{
-					isEdit
-						? t('dossiq', 'Document properties')
-						: t('dossiq', 'Document metadata')
-				}}
-			</h2>
-
 			<!-- Edit mode: opened from a file row of the Files tab, on the
 			     record that file already has. -->
 			<p
@@ -179,32 +175,31 @@
 					appName="Decidiq"
 					appIcon="CheckDecagramOutline" />
 			</section>
-
-			<div class="dossier-metadata-dialog__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="primary"
-					:disabled="!canSubmit || uploading"
-					data-testid="document-properties-save"
-					@click="submit">
-					{{ isEdit ? t('dossiq', 'Save') : t('dossiq', 'Upload') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				variant="primary"
+				:disabled="!canSubmit || uploading"
+				data-testid="document-properties-save"
+				@click="submit">
+				{{ isEdit ? t('dossiq', 'Save') : t('dossiq', 'Upload') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
-import { CnIntegrationWidget } from '@conduction/nextcloud-vue'
+import { CnDialog, CnIntegrationWidget } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcModal,
 	NcProgressBar,
 	NcSelect,
 	NcTextArea,
@@ -247,7 +242,7 @@ import {
 /**
  * The controls the upload fields can name, in the order dossiq draws them.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 const UPLOAD_FIELD_NAMES = Object.freeze(['documentType', 'direction', 'sender', 'recipients', 'confidentiality', 'title', 'keywords', 'description'])
 
@@ -256,7 +251,7 @@ export default {
 	components: {
 		CnIntegrationWidget,
 		NcButton,
-		NcModal,
+		CnDialog,
 		NcProgressBar,
 		NcSelect,
 		NcTextArea,
@@ -513,7 +508,7 @@ export default {
 		 * an `order` first, by that order, then the rest in dossiq's own.
 		 *
 		 * @return {Array<string>} The field names.
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		uploadFieldOrder() {
 			const served = UPLOAD_FIELD_NAMES
@@ -578,7 +573,7 @@ export default {
 		 * their defaults. Without buildiq or an answer nothing changes.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		async loadUploadFields() {
 			this.uploadFields = await fetchCaseUploadFields(this.resolvedCaseId)
@@ -591,7 +586,7 @@ export default {
 		 *
 		 * @param {string} name The field name buildiq serves.
 		 * @return {boolean}
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		uploadShown(name) {
 			return this.uploadFields[name]?.visibility !== 'hidden'
@@ -602,7 +597,7 @@ export default {
 		 *
 		 * @param {string} name The field name buildiq serves.
 		 * @return {boolean}
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		uploadLocked(name) {
 			return this.uploadFields[name]?.visibility === 'readOnly'
@@ -614,7 +609,7 @@ export default {
 		 * @param {string} name The field name buildiq serves.
 		 * @param {string} fallback dossiq's own label.
 		 * @return {string}
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		uploadLabel(name, fallback) {
 			return this.uploadFields[name]?.label || fallback
@@ -628,7 +623,7 @@ export default {
 		 * catalog lands, because a document type default is matched on it.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		applyUploadDefaults() {
 			const fields = this.uploadFields
@@ -940,10 +935,6 @@ export default {
 	gap: 12px;
 }
 
-.dossier-metadata-dialog__title {
-	margin: 0 0 8px;
-}
-
 .dossier-metadata-dialog__file-name {
 	font-weight: bold;
 	margin: 0;
@@ -979,12 +970,5 @@ export default {
 .dossier-metadata-dialog__integrity dd {
 	margin: 0;
 	overflow-wrap: anywhere;
-}
-
-.dossier-metadata-dialog__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 12px;
 }
 </style>

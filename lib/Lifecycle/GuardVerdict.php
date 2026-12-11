@@ -37,7 +37,7 @@ use OCA\OpenRegister\Lifecycle\GuardResult;
  * `allow()` and `deny()` are the only way to build one, by OpenRegister's
  * design. This class is the single place dossiq's lifecycle guards call them.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class GuardVerdict {
 
@@ -46,7 +46,7 @@ final class GuardVerdict {
 	 *
 	 * @return GuardResult The allowing verdict.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function allow(): GuardResult {
 		return GuardResult::allow();
@@ -59,7 +59,7 @@ final class GuardVerdict {
 	 *
 	 * @return GuardResult The denying verdict.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function deny(string $message): GuardResult {
 		return GuardResult::deny($message);

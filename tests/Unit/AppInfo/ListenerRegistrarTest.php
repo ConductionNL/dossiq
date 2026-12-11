@@ -46,6 +46,30 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
+ * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
  */
 class ListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;

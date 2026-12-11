@@ -38,6 +38,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes `lastActivityAt` onto a case.
@@ -75,6 +76,7 @@ class CaseActivityStamp implements CaseActivityStampInterface {
 	 *
 	 * @spec openspec/specs/case-last-activity-at/spec.md#requirement-work-on-a-case-stamps-its-last-activity
 	 */
+	#[Override]
 	public function stamp(string $caseId): bool {
 		$caseId = trim($caseId);
 		$target = $this->configuredSource(schemaKey: 'case_schema');

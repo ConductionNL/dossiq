@@ -16,8 +16,9 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json')
 const organisations = read('src/manifest.d/67-environment-organisations.json')
-const nl = read('l10n/nl.json').translations
-const SETTINGS = { label: 'Settings', href: '/index.php/settings/admin/dossiq' }
+const nl = read('l10n/source/nl.json').translations
+// No link: the Nextcloud admin page has no way back to these pages (dossiq #6336), and the board's crumb has no target either.
+const SETTINGS = { label: 'Settings' }
 
 /**
  * The Dutch trail of a breadcrumb list.

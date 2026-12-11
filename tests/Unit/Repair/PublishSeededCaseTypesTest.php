@@ -118,6 +118,9 @@ class FakePublishCaseTypeObjectService {
  *
  * @covers \OCA\Dossiq\Repair\PublishSeededCaseTypes
  * @uses \OCA\Dossiq\Repair\SeededCaseTypePublication
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PublishSeededCaseTypesTest extends TestCase {
 

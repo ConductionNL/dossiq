@@ -38,6 +38,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses \OCA\Dossiq\Service\Transitions\GuardResult
  * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentAssessmentGuardRedactedTest extends TestCase {
 

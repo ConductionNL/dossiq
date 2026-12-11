@@ -202,16 +202,18 @@ describe('process mining', () => {
 		expect(Object.fromEntries(period.options.map((o) => [o.value, o.months]))).toEqual({ '3m': 3, '6m': 6, '12m': 12, all: undefined })
 	})
 
-	it('fits every card but the plot to its content and packs them upward, as DqProcessAnalysis draws them', () => {
+	it('fits every card but the plots to its content and packs them upward, as DqProcessAnalysis draws them', () => {
 		// The board's figures are 120px tiles and each card ends with its
 		// content (Waar zaken blijven hangen shows every row); fixed grid rows
 		// cut the stuck list and stood the tiles 215px tall.
-		// The throughput line is a plot, which takes the height its cell
-		// gives it, so it keeps four rows (296px; the board 294).
+		// The throughput line and the complaints-per-month line are plots,
+		// which take the height their cell gives them, so they keep four rows
+		// (296px; the board 294). Sized to content, a plot has none and the
+		// card collapsed to its title (24px chart area).
 		const config = page('ProcessMiningDashboard').config
 		expect(config.gridFloat).toBe(false)
 		for (const cell of config.layout) {
-			if (cell.widgetId === 'pm-throughput') {
+			if (['pm-throughput', 'pm-complaints-by-month'].includes(cell.widgetId)) {
 				expect(cell.sizeToContent).toBeUndefined()
 				expect(cell.gridHeight).toBe(4)
 			} else {

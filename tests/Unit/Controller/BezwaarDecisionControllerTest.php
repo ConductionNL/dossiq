@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BezwaarDecisionController;
 use OCA\Dossiq\Service\Objection\DecisionService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -41,8 +41,8 @@ class BezwaarDecisionControllerTest extends TestCase {
 	/** @var DecisionService&MockObject */
 	private DecisionService $decisions;
 
-	/** @var CaseAccessGuard&MockObject */
-	private CaseAccessGuard $guard;
+	/** @var CaseAccessQuestion&MockObject */
+	private CaseAccessQuestion $guard;
 
 	/** @var IRequest&MockObject */
 	private IRequest $request;
@@ -54,7 +54,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->decisions = $this->createMock(DecisionService::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->user = $this->createMock(IUser::class);
@@ -78,7 +78,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testDraftRefusesWhenTheObjectionHasNoCase(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForObjection')->with('obj-1')->willReturn(null);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 		$this->decisions->expects($this->never())->method('draft');
 
 		$response = $this->controller()->draft('obj-1');
@@ -90,7 +90,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testDraftRefusesSomeoneWhoDoesNotHandleTheCase(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForObjection')->willReturn('case-1');
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-1', $this->user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-1', $this->user)->willReturn(false);
 		$this->decisions->expects($this->never())->method('draft');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->draft('obj-1')->getStatus());
@@ -99,7 +99,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testDraftRefusesANonArrayPayload(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForObjection')->willReturn('case-1');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->with('decision')->willReturn('gegrond');
 		$this->decisions->expects($this->never())->method('draft');
 
@@ -113,7 +113,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 		$payload = ['disposition' => 'gegrond', 'reasoning' => 'r', 'legalBasis' => 'Awb 7:11'];
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForObjection')->willReturn('case-1');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->with('decision')->willReturn($payload);
 		$this->decisions->expects($this->once())->method('draft')->with('obj-1', $payload)->willReturn(['id' => 'dec-1']);
 
@@ -126,7 +126,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testDraftReturnsTheValidatorsOwnSentence(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForObjection')->willReturn('case-1');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->request->method('getParam')->willReturn(['disposition' => 'x']);
 		$this->decisions->method('draft')->willThrowException(new RuntimeException('Unknown disposition x.'));
 
@@ -139,7 +139,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testPublishChecksAccessOnTheDecisionsCase(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForDecision')->with('dec-1')->willReturn('case-7');
-		$this->guard->expects($this->once())->method('hasCaseMutationAccess')->with('case-7', $this->user)->willReturn(false);
+		$this->guard->expects($this->once())->method('allowsHandle')->with('case-7', $this->user)->willReturn(false);
 		$this->decisions->expects($this->never())->method('publish');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->publish('dec-1')->getStatus());
@@ -156,7 +156,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testPublishReturnsThePublishedDecision(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForDecision')->willReturn('case-7');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->decisions->expects($this->once())->method('publish')->with('dec-1')->willReturn(['status' => 'published']);
 
 		$response = $this->controller()->publish('dec-1');
@@ -168,7 +168,7 @@ class BezwaarDecisionControllerTest extends TestCase {
 	public function testPublishTurnsARefusalIntoBadRequest(): void {
 		$this->session->method('getUser')->willReturn($this->user);
 		$this->decisions->method('caseIdForDecision')->willReturn('case-7');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->decisions->method('publish')->willThrowException(new RuntimeException('Already published.'));
 
 		$response = $this->controller()->publish('dec-1');

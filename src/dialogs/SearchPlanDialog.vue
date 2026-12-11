@@ -18,7 +18,8 @@
   @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Search plan')"
 		size="normal"
 		data-testid="woo-search-plan-dialog"
@@ -65,6 +66,7 @@
 						:data-testid="`woo-plan-custodian-function-${index}`"
 						:label="t('dossiq', 'Department (optional)')" />
 					<NcButton
+						class="woo-search-plan__remove"
 						:aria-label="t('dossiq', 'Remove')"
 						variant="tertiary"
 						@click="custodians.splice(index, 1)">
@@ -141,18 +143,17 @@
 				{{ t('dossiq', 'Record plan') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnTemplateSelect } from '@conduction/nextcloud-vue'
+import { CnDialog, CnTemplateSelect } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { caseDialog } from '../mixins/caseDialog.js'
 
@@ -291,7 +292,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		CnTemplateSelect,
 	},
@@ -566,6 +567,11 @@ export default {
 	display: flex;
 	gap: 8px;
 	align-items: flex-end;
+}
+
+/* #5381: the two text fields take the room; the button keeps its label whole. */
+.woo-search-plan__remove {
+	flex-shrink: 0;
 }
 
 .woo-search-plan__muted {

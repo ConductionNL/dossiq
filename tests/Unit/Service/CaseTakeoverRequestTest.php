@@ -61,6 +61,8 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Service\Custody\CustodyMove
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Custody\TakeoverAsk
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTakeoverRequestTest extends TestCase {
 	use MakesCaseDateNormaliser;

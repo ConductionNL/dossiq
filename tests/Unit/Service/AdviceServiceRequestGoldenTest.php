@@ -26,6 +26,7 @@ use OCA\Dossiq\Service\Advice\AdviceRequestFiling;
 use OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard;
 use OCA\Dossiq\Service\Advice\AdviceNotifier;
 use OCA\Dossiq\Service\Advice\AdviceRepository;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\SettingsService;
@@ -35,6 +36,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -52,6 +54,15 @@ interface AdviceGoldenSaveStub {
 	 * @return mixed
 	 */
 	public function saveObject(mixed $object = null, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): mixed;
+
+	/**
+	 * Delete an object.
+	 *
+	 * @param ObjectDeletion $deletion What to delete.
+	 *
+	 * @return mixed
+	 */
+	public function deleteObject(ObjectDeletion $deletion): mixed;
 }//end interface
 
 /**
@@ -61,6 +72,7 @@ interface AdviceGoldenSaveStub {
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/specs/remaining-decision-delegation/spec.md
+ * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
 class AdviceServiceRequestGoldenTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -122,10 +134,11 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 	 *
 	 * @param mixed $saved   What the first save answers.
 	 * @param bool  $refuses Whether decidesk refuses.
+	 * @param AdviceTaskStore|null $taskStore The advice_store gateway, when the test needs one.
 	 *
 	 * @return AdviceService
 	 */
-	private function service(mixed $saved, bool $refuses): AdviceService {
+	private function service(mixed $saved, bool $refuses, ?AdviceTaskStore $taskStore = null): AdviceService {
 		$objects = $this->createMock(originalClassName: AdviceGoldenSaveStub::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (mixed $object = null, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($saved): mixed {
@@ -134,6 +147,13 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 				$uuid = $options->uuid;
 				$this->log[] = ['saveObject' => ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid]];
 				return $saved;
+			}
+		);
+
+		$objects->method('deleteObject')->willReturnCallback(
+			function (ObjectDeletion $deletion): bool {
+				$this->log[] = ['deleteObject' => ['uuid' => $deletion->uuid, 'register' => $deletion->target->register, 'schema' => $deletion->target->schema]];
+				return true;
 			}
 		);
 
@@ -182,6 +202,7 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 				delegation: $delegation,
 				settingsService: $settings,
 				logger: $logger,
+				taskStore: $taskStore,
 			),
 			repository: $this->createMock(originalClassName: AdviceRepository::class),
 			guard: $this->createMock(originalClassName: AdviceAuthorizationGuard::class),
@@ -189,4 +210,28 @@ class AdviceServiceRequestGoldenTest extends TestCase {
 			dates: $this->caseDates(),
 		);
 	}//end service()
+
+	/**
+	 * The saved row reaches the advice_store gateway with its id, after the decision and before the notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/advice-onto-task/tasks.md
+	 */
+	public function testTheSavedRowReachesTheTaskStore(): void {
+		$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$store->expects($this->once())->method('fileAdviceRequest')->willReturnCallback(
+			function (array $request, string $rowId): string {
+				$this->log[] = ['fileAdviceRequest' => ['case' => $request['case'], 'advisor' => $request['advisor'], 'rowId' => $rowId]];
+				return 'task-1';
+			}
+		);
+
+		$this->service(saved: ['uuid' => 'advice-2'], refuses: false, taskStore: $store)
+			->requestAdvice(caseId: 'case-1', data: ['advisor' => 'alice', 'question' => 'Vraag'], requestedBy: 'bob');
+
+		$calls = array_values(array_filter($this->log, fn (array $call): bool => isset($call['fileAdviceRequest']) || isset($call['notifyAdviseur'])));
+		$this->assertSame(expected: ['case' => 'case-1', 'advisor' => 'alice', 'rowId' => 'advice-2'], actual: $calls[0]['fileAdviceRequest']);
+		$this->assertArrayHasKey(key: 'notifyAdviseur', array: $calls[1]);
+	}//end testTheSavedRowReachesTheTaskStore()
 }//end class

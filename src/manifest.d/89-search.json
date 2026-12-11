@@ -47,7 +47,23 @@
 							"id": "documents",
 							"label": "Documents",
 							"rowLabel": "Document",
-							"files": true
+							"register": "dossiq",
+							"schema": "informatieobject",
+							"contentSearch": true,
+							"contentNote": "hit in the content",
+							"_contentSearchNote": "dossiq#6607, DqZoekresultaten: 'Twee treffers in de inhoud van documenten, met de passage waarin de zoekterm staat.' A case document's file sits in its informatieobject's OpenRegister folder, so OpenRegister's file arm (unified search, scope files, narrowed to this schema, as the reader) names the informatieobject and the passage; a document found only by its text joins the list, its Kind reads Document over 'hit in the content' and the Result cell shows the passage with the term marked (nextcloud-vue contentSearch).",
+							"_schemaNote": "dossiq#6606: a case document is its informatieobject record, which OpenRegister's search finds by title and file name and reads with the reader's own rights. Nextcloud's file search (`files: true`) never returned one: case files sit in OpenRegister's folder, owned by OpenRegister, not in the reader's files.",
+							"subtitleTemplate": "case file {case.identifier}",
+							"linkedTemplate": "Case {case.identifier}",
+							"href": "/apps/dossiq/cases/{case.id}",
+							"relatedThrough": {
+								"schema": "zaakinformatieobject",
+								"field": "informatieobject",
+								"target": "case",
+								"targetSchema": "case",
+								"as": "case"
+							},
+							"_relatedThroughNote": "DqSearchResults: a document says which case it is in, 'dossier zaak 2026-0110', and links it, 'Zaak 2026-0110'. The record holds no case reference; the zaakinformatieobject join row does, so the case is read through it (nextcloud-vue relatedThrough, nextcloud-vue#3340), as the reader: a case the reader may not read leaves the document unlinked. Until that library version is in, the documents are found and counted, without their case."
 						}
 					],
 					"linkedLabel": "Linked",

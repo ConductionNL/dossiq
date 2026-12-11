@@ -21,7 +21,7 @@
  *  - `pollSeconds` DELETED rather than set to 0, which leaves the widget
  *    polling at its own default of 15 while the manifest says nothing.
  *
- * @spec openspec/changes/live-updates-on-the-case-page/specs/realtime-updates-ui/spec.md
+ * @spec openspec/specs/realtime-updates-ui/spec.md
  * @spec openspec/specs/realtime-updates-ui/spec.md
  */
 

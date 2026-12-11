@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 
 declare(strict_types=1);
@@ -38,21 +38,28 @@ use Exception;
  * reads the aggregated rows. A week a status had no visit in has no value
  * (null), not 0: zero hours is a measurement, an empty cell is not.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+ * @spec openspec/specs/process-mining-bottlenecks/spec.md
  */
 final class DwellHeatmap {
 	/**
 	 * The grid: week columns in time order, a row per status in the order the
 	 * dwell stats list them, each value the median rounded to one decimal.
+	 * `labels` names the columns short enough for a column of a few dozen
+	 * pixels: the week (`W12`), with its year before it on the first column
+	 * and where a new year starts (`2026 W12`); `columns` keeps the full keys.
 	 *
 	 * @param array<int, array<string, mixed>> $intervals  The dwell intervals, each with
 	 *                                                     `statusId`, `enteredAt` and hours.
 	 * @param array<int, array<string, mixed>> $dwellStats The per-status stats, for the
 	 *                                                     row order and the status names.
 	 *
-	 * @return array{columns: array<int, string>, rows: array<int, array{statusId: string, label: string, values: array<int, float|null>}>}
+	 * @return array{
+	 *     columns: array<int, string>,
+	 *     labels: array<int, string>,
+	 *     rows: array<int, array{statusId: string, label: string, values: array<int, float|null>}>
+	 * }
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
 	 */
 	public function grid(array $intervals, array $dwellStats): array {
 		$hoursByStatusWeek = [];
@@ -82,8 +89,35 @@ final class DwellHeatmap {
 			$rows[] = ['statusId' => $statusId, 'label' => $label, 'values' => $values];
 		}
 
-		return ['columns' => $columns, 'rows' => $rows];
+		return ['columns' => $columns, 'labels' => $this->labelsOf(columns: $columns), 'rows' => $rows];
 	}//end grid()
+
+	/**
+	 * The short column names: `W12`, with the year before it on the first
+	 * column and wherever the year changes (`2026 W12`).
+	 *
+	 * @param array<int, string> $columns The week keys (`2026-W12`), in time order.
+	 *
+	 * @return array<int, string> The labels, one per column.
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
+	 */
+	private function labelsOf(array $columns): array {
+		$labels   = [];
+		$lastYear = null;
+		foreach ($columns as $column) {
+			[$year, $week] = array_pad(array: explode(separator: '-', string: $column, limit: 2), length: 2, value: '');
+			$label         = $year.' '.$week;
+			if ($year === $lastYear) {
+				$label = $week;
+			}
+
+			$labels[] = $label;
+			$lastYear = $year;
+		}
+
+		return $labels;
+	}//end labelsOf()
 
 	/**
 	 * The ISO week of a moment, as `2026-W12`, or null when it does not parse.
@@ -164,7 +198,7 @@ final class DwellHeatmap {
 		$middle = intdiv($count, 2);
 		$median = $values[$middle];
 		if ($count % 2 === 0) {
-			$median = (($values[$middle - 1] + $values[$middle]) / 2);
+			$median = (((float)$values[$middle - 1] + (float)$values[$middle]) / 2.0);
 		}
 
 		return round($median, 1);

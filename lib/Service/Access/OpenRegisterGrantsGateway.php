@@ -56,6 +56,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Asks OpenRegister who may do what on a case, and passes the answer on.
@@ -247,6 +248,7 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function refusesTheWrite(string $caseId, ?string $userId = null): bool {
 		$provenance = $this->provenanceForCase(
 			caseId: $caseId,
@@ -321,7 +323,9 @@ class OpenRegisterGrantsGateway implements OpenRegisterGrantsGatewayInterface {
 		}
 
 		try {
-			$schema = $this->container->get(self::SCHEMA_MAPPER)->find($slug);
+			// Unscoped for the same reason as ObjectActionRight: the caller's active organisation
+			// does not own the case schema, and that must not hide it.
+			$schema = $this->container->get(self::SCHEMA_MAPPER)->find($slug, [], false, false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Dossiq grants gateway: the case schema could not be resolved',

@@ -29,6 +29,7 @@ use OCA\Dossiq\Controller\Support\ApplicatieRepresentation;
 use OCA\Dossiq\Controller\Support\ApplicatieRules;
 use OCA\Dossiq\Controller\Support\AutorisatieScopeFields;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ApplicatieRepresentation::class)]
 #[UsesClass(AutorisatieScopeFields::class)]
 final class ApplicatieRulesTest extends TestCase {
+	use StubsZgwServiceParts;
+
 	/**
 	 * The fake mapper of the last rules() call.
 	 *
@@ -84,7 +87,7 @@ final class ApplicatieRulesTest extends TestCase {
 			}
 		};
 		$zgw = $this->createMock(ZgwServiceInterface::class);
-		$zgw->method('getConsumerMapper')->willReturn($mapper);
+		$this->authOf($zgw)->method('consumers')->willReturn($mapper);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'T:' . $text);
 		$this->mapper = $mapper;

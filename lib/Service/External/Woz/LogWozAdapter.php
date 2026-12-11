@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\External\Woz;
 
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Dormant log-backed Dossiq WOZ adapter.
@@ -65,6 +66,7 @@ class LogWozAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[Override]
 	public function lookupAddress(
 		string $postcode,
 		string $houseNumber,
@@ -96,6 +98,7 @@ class LogWozAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[Override]
 	public function lookupByNummeraanduiding(string $addressDesignationId, array $context = []): WozLookupResult {
 		$this->logger->info(
 			'Dossiq WOZ lookup deferred (no outbound connector bound)',
@@ -115,6 +118,7 @@ class LogWozAdapter implements WozAdapterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
+	#[Override]
 	public function lookupByWozObjectNummer(string $wozobjectnummer, array $context = []): WozLookupResult {
 		$this->logger->info(
 			'Dossiq WOZ lookup deferred (no outbound connector bound)',
@@ -144,17 +148,4 @@ class LogWozAdapter implements WozAdapterInterface {
 			],
 		);
 	}//end deferred()
-
-	/**
-	 * Report whether this adapter is dormant.
-	 *
-	 * @inheritDoc
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	public function isDormant(): bool {
-		return true;
-	}//end isDormant()
 }//end class

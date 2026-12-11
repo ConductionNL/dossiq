@@ -52,6 +52,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Hands a saved mail file to integriq's reader and files the message.
@@ -103,6 +104,7 @@ class SavedMailImport implements SavedMailImportInterface {
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
+	#[Override]
 	public function import(string $caseId, string $fileName, string $raw): array {
 		$reason = $this->unreadableInput(caseId: $caseId, raw: $raw);
 		if ($reason !== '') {

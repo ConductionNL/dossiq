@@ -7,7 +7,7 @@
  * transitions, more-restrictive-only classification rule, grouping by type,
  * and byte-size formatting.
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T06
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T06
  */
 
 import { describe, expect, it } from 'vitest'

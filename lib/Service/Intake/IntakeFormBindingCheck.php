@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
  */
 
 declare(strict_types=1);
@@ -37,11 +37,12 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The findings on a case type's intake form binding.
  *
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
  */
 class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 
@@ -92,8 +93,9 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings: `property`, `code`, `message` and, for an answer, `field`. Empty when valid or unbound.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[Override]
 	public function findingsFor(array $caseType): array {
 		if ($this->binding->formRef(caseType: $caseType) === '') {
 			return [];
@@ -117,7 +119,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return object|null The validator.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	private function usableValidator(): ?object {
 		$validator = $this->settingsService->getOpenRegisterClass(self::VALIDATOR);
@@ -138,7 +140,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return object|null The case schema, or null.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	private function readableCaseSchema(): ?object {
 		$schema = $this->caseSchema();
@@ -160,7 +162,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	private function findingsAgainst(array $judge, array $caseType): array {
 		[$validator, $schema] = $judge;
@@ -190,7 +192,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings: `property`, `code`, `message` and, for an answer, `field`.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function findingsOfMapping(array $caseType, array $mapping, ?string $audience = null): array {
 		$mapping = $this->normalisedMapping(mapping: $mapping);
@@ -258,7 +260,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return array<int, array{property: string, code: string, message: string}> One finding per unfilled property.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-publishing-a-case-type-must-re-check-the-forms-bound-to-it
 	 */
 	public function unmetRequirements(array $caseType, array $mapping): array {
 		if (($caseType['isDraft'] ?? false) === true) {
@@ -292,8 +294,9 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
+	#[Override]
 	public function sentenceFor(array $findings): string {
 		$messages = [];
 		foreach ($findings as $finding) {
@@ -314,7 +317,7 @@ class IntakeFormBindingCheck implements IntakeFormBindingCheckInterface {
 	 *
 	 * @return object|null The schema, or null when it cannot be read.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-case-types-intake-form-must-be-checked-against-the-case-schema-when-it-is-bound
 	 */
 	public function caseSchema(): ?object {
 		$schemaId = $this->settingsService->getConfigValue('case_schema');

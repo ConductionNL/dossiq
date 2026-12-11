@@ -34,6 +34,11 @@ const STUBS = {
 		emits: ['closing'],
 		template: '<div><h2 data-testid="title">{{ name }}</h2><button data-testid="x" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
 	},
+	CnDialog: {
+		props: ['name'],
+		emits: ['closing'],
+		template: '<div><h2 data-testid="title">{{ name }}</h2><button data-testid="x" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
+	},
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],

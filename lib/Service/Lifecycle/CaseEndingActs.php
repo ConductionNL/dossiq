@@ -50,8 +50,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Lifecycle;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -101,7 +101,9 @@ class CaseEndingActs {
 	 * @param CaseArchiveState $archiveState The platform's archive marker, which
 	 *                                       is the state the lists read.
 	 * @param LanguageMapText $text A translatable title or name as one string.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges; without it the ending saves the status
+	 *                                                   directly, as before the edges lifecycle
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
@@ -113,6 +115,7 @@ class CaseEndingActs {
 		private readonly LoggerInterface $logger,
 		private readonly CaseArchiveState $archiveState,
 		LanguageMapText $text = new LanguageMapText(),
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 		$this->landings = new EndingLanding(
 			results: $results,
@@ -219,7 +222,7 @@ class CaseEndingActs {
 	 *
 	 * @return array<string, mixed> The loaded case.
 	 *
-	 * @throws RefusedException When the caller may not archive, or the case is still open.
+	 * @throws RefusedException When the caller may not archive, the case is still open or already archived.
 	 *
 	 * @spec exclude the guards of archive(), which carries the requirement
 	 */
@@ -228,6 +231,17 @@ class CaseEndingActs {
 		$this->requireReason(reason: $reason);
 		$this->gate->require(act: 'archive', case: $case);
 		$this->requireEnded(case: $case);
+
+		// An archived object refuses every write, so a second archive would
+		// fail at the save as a 500. Refuse it here, as restore refuses a
+		// case that is not in the archive.
+		if ($this->archiveState->isArchived(case: $case) === true) {
+			throw new RefusedException(
+				rule: 'case-already-archived',
+				sentence: 'This case is already in the archive.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
 
 		return $case;
 	}//end archivableCase()
@@ -315,7 +329,7 @@ class CaseEndingActs {
 	private function archiveEndDate(array $case): string {
 		$endDate = (string)($case['endDate'] ?? '');
 		if ($endDate === '') {
-			return (new DateTimeImmutable())->format('Y-m-d');
+			return date('Y-m-d');
 		}
 
 		return $endDate;
@@ -502,7 +516,7 @@ class CaseEndingActs {
 		$case = $this->endableCase(act: $act, request: $request);
 
 		$ending = ['act' => $act] + $request + $this->landings->resolve(case: $case, request: $request);
-		$this->writeEnding(case: $this->endedCase(case: $case, ending: $ending), ending: $ending);
+		$this->writeEnding(case: $this->endedCase(case: $case, ending: $ending), ending: $ending, before: $case);
 
 		$this->logger->info(
 			'CaseEndingActs: case ended',
@@ -527,6 +541,15 @@ class CaseEndingActs {
 	private function endableCase(string $act, array $request): array {
 		$case = $this->load(caseId: $request['caseId']);
 		$this->requireReason(reason: $request['reason']);
+		if ($this->isEnded(case: $case) === true) {
+			// A second ending would journal an act that changed nothing.
+			throw new RefusedException(
+				rule: 'case-already-ended',
+				sentence: 'This case has already ended. Reopen it first.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		$this->gate->require(act: $act, case: $case);
 
 		if ($act === 'finish') {
@@ -614,14 +637,38 @@ class CaseEndingActs {
 	/**
 	 * Journal the ending on the case, save it and write the status record.
 	 *
+	 * A refused off-edge move puts the case back as it was before the ending
+	 * was saved, so the refusal leaves no result, end date or ending behind.
+	 *
 	 * @param array<string, mixed> $case   The ended case.
 	 * @param array<string, mixed> $ending The act, its request and its landing.
+	 * @param array<string, mixed> $before The case as loaded, before the ending.
 	 *
 	 * @return void
 	 *
 	 * @spec exclude one step of end(), which carries the requirement
 	 */
-	private function writeEnding(array $case, array $ending): void {
+	private function writeEnding(array $case, array $ending, array $before): void {
+		if ($this->moves !== null && $ending['from'] === '') {
+			// Under the edges a status is only reached along an edge, and a
+			// case with no status stands on none, so OpenRegister would stop
+			// the save with a raw hook refusal. Say what is wrong instead.
+			throw new RefusedException(
+				rule: 'case-has-no-status',
+				sentence: 'This case has no status yet, so it cannot be ended. Give it its first status first.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
+		// Under the edges lifecycle a save may only follow an edge, and an
+		// ending may skip phases, so the ending is saved with the status
+		// unchanged and the status moves off the edges (design D-6 of
+		// case-status-on-the-openregister-edges-lifecycle), as a reopen does.
+		$offTheEdges = ($this->moves !== null && $ending['from'] !== '' && $ending['from'] !== $ending['status']);
+		if ($offTheEdges === true) {
+			$case['status'] = $ending['from'];
+		}
+
 		$case = $this->journal->append(
 			case: $case,
 			entry: [
@@ -633,6 +680,18 @@ class CaseEndingActs {
 			],
 		);
 		$this->store->saveCase(case: $case);
+		if ($offTheEdges === true) {
+			$moved = false;
+			try {
+				$this->moves->moveOffTheEdges(caseId: $ending['caseId'], toStatus: $ending['status'], reason: ucfirst($ending['act']).': '.$ending['reason']);
+				$moved = true;
+			} finally {
+				// A refused move puts the case back; the refusal still reaches the caller.
+				if ($moved === false) {
+					$this->putBack(caseId: $ending['caseId'], written: $case, before: $before);
+				}
+			}
+		}
 
 		$this->store->writeStatusRecord(
 			move: [
@@ -645,6 +704,41 @@ class CaseEndingActs {
 			verdict: ['evaluatedGuards' => [], 'noWorkflowTemplate' => true],
 		);
 	}//end writeEnding()
+
+	/**
+	 * Undo the ending save after a refused move: only the fields it wrote go back.
+	 *
+	 * The case as loaded before the ending cannot be saved whole: the ending
+	 * save recalculated read-only properties (portalTurn follows the end date),
+	 * and writing their old values back is refused ("Cannot modify readOnly
+	 * property"). That refusal replaced the move's own refusal with a 500 and
+	 * left the case with an end date and an ending while its status never
+	 * moved. So the stored case is read again and only the fields the ending
+	 * changed get their earlier value.
+	 *
+	 * @param string               $caseId  The case UUID.
+	 * @param array<string, mixed> $written The case as the ending saved it.
+	 * @param array<string, mixed> $before  The case as loaded, before the ending.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude one step of writeEnding(), which carries the requirement
+	 */
+	private function putBack(string $caseId, array $written, array $before): void {
+		$restored = ($this->store->loadCase(caseId: $caseId) ?? $before);
+		foreach ($written as $field => $value) {
+			if (array_key_exists($field, $before) === false) {
+				unset($restored[$field]);
+				continue;
+			}
+
+			if ($before[$field] !== $value) {
+				$restored[$field] = $before[$field];
+			}
+		}
+
+		$this->store->saveCase(case: $restored);
+	}//end putBack()
 
 	/**
 	 * Whether the case has already been ended by one of these acts.

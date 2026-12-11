@@ -30,7 +30,7 @@ use Psr\Log\NullLogger;
 /**
  * The clock runs while the case is ours to move, and stops while it is not.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class TermStatusClockTest extends TestCase {
 	/**

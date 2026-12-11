@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Cases\CaseNextStatus
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseNextStatusTest extends TestCase {
 

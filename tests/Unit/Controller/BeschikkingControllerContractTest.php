@@ -104,7 +104,7 @@ class BeschikkingControllerContractTest extends TestCase {
 			decisionService: $this->decisionService,
 			userSession: $this->userSession,
 			logger: $this->logger,
-			accessGuard: $this->createMock(\OCA\Dossiq\Service\CaseAccessGuard::class),
+			accessGuard: $this->createMock(\OCA\Dossiq\Service\Access\CaseAccessQuestion::class),
 		);
 	}//end setUp()
 

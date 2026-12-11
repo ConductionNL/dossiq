@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Consultation\ConsultationStatusRules
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ConsultationStatusRulesTest extends TestCase {
 
@@ -147,5 +147,32 @@ class ConsultationStatusRulesTest extends TestCase {
 			),
 		);
 	}//end testAMandatoryRequestIsMirroredByAnObligation()
+
+	/**
+	 * An answer on an open or received request first walks the declared steps to in_handling;
+	 * a finished request takes no answer; a status outside the graph is not constrained.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function testAnAnswerWalksTheStepsBeforeIt(): void {
+		$rules = new ConsultationStatusRules();
+
+		$this->assertSame(expected: ['received', 'in_handling'], actual: $rules->stepsBeforeAnswer(current: 'open'));
+		$this->assertSame(expected: ['in_handling'], actual: $rules->stepsBeforeAnswer(current: 'received'));
+		$this->assertSame(expected: [], actual: $rules->stepsBeforeAnswer(current: 'in_handling'));
+		$this->assertSame(expected: [], actual: $rules->stepsBeforeAnswer(current: ''));
+		$this->assertSame(expected: [], actual: $rules->stepsBeforeAnswer(current: 'legacy'));
+
+		foreach (['advice_uitgebracht', 'closed', 'withdrawn'] as $finished) {
+			try {
+				$rules->stepsBeforeAnswer(current: $finished);
+				$this->fail(message: $finished . ' took an answer');
+			} catch (RuntimeException $refused) {
+				$this->assertSame(expected: 'Consultation no longer takes an answer: ' . $finished, actual: $refused->getMessage());
+			}
+		}
+	}//end testAnAnswerWalksTheStepsBeforeIt()
 
 }//end class

@@ -6,9 +6,8 @@
  * A reference arrives as a plain uuid on a flat read and as an object on an
  * extended one, and reading only the first shape would quietly answer '' on
  * every extended payload: a rule keyed on the case type would then apply to
- * nothing, with nothing to see. Shared by the lifecycle path
- * ({@see \OCA\Dossiq\Lifecycle\CaseActionList}) and the transition engine
- * ({@see PaymentFirstRule}), so both read the case type the same way.
+ * nothing, with nothing to see. Used by the payment rule
+ * ({@see PaymentFirstRule}), which the edge guard runs on every move.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Transitions

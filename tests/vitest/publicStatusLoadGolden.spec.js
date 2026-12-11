@@ -7,7 +7,7 @@
  * (src/views/public/PublicStatusPage.vue): the reads it makes, the survivor
  * of a merged case, and the status fields it fills.
  *
- * @spec openspec/changes/migrate-public-share-to-shares-leaf/tasks.md#P2.1
+ * @spec openspec/changes/archive/2026-06-15-migrate-public-share-to-shares-leaf/tasks.md#P2.1
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -139,5 +139,75 @@ describe('public status load golden', () => {
 		expect(vm.mergedFrom).toBe('')
 		expect(vm.statusData.title).toBe('Old')
 		expect(vm.error).toBe('')
+	})
+})
+
+describe('public status read through an access link', () => {
+	/**
+	 * A stand-in whose token is an access-link anchor.
+	 *
+	 * @return {object} The instance.
+	 */
+	function anchored() {
+		return { ...instance(), token: 'Ab12cd' }
+	}
+
+	it('reads the access link first and shows its subject', async () => {
+		const fetchStub = vi.fn().mockResolvedValue(answer(true, {
+			link: { label: 'Uw aanvraag' },
+			subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen' },
+			timeline: [{ id: 7 }],
+		}))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub).toHaveBeenCalledTimes(1)
+		expect(fetchStub).toHaveBeenCalledWith('/apps/openregister/api/public/links/Ab12cd')
+		expect(vm.statusData.title).toBe('Uw aanvraag')
+		expect(vm.statusData.identifier).toBe('Z-9')
+		expect(vm.statusData.currentStatus).toBe('Ontvangen')
+		expect(vm.timeline).toEqual([{ id: 7 }])
+		expect(vm.mergedFrom).toBe('')
+	})
+
+	// REQ-CM-38 (#8650): a merged case reached through an access link shows
+	// its survivor, looked up by the anchor the page holds.
+	it('reads the survivor of a merged case behind an access link', async () => {
+		const fetchStub = vi.fn()
+			.mockResolvedValueOnce(answer(true, {
+				link: { label: 'Uw aanvraag' },
+				subject: { identifier: 'Z-9', statusPublicLabel: 'Ontvangen', mergedInto: 'u2' },
+				timeline: [{ id: 7 }],
+			}))
+			.mockResolvedValueOnce(answer(true, { object: { identifier: 'Z-10', statusPublicLabel: 'In behandeling' } }))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub).toHaveBeenCalledTimes(2)
+		expect(fetchStub.mock.calls[0][0]).toBe('/apps/openregister/api/public/links/Ab12cd')
+		expect(fetchStub.mock.calls[1][0]).toBe('/apps/dossiq/api/public/case-tokens/Ab12cd/survivor')
+		expect(vm.mergedFrom).toBe('Z-9')
+		expect(vm.statusData.identifier).toBe('Z-10')
+		expect(vm.statusData.currentStatus).toBe('In behandeling')
+		expect(vm.timeline).toEqual([{ id: 7 }])
+	})
+
+	it('falls back to the case token when the access link misses', async () => {
+		const fetchStub = vi.fn()
+			.mockResolvedValueOnce(answer(false))
+			.mockResolvedValueOnce(answer(true, { object: { identifier: 'Z-3' }, timeline: [] }))
+		vi.stubGlobal('fetch', fetchStub)
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(fetchStub.mock.calls[1][0]).toBe('/apps/openregister/api/public/case-tokens/Ab12cd')
+		expect(vm.statusData.identifier).toBe('Z-3')
+		expect(vm.error).toBe('')
+	})
+
+	it('says the status is unavailable when neither resolves', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(false)))
+		const vm = anchored()
+		await loadStatus.call(vm)
+		expect(vm.error).toBe('Status unavailable')
 	})
 })

@@ -27,7 +27,7 @@ use OCA\Dossiq\Review\TriageConditions;
 use OCA\Dossiq\Review\TriageFacts;
 use OCA\Dossiq\Review\TriageRules;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\CaseDocuments\CaseDocumentProvenance;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/document-review/spec.md#requirement-rules-mark-documents-without-opening-them-visibly-req-wrt-002
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Review\RuleMarkings
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TriageRuleControllerTest extends TestCase {
 
@@ -97,9 +99,9 @@ class TriageRuleControllerTest extends TestCase {
 			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
 			logger: $logger
 		);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($read);
-		$guard->method('hasCaseMutationAccess')->willReturn($mutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($read);
+		$guard->method('allowsHandle')->willReturn($mutate);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($this->createMock(IUser::class));
 		$request = $this->createMock(IRequest::class);

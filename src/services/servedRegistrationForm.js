@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import axios from '@nextcloud/axios'
@@ -62,23 +62,44 @@ export const DESK_ASK = Object.freeze({ audience: 'internal', channel: 'balie' }
  * @param {{audience?: string, channel?: string}} [ask] Who asks, on which channel.
  * @return {Promise<object|null>} The served form (`items[0]`), or null when nothing answers.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchServedRegistrationForm(caseTypeId, ask = DESK_ASK) {
+	return firstForm(await fetchServedAnswer(caseTypeId, ask))
+}
+
+/**
+ * Reads of the leaf still in flight, by case type and ask, so the layout and
+ * the draft the create dialog asks for on one pick share a single request.
+ */
+const inFlight = new Map()
+
+/**
+ * The leaf's whole answer for a case type on a channel: `{items, drafts, ...}`.
+ *
+ * @param {string} caseTypeId The chosen case type's id.
+ * @param {{audience?: string, channel?: string}} ask Who asks, on which channel.
+ * @return {Promise<object|null>} The answer, or null when nothing answers.
+ */
+function fetchServedAnswer(caseTypeId, ask) {
 	if (typeof caseTypeId !== 'string' || caseTypeId === '') {
-		return null
+		return Promise.resolve(null)
 	}
-	try {
-		const { data } = await axios.get(
-			generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
-			{ params: askParams(ask) },
-		)
-		return firstForm(data)
-	} catch {
+	const params = askParams(ask)
+	const token = `${caseTypeId}?${new URLSearchParams(params).toString()}`
+	if (inFlight.has(token)) {
+		return inFlight.get(token)
+	}
+	const read = axios.get(
+		generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
+		{ params },
+	).then(({ data }) => (data && typeof data === 'object' ? data : null), () => {
 		// Not installed (unknown leaf), no access or unreachable: the
 		// manifest form stands, as it does on an instance without buildiq.
 		return null
-	}
+	}).finally(() => inFlight.delete(token))
+	inFlight.set(token, read)
+	return read
 }
 
 /**
@@ -136,7 +157,7 @@ function isAnswered(value) {
  * @param {object|null} form The served form, or null.
  * @return {object} The case to save.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function withServedForm(candidate, form) {
 	if (!form || typeof form !== 'object') {
@@ -144,7 +165,7 @@ export function withServedForm(candidate, form) {
 	}
 	const written = { ...candidate }
 	for (const preset of Array.isArray(form.presets) ? form.presets : []) {
-		const key = typeof preset?.key === 'string' ? preset.key : ''
+		const key = nameOf(preset, 'field')
 		if (key !== '' && isAnswered(preset.value) && !isAnswered(written[key]) && fits(key, preset.value)) {
 			written[key] = preset.value
 		}
@@ -172,6 +193,25 @@ function fits(key, value) {
 }
 
 /**
+ * The name an entry of the served form goes by. buildiq names a field and a
+ * section by `name` and a preset by `field`; `key` / `id` are read first so a
+ * consumer-side shape keeps working.
+ *
+ * @param {object} entry A served field, section or preset.
+ * @param {string} served The property buildiq names it by.
+ * @return {string} The name, or ''.
+ */
+function nameOf(entry, served) {
+	for (const prop of ['key', 'id', served]) {
+		const value = entry?.[prop]
+		if (typeof value === 'string' && value !== '') {
+			return value
+		}
+	}
+	return ''
+}
+
+/**
  * The first order a served field gets: below every order the case schema
  * authors, so the served fields come before the ones the form leaves out.
  */
@@ -190,19 +230,20 @@ export const SERVED_ORDER_FROM = -10000
  * @param {object|null} form The served form, or null.
  * @return {object|null} The overrides by field key, or null when the form serves no fields.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function servedFormLayout(form) {
 	const fields = Array.isArray(form?.fields) ? form.fields : []
 	const sections = new Map()
 	for (const section of Array.isArray(form?.sections) ? form.sections : []) {
-		if (typeof section?.id === 'string' && section.id !== '') {
-			sections.set(section.id, typeof section.label === 'string' && section.label !== '' ? section.label : section.id)
+		const id = nameOf(section, 'name')
+		if (id !== '') {
+			sections.set(id, typeof section.label === 'string' && section.label !== '' ? section.label : id)
 		}
 	}
 	const layout = {}
 	fields.forEach((field) => {
-		const key = typeof field?.key === 'string' ? field.key : ''
+		const key = nameOf(field, 'name')
 		if (key === '' || key.includes('.') || Object.hasOwn(layout, key)) {
 			return
 		}
@@ -223,8 +264,105 @@ export function servedFormLayout(form) {
  * @param {string} caseTypeId The picked case type's id.
  * @return {Promise<object|null>} The overrides by field key, or null.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function caseTypeServedLayout(caseTypeId) {
 	return servedFormLayout(await fetchServedRegistrationForm(caseTypeId))
+}
+
+/**
+ * The caller's newest draft of the served form, as the create dialog offers
+ * it (nextcloud-vue `draftFrom`): `{values, updated}`, or null.
+ *
+ * buildiq answers only the caller's own drafts beside the form; a draft of
+ * another form is left out. The driving `caseType` and keys into an object
+ * (`a.b`) are not offered, so restoring never changes the picked type or
+ * brings a nested field onto the form.
+ *
+ * @param {object|null} answer The leaf's `{items, drafts}` answer.
+ * @return {{values: object, updated: string}|null} The draft to offer, or null.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+export function servedDraft(answer) {
+	const form = firstForm(answer)
+	if (form === null || typeof form.id !== 'string' || form.id === '') {
+		return null
+	}
+	const newest = newestDraftOf(answer?.drafts, form.id)
+	if (newest === null) {
+		return null
+	}
+	const values = offeredDraftValues(newest.values)
+	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+}
+
+/**
+ * Whether a served draft belongs to the form and carries a values object.
+ *
+ * @param {object|null|undefined} draft One entry of the leaf's `drafts`.
+ * @param {string} formId The served form's id.
+ * @return {boolean} True when the draft can be offered.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+function isDraftOfForm(draft, formId) {
+	if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== formId) {
+		return false
+	}
+	return Boolean(draft.values) && typeof draft.values === 'object' && !Array.isArray(draft.values)
+}
+
+/**
+ * The newest draft of the form among the served drafts, by `updatedAt`.
+ *
+ * @param {Array<object>|undefined} drafts The leaf's `drafts`, when an array.
+ * @param {string} formId The served form's id.
+ * @return {{values: object, updated: string}|null} The newest draft, or null.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+function newestDraftOf(drafts, formId) {
+	let newest = null
+	for (const draft of Array.isArray(drafts) ? drafts : []) {
+		if (!isDraftOfForm(draft, formId)) {
+			continue
+		}
+		const updated = typeof draft.updatedAt === 'string' ? draft.updatedAt : ''
+		if (newest === null || updated > newest.updated) {
+			newest = { values: draft.values, updated }
+		}
+	}
+	return newest
+}
+
+/**
+ * The answered top-level values of a draft, without the driving `caseType`.
+ *
+ * @param {object} draftValues The draft's values.
+ * @return {object} The values the create dialog may restore.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+function offeredDraftValues(draftValues) {
+	const values = {}
+	for (const [key, value] of Object.entries(draftValues)) {
+		if (key !== 'caseType' && !key.includes('.') && isAnswered(value)) {
+			values[key] = value
+		}
+	}
+	return values
+}
+
+/**
+ * The create dialog's `draftFrom` handler: the caller's draft of the form
+ * served for the picked case type, or null when there is none.
+ *
+ * @param {string} caseTypeId The picked case type's id.
+ * @return {Promise<{values: object, updated: string}|null>} The draft, or null.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+export async function caseTypeServedDraft(caseTypeId) {
+	return servedDraft(await fetchServedAnswer(caseTypeId, DESK_ASK))
 }

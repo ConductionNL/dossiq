@@ -6,7 +6,7 @@
  * chart and task work items, with the clock frozen.
  *
  * @spec openspec/specs/dashboard/spec.md
- * @spec openspec/changes/retrofit-2026-05-24-dashboard/tasks.md
+ * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-dashboard/tasks.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -55,7 +55,7 @@ describe('formatRelativeTime', () => {
 		['2026-03-10T08:59:30', 'just now'],
 		['2026-03-10T09:00:30', 'just now'],
 		['2026-03-10T08:15:00', '45 min ago'],
-		['2026-03-10T08:00:00', '1 hours ago'],
+		['2026-03-10T08:00:00', '1 hour ago'],
 		['2026-03-09T10:00:00', '23 hours ago'],
 		['2026-03-09T08:00:00', 'yesterday'],
 		['2026-03-07T08:00:00', '3 days ago'],

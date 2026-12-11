@@ -30,6 +30,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * When a case names a BRP person or KvK company as its requester, keep that
@@ -40,7 +41,7 @@ use Throwable;
  * that is NEW on this save is asked about, so editing a case's title does not
  * reach the BRP.
  *
- * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+ * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
  *
  * @template-implements IEventListener<Event>
  */
@@ -67,8 +68,9 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
+	 * @spec openspec/changes/archive/2026-12-07-contacts-domain/tasks.md#4-the-contact-reference-on-a-contact-moment
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			if (($event instanceof ObjectCreatedEvent) === true) {
@@ -126,7 +128,7 @@ class RequesterRegistrySubscriptionListener implements IEventListener {
 	 *
 	 * @return string The uuid, '' when none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private static function reference(mixed $value): string {
 		return (new ReferenceId())->idOf(value: $value);

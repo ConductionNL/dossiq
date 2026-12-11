@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use Override;
 
 /**
  * Reads and writes the per-user list of case types in the menu.
@@ -129,6 +130,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 */
+	#[Override]
 	public function offeredCaseTypes(string $userId): array {
 		$rows = $this->currentCaseTypes();
 
@@ -196,6 +198,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 */
+	#[Override]
 	public function visibleCaseTypes(): array {
 		return array_map(
 			fn (array $row): array => $this->entries->publicRow(row: $row),
@@ -213,6 +216,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @spec openspec/specs/case-lists/spec.md
 	 */
+	#[Override]
 	public function byIdentifier(array $identifiers): array {
 		if ($identifiers === []) {
 			return [];
@@ -316,6 +320,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
 	 */
+	#[Override]
 	public function chosen(string $userId, array $visible): array {
 		$stored = $this->config->getUserValue(
 			userId: $userId,

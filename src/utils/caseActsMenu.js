@@ -204,6 +204,38 @@ function transitionEntries(transitions) {
 }
 
 /**
+ * The transitions the engine withholds, as disabled entries with why.
+ *
+ * `/available-transitions` answers them apart from the offered ones, each
+ * with the things it still waits for (`reasons`, written by the server). The
+ * menu shows them grey with those reasons, as board DqNextStep draws "Naar
+ * Publiceren": a hidden move teaches nobody what it waits for.
+ *
+ * @param {Array<object>} withheld The `/available-transitions` answer's `withheld`.
+ * @return {Array<object>} The entries.
+ * @spec openspec/specs/status-transition-engine/spec.md
+ */
+function withheldEntries(withheld) {
+	return (Array.isArray(withheld) ? withheld : [])
+		.filter((row) => row && typeof row === 'object' && String(row.id ?? '') !== '')
+		.map((row) => ({
+			kind: 'transition',
+			id: String(row.id),
+			label: String(row.label ?? row.name ?? ''),
+			disabled: true,
+			withheld: true,
+			reason: (Array.isArray(row.reasons) ? row.reasons : [])
+				.map((reason) => String(reason ?? '').trim())
+				.filter((reason) => reason !== '')
+				.join(', '),
+			toStatus: String(row.toStatus ?? ''),
+			toStatusName: '',
+			closesCase: false,
+			resultTypes: [],
+		}))
+}
+
+/**
  * The result types a closing move offers, as id and name.
  *
  * @param {Array<object>|undefined} rows The engine's `resultTypes`.
@@ -442,13 +474,16 @@ export function iconFor(entry) {
  *
  * @param {object} answers The three server answers.
  * @param {Array<object>} [answers.transitions] The `/available-transitions` list.
+ * @param {Array<object>} [answers.withheld] The moves it withholds, with their reasons.
  * @param {object|null} [answers.state] The `/lifecycle` answer.
  * @param {object|null} [answers.acts] The `/acts` answer, carrying both the
  *   role-gated ending acts and the case type's always-available ones.
+ * @param {Array<object>|null} [answers.objectActions] OpenRegister's action
+ *   list for the case, read when an always-available act names a declared action.
  * @return {Array<object>} The menu entries.
  * @spec openspec/specs/case-management/spec.md
  */
-export function buildActsMenu({ transitions, state, acts } = {}) {
+export function buildActsMenu({ transitions, withheld, state, acts, objectActions } = {}) {
 	const rank = (entry) => {
 		const at = ACT_ORDER.indexOf(entry.id)
 		return at === -1 ? ACT_ORDER.length : at
@@ -468,7 +503,8 @@ export function buildActsMenu({ transitions, state, acts } = {}) {
 
 	return [
 		...transitionEntries(transitions),
-		...alwaysAvailableEntries(acts),
+		...withheldEntries(withheld),
+		...alwaysAvailableEntries(acts, objectActions),
 		...acting,
 		...remedyEntries(acts),
 	]
@@ -514,27 +550,117 @@ function remedyEntries(acts) {
  * is what a surface reads to mark it, and nothing downstream treats it as a
  * transition.
  *
+ * 🔑 AN ACT MAY NAME A DECLARED ACTION. Then OpenRegister decides it: the
+ * entry copies `available` and `reason` from OpenRegister's action list, and
+ * the menu posts it to OpenRegister's action route. An action the list does
+ * not carry is one this reader may not run, so it is shown disabled with that
+ * sentence rather than dropped. Without the list (the read failed) it is
+ * disabled too: a button whose verdict nobody gave would fail when pressed.
+ *
  * @param {object|null} acts The `/acts` answer.
+ * @param {Array<object>|null} [objectActions] OpenRegister's action list for the case.
  * @return {Array<object>} The entries.
  * @spec openspec/specs/process-step-configuration/spec.md
  */
-function alwaysAvailableEntries(acts) {
+function alwaysAvailableEntries(acts, objectActions = null) {
 	const declared = Array.isArray(acts?.alwaysAvailable) ? acts.alwaysAvailable : []
 
 	return declared
 		.filter((act) => String(act?.id ?? '').trim() !== '')
-		.map((act) => ({
-			kind: 'always',
-			id: String(act.id).trim(),
-			label: String(act.label ?? act.id).trim(),
-			explainer: String(act.description ?? '').trim(),
-			icon: String(act.icon ?? '').trim(),
-			// Shown and disabled with the guard's own sentence, never hidden:
-			// an act that vanishes tells the reader the system cannot do it,
-			// where one shown with its reason tells them who to ask.
-			disabled: act.available === false,
-			reason: String(act.reason ?? '').trim(),
-		}))
+		.map((act) => {
+			const entry = {
+				kind: 'always',
+				id: String(act.id).trim(),
+				label: String(act.label ?? act.id).trim(),
+				explainer: String(act.description ?? '').trim(),
+				icon: String(act.icon ?? '').trim(),
+				// Shown and disabled with the guard's own sentence, never hidden:
+				// an act that vanishes tells the reader the system cannot do it,
+				// where one shown with its reason tells them who to ask.
+				disabled: act.available === false,
+				reason: String(act.reason ?? '').trim(),
+			}
+			const action = String(act.action ?? '').trim()
+
+			return action === '' ? entry : withActionVerdict(entry, action, objectActions)
+		})
+}
+
+/**
+ * The sentence for a declared action OpenRegister does not offer this reader.
+ *
+ * @type {string}
+ */
+export const ACTION_NOT_OFFERED_REASON = 'You may not do this on this case.'
+
+/**
+ * The sentence for a declared action whose verdict could not be read.
+ *
+ * @type {string}
+ */
+export const ACTION_UNREAD_REASON = 'Could not check whether you may do this now.'
+
+/**
+ * An always-available entry that runs a declared action, with OpenRegister's verdict.
+ *
+ * A refusal by dossiq's own role check stands: it is the stricter answer.
+ *
+ * @param {object} entry The entry as the case type declares it.
+ * @param {string} action The declared action key.
+ * @param {Array<object>|null} objectActions OpenRegister's action list, null when unread.
+ * @return {object} The entry.
+ * @spec openspec/specs/process-step-configuration/spec.md
+ */
+function withActionVerdict(entry, action, objectActions) {
+	const offered = Array.isArray(objectActions)
+		? objectActions.find((row) => String(row?.key ?? '') === action)
+		: undefined
+	const verdict = offeredVerdict(offered, Array.isArray(objectActions))
+	const sameLabel = entry.label === entry.id
+
+	return {
+		...entry,
+		action,
+		label: sameLabel && offered?.label ? String(offered.label) : entry.label,
+		explainer: entry.explainer === '' && offered?.description ? String(offered.description) : entry.explainer,
+		inputs: offered?.inputs ?? null,
+		disabled: entry.disabled || verdict.disabled,
+		reason: entry.disabled ? entry.reason : verdict.reason,
+	}
+}
+
+/**
+ * Whether OpenRegister offers the action now, and why not.
+ *
+ * @param {object|undefined} offered The action's row in the list.
+ * @param {boolean} read Whether the list was read at all.
+ * @return {{disabled: boolean, reason: string}} The verdict.
+ */
+function offeredVerdict(offered, read) {
+	if (read === false) {
+		return { disabled: true, reason: ACTION_UNREAD_REASON }
+	}
+	if (offered === undefined) {
+		return { disabled: true, reason: ACTION_NOT_OFFERED_REASON }
+	}
+	if (offered.available === false) {
+		return { disabled: true, reason: String(offered.reason ?? '').trim() }
+	}
+
+	return { disabled: false, reason: '' }
+}
+
+/**
+ * Whether the menu needs OpenRegister's action list: some always-available act names an action.
+ *
+ * @param {object|null} acts The `/acts` answer.
+ * @return {boolean} True when one does.
+ * @spec openspec/specs/process-step-configuration/spec.md
+ */
+export function namesDeclaredActions(acts) {
+	const declared = Array.isArray(acts?.alwaysAvailable) ? acts.alwaysAvailable : []
+
+	return declared.some((act) => String(act?.action ?? '').trim() !== '')
 }
 
 /**
@@ -550,6 +676,12 @@ function alwaysAvailableEntries(acts) {
  */
 export function inputsFor(entry) {
 	const id = String(entry?.id ?? '')
+	if (String(entry?.action ?? '') !== '') {
+		// A declared action asks what its own inputs schema names, and of
+		// those this dialog knows the reason and the until fields.
+		const named = entry?.inputs?.properties ?? {}
+		return { reason: named.reason !== undefined, result: false, until: named.until !== undefined, days: false }
+	}
 
 	return {
 		// Promote is the one act with nothing to justify: it starts a term
@@ -575,13 +707,32 @@ export function inputsFor(entry) {
  * The endpoint one menu entry posts to.
  *
  * @param {object} entry One menu entry.
- * @return {string} The path after `/api/case/{id}/`, empty for a transition.
+ * @return {string} The path after `/api/case/{id}/`, empty for a transition
+ *   and for a declared action (those post to OpenRegister's action route).
  * @spec openspec/specs/case-management/spec.md
  */
 export function endpointFor(entry) {
-	if (!entry || entry.kind === 'transition') {
+	if (!entry || entry.kind === 'transition' || String(entry.action ?? '') !== '') {
 		return ''
 	}
 
 	return String(entry.id ?? '')
+}
+
+/**
+ * The body of a declared action's run: OpenRegister reads the inputs as one object.
+ *
+ * @param {object} sent The fields the act asks.
+ * @return {{inputs: object}} The request body.
+ * @spec openspec/specs/process-step-configuration/spec.md
+ */
+export function declaredActionBody(sent) {
+	const inputs = {}
+	for (const field of ['reason', 'until']) {
+		if (sent?.[field]) {
+			inputs[field] = sent[field]
+		}
+	}
+
+	return { inputs }
 }

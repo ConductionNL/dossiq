@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IUserSession;
 /**
  * Aggregate reads: deadlines, lead times, KPIs and workload.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 class ReportingTools implements ReportingToolsInterface {
 
@@ -76,7 +76,7 @@ class ReportingTools implements ReportingToolsInterface {
 	 *
 	 * @return array<string, mixed> The termijn KPI snapshot, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'getDeadlineDashboard',
@@ -106,7 +106,7 @@ class ReportingTools implements ReportingToolsInterface {
 	 *
 	 * @return array<string, mixed> The lead-time metrics, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'getDoorlooptijdMetrics',
@@ -157,7 +157,7 @@ class ReportingTools implements ReportingToolsInterface {
 	 *
 	 * @return array<string, mixed> The KPI figures, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'getKpiOverview',
@@ -184,7 +184,7 @@ class ReportingTools implements ReportingToolsInterface {
 	 *
 	 * @return array<string, mixed> The handlers with their counts, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'getWorkload',

@@ -40,6 +40,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Dossiq\Controller\PublicCaseSurvivorController
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Cases\PublicSurvivorView
  */
 class PublicCaseSurvivorControllerTest extends TestCase {
 
@@ -296,6 +297,139 @@ class PublicCaseSurvivorControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->survivor(token: 'own')->getStatus());
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->survivor(token: 'none')->getStatus());
 	}//end testACaseThatWasNotMergedIsNotFound()
+
+
+	/**
+	 * An OpenRegister access link standing in for an access link row.
+	 *
+	 * @param string $subjectType The subject type.
+	 * @param bool   $password    Whether the link carries a password.
+	 *
+	 * @return object
+	 */
+	private function link(string $subjectType, bool $password): object {
+		return new class($subjectType, $password) {
+			/**
+			 * @param string $subjectType The subject type.
+			 * @param bool   $password    Whether a password is set.
+			 */
+			public function __construct(private readonly string $subjectType, private readonly bool $password) {
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getSubjectType(): string {
+				return $this->subjectType;
+			}
+
+			/**
+			 * @return string
+			 */
+			public function getSubjectId(): string {
+				return 'old-1';
+			}
+
+			/**
+			 * @return bool
+			 */
+			public function hasPassword(): bool {
+				return $this->password;
+			}
+		};
+	}//end link()
+
+	/**
+	 * A link reader that projects whatever object it is handed to its id.
+	 *
+	 * @return object
+	 */
+	private function reader(): object {
+		return new class {
+			/**
+			 * @param object $link   The link.
+			 * @param mixed  $object The object.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function read(object $link, mixed $object): array {
+				return ['subject' => ['id' => 'new-1', 'projected' => true], 'timeline' => []];
+			}
+		};
+	}//end reader()
+
+	/**
+	 * Answer the case-token service with nothing and the access-link service with the given link.
+	 *
+	 * @param object $link The link the anchor resolves to.
+	 *
+	 * @return void
+	 */
+	private function accessLinkOnly(object $link): void {
+		$this->settings->method('getOpenRegisterClass')->willReturnCallback(
+			fn (string $class) => match ($class) {
+				'OCA\\OpenRegister\\Service\\CaseTokenService' => $this->tokens(resolve: fn (string $token) => null),
+				'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkService' => $this->tokens(resolve: fn (string $anchor) => $link),
+				'OCA\\OpenRegister\\Files\\Service\\Sharing\\AccessLinkReader' => $this->reader(),
+				default => null,
+			}
+		);
+	}//end accessLinkOnly()
+
+	/**
+	 * A merged case's access link finds the survivor, like its case token does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	public function testAMergedCaseAccessLinkFindsTheSurvivor(): void {
+		$this->accessLinkOnly(link: $this->link(subjectType: 'object', password: false));
+		$this->merges->method('resolveSurvivor')->with('old-1')->willReturn(value: 'new-1');
+		$store = $this->store(entity: new \stdClass(), rendered: ['id' => 'new-1', 'unprojected' => true]);
+		$this->settings->method('getObjectService')->willReturn(value: $store);
+
+		$response = $this->controller()->survivor(token: 'Anchor123');
+
+		// Through the link reader's projection, not the RBAC render.
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['token' => 'Anchor123', 'mergedFrom' => 'old-1', 'object' => ['id' => 'new-1', 'projected' => true]],
+			actual: $response->getData()
+		);
+		$this->assertSame(
+			expected: [['find' => ['id' => 'new-1', 'register' => '5', 'schema' => '12', '_rbac' => false, '_multitenancy' => false]]],
+			actual: $store->calls
+		);
+	}//end testAMergedCaseAccessLinkFindsTheSurvivor()
+
+	/**
+	 * A password-protected link is not followed: this endpoint takes no password.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	public function testAPasswordProtectedLinkIsNotFound(): void {
+		$this->merges->expects($this->never())->method('resolveSurvivor');
+
+		$this->accessLinkOnly(link: $this->link(subjectType: 'object', password: true));
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->survivor(token: 'Anchor123')->getStatus());
+	}//end testAPasswordProtectedLinkIsNotFound()
+
+	/**
+	 * A link to a view names no case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	public function testAViewLinkIsNotFound(): void {
+		$this->merges->expects($this->never())->method('resolveSurvivor');
+
+		$this->accessLinkOnly(link: $this->link(subjectType: 'view', password: false));
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller()->survivor(token: 'Anchor123')->getStatus());
+	}//end testAViewLinkIsNotFound()
 
 	/**
 	 * Without an object store the survivor cannot be read: 404.

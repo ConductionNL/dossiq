@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Controller\Support\GuardedCaseActions
  * @covers \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  */
 final class GuardedCaseActionsTest extends TestCase {
 

@@ -153,7 +153,7 @@ describe('DeleteRolDialog', () => {
 		const wrapper = mount(DeleteRolDialog, { props: { role: { id: 'r1', name: 'Behandelaar' } } })
 		expect(wrapper.text()).toContain('Delete role Behandelaar?')
 		expect(wrapper.find('.rol-manager__warning').exists()).toBe(false)
-		expect(wrapper.find('.NcDialog').attributes('data-open')).toBe('true')
+		expect(wrapper.find('.CnDialog').attributes('data-open')).toBe('true')
 
 		const remove = buttonNamed(wrapper, 'Delete')
 		expect(remove.attributes('data-kind')).toBe('error')

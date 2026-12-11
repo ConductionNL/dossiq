@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * A name resolves to the id of the first informatieobjecttype with that description.
  */
 #[CoversClass(DocumentTypeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class DocumentTypeResolverTest extends TestCase {
 
 	/**

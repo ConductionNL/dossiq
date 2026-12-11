@@ -25,7 +25,7 @@ import { CnActionDialog } from '@conduction/nextcloud-vue'
  * (`/apps/dossiq/api/cases/@objectId/goals/@object.id/close`). Everything
  * else (fields, reason, confirm, done text) is the manifest's `config`.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 export default {
 	name: 'RowRecordActionDialog',

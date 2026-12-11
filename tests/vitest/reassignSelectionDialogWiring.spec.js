@@ -6,7 +6,7 @@
  * Giving a selection of cases to another handler: what each control of the
  * dialog changes, and what the dialog tells its parent.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -39,7 +39,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: plain('NcTextArea'),
 	NcTextField: plain('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnSelectionScope: plain('CnSelectionScope') }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnDialog: plain('CnDialog'), CnSelectionScope: plain('CnSelectionScope') }))
 
 const { default: ReassignSelectionDialog } = await import('../../src/dialogs/ReassignSelectionDialog.vue')
 
@@ -72,7 +72,7 @@ describe('ReassignSelectionDialog controls', () => {
 
 	it('passes the dialog closing on, and closes from Cancel', async () => {
 		const w = dialog()
-		await w.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		await w.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		await w.findAllComponents({ name: 'NcButton' })[0].vm.$emit('click')
 		expect(w.emitted('update:open')).toEqual([[false], [false]])
 	})

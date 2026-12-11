@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\Dossiq\Service\Conversation\CaseConversationService
  * @uses   \OCA\Dossiq\Service\Conversation\CaseRecordStore
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
 class CaseConversationEdgesTest extends TestCase {
 

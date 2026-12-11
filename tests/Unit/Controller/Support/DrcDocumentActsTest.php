@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -26,24 +26,35 @@ use OCA\Dossiq\Controller\Support\DocumentReferenceRules;
 use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\DrcDocumentCreate;
-use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
 use OCA\Dossiq\Controller\Support\DrcDocumentLocks;
 use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
 use OCA\Dossiq\Controller\Support\DrcDocumentUpdate;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Psr\Log\LoggerInterface;
 
 /**
  * The holder builds each helper once, and the helpers share what they shared in the controller.
  *
  * @covers \OCA\Dossiq\Controller\Support\DrcDocumentActs
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Controller\Support\DrcChunkedUpload
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentCreate
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentLocks
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
+ * @uses \OCA\Dossiq\Controller\Support\DrcDocumentUpdate
+ * @uses \OCA\Dossiq\Controller\Support\DrcLockCheck
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
 final class DrcDocumentActsTest extends TestCase {
+
 
 	/**
 	 * Each accessor answers its own helper, the same instance on every call.
@@ -59,7 +70,6 @@ final class DrcDocumentActsTest extends TestCase {
 		$this->assertInstanceOf(expected: DrcChunkedUpload::class, actual: $acts->chunkedUpload());
 		$this->assertInstanceOf(expected: DrcDocumentCreate::class, actual: $acts->create());
 		$this->assertInstanceOf(expected: DrcDocumentRemoval::class, actual: $acts->removal());
-		$this->assertInstanceOf(expected: DrcDocumentDownload::class, actual: $acts->download());
 
 		$this->assertSame(expected: $acts->locks(), actual: $acts->locks());
 		$this->assertSame(expected: $acts->create(), actual: $acts->create());
@@ -83,7 +93,7 @@ final class DrcDocumentActsTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: $this->property(object: $acts->locks(), name: 'objects'),
-			actual: $this->property(object: $acts->download(), name: 'objects'),
+			actual: $this->property(object: $acts->update(), name: 'objects'),
 			message: 'every helper works over the one MappedObjectCalls'
 		);
 	}//end testTheHelpersShareTheirCollaborators()
@@ -97,7 +107,10 @@ final class DrcDocumentActsTest extends TestCase {
 		return new DrcDocumentActs(
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			request: $this->createMock(originalClassName: IRequest::class),
-			l10n: $this->createMock(originalClassName: IL10N::class)
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class)
 		);
 	}//end acts()
 

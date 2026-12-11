@@ -326,7 +326,7 @@ describe('RolEditorDialog', () => {
 		const w = shallowMount(RolEditorDialog, { props: { role, parentOptions: [{ id: 'p0' }, { id: 'p1' }] } })
 		expect([w.vm.title, w.vm.selectedType.id, w.vm.selectedParent.id]).toEqual(['Edit role', 'manager', 'p1'])
 		w.vm.save()
-		expect(w.emitted('save')[0][0]).toEqual({ name: 'Head of permits', type: 'manager', parentRole: 'p1', department: 'VTH', team: '', mandateLevel: 3 })
+		expect(w.emitted('save')[0][0]).toEqual({ name: 'Head of permits', type: 'manager', parentRole: 'p1', department: 'VTH', team: '', mandateLevel: 3, permissions: [] })
 		w.vm.form.type = 'odd'
 		expect(w.vm.selectedType.id).toBe('employee')
 	})

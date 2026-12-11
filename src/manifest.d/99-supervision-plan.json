@@ -4,7 +4,7 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "supervision-plan-page",
 		"board": "DqSupervisionPlan",
-		"why": "A year's supervision plan as one page: the year, the four figures, completion per category, the quarterly overview with its forecast and the frequency by risk profile. Every figure reads GET /api/supervision-plans/year/{year}/progress, which counts completed and cancelled from the field inspections in the reader's own scope, so nothing on the page is stored on the plan. The page is reached from its card on Reports (ADR-112: reports are one page of cards, not a menu branch), not from a menu entry of its own. The year field writes @workspace.year and starts on the current year. The map of planned inspections is not on the page yet: a planned inspection has no coordinates until it is visited (gpsLocation), so it waits on a geocoded location (tasks.md task 2)."
+		"why": "A year's supervision plan as one page: the year, the four figures, completion per category, the quarterly overview with its forecast and the frequency by risk profile. Every figure reads GET /api/supervision-plans/year/{year}/progress, which counts completed and cancelled from the field inspections in the reader's own scope, so nothing on the page is stored on the plan. The page is reached from its card on Reports (ADR-112: reports are one page of cards, not a menu branch), not from a menu entry of its own. The year field writes @workspace.year and starts on the current year. The map shows the coming month's planned inspections at their case's address point from the BAG (a planned inspection has no coordinates of its own until it is visited); one whose case has no address point is listed apart."
 	},
 	"pages": [
 		{
@@ -14,6 +14,11 @@
 			"title": "Supervision plan",
 			"config": {
 				"description": "Planned, completed and cancelled inspections per category, counted from the inspections",
+				"_descriptionSourceNote": "Board DqSupervisionPlan heads the page with the chosen year's plan and how current it is (Jaarplan voor toezicht: 150 inspecties over horeca, bouw en milieu · stand van oktober 2026): the progress answer's `description`, written from the figures by SupervisionPlanLine. The url names @workspace.year, so the line follows the year control (nextcloud-vue#2755); without it, or for a year without a plan, the description above stands.",
+				"descriptionSource": {
+					"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+					"path": "description"
+				},
 				"titleWhen": [
 					{
 						"when": {
@@ -24,24 +29,69 @@
 					}
 				],
 				"allowEdit": false,
+				"_headerActionsNote": "As board DqSupervisionPlan: Download saves the year's figures as a CSV (a row per category and the total), Suggest a schedule saves the proposed visit dates per category as a CSV. Both read the year on the page and write nothing. Set categories and capacity ends the description line as a link, as the board writes it (placement description, nextcloud-vue#2881), and opens the Supervision plan card on the VTH tab of dossiq's admin settings, where the plan and its categories are edited (board DqVthSettings); it shows to administrators only, the readers that tab opens for.",
+				"headerActions": [
+					{
+						"id": "supervision-plan-download",
+						"label": "Download",
+						"icon": "TrayArrowDown",
+						"href": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress?format=csv"
+					},
+					{
+						"id": "supervision-plan-suggest-schedule",
+						"variant": "primary",
+						"label": "Suggest a schedule",
+						"icon": "CalendarClock",
+						"href": "/apps/dossiq/api/supervision-plans/year/@workspace.year/schedule-proposal?format=csv"
+					},
+					{
+						"id": "supervision-plan-settings",
+						"label": "Set categories and capacity",
+						"icon": "CogOutline",
+						"href": "/index.php/settings/admin/dossiq?tab=vth#section-supervision-plan",
+						"visibleWhen": {
+							"readerGroups": [
+								"admin"
+							]
+						},
+						"placement": "description"
+					}
+				],
 				"showActionsMenu": false,
 				"showWidgetActions": false,
 				"appId": "dossiq",
 				"pageId": "SupervisionPlan",
 				"documentationUrl": "https://dossiq.conduction.nl",
-				"widgets": [
+				"_periodNote": "As board DqSupervisionPlan: Year | Quarter on the header line, after the plan's description (a page filter with placement description writes @workspace.period, as DqLeadTime's Month | Quarter | Year). Quarter counts the four figures' first three (scheduled, completed, completion) and the per-category rows over the reader's quarter, the one the quarterly overview shows: a category's plan for the quarter is its inspections scheduled in it. Capacity and demand, the quarterly overview, the forecast and the risk rows stay on the year; the completion's caption (targetLine) says which target it is a share of.",
+				"_yearNote": "As board DqSupervisionPlan, which carries the year in the title only and draws no year card: the year is a select on the description line (a year page filter writing @workspace.year), starting on the current year, with next year offered above it (ahead, nextcloud-vue#2881) since next year's plan is drawn up in the autumn.",
+				"pageFilters": [
 					{
-						"id": "supervision-plan-year",
-						"type": "workspace-filter",
-						"title": "Year",
-						"content": {
-							"style": "input",
-							"inputType": "year",
-							"writes": "@workspace.year",
-							"label": "Year",
-							"submitLabel": "Show plan"
-						}
+						"key": "year",
+						"label": "Year",
+						"type": "year",
+						"count": 5,
+						"ahead": 1,
+						"placement": "description"
 					},
+					{
+						"key": "period",
+						"label": "Period",
+						"control": "segmented",
+						"placement": "description",
+						"default": "year",
+						"options": [
+							{
+								"value": "year",
+								"label": "Year"
+							},
+							{
+								"value": "quarter",
+								"label": "Quarter"
+							}
+						]
+					}
+				],
+				"widgets": [
 					{
 						"id": "supervision-plan-scheduled",
 						"type": "stat",
@@ -50,7 +100,10 @@
 							"label": "Scheduled",
 							"layout": "stacked",
 							"endpointSource": {
-								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"params": {
+									"period": "@workspace.period?"
+								}
 							},
 							"valueField": "scheduled",
 							"format": {
@@ -68,7 +121,10 @@
 							"label": "Completed",
 							"layout": "stacked",
 							"endpointSource": {
-								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"params": {
+									"period": "@workspace.period?"
+								}
 							},
 							"valueField": "completed",
 							"format": {
@@ -86,7 +142,10 @@
 							"label": "Completion",
 							"layout": "stacked",
 							"endpointSource": {
-								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress"
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"params": {
+									"period": "@workspace.period?"
+								}
 							},
 							"valueField": "completion",
 							"format": {
@@ -94,7 +153,7 @@
 								"decimals": 0,
 								"suffix": "%"
 							},
-							"caption": "of the annual target"
+							"caption": "{targetLine}"
 						}
 					},
 					{
@@ -121,11 +180,14 @@
 						"type": "record-list",
 						"title": "Planned and completed per category",
 						"subtitle": "Completed inspections against the number in the plan, per category",
-						"_note": "Board DqSupervisionPlan: one row per category, its name, a bar of completed against planned, the cancelled and still-to-do line under it and 'N of M · P%' at the end; the line names how many people inspect the category (distinct inspectorRef), left out while none is assigned.",
+						"_note": "Board DqSupervisionPlan: one row per category, its name, then a bar of completed against planned with the cancelled and still-to-do line under it (bar placement middle, nextcloud-vue#2881) and 'N of M · P%' at the end; the line names how many people inspect the category (distinct inspectorRef), left out while none is assigned.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
-								"responsePath": "categories"
+								"responsePath": "categories",
+								"params": {
+									"period": "@workspace.period?"
+								}
 							},
 							"presentation": "rows",
 							"title": "{name}",
@@ -153,7 +215,8 @@
 							"trailing": "{completed} of {planned} · {completion}%",
 							"bar": {
 								"valueField": "completed",
-								"maxField": "planned"
+								"maxField": "planned",
+								"placement": "middle"
 							},
 							"emptyText": "This plan has no categories yet"
 						}
@@ -211,6 +274,12 @@
 						"type": "record-list",
 						"title": "Forecast",
 						"_note": "Board DqSupervisionPlan: the error notice under the quarter tiles while the year's pace falls short of the plan: the pace a month so far, where it ends and what a month it takes from now to December. Read from `forecast` of the progress answer, which holds a row only for the running year and only while it falls short (the board draws no on-track notice); an empty list says nothing.",
+						"_visibleWhenNote": "Shown only while the progress answer holds a forecast row, so a year on pace (or with capacity to spare) draws no empty card frame.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+							"field": "forecast",
+							"op": "notEmpty"
+						},
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
@@ -219,6 +288,29 @@
 							"presentation": "notice",
 							"variant": "error",
 							"title": "Forecast: at this pace you will not reach the annual target. At {pace|number} inspections a month you end at {projected} of {target}. For {target} you need {neededPerMonth} inspections a month until December, or adjust the plan.",
+							"emptyText": ""
+						}
+					},
+					{
+						"id": "supervision-plan-capacity-suggestion",
+						"type": "record-list",
+						"title": "Capacity proposal",
+						"_note": "Board DqSupervisionPlan: the proposal under the frequency by risk while the plan asks more hours than it has: move that many low-risk inspections to the first quarter of next year, so the rest fits and every high-risk object keeps its frequency. Read from `capacitySuggestion` of the progress answer (SupervisionCapacitySuggestion: the longest low-risk inspections first, so the fewest move), which holds a row only while it is short and the low-risk inspections can close the gap. The board's Voorstel overnemen is not offered: moving an inspection is planning it, which the page does not do.",
+						"_visibleWhenNote": "Shown only while the progress answer holds a capacitySuggestion row, so a year on pace (or with capacity to spare) draws no empty card frame.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+							"field": "capacitySuggestion",
+							"op": "notEmpty"
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
+								"responsePath": "capacitySuggestion"
+							},
+							"presentation": "notice",
+							"variant": "info",
+							"lead": "Capacity proposal:",
+							"title": "move {move} low-risk inspections to the first quarter of {toYear}. The rest of the plan then fits in the {capacityHours|number} available hours and every high-risk object keeps its frequency.",
 							"emptyText": ""
 						}
 					},
@@ -267,7 +359,7 @@
 						"type": "record-list",
 						"title": "Frequency by risk",
 						"subtitle": "An object's risk profile follows from its earlier inspections and sets how often it returns in the plan",
-						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The board's 'Next inspection' column waits on a next-visit date per object, which the records do not hold; the inspections a year stand in its place.",
+						"_note": "Board DqSupervisionPlan: one row per risk profile across the categories, high first, with the frequency in words and the objects; read from `riskProfiles` of the progress answer. The 'Next inspection' column reads `nextInspections`: the records hold no visit date per object, so the progress answer spreads each profile's objects evenly over one interval from next month on, as the schedule proposal spreads its visits, per month for the coming two months above one visit a year and per calendar year otherwise (SupervisionNextVisits, worded by SupervisionNextVisitWords).",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/dossiq/api/supervision-plans/year/@workspace.year/progress",
@@ -308,34 +400,100 @@
 								},
 								{
 									"label": "Objects",
-									"value": "{objects}",
-									"align": "end"
+									"value": "{objects}"
 								},
 								{
-									"label": "Inspections a year",
-									"value": "{demand}",
-									"align": "end"
+									"label": "Next inspection",
+									"value": "{nextInspections}"
 								}
 							],
 							"emptyText": "No risk frequency recorded for this plan"
 						}
+					},
+					{
+						"id": "supervision-plan-map",
+						"type": "map",
+						"title": "Inspections on the map",
+						"_note": "Board DqSupervisionPlan 'Inspecties op de kaart': the coming month's planned inspections, numbered cluster by cluster (the route clusters listed under it), in date order within a cluster, each at its case's address point from the BAG (the case-location the case carries; a planned inspection has no coordinates of its own until it is visited). GET /api/supervision-plans/planned-map. The month does not follow the year field: it is always the coming one, as the board draws it.",
+						"content": {
+							"headerSubtitle": {
+								"one": "{total} planned inspection next month, at its address from the BAG",
+								"other": "{total} planned inspections next month, at their address from the BAG"
+							},
+							"height": "360px",
+							"autoFit": true,
+							"ariaLabel": "Planned inspections next month on the map",
+							"markers": {
+								"dataSource": {
+									"url": "/apps/dossiq/api/supervision-plans/planned-map"
+								},
+								"popupField": "label"
+							},
+							"emptyText": "No planned inspection next month has an address on the map",
+							"errorText": "The planned inspections could not be loaded."
+						}
+					},
+					{
+						"id": "supervision-plan-unplaced",
+						"type": "record-list",
+						"title": "Not on the map",
+						"_note": "Board DqSupervisionPlan: an object without BAG coordinates is not on the map and is listed first, asking for its address. A row opens its case, where the location is added.",
+						"_visibleWhenNote": "Shown only while an inspection of the coming month has no address from the BAG, so a month without one draws no empty card frame beside the map.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/planned-map",
+							"field": "unplaced",
+							"op": "notEmpty"
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/planned-map",
+								"responsePath": "unplaced"
+							},
+							"presentation": "rows",
+							"title": [
+								"{label}",
+								"Inspection of {scheduledAt|longdate}"
+							],
+							"meta": [
+								"{category} · {scheduledAt|longdate} · no address from the BAG: complete the address on the case",
+								"No address from the BAG: complete the address on the case"
+							],
+							"rowRoute": "CaseDetail",
+							"rowIdField": "caseId",
+							"emptyText": ""
+						}
+					},
+					{
+						"id": "supervision-plan-clusters",
+						"type": "record-list",
+						"title": "Route clusters",
+						"_note": "Board DqSupervisionPlan, beside the map, as the board lists them: the placed inspections in at most three clusters of nearby addresses (k-means over the address points, seeded with the earliest inspection), numbered cluster by cluster so each cluster is one range of pins, each worded server-side (SupervisionClusterWords): its streets, the range, the categories, the days and inspectors already planned and the route length through its addresses in number order.",
+						"_visibleWhenNote": "Shown only while the coming month has placed inspections to cluster, so a month without them draws no empty card frame beside the map.",
+						"visibleWhen": {
+							"endpoint": "/apps/dossiq/api/supervision-plans/planned-map",
+							"field": "clusters",
+							"op": "notEmpty"
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/supervision-plans/planned-map",
+								"responsePath": "clusters"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary}",
+							"trailing": "{countText}",
+							"emptyText": ""
+						}
 					}
 				],
+				"_layoutNote": "As board DqSupervisionPlan: the four figures, the categories, the quarterly overview beside the frequency by risk, then the map with the route clusters beside it (2fr | 1fr; an inspection without an address from the BAG heads that column). The suggested-schedule table the board does not draw (its Planning voorstellen downloads the same proposal) stands last.",
 				"layout": [
-					{
-						"id": 1,
-						"widgetId": "supervision-plan-year",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 1,
-						"sizeToContent": true
-					},
 					{
 						"id": 2,
 						"widgetId": "supervision-plan-scheduled",
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"sizeToContent": true
@@ -344,7 +502,7 @@
 						"id": 3,
 						"widgetId": "supervision-plan-completed",
 						"gridX": 3,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"sizeToContent": true
@@ -353,7 +511,7 @@
 						"id": 4,
 						"widgetId": "supervision-plan-completion",
 						"gridX": 6,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"sizeToContent": true
@@ -362,7 +520,7 @@
 						"id": 5,
 						"widgetId": "supervision-plan-capacity",
 						"gridX": 9,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 3,
 						"gridHeight": 2,
 						"sizeToContent": true
@@ -371,7 +529,7 @@
 						"id": 6,
 						"widgetId": "supervision-plan-per-category",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 2,
 						"sizeToContent": true
@@ -380,7 +538,7 @@
 						"id": 7,
 						"widgetId": "supervision-plan-quarters",
 						"gridX": 0,
-						"gridY": 5,
+						"gridY": 4,
 						"gridWidth": 6,
 						"gridHeight": 3,
 						"sizeToContent": true
@@ -389,7 +547,7 @@
 						"id": 11,
 						"widgetId": "supervision-plan-forecast",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 6,
 						"gridHeight": 2,
 						"sizeToContent": true,
@@ -399,16 +557,55 @@
 						"id": 9,
 						"widgetId": "supervision-plan-risk",
 						"gridX": 6,
-						"gridY": 5,
+						"gridY": 4,
 						"gridWidth": 6,
 						"gridHeight": 3,
 						"sizeToContent": true
 					},
 					{
+						"id": 12,
+						"widgetId": "supervision-plan-capacity-suggestion",
+						"gridX": 6,
+						"gridY": 7,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
+						"id": 14,
+						"widgetId": "supervision-plan-map",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"sizeToContent": true
+					},
+					{
+						"id": 13,
+						"widgetId": "supervision-plan-unplaced",
+						"gridX": 8,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
+						"id": 15,
+						"widgetId": "supervision-plan-clusters",
+						"gridX": 8,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"sizeToContent": true,
+						"showTitle": false
+					},
+					{
 						"id": 10,
 						"widgetId": "supervision-plan-proposal",
 						"gridX": 0,
-						"gridY": 10,
+						"gridY": 15,
 						"gridWidth": 12,
 						"gridHeight": 4,
 						"sizeToContent": true

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Queue\Source;
 
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Queue\Source\EngineTaskSource;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -54,6 +55,32 @@ class EngineTaskSourceTest extends TestCase {
 		$this->assertSame(['t-3', null], [$items[2]->title, $items[2]->dueAt]);
 		$this->assertNull($items[0]->coveredFor);
 	}//end testOpenTasksBecomeRowsWithTheirDueDate()
+
+	/**
+	 * Advice tasks are left to the advice group, and only under the task store.
+	 *
+	 * @return void
+	 */
+	public function testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore(): void {
+		$rows = [
+			['id' => 't-1', 'title' => 'Beoordeel aanvraag', 'kind' => ''],
+			['id' => 't-2', 'title' => 'Welstandsadvies', 'kind' => 'advice'],
+		];
+		$this->inbox->expects($this->any())->method(constraint: 'openForAssignee')->willReturn(value: $rows);
+		$this->inbox->expects($this->any())->method(constraint: 'lastError')->willReturn(value: '');
+
+		$ids = static fn (array $items): array => array_map(static fn ($item): string => $item->subjectId, $items);
+		foreach ([[true, ['t-1']], [false, ['t-1', 't-2']]] as [$tasks, $expected]) {
+			$store = $this->createMock(originalClassName: AdviceTaskStore::class);
+			$store->expects($this->any())->method(constraint: 'writesTasks')->willReturn(value: $tasks);
+
+			$source = new EngineTaskSource(inbox: $this->inbox, l10n: $this->l10n(), adviceTasks: $store);
+			$this->assertSame(expected: $expected, actual: $ids($source->itemsFor(userId: 'alice')));
+		}
+
+		$plain = new EngineTaskSource(inbox: $this->inbox, l10n: $this->l10n());
+		$this->assertSame(expected: ['t-1', 't-2'], actual: $ids($plain->itemsFor(userId: 'alice')), message: 'no store: nothing is left out');
+	}//end testAdviceTasksAreLeftToTheAdviceGroupOnlyUnderTheTaskStore()
 
 	public function testAnInboxThatCouldNotBeReadFailsTheSource(): void {
 		$this->inbox->method('openForAssignee')->willReturn([]);

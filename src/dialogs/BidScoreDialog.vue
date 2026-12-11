@@ -11,10 +11,11 @@
   (`POST`), so this dialog computes nothing itself. A refusal is shown as the
   server words it.
 
-  @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+  @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Score a bid')"
 		data-testid="bid-score-dialog"
 		@closing="$emit('close')">
@@ -26,7 +27,10 @@
 				{{ refusal }}
 			</p>
 			<template v-else>
-				<p class="bid-score__formula" data-testid="bid-score-formula">
+				<p v-if="perCriterion" class="bid-score__formula" data-testid="bid-score-criteria">
+					{{ t('dossiq', 'Give each award criterion a score from 0 to 10; the total weighs them.') }}
+				</p>
+				<p v-else class="bid-score__formula" data-testid="bid-score-formula">
 					{{ t('dossiq', 'Scored with: {formula}', { formula: formulaTitle }) }}
 				</p>
 				<NcSelect
@@ -74,16 +78,16 @@
 				{{ saving ? t('dossiq', 'Scoring …') : t('dossiq', 'Score bid') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import Scale from 'vue-material-design-icons/ScaleBalance.vue'
@@ -106,7 +110,7 @@ function inputLabels() {
 export default {
 	name: 'BidScoreDialog',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField, Scale },
+	components: { NcButton, CnDialog, NcSelect, NcTextField, Scale },
 
 	props: {
 		/** The case uuid whose bids are scored. */
@@ -133,10 +137,21 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		refusal() {
 			return String(this.sheet?.refusal ?? '')
+		},
+
+		/**
+		 * Whether the tender names award criteria, so the evaluator scores each.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+		 */
+		perCriterion() {
+			return Object.keys(this.sheet?.inputLabels ?? {}).length > 0
 		},
 
 		/**
@@ -144,7 +159,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		formulaTitle() {
 			return String(this.sheet?.formula?.title ?? '')
@@ -155,7 +170,7 @@ export default {
 		 *
 		 * @return {string[]}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		inputs() {
 			return Array.isArray(this.sheet?.inputs) ? this.sheet.inputs : []
@@ -166,7 +181,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		bidOptions() {
 			const rows = Array.isArray(this.sheet?.submissions) ? this.sheet.submissions : []
@@ -187,7 +202,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			const rows = Array.isArray(this.sheet?.submissions) ? this.sheet.submissions : []
@@ -199,7 +214,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		fixedLine() {
 			const fixed = this.sheet?.fixed ?? {}
@@ -212,7 +227,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		canScore() {
 			if (this.saving || this.selected === null || this.refusal !== '') {
@@ -228,7 +243,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			this.scores = { ...(this.selected?.scores ?? {}) }
@@ -249,7 +264,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		sheetUrl() {
 			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/scoring`)
@@ -261,10 +276,10 @@ export default {
 		 * @param {string} name The value's name in the formula.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		labelOfInput(name) {
-			return inputLabels()[name] ?? name
+			return this.sheet?.inputLabels?.[name] ?? inputLabels()[name] ?? name
 		},
 
 		/**
@@ -273,7 +288,7 @@ export default {
 		 * @param {number} value The number.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		formatNumber(value) {
 			return Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })
@@ -286,7 +301,7 @@ export default {
 		 * @param {string} value What the evaluator typed.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		setScore(input, value) {
 			this.scores = { ...this.scores, [input]: value }
@@ -298,7 +313,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async load() {
 			this.loading = true
@@ -323,7 +338,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async score() {
 			if (this.canScore === false) {

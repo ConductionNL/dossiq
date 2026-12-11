@@ -25,8 +25,8 @@
  * that matters, the one without a session, is already enforced.
  *
  * WHY THIS IS A TEST AND NOT A COMMENT. OpenRegister enforces a schema's
- * `authorization` block, and this register already uses it: `dossiqIntegration`
- * is read by administrators only. The catalogue's openness is therefore a
+ * `authorization` block, and this register already uses it: `supplierUser`
+ * (`register.d/92-admin-data-access.json`) is read by administration only. The catalogue's openness is therefore a
  * decision and not an omission, and the second test below is the control that
  * says so. Anyone who scopes the read later has to come here, read the reason,
  * and change the decision on purpose.
@@ -109,12 +109,14 @@ class AttributeCatalogueReadPostureTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegisterDoesScopeAnAdministrativeSchema(): void {
-		$authorization = ($this->schema('dossiqIntegration')['authorization'] ?? []);
+		$path = dirname(__DIR__, 3) . '/lib/Settings/register.d/92-admin-data-access.json';
+		$fragment = json_decode((string)file_get_contents($path), true);
+		$authorization = ($fragment['components']['schemas']['supplierUser']['authorization'] ?? []);
 
 		$this->assertSame(
-			['admin'],
+			['admin', 'beheerders'],
 			($authorization['read'] ?? []),
-			'the integration register is administrators only, which is what makes the '
+			'supplier accounts are read by administration only, which is what makes the '
 			. 'catalogue\'s open read a decision rather than an omission'
 		);
 	}//end testTheRegisterDoesScopeAnAdministrativeSchema()

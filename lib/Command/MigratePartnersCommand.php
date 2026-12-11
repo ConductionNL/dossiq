@@ -54,6 +54,7 @@ class MigratePartnersCommand extends Command {
 	 *
 	 * @spec openspec/specs/partner-organisations/spec.md
 	 */
+	#[Override]
 	protected function configure(): void {
 		$this->setName(name: 'dossiq:migrate-partners')
 			->setDescription('Migrate dossiq partnerOrganization objects to OpenRegister Organisations (idempotent).');

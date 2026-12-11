@@ -79,6 +79,18 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypePartDeleteGuard",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
         "OCA\\Dossiq\\Listener\\EmailTemplateVersionListener",
         0
@@ -123,6 +135,12 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
         "OCA\\Dossiq\\Listener\\MapLayerHostListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+        "OCA\\Dossiq\\Listener\\PublicRestrictionRegistrationListener",
         0
     ],
     [
@@ -445,6 +463,18 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleHolderUidStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+        "OCA\\Dossiq\\Listener\\RoleHolderUidStampListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CoApplicantSeatListener",
         0
@@ -511,6 +541,12 @@
     ],
     [
         "registerEventListener",
+        "OCA\\OpenRegister\\Event\\PermissionsDeclaringEvent",
+        "OCA\\Dossiq\\Listener\\CaseHandleVerbListener",
+        0
+    ],
+    [
+        "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
         0
@@ -525,6 +561,12 @@
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeRightsSourcesListener",
+        0
+    ],
+    [
+        "registerEventListener",
+        "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+        "OCA\\Dossiq\\Listener\\CaseTypeFieldRolesWithdrawListener",
         0
     ],
     [

@@ -39,6 +39,7 @@ use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
+use Override;
 
 /**
  * Parses Dossiq notifications into localised, rendered form.
@@ -66,6 +67,12 @@ class Notifier implements INotifier, NotifierInterface {
 	 * The subject key MilestoneStallActs dispatches for a stalled milestone.
 	 */
 	public const SUBJECT_MILESTONE_BOTTLENECK = 'milestone_bottleneck';
+
+	/**
+	 * The subject key AdviceBottleneckSignal dispatches to a coordinator when
+	 * advice requests pile up at one advisory body (dossiq#5293).
+	 */
+	public const SUBJECT_ADVICE_BOTTLENECK = 'advice_bottleneck';
 
 	/**
 	 * Advice was asked of the recipient. Two keys, one event: AdviceNotifier
@@ -120,6 +127,11 @@ class Notifier implements INotifier, NotifierInterface {
 	public const SUBJECT_DSO_DEADLINE_OVERDUE = 'dso_deadline_overdue';
 
 	/**
+	 * A DSO verzoek carries an activity no case type answers to (REQ-DSO-013).
+	 */
+	public const SUBJECT_DSO_TRIAGE = 'dso_triage';
+
+	/**
 	 * Every subject key this notifier can render.
 	 *
 	 * A subject that is not on this list is refused in `prepare()`, and
@@ -151,6 +163,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_CASE_STATUS_CHANGED,
 		self::SUBJECT_CASE_ROLE_NOTIFIED,
 		self::SUBJECT_MILESTONE_BOTTLENECK,
+		self::SUBJECT_ADVICE_BOTTLENECK,
 		self::SUBJECT_CASES_REASSIGNED,
 		self::SUBJECT_ADVICE_REQUESTED_NL,
 		self::SUBJECT_ADVICE_REQUESTED,
@@ -161,6 +174,7 @@ class Notifier implements INotifier, NotifierInterface {
 		self::SUBJECT_DSO_DEADLINE_WARNING,
 		self::SUBJECT_DSO_DEADLINE_CRITICAL,
 		self::SUBJECT_DSO_DEADLINE_OVERDUE,
+		self::SUBJECT_DSO_TRIAGE,
 		self::SUBJECT_TERM_NEARING,
 		self::SUBJECT_TERM_EXCEEDED,
 		self::SUBJECT_STUF_CIRCUIT_OPEN,
@@ -195,6 +209,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 	}//end getID()
@@ -206,6 +221,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Dossiq';
 	}//end getName()
@@ -225,7 +241,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return string The text, or '' to keep the shipped wording.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	private function customText(NotificationText $text): string {
 		if ($this->appConfig === null) {
@@ -260,6 +276,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @spec openspec/specs/ncvue-w2-leaves-adoption/spec.md
 	 */
+	#[Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID) {
 			throw new UnknownNotificationException('Notification not handled by Dossiq');
@@ -287,6 +304,10 @@ class Notifier implements INotifier, NotifierInterface {
 		$notification->setIcon(
 			$this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg'))
 		);
+		if ($subjectKey === self::SUBJECT_ADVICE_BOTTLENECK) {
+			// "View advice requests": the department advice inbox, as on the Dashboard card.
+			$notification->setLink($this->urlGenerator->linkToRouteAbsolute('dossiq.dashboard.catchAll', ['path' => 'advice-inbox']));
+		}
 
 		return $notification;
 	}//end prepare()
@@ -308,6 +329,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_CASE_STATUS_CHANGED => $this->caseStatusChangedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_CASE_ROLE_NOTIFIED => $this->caseRoleNotifiedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_MILESTONE_BOTTLENECK => $this->milestoneBottleneckText(subjectRaw: $subjectRaw, l: $l),
+			self::SUBJECT_ADVICE_BOTTLENECK => $this->adviceBottleneckText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_CASES_REASSIGNED => $this->casesReassignedText(subjectRaw: $subjectRaw, l: $l),
 			self::SUBJECT_ADVICE_REQUESTED_NL,
 			self::SUBJECT_ADVICE_REQUESTED,
@@ -337,6 +359,7 @@ class Notifier implements INotifier, NotifierInterface {
 			self::SUBJECT_DSO_DEADLINE_WARNING,
 			self::SUBJECT_DSO_DEADLINE_CRITICAL,
 			self::SUBJECT_DSO_DEADLINE_OVERDUE => $this->permitDeadlineText(subjectKey: $text->subjectKey, l: $l),
+			self::SUBJECT_DSO_TRIAGE => $this->dsoTriageText(text: $text),
 			default => $this->systemWording(text: $text),
 		};
 	}//end deadlineWording()
@@ -488,6 +511,41 @@ class Notifier implements INotifier, NotifierInterface {
 	}//end milestoneBottleneckText()
 
 	/**
+	 * The `advice_bottleneck` wording: the advisory body, its overdue requests
+	 * and its average response time against the 30 days before.
+	 *
+	 * @param array<string,mixed> $subjectRaw The stored subject parameters
+	 *                                        (`adviceAuthority`, `overdue`,
+	 *                                        `averageDays`, `previousAverageDays`).
+	 * @param \OCP\IL10N $l The recipient-language localisation.
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-advisory-bodies-past-the-bottleneck-threshold-are-flagged
+	 */
+	private function adviceBottleneckText(array $subjectRaw, \OCP\IL10N $l): array {
+		$body = trim((string)($subjectRaw['adviceAuthority'] ?? ''));
+
+		$subject = $l->t('Advice is piling up at an advisory body');
+		if ($body !== '') {
+			$subject = $l->t('Advice is piling up at %s', [$body]);
+		}
+
+		// Labels with a colon, as the milestone wording does: this catalogue has no plural pipeline.
+		return [
+			$subject,
+			$l->t(
+				'Overdue advice requests: %1$s. Average response time in days: %2$s, the 30 days before: %3$s.',
+				[
+					(int)($subjectRaw['overdue'] ?? 0),
+					(string)($subjectRaw['averageDays'] ?? '–'),
+					(string)($subjectRaw['previousAverageDays'] ?? '–'),
+				]
+			),
+		];
+	}//end adviceBottleneckText()
+
+	/**
 	 * The `cases_reassigned` wording.
 	 *
 	 * @param array<string,mixed> $subjectRaw The stored subject parameters
@@ -560,7 +618,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 * The two Woo deadline wordings.
 	 *
 	 * The Woo keys carry `daysRemaining`; the permit keys carry only the case,
-	 * because DsoDeadlineTimerFiredListener decides the tier itself and sends the tier rather
+	 * because the retired DSO timer decided the tier itself and sent the tier rather
 	 * than the count. So the Woo warning names a number and the permit warning
 	 * does not, which is the honest split: inventing a count the sender never
 	 * measured would read as precision the notification does not have.
@@ -648,6 +706,31 @@ class Notifier implements INotifier, NotifierInterface {
 	}//end permitDeadlineText()
 
 	/**
+	 * The wording of a DSO verzoek whose activity no case type answers to.
+	 *
+	 * @param NotificationText $text The notification being worded (`activities`).
+	 *
+	 * @return array{0:string,1:string} The [subject, message] pair.
+	 *
+	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 */
+	private function dsoTriageText(NotificationText $text): array {
+		$l = $text->l;
+		$activities = trim((string)($text->parameters['activities'] ?? ''));
+		if ($activities === '') {
+			return [
+				$l->t('A DSO request needs a case type'),
+				$l->t('Open the case and decide how to handle it.'),
+			];
+		}
+
+		return [
+			$l->t('A DSO request needs a case type'),
+			$l->t('No case type handles these activities: %s. Open the case and decide how to handle it.', [$activities]),
+		];
+	}//end dsoTriageText()
+
+	/**
 	 * The text for an admin while the background jobs have no service account.
 	 *
 	 * @param \OCP\IL10N $l The recipient's localisation.
@@ -669,7 +752,7 @@ class Notifier implements INotifier, NotifierInterface {
 	 *
 	 * @return array{0:string,1:string} The [subject, message] pair.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-tenant-past-its-hard-quota-cannot-create-more-req-tq-enf-01
 	 */
 	private function quotaSoftLimitText(array $subjectRaw, \OCP\IL10N $l): array {
 		$label = $this->quotaLabels->label(

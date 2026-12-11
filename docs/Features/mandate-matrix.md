@@ -4,6 +4,18 @@
 
 Automates the Dutch mandaatregeling (Awb art. 10:3): replaces static Word/Excel mandate tables with a relational, auditable matrix that authorises decisions, escalates ceiling breaches, and supports waarnemer (acting) assignments.
 
+## Mandates live in decidiq, when it is installed
+
+When decidiq is installed, every mandate question goes to its register of delegations and mandates (change `mandate-matrix-asks-decidiq`). Decidiq is optional: without it, dossiq answers the same questions from its own mandate matrix. A mandate there counts for the people who hold its role today. A mandate narrowed to case types or a confidentiality level counts for nobody, because decidiq could not hold it that way either.
+
+- **Approving a beschikking.** The case type says which mandate act each kind of decision needs, under `decisionActs` (for example `toekenning` to `vergunning-toekennen`). Dossiq asks decidiq whether the approver holds that act for the levy on the beschikking. A kind of decision the case type names no act for cannot be approved under mandate.
+- **My mandates.** The list on a case shows the mandates you hold in decidiq, narrowed to the act of the decision you are about to take.
+- **Rights by role.** The Decide column shows the highest ceiling held in decidiq by the people who hold the role today.
+- **Escalation.** When you do not hold the mandate, escalating opens a task on the case for everyone decidiq names as a holder of that act. One of them approves or rejects it.
+- **When decidiq is installed but cannot answer**, or the local matrix cannot be read, dossiq refuses. It never treats "could not ask" as "nobody holds a mandate".
+
+The old mandate regulation (`mandaatRegeling`) with approval levels is no longer read. Its levels were matched on the start of an account name, so they cannot be copied to decidiq faithfully: set up the delegations in decidiq and declare `decisionActs` on the case type. The `Mandaat` rows themselves are copied with `occ dossiq:mandates:copy-to-decidiq`.
+
 ## Specs
 
 - Chain `mandaat-matrix-01-schema-foundation` ... `mandaat-matrix-09-tests-and-docs`.

@@ -13,10 +13,11 @@
   case's flow makes the award final after the standstill term. A refusal is
   shown as the server words it.
 
-  @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+  @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Propose the award')"
 		data-testid="award-propose"
 		@closing="$emit('close')">
@@ -65,14 +66,14 @@
 				{{ saving ? t('dossiq', 'Saving …') : t('dossiq', 'Propose') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
 import { readScoringSheet, refusalOf, walkBidTransition } from '../services/bidAwardApi.js'
@@ -95,7 +96,7 @@ function totalText(total) {
 export default {
 	name: 'AwardProposeDialog',
 
-	components: { NcButton, NcDialog, NcSelect, HandshakeOutline },
+	components: { NcButton, CnDialog, NcSelect, HandshakeOutline },
 
 	props: {
 		/** The case uuid whose award is proposed. */
@@ -121,7 +122,7 @@ export default {
 		 *
 		 * @return {Array<object>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		ranked() {
 			return [...this.submissions].sort((a, b) => (b.total ?? -Infinity) - (a.total ?? -Infinity))
@@ -132,7 +133,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		bidOptions() {
 			return this.ranked.map((row) => {
@@ -146,7 +147,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		proposedNow() {
 			const lot = this.selected?.lot ?? ''
@@ -158,7 +159,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
 			return this.submissions.find((row) => row.id === this.bidId) ?? null
@@ -169,7 +170,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		canPropose() {
 			return this.bidId !== null && this.bidId !== this.proposedNow?.id
@@ -188,7 +189,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async load() {
 			this.loading = true
@@ -215,7 +216,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md#3.2
+		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		async propose() {
 			if (this.canPropose === false || this.saving) {

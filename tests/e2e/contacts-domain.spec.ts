@@ -42,6 +42,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -194,9 +195,10 @@ async function clickContactAction(page: Page, testId: string, name: string): Pro
  * @param page The contact page.
  */
 async function openFilesTab(page: Page): Promise<void> {
-	const tab = page.getByRole('tab', { name: 'Files' })
-	await expect(tab).toBeVisible({ timeout: 30_000 })
-	await tab.click()
+	// At 1280px the strip does not fit all five tabs: CnTabs folds the last
+	// ones (Files, Record history) under its "More" tab, so open it the way the
+	// case page specs do, on the strip or through More.
+	await openCaseTab(page, /^Files\b/)
 }
 
 async function openContact(page: Page, id: string) {
@@ -332,6 +334,7 @@ test.describe('Contacts', () => {
 		await api.dispose()
 	})
 
+	// @e2e nav-dedup-and-grouping::contacts-is-a-top-level-entry
 	test('is a top-level entry that opens the index', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}`)
 		await dismissSupportDialog(page)
@@ -364,6 +367,7 @@ test.describe('Contacts', () => {
 		await expect(row).toContainText(maskedBsn(PERSON_BSN))
 	})
 
+	// @e2e initiator-display::no-folder-pane-and-the-way-to-organisations-beside-it
 	test('offers no folder sidebar, and reaches organisations another way', async ({
 		page,
 	}) => {
@@ -416,6 +420,7 @@ test.describe('Contacts', () => {
 		await expect(row).toContainText(COMPANY_KVK)
 	})
 
+	// @e2e initiator-display::an-organisation-opens-on-its-own-page
 	test('opens an organisation on its own page', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}/organisations`)
 		await dismissSupportDialog(page)
@@ -435,6 +440,7 @@ test.describe('Contacts', () => {
 		await expect(page.getByText(COMPANY_KVK).first()).toBeVisible()
 	})
 
+	// @e2e initiator-display::a-persons-cases-on-their-page
 	test("shows a person's cases, and a case opens", async ({ page }) => {
 		await openContact(page, personId)
 
@@ -458,6 +464,7 @@ test.describe('Contacts', () => {
 		// field. The way back is the Requester column, asserted below.
 	})
 
+	// @e2e initiator-display::the-requester-column-links-once-a-column-can-pick-its-route
 	test('the Requester column sends a person and an organisation to different pages', async ({
 		page,
 	}) => {
@@ -522,6 +529,8 @@ test.describe('Contacts', () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
+	// @e2e initiator-display::a-person-without-cases-says-so
+	// @e2e kcc-klantcontact-integratie::a-person-without-contact-moments-says-so
 	test('says so when a person has neither cases nor moments', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 
@@ -535,6 +544,7 @@ test.describe('Contacts', () => {
 		).toBeVisible({ timeout: 30_000 })
 	})
 
+	// @e2e initiator-selection::the-requester-is-prefilled-not-retyped
 	test('files a case with the requester already filled in', async ({ page }) => {
 		await openContact(page, emptyPersonId)
 
@@ -596,12 +606,14 @@ test.describe('Contacts', () => {
 		// The row this spec seeded, not any row: a panel whose filter names a
 		// property the schema does not carry renders empty, and "no documents
 		// for this contact" and "the filter is wrong" look identical.
-		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`)
+		// The Overview's latest-documents card carries the same row and stays in
+		// the DOM while Files is open, so only the one on screen counts.
+		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`).filter({ visible: true }).first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		// The direction is what tells a letter sent out from one received, and
 		// it is rendered as a sentence rather than as the stored code.
-		await expect(page.getByText('Sent to this contact')).toBeVisible()
+		await expect(page.getByText('Sent to this contact').filter({ visible: true }).first()).toBeVisible()
 	})
 
 	// @e2e openspec/specs/kcc-klantcontact-integratie/spec.md#a-document-on-nobodys-behalf-does-not-appear
@@ -612,7 +624,7 @@ test.describe('Contacts', () => {
 		await openFilesTab(page)
 
 		await expect(
-			page.getByText('No letters or documents on file for this contact yet'),
+			page.getByText('No letters or documents on file for this contact yet').filter({ visible: true }).first(),
 		).toBeVisible({ timeout: 30_000 })
 	})
 

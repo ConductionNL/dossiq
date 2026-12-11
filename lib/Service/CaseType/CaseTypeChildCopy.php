@@ -39,11 +39,13 @@ final class CaseTypeChildCopy {
 	 * @param CaseTypeCopyTarget $target        Where the children are read and written.
 	 * @param string             $configKey     The settings key of the child schema.
 	 * @param string             $newCaseTypeId The new case type's id.
+	 * @param array<string, string> $statusMap   Old status id to new status id, for children that name statuses.
 	 */
 	public function __construct(
 		public readonly CaseTypeCopyTarget $target,
 		public readonly string $configKey,
 		public readonly string $newCaseTypeId,
+		public readonly array $statusMap = [],
 	) {
 	}//end __construct()
 
@@ -57,6 +59,11 @@ final class CaseTypeChildCopy {
 	 * @spec openspec/changes/archive/2026-07-13-zaaktype-copy/tasks.md#T01
 	 */
 	public function forSchema(string $schema): self {
-		return new self(target: $this->target->forSchema(schema: $schema), configKey: $this->configKey, newCaseTypeId: $this->newCaseTypeId);
+		return new self(
+			target: $this->target->forSchema(schema: $schema),
+			configKey: $this->configKey,
+			newCaseTypeId: $this->newCaseTypeId,
+			statusMap: $this->statusMap
+		);
 	}//end forSchema()
 }//end class

@@ -31,7 +31,7 @@ delta specs and validates strictly.
       (3a to 3e).
 - [x] 3 **Decide.** Decision 175 (Q-dossiq-L5-3, option 1). Written into the
       proposal, `design.md` (D1 to D7) and three delta specs.
-- [ ] 4 **Move.** Three pull requests, in this order (design D7).
+- [x] 4 **Move.** Three pull requests, in this order (design D7). All four sub-tasks merged; 4.4 live 7/7 on 3 Dec 2026.
   - [x] 4.1 Template fold. Item `id`, `weight`, `parent` and template
         `legacyRef` on `inspectionChecklistTemplate` (1.1.0, both registers,
         digests recorded); repair step `FoldInspectionChecklistTemplates`
@@ -131,3 +131,10 @@ delta specs and validates strictly.
       immutability listener, the stack C template paths and the portal
       collections. The test for "gone" is the one in the umbrella's task 5.2:
       no slug as a string a store is asked for in `lib`, `src` or `appinfo`.
+  - 3 Dec 2026 (helper-dossiq-2): not yet. Design D7: the six schemas' rows go when the schemas are undeclared, so the
+    carry-over (`CarryInspectionRunsOntoTasks`, `FoldInspectionChecklistTemplates`, `RepointFieldInspectionTemplates`)
+    must have run on every instance first. The first published release that carries step 4 on the beta channel is
+    v0.4.77-beta.20261203125619 (3 Dec; the previous beta is v0.4.53, 15 Oct, before step 4), and the stable channel
+    is still v0.4.0. Step 5 becomes due once a beta after v0.4.77 has shipped.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the carry-over ran: `CarryInspectionRunsOntoTasks` 3 carried, 0 failed; `FoldInspectionChecklistTemplates` 0 left for a person; `RepointFieldInspectionTemplates` 3 already on a template, 0 left. The six inspection schemas and checklistResult hold 0 rows. The removal is handed back to a cloud lane.
+  - 7 Dec 2026 (helper-filinq-1, overflow, development 1f360363): not a removal alone yet. Three readers still ask a store for the retiring slugs, so undeclaring the schemas breaks them: (1) `src/manifest.json` CaseDetail widget `case-inspection-checklist` (type `checklist-run`) reads `inspectionChecklistRun` by `case`, and `src/manifest.d/72-field-inspection.json` (board DqInspection) places the run in its middle device frame; (2) page `LhsRecommendationDetail` resolves two side-column fields and its source widget against `inspectieRapport`, and deep links 41-43 name `inspectieRapport`, `inspectionChecklistRun`, `inspectionResult`; (3) the zuiddrecht example set (`zuiddrecht.json`, `zuiddrecht.d/64-inspection-conflict.json`) still seeds `inspectionChecklistRun`/`inspectieRapport` rows, which is why the laptop's carry-over found 3 to carry. Before step 5: the case widget and the field-inspection frame read the `inspection` Task (its `responses` and `metadata`) instead of the run, against board DqInspection; the LHS page reads the task; the example set seeds inspection tasks. Then the six schemas, `checklistResult`, `ChecklistRunImmutabilityListener`, the stack C paths, the portal's `inspectieRapporten`/`checklistRuns`/`submitChecklistRun`, the deep links and the carry-over repair steps go in one PR.

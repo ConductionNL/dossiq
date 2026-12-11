@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Dashboard;
 
+use Override;
+
 /**
  * Dashboard widget showing task due reminders.
  *
@@ -44,6 +46,7 @@ class TaskRemindersWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getId(): string {
 		// FROZEN at the old app-id prefix — see CasesOverviewWidget::getId().
 		return 'procest_task_reminders_widget';
@@ -57,6 +60,7 @@ class TaskRemindersWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Task reminders');
 	}//end getTitle()
@@ -69,6 +73,7 @@ class TaskRemindersWidget extends DashboardPageWidget {
 	 *
 	 * @spec openspec/specs/signalering-widgets/spec.md
 	 */
+	#[Override]
 	public function getOrder(): int {
 		return 12;
 	}//end getOrder()

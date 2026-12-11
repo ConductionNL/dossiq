@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the listeners that invalidate what is kept when an object changes.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CacheInvalidationListenerRegistrar {
 	/**
@@ -49,7 +49,7 @@ final class CacheInvalidationListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerCacheInvalidationListeners(context: $context);
@@ -63,7 +63,7 @@ final class CacheInvalidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCacheInvalidationListeners(IRegistrationContext $context): void {
 		$this->registerKpiCacheInvalidation(context: $context);
@@ -88,7 +88,7 @@ final class CacheInvalidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerKpiCacheInvalidation(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -115,7 +115,7 @@ final class CacheInvalidationListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerRoleMutationListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(

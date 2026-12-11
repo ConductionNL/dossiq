@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Repair\SeedStaffGroup
  *
  * @spec openspec/specs/case-access-control/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SeedStaffGroupTest extends TestCase {
 

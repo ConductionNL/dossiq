@@ -25,6 +25,7 @@ use OCA\Dossiq\Controller\WorkQueueSourcesController;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Queue\QueueSourceStatus;
+use OCA\Dossiq\Kernel\Contracts\ReportingAudienceInterface;
 use OCA\Dossiq\Service\Reporting\ReportingAudience;
 use OCA\Dossiq\Service\Term\TermsEndingFirst;
 use OCP\AppFramework\Http;
@@ -53,11 +54,37 @@ class DashboardEndpointsControllerTest extends TestCase {
 		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
 		$terms->expects($this->once())->method('list')->with(7)->willReturn(['available' => true, 'terms' => []]);
 
-		$response = $this->endingFirst(terms: $terms, inAudience: true)->index(limit: 7);
+		$response = $this->endingFirst(terms: $terms, inAudience: true)->index(limit: '7');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertTrue(condition: $response->getData()['available']);
 	}//end testEndingFirstAnswersTheTerms()
+
+	/**
+	 * A limit that is no number gives the default; a number out of range is passed on for the list to clamp,
+	 * instead of the framework's 1..500 check answering a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/termijn-reporting/spec.md#requirement-the-term-dashboard-lists-the-terms-that-end-first
+	 */
+	public function testEndingFirstReadsTheLimitAsText(): void {
+		$asked = [];
+		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms->method('list')->willReturnCallback(
+			static function (int $limit) use (&$asked): array {
+				$asked[] = $limit;
+				return ['available' => true, 'terms' => []];
+			}
+		);
+
+		$controller = $this->endingFirst(terms: $terms, inAudience: true);
+		foreach (['', 'many', '-3', '0', '1000', ' 12 '] as $limit) {
+			$this->assertSame(expected: Http::STATUS_OK, actual: $controller->index(limit: $limit)->getStatus());
+		}
+
+		$this->assertSame(expected: [5, 5, 5, 0, 1000, 12], actual: $asked);
+	}//end testEndingFirstReadsTheLimitAsText()
 
 	/**
 	 * Ending first refuses a caller outside the audience and reads nothing.
@@ -99,6 +126,32 @@ class DashboardEndpointsControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->patterns(patterns: $patterns, inAudience: false)->index()->getStatus());
 	}//end testPatternsRefuseOutsideTheAudience()
+
+	/**
+	 * The patterns ask the Procesanalyse audience, not the wider reporting
+	 * one: a coordinator outside the reporting audience reads them, and a
+	 * refusal carries the Procesanalyse sentence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	public function testPatternsAskTheProcessAnalysisAudience(): void {
+		$patterns = $this->createMock(originalClassName: ComplaintPatterns::class);
+		$patterns->method('forQuarter')->willReturn(['available' => false]);
+
+		$coordinator = $this->createMock(originalClassName: ReportingAudience::class);
+		$coordinator->method('isInAudience')->willReturn(false);
+		$coordinator->method('isInProcessAnalysisAudience')->willReturn(true);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->patternsFor(patterns: $patterns, audience: $coordinator)->index(quarter: '2026-Q3')->getStatus());
+
+		$outside = $this->createMock(originalClassName: ReportingAudience::class);
+		$outside->method('isInAudience')->willReturn(true);
+		$outside->method('isInProcessAnalysisAudience')->willReturn(false);
+		$refused = $this->patternsFor(patterns: $patterns, audience: $outside)->index(quarter: '2026-Q3');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
+		$this->assertSame(expected: ReportingAudienceInterface::PROCESS_ANALYSIS_REFUSAL, actual: $refused->getData()['message']);
+	}//end testPatternsAskTheProcessAnalysisAudience()
 
 	/**
 	 * A quarter that does not read YYYY-Qn is a 400, before anything is read.
@@ -217,11 +270,16 @@ class DashboardEndpointsControllerTest extends TestCase {
 			'pm-complaints-by-channel',
 			'pm-complaints-by-month',
 			'pm-complaint-resolution',
-			'deadline-report-ending-first',
 		];
 		foreach ($cards as $id) {
-			$this->assertSame(expected: ReportingAudience::ALLOWED_GROUPS, actual: $roles->rolesOf(widget: ($byId[$id] ?? [])), message: $id);
+			$this->assertSame(expected: ReportingAudience::PROCESS_ANALYSIS_GROUPS, actual: $roles->rolesOf(widget: ($byId[$id] ?? [])), message: $id);
 		}
+
+		$this->assertSame(
+			expected: ReportingAudience::ALLOWED_GROUPS,
+			actual: $roles->rolesOf(widget: ($byId['deadline-report-ending-first'] ?? [])),
+			message: 'deadline-report-ending-first'
+		);
 	}//end testTheCardsAreAnsweredByTheVisibilityEndpoint()
 
 	/**
@@ -265,6 +323,26 @@ class DashboardEndpointsControllerTest extends TestCase {
 	}//end patterns()
 
 	/**
+	 * The patterns controller with a given audience.
+	 *
+	 * @param ComplaintPatterns $patterns The service.
+	 * @param ReportingAudience $audience The audience.
+	 *
+	 * @return ComplaintPatternsController
+	 */
+	private function patternsFor(ComplaintPatterns $patterns, ReportingAudience $audience): ComplaintPatternsController {
+		return new ComplaintPatternsController(
+			appName: 'dossiq',
+			request: $this->createMock(originalClassName: IRequest::class),
+			userSession: $this->session(uid: 'pieter'),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			audience: $audience,
+			patterns: $patterns,
+			pdf: $this->createMock(originalClassName: ComplaintPatternsPdf::class)
+		);
+	}//end patternsFor()
+
+	/**
 	 * A session for a user, or an anonymous one.
 	 *
 	 * @param string|null $uid The user id, or null.
@@ -294,6 +372,7 @@ class DashboardEndpointsControllerTest extends TestCase {
 	private function audience(bool $inAudience): ReportingAudience {
 		$audience = $this->createMock(originalClassName: ReportingAudience::class);
 		$audience->method('isInAudience')->willReturn($inAudience);
+		$audience->method('isInProcessAnalysisAudience')->willReturn($inAudience);
 
 		return $audience;
 	}//end audience()

@@ -40,6 +40,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Consultation;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Service\Advice\ConsultationTaskReader;
+use OCA\Dossiq\Service\Obligations\DeclaredObligationBlocks;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
@@ -69,15 +71,33 @@ class ConsultationRepository {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService $settingsService Settings service
-	 * @param LoggerInterface $logger Logger
+	 * @param SettingsService             $settingsService Settings service
+	 * @param LoggerInterface             $logger          Logger
+	 * @param ConsultationTaskReader|null   $taskReader      The case's consultations from their tasks (advice-onto-task 4.3).
+	 * @param DeclaredObligationBlocks|null $declaredBlocks  What the case type declares an obligation blocks (case-type-advice-types 4.1).
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
+		private readonly ?ConsultationTaskReader $taskReader = null,
+		private readonly ?DeclaredObligationBlocks $declaredBlocks = null,
 	) {
 		$this->rows = new ConfiguredSchemaRows(settingsService: $settingsService);
 	}//end __construct()
+
+	/**
+	 * What the case's type declares an obligation of this kind blocks, or [] when it declares nothing.
+	 *
+	 * @param string $caseId The case the advice request is on.
+	 * @param string $kind   The obligation kind.
+	 *
+	 * @return array<int, string> Status ids, or the token `closing`.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function declaredObligationBlocks(string $caseId, string $kind): array {
+		return ($this->declaredBlocks?->forCase(caseId: $caseId, kind: $kind) ?? []);
+	}//end declaredObligationBlocks()
 
 	/**
 	 * Get all consultations for a case.
@@ -94,6 +114,22 @@ class ConsultationRepository {
 			filters: ['parentCase' => $caseId, '_limit' => 100]
 		);
 	}//end getConsultationsForCase()
+
+	/**
+	 * The case's consultations from the store the `advice_store` setting names.
+	 *
+	 * The task store answers when the setting names it; the rows when it
+	 * does not or the engine cannot be asked (advice-onto-task 4.3).
+	 *
+	 * @param string $caseId The parent case UUID
+	 *
+	 * @return array<int, array<string, mixed>> List of consultations
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-cases-consultations-read-the-store-the-setting-names-req-adv-task-05
+	 */
+	public function consultationsOnCase(string $caseId): array {
+		return $this->taskReader?->consultationsOn(caseId: $caseId) ?? $this->getConsultationsForCase(caseId: $caseId);
+	}//end consultationsOnCase()
 
 	/**
 	 * Get a single consultation by ID.
@@ -117,13 +153,38 @@ class ConsultationRepository {
 			return null;
 		}
 
-		return $this->findObjectAsArray(
+		// Past the caller's read rules: every caller is behind
+		// ConsultationAccessGuard (aanvrager, assignee or admin) or a system
+		// path, and the assignee is often outside the row's organisation.
+		return $this->findObjectAsArrayUnscoped(
 			objectService: $objectService,
 			register: $register,
 			schema: $schema,
 			id: $consultationId,
 		);
 	}//end getConsultation()
+
+	/**
+	 * The case number (identifier) of a case, or an empty string when it cannot be read.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return string The identifier.
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
+	 */
+	public function caseIdentifier(string $caseId): string {
+		$objectService = $this->settingsService->getObjectService();
+		$register      = $this->settingsService->getConfigValue('register');
+		$schema        = $this->settingsService->getConfigValue('case_schema');
+		if ($caseId === '' || $objectService === null || empty($register) === true || empty($schema) === true) {
+			return '';
+		}
+
+		$case = $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+
+		return (string)($case['identifier'] ?? '');
+	}//end caseIdentifier()
 
 	/**
 	 * Delete a consultation by ID.
@@ -258,8 +319,11 @@ class ConsultationRepository {
 	/**
 	 * Generate a unique consultation number in ADV-{year}-{seq} format.
 	 *
-	 * Queries existing consultations to find the maximum sequence number for
-	 * the current year, then increments by one.
+	 * Reads every advice request's number and takes this year's highest + 1.
+	 * No prefix filter: OpenRegister matches `ADV-2026-%` literally, so such a
+	 * filter found nothing and every request was numbered 0001 (dossiq NOTE
+	 * cov-newman-5, 10 Dec). The read is past the caller's read rules (within
+	 * the organisation), since a number seen by one user only would repeat.
 	 *
 	 * @param object $objectService The OpenRegister object service
 	 * @param string $register The register slug
@@ -273,8 +337,12 @@ class ConsultationRepository {
 		$year = (int)date('Y');
 		$prefix = 'ADV-' . $year . '-';
 
-		$filters = ['consultationNumber' => $prefix . '%', '_order' => ['consultationNumber' => 'DESC'], '_limit' => 1];
-		$existing = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: $filters);
+		$existing = $this->searchObjectsAsArraysPastReadRules(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['_limit' => 10000]
+		);
 
 		$maxSeq = self::maxSequence(existing: $existing, prefix: $prefix);
 
@@ -282,9 +350,9 @@ class ConsultationRepository {
 	}//end nextConsultationNumber()
 
 	/**
-	 * The highest sequence number among the latest consultation numbers of the year.
+	 * The highest sequence number among this year's consultation numbers.
 	 *
-	 * @param array<int, array<string, mixed>> $existing The latest consultation of the year, if any.
+	 * @param array<int, array<string, mixed>> $existing The stored advice requests.
 	 * @param string                           $prefix   The year's `ADV-{year}-` prefix.
 	 *
 	 * @return int The sequence, 0 when there is none.
@@ -293,15 +361,11 @@ class ConsultationRepository {
 	 */
 	private static function maxSequence(array $existing, string $prefix): int {
 		$maxSeq = 0;
-		if (empty($existing) === false) {
-			$latest = $existing[0];
-			$number = $latest['consultationNumber'] ?? '';
-			if (str_starts_with($number, $prefix) === true) {
-				$seqPart = substr($number, strlen($prefix));
-				$seq = (int)$seqPart;
-				if ($seq > $maxSeq) {
-					$maxSeq = $seq;
-				}
+		foreach ($existing as $row) {
+			$number = (string)($row['consultationNumber'] ?? '');
+			$seqPart = substr($number, strlen($prefix));
+			if (str_starts_with($number, $prefix) === true && ctype_digit($seqPart) === true) {
+				$maxSeq = max($maxSeq, (int)$seqPart);
 			}
 		}
 

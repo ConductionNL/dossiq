@@ -2108,6 +2108,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -2386,6 +2391,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -2646,6 +2656,11 @@
             {
                 "translatedText.forReader": {
                     "value": "Bezwaar"
+                }
+            },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
                 }
             },
             "settings getObjectService",
@@ -2910,6 +2925,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -3170,6 +3190,11 @@
             {
                 "translatedText.forReader": {
                     "value": "Bezwaar"
+                }
+            },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
                 }
             },
             "settings getObjectService",
@@ -3434,6 +3459,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -3695,6 +3725,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -3946,6 +3981,11 @@
             {
                 "translatedText.forReader": {
                     "value": "Bezwaar"
+                }
+            },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
                 }
             },
             "settings getObjectService",
@@ -4208,6 +4248,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -4454,6 +4499,11 @@
             {
                 "translatedText.forReader": {
                     "value": "Bezwaar"
+                }
+            },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
                 }
             },
             "settings getObjectService",
@@ -5274,6 +5324,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -5512,6 +5567,11 @@
                     "value": "Bezwaar"
                 }
             },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
+                }
+            },
             "settings getObjectService",
             "settings getConfigValue register",
             "settings getConfigValue case_schema",
@@ -5729,6 +5789,11 @@
             {
                 "translatedText.forReader": {
                     "value": "Bezwaar"
+                }
+            },
+            {
+                "caseTypeStore.referenceId": {
+                    "value": "st-a1"
                 }
             },
             "settings getObjectService",

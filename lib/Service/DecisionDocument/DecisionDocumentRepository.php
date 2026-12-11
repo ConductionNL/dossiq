@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\DecisionMoves;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Support\SerialisedResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -43,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Reads and writes beschikking objects via OpenRegister.
@@ -94,7 +96,13 @@ class DecisionDocumentRepository {
 		}
 
 		try {
-			return $this->toArray(value: $objectService->find($decisionId, new ObjectFindOptions(register: $register, schema: $schema)));
+			$decision = $this->toArray(value: $objectService->find($decisionId, new ObjectFindOptions(register: $register, schema: $schema)));
+			// OpenRegister answers null for an unknown id; an empty row is no beschikking (a made-up id is 404, not a save).
+			if ($decision === []) {
+				return null;
+			}
+
+			return $decision;
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'BeschikkingService: find failed',
@@ -116,7 +124,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @throws \Throwable When the read itself fails; the caller answers it, so a failure is never read as a case without beschikkingen.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	public function findByCase(string $caseId): array {
 		$store = $this->settingsService->getObjectService();
@@ -165,7 +173,9 @@ class DecisionDocumentRepository {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws RuntimeException When storage is unavailable or unconfigured.
+	 * @throws RuntimeException When storage is unavailable or unconfigured, or 'immutable' when the
+	 *                          register refuses a content edit on a signed beschikking or a second
+	 *                          successor pointer (REQ-BES-008, REQ-BES-012).
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
@@ -180,12 +190,22 @@ class DecisionDocumentRepository {
 			throw new RuntimeException('beschikking_schema_not_configured');
 		}
 
-		return $this->toArray(
-			value: $objectService->saveObject(
+		try {
+			$saved = $objectService->saveObject(
 				object: $decision,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
-			)
-		);
+			);
+		} catch (Throwable $e) {
+			// The freeze is declared on the register (decision-lifecycle-on-the-register);
+			// its refusal reaches callers in the words they already answer with 409.
+			if ((new FrozenDecisionRefusal())->isFreeze(refusal: $e) === true) {
+				throw new RuntimeException(DecisionMoves::IMMUTABLE_ERROR, 0, $e);
+			}
+
+			throw $e;
+		}
+
+		return $this->toArray(value: $saved);
 	}//end save()
 
 	/**
@@ -211,7 +231,7 @@ class DecisionDocumentRepository {
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

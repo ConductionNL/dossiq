@@ -41,8 +41,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\CaseMergeServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Service\Support\SerialisedResult;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Service\Cases\PublicSurvivorView;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -63,6 +62,8 @@ class PublicCaseSurvivorController extends Controller {
 	 * OpenRegister's public token reader.
 	 */
 	private const TOKEN_SERVICE_CLASS = 'OCA\\OpenRegister\\Service\\CaseTokenService';
+
+
 
 	/**
 	 * Constructor.
@@ -105,8 +106,15 @@ class PublicCaseSurvivorController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	public function survivor(string $token): JSONResponse {
+		$view = new PublicSurvivorView(settingsService: $this->settingsService, logger: $this->logger);
 		$resolved = $this->resolveToken(token: $token);
 		$objectId = (string)($resolved['object']['id'] ?? '');
+		$link = null;
+		if ($objectId === '') {
+			$link = $view->linkTo(anchor: $token);
+			$objectId = (string)($link?->getSubjectId() ?? '');
+		}
+
 		if ($objectId === '') {
 			return $this->notFound();
 		}
@@ -118,7 +126,11 @@ class PublicCaseSurvivorController extends Controller {
 			return $this->notFound();
 		}
 
-		$rendered = $this->renderPublicly(caseId: $survivorId);
+		$rendered = match ($link) {
+			null => $view->survivorSeenPublicly(caseId: $survivorId),
+			default => $view->survivorSeenThrough(link: $link, caseId: $survivorId),
+		};
+
 		if ($rendered === null) {
 			return $this->notFound();
 		}
@@ -158,89 +170,6 @@ class PublicCaseSurvivorController extends Controller {
 
 		return $resolved;
 	}//end resolveToken()
-
-	/**
-	 * Render one case the way the public token endpoint renders one: RBAC
-	 * enforced, no session, no admin bypass, nothing extended.
-	 *
-	 * @param string $caseId The surviving case.
-	 *
-	 * @return array<string, mixed>|null The projection, or null when it may not be read.
-	 */
-	private function renderPublicly(string $caseId): ?array {
-		$store = $this->publicCaseStore();
-		if ($store === null) {
-			return null;
-		}
-
-		try {
-			return $this->findRenderedCase(store: $store, caseId: $caseId);
-		} catch (Throwable $e) {
-			// RBAC-denied, not found, or any read failure: one answer.
-			$this->logger->debug('Dossiq: a surviving case could not be read publicly: ' . $e->getMessage());
-			return null;
-		}
-	}//end renderPublicly()
-
-	/**
-	 * The object service, register and case schema to read a case from, or null when one is not configured.
-	 *
-	 * @return array{0: object, 1: string, 2: string}|null
-	 */
-	private function publicCaseStore(): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($objectService === null || $register === '' || $schema === '') {
-			return null;
-		}
-
-		return [$objectService, $register, $schema];
-	}//end publicCaseStore()
-
-	/**
-	 * Find a case under RBAC and multitenancy and render it, or null when it is not there.
-	 *
-	 * @param array{0: object, 1: string, 2: string} $store The object service, register and case schema.
-	 * @param string $caseId The case id.
-	 *
-	 * @return array|null The rendered case.
-	 *
-	 * @throws Throwable When the read is denied or fails.
-	 */
-	private function findRenderedCase(array $store, string $caseId): ?array {
-		[$objectService, $register, $schema] = $store;
-
-		$entity = $objectService->find(
-			id: $caseId,
-			options: new ObjectFindOptions(register: $register, schema: $schema)
-		);
-
-		if ($entity === null) {
-			return null;
-		}
-
-		$rendered = $objectService->renderEntity(
-			entity: $entity,
-			_rbac: true,
-			_multitenancy: true
-		);
-
-		return $this->asArrayOrNull(value: $rendered);
-	}//end findRenderedCase()
-
-	/**
-	 * A rendered entity as an array, or null when it is any other shape.
-	 *
-	 * @param mixed $value What `renderEntity()` answered.
-	 *
-	 * @return array<string, mixed>|null The array, or null.
-	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
-	 */
-	private function asArrayOrNull(mixed $value): ?array {
-		return (new SerialisedResult())->rowOf(value: $value);
-	}//end asArrayOrNull()
 
 	/**
 	 * The one answer every failure gets.

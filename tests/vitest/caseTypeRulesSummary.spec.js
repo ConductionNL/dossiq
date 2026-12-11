@@ -13,7 +13,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 vi.mock('@nextcloud/l10n', () => {
 	const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
@@ -136,6 +136,6 @@ describe('the Overview Regels card', () => {
 		const card = page.configAppend.widgets.find((widget) => widget.id === 'case-type-rules-summary')
 		expect(card.type).toBe('CaseTypeRulesWidget')
 		expect(card.content).toEqual({ mode: 'summary' })
-		expect(card.headerActions[0]).toMatchObject({ label: 'Add rule', action: { type: 'navigate', target: '/settings/case-types/@objectId#rules' } })
+		expect(card.headerActions[0]).toMatchObject({ label: 'Add rule', action: { type: 'open-tab', tab: 'rules' } })
 	})
 })

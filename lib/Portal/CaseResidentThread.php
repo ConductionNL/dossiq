@@ -19,9 +19,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Portal;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -40,6 +41,11 @@ use Throwable;
  * `notificationChannel` webformulier, `startTime`, `message`, `subject`,
  * `attachmentCount`, `callerIdentification`), so the conversation widget maps
  * both with one set of fields.
+ *
+ * WHO WROTE AN OUTGOING ENTRY is named in `authorName`: the employee's
+ * display name, or, for a portal message the organisation sent (its sender is
+ * no Nextcloud user, such as the municipality's automatic receipt), the sender
+ * name the message stores. Without it the thread printed the sender's id.
  *
  * ONE MESSAGE IS SHOWN ONCE. The portal message dialog can log the message it
  * sends as an outbound webformulier contact moment at the message's own
@@ -67,15 +73,17 @@ class CaseResidentThread {
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService OpenRegister access and the configured register and schemas.
-	 * @param CaseAccessGuardInterface $caseAccessGuard The per-case read check.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard The per-case read check.
 	 * @param IUserSession             $userSession     Who is asking.
 	 * @param LoggerInterface          $logger          Where an unreadable store is reported.
+	 * @param IUserManager             $userManager     Display names of the employees who wrote.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly IUserManager $userManager,
 	) {
 	}//end __construct()
 
@@ -90,7 +98,7 @@ class CaseResidentThread {
 	 */
 	public function forReader(string $caseId): ?array {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($user === null || $this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return null;
 		}
 
@@ -100,8 +108,42 @@ class CaseResidentThread {
 			static fn (array $row): bool => ($row['caseId'] ?? null) === $caseId
 		);
 
-		return array_merge($moments, self::messagesNotLogged(messages: array_values($messages), moments: $moments));
+		return array_map(
+			fn (array $entry): array => $this->withAuthorName(entry: $entry),
+			array_merge($moments, self::messagesNotLogged(messages: array_values($messages), moments: $moments))
+		);
 	}//end forReader()
+
+	/**
+	 * An outgoing entry with `authorName`: the employee's display name, else the sender name a portal message
+	 * stores (an organisation sender is no Nextcloud user), else the id as stored. Incoming entries are unchanged.
+	 *
+	 * @param array<string, mixed> $entry A contact moment, or a portal message in its words.
+	 *
+	 * @return array<string, mixed> The entry.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-conversation-live-pass/tasks.md#task-1.1
+	 */
+	public function withAuthorName(array $entry): array {
+		if (($entry['direction'] ?? '') !== 'outbound') {
+			return $entry;
+		}
+
+		$uid = trim((string)($entry['kccEmployeeId'] ?? ''));
+		$name = null;
+		if ($uid !== '') {
+			$name = $this->userManager->getDisplayName($uid);
+		}
+
+		$stored = trim((string)($entry['callerIdentification'] ?? ''));
+		if ($name === null && ($entry['kind'] ?? '') === 'portaalBericht' && $stored !== '') {
+			$name = $stored;
+		}
+
+		$entry['authorName'] = ($name ?? $uid);
+
+		return $entry;
+	}//end withAuthorName()
 
 	/**
 	 * The portal messages not already shown as a logged contact moment, in the contact moment's words.

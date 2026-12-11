@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Workflow\DefinitionLifecycleRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DefinitionLifecycleRowsTest extends TestCase {
 
@@ -55,7 +55,7 @@ class DefinitionLifecycleRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testADraftAndACloneStartInactive(): void {
 		$draft = $this->rows()->draft(
@@ -92,7 +92,7 @@ class DefinitionLifecycleRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAPublishActivatesAndADeprecationRetires(): void {
 		$rows = $this->rows();

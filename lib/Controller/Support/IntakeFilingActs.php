@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * The acts that put an intake log entry's message somewhere by hand, each recorded on the entry.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeFilingActs {
 
@@ -49,7 +49,7 @@ class IntakeFilingActs {
 	 * @param InboundMailIntakeInterface $intake  The intake path, for a released, corrected or filed message.
 	 * @param ITimeFactory               $time    Clock.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeEntries $entries,
@@ -67,7 +67,7 @@ class IntakeFilingActs {
 	 * @return JSONResponse `{released, outcome}`, or 400 when the message is not in quarantine.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function release(string $entryId, array $entry): JSONResponse {
 		if ((string)($entry['outcome'] ?? '') !== IntakeLogInterface::OUTCOME_QUARANTINED) {
@@ -130,7 +130,7 @@ class IntakeFilingActs {
 	 * @return JSONResponse `{junk: true}`.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function markJunk(string $entryId): JSONResponse {
 		$this->entries->amend(
@@ -154,7 +154,7 @@ class IntakeFilingActs {
 	 * @return JSONResponse `{junk: false, outcome}`.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function markNotJunk(string $entryId, array $entry): JSONResponse {
 		$outcome = $this->intake->process(message: $this->entries->messageOf(entry: $entry));
@@ -181,7 +181,7 @@ class IntakeFilingActs {
 	 * @return JSONResponse|null A refusal, or null when the filing may go ahead.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireFiling(string $caseId, string $reason): ?JSONResponse {
 		$refusal = $this->entries->refusal();
@@ -212,7 +212,7 @@ class IntakeFilingActs {
 	 * @return JSONResponse What happened.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function fileByHand(ManualFiling $filing): JSONResponse {
 		$previous = trim((string)($filing->entry['case'] ?? ''));

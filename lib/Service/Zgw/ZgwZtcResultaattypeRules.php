@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\FieldValidator;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwRulesBase;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * ZTC resultaattypen validation and enrichment.
@@ -95,6 +96,7 @@ class ZgwZtcResultaattypeRules extends ZgwRulesBase {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function setContext(?object $objectService, ?array $mappingConfig): void {
 		parent::setContext(objectService: $objectService, mappingConfig: $mappingConfig);
 		$this->brondatumValidator->setContext($objectService, $mappingConfig);

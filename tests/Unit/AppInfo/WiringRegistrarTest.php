@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,70 @@ use ReflectionClass;
 /**
  * @covers \OCA\Dossiq\AppInfo\Registrar\WiringRegistrar
  * @covers \OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar
+ * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
+ * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentDeliveryContractRegistrar
+ * @uses \OCA\Dossiq\Contribution\ContributionContractRegistrar
+ * @uses \OCA\Dossiq\Disclosure\DisclosureContractRegistrar
+ * @uses \OCA\Dossiq\Integration\IntegrationContractRegistrar
+ * @uses \OCA\Dossiq\Notification\NotificationContractRegistrar
+ * @uses \OCA\Dossiq\Portal\PortalContractRegistrar
+ * @uses \OCA\Dossiq\Portal\PortalResidentActsContractRegistrar
+ * @uses \OCA\Dossiq\Review\ReviewContractRegistrar
+ * @uses \OCA\Dossiq\Review\ReviewPlanContractRegistrar
+ * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
+ * @uses \OCA\Dossiq\Dashboard\DashboardWidgetList
+ * @uses \OCA\Dossiq\Lifecycle\LifecycleRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\BulkActionRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseAccessListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseActivityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DisclosureListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DocumentListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeFormListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeObligationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SaasServiceRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
+ * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
+ * @uses \OCA\Dossiq\Middleware\MiddlewareRegistrar
+ * @uses \OCA\Dossiq\Repair\RepairPortRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\AppHostRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\BespokeServiceRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\BrkRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\DecisionDocumentAdapterRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\ExternalRegisterRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\MailIntakeRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\ServiceRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
+ * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
  */
 final class WiringRegistrarTest extends TestCase {
 

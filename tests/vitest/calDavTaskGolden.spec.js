@@ -72,7 +72,7 @@ describe('normalizeCalDavTask golden', () => {
 		['2026-03-09', '1 day overdue', true],
 		['2026-03-01', '9 days overdue', true],
 		['2026-03-10', 'Due today', false],
-		['2026-03-11', '1 days', false],
+		['2026-03-11', '1 day', false],
 	])('reads the due date %s', (due, daysText, isOverdue) => {
 		const item = normalizeCalDavTask({ id: 'x', due })
 		expect(item.daysText).toBe(daysText)

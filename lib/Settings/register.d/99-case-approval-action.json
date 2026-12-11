@@ -1,0 +1,45 @@
+{
+  "_note": "Ask for an approval as a declared action on the case (openregister object-actions-declared-and-run 5.3, design D-9: case acts become declared actions). It runs the app node `dossiq.case-approval`, which calls ApprovalRequestInterface::raise() as the person running it, so the link to decidiq is recorded exactly as /api/case/{caseId}/approvals/{act} records it; an act the case type does not gate is refused the same way. Granted like `handle`. The route stays one release with a successor header. case 1.89.0 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.89.0",
+        "configuration": {
+          "x-openregister-action": {
+            "request-approval": {
+              "name": "Ask for an approval",
+              "description": "Ask for the approval a gated act of this case needs.",
+              "label": { "nl": "Goedkeuring vragen", "en": "Ask for approval" },
+              "icon": "CheckDecagramOutline",
+              "surfaces": ["detail-menu"],
+              "inputs": {
+                "type": "object",
+                "required": ["act"],
+                "properties": {
+                  "act": { "type": "string", "minLength": 1, "title": "Act" }
+                }
+              },
+              "steps": [
+                { "id": "request-approval", "type": "dossiq.case-approval", "config": {} }
+              ]
+            }
+          }
+        },
+        "authorization": {
+          "request-approval": [
+            {
+              "group": "authenticated",
+              "match": {
+                "assignee": "$userId"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

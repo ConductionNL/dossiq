@@ -43,6 +43,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reconciles the term clock with the case's status.
@@ -77,6 +78,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md#requirement-a-term-declares-the-statuses-its-clock-runs-in-with-thresholds-as-days-or-shares-req-tcf-03
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		try {
 			$this->reconcileFrom(event: $event);
@@ -94,7 +96,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function reconcileFrom(Event $event): void {
 		$caseData = (new EventObjectPayload())->firstOf(event: $event, methods: ['getNewObject', 'getObject']);
@@ -146,7 +148,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);
@@ -159,7 +161,7 @@ class TermStatusClockListener implements IEventListener {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isCaseSchema(array $object): bool {
 		return (new SchemaMembership())->belongsTo(object: $object, expected: (string)$this->settingsService->getConfigValue('case_schema'));

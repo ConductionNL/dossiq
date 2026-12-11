@@ -27,6 +27,7 @@ use OCA\Dossiq\Disclosure\DisclosureReportSwitches;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Provides the `woo_reports` initial state when dossiq's own page renders.
@@ -70,6 +71,7 @@ class DisclosureReportsInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/woo-review-reports/spec.md#requirement-both-reports-are-opt-in-per-organisation-off-by-default-req-wrr-001
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

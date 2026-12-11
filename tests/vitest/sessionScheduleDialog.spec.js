@@ -9,7 +9,7 @@
  * offers the action only on a case type that declares sessions, and that the
  * registry knows the dialog.
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -32,6 +32,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (...a) => mockSuccess(...a) 
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],

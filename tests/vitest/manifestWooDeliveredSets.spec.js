@@ -12,7 +12,7 @@
  * publish wrote, so the list offers no Add, and the way to publish is the
  * Publish (Woo) action.
  *
- * @spec openspec/changes/a-delivered-set-is-written-by-publishing-only/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-delivered-set-must-be-written-by-publishing-only
  */
 
 import fs from 'fs'
@@ -89,7 +89,7 @@ describe('the delivered sets of a Woo request', () => {
 		expect(Object.keys(state.enumLabels).sort()).toEqual([...states].sort())
 
 		const nl = JSON.parse(
-			fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 		).translations
 		for (const label of Object.values(state.enumLabels)) {
 			expect(nl[label], label).toBeTruthy()

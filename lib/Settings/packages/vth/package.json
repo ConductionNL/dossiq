@@ -2,7 +2,7 @@
   "id": "vth",
   "title": "Vergunningen, toezicht en handhaving",
   "summary": "Case types with prior consultation, review, decision and publication; map layer for the plot.",
-  "version": "1.4.1",
+  "version": "1.6.0",
   "requires": [],
   "parts": [
     "case-type",
@@ -21,5 +21,5 @@
       "checklists"
     ]
   },
-  "description": "Six VTH case types (omgevingsvergunning bouwactiviteit, sloopmelding, toezichtzaak bouw, toezichtzaak milieu, handhavingszaak, invorderingszaak) with their statuses, roles, document types and fields, four published flows, six draft flows an administrator can finish and publish, and three inspection checklists for toezichtzaak bouw. Handhavingszaak has two routes: regulier (the default) and spoedeisend. Installed on every install and upgrade; on an instance where the former VTH seeders ran, the existing rows are adopted."
+  "description": "Six VTH case types (omgevingsvergunning bouwactiviteit, sloopmelding, toezichtzaak bouw, toezichtzaak milieu, handhavingszaak, invorderingszaak) with their statuses, roles, document types and fields, four published flows, six draft flows an administrator can finish and publish, and three inspection checklists for toezichtzaak bouw. Handhavingszaak has two routes: standaard (the default, the regular Awb 5:24 route) and spoedeisend. Since 1.5.1 the default route is named standaard, the route a case without a variant runs on its lifecycle; before it was named regulier and no handhavingszaak got a lifecycle. Since 1.5.0 it also ships the statutory term of an omgevingsvergunning per procedure (8 weeks regular, 6 months extended), with the handler told 20 and 7 days before the end and on the last day; DSO cases count on it instead of their own working-day clock. Installed on every install and upgrade; on an instance where the former VTH seeders ran, the existing rows are adopted."
 }

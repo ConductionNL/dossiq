@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,8 +38,10 @@ use RuntimeException;
  * Validity dates are far in the past or future, so no test depends on today.
  *
  * @covers \OCA\Dossiq\Service\Term\TermDefinitions
+ * @covers \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\TermKind
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class TermDefinitionsLookupTest extends TestCase {
 
@@ -215,8 +218,13 @@ class TermDefinitionsLookupTest extends TestCase {
 	public function testDeclaredDaysMakeThePlannedClock(): void {
 		$expected = ['days' => 5, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []];
 
-		$this->assertSame($expected, TermDefinitions::plannedClock(declaredDays: 5, definition: ['standardDurationDays' => 30]));
-		$this->assertSame(['days' => 0, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []], TermDefinitions::plannedClock(declaredDays: 0, definition: null));
+		$readings = new TermDefinitionReadings();
+
+		$this->assertSame(expected: $expected, actual: $readings->plannedClock(declaredDays: 5, definition: ['standardDurationDays' => 30]));
+		$this->assertSame(
+			expected: ['days' => 0, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => []],
+			actual: $readings->plannedClock(declaredDays: 0, definition: null)
+		);
 	}//end testDeclaredDaysMakeThePlannedClock()
 
 	/**
@@ -225,13 +233,18 @@ class TermDefinitionsLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefinitionMakesThePlannedClockWithoutDeclaredDays(): void {
+		$readings = new TermDefinitionReadings();
+
 		$this->assertSame(
-			['days' => 10, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => ['deadlineDefinition' => 'def-1']],
-			TermDefinitions::plannedClock(declaredDays: 0, definition: ['id' => ' def-1 ', 'standardDurationDays' => '10', 'countingMode' => 'workingDays'])
+			expected: ['days' => 10, 'mode' => WorkingDayRoll::MODE_WORKING_DAYS, 'extra' => ['deadlineDefinition' => 'def-1']],
+			actual: $readings->plannedClock(
+				declaredDays: 0,
+				definition: ['id' => ' def-1 ', 'standardDurationDays' => '10', 'countingMode' => 'workingDays']
+			)
 		);
 		$this->assertSame(
-			['days' => 0, 'mode' => WorkingDayRoll::MODE_CALENDAR_DAYS, 'extra' => []],
-			TermDefinitions::plannedClock(declaredDays: -1, definition: ['id' => '  '])
+			expected: ['days' => 0, 'mode' => WorkingDayRoll::MODE_CALENDAR_DAYS, 'extra' => []],
+			actual: $readings->plannedClock(declaredDays: -1, definition: ['id' => '  '])
 		);
 	}//end testTheDefinitionMakesThePlannedClockWithoutDeclaredDays()
 

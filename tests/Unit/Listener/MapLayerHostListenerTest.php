@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 
 declare(strict_types=1);

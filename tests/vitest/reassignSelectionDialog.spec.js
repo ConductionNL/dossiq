@@ -5,7 +5,7 @@
  *
  * Giving a selection of cases to another handler: the rehearsal sent, and the refusals shown.
  *
- * @spec openspec/changes/bulk-actions-report-progress/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -30,7 +30,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: plain('NcTextArea'),
 	NcTextField: plain('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnSelectionScope: plain('CnSelectionScope') }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnDialog: plain('CnDialog'), CnSelectionScope: plain('CnSelectionScope') }))
 
 const { default: ReassignSelectionDialog } = await import('../../src/dialogs/ReassignSelectionDialog.vue')
 

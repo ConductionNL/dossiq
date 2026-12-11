@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use OCA\Dossiq\Controller\NotesController;
 use OCA\Dossiq\Service\MentionNotificationService;
 use OCA\Dossiq\Service\Queue\MentionQueueRecords;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCP\IRequest;
 use OCP\IUser;
@@ -133,11 +133,11 @@ class NoteMentionGoldenTest extends TestCase {
 		$request->method('getParams')->willReturn($body);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 
-		$caseAccessGuard = $this->getMockBuilder(className: CaseAccessGuard::class)
+		$caseAccessGuard = $this->getMockBuilder(className: CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(methods: ['hasCaseMutationAccess', 'hasCaseReadAccess'])
+			->onlyMethods(methods: ['allowsHandle', 'allowsRead'])
 			->getMock();
-		$caseAccessGuard->method('hasCaseReadAccess')->willReturn(value: true);
+		$caseAccessGuard->method('allowsRead')->willReturn(value: true);
 		$userManager = $this->createMock(originalClassName: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(fn (string $uid): IUser => $this->createMock(originalClassName: IUser::class));
 

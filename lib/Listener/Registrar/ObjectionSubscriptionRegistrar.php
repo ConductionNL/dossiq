@@ -38,7 +38,7 @@ use OCA\Dossiq\Listener\ObjectionLifecycleListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Server;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -89,6 +89,16 @@ class ObjectionSubscriptionRegistrar {
 	 * @var array<int,string>
 	 */
 	private const REGISTERS = ['dossiq'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface|null $container The container the fallback's logger comes from.
+	 */
+	public function __construct(
+		private readonly ?ContainerInterface $container = null,
+	) {
+	}//end __construct()
 
 	/**
 	 * Subscribe the bezwaar listeners that declare a register/schema interest.
@@ -181,12 +191,15 @@ class ObjectionSubscriptionRegistrar {
 
 		// Loud on purpose. This fallback is correct but UNFILTERED, and while it
 		// was silent it was indistinguishable from a working narrowing.
-		Server::get(LoggerInterface::class)->warning(
-			'OpenRegister ObjectEventSubscription unavailable: ' . $listener
-			. ' fell back to an UNFILTERED registration for ' . $event
-			. ' and will be invoked on every object write instance-wide.',
-			['app' => AppIdentity::APP_ID]
-		);
+		$logger = $this->container?->get(LoggerInterface::class);
+		if ($logger instanceof LoggerInterface) {
+			$logger->warning(
+				'OpenRegister ObjectEventSubscription unavailable: ' . $listener
+				. ' fell back to an UNFILTERED registration for ' . $event
+				. ' and will be invoked on every object write instance-wide.',
+				['app' => AppIdentity::APP_ID]
+			);
+		}
 
 		$dispatcher->addServiceListener($event, $listener);
 	}//end subscribeFiltered()

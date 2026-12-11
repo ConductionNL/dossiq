@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\CaseActCalls;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActsInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
@@ -53,9 +53,9 @@ class CaseActCallsTest extends TestCase {
 	 * @return CaseActCalls
 	 */
 	private function calls(bool $signedIn, bool $reads, bool $acts): CaseActCalls {
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$guard->method('hasCaseReadAccess')->willReturn($reads);
-		$guard->method('hasCaseMutationAccess')->willReturn($acts);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->method('allowsRead')->willReturn($reads);
+		$guard->method('allowsHandle')->willReturn($acts);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user    = null;
 		if ($signedIn === true) {

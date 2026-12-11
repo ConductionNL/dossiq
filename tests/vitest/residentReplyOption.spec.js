@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const thread = simple.configAppend.widgets.find((widget) => widget.id === 'case-resident-thread').content
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the reply to the resident', () => {
 	it('says where it goes', () => {

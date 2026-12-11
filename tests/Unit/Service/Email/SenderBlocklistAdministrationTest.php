@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Email\SenderBlocklist
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 class SenderBlocklistAdministrationTest extends TestCase {
 

@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
+ * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
 class ZgwAuthMiddlewareScopeTest extends TestCase {
 

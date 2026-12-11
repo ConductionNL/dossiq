@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\Dossiq\Service\CaseDefinition;
 /**
  * Reads the packages the app ships from disk.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageDirectory {
 
@@ -74,7 +74,7 @@ class PackageDirectory {
 	 *
 	 * @return self The reader.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function withRoot(string $root): self {
 		return new self(root: $root);
@@ -85,7 +85,7 @@ class PackageDirectory {
 	 *
 	 * @return string The absolute path.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function root(): string {
 		if ($this->root !== null && $this->root !== '') {
@@ -100,7 +100,7 @@ class PackageDirectory {
 	 *
 	 * @return array<int, string> The package ids.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function ids(): array {
 		$root = $this->root();
@@ -135,8 +135,8 @@ class PackageDirectory {
 	 * @return array{id: string, files: array<string, string>, digest: string}|null The package,
 	 *         or null when no such package directory exists.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function read(string $id): ?array {
 		if (preg_match(self::ID_PATTERN, $id) !== 1) {
@@ -202,7 +202,7 @@ class PackageDirectory {
 	 *
 	 * @return array<int, array<string, mixed>> The decoded files.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function rowsUnder(array $files, string $dir): array {
 		$rows = [];

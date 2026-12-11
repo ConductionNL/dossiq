@@ -37,7 +37,7 @@ class CasePaymentStateLabelsTest extends TestCase {
 		$root     = __DIR__.'/../../../';
 		$register = json_decode((string)file_get_contents($root.'lib/Settings/dossiq_register.json'), true);
 		$fragment = json_decode((string)file_get_contents($root.'lib/Settings/register.d/99-case-payment-state-labels.json'), true);
-		$nl       = json_decode((string)file_get_contents($root.'l10n/nl.json'), true)['translations'];
+		$nl       = json_decode((string)file_get_contents($root.'l10n/source/nl.json'), true)['translations'];
 
 		$values = $register['components']['schemas']['case']['properties']['paymentState']['enum'];
 		$labels = $fragment['components']['schemas']['case']['properties']['paymentState']['x-enum-labels'];

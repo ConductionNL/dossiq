@@ -42,6 +42,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes the processing-log row for a case's special categories.
@@ -92,6 +93,7 @@ class SpecialCategoryProcessingLogListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
 			return;

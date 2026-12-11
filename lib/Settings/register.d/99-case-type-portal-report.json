@@ -46,6 +46,8 @@
         "version": "1.67.0",
         "properties": {
           "portalReportRef": {
+            "matchType": "exact",
+            "inputControl": "text",
             "type": "string",
             "title": "Report",
             "description": "The report filed without an account that this case handles. The case holds this reference only: who made the report stays with the portal, apart from the case.",

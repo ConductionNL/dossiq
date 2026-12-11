@@ -63,6 +63,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  * @uses   \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooRequestIntakeReceiveTest extends TestCase {
 

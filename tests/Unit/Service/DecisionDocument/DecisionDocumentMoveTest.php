@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Every property reads back what the constructor was given.
  *
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
  */
 class DecisionDocumentMoveTest extends TestCase {
 	/**

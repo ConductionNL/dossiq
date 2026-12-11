@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\PagesSeen
  * @uses \OCA\Dossiq\Review\ReviewDepth
  * @uses \OCA\Dossiq\Review\ReviewConfiguration
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ReviewWritesTest extends TestCase {
 

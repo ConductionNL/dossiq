@@ -2,7 +2,7 @@
 	<div class="public-status-page">
 		<div v-if="loading" class="public-status-page__loading">
 			<NcLoadingIcon :size="32" />
-			<p>{{ t('dossiq', 'Loading status...') }}</p>
+			<p>{{ t('dossiq', 'Loading status…') }}</p>
 		</div>
 
 		<div v-else-if="error" class="public-status-page__error">
@@ -120,17 +120,8 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
+import { statusAnswer, statusSources } from '../../utils/publicStatusSource.js'
 import { descriptionOnCase, labelOnCase } from '../../utils/statusPublicLabel.js'
-
-/**
- * Where OpenRegister resolves a public case token.
- *
- * @param {string} token The token.
- * @return {string} The URL.
- */
-function tokenCaseUrl(token) {
-	return `/apps/openregister/api/public/case-tokens/${encodeURIComponent(token)}`
-}
 
 /**
  * The citizen status fields of the public-safe case view.
@@ -190,6 +181,7 @@ export default {
 			statusData: null,
 			timeline: [],
 			mergedFrom: '',
+			source: '',
 		}
 	},
 
@@ -206,7 +198,9 @@ export default {
 		t,
 
 		/**
-		 * Resolve the public "track your case" token through OpenRegister's
+		 * Resolve the public "track your case" link: an OpenRegister access
+		 * link first, then a case token minted before access links (see
+		 * utils/publicStatusSource.js). Earlier: the token through OpenRegister's
 		 * shares integration leaf (ADR-022). The OR `#[PublicPage]` endpoint
 		 * `GET /apps/openregister/api/public/case-tokens/{token}` returns an
 		 * RBAC-respecting, public-safe view of the case (only the fields the
@@ -219,13 +213,16 @@ export default {
 		async loadStatus() {
 			this.loading = true
 			try {
-				const response = await fetch(tokenCaseUrl(this.token))
-				if (!response.ok) {
-					this.error = t('dossiq', 'Status unavailable')
-					return
+				for (const source of statusSources(this.token)) {
+					const response = await fetch(source.url)
+					if (response.ok) {
+						this.source = source.kind
+						await this.showStatus(statusAnswer(source.kind, await response.json()))
+						return
+					}
 				}
 
-				await this.showStatus(await response.json())
+				this.error = t('dossiq', 'Status unavailable')
 			} catch (err) {
 				this.error = t('dossiq', 'Could not load status')
 			} finally {
@@ -268,6 +265,8 @@ export default {
 		 */
 		async caseToShow(data) {
 			const obj = data.object || {}
+			// The survivor is looked up by the token the page holds, a case token
+			// or an access link alike (REQ-CM-38).
 			if (!obj.mergedInto) {
 				return obj
 			}

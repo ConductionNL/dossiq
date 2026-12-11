@@ -58,6 +58,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Email\InboundMailFiling
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\ScreenedMessage
  */
 class InboundMailIntakeEdgesTest extends TestCase {
 

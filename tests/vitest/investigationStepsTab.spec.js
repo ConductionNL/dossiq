@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const layout = readJson('src', 'menu-layout.simple.json')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const packageDir = ['lib', 'Settings', 'packages', 'jeugdwet']
 const caseType = readJson(...packageDir, 'case-type.json')
 const example = readJson(...packageDir, 'examples', '20-case.json').rows[0]

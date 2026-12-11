@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/tenant-onboarding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * The register reads behind a tenant's onboarding checklist and go-live.
  *
  * @spec openspec/specs/tenant-onboarding/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class OnboardingRegisterReads {
 
@@ -51,7 +51,7 @@ final class OnboardingRegisterReads {
 	 * @param OpenRegisterRowNormaliser $rowNormaliser Reads a stored row, entity or array, as an array.
 	 * @param MandaatCheckService|null  $mandates      Answers whether the tenant has an active mandate.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly OpenRegisterRowNormaliser $rowNormaliser,
@@ -71,8 +71,8 @@ final class OnboardingRegisterReads {
 	 *
 	 * @return array<string, array<string, mixed>> The steps.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withMandatesSet(string $tenantId, array $steps): array {
 		$step = ($steps['mandate_import'] ?? null);
@@ -106,7 +106,7 @@ final class OnboardingRegisterReads {
 	 * @return string The tier.
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function tierOf(?object $objectService, string $tenantId): string {
 		if ($objectService === null) {
@@ -142,7 +142,7 @@ final class OnboardingRegisterReads {
 	 * @return int
 	 *
 	 * @spec openspec/specs/tenant-onboarding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function countSchemaRows($objectService, string $schema, array $filters): int {
 		try {

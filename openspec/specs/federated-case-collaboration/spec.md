@@ -33,6 +33,35 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 
 ---
 
+### Requirement: Only The Case Snapshot And The Transfer Record Are Federatable, And A Share Names Its Payload
+
+The `caseFederatedShare` schema SHALL declare `configuration.federatable: true`, and so SHALL the `casetransfer`
+schema, whose record a cross-instance transfer points its read-write, object-scoped share at (see the transfer
+requirement below). No other dossiq schema SHALL declare it, so OpenRegister refuses a federated share of the live case
+or any other record. A federated case share
+SHALL name what crosses as `["data"]`: the snapshot's fields and document references, never its files or timeline.
+Dossiq SHALL register no cloud federation provider of its own.
+
+#### Scenario: a case summary is shared
+
+- **GIVEN** a handler shares a case summary with `bob@partner.example`
+- **WHEN** dossiq asks OpenRegister for the outgoing share
+- **THEN** the share points at the `caseFederatedShare` snapshot with `permissions: read` and `crosses: ["data"]`, and
+  OpenRegister accepts it because the schema declares itself federatable
+
+#### Scenario: the live case cannot be federated
+
+- **GIVEN** a share request for an object of the `case` schema
+- **WHEN** OpenRegister checks it
+- **THEN** it is refused, because `case` does not declare `federatable`
+
+#### Scenario: a transfer to another instance mints its share
+
+- **GIVEN** a handler initiates a transfer with a `remoteCloudId`
+- **WHEN** dossiq asks OpenRegister for the transfer-scoped share
+- **THEN** OpenRegister accepts it because `casetransfer` declares itself federatable, and the share points at the
+  transfer record only
+
 ### Requirement: Federated Share Revocation Is Immediate And Single-Sourced
 
 Dossiq SHALL revoke a federated case share by setting the underlying OpenRegister `FederatedShare.status` to `revoked` via `FederationShareService::setStatus()`. Every downstream check (OR's own federation-object read endpoint, dossiq's transfer-token resolution, dossiq's remote-activity token resolution) SHALL consult that same status column, so revocation takes effect immediately across all surfaces without a separate dossiq-side flag to keep in sync.
@@ -45,6 +74,15 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 - **AND** a subsequent remote request bearing that share's token SHALL be rejected by dossiq's own token-resolution checks
 
 @e2e exclude Revocation-status propagation is a same-process check (one DB row read by two code paths), verified by PHPUnit; no distinct browser UI surface beyond the existing "Revoke" action already covered by the wired sharing tab.
+
+#### Scenario: A share whose case cannot be resolved is acted on by nobody
+
+- **GIVEN** a federated share id that is unknown, cannot be read, or names no case
+- **WHEN** a signed-in user revokes it, posts activity on it or lists its activity
+- **THEN** dossiq SHALL answer 404 `Federated share not found` and reach no service
+- **AND** a share whose case resolves SHALL still pass only for a user who may reach that case (403 otherwise)
+
+@e2e exclude A controller gate over one lookup, verified by CaseFederationShareGateGoldenTest; a made-up id is covered in Newman.
 
 ---
 
@@ -151,6 +189,16 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 @e2e exclude Audit emission is a same-process side effect verified by PHPUnit asserting the audit service is called with the expected payload.
 
+#### Scenario: A federation audit row is anchored on the case and lands
+
+- **GIVEN** a federation action on a case, whose `tenantId` names the other organisation's cloud id (or nothing, for a local activity post)
+- **WHEN** its audit entry is emitted
+- **THEN** the durable OpenRegister audit row SHALL be anchored on the case object named in `resource`, not on a tenant object
+- **AND** the other organisation's id SHALL stay a field of the row
+- **AND** an entry without a case SHALL report `persisted: false` and write no row
+
+@e2e exclude The anchor is chosen inside TenantAuditTrailService; PHPUnit asserts the anchored object, and the two-instance live run (dossiq#1296) checks the rows land.
+
 ---
 
 ### Requirement: The Case-Detail Sharing Surface Is Wired, Not Orphaned
@@ -165,3 +213,15 @@ The case detail page SHALL offer sharing with another organisation as the dialog
 - **AND** no "Sharing" sidebar tab SHALL be present
 
 @e2e exclude Verifying the dialog renders end-to-end requires a running Nextcloud UI session; this change verifies the wiring statically (registry.js/manifest.json entries + Vitest coverage of the container component's API calls), consistent with how other sidebar-tab leaves in this codebase are verified (see `case-share-via-shares-leaf` spec precedent).
+
+### Requirement: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)
+
+Choosing Overdragen SHALL make the other organisation the owner of the case. The sending organisation SHALL keep reading the case and SHALL see each act the receiver records on it.
+
+Rows: `12.28` (dossiq matrix).
+
+#### Scenario: The receiver adds a document
+@e2e exclude needs two organisations and an accepted transfer; covered by tests/Unit/Service/Transfer/TransferredCaseFollowTest.php and tests/Unit/Listener/TransferredCaseActListenerTest.php
+- **GIVEN** a case transferred to another organisation
+- **WHEN** the receiver adds a document
+- **THEN** the sender sees "document added" on the case

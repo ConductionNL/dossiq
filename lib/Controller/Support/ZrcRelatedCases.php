@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
  * through the guarded, symmetric relation service; a URL that names no local
  * zaak refuses the write with the ZGW validation shape.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcRelatedCases {
 	/**
@@ -84,7 +84,7 @@ class ZrcRelatedCases {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function buildRelevanteAndereCases(array $caseData): array {
 		$uuid = $this->relatedCasesOwnerId(caseData: $caseData);
@@ -110,7 +110,7 @@ class ZrcRelatedCases {
 	 *
 	 * @return string The id, or '' when the zaak carries none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function relatedCasesOwnerId(array $caseData): string {
 		$uuid = (string)($caseData['uuid'] ?? ($caseData['identificatie'] ?? ''));
@@ -132,10 +132,10 @@ class ZrcRelatedCases {
 	 *
 	 * @return array<int, array{url: string, aardRelatie: string}>
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function relationLinks(array $relations): array {
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, 'zaken', 'zaken');
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, 'zaken', 'zaken');
 		$out = [];
 		foreach ($relations as $relation) {
 			$targetId = (string)($relation['caseId'] ?? '');
@@ -160,7 +160,7 @@ class ZrcRelatedCases {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichCaseRelevanteAndereCases(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -181,7 +181,7 @@ class ZrcRelatedCases {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichCasesListRelevanteAndereCases(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -211,7 +211,7 @@ class ZrcRelatedCases {
 	 * @psalm-assert-if-true array{results: array<int|string, mixed>} $data
 	 * @phpstan-assert-if-true array{results: array<int|string, mixed>} $data
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function hasResultList(mixed $data): bool {
 		return is_array($data) === true && isset($data['results']) === true && is_array($data['results']) === true;
@@ -230,7 +230,7 @@ class ZrcRelatedCases {
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function applyInboundRelevanteAndereCases(string $caseUuid, array $body): ?JSONResponse {
 		$relevanteCases = ($body['relevanteAndereZaken'] ?? null);
@@ -249,7 +249,7 @@ class ZrcRelatedCases {
 	 *
 	 * @return JSONResponse|null The 400 validation error for that entry, or null when all were usable.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function addInboundRelations(string $caseUuid, array $relevanteCases): ?JSONResponse {
 		foreach ($relevanteCases as $idx => $relCase) {
@@ -335,7 +335,7 @@ class ZrcRelatedCases {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function unknownRelatedCaseRefusal(int|string $idx): JSONResponse {
 		return $this->validationRefusal(

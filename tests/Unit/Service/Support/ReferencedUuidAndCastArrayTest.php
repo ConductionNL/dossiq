@@ -58,4 +58,19 @@ final class ReferencedUuidAndCastArrayTest extends TestCase {
 		$this->assertSame(expected: [], actual: (new CastArray())->toArray(value: 'text'));
 		$this->assertSame(expected: [], actual: (new CastArray())->toArray(value: null));
 	}//end testAnyValueCastsToAnArray()
+
+	/**
+	 * A stored JSON string decodes to its array; an array passes as it is; text that is no JSON list is empty.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAStoredJsonStringDecodesToItsArray(): void {
+		$this->assertSame(expected: [['type' => 'call']], actual: (new CastArray())->decoded(value: '[{"type":"call"}]'));
+		$this->assertSame(expected: ['k' => 1], actual: (new CastArray())->decoded(value: ['k' => 1]));
+		$this->assertSame(expected: [], actual: (new CastArray())->decoded(value: ''));
+		$this->assertSame(expected: [], actual: (new CastArray())->decoded(value: 'not json'));
+		$this->assertSame(expected: [], actual: (new CastArray())->decoded(value: null));
+	}//end testAStoredJsonStringDecodesToItsArray()
 }//end class

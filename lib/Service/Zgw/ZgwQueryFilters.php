@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Zgw;
  *
  * Stateless: it reads only the parameters and the mapping it is given.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwQueryFilters {
 
@@ -41,7 +41,7 @@ class ZgwQueryFilters {
 	 *
 	 * @return array Translated filter parameters
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fromQuery(array $params, array $mappingConfig): array {
 		$queryMapping = $mappingConfig['queryParameterMapping'] ?? [];
@@ -79,7 +79,7 @@ class ZgwQueryFilters {
 	 *
 	 * @return mixed The field, suffixed with `.operator` when the mapping declares one
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function filterKeyOf(array $mapped, int|string $key): mixed {
 		$field = $mapped['field'] ?? $key;
@@ -101,7 +101,7 @@ class ZgwQueryFilters {
 	 *
 	 * @return mixed The filter value
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function filterValueOf(array $mapped, mixed $value): mixed {
 		if (($mapped['extractUuid'] ?? false) === true

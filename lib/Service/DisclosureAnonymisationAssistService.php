@@ -58,12 +58,13 @@ use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Redaction\RulesFloorProposal;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service orchestrating LLM-assisted, human-reviewed redaction proposals.
  *
  * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DisclosureAnonymisationAssistService implements AnonymisationAssistServiceInterface {
 	/**
@@ -147,6 +148,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
+	#[Override]
 	public function proposeSpans(string $caseId, string $documentRef, string $text, string $userId): array {
 		$this->validateText(text: $text);
 
@@ -187,7 +189,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 			ruleSpans: $ruleSpans,
 			ask: ['text' => $text, 'context' => $this->documentContext(documentRef: $request->documentRef)]
 		);
-		$request->responseTimeMs = (int)((microtime(true) - $startTime) * 1000);
+		$request->responseTimeMs = (int)((microtime(true) - $startTime) * 1000.0);
 		$request->textLength = strlen($text);
 		$request->ruleSpanCount = count($ruleSpans);
 
@@ -265,6 +267,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
 	 */
+	#[Override]
 	public function reviewProposal(
 		string $caseId,
 		string $documentRef,

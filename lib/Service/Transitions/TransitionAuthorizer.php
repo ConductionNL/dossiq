@@ -4,7 +4,7 @@
  * Dossiq Transition Authorizer.
  *
  * The OR-RBAC group gate for `case.status` transitions. Split out of
- * StatusTransitionService so that service keeps only the transition
+ * the former `StatusTransitionService` so that service keeps only the transition
  * mechanics: the question "may THIS user perform THIS transition?" — and the
  * single trusted IGroupManager membership check that answers it — lives here
  * and nowhere else.

@@ -16,7 +16,7 @@
  * Handed neither prop, it refuses by name rather than rendering the empty
  * version list, because "no versions" and "no file" are different sentences.
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T07
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 

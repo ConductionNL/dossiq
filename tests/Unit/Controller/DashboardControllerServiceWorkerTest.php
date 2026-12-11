@@ -32,6 +32,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DashboardController;
 use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -43,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for the PWA asset endpoints on the dossiq dashboard controller.
  *
  * @covers \OCA\Dossiq\Controller\DashboardController
+ * @covers \OCA\Dossiq\Controller\Support\PublicAssetDownloads
+ * @uses \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
  */
 class DashboardControllerServiceWorkerTest extends TestCase {
 
@@ -117,4 +120,24 @@ class DashboardControllerServiceWorkerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testWebManifestIsStillServed()
+
+	/**
+	 * A bundle without a readable service worker or manifest answers 404 with an empty body.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAssetIsNotFound(): void {
+		FunctionShadow::override('is_readable', static fn (string $path): bool => false);
+		try {
+			$worker = $this->controller->serviceWorker();
+			$manifest = $this->controller->webManifest();
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $worker->getStatus());
+		$this->assertSame('', $worker->render());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $manifest->getStatus());
+		$this->assertSame('', $manifest->render());
+	}//end testAnUnreadableAssetIsNotFound()
 }//end class

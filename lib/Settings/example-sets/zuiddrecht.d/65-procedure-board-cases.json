@@ -126,9 +126,9 @@
 			"data": {
 				"case": "{{object:board-klacht-melding-openbare-ruimte.id}}",
 				"kind": "statutory",
-				"startDate": "{{datetime:-1 09:00}}",
-				"endDateCalculated": "{{date:20}}",
-				"endDateCurrent": "{{date:20}}",
+				"startDate": "{{datetime:-24 09:00}}",
+				"endDateCalculated": "{{date:18}}",
+				"endDateCurrent": "{{date:18}}",
 				"status": "lopend"
 			}
 		}

@@ -6,7 +6,11 @@
  * REST endpoints for the subsidieverlening-keten under `/api/subsidies`. All
  * authenticated endpoints require a logged-in user (`@NoAdminRequired`); the
  * underlying services are IDOR-safe (reads/writes scoped server-side, ids
- * validated). The terugvordering publication path is manager-gated. The
+ * validated). Signing and publishing a beschikking, approving an interim
+ * report and finalising a vaststelling need the caller to handle the case the
+ * aanvraag belongs to: the assignee, or a role the case type's rights grant
+ * handling (#829, Ruben 8 Dec 2026). OpenRegister answers that question; a
+ * record whose case cannot be found is refused. The terugvordering publication path is manager-gated. The
  * subsidieregister export is a public feed (Wet open overheid art. 3.3) that
  * returns only anonymised, already-published data.
  *
@@ -31,7 +35,9 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\GrantServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\TussenrapportageServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
@@ -61,6 +67,8 @@ class SubsidieController extends Controller {
 	 * @param TussenrapportageServiceInterface $tussenrapportage Interim-report service.
 	 * @param VaststellingServiceInterface $determinationService Settlement service.
 	 * @param IUserSession $userSession The user session.
+	 * @param CaseAccessQuestionInterface|null $caseAccess Asks OpenRegister whether the caller may handle a case.
+	 * @param OwningCaseResolverInterface|null $owningCase Finds the case a subsidy record belongs to.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -69,6 +77,8 @@ class SubsidieController extends Controller {
 		private readonly TussenrapportageServiceInterface $tussenrapportage,
 		private readonly VaststellingServiceInterface $determinationService,
 		private readonly IUserSession $userSession,
+		private readonly ?CaseAccessQuestionInterface $caseAccess = null,
+		private readonly ?OwningCaseResolverInterface $owningCase = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -203,8 +213,13 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function publishBeschikking(string $decisionId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDecision(id: $decisionId)) === false) {
+			return $this->forbidden();
 		}
 
 		try {
@@ -228,8 +243,13 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function signBeschikking(string $decisionId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDecision(id: $decisionId)) === false) {
+			return $this->forbidden();
 		}
 
 		try {
@@ -290,8 +310,13 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function approveTussenrapportage(string $reportId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfInterimReport(id: $reportId)) === false) {
+			return $this->forbidden();
 		}
 
 		$opinion = $this->request->getParam('beoordelingsoordeel', null);
@@ -332,8 +357,13 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function finalizeVaststelling(string $determinationId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfDetermination(id: $determinationId)) === false) {
+			return $this->forbidden();
 		}
 
 		$granted = (float)$this->request->getParam('grantedAmount', 0);
@@ -348,6 +378,87 @@ class SubsidieController extends Controller {
 
 		return new JSONResponse($result);
 	}//end finalizeVaststelling()
+
+	/**
+	 * Whether the caller may handle the case, as OpenRegister answers it (#829).
+	 *
+	 * Fails closed: no case, or no one to ask, refuses.
+	 *
+	 * @param string      $userId The caller's uid.
+	 * @param string|null $caseId The case the record belongs to, or null.
+	 *
+	 * @return bool
+	 */
+	private function mayHandle(string $userId, ?string $caseId): bool {
+		if ($caseId === null || $this->caseAccess === null) {
+			return false;
+		}
+
+		return $this->caseAccess->allowsUserToHandle(caseId: $caseId, userId: $userId);
+	}//end mayHandle()
+
+	/**
+	 * The case of a beschikking: beschikking -> aanvraag -> case.
+	 *
+	 * @param string $id The beschikking id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfDecision(string $id): ?string {
+		return $this->owningCase?->resolveAlong(
+			objectId: $id,
+			hops: [['schema' => 'subsidie_beschikking_schema', 'link' => 'subsidieaanvraag']],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+	}//end caseOfDecision()
+
+	/**
+	 * The case of an interim report: report -> uitvoering -> aanvraag -> case.
+	 *
+	 * @param string $id The tussenrapportage id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfInterimReport(string $id): ?string {
+		return $this->owningCase?->resolveAlong(
+			objectId: $id,
+			hops: [
+				['schema' => 'tussenrapportage_schema', 'link' => 'subsidieuitvoering'],
+				['schema' => 'subsidie_uitvoering_schema', 'link' => 'subsidieaanvraag'],
+			],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+	}//end caseOfInterimReport()
+
+	/**
+	 * The case of a vaststelling: vaststelling -> uitvoering -> aanvraag -> case.
+	 *
+	 * @param string $id The vaststelling id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfDetermination(string $id): ?string {
+		return $this->owningCase?->resolveAlong(
+			objectId: $id,
+			hops: [
+				['schema' => 'subsidie_vaststelling_schema', 'link' => 'subsidieuitvoering'],
+				['schema' => 'subsidie_uitvoering_schema', 'link' => 'subsidieaanvraag'],
+			],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+	}//end caseOfDetermination()
+
+	/**
+	 * The 403 a caller who may not handle the case gets.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forbidden(): JSONResponse {
+		return new JSONResponse(
+			['error' => 'Geen toestemming: je behandelt de zaak van deze subsidie niet.'],
+			Http::STATUS_FORBIDDEN
+		);
+	}//end forbidden()
 
 	/**
 	 * Read the JSON / form body parameters, excluding routing params.

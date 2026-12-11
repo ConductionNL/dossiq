@@ -32,7 +32,7 @@ export const useSettingsStore = defineStore('settings', {
 		 *
 		 * @param {object} [answer] The settings body the page already has.
 		 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
-		 * @spec openspec/changes/admin-settings-tabs/tasks.md
+		 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 		 */
 		async fetchSettings(answer) {
 			return guarded(this, {
@@ -72,7 +72,7 @@ export const useSettingsStore = defineStore('settings', {
  * is the same error the store has always reported.
  *
  * @return {Promise<object>} The body.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
  */
 async function readSettings() {
 	const url = generateUrl(SETTINGS)

@@ -22,7 +22,7 @@
  * blank a panel in production, and the second one changing is an invitation to
  * delete code.
  *
- * @spec openspec/changes/the-case-page-finished/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  */
 
 import { LIBRARY_WIDGET_KEYS } from '@conduction/nextcloud-vue/src/utils/libraryWidgetKeys.js'
@@ -124,10 +124,18 @@ const tabs = () => widget('case-panels').content.tabs
  * dossiq does not know; integriq does. Like Review it is conditional: it shows
  * only for a case a synchronization wrote and only with integriq installed,
  * so a case made in dossiq still reads fifteen. The ceiling is sixteen.
+ *
+ * Calls is the seventeenth (dossiq#3186, the case's integriq call log). It
+ * answers which outside calls integriq made for the case (a StUF or ZGW
+ * delivery, its retries and outcome), which Synced from cannot say (that is
+ * where the case came from, not what was sent out for it) and no other tab
+ * holds. Conditional like Synced from: it shows only with integriq installed
+ * and only once a call carries the case as its trace, so a case without calls
+ * still reads fifteen. The ceiling is seventeen.
  */
-const TAB_CEILING = 16
+const TAB_CEILING = 17
 
-/** The sixteen labels, in the order a handler reads them. */
+/** The seventeen labels, in the order a handler reads them. */
 const EXPECTED_TABS = [
 	['case-data-panel', 'Overview'],
 	['case-files', 'Files'],
@@ -145,6 +153,7 @@ const EXPECTED_TABS = [
 	['case-document-review', 'Review'],
 	['case-change-proposals', 'Proposals'],
 	['case-synced-from-panel', 'Synced from'],
+	['case-calls-panel', 'Calls'],
 ]
 
 /**
@@ -202,14 +211,15 @@ describe('the case page tab strip', () => {
 		expect(tabs()).toHaveLength(TAB_CEILING)
 	})
 
-	it('names the sixteen tabs, in order', () => {
+	it('names the seventeen tabs, in order', () => {
 		expect(tabs().map((tab) => [tab.widgetId, tab.label])).toEqual(EXPECTED_TABS)
 	})
 
-	it('shows five tabs and puts the rest under More (REQ-CDV-16)', () => {
+	it('shows five tabs and puts the rest under More tabs, apart from the Actions menu (REQ-CDV-16, dossiq#5373)', () => {
 		const content = widget('case-panels').content
 		expect(content.maxVisibleTabs).toBe(5)
-		expect(content.moreLabel).toBe('More')
+		expect(content.moreLabel).toBe('More tabs')
+		expect(content.overflowMenu).toBe('separate')
 	})
 
 	it('labels every tab in sentence case, with no em-dash', () => {

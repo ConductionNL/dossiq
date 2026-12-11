@@ -113,6 +113,7 @@ class FakePortalCaseStore {
  * Tests that a resident's act in the portal reaches the handler.
  *
  * @covers \OCA\Dossiq\Portal\ApplicantPortalActs
+ * @uses \OCA\Dossiq\Portal\ApplicantWrite
  */
 class ApplicantPortalActsTest extends TestCase {
 

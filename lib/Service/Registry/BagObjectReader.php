@@ -29,6 +29,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Dossiq holds no BAG client (ADR-118). Integriq reads PDOK's BAG. This class
@@ -77,6 +78,7 @@ class BagObjectReader implements BagObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-a-bag-location-is-checked-through-integriq-where-the-check-is-switched-on
 	 */
+	#[Override]
 	public function read(string $type, string $identificatie): array {
 		$leaf = new IntegriqLeaf(container: $this->container, appManager: $this->appManager);
 		$reader = $leaf->readerOr(relative: self::INTEGRIQ_READER, missing: self::REASON_NO_READER);
@@ -96,6 +98,25 @@ class BagObjectReader implements BagObjectReaderInterface {
 	}//end read()
 
 	/**
+	 * Whether a BAG read can run at all, without asking the BAG anything.
+	 *
+	 * @return string '' when integriq can read the BAG, else the reason it cannot.
+	 *
+	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+	 */
+	#[Override]
+	public function readiness(): string {
+		$leaf   = new IntegriqLeaf(container: $this->container, appManager: $this->appManager);
+		$reader = $leaf->readerOr(relative: self::INTEGRIQ_READER, missing: self::REASON_NO_READER);
+
+		if (is_string($reader) === true) {
+			return $reader;
+		}
+
+		return '';
+	}//end readiness()
+
+	/**
 	 * Integriq's answer in the shape this class promises, whatever came back.
 	 *
 	 * @param mixed        $answer What integriq's read returned.
@@ -103,7 +124,7 @@ class BagObjectReader implements BagObjectReaderInterface {
 	 *
 	 * @return array{available:bool,reason:string,found:bool,simulated:bool}
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalised(mixed $answer, IntegriqLeaf $leaf): array {
 		if (is_array($answer) === false

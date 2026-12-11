@@ -15,7 +15,7 @@
  * failed, so the panel can say it is incomplete instead of rendering an empty
  * list that reads as "this case has no AI features".
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -33,7 +33,7 @@ export const CASE_SURFACE = 'case'
  *
  * @param {string|object|null|undefined} value The reference.
  * @return {string} The id, or the empty string.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-a-case-type-declares-which-ai-features-are-on-and-where-they-appear-req-aic-01
  */
 export function referenceId(value) {
 	if (value !== null && typeof value === 'object') {
@@ -58,7 +58,7 @@ function trimmedText(value) {
  *
  * @param {object} caseType The case type record.
  * @return {Array<string>} The slugs, in declaration order.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-a-feature-declared-for-intake-does-not-appear-on-the-case
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-feature-declared-for-intake-does-not-appear-on-the-case
  */
 export function caseSurfaceSlugs(caseType) {
 	const declared = caseType?.aiFeatures
@@ -94,7 +94,7 @@ async function readObject(schema, id) {
  *
  * @param {string} caseId The case uuid.
  * @return {Promise<Array<object>|null>} The features, or null when they could not be read.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-an-undeclared-feature-makes-no-call
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-an-undeclared-feature-makes-no-call
  */
 export async function fetchCaseFeatures(caseId) {
 	try {
@@ -150,7 +150,7 @@ async function fetchSurfaceFeatures(slugs) {
  *
  * @param {string} caseId The case uuid.
  * @return {Promise<object|null>} dossiq's answer, or null when it could not be read.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
  */
 export async function fetchReportGroup(caseId) {
 	try {
@@ -171,7 +171,7 @@ export async function fetchReportGroup(caseId) {
  *
  * @param {string} caseId The case uuid.
  * @return {Promise<Array<{id: string, title: string}>|null>} The documents, or null when they could not be read.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-reference-travels-with-the-request
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-reference-travels-with-the-request
  */
 export async function fetchCaseDocuments(caseId) {
 	try {
@@ -202,7 +202,7 @@ export async function fetchCaseDocuments(caseId) {
  *
  * @param {object} feature One row of the feature endpoint.
  * @return {string} The sentence.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-without-hermiq-the-features-read-unavailable-rather-than-local
  */
 export function whereItRuns(feature) {
 	if (feature?.available !== true) {
@@ -227,7 +227,7 @@ export function whereItRuns(feature) {
  *
  * @param {object|null} answer The report-group answer, or null when it could not be read.
  * @return {{state: string, count: number, nearDuplicates: Array<object>, reason: string, gate: (string|null)}} The view.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
  */
 export function groupView(answer) {
 	if (answer === null || answer === undefined) {
@@ -312,7 +312,7 @@ function nearDuplicatesOf(group) {
  * administrator's order. dossiq keeps no prompt text of its own.
  *
  * @return {Promise<Array<{id: string, label: string, prompt: string}>|null>} The prompts, or null when they could not be read.
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
  */
 export async function fetchCasePrompts() {
 	try {

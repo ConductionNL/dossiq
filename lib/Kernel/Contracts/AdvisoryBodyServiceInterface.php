@@ -60,4 +60,15 @@ interface AdvisoryBodyServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-03
 	 */
 	public function searchBySpecialization(string $query): array;
+
+	/**
+	 * Find a single advisory body by ID.
+	 *
+	 * @param string $id The advisory body UUID
+	 *
+	 * @return array<string, mixed>|null The advisory body or null if not found
+	 *
+	 * @spec openspec/specs/consultation-management/spec.md
+	 */
+	public function findById(string $id): ?array;
 }//end interface

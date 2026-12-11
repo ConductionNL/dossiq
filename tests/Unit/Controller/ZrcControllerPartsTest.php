@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcCaseBodyChecks;
 use OCA\Dossiq\Controller\Support\ZrcCaseParts;
 use OCA\Dossiq\Controller\Support\ZrcCaseReadAccess;
@@ -34,17 +35,20 @@ use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentJoinHomingInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZrcStatusEffectsInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * The collaborators ZrcController builds on first use, through its two bundles (ZrcCaseParts and
  * ZrcWriteParts, method-decomposition 8zc1): each is built once per controller and reused, and two
  * controllers never share one (method-decomposition 8zr3).
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZrcControllerPartsTest extends TestCase {
 
@@ -175,13 +179,16 @@ class ZrcControllerPartsTest extends TestCase {
 	 * @return ZrcController
 	 */
 	private function controller(): ZrcController {
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(originalClassName: IRequest::class),
 			zgwService: $this->createMock(originalClassName: ZgwServiceInterface::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
 			caseRelationService: $this->createMock(originalClassName: CaseRelationServiceInterface::class),
 			statusEffects: $this->createMock(originalClassName: ZrcStatusEffectsInterface::class),
 			joinHoming: $this->createMock(originalClassName: DocumentJoinHomingInterface::class),
+			mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->createMock(originalClassName: OpenRegisterBridge::class),
 		);
 	}//end controller()
 }//end class

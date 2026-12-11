@@ -136,11 +136,12 @@ class DecisionDocumentRepositoryTest extends TestCase {
 		$this->assertNull($this->repository()->find('b-5'));
 	}//end testAFailingLookupIsLoggedAndReturnsNull()
 
-	public function testANonArrayResultBecomesAnEmptyArray(): void {
+	public function testANonArrayResultIsNoBeschikking(): void {
 		$this->settings->method('getObjectService')->willReturn($this->objectService('scalar'));
 
-		$this->assertSame([], $this->repository()->find('b-6'));
-	}//end testANonArrayResultBecomesAnEmptyArray()
+		// An answer that is no row is no beschikking: an update of it is 404, never a save of an empty row.
+		$this->assertNull($this->repository()->find('b-6'));
+	}//end testANonArrayResultIsNoBeschikking()
 
 	public function testRequireBeschikkingRefusesAMissingOne(): void {
 		$this->settings->method('getObjectService')->willReturn(null);

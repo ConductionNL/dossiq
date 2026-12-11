@@ -28,7 +28,7 @@ use OCP\IURLGenerator;
  * SideEffectDispatcher actually fires on every status change, which is why it
  * takes the plain `dossiq.createTask` id.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class DossiqTxCreateTaskNode extends DossiqTransitionNode {
 
@@ -80,7 +80,7 @@ class DossiqTxCreateTaskNode extends DossiqTransitionNode {
      *
      * @return string The translated name.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getDisplayName(): string {
         return $this->l10n->t('Create task');
@@ -93,7 +93,7 @@ class DossiqTxCreateTaskNode extends DossiqTransitionNode {
      *
      * @return string The translated description.
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function getDescription(): string {
         return $this->l10n->t('Create a task on the case when it changes status.');

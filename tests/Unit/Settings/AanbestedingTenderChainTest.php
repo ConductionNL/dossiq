@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,6 @@ class AanbestedingTenderChainTest extends TestCase {
 	private const LISTS = [
 		'case-tender-lots'      => ['case', 'parentCase'],
 		'case-tender-questions' => ['tenderQuestion', 'tender'],
-		'case-tender-ranking'   => ['evaluation', 'tender'],
 	];
 
 	/**
@@ -111,7 +110,7 @@ class AanbestedingTenderChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePackageRunsItsCaseTypeOnTheTenderChain(): void {
-		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
+		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'][0];
 
 		$this->assertTrue($caseType['tenderChain']);
 		$this->assertSame(['case-tender-ranking', 'case-overview-sections', 'case-tender-material-change', 'case-tender-notices'], $caseType['overviewCards']);
@@ -134,7 +133,13 @@ class AanbestedingTenderChainTest extends TestCase {
 			$this->assertSame(self::GATE, $widgets[$id]['visibleWhen'], $id);
 			$this->assertSame('object-list', $widgets[$id]['type'], $id);
 			$this->assertSame($schema, $widgets[$id]['content']['schema'], $id);
-			$this->assertSame([$field => '@objectId'], $widgets[$id]['content']['filter'], $id);
+			$expected = [$field => '@objectId'];
+			if ($id === 'case-tender-lots') {
+				// A lot is a sub-case of the tender's own case type; a calibration session is not a lot.
+				$expected['caseType'] = '@object.caseType';
+			}
+
+			$this->assertSame($expected, $widgets[$id]['content']['filter'], $id);
 		}
 
 		$bids = $widgets['case-tender-bids'];
@@ -144,16 +149,25 @@ class AanbestedingTenderChainTest extends TestCase {
 	}//end testEveryTenderListReadsTheRecordsOfThisCase()
 
 	/**
-	 * The evaluation ranks the bids by the formula's total, highest first (REQ-TND-CASE-01).
+	 * The evaluation is the board's matrix, drawn by its registered card over
+	 * the scoring endpoint, which averages and ranks (REQ-TND-CASE-01, board
+	 * DqTender Beoordelingsmatrix).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
 	 */
-	public function testTheEvaluationRanksByTheFormulasTotalHighestFirst(): void {
+	public function testTheEvaluationIsTheBoardsMatrix(): void {
 		$ranking = self::simpleWidgets()['case-tender-ranking'];
 
-		$this->assertSame(['field' => 'weightedTotal', 'dir' => 'desc'], $ranking['content']['sort']);
-		$this->assertContains('weightedTotal', array_column($ranking['content']['columns'], 'key'));
-	}//end testTheEvaluationRanksByTheFormulasTotalHighestFirst()
+		$this->assertSame(self::GATE, $ranking['visibleWhen']);
+		$this->assertSame('tender-evaluation-matrix', $ranking['type']);
+		$this->assertStringContainsString(
+			"'tender-evaluation-matrix': {",
+			(string)file_get_contents(__DIR__ . '/../../../src/registry.js'),
+			'the card resolves by its type from the widget registry'
+		);
+	}//end testTheEvaluationIsTheBoardsMatrix()
 
 	/**
 	 * The award card reads the dates the flow's guards read.
@@ -260,11 +274,37 @@ class AanbestedingTenderChainTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTenderHeaderRowIsTheBoards(): void {
-		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'];
+		$caseType = (array)self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json')['caseType'][0];
 		$declared = array_column(array: (array)self::caseDetail(path: 'manifest.json')['config']['headerActions'], column_key: 'label', index_key: 'id');
 
 		$this->assertSame(expected: ['tender-answer-publish', 'award-propose'], actual: $caseType['headerActions']);
 		$this->assertSame(expected: 'award-propose', actual: $caseType['primaryAction']);
 		$this->assertSame(expected: 'Record award decision', actual: $declared['award-propose']);
 	}//end testTheTenderHeaderRowIsTheBoards()
+	/**
+	 * The tender's Wat nu? follows its own steps (board DqTender "Wat nu? Stap 5:
+	 * beoordeling"): every status names a stage the case type writes a card for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#4.2
+	 */
+	public function testEveryTenderStepHasItsWhatNowCard(): void {
+		$package  = self::json(path: 'lib/Settings/packages/aanbesteding/case-type.json');
+		$nextStep = $package['caseType'][0]['nextStep'];
+
+		$this->assertSame('statusStage', $nextStep['field']);
+		foreach ($package['statusTypes'] as $status) {
+			// The withdrawal is off the path; the calibration session's steps are another case type's.
+			if ($status['name'] === 'Ingetrokken' || $status['caseType'] !== $package['caseType'][0]['id']) {
+				continue;
+			}
+
+			$this->assertArrayHasKey($status['stage'] ?? '', $nextStep['stages'], $status['name']);
+			$this->assertNotEmpty($nextStep['stages'][$status['stage']]['checklist'], $status['name']);
+		}
+
+		$this->assertSame('Wat nu? Stap 5: beoordeling', $nextStep['stages']['beoordeling']['title']);
+		$this->assertSame('Daarna: naar stap 6, voorlopige gunning', $nextStep['stages']['beoordeling']['after']);
+	}//end testEveryTenderStepHasItsWhatNowCard()
 }//end class

@@ -1,5 +1,5 @@
 {
-  "_note": "complaints-are-a-case-type 4.2 (board DqComplaints, 'Wat nu? Stap 3: hoorgesprek ... Daarna: naar stap 4, oordeel'). The what-now card keys on the status role, and a case type whose steps share a role (a complaint's Hoorgesprek and Oordeel are both in-progress) drew one card for both. A status may now name its own stage (statusType.stage), the case carries it as statusStage, and a case type that keys its what-now texts on it says so in nextStep.field; the case page then reads the card's stage from statusStage (nextcloud-vue#2687: the object nextStep.stagesFrom finds may name its field). The buttons keep keying on the role. statusType 1.10.0, case 1.68.0, caseType 1.59.0 so an existing instance re-imports the schemas; BackfillCaseStatusStage fills statusStage on the cases that exist.",
+  "_note": "complaints-are-a-case-type 4.2 (board DqComplaints, 'Wat nu? Stap 3: hoorgesprek ... Daarna: naar stap 4, oordeel'). The what-now card keys on the status role, and a case type whose steps share a role (a complaint's Hoorgesprek and Oordeel are both in-progress) drew one card for both. A status may now name its own stage (statusType.stage), the case carries it as statusStage, and a case type that keys its what-now texts on it says so in nextStep.field; the case page then reads the card's stage from statusStage (nextcloud-vue#2687: the object nextStep.stagesFrom finds may name its field). The buttons keep keying on the role. statusType 1.10.0, case 1.68.0, caseType 1.59.0 so an existing instance re-imports the schemas; BackfillCaseStatusStage fills statusStage on the cases that exist. statusStage, like statusRole and statusPublicDescription, coalesces to the empty string: OpenRegister keeps the stored value when a calculation's operand is absent, so a bare null left a case that moved to a status naming no stage on the stage of the status it came from (case 1.94.1).",
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V."
@@ -19,9 +19,11 @@
         }
       },
       "case": {
-        "version": "1.68.0",
+        "version": "1.94.1",
         "properties": {
           "statusStage": {
+            "matchType": "exact",
+            "inputControl": "select",
             "type": "string",
             "readOnly": true,
             "title": "Status stage",
@@ -37,7 +39,12 @@
               "materialise": true,
               "description": "The what-now stage of the status this case sits in (statusType.stage), for case types whose steps share a role. Materialised for the reason statusRole is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it holds. Empty when the status names none. After editing a statusType's stage, run occ openregister:rematerialise-calculations.",
               "expression": {
-                "prop": "@ref.statusType.stage"
+                "coalesce": [
+                  {
+                    "prop": "@ref.statusType.stage"
+                  },
+                  ""
+                ]
               }
             }
           }

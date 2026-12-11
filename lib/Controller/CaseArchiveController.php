@@ -43,7 +43,7 @@ use OCP\IRequest;
  * Archive and unarchive a case.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseArchiveController extends Controller {
 	/**
@@ -54,7 +54,7 @@ class CaseArchiveController extends Controller {
 	 * @param CaseActCalls $calls Every act on a case, behind the session check and the per-case guard.
 	 * @param ArchiveRequesterNoticeInterface|null $archiveNotice Tells the requester an archived case is completed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		string $appName,
@@ -78,13 +78,13 @@ class CaseArchiveController extends Controller {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function archive(string $caseId): JSONResponse {
 		$notify = in_array($this->request->getParam('notifyRequester', false), [true, 'true', '1', 1], true);
 
-		return $this->calls->guarded(
+		$response = $this->calls->guarded(
 			caseId: $caseId,
 			run: function () use ($caseId, $notify): array {
 				$archived = $this->calls->acts()->archive(
@@ -98,6 +98,11 @@ class CaseArchiveController extends Controller {
 				return $archived;
 			},
 		);
+		// One release with the declared action `archive` as its successor (object-actions-declared-and-run 5.3).
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.archive');
+
+		return $response;
 	}//end archive()
 
 	/**
@@ -130,7 +135,7 @@ class CaseArchiveController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function unarchive(string $caseId): JSONResponse {

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import { readFileSync } from 'node:fs'
@@ -31,20 +31,43 @@ describe('propertyDefinition form layout fields', () => {
 		}
 	})
 
-	it('does not map them onto the case form until OpenRegister accepts the roles', () => {
-		// OpenRegister refuses an extends-form role it does not know, and one
-		// refusal rejects the whole case schema at import
-		// (ShippedDeclarationsOpenRegisterAcceptsTest). It accepts only
-		// hideOnCreate as a form role today, so sort, group and placeholder
-		// are mapped once it learns them.
+	it('maps them onto the case form as OpenRegister\'s layout roles', () => {
+		// OpenRegister accepts sort, group and placeholder as extends-form roles
+		// since openregister#11163; an older one refuses the whole case schema.
+		const fragment = read('lib/Settings/register.d/99-case-form-layout-roles.json')
+		const map = fragment.components.schemas.case.properties.caseType['x-openregister-extends-form'].map
 		expect(extendsForm.definitions.schema).toBe('propertyDefinition')
-		for (const role of ['sort', 'group', 'placeholder']) {
-			expect(extendsForm.map).not.toHaveProperty(role)
-		}
+		expect(map).toEqual({ sort: 'order', group: 'group', placeholder: 'placeholder' })
+		const vocabulary = read('tests/schemas/openregister-accepted-vocabulary.json')
+		expect(vocabulary.extendsForm.formRoles).toEqual(expect.arrayContaining(['sort', 'group', 'placeholder']))
 	})
 
 	it('lets an administrator set them on the attribute catalogue form', () => {
 		const page = manifest.pages.find((candidate) => candidate.id === 'PropertyDefinitions')
 		expect(page.config.includeFields).toEqual(expect.arrayContaining(['order', 'group', 'placeholder']))
+	})
+})
+
+describe('the portal level of a question (decision D16)', () => {
+	const fragment = read('lib/Settings/register.d/99-field-portal-level.json')
+
+	it('declares portal on propertyDefinition as none, read or edit, none by default', () => {
+		const portal = fragment.components.schemas.propertyDefinition.properties.portal
+		expect(portal).toMatchObject({ type: 'string', enum: ['none', 'read', 'edit'], default: 'none' })
+		expect(portal.title).toBeTruthy()
+		expect(portal.description).toBeTruthy()
+	})
+
+	it('hands it to the case form\'s field as OpenRegister\'s portal key, whose values it accepts', () => {
+		const map = fragment.components.schemas.case.properties.caseType['x-openregister-extends-form'].map
+		expect(map).toEqual({ portal: 'portal' })
+		const vocabulary = read('tests/schemas/openregister-accepted-vocabulary.json')
+		expect(vocabulary.keys).toContain('portal')
+		expect(vocabulary.allowedValues.portal).toEqual(['none', 'read', 'edit'])
+	})
+
+	it('lets an administrator set it on the attribute catalogue form', () => {
+		const page = manifest.pages.find((candidate) => candidate.id === 'PropertyDefinitions')
+		expect(page.config.includeFields).toContain('portal')
 	})
 })

@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Access\CaseAuthorizationEntries
  *
  * @spec openspec/specs/case-access-control/spec.md
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyClassification
+ * @uses \OCA\Dossiq\Service\Access\CaseTeamOnlyScale
+ * @uses \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
 class CaseTeamAccessProjectorTest extends TestCase {
 
@@ -230,8 +233,11 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$block = $this->projector(rows: [])->shippedBlock();
 
 		$assignee = ['group' => 'authenticated', 'match' => ['assignee' => '$userId']];
+		// The person a role row on the case binds reads it (case-role-binding-grants-read).
+		$memberOf = ['schema' => 'role', 'register' => 'dossiq', 'property' => 'case', 'match' => 'holderUid'];
+		$roleHolder = ['group' => 'authenticated', 'match' => ['_uuid' => ['$memberOf' => $memberOf]]];
 		$this->assertArrayHasKey('roles', $block);
-		$this->assertSame([$assignee, 'dossiq-background-service'], $block['read']);
+		$this->assertSame(expected: [$assignee, 'dossiq-background-service', $roleHolder], actual: $block['read']);
 		$this->assertSame([$assignee, 'dossiq-background-service'], $block['update']);
 		$this->assertSame(expected: ['dossiq-medewerkers', 'dossiq-background-service', 'app:portaliq'], actual: $block['create']);
 		$this->assertSame(['admin'], $block['delete']);
@@ -876,4 +882,23 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		);
 		$this->assertNotEmpty(actual: $declareWarnings);
 	}//end testAThrowingRuntimeStoreKeepsTheSchemaWrite()
+
+	/**
+	 * A runtime store without `declare()` is passed over: the schema is written, nothing is warned.
+	 *
+	 * @return void
+	 */
+	public function testARuntimeStoreThatCannotDeclareIsPassedOver(): void {
+		$this->runtime = new \stdClass();
+
+		$this->assertTrue(condition: $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
+		$this->assertSame(expected: 1, actual: $this->mapper->writes);
+		$this->assertSame(
+			expected: [],
+			actual: array_values(array_filter(
+				array: $this->warnings,
+				callback: static fn (string $w): bool => str_contains(haystack: $w, needle: 'could not declare')
+			))
+		);
+	}//end testARuntimeStoreThatCannotDeclareIsPassedOver()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,15 +31,19 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Each part of a zaak delete on its own.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
 final class ZrcCaseRemovalTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The zaken mapping the refusals read.
@@ -148,12 +152,11 @@ final class ZrcCaseRemovalTest extends TestCase {
 	 */
 	private function removal(?CaseRelationServiceInterface $relations = null): ZrcCaseRemoval {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('consumerHasScope')->willReturnCallback(
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(
 			fn (IRequest $request, string $component, string $scope): bool => $this->forced && $scope === 'zaken.geforceerd-verwijderen'
 		);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc/zaken/api/v1/zaken');
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $api, string $resource, string $url): void {
 				$this->published[] = $url;
 			}
@@ -166,7 +169,8 @@ final class ZrcCaseRemovalTest extends TestCase {
 			zgwService: $zgw,
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $l10n,
-			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class))
+			caseRelationService: ($relations ?? $this->createMock(originalClassName: CaseRelationServiceInterface::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end removal()
 

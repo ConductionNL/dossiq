@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.4.76-unstable.20261130140644</version>
+    <version>0.5.0-dev.0</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Dossiq</namespace>
@@ -160,7 +160,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             for cases with a literal status 'planned', which case.status
             (a statusType reference) can never hold, and the only writer of
             such cases was removed earlier. Nothing migrated to a timer.
-            See openspec/changes/case-status-onto-engine-lifecycle.
+            See openspec/changes/archive/2026-09-09-case-status-onto-engine-lifecycle.
         -->
         <!--
             WOODeadlineCheckJob is RETIRED: a Woo request's statutory term is
@@ -178,11 +178,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         -->
         <job>OCA\Dossiq\BackgroundJob\AutoCloseOnSilenceJob</job>
         <!--
-            BezwaarTermijnJob is RETIRED: an active bezwaarTrigger now carries
-            an armed OpenRegister FlowTimer anchored on the bekendmaking
-            (Service/DecisionDocument/ObjectionPeriodArchiveTimer.php); its breach archives
-            the beschikking through ObjectionPeriodArchiveTrigger
-            (termijnbewaking-op-engine-timers 2.2).
+            BezwaarTermijnJob is RETIRED, and so is the bezwaarTrigger timer that
+            replaced it: the bezwaartermijn is the decision's remedy term
+            (CaseRemedy::bindTerm), whose breach archives the beschikking
+            (one-term-capability D3; drained and removed in task 4.4).
         -->
         <!--
             pause-reason-with-chasing REQ-TERM-011: a pause reason declares its
@@ -193,10 +192,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
             instance is what stops the two triggers from both sending.
         -->
         <job>OCA\Dossiq\BackgroundJob\PauseChaseJob</job>
-        <!-- DsoDeadlineJob is RETIRED: an open DSO case carries an armed
-             FlowTimer (Service/Dso/DsoDeadlineTimer.php) whose band and breach
-             rungs DsoDeadlineTimerFiredListener acts on
-             (termijnbewaking-op-engine-timers 2.3). -->
+        <!-- DsoDeadlineJob is RETIRED, and so is the DSO timer that replaced
+             it: a DSO case runs its case type's statutory term like every
+             case (one-term-capability D2). -->
         <job>OCA\Dossiq\BackgroundJob\ResetMonthlyQuotasJob</job>
         <job>OCA\Dossiq\BackgroundJob\RaiseDuePayments</job>
         <!-- Re-verifies stored document checksums once a day and records the check (document-integrity-check). -->
@@ -241,7 +239,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <!-- Hourly, not daily: the hour a digest arrives is the reader's own
              choice, and a job that wakes once a day sends everybody's at
              whatever hour the runner happened to fire.
-             See openspec/changes/one-personal-queue. -->
+             See openspec/changes/archive/2026-10-07-one-personal-queue. -->
         <job>OCA\Dossiq\BackgroundJob\DailyDigestJob</job>
         <!-- Daily: an intake obligation past its due date is marked expired and
              its kind's whenUnmet rule applied (obligations-placed-at-intake). -->
@@ -531,15 +529,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 partner's own uuid, so re-running an upgrade adds nothing.
             -->
             <step>OCA\Dossiq\Repair\MigratePartnersToOrganisations</step>
-            <!--
-                Decision Q1 (2026-10-08): the tenant migration that
-                occ dossiq:migrate-tenants runs also runs here, for one
-                release, and reports how many stored tenants are left with no
-                Organisation of the same uuid. A refused collision stays
-                refused and is counted. The release after deletes the
-                migration once a person records that the count is zero.
-            -->
-            <step>OCA\Dossiq\Repair\MigrateTenantsToOrganisations</step>
             <step>OCA\Dossiq\Repair\SeedKccWerkplekData</step>
             <step>OCA\Dossiq\Repair\BackfillInformatieobjectMetadata</step>
             <step>OCA\Dossiq\Repair\LinkInFlightContractDecisionsRepair</step>
@@ -646,16 +635,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\BackfillAdviceRequestObjection</step>
             <!--
-                The bezwaar procedure's Awb and AVG entries are rows on
-                OpenRegister's audit trail of their hearingSession or
-                bacAdviceRequest now, and that trail is what the History tab
-                reads. The entries already in the old embedded auditTrail arrays
-                are copied across once, in order, actor system, with their
-                original time and actor in the context. The arrays are left as
-                written. Idempotent: a copied index is skipped.
-            -->
-            <step>OCA\Dossiq\Repair\CopyEmbeddedObjectionAuditTrail</step>
-            <!--
                 one-team-model. A case's team is a Nextcloud group id; a case
                 stored before held an organisation role uuid. This moves each
                 case to the group its role names (organisatieRol.ncGroupId) and
@@ -693,15 +672,26 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  AdviceDeadlineJob retired, expiring the overdue ones.
                  Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmAdviceTimers</step>
-            <!-- Arms the bezwaartermijn timer of every trigger active before
-                 BezwaarTermijnJob retired, handling the ones already due.
-                 Supersedes, so a second run arms nothing twice. -->
-            <step>OCA\Dossiq\Repair\ArmObjectionPeriodArchiveTimers</step>
-            <!-- Arms the DSO term timer of every open DSO case and the milestone
-                 stall timer of every case, now that their daily jobs are
-                 retired. Both supersede, so a second run arms nothing twice. -->
-            <step>OCA\Dossiq\Repair\ArmDsoDeadlineTimers</step>
+            <!-- advice-onto-task 4.6: writes the advice task of every
+                 adviesAanvraag and consultation row that has none, only while
+                 advice_store is task. Keyed on the row, so a second run
+                 writes nothing. -->
+            <step>OCA\Dossiq\Repair\MoveAdviceRequestsOntoTasks</step>
+            <!-- one-term-capability D3: every active objection-period trigger is
+                 handed to the remedy term of its decision and switched off; one
+                 that cannot be bound keeps its timer and is listed. Idempotent. -->
+            <step>OCA\Dossiq\Repair\MoveObjectionTriggersOntoRemedyTerms</step>
+            <!-- one-term-capability D2: an open case that counted its own
+                 deadline (the old DSO clock) gets its statutory term, its own
+                 timer is cancelled, moved dates are listed. Idempotent. -->
+            <step>OCA\Dossiq\Repair\MoveOwnDeadlineClocksOntoTerms</step>
+            <!-- Arms the milestone stall timer of every case, now that its
+                 daily job is retired. Supersedes, so a second run arms nothing twice. -->
             <step>OCA\Dossiq\Repair\ArmMilestoneStallTimers</step>
+            <!-- Arms the daily timer of the coordinator's advice bottleneck
+                 signal (dossiq#5293); each fire arms the next. Cancels the one
+                 armed before, so a rerun leaves one. -->
+            <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
             <!-- one-term-engine (REQ-OTE-08): every case's deadline is written
                  from its statutory term, through the same mirror the term
                  engine uses when a term moves. Cases saved before that carry
@@ -742,6 +732,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  non-fatal. Post-migration only: a fresh install has no Woo
                  cases. -->
             <step>OCA\Dossiq\Repair\BackfillDisclosurePublicationState</step>
+            <!-- procedures-are-configuration-dossiq T08 path 2: a grant decision
+                 stored before it carried its decision-document lifecycle status
+                 gets currentStatus (a signed draft is signed). Idempotent (app
+                 config key grant_decision_current_status_moved), non-fatal.
+                 Post-migration only: a fresh install has no grant decisions. -->
+            <step>OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus</step>
             <!-- R8 G3 (decision 182, Q-R8-1): a decision type the app ships
                  names its publication category in its register fragment; a
                  stored row from before the property existed gets it, so the
@@ -791,12 +787,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- site-business-and-authorisation D2: a portal case filed before
                  portalParty existed gets subject:<portalSubject>, once. -->
             <step>OCA\Dossiq\Repair\BackfillPortalParty</step>
-            <!-- retire-cmmn-caseplanstate group 2: every CMMN case's casePlanState
-                 blob moves into OpenRegister plan-item rows (ensureItems), is
-                 verified, and only then cleared. Convergent; an unmappable case
-                 keeps its blob and is logged. Post-migration only: a fresh
-                 install has no blobs. -->
-            <step>OCA\Dossiq\Repair\MigrateCmmnCasePlans</step>
+            <!-- case-role-binding-grants-read: a role row saved before holderUid
+                 existed gets the Nextcloud uid its participant names, once, so
+                 the person it binds reads the case. -->
+            <step>OCA\Dossiq\Repair\BackfillRoleHolderUid</step>
             <!-- inspection-checklists-onto-task 4.1: every inspectieChecklist and
                  inspectionChecklist (with its checklistItem rows) becomes one
                  inspectionChecklistTemplate carrying legacyRef. Skips what is
@@ -969,6 +963,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Dossiq\Repair\MoveTenantQuotaLimitsOntoOrganisation</step>
             <step>OCA\Dossiq\Repair\ReportTemplatesConnection</step>
+            <!--
+                The Integrations page reads integriq's registry (adopt-connection-registry);
+                the old connection-status rows go with their schema (REQ-ADMIN-028,
+                dossiq#2716). Runs once; a fresh install has no rows.
+            -->
+            <step>OCA\Dossiq\Repair\RemoveRetiredIntegrationRows</step>
         </post-migration>
         <!--
             FRESH INSTALL. Nextcloud does NOT run post-migration on a first install:
@@ -989,14 +989,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
               RealignLhsActorTypeVocabulary     repairs rows an earlier rename touched
               MigrateArchivalToOpenRegister     one-way migration
               MigratePartnersToOrganisations    moves existing ketenpartner rows
-              MigrateTenantsToOrganisations     moves existing legacy tenant rows
               MigrateGrantSchemeToCaseType      moves existing subsidieRegeling rows
               MigrateAiOversightToHermiq        replays existing audit history
               MigrateCommitteesToDecidiq        raises existing committees; none are seeded
               ArmTermijnEngineTimers            arms existing TermijnInstances; none exist yet
               ArmAdviceTimers                   arms existing open advice requests; none exist yet
-              ArmObjectionPeriodArchiveTimers   arms existing bezwaar triggers; none exist yet
-              ArmDsoDeadlineTimers              arms existing open DSO cases; none exist yet
+              MoveAdviceRequestsOntoTasks       moves existing advice rows onto tasks; only with advice_store=task
+              MoveObjectionTriggersOntoRemedyTerms moves existing bezwaar triggers onto remedy terms; none exist yet
+              MoveOwnDeadlineClocksOntoTerms    binds terms to existing open DSO cases; none exist yet
               ArmMilestoneStallTimers           arms existing cases waiting on a milestone; none exist yet
               ReconcileCaseDeadlinesWithTerms   writes existing case deadlines from their terms; none exist yet
               RearmBeslistermijnTimers          re-arms existing running term timers; none exist yet
@@ -1005,12 +1005,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
               FoldCasePropertiesOntoCase        backfill over existing cases
               BackfillInformatieobjectMetadata  backfill over existing documents
               BackfillAdviceRequestObjection    backfill over existing bacAdviceRequests
-              CopyEmbeddedObjectionAuditTrail   copies entries a fresh install never wrote
               RewriteDisclosurePublicationSummaries rewrites existing Woo decisions and publications
               MapDisclosureRefusalGroundCodes   rewrites refusal ground codes on existing Woo assessments and decisions
               CreateDocumentReviews          marks existing assessed Woo documents in scope; a fresh install has none
               ReconcileCaseRecordGrants      grants the people on existing cases their private records; a fresh install has none
               BackfillDisclosurePublicationState shows the publication state on existing Woo cases; a fresh install has none
+              MoveDecisionStatusOntoCurrentStatus gives stored grant decisions their currentStatus; a fresh install has none
               CopyShippedPublicationCategories  copies a shipped category onto a stored decision type; a fresh install imports it with the row
               CopyShippedStatusPhases           copies a shipped phase onto a stored status type; a fresh install imports it with the row
               MigrateCaseTeamsToGroups          moves existing cases from a role to its group; a fresh install has none
@@ -1021,6 +1021,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               BackfillCaseLastActivity          dates the last activity of existing cases; a fresh install has none
               CopyMessageAttachmentsIntoMessageFolders  copies existing message attachments into the message folder; a fresh install has none
               BackfillPortalParty               fills portalParty on existing portal cases; a fresh install has none
+              BackfillRoleHolderUid             fills holderUid on existing role rows; a fresh install has none
               MoveDecisionTablesToOpenRegister  copies existing dossiq decision tables into OpenRegister; a fresh install has none
               MoveDocumentsIntoCaseFolders      moves existing document files into their case folders
               RemoveDocumentRecordTwins         removes second records of a file an earlier projection made; a fresh install has none
@@ -1029,6 +1030,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               MigratePayoutRowsToFinance        hands payout rows dossiq kept to the finance app; a fresh install has none
               MoveTenantQuotaLimitsOntoOrganisation  rewrites existing tenant quota rows; a fresh install has none
               RestoreDeclaredBackgroundJobs     puts back declared jobs cron dropped; a fresh install lists every declared job itself
+              RemoveRetiredIntegrationRows      deletes connection-status rows an older version wrote; a fresh install has none
 
             THE LIST ABOVE IS NOT PROSE. RepairStepRegistrationTest parses this file,
             sweeps every post-migration step, and fails on any step that is neither
@@ -1238,6 +1240,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 nothing. In BOTH blocks: hermiq may come before dossiq or after.
             -->
             <step>OCA\Dossiq\Repair\ShipAssistantPrompts</step>
+            <!-- The daily advice bottleneck timer (dossiq#5293): a fresh install
+                 needs its first timer too. In BOTH blocks. -->
+            <step>OCA\Dossiq\Repair\ArmAdviceBottleneckTimer</step>
         </install>
     </repair-steps>
 
@@ -1250,11 +1255,10 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Dossiq\Command\MigrateAutomaticActionsToFlowsCommand</command>
         <command>OCA\Dossiq\Command\MigrateWorkflowDefinitionsToFlowsCommand</command>
         <command>OCA\Dossiq\Command\MigrateLhsToDecisionTablesCommand</command>
-        <command>OCA\Dossiq\Command\MigrateTenantsCommand</command>
         <command>OCA\Dossiq\Command\ImportCaseRecordsCommand</command>
         <command>OCA\Dossiq\Command\MigratePartnersCommand</command>
         <command>OCA\Dossiq\Command\MigrateDecisionsToDecidiqCommand</command>
-        <command>OCA\Dossiq\Command\MigrateCasePlansCommand</command>
+        <command>OCA\Dossiq\Command\CopyMandatesToDecidiqCommand</command>
         <command>OCA\Dossiq\Command\SeedDemoCaseloadCommand</command>
         <command>OCA\Dossiq\Command\DrainIntakeObjectsCommand</command>
     </commands>

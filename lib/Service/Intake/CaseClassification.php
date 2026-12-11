@@ -41,6 +41,7 @@ namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseClassificationInterface;
+use Override;
 
 /**
  * The four facets a case type declares, and the one that gates creation.
@@ -102,6 +103,7 @@ class CaseClassification implements CaseClassificationInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[Override]
 	public function declarationFor(array $caseType): array {
 		$declared = ($caseType[self::PROPERTY] ?? null);
 		if (is_array($declared) === false) {
@@ -193,6 +195,7 @@ class CaseClassification implements CaseClassificationInterface {
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
 	 */
+	#[Override]
 	public function assertCreatable(array $case, array $caseType): void {
 		$declaration = $this->declarationFor(caseType: $caseType);
 		$gates = $declaration['classificationIsAccessRule'];

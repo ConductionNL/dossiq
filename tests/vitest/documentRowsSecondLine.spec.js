@@ -31,7 +31,10 @@ describe('the case documents toolbar', () => {
 	it('asks for a file as a button, as DqCaseDocuments draws it, with no New menu', () => {
 		expect(props.newMenu).toBe(false)
 		expect(props.newActions).toBeUndefined()
+		// New document (#7971) starts a document from its document type's
+		// starting file; it is a button beside Request a file, not a New menu.
 		expect(props.headerActions).toEqual([
+			{ id: 'new-document', label: 'New document', icon: 'FileDocumentPlusOutline', type: 'open-modal', target: 'CaseStartingDocumentDialog', props: { caseId: '@objectId' } },
 			{ id: 'request-file', label: 'Request a file from a party', icon: 'EmailOutline', type: 'open-modal', target: 'FileRequestDialog' },
 		])
 	})

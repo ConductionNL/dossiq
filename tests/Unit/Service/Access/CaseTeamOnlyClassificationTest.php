@@ -181,10 +181,6 @@ class CaseTeamOnlyClassificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedBaselineRecordsTheScale(): void {
-		if (class_exists('OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedDefinition') === false) {
-			$this->markTestSkipped('OpenRegister is not on the autoload path');
-		}
-
 		$baselines = new class {
 			/**
 			 * @var array<string, mixed>|null

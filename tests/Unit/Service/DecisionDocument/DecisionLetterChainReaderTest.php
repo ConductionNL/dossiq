@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 
 declare(strict_types=1);
@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetterChainReader;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCP\IUser;
@@ -40,9 +40,9 @@ class DecisionLetterChainReaderTest extends TestCase {
 	/**
 	 * The case access guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface&MockObject $guard;
+	private CaseAccessQuestionInterface&MockObject $guard;
 
 	/**
 	 * The repository double.
@@ -59,7 +59,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 	}//end setUp()
 
@@ -80,7 +80,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 	public function testAReaderOfTheCaseGetsItsChainInIssueOrder(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$this->guard->expects($this->once())->method('hasCaseReadAccess')->with('case-1', $user)->willReturn(true);
+		$this->guard->expects($this->once())->method('allowsRead')->with('case-1', $user)->willReturn(true);
 		$second = ['id' => 'b2', 'reference' => 'B-2', 'decisionType' => 'amendment', 'currentStatus' => 'signed', '@self' => ['created' => '2026-02-01']];
 		$first = ['id' => 'b1', 'reference' => 'B-1', 'currentStatus' => 'sent', 'supersededBy' => 'b2', '@self' => ['created' => '2026-01-01']];
 		$this->repository->expects($this->once())->method('findByCase')->with('case-1')->willReturn([$second, $first]);
@@ -116,7 +116,7 @@ class DecisionLetterChainReaderTest extends TestCase {
 	 */
 	public function testACallerWhoMayNotReadTheCaseIsRefused(): void {
 		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->repository->expects($this->never())->method('findByCase');
 
 		try {

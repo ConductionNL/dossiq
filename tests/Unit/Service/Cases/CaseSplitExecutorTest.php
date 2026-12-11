@@ -30,7 +30,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Cases\SplitCases
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  *
- * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  */
 class CaseSplitExecutorTest extends TestCase {
@@ -106,7 +106,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testTheChosenDocumentsLeaveTheOriginal(): void {
 		$answer = $this->executor()->split(
@@ -133,7 +133,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testTheOriginalRecordsWhatLeftIt(): void {
 		$answer = $this->executor()->split(
@@ -163,7 +163,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testAPartyRelevantToBothHalvesStaysOnBoth(): void {
 		$answer = $this->executor()->split(
@@ -190,7 +190,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-case-type-declares-what-a-split-may-divide-req-cm-52
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-type-declares-what-a-split-may-divide-req-cm-52
 	 */
 	public function testTheCaseTypesRefusalIsThePolicysOwnSentence(): void {
 		$this->store->seed(
@@ -230,7 +230,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testMovingATaskIsRefusedWithItsReason(): void {
 		try {
@@ -259,7 +259,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testAnIdOnAnotherCaseIsNotMoved(): void {
 		$this->store->seed(schema: 'case', uuid: 'case-2', row: ['title' => 'Andermans zaak', 'caseType' => 'ct-1']);
@@ -285,7 +285,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testASplitThatDividesNothingIsRefused(): void {
 		try {
@@ -307,7 +307,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testTheNewCaseNamesTheOriginal(): void {
 		$answer = $this->executor()->split(
@@ -334,7 +334,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheSecondCaseTakesTheFirstsFields(): void {
 		$this->store->seed(
@@ -379,7 +379,7 @@ class CaseSplitExecutorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/splitting-a-case-and-its-incidents/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
 	 */
 	public function testAPlannedMoveOutsideTheSelectionIsNotCarriedOut(): void {
 		$overreaching = new class extends CaseSplitPlan {

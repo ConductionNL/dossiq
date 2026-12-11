@@ -200,7 +200,7 @@ class ThroughputSummaryTest extends TestCase {
 	/**
 	 * The decimal average keeps the fraction the whole-number average rounds away.
 	 *
-	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 *
 	 * @return void
 	 */
@@ -222,7 +222,7 @@ class ThroughputSummaryTest extends TestCase {
 	/**
 	 * Without closed cases both averages are null.
 	 *
-	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 *
 	 * @return void
 	 */

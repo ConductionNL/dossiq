@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class StoppingRulesStorageTest extends TestCase {
 

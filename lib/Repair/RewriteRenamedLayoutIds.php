@@ -47,6 +47,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Rewrites renamed ids in dossiq's stored buildiq arrangements.
@@ -97,6 +98,7 @@ class RewriteRenamedLayoutIds implements IRepairStep {
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Rewrite renamed widget and page ids in stored layouts';
 	}//end getName()
@@ -110,6 +112,7 @@ class RewriteRenamedLayoutIds implements IRepairStep {
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objects = $this->settingsService->getObjectService();
 		if ($objects === null) {

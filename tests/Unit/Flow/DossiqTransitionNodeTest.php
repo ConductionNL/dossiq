@@ -32,7 +32,7 @@ use UnexpectedValueException;
  * handler and their required keys, and the behaviour worth pinning lives in
  * the shared base.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+ * @spec openspec/specs/automatic-actions-surface/spec.md
  */
 class DossiqTransitionNodeTest extends TestCase {
 
@@ -88,7 +88,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testTheNodeTakesThePlainTransitionId(): void {
         $this->assertSame('dossiq.createTask', $this->node->getId());
@@ -101,7 +101,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testSuccessfulActionWritesItsResultOntoTheItem(): void {
         $this->handler->method('handle')->willReturn(new ActionResult(true, null, ['sent' => 1]));
@@ -158,7 +158,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testOutputKeyIsConfigurable(): void {
         $this->handler->method('handle')->willReturn(new ActionResult(true, null, ['sent' => 1]));
@@ -186,7 +186,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testFailedActionThrowsRatherThanPassingThrough(): void {
         $this->handler->method('handle')->willReturn(new ActionResult(false, 'task_store_unavailable'));
@@ -207,7 +207,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testUnvalidatedConfigIsRejectedAtExecution(): void {
         $this->handler->expects($this->never())->method('handle');
@@ -226,7 +226,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testValidateConfigNamesTheMissingKey(): void {
         $config = $this->config();
@@ -245,7 +245,7 @@ class DossiqTransitionNodeTest extends TestCase {
      *
      * @return void
      *
-     * @spec openspec/changes/page-topology-cleanup/specs/automatic-actions-surface/spec.md
+     * @spec openspec/specs/automatic-actions-surface/spec.md
      */
     public function testEveryItemInTheBatchIsActedOn(): void {
         $this->handler->expects($this->exactly(3))->method('handle')

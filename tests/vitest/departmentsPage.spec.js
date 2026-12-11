@@ -37,19 +37,19 @@ describe('the departments page', () => {
 	})
 
 	it('heads the members with the picked group and its count of staff', () => {
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(page.config.folderSidebar).toMatchObject({ heading: true, countText: '{count} staff' })
 		expect(nl['{count} staff']).toBe('{count} medewerkers')
 	})
 
 	it('offers Downloaden in the header, the members as CSV', () => {
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(page.config.headerButtons).toEqual([{ action: 'export', label: 'Download', icon: 'TrayArrowDown' }])
 		expect(nl.Download).toBe('Downloaden')
 	})
 
 	it('asks for a search with "Zoeken…"', () => {
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(page.config.searchPlaceholder).toBe('Search…')
 		expect(nl['Search…']).toBe('Zoeken…')
 	})

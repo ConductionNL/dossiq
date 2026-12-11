@@ -25,7 +25,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-date-write-path/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,6 @@ use OCA\Dossiq\Service\Advice\AdviceRepository;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\AdviceService;
 use OCA\Dossiq\Service\CaseTypeSlugResolver;
-use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
 use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
@@ -50,7 +49,6 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\DisclosureDeadlineService;
-use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
 use OCP\IGroupManager;
@@ -94,10 +92,8 @@ interface RoundTripObjectStoreStub {
 /**
  * @covers \OCA\Dossiq\Controller\TermijnController
  * @covers \OCA\Dossiq\Service\AdviceService
- * @covers \OCA\Dossiq\Service\ComplaintService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
  * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
- * @uses \OCA\Dossiq\Service\Notification\DeadlineWarningNotice
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
@@ -105,6 +101,7 @@ interface RoundTripObjectStoreStub {
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Kcc\ContactMomentPayload
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Advice\AdviceRequestFiling
  */
 class OneDateWritePathRoundTripTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -252,10 +249,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 		return [
 			'termijn voltooiDatum (TermijnController::voltooi)' => fn (string $v): string => $this->termijnVoltooiDatum(submitted: $v),
 			'termijn newEinddatum (TermijnController::verleng)' => fn (string $v): string => $this->termijnNewEinddatum(submitted: $v),
-			'klacht afhandelDeadline (ComplaintService::addCalendarWeeks)' => fn (string $v): string =>
-				$this->complaints()->addCalendarWeeks(startDate: $v, weeks: 0),
-			'klacht ontvangstbevestiging (ComplaintService::addWorkingDays)' => fn (string $v): string =>
-				$this->complaints()->addWorkingDays(startDate: $v, days: 0),
 			'advies deadline (AdviceService::requestAdvice)' => fn (string $v): string => $this->adviceDeadline(submitted: $v),
 			'woo expectedResolution (DisclosureDeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
 			'contactmoment startedAt (Kcc\ContactMomentService::create)' => fn (string $v): string => $this->contactMomentStartDay(submitted: $v),
@@ -365,7 +358,9 @@ class OneDateWritePathRoundTripTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
-				if ($schema === 'adviesAanvraag') {
+				// The request's own save carries the deadline; the decision
+				// reference is patched on afterwards and is not that write.
+				if ($schema === 'adviesAanvraag' && $captured === []) {
 					$captured = $object;
 				}
 
@@ -481,20 +476,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end contactMomentPayload()
 
 	/**
-	 * A ComplaintService bound to the Amsterdam tenant.
-	 *
-	 * @return ComplaintService
-	 */
-	private function complaints(): ComplaintService {
-		return new ComplaintService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			workingDays: new WorkingDayCalculator(),
-			dates: $this->caseDates(),
-		);
-	}//end complaints()
-
-	/**
 	 * A DisclosureDeadlineService bound to a stated tenant zone.
 	 *
 	 * @param string $zone The administered zone.
@@ -503,8 +484,6 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 */
 	private function woo(string $zone): DisclosureDeadlineService {
 		return new DisclosureDeadlineService(
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			notificationManager: $this->createMock(originalClassName: INotificationManager::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(zone: $zone),
 			definitions: $this->wooDefinitions(),

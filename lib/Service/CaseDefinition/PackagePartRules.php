@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Dossiq\Service\CaseDefinition;
 /**
  * Checks the part files of a shipped package.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackagePartRules {
 	use DecodesPackageFiles;
@@ -79,7 +79,7 @@ class PackagePartRules {
 	 *
 	 * @return array<int, string> The errors, in the order found.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function check(array $parts, array $files): array {
 		$this->errors = [];

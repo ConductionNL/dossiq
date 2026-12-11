@@ -322,8 +322,9 @@ describe('the records the tab reads', () => {
 		)
 		expect(
 			custody.required,
-			'A holding with no case or no start cannot take part in a chain.',
-		).toEqual(expect.arrayContaining(['caseId', 'organisationUnit', 'from']))
+			'A holding with no case or no start cannot take part in a chain; the unit stays optional for a case registered with only a handler.',
+		).toEqual(expect.arrayContaining(['caseId', 'from']))
+		expect(custody.required).not.toContain('organisationUnit')
 	})
 
 	it('declares a takeover whose refusal can carry a reason', () => {
@@ -393,7 +394,7 @@ describe('the holdings as rows (DqCaseArchiving Bewaring)', () => {
 		expect(headings[0].text()).toBe('Who has held this case')
 		expect(headings[1].classes()).not.toContain('hidden-visually')
 		expect(headings[1].text()).toBe('Request for this case')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		expect(nl['Request for this case']).toBe('Verzoek om de zaak')
 	})
 
@@ -423,7 +424,7 @@ describe('the holdings as rows (DqCaseArchiving Bewaring)', () => {
 			{ id: 'h-1', organisationUnit: 'behandelaars', from: '2026-10-12T09:00:00+02:00', until: '', open: true, reason: 'Opened by the custody backfill from the case as it stood' },
 		])
 		const reasonKey = 'Opened by the custody backfill from the case as it stood'
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		expect(nl[reasonKey]).toBeTruthy()
 		expect(wrapper.find('.case-custody__meta').text()).toContain(reasonKey)
 	})

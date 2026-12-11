@@ -22,13 +22,13 @@ const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 const dialog = fs.readFileSync(path.join(ROOT, 'src/modals/DocumentMetadataDialog.vue'), 'utf8')
 
 describe('the decisions tab of the case page', () => {
-	it('is the library integration widget on the decisions leaf, naming decidiq when it is absent', () => {
+	it('is the library integration widget on the decisions leaf, left out without decidiq', () => {
 		// The tab is a group since the advice a decision table gave joined it
-		// (enforcement-intervention-from-the-case 3.3); decidiq's leaf is its
-		// first section, unchanged.
+		// (enforcement-intervention-from-the-case 3.3) and the decisions the
+		// case recorded itself came first; decidiq's leaf is one section.
 		const group = panels.caseWidget('case-decisions-panel')
 		expect(group.type).toBe('sections')
-		const tab = group.content.sections[0].widget
+		const tab = group.content.sections.map((section) => section.widget).find((widget) => widget && widget.id === 'case-decidiq-decisions')
 		expect(tab).toMatchObject({
 			id: 'case-decidiq-decisions',
 			type: 'integration',
@@ -36,6 +36,10 @@ describe('the decisions tab of the case page', () => {
 			appName: 'Decidiq',
 			props: { surface: 'sidebar-tab' },
 			title: 'Decisions',
+			// An install without decidiq leaves the section out, so the case's
+			// own decision is not followed by "Decidiq not available"
+			// (nextcloud-vue#2781; Zuiddrecht movie, 4 Dec).
+			visibleWhen: { appInstalled: 'decidiq' },
 		})
 	})
 

@@ -7,7 +7,7 @@
  * authority or shared in a collaboration from the case page, through the
  * case's DSO routes.
  *
- * @spec openspec/changes/vth-cases-run-end-to-end
+ * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -24,7 +24,7 @@ vi.mock('@nextcloud/axios', () => ({
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 const registrySource = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const CASE_ID = '11111111-1111-4111-8111-111111111111'
 
 const field = {

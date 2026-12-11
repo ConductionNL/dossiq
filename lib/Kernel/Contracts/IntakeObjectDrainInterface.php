@@ -48,7 +48,7 @@ interface IntakeObjectDrainInterface {
 	 *
 	 * @return array{delivered: array<int, array<string, string>>, already: array<int, string>, refused: array<int, array<string, mixed>>} The report.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 */
 	public function drain(array $sources, array $plan, callable $existing, callable $submit, callable $markSource, bool $apply): array;
 }//end interface

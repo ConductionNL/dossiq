@@ -84,6 +84,29 @@ class RoutingRuleServiceTest extends TestCase {
 			public array $calls = [];
 
 			/**
+			 * The rule ids find() knows.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $known = ['rule-1'];
+
+			/**
+			 * One stored rule, or DoesNotExist.
+			 *
+			 * @param string $id      The id.
+			 * @param mixed  $options The find options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, mixed $options = null): array {
+				if (in_array($id, $this->known, true) === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('No rule '.$id);
+				}
+
+				return ['id' => $id];
+			}
+
+			/**
 			 * List objects of one register/schema.
 			 *
 			 * @param array $config The query config.
@@ -93,6 +116,20 @@ class RoutingRuleServiceTest extends TestCase {
 			public function findAll(array $config): array {
 				$this->calls[] = ['findAll', $config];
 				return ($this->bySchema[(string)$config['filters']['schema']] ?? []);
+			}
+
+			/**
+			 * Search objects of one register/schema, recording the read scope.
+			 *
+			 * @param array $query         The query, register and schema in @self.
+			 * @param bool  $_rbac         Whether the caller's RBAC applies.
+			 * @param bool  $_multitenancy Whether the organisation scope applies.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function searchObjects(array $query, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['searchObjects', ['schema' => $query['@self']['schema'], '_rbac' => $_rbac, '_multitenancy' => $_multitenancy]];
+				return ($this->bySchema[(string)$query['@self']['schema']] ?? []);
 			}
 
 			/**
@@ -259,9 +296,9 @@ class RoutingRuleServiceTest extends TestCase {
 	public function testDeleteRuleDeletesFromTheRuleSchema(): void {
 		$this->configured();
 
-		$this->service()->deleteRule('rule-9');
+		$this->service()->deleteRule('rule-1');
 
-		$this->assertSame([['deleteObject', ['rule-9', '5', '11']]], $this->objects->calls);
+		$this->assertSame([['deleteObject', ['rule-1', '5', '11']]], $this->objects->calls);
 	}//end testDeleteRuleDeletesFromTheRuleSchema()
 
 	/**
@@ -356,6 +393,22 @@ class RoutingRuleServiceTest extends TestCase {
 	}//end testRouteWithoutAMatchingRule()
 
 	/**
+	 * Routing reads the rules past the caller's RBAC, within the organisation,
+	 * so an agent without a read grant on routing rules is still routed.
+	 *
+	 * @return void
+	 */
+	public function testRouteReadsTheRulesPastTheCallersReadRules(): void {
+		$this->configured();
+		$this->objects->bySchema['11'] = [$this->storedRule()];
+
+		$result = $this->service()->route(['subject' => 'Nieuw paspoort', 'summary' => '']);
+
+		$this->assertTrue($result['matched']);
+		$this->assertSame(['searchObjects', ['schema' => 11, '_rbac' => false, '_multitenancy' => true]], $this->objects->calls[0]);
+	}//end testRouteReadsTheRulesPastTheCallersReadRules()
+
+	/**
 	 * A matching rule routes to the available agents of its team, skilled agents first.
 	 *
 	 * @return void
@@ -440,4 +493,39 @@ class RoutingRuleServiceTest extends TestCase {
 			$overrides
 		);
 	}//end storedRule()
+	/**
+	 * Updating a rule nobody stored is refused, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testUpdatingAnUnknownRuleIsNotFound(): void {
+		$this->configured();
+
+		try {
+			$this->service()->updateRule('made-up', $this->ruleInput([]));
+			self::fail('An unknown rule must be refused.');
+		} catch (\OCP\AppFramework\OCS\OCSNotFoundException $e) {
+			self::assertSame('Routing rule not found', $e->getMessage());
+		}
+
+		self::assertSame([], $this->objects->calls);
+	}//end testUpdatingAnUnknownRuleIsNotFound()
+
+	/**
+	 * Deleting a rule nobody stored is refused, and nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnUnknownRuleIsNotFound(): void {
+		$this->configured();
+
+		try {
+			$this->service()->deleteRule('made-up');
+			self::fail('An unknown rule must be refused.');
+		} catch (\OCP\AppFramework\OCS\OCSNotFoundException $e) {
+			self::assertSame('Routing rule not found', $e->getMessage());
+		}
+
+		self::assertSame([], $this->objects->calls);
+	}//end testDeletingAnUnknownRuleIsNotFound()
 }//end class

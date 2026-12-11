@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Enforcement\LhsMatrixDecisionTableMigrator
  * @uses   \OCA\Dossiq\Service\Dmn\StoredDecisionTables
  * @uses   \OCA\Dossiq\Service\Enforcement\LhsMatrixCells
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class LhsMatrixDecisionTableMigratorTest extends TestCase {
 

@@ -97,7 +97,7 @@ final class CaseRegisterReads {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-complaint-management/tasks.md#task-TASK-CM-02
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function uuidOf(mixed $value): string {
 		if (is_string($value) === true) {

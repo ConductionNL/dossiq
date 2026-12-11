@@ -12,7 +12,7 @@
  * tab fewer and a sidebar that lost the wrong tab look the same until you
  * open the page that needed it.
  *
- * @spec openspec/changes/case-timeline/specs/case-dashboard-view/spec.md
+ * @spec openspec/specs/case-dashboard-view/spec.md
  */
 
 import fs from 'fs'

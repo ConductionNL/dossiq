@@ -157,7 +157,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import TimerSand from 'vue-material-design-icons/TimerSand.vue'
@@ -183,6 +183,48 @@ function versionDays(now) {
  */
 function nextVersion(editing) {
 	return editing ? Number(editing.version || 1) + 1 : 1
+}
+
+/** Fields of the edited version a new version does not inherit: its identity, dates, number, and the form's own. */
+const NOT_CARRIED = ['id', 'uuid', '@self', 'validFrom', 'validUntil', 'version', 'case_type', 'basis', 'duurDagen', 'duur', 'category', 'extendable', 'maxExtensionDagen']
+
+/**
+ * The stored body for an editor save, in the schema's own field names.
+ *
+ * The editor's form names its fields its own way (`case_type`, `basis`,
+ * `duurDagen`); the deadlineDefinition schema reads `caseType`, `legalBasis`,
+ * `standardDurationDays` and `extensionCapacity`, and refuses a body without
+ * the first two. A new version carries over every other setting of the
+ * version it replaces (closed-day roll, kind, escalation, ...), and its
+ * duration in days replaces a duration in weeks.
+ *
+ * @param {object} form The editor's form.
+ * @param {object|null} editing The version being replaced, or null.
+ * @return {object} The body, without dates or version.
+ */
+function definitionBody(form, editing) {
+	const body = {}
+	for (const [key, value] of Object.entries(editing || {})) {
+		if (!NOT_CARRIED.includes(key)) {
+			body[key] = value
+		}
+	}
+	const mapped = {
+		caseType: form.case_type,
+		legalBasis: form.basis,
+		standardDurationDays: form.duurDagen,
+		countingMode: form.countingMode,
+		extensionCapacity: form.extendable === undefined ? undefined : (form.extendable ? Number(form.maxExtensionDagen) || 0 : 0),
+	}
+	for (const [key, value] of Object.entries(mapped)) {
+		if (value !== undefined) {
+			body[key] = value
+		}
+	}
+	if (body.standardDurationDays !== undefined) {
+		delete body.standardDurationWeeks
+	}
+	return body
 }
 
 /**
@@ -389,10 +431,10 @@ export default {
 		formatDuur(def) {
 			const weeks = Number(def.standardDurationWeeks || 0)
 			if (weeks > 0) {
-				return t('dossiq', '{n} weeks', { n: weeks })
+				return n('dossiq', '{n} week', '{n} weeks', weeks, { n: weeks })
 			}
 			const days = Number(def.standardDurationDays || def.duurDagen || def.duur || 0)
-			return days ? t('dossiq', '{n} days', { n: days }) : '—'
+			return days ? n('dossiq', '{n} day', '{n} days', days, { n: days }) : '—'
 		},
 
 		/**
@@ -445,7 +487,7 @@ export default {
 		async onSave(payload) {
 			// Versioning: new version's validFrom=tomorrow, prior validUntil=today.
 			const days = versionDays(new Date())
-			const next = { ...payload, validFrom: days.tomorrow, validUntil: null, version: nextVersion(this.editingDefinition) }
+			const next = { ...definitionBody(payload, this.editingDefinition), validFrom: days.tomorrow, validUntil: null, version: nextVersion(this.editingDefinition) }
 			try {
 				// Close the prior version if editing
 				if (this.editingDefinition) {

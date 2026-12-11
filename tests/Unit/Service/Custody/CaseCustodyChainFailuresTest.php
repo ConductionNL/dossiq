@@ -95,6 +95,7 @@ class CustodyFailingObjectService {
  * @uses \OCA\Dossiq\Service\Custody\CustodyRows
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCustodyChainFailuresTest extends TestCase {
 	use MakesCaseDateNormaliser;

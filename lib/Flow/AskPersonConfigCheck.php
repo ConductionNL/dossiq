@@ -29,7 +29,7 @@ use UnexpectedValueException;
  * answered live here. The field-level refusals stay OpenRegister's, through
  * its own `TaskFormReader`.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 final class AskPersonConfigCheck {
@@ -63,7 +63,7 @@ final class AskPersonConfigCheck {
      *
      * @return void
      *
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function __construct(
         private readonly IL10N $l10n,
@@ -126,7 +126,7 @@ final class AskPersonConfigCheck {
      *                                  be rendered by the person it is for.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     public function check(array $config): void {
         if (trim((string) ($config['question'] ?? '')) === '') {
@@ -169,7 +169,7 @@ final class AskPersonConfigCheck {
      * @throws UnexpectedValueException When the declaration cannot be rendered.
      *
      * @spec openspec/specs/case-flow-human-steps/spec.md
-     * @spec openspec/changes/method-decomposition/tasks.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
      */
     private function validateForm(array $config): void {
         $declared = false;

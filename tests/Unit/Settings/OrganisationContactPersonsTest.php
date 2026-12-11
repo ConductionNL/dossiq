@@ -217,7 +217,7 @@ class OrganisationContactPersonsTest extends TestCase {
 		$this->assertSame(expected: 'Main contact', actual: $card['title']);
 		$this->assertSame(expected: 'primary', actual: $card['content']['presentation']);
 		$this->assertSame(expected: 'org-contact-persons', actual: $card['content']['link']['tab']);
-		$this->assertSame(expected: 'All {total} contact persons', actual: $card['content']['link']['label']);
+		$this->assertSame(expected: '{total||All }{total} {total|contact person|contact persons}', actual: $card['content']['link']['label']);
 
 		$widgets = array_column($page['widgets'], null, 'id');
 		$this->assertSame(expected: 'parties', actual: $widgets['org-contact-persons']['type']);

@@ -75,8 +75,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md
+ * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Portal\PortalStarts
  */
 class IntakeTermStartListenerTest extends TestCase {
 
@@ -328,7 +329,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testASundaySubmitCarriesItsTermAndStartsOnTheDayTheTermStarts(): void {
 		$submitted = self::submittedThrough(
@@ -358,7 +359,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testTheReceiptAnswerStaysTheDayTheRequestCameIn(): void {
 		$event = self::creating([], created: self::SUNDAY);
@@ -378,7 +379,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testADraftIsNotStampedOnEitherCreateEvent(): void {
 		$creating = self::creating(['title' => 'Half'], created: self::SUNDAY, status: 'draft');
@@ -398,7 +399,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testSendingADraftStartsTheTermFromTheMomentItWasSent(): void {
 		$friday = '2026-10-09T10:00:00+02:00';
@@ -421,7 +422,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testAnUpdateThatSendsNothingIsLeftAlone(): void {
 		$before = self::created(['title' => 'A'], created: self::SUNDAY)->getObject();

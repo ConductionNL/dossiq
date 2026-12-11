@@ -16,6 +16,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Repair\BackfillPortalParty;
+use OCA\Dossiq\Repair\BackfillRoleHolderUid;
+use OCA\Dossiq\Service\People\RoleHolderUid;
+use OCP\IUserManager;
 use OCA\Dossiq\Repair\MapLegacyArchivalActions;
 use OCA\Dossiq\Repair\NormaliseCommunicationChannelValues;
 use OCA\Dossiq\Repair\RecolourShippedStatusTypes;
@@ -161,11 +164,56 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 		$step = match ($class) {
 			NormaliseCommunicationChannelValues::class => new NormaliseCommunicationChannelValues(settingsService: $settings, appConfig: $appConfig, channels: new CommunicationChannel(), logger: $logger),
 			RecolourShippedStatusTypes::class => new RecolourShippedStatusTypes(settingsService: $settings, appConfig: $appConfig, palette: new StatusTypePalette(), logger: $logger),
+			BackfillRoleHolderUid::class => new BackfillRoleHolderUid(
+				settingsService: $settings,
+				holderUid: $this->holderUid(),
+				appConfig: $appConfig,
+				logger: $logger
+			),
 			default => new $class(settingsService: $settings, appConfig: $appConfig, logger: $logger),
 		};
 		$this->assertInstanceOf(IRepairStep::class, $step);
 		$step->run(output: $output);
 	}//end runStep()
+
+	/**
+	 * Reads uids against users u-1 .. u-300 and coordinator.
+	 *
+	 * @return RoleHolderUid The reader.
+	 */
+	private function holderUid(): RoleHolderUid {
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('userExists')->willReturnCallback(
+			static fn (string $uid): bool => ($uid === 'coordinator' || preg_match('/^u-\\d+$/', $uid) === 1)
+		);
+
+		return new RoleHolderUid(users: $users);
+	}//end holderUid()
+
+	/**
+	 * Every role row whose participant is a user and that lacks holderUid is filled across both pages;
+	 * a contact, a filled row and a refused write are not.
+	 *
+	 * @return void
+	 */
+	public function testTheRoleHoldersWalkEveryPage(): void {
+		$rows = [];
+		for ($i = 1; $i <= 199; $i++) {
+			$rows[] = ['id' => 'r-' . $i, 'participant' => 'user:u-' . $i];
+		}
+
+		$rows[] = ['id' => 'r-contact', 'participant' => 'contact:5f1c'];
+		$rows[] = ['id' => 'r-filled', 'participant' => 'user:u-7', 'holderUid' => 'u-7'];
+		$rows[] = ['@self' => ['id' => 'r-self'], 'participant' => 'coordinator'];
+		$this->runStep(class: BackfillRoleHolderUid::class, schemaKey: 'role_schema', objects: $this->objects(rows: $rows, refuse: 'r-2'));
+
+		$this->assertSame(expected: $this->twoPages(), actual: $this->seen['pages']);
+		$this->assertCount(expectedCount: 199, haystack: $this->seen['writes']);
+		$this->assertSame(expected: ['r-1', ['holderUid' => 'u-1'], 'dossiq', 'the-schema'], actual: $this->seen['writes'][0]);
+		$this->assertSame(expected: ['r-self', ['holderUid' => 'coordinator'], 'dossiq', 'the-schema'], actual: $this->seen['writes'][198]);
+		$this->assertSame(expected: ['Dossiq role holders: 199 role row(s) now name the user they bind.'], actual: $this->seen['out']);
+		$this->assertContains(needle: ['done', 'role_holder_uid_backfilled', '1'], haystack: $this->seen['log']);
+	}//end testTheRoleHoldersWalkEveryPage()
 
 	/**
 	 * The pages a walk over 201 rows asks for: two, of 200, in order.
@@ -283,6 +331,7 @@ class RepairSchemaWalkGoldenTest extends TestCase {
 	public function testEachStepSaysWhenItsSchemaIsUnavailable(): void {
 		$expected = [
 			BackfillPortalParty::class => ['case_schema', 'Dossiq portal party: OpenRegister or the case schema is unavailable; nothing filled.'],
+			BackfillRoleHolderUid::class => ['role_schema', 'Dossiq role holders: OpenRegister or the role schema is unavailable; nothing filled.'],
 			MapLegacyArchivalActions::class => ['result_type_schema', 'Dossiq archival actions: OpenRegister or the result type schema is unavailable; nothing mapped.'],
 			NormaliseCommunicationChannelValues::class => ['case_schema', 'Dossiq communication channels: OpenRegister or the case schema is unavailable; nothing converted.'],
 			RecolourShippedStatusTypes::class => ['status_type_schema', 'Dossiq status colours: OpenRegister or the status type schema is unavailable; nothing recoloured.'],

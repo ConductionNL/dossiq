@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-one-seam-names-pipelinq-and-an-absent-pipelinq-is-a-different-answer-from-an-empty-one-req-plq-01
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -40,7 +40,7 @@ function caseUrl(caseId, path) {
  * @param {string} caseId The case uuid.
  * @param {object} moment The fields the handler filled in.
  * @return {Promise<{contactmoment: object, pipelinqRefusal: string, pipelinqIndicators: Array}>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
  */
 export async function logContactMoment(caseId, moment) {
 	const { data } = await axios.post(caseUrl(caseId, '/contact-moments'), moment)
@@ -54,7 +54,7 @@ export async function logContactMoment(caseId, moment) {
  * @param {string} momentId The contact moment.
  * @param {string} targetCaseId The case to file it onto.
  * @return {Promise<object>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03
  */
 export async function fileContactMoment(caseId, momentId, targetCaseId) {
 	const { data } = await axios.post(
@@ -74,7 +74,7 @@ export async function fileContactMoment(caseId, momentId, targetCaseId) {
  * @param {string} programmeId The programme.
  * @param {string} title The case title as shown.
  * @return {Promise<object>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 export async function linkCaseProgramme(caseId, programmeId, title = '') {
 	const { data } = await axios.post(caseUrl(caseId, '/programme'), {
@@ -88,7 +88,7 @@ export async function linkCaseProgramme(caseId, programmeId, title = '') {
  * The programmes a case may be put under.
  *
  * @return {Promise<{available: boolean, programmes: Array}>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-hangs-under-a-programme-by-reference-and-the-progress-figure-names-its-mode-req-plq-08
  */
 export async function fetchProgrammes() {
 	const { data } = await axios.get(
@@ -102,7 +102,7 @@ export async function fetchProgrammes() {
  *
  * @param {string} caseTypeId The case type uuid.
  * @return {Promise<{source: string, kinds: Array, accepted: Array|null, available: boolean}>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
  */
 export async function fetchCaseTypePartyKinds(caseTypeId) {
 	const { data } = await axios.get(
@@ -120,7 +120,7 @@ export async function fetchCaseTypePartyKinds(caseTypeId) {
  * @param {string} caseTypeId The case type uuid.
  * @param {Array<string>} kinds The accepted kind codes, in order.
  * @return {Promise<object>} The answer.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
  */
 export async function declareCaseTypePartyKinds(caseTypeId, kinds) {
 	const { data } = await axios.put(
@@ -139,7 +139,7 @@ export async function declareCaseTypePartyKinds(caseTypeId, kinds) {
  * @param {Error} error The axios error.
  * @param {string} fallback The sentence when the server said nothing.
  * @return {string} The sentence.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
  */
 export function refusalOf(error, fallback) {
 	const said = error?.response?.data?.error
@@ -153,7 +153,7 @@ export function refusalOf(error, fallback) {
  *
  * @param {object} kind The kind.
  * @return {string} The code.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
  */
 export function kindCode(kind) {
 	return String(kind?.code || kind?.key || '')
@@ -165,7 +165,7 @@ export function kindCode(kind) {
  * @param {string} refusal The reason pipelinq gave.
  * @param {Array<object>} indicators The indicators pipelinq named.
  * @return {string} The sentence, '' when pipelinq did not refuse.
- * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+ * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
  */
 export function refusalSentence(refusal, indicators) {
 	if (!refusal) {

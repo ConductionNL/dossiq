@@ -33,6 +33,8 @@ use Psr\Log\NullLogger;
  * The Zuiddrecht tree: the municipality, a domain under it, a team under that.
  *
  * @covers \OCA\Dossiq\Service\Team\PrimaryTeamService
+ * @uses \OCA\Dossiq\Service\Team\RoleTree
+ * @uses \OCA\Dossiq\Service\Team\TeamQueueGroupIds
  */
 class PrimaryTeamServiceTest extends TestCase {
 
@@ -166,7 +168,7 @@ class PrimaryTeamServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/team-queue-includes-sub-teams/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
 	 */
 	public function testATeamMayIncludeItsSubTeamsInItsQueue(): void {
 		$roles = [

@@ -244,7 +244,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function getQuota(string $tenantId, string $quotaType): ?array {
 		$objectService = $this->getObjectService();
@@ -378,7 +378,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 			return $this->exceededDecision(enforcement: $enforcement);
 		}
 
-		return $this->allowDecision(softHit: $next >= (int)floor((int)$limit * ($warningPct / 100)));
+		return $this->allowDecision(softHit: $next >= (int)floor((float)(int)$limit * ((float)$warningPct / 100.0)));
 	}//end decide()
 
 	/**
@@ -479,7 +479,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 * @return array<string,mixed> Updated row.
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-tier-based-quota-initialisation-req-005-a-req-005-e
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
 	 */
 	public function resetIfDue(array $quota): array {
 		if (in_array((string)($quota['quotaType'] ?? ''), self::STANDING_QUOTAS, true) === true) {
@@ -524,7 +524,7 @@ class TenantQuotaService implements TenantQuotaServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	private function persistQuota(array $quota, string $writer = self::WRITER_CALLER): void {
 		$objectService = $this->getObjectService();

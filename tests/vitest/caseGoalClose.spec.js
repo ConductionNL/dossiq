@@ -8,7 +8,7 @@
  * how it ended and what was seen, and posts to the case-scoped close (which
  * checks the case update right first). A closed goal offers no Close.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md
+ * @spec openspec/specs/case-goals/spec.md
  */
 
 import { mount } from '@vue/test-utils'
@@ -34,7 +34,7 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 
 const ROOT = path.resolve(__dirname, '../..')
 const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const goals = simple.pages.find((entry) => entry.id === 'CaseDetail').configAppend.widgets.find((entry) => entry.id === 'case-goals')
 const close = (goals.content.rowActions || []).find((action) => action.id === 'close-goal')
 

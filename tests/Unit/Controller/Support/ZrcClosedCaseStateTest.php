@@ -15,27 +15,37 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\Support\ZrcClosedCaseState;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Service\Zgw\ZgwParentStateResolver;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * Open, closed, unmapped and unreadable resources.
  *
  * @covers \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
  */
 final class ZrcClosedCaseStateTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * Without a mapping the state is unknown and nothing is denied.
@@ -48,7 +58,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [null, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnmappedResourceIsUnknownAndAllowed()
@@ -61,12 +71,13 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	public function testAnOpenZaakNeedsNoForcedScope(): void {
 		$zgw = $this->zgw(store: $this->store(row: ['id' => 'u-1']));
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
-		$zgw->method('resolveZaakClosed')->willReturn(false);
-		$zgw->expects($this->never())->method('consumerHasScope');
+		$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+		$parentState->method('resolveZaakClosed')->willReturn(false);
+		$this->authOf($zgw)->expects($this->never())->method('hasScope');
 
 		$this->assertSame(
 			expected: [false, true],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: $parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnOpenZaakNeedsNoForcedScope()
@@ -82,7 +93,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 
 		$this->assertSame(
 			expected: [true, false],
-			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class)))
+			actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $this->createMock(originalClassName: IRequest::class), parentState: new ZgwParentStateResolver(zgwMappingService: $this->createMock(originalClassName: ZgwMappingServiceInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class)), logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 				->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
 		);
 	}//end testAnUnreadableResourceDenies()
@@ -96,8 +107,7 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	 */
 	private function zgw(object $store): ZgwServiceInterface {
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getObjectService')->willReturn($store);
-		$zgw->method('getLogger')->willReturn($this->createMock(originalClassName: LoggerInterface::class));
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 
 		return $zgw;
 	}//end zgw()

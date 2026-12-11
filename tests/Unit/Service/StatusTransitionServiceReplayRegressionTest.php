@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
@@ -48,6 +48,7 @@ use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * Minimal OpenRegister ObjectService shape used by StatusTransitionService.
@@ -62,7 +63,7 @@ interface ReplayObjectServiceStub {
 /**
  * Regression tests for StatusTransitionService::replay().
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -80,8 +81,16 @@ interface ReplayObjectServiceStub {
  * @uses   \OCA\Dossiq\Service\Transitions\TransitionSpecReader
  * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @uses \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceReplayRegressionTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -99,9 +108,9 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * Set up the test environment.
@@ -112,7 +121,7 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->createMock(WorkflowTemplateLoader::class),
 			guardRegistry: $this->createMock(GuardRegistry::class),
 			authorizer: new TransitionAuthorizer($this->createMock(IGroupManager::class), $this->logger),
@@ -137,7 +146,8 @@ class StatusTransitionServiceReplayRegressionTest extends TestCase {
 				dispatcher: $this->createMock(SideEffectDispatcher::class),
 				logger: $this->logger,
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 
 	}//end setUp()
 

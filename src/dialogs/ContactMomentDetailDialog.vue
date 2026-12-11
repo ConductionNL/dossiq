@@ -9,10 +9,11 @@
 	from it. Only what the moment carries is shown: a field the reader may not
 	see arrives empty from OpenRegister and is left out, never drawn blank.
 
-	@spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	@spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Contact moment')"
 		data-testid="contact-moment-detail-dialog"
 		@closing="$emit('close')">
@@ -46,14 +47,14 @@
 				{{ t('dossiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 
 /**
  * The channel codes the contactmoment schema stores, in words.
@@ -102,7 +103,7 @@ function formatMoment(value) {
 export default {
 	name: 'ContactMomentDetailDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		/** The contact moment, as the record list hands its row to a dialog. */
@@ -119,7 +120,7 @@ export default {
 		 * The moment's facts in reading order, without the empty ones.
 		 *
 		 * @return {Array<{key: string, label: string, value: string}>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+		 * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 		 */
 		facts() {
 			const moment = this.row || {}
@@ -142,7 +143,7 @@ export default {
 		 * The page of the case the moment is about, or the empty string.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+		 * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 		 */
 		caseUrl() {
 			const value = this.row && this.row.case

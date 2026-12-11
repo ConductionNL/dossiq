@@ -21,6 +21,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Ask the decision app to hold a bezwaaradviescommissie as a GovernanceBody.
@@ -40,7 +41,7 @@ use Throwable;
  * deliberately: same class_exists guard, same positional construction through a
  * class-string, same fail-closed reading of the result slots.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 class CommitteeDelegationService implements CommitteeDelegationServiceInterface {
 
@@ -114,8 +115,9 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @return boolean True when a command can be dispatched.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
+	#[Override]
 	public function isAvailable(): bool {
 		return ($this->resolveEventClass() !== null);
 
@@ -135,8 +137,9 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	 *
 	 * @throws RuntimeException When the decision app is absent or refused.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
 	 */
+	#[Override]
 	public function ensureGovernanceBody(array $committee, string $actorId = ''): string {
 		$eventClass = $this->resolveEventClass();
 		if ($eventClass === null) {
@@ -395,8 +398,10 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	/**
 	 * Normalise `members[]` into roster entries, dropping the unusable.
 	 *
-	 * Each entry may be a bare uid string or a map carrying an `external` flag,
-	 * because the schema has held both shapes.
+	 * Each entry may be a bare uid string or a map carrying an `external` flag
+	 * and a `role`, because the schema has held both shapes. A `members[]`
+	 * entry with role `chair` seats the chair only when the committee's
+	 * `chair` field names nobody: the field is the officer record and wins.
 	 *
 	 * @param array<string, mixed> $committee The committee row.
 	 *
@@ -408,9 +413,11 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 			return [];
 		}
 
+		$chairTaken = trim((string)($committee['chair'] ?? '')) !== '';
 		$entries = [];
 		foreach ($members as $member) {
-			$entry = $this->memberEntry(member: $member);
+			$entry = $this->memberEntry(member: $member, chairTaken: $chairTaken);
+			$chairTaken = $chairTaken || (($entry['role'] ?? '') === 'chair');
 			if ($entry !== null) {
 				$entries[] = $entry;
 			}
@@ -423,11 +430,18 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 	/**
 	 * One `members[]` element as a roster entry, or null when unusable.
 	 *
-	 * @param mixed $member The raw element.
+	 * A declared `chair` role travels; every other role is a member, since
+	 * the decision app's memberships know no `deputy`. Dropping the role sent
+	 * a committee whose chair is recorded only in `members[]` to the decision
+	 * app without a chair, and the read path then reported no chair, so
+	 * nobody could sign the committee's advice.
+	 *
+	 * @param mixed $member     The raw element.
+	 * @param bool  $chairTaken Whether a chair is already seated.
 	 *
 	 * @return array<string, mixed>|null The entry, or null.
 	 */
-	private function memberEntry(mixed $member): ?array {
+	private function memberEntry(mixed $member, bool $chairTaken): ?array {
 		$raw = $member;
 		if (is_array($member) === true) {
 			$raw = ($member['uid'] ?? '');
@@ -438,7 +452,7 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 			return null;
 		}
 
-		$entry = ['uid' => $uid, 'role' => 'member'];
+		$entry = ['uid' => $uid, 'role' => self::seatRoleOf(member: $member, chairTaken: $chairTaken)];
 		if (is_array($member) === true && ($member['external'] ?? null) !== null) {
 			$entry['external'] = (bool)$member['external'];
 		}
@@ -446,6 +460,27 @@ class CommitteeDelegationService implements CommitteeDelegationServiceInterface 
 		return $entry;
 
 	}//end memberEntry()
+
+	/**
+	 * The role a `members[]` element is seated in: `chair` when it says so and no chair is seated yet, else `member`.
+	 *
+	 * @param mixed $member     The raw element.
+	 * @param bool  $chairTaken Whether a chair is already seated.
+	 *
+	 * @return string The role.
+	 */
+	private static function seatRoleOf(mixed $member, bool $chairTaken): string {
+		$role = '';
+		if (is_array($member) === true) {
+			$role = trim((string)($member['role'] ?? ''));
+		}
+
+		if ($role === 'chair' && $chairTaken === false) {
+			return $role;
+		}
+
+		return 'member';
+	}//end seatRoleOf()
 
 	/**
 	 * The first command-event class that actually exists.

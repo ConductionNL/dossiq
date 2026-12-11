@@ -425,14 +425,15 @@ The system MUST provide a comprehensive detail view for each case. See wireframe
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 #### Scenario CM-06g: Case detail shows sub-cases section
@@ -495,10 +496,12 @@ The case detail view MUST display assigned participants with their roles. See wi
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -605,14 +608,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 ---
 
@@ -1460,36 +1463,78 @@ keep the input.
 - **WHEN** you reload the case
 - **THEN** Edit SHALL be enabled
 
-### Requirement: A held case cannot be deleted, and you are told why (REQ-CM-35)
+### Requirement: No case delete succeeds, and a refusal says why (REQ-CM-35)
 
-A delete of a `case` SHALL be refused while any of these hold: an open
-statutory term (`deadlineInstance` in `lopend`, `verlengd` or `paused`), a
-case naming it as `parentCase`, an active legal hold, or a closed case still
-inside its retention period. The refusal SHALL name every rule that holds in
-one message and SHALL carry a 4xx status.
+No user-driven delete of a `case` SHALL succeed (REQ-CM-90): the `case`
+schema declares `x-openregister-archival`, so OpenRegister's object API SHALL
+refuse every such delete with **403** `SCHEMA_ARCHIVAL_IMMUTABLE`, held or
+not, and the case SHALL be unchanged. On the path that still removes a case
+(the archival destruction list), a delete SHALL be refused while any of these
+hold: an open statutory term (`deadlineInstance` in `lopend`, `verlengd` or
+`paused`), a case naming it as `parentCase`, an active legal hold, or a closed
+case still inside its retention period; that refusal SHALL name every rule
+that holds in one message.
 
 #### Scenario: An open term blocks the delete
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** an open case with a running beslistermijn
-- **WHEN** you delete the case
-- **THEN** the delete SHALL be refused with status 409
-- **AND** the message SHALL name the open term
+- **WHEN** you delete the case through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there
 
 #### Scenario: Two rules are named together
-@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; the two-rule fixture needs a sub-case and a term on one case
+@e2e exclude covered by CaseDeleteGuardListenerTest over the store stub; no user door reaches the listener since the case schema is archival
 
 - **GIVEN** a case with a sub-case and a running term
 - **WHEN** the delete event fires
 - **THEN** the event SHALL be stopped
 - **AND** the message SHALL name both the sub-case and the term
 
-#### Scenario: A free case is deleted
+#### Scenario: A free case is not deleted either
 @e2e tests/e2e/case-delete-guard.spec.ts
 
 - **GIVEN** a closed case past its retention with no sub-cases and no hold
-- **WHEN** you delete it
-- **THEN** the delete SHALL succeed
+- **WHEN** you delete it through the object API
+- **THEN** the delete SHALL be refused with status 403
+- **AND** the case SHALL still be there; it leaves only through a destruction list
+
+### Requirement: A case is never deleted; it is withdrawn or closed (REQ-CM-90)
+
+A case SHALL NOT be deleted by any role. `POST /api/case/{caseId}/delete`
+SHALL answer **403** with the code `cases_are_archival` and SHALL NOT ask
+OpenRegister to delete, soft-delete or move the case. A case SHALL end through
+the lifecycle's ending acts, withdraw (`abort`) or close (`finish`), and SHALL
+leave the register only through an archival destruction list once its
+retention has run out. The case pages SHALL offer withdraw and close and SHALL
+NOT offer a delete.
+
+#### Scenario: A handler tries to delete a case
+@e2e tests/e2e/case-delete-guard.spec.ts
+
+- **GIVEN** a handler who may change the case
+- **WHEN** they send a delete for the case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+- **AND** the case SHALL be unchanged
+
+#### Scenario: An administrator tries to delete a case
+
+- **GIVEN** an administrator
+- **WHEN** they send a delete for any case
+- **THEN** the answer SHALL be 403 with code `cases_are_archival`
+
+#### Scenario: A case started by mistake is withdrawn
+
+- **GIVEN** an open case the requester no longer wants
+- **WHEN** the handler opens the case's lifecycle menu
+- **THEN** the menu SHALL offer to withdraw and to close the case
+- **AND** SHALL NOT offer to delete it
+
+#### Scenario: There is no deleted cases page
+
+- **GIVEN** the app's manifest and menu layouts
+- **WHEN** they are read
+- **THEN** no page SHALL read `/api/cases/deleted` and no menu entry SHALL lead to one
 
 ### Requirement: You follow a case you do not own (REQ-CM-40)
 
@@ -2042,83 +2087,6 @@ without an end.
 - **WHEN** the case type is saved
 - **THEN** the row SHALL remain valid
 
-### Requirement: A deleted case is recoverable for a stated period (REQ-CRW-01)
-
-Deleting a case SHALL pass `case-delete-guard` first, and a permitted
-delete SHALL put the case in openregister's recycle state rather than
-destroying it. The case SHALL read as deleted, SHALL show the date its
-recovery window ends, and SHALL be findable in a deleted lens on the case
-list. dossiq SHALL NOT implement a soft delete of its own.
-
-#### Scenario: a bezwaar deleted by mistake is still there
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted bezwaar inside its recovery window
-- **WHEN** a handler opens the deleted lens
-- **THEN** the case SHALL be listed with the date its window ends
-
-#### Scenario: the guard still refuses what it refused before
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case the delete guard refuses
-- **WHEN** a handler deletes it
-- **THEN** the delete SHALL be refused
-- **AND** the case SHALL NOT enter the recycle state
-
-#### Scenario: dossiq ships no soft delete
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a soft-delete implementation
-- **THEN** none SHALL exist
-
-### Requirement: The deleted lens MUST list every deleted case the caller may see
-
-The deleted lens SHALL read the soft-deleted rows of the case schema only, keep the rows the caller may see, and page after that, so a deleted case is listed however many other objects were deleted on the instance, and the total equals the number of rows the pages hold.
-
-Synced from `deleted-cases-read-the-case-table` (archived 2026-11-20). `cases-are-archival-no-delete` retires the deleted lens; this requirement goes with REQ-CRW-01 when that change is archived.
-
-#### Scenario: Other apps deleted more objects than one page holds
-
-- **GIVEN** 60 soft-deleted objects of other schemas and 1 soft-deleted case
-- **WHEN** an administrator opens Deleted cases
-- **THEN** the case is listed
-- **AND** the total is 1
-
-#### Scenario: A handler searches the deleted cases
-
-- **GIVEN** two deleted cases, ZAAK-2026-0009 and ZAAK-2026-0010
-- **WHEN** the handler searches for "0010"
-- **THEN** only ZAAK-2026-0010 is listed
-
-### Requirement: Restoring and destroying are separate, recorded acts (REQ-CRW-02)
-
-Restoring a deleted case SHALL record who restored it and when.
-Destroying one SHALL be a second act, distinct from deleting, SHALL record
-who decided, and SHALL be permitted only to the role the case type
-declares. Destroying SHALL also destroy the process data behind the case.
-
-#### Scenario: a case is got back
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a deleted case inside its window
-- **WHEN** a handler restores it
-- **THEN** the case SHALL be live again
-- **AND** the restore SHALL record who and when
-
-#### Scenario: only the declared role destroys
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a case type declaring a destroying role
-- **WHEN** a handler without that role tries to destroy a deleted case
-- **THEN** the act SHALL be refused
-
-#### Scenario: nothing survives a destruction
-@e2e exclude {retired 25 Nov 2026 (cases-are-archival-no-delete 4.2): cases are archival, a delete answers 403 and the deleted lens is gone; this requirement leaves with that change}
-
-- **GIVEN** a destroyed case
-- **WHEN** its task history and notes are searched for
-- **THEN** none SHALL remain
-
 ### Requirement: The lawful-purpose clock and the archive clock are kept apart (REQ-CRW-03)
 
 A case SHALL carry a lawful-purpose end date and an archive retention date
@@ -2146,7 +2114,7 @@ leave a reference in the original case, so the original file still reads as
 a whole. Splitting SHALL NOT copy the whole file to both cases.
 
 #### Scenario: A document goes to one half and not the other
-@e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
+@e2e tests/e2e/case-split-from-the-page.spec.ts
 
 - **GIVEN** a case with four documents and two parties
 - **WHEN** a handler splits it, choosing two documents and one party for the new case
@@ -2344,6 +2312,27 @@ It SHALL clear when the condition behind it stops being true.
 - **WHEN** the declarations are validated
 - **THEN** the validation SHALL fail naming the marker
 
+### Requirement: A system-raised attention reason is in the reader's language
+
+The reason a system-raised attention marker carries MUST be translated with the app's l10n when the marker is raised,
+so a case saved under a Dutch instance or user reads its reason in Dutch. Without l10n the reason MUST stay the English
+text.
+
+#### Scenario: Term exceeded on a Dutch instance
+@e2e exclude unit; CaseAttentionConditionServiceTest
+
+- GIVEN a case whose deadline has passed and whose status is not final
+- AND the app's l10n is Dutch
+- WHEN its attention markers are evaluated
+- THEN the term-exceeded reason MUST be "De datum waarop over deze zaak besloten moest zijn, is voorbij."
+
+#### Scenario: Several overdue advice requests
+@e2e exclude unit; CaseAttentionConditionServiceTest
+
+- GIVEN a case with two advice requests past their date
+- WHEN its attention markers are evaluated
+- THEN the reason MUST use the plural form for two requests, never "(s)"
+
 ### Requirement: A live conversation runs from any case (REQ-LIVE-01)
 
 A handler SHALL be able to start a live conversation from any case, in
@@ -2490,7 +2479,7 @@ team that cannot be resolved SHALL be refused rather than leaving the case
 unowned.
 
 #### Scenario: Vergunningen hands a case to Toezicht
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** an open case owned by Vergunningen
 - **WHEN** a handler hands it to Toezicht with a reason
@@ -2525,6 +2514,7 @@ sending team as outstanding.
 - **WHEN** Toezicht refuses it with a reason
 - **THEN** the case SHALL return to the sending team
 - **AND** the reason SHALL be on the custody trail
+- **AND** the transfer record SHALL name who refused it in `rejectedBy` and leave `acceptedBy` empty
 
 #### Scenario: an unaccepted handover does not vanish
 @e2e tests/e2e/handing-a-case-over.spec.ts
@@ -2549,7 +2539,7 @@ the applicant.
 - **THEN** the applicant SHALL be told the case moved and to whom
 
 #### Scenario: an internal move is not announced
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** a case handed from one internal team to another, not marked a doorzending
 - **WHEN** the handover completes
@@ -2612,6 +2602,7 @@ server before it posts.
 - **AND** it SHALL carry the guard's own sentence
 
 #### Scenario: an act a handler may not perform is not simply missing
+@e2e tests/e2e/case-act-refused-by-role-is-shown.spec.ts
 
 - **GIVEN** a handler without the archiving role
 - **WHEN** they open the menu
@@ -2665,7 +2656,7 @@ SHALL be refused. A close with a preset outcome SHALL still record its
 reason.
 
 #### Scenario: a niet-ontvankelijkverklaring arrives in phase two
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a case in phase two of five
 - **WHEN** a handler closes it as niet-ontvankelijk
@@ -2679,7 +2670,7 @@ reason.
 - **THEN** it SHALL be refused with the guard's sentence
 
 #### Scenario: a preset outcome still records a reason
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a quick close with a preset outcome
 - **WHEN** a handler uses it
@@ -2710,6 +2701,7 @@ field.
 - **THEN** the case SHALL be marked incomplete
 
 #### Scenario: an act that needs the field is refused
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** an incomplete case missing the applicant's address
 - **WHEN** a handler sends the besluit
@@ -2732,7 +2724,7 @@ case visible. The moment the draft was created SHALL be kept on the case.
 - **AND** the draft SHALL NOT be in the working list
 
 #### Scenario: a draft is private to its author
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-draft-is-private-to-its-author.spec.ts
 
 - **GIVEN** a draft created by one handler
 - **WHEN** another handler searches for it
@@ -2769,6 +2761,7 @@ NOT stop any statutory term.
 - **THEN** the term SHALL keep running
 
 #### Scenario: it comes back on its date
+@e2e tests/e2e/case-hold-comes-back-on-its-date.spec.ts
 
 - **GIVEN** a case held until yesterday
 - **WHEN** the working queue is read
@@ -2924,22 +2917,24 @@ connection, its location, its state and its settings exactly as they are.
 ### Requirement: A complaint number comes from the same counter mechanism (REQ-CNUM-01)
 
 A klachtnummer SHALL be issued by the platform and not counted in dossiq. The
-`complaint` schema SHALL declare `complaintNumber` through
+`complaint` schema, kept as the source of the carry-over onto
+`klacht-behandeling` cases, SHALL declare `complaintNumber` through
 `x-openregister-generated` with its own sequence `complaint`, format
-`KL-{year}-{seq:4}` and `resetOn: year`. `ComplaintService` SHALL NOT compute
-a number, and no dossiq class SHALL count existing rows to produce one.
+`KL-{year}-{seq:4}` and `resetOn: year`. No dossiq class SHALL count existing
+rows to produce one; a complaint filed today is a case and carries the case
+number.
 
 **Feature tier**: MVP
 
 #### Scenario: A complaint is filed and carries a KL number
-@e2e exclude {the complaint intake surface has no page of its own yet; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php and the service in tests/Unit/Service/ComplaintServiceTest.php}
+@e2e exclude {no surface files a complaint record any more; the schema declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
-- **GIVEN** a complaint filed through `ComplaintService`
+- **GIVEN** a complaint record saved to the `complaint` schema
 - **WHEN** it is saved
 - **THEN** its complaintNumber SHALL match `KL-YYYY-NNNN`
 
 #### Scenario: Deleting a complaint does not hand its number out again
-@e2e exclude {a deletion and a refile inside one run needs two writes against a shared counter; asserted in tests/Unit/Service/ComplaintServiceTest.php against the retired counter}
+@e2e exclude {the platform counter is the platform's; the declaration is asserted in tests/Unit/Settings/CaseIdentitySchemaTest.php}
 
 - **GIVEN** this year's last complaint is KL-2026-0007
 - **WHEN** it is deleted and another complaint is filed
@@ -3847,6 +3842,232 @@ that it happened.
 - **WHEN** a case handler opens the case
 - **THEN** a "Synced from" tab names the source and ZAAK-2026-0082 and lists the latest log entries
 
+### Requirement: Suspending asks when the case comes back
+
+The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
+Changing the date SHALL change the days the suspend act posts.
+
+#### Scenario: a later return day
+- **GIVEN** the Opschorten form with 14 days, on 7 Oct
+- **WHEN** the handler sets the date to 27 Oct
+- **THEN** the act posts 20 days
+
+### Requirement: The Recently opened tile says when you opened each case (REQ-FAV-02)
+
+The Dashboard's Recently opened tile SHALL show, per case, when the reader last
+opened it, as a relative date read from OpenRegister's `@self.viewedAt`. The
+chips and tiles themselves are REQ-FAV-03's: a Following chip and a Cases you
+follow tile, and no Favourites chip or favourites tile, because a favourite is
+a follow with notifications off (one-follow-control).
+
+**Feature tier**: MVP
+
+#### Scenario: The Recently opened tile says when you opened each case
+@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** a case you opened today and a case you opened three days ago
+- **WHEN** you open the Dashboard
+- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
+- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
+
+#### Scenario: The Recently opened tile says why it is empty when reads are not logged
+@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
+
+- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
+- **WHEN** you open the Dashboard
+- **THEN** the Recently opened tile SHALL hold no rows
+- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
+- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
+- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
+
+### Requirement: The Objects index MUST read like the All cases index
+
+The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
+
+#### Scenario: The schema cannot be read
+
+- **GIVEN** OpenRegister does not answer the schema request
+- **WHEN** a user opens Objects
+- **THEN** the add button reads "Add case object" and not the generic "Add Item"
+
+### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
+
+A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
+boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
+list, by the browser's Back or the breadcrumb, SHALL bring the list back at
+its scroll position and with its selection. No dossiq page SHALL declare a
+split view, and dossiq SHALL ship no split view component.
+
+#### Scenario: the queue does not scroll back to the top
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler scrolled to the fortieth case in the queue
+- **WHEN** they open that case
+- **THEN** the case SHALL open as its own page
+- **WHEN** they go back to the queue
+- **THEN** the list SHALL still be at the fortieth case
+
+#### Scenario: closing the case leaves the list where it was
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case opened from a scrolled list
+- **WHEN** the handler goes back to the list
+- **THEN** the list SHALL be unchanged
+
+#### Scenario: no page declares a side-by-side case
+@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
+
+- **GIVEN** the app's manifest
+- **WHEN** its pages are read
+- **THEN** no page SHALL declare a split view
+
+### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
+
+`#Cases` and `#Queue` SHALL declare next and previous within the list. The
+step SHALL follow the filters and the ordering that were applied, and
+SHALL NOT step through an unfiltered list.
+
+#### Scenario: a handler walks a filtered queue
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a queue filtered to one case type
+- **WHEN** a handler steps to the next case
+- **THEN** the next case SHALL be of that case type
+
+#### Scenario: the last case has no next
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** the last case of a filtered list
+- **WHEN** the handler looks for the next
+- **THEN** no next SHALL be offered
+
+### Requirement: A reference shows its summary in place (REQ-CPL-03)
+
+`#CaseDetail` SHALL declare that a reference to another case or to a
+catalogued object offers a summary without navigation. The summary SHALL
+show only what the reader may see.
+
+#### Scenario: a related case is read without leaving
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a case referencing another case
+- **WHEN** a handler asks for the reference's summary
+- **THEN** the summary SHALL appear without navigating away
+
+#### Scenario: a summary respects what the reader may see
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a reference to a case the reader may not open
+- **WHEN** the summary is requested
+- **THEN** it SHALL NOT disclose that case's content
+
+### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
+
+dossiq SHALL declare its per-person options in `src/personalSettings.js`,
+so they sit in the Nextcloud personal settings a user already uses. dossiq
+SHALL NOT offer a second place to set a personal preference.
+
+#### Scenario: a handler finds dossiq's options where every other app's are
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a signed-in handler
+- **WHEN** they open their personal settings
+- **THEN** dossiq's options SHALL be there
+
+#### Scenario: there is no second settings screen
+@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
+
+- **GIVEN** the dossiq tree
+- **WHEN** it is read for a per-person preference screen of its own
+- **THEN** none SHALL exist
+
+### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
+
+`#Cases` SHALL declare that a handler may place cases in an order of their
+own. The held order SHALL be that person's alone, SHALL NOT change what
+anyone else sees, and SHALL NOT be the default. A list with no held order
+SHALL sort as it does today.
+
+#### Scenario: one person's order is not everyone's
+@e2e tests/e2e/case-list-held-order-is-personal.spec.ts
+
+- **GIVEN** a handler who has ordered a list by hand
+- **WHEN** a colleague opens the same list
+- **THEN** the colleague SHALL see the unchanged order
+
+#### Scenario: a fresh list sorts as it does today
+@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+
+- **GIVEN** a handler with no held order
+- **WHEN** they open the case list
+- **THEN** it SHALL sort as it does today
+
+### Requirement: A page added in buildiq opens in dossiq
+
+A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
+
+#### Scenario: A deep link to an added page
+@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
+
+- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
+- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
+- **THEN** that page opens, not the dashboard
+
+#### Scenario: An added admin page keeps its permission
+@e2e exclude covered by tests/vitest/buildiqPagesGetRoutes.spec.js
+
+- **GIVEN** the added page declares `permission: admin`
+- **WHEN** a handler who is not an administrator opens its address
+- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page
+
+### Requirement: A starting document can follow the organisation's house style
+
+A document type with a starting file MAY declare what the file carries of its organisation's house style
+(`startingFileStyle`: `organisation`, `texts`, `colours` by role, `logo` part). When the app setting
+`starting_documents_follow_house_style` is on, a document made from that starting file SHALL carry Nextcloud theming's
+name, primary colour and PNG logo in place of the declared ones. What theming leaves unset SHALL stay as the file has
+it. With the setting off, or without a declaration, the document SHALL be the shipped file, byte for byte.
+
+#### Scenario: An advice in another organisation's house style
+
+- **GIVEN** the Collegeadvies declares organisation "Gemeente Zuiddrecht", its palette and `word/media/image1.png`
+- **AND** the setting is on, theming's name is "Gemeente Baarn", its primary colour #1A7ABF and its logo a PNG
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document names Gemeente Baarn and nowhere Zuiddrecht
+- **AND** its declared colours are #1A7ABF and the steps derived from it
+- **AND** its header shows the Baarn logo within the old logo's box
+- **AND** it carries no preview image of the old style
+
+#### Scenario: The setting is off
+
+- **GIVEN** the setting is not set
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document is the shipped Collegeadvies, byte for byte
+
+#### Scenario: Theming names the file's own organisation
+
+- **GIVEN** the setting is on and theming's name is "Gemeente Zuiddrecht" with no colour and no logo set
+- **WHEN** a handler makes a Collegeadvies on a case
+- **THEN** the document is the shipped Collegeadvies
+
+### Requirement: The public status page opens without a session (REQ-CM-84)
+
+The citizen's "track your case" page (`/public/status/:token`) SHALL be declared public in dossiq's manifest (`config.mode: "public"` under a `/public/` route), so OpenRegister's AppHost serves it through `dashboard#publicPage` to a visitor with no account; every other dossiq page SHALL keep its login. The page SHALL read the case through an OpenRegister access link (`GET /apps/openregister/api/public/links/{anchor}`), and a case token minted before access links SHALL keep resolving through `GET /apps/openregister/api/public/case-tokens/{token}`. Origin: openregister `public-pages-open-without-a-session` 6.1.
+
+#### Scenario: A citizen with a link and no account reads the status
+- **GIVEN** an access link to a case
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/status/{anchor}`
+- **THEN** the dossiq page is served, not the login, and it shows the case's public status read through the access link
+
+#### Scenario: An older case token keeps its page
+- **GIVEN** a case token minted before access links
+- **WHEN** the page is opened with it
+- **THEN** the access link read misses and the case-token read answers the status
+
+#### Scenario: Other pages keep the login
+- **WHEN** a visitor with no session opens `/apps/dossiq/public/anything-else`
+- **THEN** they are sent to the login page
+
 ## Sharing, Transfer, Email & Public Access (retrofit)
 
 ### REQ-101: Dossiq SHALL expose case-sharing endpoints via CaseSharingController
@@ -4404,14 +4625,15 @@ The system MUST provide a comprehensive detail view for each case. The detail vi
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 ---
@@ -4465,10 +4687,12 @@ The case detail view MUST display assigned participants with their roles.
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -4602,14 +4826,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 #### Scenario CM-12c: Decision with archival rules
 
@@ -5024,67 +5248,6 @@ The system MUST provide full-text search across cases matching against title, de
 
 ---
 
-### Requirement: Suspending asks when the case comes back
-
-The Opschorten form SHALL show "De zaak komt terug op" as an optional date, prefilled with today plus the days given.
-Changing the date SHALL change the days the suspend act posts.
-
-#### Scenario: a later return day
-- **GIVEN** the Opschorten form with 14 days, on 7 Oct
-- **WHEN** the handler sets the date to 27 Oct
-- **THEN** the act posts 20 days
-
-### Requirement: Favourites and recently opened are lenses and tiles (REQ-FAV-02)
-
-The Cases index SHALL offer a Favourites chip and a Recently opened chip, each
-narrowing the list through OpenRegister's own lens rather than a dossiq query.
-The Dashboard SHALL carry a Favourites tile and a Recently opened tile over
-the same two lenses, each linking through to the matching chip. The Recently
-opened tile SHALL show, per case, when the reader last opened it, as a
-relative date read from OpenRegister's `@self.viewedAt`.
-
-**Feature tier**: MVP
-
-#### Scenario: The Favourites chip lists only what you starred
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** two of five cases starred by you
-- **WHEN** you pick the Favourites chip on Cases
-- **THEN** the list SHALL hold those two cases and no others
-
-#### Scenario: The Recently opened chip leads with the last case you read
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** three cases you opened, the last of them case C
-- **WHEN** you pick the Recently opened chip on Cases
-- **THEN** case C SHALL be the first row
-
-#### Scenario: The dashboard tiles show the same two lists
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** a starred case and a case you opened
-- **WHEN** you open the Dashboard
-- **THEN** the Favourites tile SHALL name the starred case
-- **AND** the Recently opened tile SHALL name the case you opened
-
-#### Scenario: The Recently opened tile says when you opened each case
-@e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** a case you opened today and a case you opened three days ago
-- **WHEN** you open the Dashboard
-- **THEN** each row of the Recently opened tile SHALL show the relative date of your last opening, read from `@self.viewedAt`
-- **AND** the case opened today SHALL read "today" ("vandaag" in Dutch), and the case opened three days ago "3 days ago" ("3 dagen geleden")
-
-#### Scenario: The Recently opened tile says why it is empty when reads are not logged
-@e2e exclude depends on the instance's audit trail setting and on nextcloud-vue#1421; the reason texts and their Dutch translations are asserted in tests/vitest/recentTileViewedAt.spec.js
-
-- **GIVEN** an instance whose audit trail is off, so OpenRegister reports `@self.lenses.recent.available` false with reason `audit-trail-disabled`
-- **WHEN** you open the Dashboard
-- **THEN** the Recently opened tile SHALL hold no rows
-- **AND** it SHALL say "This server does not keep track of which cases you open." in place of its empty text
-- **AND** for reason `anonymous` it SHALL say "Sign in to see the cases you opened recently."
-- **AND** for reason `read-history-unavailable` it SHALL say "Your recent cases are not available right now."
-
 ## UI References
 
 - **Case List View**: See wireframe 3.2 in DESIGN-REFERENCES.md
@@ -5147,142 +5310,67 @@ relative date read from OpenRegister's `@self.viewedAt`.
 - **Awb**: Administrative law requirements for case handling deadlines and notifications.
 - **Competitor reference**: Dimpact ZAC uses Flowable CMMN engine for case lifecycle, Solr for case search, and OPA for authorization. CaseFabric provides visual CMMN case modeling. Flowable Platform has native CMMN case plan execution with milestone tracking.
 
-### Requirement: The Objects index MUST read like the All cases index
+### Requirement: A handler links an object to a case from its page (REQ-CRS-26)
 
-The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
+The Objects tab of a case SHALL offer Link object. It SHALL ask the object type, the identification and a description, and SHALL save a caseObject on the open case.
 
-#### Scenario: The schema cannot be read
+Rows: `2.15` (dossiq matrix).
 
-- **GIVEN** OpenRegister does not answer the schema request
-- **WHEN** a user opens Objects
-- **THEN** the add button reads "Add case object" and not the generic "Add Item"
+#### Scenario: A building is linked
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** a case without objects
+- **WHEN** a handler links the building 0363100012345678
+- **THEN** the Objects tab lists that building
 
-### Requirement: A case opens as its own page, and the list it came from keeps its position (REQ-CPL-01)
+### Requirement: An admin reads a case's flow variables and run log (REQ-CRS-27)
 
-A case opened from `#Cases` or `#Queue` SHALL open as its own page, as the
-boards DqWachtrij and DqCase draw it (round 6, 9 Oct 2026). Going back to the
-list, by the browser's Back or the breadcrumb, SHALL bring the list back at
-its scroll position and with its selection. No dossiq page SHALL declare a
-split view, and dossiq SHALL ship no split view component.
+An administrator inspecting a case SHALL be able to read, per flow run on that case, the variables the run holds and the log of the steps it took. A handler SHALL NOT be offered this view.
 
-#### Scenario: the queue does not scroll back to the top
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+Rows: `2.22` (dossiq matrix).
 
-- **GIVEN** a handler scrolled to the fortieth case in the queue
-- **WHEN** they open that case
-- **THEN** the case SHALL open as its own page
-- **WHEN** they go back to the queue
-- **THEN** the list SHALL still be at the fortieth case
+#### Scenario: A run's variables and steps
+@e2e exclude needs a finished flow run on a case, which the e2e seed does not make; covered by tests/vitest/caseFlowRunsDialog.spec.js and tests/vitest/caseActionsMenu.spec.js
+- **GIVEN** a case with one finished flow run
+- **WHEN** an administrator inspects its flow runs
+- **THEN** the run shows its variables and each step it took
 
-#### Scenario: closing the case leaves the list where it was
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+### Requirement: A handler looks up an address object and links it to the case (REQ-CRS-32)
 
-- **GIVEN** a case opened from a scrolled list
-- **WHEN** the handler goes back to the list
-- **THEN** the list SHALL be unchanged
+A handler SHALL be able to search an address, pick the address object the registry answers, and link it to the case. The link SHALL carry the registry identification of the object.
 
-#### Scenario: no page declares a side-by-side case
-@e2e exclude a manifest key no page carries cannot be observed in a browser; asserted in tests/vitest/caseListPlace.spec.js, "declares a split view on no page"
+Rows: `5.10` (dossiq matrix).
 
-- **GIVEN** the app's manifest
-- **WHEN** its pages are read
-- **THEN** no page SHALL declare a split view
+#### Scenario: An address is linked
+@e2e exclude needs PDOK's address lookup, which the e2e instance cannot reach; covered by tests/vitest/caseLocationDialog.spec.js and tests/Unit/Service/Registry/BagObjectReaderTest.php
+- **GIVEN** a handler on a case
+- **WHEN** they search "Molenweg 4" and pick the answer
+- **THEN** the case is linked to that address object with its registry identification
 
-### Requirement: Next and previous walk the list the handler came from (REQ-CPL-02)
+### Requirement: An approved destruction list destroys its cases (REQ-CRS-44)
 
-`#Cases` and `#Queue` SHALL declare next and previous within the list. The
-step SHALL follow the filters and the ordering that were applied, and
-SHALL NOT step through an unfiltered list.
+Once a destruction list is approved, every case on it SHALL be destroyed together with its documents and process data. The record SHALL name who approved the list, and a case under a legal hold SHALL be left out.
 
-#### Scenario: a handler walks a filtered queue
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+Rows: `13.10` (dossiq matrix).
 
-- **GIVEN** a queue filtered to one case type
-- **WHEN** a handler steps to the next case
-- **THEN** the next case SHALL be of that case type
+#### Scenario: A held case stays
+@e2e exclude not ticked: task 1.23 waits on openregister#11629; destroys cases, which the e2e instance cannot do safely
+- **GIVEN** an approved destruction list of three cases, one under a legal hold
+- **WHEN** the destruction runs
+- **THEN** two cases are gone and the held case remains
 
-#### Scenario: the last case has no next
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+### Requirement: Next step links to the decision dialog
 
-- **GIVEN** the last case of a filtered list
-- **WHEN** the handler looks for the next
-- **THEN** no next SHALL be offered
+"Next step" SHALL keep opening the lifecycle menu (board DqVolgendeStap). A page MAY configure the menu with `dialogLinks` (`[{ action: <header action id>, label }]`); the menu SHALL show each link only once the case is read, only where that header action's `visibleWhen` holds for the case, and only when the page can open it, and pressing it SHALL close the menu and open that dialog. The decide stage's Next step and the lifecycle menu SHALL link "Record the decision" to the Woo decision dialog (`assessment-decide`) (Ruben's decision on dossiq#5390, 8 Dec 2026).
 
-### Requirement: A reference shows its summary in place (REQ-CPL-03)
+#### Scenario: Recording the decision from Next step
 
-`#CaseDetail` SHALL declare that a reference to another case or to a
-catalogued object offers a summary without navigation. The summary SHALL
-show only what the reader may see.
+- **GIVEN** a Woo request at the decide stage
+- **WHEN** the handler presses Next step
+- **THEN** the lifecycle menu opens and offers "Record the decision"
+- **AND** pressing it closes the menu and opens the Woo decision dialog
 
-#### Scenario: a related case is read without leaving
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+#### Scenario: Another case type
 
-- **GIVEN** a case referencing another case
-- **WHEN** a handler asks for the reference's summary
-- **THEN** the summary SHALL appear without navigating away
-
-#### Scenario: a summary respects what the reader may see
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a reference to a case the reader may not open
-- **WHEN** the summary is requested
-- **THEN** it SHALL NOT disclose that case's content
-
-### Requirement: Each person sets their own interface options in one place (REQ-CPL-04)
-
-dossiq SHALL declare its per-person options in `src/personalSettings.js`,
-so they sit in the Nextcloud personal settings a user already uses. dossiq
-SHALL NOT offer a second place to set a personal preference.
-
-#### Scenario: a handler finds dossiq's options where every other app's are
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a signed-in handler
-- **WHEN** they open their personal settings
-- **THEN** dossiq's options SHALL be there
-
-#### Scenario: there is no second settings screen
-@e2e exclude the absence of a screen is a property of the tree, not of a page; asserted in tests/vitest/personalSettings.spec.js, "offers no second place to set a per-person preference"
-
-- **GIVEN** the dossiq tree
-- **WHEN** it is read for a per-person preference screen of its own
-- **THEN** none SHALL exist
-
-### Requirement: A handler may hold their own order on a case list (REQ-CPL-05)
-
-`#Cases` SHALL declare that a handler may place cases in an order of their
-own. The held order SHALL be that person's alone, SHALL NOT change what
-anyone else sees, and SHALL NOT be the default. A list with no held order
-SHALL sort as it does today.
-
-#### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler who has ordered a list by hand
-- **WHEN** a colleague opens the same list
-- **THEN** the colleague SHALL see the unchanged order
-
-#### Scenario: a fresh list sorts as it does today
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
-
-- **GIVEN** a handler with no held order
-- **WHEN** they open the case list
-- **THEN** it SHALL sort as it does today
-
-### Requirement: A page added in buildiq opens in dossiq
-
-A page an administrator adds to dossiq in buildiq edit mode SHALL get a route once the saved edits have loaded, with the same permission check as a bundled page. A link to that page opened before the edits have loaded SHALL wait for them and then open the page, not the dashboard. Without buildiq, or when the edits fail to load, dossiq SHALL keep the routes of its bundled pages.
-
-#### Scenario: A deep link to an added page
-@e2e exclude needs buildiq and a released nextcloud-vue with syncManifestRoutes; covered by tests/vitest/buildiqPagesGetRoutes.spec.js and the library's router tests
-
-- **GIVEN** an administrator added a page "Bedrijven in behandeling" at `/company-queue` in buildiq edit mode
-- **WHEN** a handler opens `/apps/dossiq/company-queue` in a new tab
-- **THEN** that page opens, not the dashboard
-
-#### Scenario: An added admin page keeps its permission
-@e2e exclude covered by tests/vitest/buildiqPagesGetRoutes.spec.js
-
-- **GIVEN** the added page declares `permission: admin`
-- **WHEN** a handler who is not an administrator opens its address
-- **THEN** `permissionGuard` sends them to the dashboard, as for a bundled admin page
+- **GIVEN** a case that is not a Woo request
+- **WHEN** the handler opens the lifecycle menu
+- **THEN** it offers no "Record the decision" link

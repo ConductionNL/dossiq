@@ -48,7 +48,7 @@
   },
   "src/dialogs/RedactionAssistDialog.vue": {
     "@nextcloud/no-deprecated-library-props": {
-      "count": 4
+      "count": 3
     }
   },
   "src/dialogs/RolEditorDialog.vue": {
@@ -71,9 +71,9 @@
       "count": 1
     }
   },
-  "src/modals/BulkReassignModal.vue": {
+  "src/modals/MandaatEditor.vue": {
     "@nextcloud/no-deprecated-library-props": {
-      "count": 3
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -82,14 +82,6 @@
   "src/modals/SubCaseCreateModal.vue": {
     "no-console": {
       "count": 2
-    }
-  },
-  "src/modals/MandaatEditor.vue": {
-    "@nextcloud/no-deprecated-library-props": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "src/modals/SubstitutionFormModal.vue": {
@@ -140,7 +132,7 @@
       "count": 1
     },
     "no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "src/store/modules/zgwMapping.js": {
@@ -200,9 +192,6 @@
     }
   },
   "src/views/public/PublicStatusPage.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }

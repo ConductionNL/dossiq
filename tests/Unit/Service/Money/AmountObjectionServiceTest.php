@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Money;
 
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Money\AmountObjectionService;
 use OCA\Dossiq\Service\Money\PayoutRequester;
 use OCA\Shillinq\Event\PayablesRequestedEvent;
@@ -47,9 +48,12 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Money\PayoutRequester
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Money\PayoutReader
  * @uses \OCA\Dossiq\Service\Money\ObjectionRun
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class AmountObjectionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -336,4 +340,48 @@ class AmountObjectionServiceTest extends TestCase {
 		$this->service->resolveObjection('b-2', 0, 'AWB 7:11');
 		self::assertCount(2, $this->objects->store['termijnGebeurtenis']);
 	}//end testStopDateEventsAndAnAmountWithoutInstance()
+
+	/**
+	 * Reconsidering an amount no objection froze is refused, and the locked amount stays.
+	 *
+	 * @return void
+	 */
+	public function testReconsiderWithoutAnObjectionIsRefused(): void {
+		try {
+			$this->service->resolveObjection('b-1', 0, 'AWB 7:11');
+			self::fail('reconsidering without an objection is refused');
+		} catch (RefusedException $e) {
+			self::assertSame('no-objection-lodged', $e->getRule());
+			self::assertSame(409, $e->getStatus());
+		}
+
+		self::assertSame(50000, $this->objects->store['penaltyPaymentCalculation']['b-1']['definitiveAmount']);
+		self::assertSame('gestopt-wegens-decision', $this->objects->store['penaltyPaymentCalculation']['b-1']['status']);
+	}
+
+	/**
+	 * A second objection while one runs, and one against a reconsidered amount, are refused.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectionAgainstAFrozenOrDecidedAmountIsRefused(): void {
+		$this->service->registerObjection('b-1', 'AWB 7:1', 'first');
+		try {
+			$this->service->registerObjection('b-1', 'AWB 7:1', 'second');
+			self::fail('a second objection is refused');
+		} catch (RefusedException $e) {
+			self::assertSame('objection-already-lodged', $e->getRule());
+		}
+
+		$this->service->resolveObjection('b-1', 30000, 'AWB 7:11');
+		try {
+			$this->service->registerObjection('b-1', 'AWB 7:1', 'again');
+			self::fail('an objection against a decided amount is refused');
+		} catch (RefusedException $e) {
+			self::assertSame('amount-already-decided', $e->getRule());
+		}
+
+		self::assertSame('completed', $this->objects->store['penaltyPaymentCalculation']['b-1']['status']);
+		self::assertSame(30000, $this->objects->store['penaltyPaymentCalculation']['b-1']['definitiveAmount']);
+	}
 }//end class

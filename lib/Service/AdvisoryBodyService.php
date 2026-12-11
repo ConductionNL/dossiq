@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Service for advisory body registry management.
@@ -69,6 +70,7 @@ class AdvisoryBodyService implements AdvisoryBodyServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-03
 	 */
+	#[Override]
 	public function findAll(array $filters = []): array {
 		return (new ConfiguredSchemaRows(settingsService: $this->settingsService))->search(
 			schemaKey: 'advisory_body_schema',
@@ -85,6 +87,7 @@ class AdvisoryBodyService implements AdvisoryBodyServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-03
 	 */
+	#[Override]
 	public function findById(string $id): ?array {
 		// A top-level `['id' => $id]` filter does not resolve in OpenRegister
 		// (ids are metadata, not schema properties) and silently matches
@@ -216,6 +219,7 @@ class AdvisoryBodyService implements AdvisoryBodyServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-consultation-management/tasks.md#TASK-CN-03
 	 */
+	#[Override]
 	public function searchBySpecialization(string $query): array {
 		$all = $this->findAll(filters: ['active' => true]);
 

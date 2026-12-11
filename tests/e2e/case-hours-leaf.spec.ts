@@ -40,6 +40,13 @@
  * That first run found a defect in this file rather than in the leaf, which is
  * the usual result of running a test nobody has run: see `pollFigure`.
  *
+ * REWRITTEN 2026-12-04 to the card humaniq draws since its week-per-person
+ * redesign (hours-per-person-week, 30 Oct): the week line, one row per person
+ * and an inline booking form. The old hooks (`hq-hours-total`, `hq-hours-own`,
+ * the booking dialog) had been gone for five weeks, unnoticed, because nothing
+ * runs this half. The card test now compares the figures with a booking the
+ * run made itself.
+ *
  * 🔴 IT STILL DOES NOT RUN IN CI. The journey half registers only under
  * `DOSSIQ_E2E_HUMANIQ=1`, and nothing in this repo or in the shared workflow
  * sets it, so every assertion below is one no pipeline executes. CI installs
@@ -82,44 +89,49 @@ import { isOrApiPath } from './helpers/orApiPath.ts'
  */
 const HUMANIQ_APP_IDS = ['humaniq', 'hrmq']
 
-/** The widget title as the manifest declares it, in either locale. */
-const HOURS_TITLE = /Hours booked|Geboekte uren/
+/**
+ * The card's caption. Board DqCase titles it "Uren registreren"; humaniq's
+ * leaf draws it under that name ("Record hours") since its week-per-person
+ * redesign (humaniq hours-per-person-week, 30 Oct 2026). The two older names
+ * stay accepted so the absence half still proves no hours heading of any
+ * name renders.
+ */
+const HOURS_TITLE = /Record hours|Uren registreren|Hours booked|Geboekte uren/
 
 /** Every stable hook the leaf publishes, so a rename here is one edit. */
 const HOOK = {
 	widget: 'hq-hours-widget',
 	caption: 'hq-hours-caption',
-	total: 'hq-hours-total',
-	own: 'hq-hours-own',
-	timer: 'hq-hours-timer',
+	// "Week 49 · 30 nov tot en met 6 dec · 1,5 uur op deze zaak"; the hours on
+	// the case are the line's strong part.
+	week: 'hq-hours-week',
+	people: 'hq-hours-people',
+	person: 'hq-hours-person',
 	running: 'hq-hours-running',
-	// ONE action button whose menu holds Book hours and View hours (humaniq#418).
-	// Those two are not on the card until the menu is open.
+	stop: 'hq-hours-stop-timer',
+	// ONE action button whose menu holds View hours (humaniq#418).
 	actions: 'hq-hours-actions',
-	book: 'hq-hours-book',
 	view: 'hq-hours-view',
-	dialog: 'hq-hours-booking-dialog',
-	date: 'hq-hours-booking-date',
-	start: 'hq-hours-booking-start',
-	end: 'hq-hours-booking-end',
-	hours: 'hq-hours-booking-hours',
-	description: 'hq-hours-booking-description',
-	submit: 'hq-hours-booking-submit',
+	// The inline booking form under the week (humaniq hours-per-person-week).
+	form: 'hq-hours-form',
+	date: 'hq-hours-form-date',
+	hours: 'hq-hours-form-hours',
+	description: 'hq-hours-form-description',
+	submit: 'hq-hours-form-submit',
+	timer: 'hq-hours-form-timer',
+	// Kept so the absence half can still assert it is nowhere.
+	book: 'hq-hours-book',
 }
 
-/** The hours booked by this run's booking test. */
+/** The hours booked by this run's booking test, through the card's form. */
 const BOOKED_HOURS = 2.5
 
 /**
- * The `HH:MM` that is `hours` after 09:00, for the dialog's end field.
- *
- * @param hours The span to book.
- * @return The end time.
+ * The hours the run books through the API before the card is opened, so the
+ * card's figures can be compared with a booking whose size the test chose
+ * rather than read as "some number" (e2e-citation-integrity 3.1).
  */
-function bookedEnd(hours: number): string {
-	const minutes = 9 * 60 + Math.round(hours * 60)
-	return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
+const SEEDED_HOURS = 1.25
 
 /**
  * The `<app>:<schema>` literal the leaf must derive for a dossiq case.
@@ -155,7 +167,10 @@ function collectHostFilteredReads(page: Page): HostRead[] {
 	page.on('request', (request) => {
 		if (request.method() !== 'GET') return
 		const url = new URL(request.url())
-		if (!isOrApiPath(url.pathname, 'objects/')) return
+		// The card reads OpenRegister's objects, and since the week-per-person
+		// redesign humaniq's own week route, both filtered on the host object.
+		const weekRoute = /\/apps\/(humaniq|hrmq)\/api\/time-entries\/week$/.test(url.pathname)
+		if (!weekRoute && !isOrApiPath(url.pathname, 'objects/')) return
 		if (!url.searchParams.has('domainObjectRef')) return
 		reads.push({
 			url: request.url(),
@@ -365,6 +380,42 @@ async function seedHoursCase(api: APIRequestContext): Promise<string> {
 		startDate: new Date().toISOString().slice(0, 10),
 	})
 	return objectId(seeded)
+}
+
+/**
+ * The hours on the case in the card's week line, its strong part ("1,5 uur").
+ *
+ * @param widget The card.
+ * @return The locator.
+ */
+function weekHours(widget: Locator): Locator {
+	return widget.getByTestId(HOOK.week).locator('strong')
+}
+
+/**
+ * Book hours on a case through OpenRegister's objects API, as the caller,
+ * dated today, the way humaniq's own form writes them.
+ *
+ * @param api    The request context.
+ * @param caseId The case uuid.
+ * @param hours  The hours to book.
+ */
+async function seedBooking(api: APIRequestContext, caseId: string, hours: number): Promise<void> {
+	const token = await getRequestToken(api)
+	const res = await api.post('/index.php/apps/openregister/api/objects/humaniq/TimeEntry', {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+		data: {
+			domainObjectType: HOST_TYPE,
+			domainObjectRef: caseId,
+			date: new Date().toISOString().slice(0, 10),
+			hours,
+			description: 'E2E seeded booking',
+		},
+	})
+	expect(
+		res.ok(),
+		`seeding ${hours} hours on the case must be accepted (the caller needs a humaniq employee): ${res.status()} ${await res.text()}`,
+	).toBe(true)
 }
 
 /**
@@ -612,7 +663,7 @@ if (!HUMANIQ_DECLARED) {
 	})
 } else {
 	test.describe("Case detail, humaniq's hours leaf on the page", () => {
-		// Serial: the booking test changes the total the timer test reads back,
+		// Serial: the booking test changes the week the timer test reads back,
 		// and each test opens the same seeded case.
 		test.describe.configure({ mode: 'serial' })
 		test.setTimeout(180_000)
@@ -632,6 +683,7 @@ if (!HUMANIQ_DECLARED) {
 			)
 
 			caseId = await seedHoursCase(api)
+			await seedBooking(api, caseId, SEEDED_HOURS)
 			await api.dispose()
 		})
 
@@ -649,7 +701,7 @@ if (!HUMANIQ_DECLARED) {
 		})
 
 		// @e2e openspec/specs/case-hours-via-humaniq-leaf/spec.md#hours-render-on-a-case-with-humaniq-installed
-		test("the tile leads with the hours on the case and the caller's own beneath", async ({
+		test('the card shows the week on this case per person, as booked', async ({
 			page,
 		}) => {
 			await openCase(page, caseId)
@@ -660,125 +712,59 @@ if (!HUMANIQ_DECLARED) {
 				'humaniq is enabled, so its hours leaf must render in the widget cell',
 			).toBeVisible({ timeout: 30_000 })
 
-			// THE TILE NAMES ITSELF. A KPI card that is only a number says
-			// nothing about what was counted, and this cell cannot be titled from
-			// outside: CnDetailWidgetHost hands a mount-mode leaf its surface,
-			// register, schema, objectId and integration context, and no title.
-			// So the caption is the leaf's own `<h3>`, and it is a requirement of
-			// the tile rather than decoration on it.
+			// THE CARD NAMES ITSELF. The host hands a mount-mode leaf no title it
+			// draws, so the caption is the leaf's own heading.
 			await expect(
 				widget.getByTestId(HOOK.caption),
-				'the tile must name what it counts, or it is a bare number',
-			).toBeVisible()
-			await expect(
-				widget.getByTestId(HOOK.caption),
-				'the caption must read as the hours heading, in either locale',
+				'the card must name what it counts, or it is a bare number',
 			).toHaveText(HOURS_TITLE)
 
+			// THE FIGURES ARE THE BOOKING. beforeAll booked SEEDED_HOURS on this
+			// fresh case, today, as the caller, and nothing else is on it. The
+			// week line's hours and the caller's row must both read exactly that:
+			// a card that read every case, another week or a number of its own
+			// would print something else (e2e-citation-integrity 3.1: the card's
+			// figures used to be read as "a number" and never compared).
+			await expect
+				.poll(async () => pollFigure(weekHours(widget)), {
+					timeout: 30_000,
+					message: `the week line must read the ${SEEDED_HOURS} hours booked on this case`,
+				})
+				.toBeCloseTo(SEEDED_HOURS, 2)
 			await expect(
-				widget.getByTestId(HOOK.total),
-				'the headline is the total booked on this case',
-			).toBeVisible()
-			await expect(
-				widget.getByTestId(HOOK.own),
-				"the caller's own hours read beneath the headline",
-			).toBeVisible()
+				widget.getByTestId(HOOK.person),
+				'one person booked on this case, so the week lists one row',
+			).toHaveCount(1)
+			expect(
+				await pollFigure(widget.getByTestId(HOOK.person).locator('.hq-hours__person-hours')),
+				"the caller's row must read the hours they booked",
+			).toBeCloseTo(SEEDED_HOURS, 2)
 
-			// Both figures are numbers, not a spinner and not a dash. A tile that
-			// renders its labels while its figures never arrive looks right in a
-			// screenshot and says nothing.
-			await readFigure(widget.getByTestId(HOOK.total), 'the total')
-			await readFigure(widget.getByTestId(HOOK.own), "the caller's own hours")
+			// Rows per person, not the bookings behind them (humaniq#418).
+			await expect(
+				widget.getByTestId(HOOK.people).locator('li'),
+				'the card lists people, not the individual bookings behind the total',
+			).toHaveCount(1)
 
-			// The card lists NO bookings (humaniq#418). A KPI answers one question
-			// and the rows behind the total are one press away through View hours.
-			await expect(
-				widget.locator('li'),
-				'the hours card must not list the bookings behind its total',
-			).toHaveCount(0)
-
-			// Two controls in the card header: the stopwatch and ONE action
-			// button. Book hours and View hours are menu items, not tile buttons,
-			// so they must NOT be on the card until the menu opens. Asserting them
-			// visible without opening it would fail; asserting them absent first
-			// proves the menu is what reveals them.
-			await expect(
-				widget.getByTestId(HOOK.timer),
-				'the stopwatch must be on the card',
-			).toBeVisible()
-			await expect(
-				widget.getByTestId(HOOK.actions),
-				'the card must carry one action button',
-			).toBeVisible()
-			await expect(
-				widget.getByTestId(HOOK.book),
-				'Book hours lives in the action menu, not on the card',
-			).toHaveCount(0)
-
+			// The booking form sits on the card, and View hours links out.
+			for (const hook of [HOOK.form, HOOK.date, HOOK.hours, HOOK.submit, HOOK.timer]) {
+				await expect(widget.getByTestId(hook), `${hook} must be on the card`).toBeVisible()
+			}
 			await widget.getByTestId(HOOK.actions).click()
 			await expect(
-				widget.getByTestId(HOOK.book),
-				'Book hours must be in the action menu',
-			).toBeVisible()
-			// `administrationUrl()` in humaniq's `src/integrations/hoursApi.js`
-			// builds this as `/apps/humaniq/time-entries` with the filter query
-			// appended, so the pattern is unanchored on the right. The `hrmq`
-			// alternative cannot match today, because humaniq's `<id>` is already
-			// `humaniq`; it costs nothing and it survives a rename in reverse.
-			await expect(
-				widget.getByTestId(HOOK.view),
+				page.getByTestId(HOOK.view),
 				'View hours must link out to humaniq',
 			).toHaveAttribute('href', /\/apps\/(humaniq|hrmq)\/time-entries/)
-
-			// The stopwatch sits LEFT of the action button, which is the placement,
-			// not a detail: it is the one affordance a caseworker reaches for mid
-			// call, and reading it out of the DOM order would pass on a card that
-			// paints it anywhere.
-			const timerBox = await widget.getByTestId(HOOK.timer).boundingBox()
-			const actionsBox = await widget.getByTestId(HOOK.actions).boundingBox()
-			expect(
-				timerBox,
-				'the stopwatch must be painted somewhere',
-			).not.toBeNull()
-			expect(
-				actionsBox,
-				'the action button must be painted somewhere',
-			).not.toBeNull()
-			expect(
-				Number(timerBox?.x),
-				'the stopwatch sits left of the action button on the card',
-			).toBeLessThan(Number(actionsBox?.x))
+			await page.keyboard.press('Escape')
 		})
 
 		// @e2e openspec/specs/case-hours-via-humaniq-leaf/spec.md#the-leaf-reads-the-right-case
-		test('the leaf reads and books against this case, and the headline follows', async ({
+		test('the leaf reads and books against this case, and the week follows', async ({
 			page,
 		}) => {
-			// THE DELTA IS NOT THE REQUIREMENT. This test used to book 2.5
-			// hours and assert the headline rose by 2.5, which is exactly what
-			// an UNFILTERED leaf summing every case's hours in the instance
-			// also does: the booking lands, the sum rises by the same amount,
-			// and the scenario's actual clause — filter on `domainObjectType`
-			// = `dossiq:case` and `domainObjectRef` = this case's uuid — was
-			// never read. On a one-case instance the two are indistinguishable,
-			// which is every CI instance this file has ever run on.
-			//
-			// MUTATION CHECKED 2026-09-11 against a live instance with humaniq
-			// enabled. humaniq's `fetchEntries` was made to send `_limit` only,
-			// dropping both filter keys, so the leaf reads EVERY time entry in
-			// the instance. This test reddened on the read assertion:
-			//
-			//   the leaf must read its hours filtered to this case; no request
-			//   carried a domainObjectRef at all
-			//   Expected: > 0   Received: 0
-			//
-			// The delta assertion alone would NOT have caught it: the booking
-			// still lands and the unfiltered sum still rises by 2.5.
-			//
-			// So the filter is asserted on the wire, before the arithmetic.
-			// The listener is attached BEFORE the navigation: the leaf's first
-			// read happens as it mounts, and a listener attached afterwards
-			// misses exactly the request that matters.
+			// THE DELTA IS NOT THE REQUIREMENT. A leaf showing every case's hours
+			// also rises by what was booked. Assert the filter on every read and
+			// write, then the delta.
 			const reads = collectHostFilteredReads(page)
 			const writes = collectHostWrites(page)
 
@@ -786,11 +772,6 @@ if (!HUMANIQ_DECLARED) {
 			const widget = page.getByTestId(HOOK.widget)
 			await expect(widget).toBeVisible({ timeout: 30_000 })
 
-			// The read half of the scenario. An unfiltered leaf sends no
-			// request carrying `domainObjectRef` at all, so this is the
-			// assertion that reddens on it, and the message prints every
-			// openregister object read the page made so the absence can be
-			// read rather than guessed.
 			await expect
 				.poll(() => reads.length, {
 					timeout: 20_000,
@@ -810,89 +791,42 @@ if (!HUMANIQ_DECLARED) {
 				).toBe(caseId)
 			}
 
-			const before = await readFigure(
-				widget.getByTestId(HOOK.total),
-				'the total before booking',
-			)
+			const before = await readFigure(weekHours(widget), 'the week on this case before booking')
 
-			await widget.getByTestId(HOOK.actions).click()
-			await widget.getByTestId(HOOK.book).click()
-			const dialog = page.getByTestId(HOOK.dialog)
-			await expect(
-				dialog,
-				"Book hours must open humaniq's booking dialog",
-			).toBeVisible({ timeout: 15_000 })
+			await fillField(widget.getByTestId(HOOK.date), new Date().toISOString().slice(0, 10))
+			await fillField(widget.getByTestId(HOOK.hours), String(BOOKED_HOURS))
+			await fillField(widget.getByTestId(HOOK.description), 'E2E booking from the dossiq case page')
+			await widget.getByTestId(HOOK.submit).click()
 
-			await fillField(
-				dialog.getByTestId(HOOK.date),
-				new Date().toISOString().slice(0, 10),
-			)
-			// A start and an end, not a count: the dialog derives the hours from
-			// the span, the way the server does for a stopped timer, and shows
-			// the figure it will book. Asserting that figure is what ties the
-			// span typed here to the total that rises below.
-			await fillField(dialog.getByTestId(HOOK.start), '09:00')
-			await fillField(dialog.getByTestId(HOOK.end), bookedEnd(BOOKED_HOURS))
-			await expect(dialog.getByTestId(HOOK.hours)).toContainText(
-				String(BOOKED_HOURS),
-			)
-			await fillField(
-				dialog.getByTestId(HOOK.description),
-				'E2E booking from the dossiq case page',
-			)
-			await dialog.getByTestId(HOOK.submit).click()
-
-			await expect(
-				dialog,
-				'the dialog must close once the booking is accepted',
-			).toBeHidden({ timeout: 15_000 })
-
-			// The write half. The entry has to be FILED against this case, or
-			// the headline that rises is counting somebody else's hours. Read
-			// off the posted body rather than off the tile, because the tile
-			// is a rendering of the answer and this is the answer.
-			expect(
-				writes.length,
-				'booking must POST a time entry; nothing was posted to the objects endpoint',
-			).toBeGreaterThan(0)
+			await expect
+				.poll(() => writes.length, {
+					timeout: 15_000,
+					message: 'booking must POST a time entry; nothing was posted to the objects endpoint',
+				})
+				.toBeGreaterThan(0)
 			for (const write of writes) {
-				expect(
-					write.type,
-					`the booking must carry the host type: ${write.body}`,
-				).toBe(HOST_TYPE)
-				expect(
-					write.ref,
-					`the booking must be filed against THIS case: ${write.body}`,
-				).toBe(caseId)
+				expect(write.type, `the booking must carry the host type: ${write.body}`).toBe(HOST_TYPE)
+				expect(write.ref, `the booking must be filed against THIS case: ${write.body}`).toBe(caseId)
 			}
 
-			// Only now the arithmetic, which is a consequence of the two
-			// assertions above rather than a substitute for them. Poll rather
-			// than read once: the tile refetches after the write, and reading
-			// between the two is a race that reports the booking as lost.
 			await expect
-				.poll(async () => pollFigure(widget.getByTestId(HOOK.total)), {
+				.poll(async () => pollFigure(weekHours(widget)), {
 					timeout: 20_000,
-					message: `the headline must count the ${BOOKED_HOURS} hours just booked, on top of the ${before} it showed`,
+					message: `the week must count the ${BOOKED_HOURS} hours just booked, on top of the ${before} it showed`,
 				})
 				.toBeCloseTo(before + BOOKED_HOURS, 2)
 		})
 
-		// Not a citation. It used to claim hours-render-on-a-case-with-humaniq-installed,
-		// which "the tile leads with the hours on the case" proves; this test
-		// touches the render only through a visibility check. Timer persistence
-		// across a reload is humaniq's behaviour, and no dossiq scenario states it.
-		test('a running timer survives a reload, and stopping it returns the figures', async ({
+		// Not a citation: timer persistence across a reload is humaniq's
+		// behaviour, and no dossiq scenario states it.
+		test('a running timer survives a reload, and stopping it returns the week', async ({
 			page,
 		}) => {
 			await openCase(page, caseId)
 			const widget = page.getByTestId(HOOK.widget)
 			await expect(widget).toBeVisible({ timeout: 30_000 })
 
-			const before = await readFigure(
-				widget.getByTestId(HOOK.total),
-				'the total before the timer ran',
-			)
+			const before = await readFigure(weekHours(widget), 'the week before the timer ran')
 			await expect(
 				widget.getByTestId(HOOK.running),
 				'no timer may already be running when this test starts',
@@ -904,12 +838,8 @@ if (!HUMANIQ_DECLARED) {
 				'starting the timer must show that it is running',
 			).toBeVisible({ timeout: 15_000 })
 
-			// THE POINT OF THE FEATURE. A timer held in component state looks
-			// identical to one held on the server until the page is reloaded, and
-			// a caseworker who reloads is the whole reason it is stored.
-			// Same budget and wait condition as openCase: `load` waits for every
-			// asset on a heavy page, and on a shared instance that outruns 30 s while
-			// the DOM is long ready. The widget expect below proves the render.
+			// A timer held in component state looks identical to one held on the
+			// server until the page is reloaded.
 			await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 })
 			await dismissSupportDialog(page)
 			const reloaded = page.getByTestId(HOOK.widget)
@@ -919,22 +849,17 @@ if (!HUMANIQ_DECLARED) {
 				'the timer was started before the reload, so it must still be running after it',
 			).toBeVisible({ timeout: 20_000 })
 
-			await reloaded.getByTestId(HOOK.timer).click()
+			await reloaded.getByTestId(HOOK.stop).click()
 			await expect(
 				reloaded.getByTestId(HOOK.running),
 				'stopping the timer must clear the running state',
 			).toHaveCount(0, { timeout: 15_000 })
 
-			// The tile goes back to being a tile: figures, not a stopwatch. The
-			// stopped run is time booked, so the total may only have grown.
-			await expect(
-				reloaded.getByTestId(HOOK.total),
-				'the headline must read again once the timer stops',
-			).toBeVisible({ timeout: 15_000 })
+			// The stopped run is time booked, so the week may only have grown.
 			await expect
-				.poll(async () => pollFigure(reloaded.getByTestId(HOOK.total)), {
+				.poll(async () => pollFigure(weekHours(reloaded)), {
 					timeout: 20_000,
-					message: `stopping the timer books the run, so the total may not fall below the ${before} it showed before`,
+					message: `stopping the timer books the run, so the week may not fall below the ${before} it showed before`,
 				})
 				.toBeGreaterThanOrEqual(before)
 		})

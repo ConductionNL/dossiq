@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Zgw\DrcLockRule
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DrcLockRuleTest extends TestCase {
 
@@ -49,7 +49,7 @@ class DrcLockRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnlockedDocumentNeedsNoLock(): void {
 		$this->assertNull(actual: $this->rule()->refusal(body: [], existingObject: null));
@@ -62,7 +62,7 @@ class DrcLockRuleTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testALockedDocumentNeedsItsOwnLockId(): void {
 		$missing = $this->rule()->refusal(body: [], existingObject: ['locked' => 'lock-1']);

@@ -71,6 +71,7 @@ vi.mock('@nextcloud/vue', () => ({
 	NcNoteCard: control('NcNoteCard'),
 	NcSelect: control('NcSelect'),
 }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: control('CnDialog') }))
 
 const { default: BulkDocumentActionDialog } =
 	await import('../../src/modals/BulkDocumentActionDialog.vue')
@@ -100,7 +101,7 @@ describe('BulkDocumentActionDialog frame', () => {
 		const wrapper = mount(BulkDocumentActionDialog, { props: { mode: 'zip', selectedIds: ['join-1'], caseId: 'case-1' } })
 
 		wrapper.vm.onClose()
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('closing')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})

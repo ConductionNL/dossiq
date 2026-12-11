@@ -66,7 +66,9 @@ nowhere. `dossiq.setStatus` resolves a name inside the case's own case type.
 ### Requirement: REQ-WDF-004 A re-run updates rather than duplicating
 
 The migration SHALL resolve an already-projected flow by a provenance marker
-stored on the flow, and update it. It SHALL NOT match on the flow's name: a name
+stored on the flow, and update it. When OpenRegister refuses the update because
+the flow's head is a published version, the migration SHALL open a draft and
+update that, as the flow editor does. It SHALL NOT match on the flow's name: a name
 is editable, and matching on one would mint a second flow as soon as somebody
 renamed the first.
 
@@ -75,6 +77,16 @@ renamed the first.
 - **GIVEN** a template already projected
 - **WHEN** the migration runs again
 - **THEN** the existing flow is updated and the run reports it as updated
+
+#### Scenario: A published flow is updated through a new draft
+@e2e exclude ProjectsOntoFlowsTest covers it; ci-seed.sh runs the migration twice on a re-seeded instance.
+
+- **GIVEN** a template whose projected flow has a published version
+- **AND** the template's transitions changed since that version
+- **WHEN** the migration runs again
+- **THEN** it opens a new draft of that flow and writes the projection to the draft
+- **AND** the published version keeps serving until the draft is published
+- **AND** the run reports the flow as updated, naming the draft, not as failed
 
 #### Scenario: A dry run writes nothing
 

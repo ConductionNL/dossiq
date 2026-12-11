@@ -105,6 +105,7 @@ class RetiredNodeTranslatorTest extends TestCase {
 			'dossiq.requestDecision' => 'decidiq.request-decision',
 			'dossiq.webhook' => 'openconnector.source-call',
 			'dossiq.action.callWebhook' => 'openconnector.source-call',
+			'dossiq.askPerson' => 'openregister.user-task',
 		];
 
 		foreach ($expected as $type => $replacement) {
@@ -115,7 +116,6 @@ class RetiredNodeTranslatorTest extends TestCase {
 
 		self::assertArrayNotHasKey('translation', (array)$map->rowFor(type: 'dossiq.requestDecision'));
 		self::assertNull($map->rowFor(type: 'dossiq.setStatus'));
-		self::assertNull($map->rowFor(type: 'dossiq.askPerson'));
 		self::assertSame(['scheduleReminder'], array_keys($map->retiredActionTypes()));
 	}//end testTheShippedTableMapsEveryRemovedNodeToItsOwner()
 

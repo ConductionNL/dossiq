@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Dossiq\Service\Import\RecordCaseMapping
  * @uses \OCA\Dossiq\Service\Import\RecordFieldShape
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RecordImportStoreTest extends TestCase {
 

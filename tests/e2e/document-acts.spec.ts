@@ -139,9 +139,11 @@ test.describe('document acts reach a surface', () => {
 		// reporting that it changed nothing, and either sentence is a real
 		// outcome. What must never appear is a success over an empty act.
 		// The dialog's result line and the toast both say it; either will do.
+		// The toast counts in the singular or the plural ('1 of 1 document
+		// updated', #8570), so both forms are accepted.
 		await expect(
 			page
-				.getByText(/document\(s\) updated|No document record was found/)
+				.getByText(/of \d+ documents? updated|No document record was found/)
 				.first(),
 		).toBeVisible({ timeout: 30_000 })
 	})

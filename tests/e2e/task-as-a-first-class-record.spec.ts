@@ -22,13 +22,14 @@
  * that branch belongs to TaskCandidatesTest and to the engine's own suite.
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { openCasePanel } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
 	getRequestToken,
-	invokeFlowTask,
 	listFlowTasks,
 	objectId,
 	RUN_PREFIX,
@@ -38,6 +39,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
 
 /** The uid Playwright signs in as. */
@@ -52,12 +54,71 @@ let machine: Awaited<ReturnType<typeof seedStateMachine>>
 /** A case of that type, carrying the tasks. */
 let caseId = ''
 
+/** The structure profile the instance had before this spec pinned `full`. */
+let menuBefore: 'full' | 'simple' = 'full'
+
+/**
+ * A case of its own for one test. The Tasks tab opens the FIRST open task in
+ * place (the focus pane) and lists the rest under it, so on a shared case an
+ * earlier test's task would be the one in focus.
+ *
+ * @param api   Authenticated request context.
+ * @param token The request token.
+ * @param title What to call it.
+ * @param extra Further case fields.
+ */
+async function caseOfItsOwn(api: any, token: string, title: string, extra: Record<string, unknown> = {}) {
+	return objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${title}`,
+			caseType: machine.caseTypeId,
+			description: '',
+			startDate: new Date().toISOString().slice(0, 10),
+			assignee: ADMIN_USER,
+			...extra,
+		}),
+	)
+}
+
+/**
+ * Open a case on its Tasks tab and wait for the focus card.
+ *
+ * @param page   The page.
+ * @param caseId The case uuid.
+ * @param title  The title of the task that must be in focus.
+ */
+async function openTaskInFocus(page: Page, caseId: string, title: string) {
+	await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+	// The tasks widget is drawn on the case's Tasks tab, not on Overview.
+	await openCasePanel(page, 'tasks')
+	const card = page.getByTestId('cn-tasks-widget-work')
+	await expect(card, 'the first open task is worked on in place').toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-tasks-widget-work-title')).toContainText(title)
+	return card
+}
+
+/**
+ * A Nextcloud toast, which is where the widget says what happened. Nextcloud
+ * 34's dialogs draw it with hashed CSS-module classes (`_toast_…`), not the
+ * old `.toastify`, so match on the class fragment.
+ *
+ * @param page The page.
+ */
+function toast(page: Page) {
+	return page.locator('[class*="_toast_"], .toastify')
+}
+
 test.describe('The task as a first-class record', () => {
 	test.setTimeout(240_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+
+		// The Tasks tab this spec opens is the full profile's focus pane
+		// (`case-tasks`), the suite's baseline; the simple profile draws the
+		// task table of board DqCaseTasks in its place.
+		menuBefore = await pinMenuStructure(api, token, 'full')
 
 		machine = await seedStateMachine(api, token)
 
@@ -122,39 +183,43 @@ test.describe('The task as a first-class record', () => {
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+		await saveMenuStructure(api, token, menuBefore)
 		await cleanupRunObjects(api, token)
 	})
 
-	test('a task carries its own due date, ten working days out', async ({
+	// @e2e task-management::the-due-date-is-the-tasks-own
+	test('a task shows its own due date on the case, not the case deadline', async ({
+		page,
 		playwright,
 		baseURL,
 	}) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		// Seeded through the engine with the declaration applied, which is what
-		// CreateTaskHandler writes when the case enters the status.
+		// The case runs sixty days; the task is due in fourteen.
+		const caseDeadline = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10)
+		const dueCase = await caseOfItsOwn(api, token, 'Taak met eigen termijn', { deadline: caseDeadline })
 		const due = new Date()
 		due.setDate(due.getDate() + 14)
+		const title = `${RUN_PREFIX} Hoor de belanghebbende`
 		const taskId = await seedFlowTask(api, token, {
-			title: `${RUN_PREFIX} Hoor de belanghebbende`,
-			objectUuid: caseId,
+			title,
+			objectUuid: dueCase,
 			assignee: ADMIN_USER,
 			dueAt: due.toISOString(),
 		})
+		const stored = (await listFlowTasks(api, { objectUuid: dueCase, scope: 'all' }))
+			.find((row: any) => String(row.uuid) === taskId)
+		expect(String(stored?.dueAt ?? '').slice(0, 10), 'the task keeps its own date').not.toBe(caseDeadline)
 
-		const stored = await listFlowTasks(api, { objectUuid: caseId, scope: 'all' })
-		const task = stored.find((row: any) => String(row.uuid) === taskId)
-
-		expect(task, 'the seeded task is on the case').toBeTruthy()
-		// ITS OWN date, not the case deadline. The case was seeded with no
-		// deadline at all, so a task showing one would be showing something
-		// it invented.
-		expect(String(task.dueAt ?? '')).not.toBe('')
-		const caseRow = await showObject(api, 'case', caseId)
-		expect(String(task.dueAt ?? '').slice(0, 10)).not.toBe(
-			String(caseRow.deadline ?? '').slice(0, 10),
-		)
+		await openTaskInFocus(page, dueCase, title)
+		const shown = page.getByTestId('cn-tasks-widget-work-due')
+		await expect(shown).toHaveText(/\d+/)
+		const days = Number((await shown.innerText()).match(/\d+/)?.[0])
+		// "Due in 14 days" (13 once the clock passes midnight UTC): the task's
+		// own fourteen, not the case's sixty.
+		expect(days, `the card says "${await shown.innerText()}"`).toBeGreaterThanOrEqual(13)
+		expect(days).toBeLessThanOrEqual(14)
 	})
 
 	test('a task switched off for this case type is not created', async ({
@@ -194,22 +259,42 @@ test.describe('The task as a first-class record', () => {
 		expect(Array.isArray(body.acts)).toBe(true)
 	})
 
-	test('an unclaimed task is listed for its group, and claiming records who', async ({
+	// @e2e task-management::a-task-sits-with-a-team-until-somebody-takes-it
+	// @e2e task-management::claiming-is-recorded
+	test('an unclaimed task waits for its group on the case, and claiming it there records who', async ({
+		page,
 		playwright,
 		baseURL,
 	}) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
+		const teamCase = await caseOfItsOwn(api, token, 'Taak voor een team')
+		const title = `${RUN_PREFIX} Onbezette taak`
 		const taskId = await seedFlowTask(api, token, {
-			title: `${RUN_PREFIX} Onbezette taak`,
-			objectUuid: caseId,
+			title,
+			objectUuid: teamCase,
 			candidateGroups: ['admin'],
 		})
 
-		const claimed = await invokeFlowTask(api, token, taskId, 'claim')
+		const card = await openTaskInFocus(page, teamCase, title)
+		await expect(
+			card.getByTestId('cn-tasks-widget-work-assignee'),
+			'the task has no assignee',
+		).toHaveText(/Unassigned|Niet toegewezen/)
+		await expect(
+			card.getByTestId('cn-tasks-widget-work-candidates'),
+			'it waits for the group, which this member is in',
+		).toContainText('admin')
 
-		expect(String(claimed.assignee ?? '')).toBe(ADMIN_USER)
+		const before = Date.now()
+		await card.getByTestId('cn-tasks-widget-work-claim').click()
+		await expect(
+			card.getByTestId('cn-tasks-widget-work-assignee'),
+			'the member who claimed it is its assignee',
+		).toHaveText(/admin/i, { timeout: 30_000 })
+		await expect(card.getByTestId('cn-tasks-widget-work-claim')).toHaveCount(0)
+
 		// The claim is RECORDED, not just applied: the audit is what makes a
 		// handover reconstructable months later.
 		const audit = await api.get(
@@ -218,12 +303,16 @@ test.describe('The task as a first-class record', () => {
 		)
 		expect(audit.ok()).toBeTruthy()
 		const entries = await audit.json()
-		const actions = (
-			Array.isArray(entries) ? entries : (entries.results ?? [])
-		).map((entry: any) => String(entry.action ?? ''))
-		expect(actions).toContain('claim')
+		const claim = (Array.isArray(entries) ? entries : (entries.results ?? []))
+			.find((entry: any) => String(entry.action ?? '') === 'claim')
+		expect(claim, 'the claim is in the audit').toBeTruthy()
+		expect(JSON.stringify(claim), 'it records who').toContain(ADMIN_USER)
+		const when = Date.parse(String(claim.created ?? claim.timestamp ?? claim.at ?? claim.createdAt ?? ''))
+		expect(when, `it records when: ${JSON.stringify(claim)}`).toBeGreaterThanOrEqual(before - 120_000)
 	})
 
+	// @e2e task-management::the-form-is-filled-in-place
+	// @e2e task-management::a-blank-required-field-refuses
 	test('the form is filled in place, and a blank required field refuses', async ({
 		page,
 		playwright,
@@ -235,21 +324,10 @@ test.describe('The task as a first-class record', () => {
 		// `metadata.form` is the declaration dossiq writes when the task is
 		// created, and the shape OpenRegister's task form resolver reads. One
 		// vocabulary, which is why the seed can use it directly.
-		// A case of its own: the Tasks tab opens the FIRST open task in place
-		// (the focus pane) and lists the rest under it, so on the shared case
-		// an earlier test's task would be the one shown, not this form.
-		const formCase = objectId(
-			await seedCase(api, token, {
-				title: `${RUN_PREFIX} Taak met formulier`,
-				caseType: machine.caseTypeId,
-				description: '',
-				startDate: new Date().toISOString().slice(0, 10),
-				assignee: ADMIN_USER,
-			}),
-		)
-
+		const formCase = await caseOfItsOwn(api, token, 'Taak met formulier')
+		const title = `${RUN_PREFIX} Hoorzitting met verslag`
 		const taskId = await seedFlowTask(api, token, {
-			title: `${RUN_PREFIX} Hoorzitting met verslag`,
+			title,
 			objectUuid: formCase,
 			assignee: ADMIN_USER,
 			metadata: {
@@ -261,32 +339,54 @@ test.describe('The task as a first-class record', () => {
 			},
 		} as any)
 
+		// The form is shown ON THE CASE, so the handler fills it where they
+		// already are.
+		const card = await openTaskInFocus(page, formCase, title)
+		const field = card.getByTestId('cn-tasks-widget-work-form-description').first()
+		await expect(field).toBeVisible({ timeout: 30_000 })
+
+		// Completing with the required field blank is refused, naming it.
+		await card.getByTestId('cn-tasks-widget-work-complete').click()
+		await expect(
+			toast(page).filter({ hasText: 'description' }).first(),
+			'the refusal names the field, before anything is sent',
+		).toBeVisible()
+		await expect(card.getByTestId('cn-tasks-widget-work-title')).toContainText(title)
+		// And the server refuses it too, for every other client.
 		const refused = await api.post(`${DOSSIQ_TASKS}/${taskId}/complete`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
 			data: { data: {} },
 		})
 		expect(refused.status(), await refused.text()).toBe(400)
 		const body = await refused.json()
-		// THE FIELD, not "a required field". A form of nine fields with one
-		// empty is a message a handler can act on only when it names which.
 		expect(body.error).toBe('required_field')
 		expect(body.field).toBe('description')
 
-		// The same form is shown ON THE CASE, so the handler fills it where
-		// they already are.
-		await page.goto(`/index.php/apps/dossiq/cases/${formCase}`, PAGE_LOAD)
-		// The tasks widget is drawn on the case's Tasks tab, not on Overview.
-		await openCasePanel(page, 'tasks')
-		const field = page.locator(
-			`[data-testid="cn-tasks-widget-work-form-description"]`,
+		// Filled in place, the task completes on the case.
+		const input = (await field.evaluate((el) => ['INPUT', 'TEXTAREA'].includes(el.tagName)))
+			? field
+			: field.locator('input, textarea').first()
+		await input.fill('Gehoord op 3 maart')
+		const completed = page.waitForResponse(
+			(response) => response.url().includes(taskId) && response.url().includes('complete')
+				&& response.request().method() === 'POST',
 		)
-		await expect(field.first()).toBeVisible({ timeout: 30_000 })
+		await card.getByTestId('cn-tasks-widget-work-complete').click()
+		const answer = await completed
+		expect(answer.ok(), `complete -> ${answer.status()} ${await answer.text()}`).toBe(true)
+		expect(
+			JSON.parse(answer.request().postData() || '{}')?.data?.description,
+			'the verslag went with the completion',
+		).toBe('Gehoord op 3 maart')
+		await expect(page.getByText(title), 'the finished task leaves the case\'s open work').toHaveCount(0, { timeout: 30_000 })
 
-		const accepted = await api.post(`${DOSSIQ_TASKS}/${taskId}/complete`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: { data: { description: 'Gehoord op 3 maart' } },
-		})
-		expect(accepted.ok(), await accepted.text()).toBeTruthy()
+		const after = (await listFlowTasks(api, { objectUuid: formCase, scope: 'all' }))
+			.find((row: any) => String(row.uuid) === taskId)
+		expect(after?.state, 'the task is completed').toBe('completed')
+		// The form declares `schema: case`: its answers are written to the
+		// record the task is about.
+		const stored = await showObject(api, 'case', formCase)
+		expect(stored.description, 'the verslag is stored by the completion').toBe('Gehoord op 3 maart')
 	})
 
 	test('completing the task publishes its file to the case, naming the task', async ({
@@ -328,6 +428,7 @@ test.describe('The task as a first-class record', () => {
 		)
 	})
 
+	// @e2e task-management::the-second-open-task-is-completed-on-the-case
 	test('the second open task is completed on the case, without a route change', async ({
 		page,
 		playwright,
@@ -373,7 +474,8 @@ test.describe('The task as a first-class record', () => {
 		)
 	})
 
-	test('a task shows a reference, and says when it has no number', async ({
+	// @e2e task-management::a-missing-number-is-stated-not-invented
+	test('a task with no number shows its engine identifier, and says it has no number', async ({
 		page,
 		playwright,
 		baseURL,
@@ -381,25 +483,22 @@ test.describe('The task as a first-class record', () => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
 
-		await seedFlowTask(api, token, {
-			title: `${RUN_PREFIX} Taak met kenmerk`,
-			objectUuid: caseId,
+		const refCase = await caseOfItsOwn(api, token, 'Taak zonder nummer')
+		const title = `${RUN_PREFIX} Taak met kenmerk`
+		const taskId = await seedFlowTask(api, token, {
+			title,
+			objectUuid: refCase,
 			assignee: ADMIN_USER,
 		})
 
-		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-		// The tasks widget is drawn on the case's Tasks tab, not on Overview.
-		await openCasePanel(page, 'tasks')
-		const reference = page.locator('[data-testid="cn-tasks-widget-work-reference"]')
-		await expect(reference).toBeVisible({ timeout: 30_000 })
-
+		const card = await openTaskInFocus(page, refCase, title)
+		const reference = card.getByTestId('cn-tasks-widget-work-reference')
 		// The engine has no task number today. The pane shows its identifier
 		// and says so, and invents nothing: a made-up number gets quoted in an
 		// email and addresses nothing.
-		await expect(reference).not.toHaveText('')
-		await expect(
-			page.locator('[data-testid="cn-tasks-widget-work-lock"]'),
-		).not.toHaveText('')
+		await expect(reference, 'the engine identifier is shown').toContainText(taskId)
+		await expect(reference, 'and it says there is no number').toContainText(/no number yet|nog geen nummer/i)
+		await expect(card.getByTestId('cn-tasks-widget-work-lock')).not.toHaveText('')
 	})
 
 	test('a file uploaded in a task form waits with the task', async ({

@@ -84,6 +84,7 @@ final class CcbCaseStore extends InMemoryRegister {
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCustodyBackfillTest extends TestCase {
 	use MakesCaseDateNormaliser;

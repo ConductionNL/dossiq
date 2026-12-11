@@ -15,7 +15,7 @@
  * Both files are read from disk rather than imported, so the assertions cover
  * the on-disk config the importer and the manifest renderer actually read.
  *
- * @spec openspec/changes/parties-on-the-case/specs/roles-decisions/spec.md
+ * @spec openspec/specs/roles-decisions/spec.md
  * @spec openspec/specs/people-on-the-case/spec.md
  */
 

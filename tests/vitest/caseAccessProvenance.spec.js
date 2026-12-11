@@ -28,7 +28,7 @@
  *    configuration key is dropped on import in silence, so the schema block
  *    and `SchemaSlugMap::SCHEMA_ANNOTATION_KEYS` are asserted together.
  *
- * @spec openspec/changes/deelzaken-inherit-the-parent-grants/specs/deelzaak-support/spec.md
+ * @spec openspec/specs/deelzaak-support/spec.md
  */
 
 import fs from 'fs'
@@ -55,10 +55,19 @@ const sharingTabSource = fs.readFileSync(
 	path.join(ROOT, 'src', 'views', 'cases', 'components', 'CaseSharingTab.vue'),
 	'utf8',
 )
-const guardSource = fs.readFileSync(
-	path.join(ROOT, 'lib', 'Service', 'CaseAccessGuard.php'),
+// dossiq's own case guard is gone (case-access-declared-not-guarded): every
+// gesture puts a verb to OpenRegister through CaseAccessQuestion, and the
+// case schema's authorization block is the rule.
+const questionSource = fs.readFileSync(
+	path.join(ROOT, 'lib', 'Service', 'Access', 'CaseAccessQuestion.php'),
 	'utf8',
 )
+const handleDeclaration = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Settings', 'register.d', '99-case-handle-and-posture.json'),
+		'utf8',
+	),
+).components.schemas.case
 
 const caseSchema = register.components.schemas.case
 
@@ -127,11 +136,16 @@ describe('the case declares which edge a grant travels down', () => {
 			hierarchy.maxDepth,
 			'the schema still declares the cap',
 		).toBeGreaterThan(0)
-		expect(guardSource).not.toContain('HIERARCHY_MAX_DEPTH')
 		expect(
-			guardSource,
+			fs.existsSync(path.join(ROOT, 'lib', 'Service', 'CaseAccessGuard.php')),
+			'the retired guard does not come back',
+		).toBe(false)
+		expect(questionSource).not.toContain('HIERARCHY_MAX_DEPTH')
+		expect(
+			questionSource,
 			'and no walk was left behind under another name',
 		).not.toContain('readAccessSource')
+		expect(questionSource).not.toContain('parentCase')
 	})
 })
 
@@ -230,24 +244,24 @@ describe('the Sharing tab warns before the share, not after', () => {
 
 describe('the write does not widen on the way down', () => {
 	it('keeps the platform grant out of the mutation answer', () => {
-		// The property is the ABSENCE of a call, so it is asserted as one.
-		//
-		// 🔴 IT NAMES WHAT IS THERE NOW, not what used to be. This assertion
-		// read `not.toContain('readAccessSource(')` until dossiq deleted its
-		// own walk in favour of openregister#3873, at which point it passed
-		// because the method no longer exists anywhere — a test that cannot
-		// fail, guarding a rule that can still be broken. Inheritance now
-		// arrives through `holdsPlatformGrant()`, so that is the call the
-		// mutation path must not make.
-		const mutation = guardSource.slice(
-			guardSource.indexOf('public function hasCaseMutationAccess'),
-			guardSource.indexOf('public function hasCaseReadAccess'),
+		// Acting on a case asks OpenRegister for `handle`, the verb only the
+		// case's assignee holds; the hierarchy hands down `read` alone. So a
+		// grant inherited from the parent reads the deelzaak and never acts on
+		// it. Each half is asserted against what is there now, so neither can
+		// pass by the other having gone away.
+		const hierarchy = caseSchema.configuration['x-openregister-hierarchy']
+		expect(hierarchy.inheritedVerbs).toEqual(['read'])
+		expect(handleDeclaration.authorization.handle).toEqual([
+			{ group: 'authenticated', match: { assignee: '$userId' } },
+		])
+		expect(handleDeclaration.configuration['x-openregister-action']).toHaveProperty('handle')
+
+		const assertHandle = questionSource.slice(
+			questionSource.indexOf('public function assertAllowsHandle'),
+			questionSource.indexOf('private function asks'),
 		)
-		expect(
-			guardSource,
-			'the call this asserts the absence of must exist',
-		).toContain('holdsPlatformGrant(')
-		expect(mutation).not.toContain('holdsPlatformGrant(')
-		expect(mutation).not.toContain('parentCase')
+		expect(assertHandle, 'the gate asks the handle verb').toContain('allowsHandle(')
+		expect(assertHandle).not.toContain('allowsRead(')
+		expect(questionSource).toMatch(/function allowsHandle[\s\S]*?action: self::HANDLE/)
 	})
 })

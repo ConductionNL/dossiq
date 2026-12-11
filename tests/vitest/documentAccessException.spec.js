@@ -6,7 +6,7 @@
  * The Who can see this card (board DqManageDocuments): the exception and its reason on the card, Change exception
  * offered only where the row says the caller may change it, and the dialog that sets and removes it.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -53,6 +53,9 @@ function control(name) {
 		},
 	})
 }
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDialog: control('CnDialog'),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcDialog: control('NcDialog'),

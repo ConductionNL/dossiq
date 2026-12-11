@@ -10,7 +10,7 @@
  * an address into the fragment form before the page mounts, and bring the
  * section into view once its tab has drawn.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 
 /**
@@ -19,7 +19,7 @@
  * @param {Window} win The window whose address is read and replaced.
  * @param {string} queryKey The query parameter that named the tab.
  * @return {string} The anchor the old address pointed at, or '' when there was none or nothing changed.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab') {
 	if (!win?.location || !win.history?.replaceState) {
@@ -54,7 +54,7 @@ export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab'
  * @param {number} options.stableFrames How many frames the element must hold still before watching stops.
  * @param {number} options.settleFrames How many frames at most to keep the element in view.
  * @return {void}
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 export function scrollToWhenDrawn(id, {
 	doc = globalThis.document,
@@ -93,7 +93,7 @@ const READER_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown']
  * @param {number} options.stableFrames How many frames the element must hold still before watching stops.
  * @param {number} options.settleFrames How many frames at most to keep the element in view.
  * @return {void}
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
+ * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
 export function keepInView(element, { doc, nextFrame, stableFrames, settleFrames }) {
 	if (typeof element.getBoundingClientRect !== 'function') {

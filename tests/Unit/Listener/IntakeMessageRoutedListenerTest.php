@@ -30,6 +30,9 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Email\IntakeLog;
 use OCA\Dossiq\Service\Intake\ChannelIntake;
 use OCA\Dossiq\Service\Intake\MessageFacts;
+use OCA\Dossiq\Service\Intake\RoutedFilesFiling;
+use OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver;
+use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
@@ -106,6 +109,9 @@ interface ChannelIntakeObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Intake\MessageFacts
  * @uses \OCA\Dossiq\Service\CommunicationChannel
  * @uses \OCA\Dossiq\Listener\Support\EventGetters
+ * @uses \OCA\Dossiq\Service\Intake\RoutedFilesFiling
+ * @uses \OCA\Dossiq\Service\Intake\RoutedMessage
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class IntakeMessageRoutedListenerTest extends TestCase {
 
@@ -241,7 +247,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 *
 	 * @return ChannelIntake The intake.
 	 */
-	private function intake(?ChannelIntakeObjectServiceStub $service = null): ChannelIntake {
+	private function intake(?ChannelIntakeObjectServiceStub $service = null, ?RoutedFilesFiling $files = null): ChannelIntake {
 		$service = ($service ?? $this->objectService());
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getObjectService')->willReturn($service);
@@ -305,6 +311,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 			// REAL facts over the SAME date double the assertions read through.
 			// Only the wiring line moved when they were split out.
 			facts: new MessageFacts($dates),
+			files: $files,
 		);
 	}//end intake()
 
@@ -314,10 +321,11 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 	 * @param array<string, mixed> $overrides Message fields to override.
 	 * @param array<string, mixed> $payload   The rule's mapped payload.
 	 * @param string               $uuid      The integriq message uuid.
+	 * @param array<int, mixed>    $files     The files integriq hands over.
 	 *
 	 * @return IntakeMessageRoutedEvent The event.
 	 */
-	private function event(array $overrides = [], array $payload = [], string $uuid = 'im-1'): IntakeMessageRoutedEvent {
+	private function event(array $overrides = [], array $payload = [], string $uuid = 'im-1', array $files = []): IntakeMessageRoutedEvent {
 		$message = ($overrides + [
 			'channelId' => 'teams',
 			'externalId' => 'teams-msg-9',
@@ -330,7 +338,7 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 			message: $message,
 			targetSchema: 'case',
 			targetPayload: ($payload + ['caseType' => 'ct-mor']),
-			files: [],
+			files: $files,
 			messageUuid: $uuid,
 			ruleName: 'Meldingen via Teams',
 		);
@@ -363,7 +371,9 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 		$this->assertCount(1, ($this->written['case'] ?? []));
 		$case = $this->written['case'][0];
 		$this->assertSame('ct-mor', $case['caseType']);
-		$this->assertSame('teams', $case['intakeChannel']);
+		// The case's intakeChannel enum has no word for integriq's 'teams'
+		// channel, so it reads 'other'; the channel id stays on the intake log (#9371).
+		$this->assertSame('other', $case['intakeChannel']);
 		$this->assertSame('2026-09-18', $case['startDate']);
 		$this->assertSame(
 			'2026-09-18T08:30:00+00:00',
@@ -551,6 +561,89 @@ class IntakeMessageRoutedListenerTest extends TestCase {
 
 		$this->assertNull($event->getCreatedRef());
 	}//end testTheListenerNeverThrows()
+
+	/**
+	 * The files filer over a documents writer that records what it is asked to write.
+	 *
+	 * @param array<int, array<string, mixed>> $uploads Receives each upload.
+	 *
+	 * @return RoutedFilesFiling The filer.
+	 */
+	private function filer(array &$uploads): RoutedFilesFiling {
+		$documents = $this->createMock(originalClassName: CaseDocumentsService::class);
+		$documents->method('uploadDocument')->willReturnCallback(
+			static function (string $caseId, string $fileName, string $content, array $metadata) use (&$uploads): array {
+				$uploads[] = ['case' => $caseId, 'name' => $fileName, 'content' => $content, 'metadata' => $metadata];
+
+				return ['id' => 'doc-' . count($uploads)];
+			}
+		);
+		$types = $this->createMock(originalClassName: DocumentTypeResolver::class);
+		$types->method('resolve')->willReturn('');
+
+		return new RoutedFilesFiling(
+			documents: $documents,
+			types: $types,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+	}//end filer()
+
+	/**
+	 * The document sent from Word is filed on the permit case it opened (REQ-CRS-25).
+	 *
+	 * @return void
+	 */
+	public function testTheMessagesFilesAreFiledOnTheCaseItOpens(): void {
+		$uploads = [];
+		$event = $this->event(
+			overrides: ['channelId' => 'office-document', 'externalId' => 'sha-1', 'text' => 'Aanvraag dakkapel'],
+			files: [
+				['name' => 'Aanvraag dakkapel.docx', 'mime' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'size' => 4, 'content' => 'PK..'],
+			]
+		);
+		$this->listener($this->intake(files: $this->filer($uploads)))->handle($event);
+
+		$this->assertSame('case-1', $event->getCreatedRef());
+		$this->assertCount(1, $uploads);
+		$this->assertSame('case-1', $uploads[0]['case']);
+		$this->assertSame('Aanvraag dakkapel.docx', $uploads[0]['name']);
+		$this->assertSame('PK..', $uploads[0]['content']);
+		$this->assertSame('incoming', $uploads[0]['metadata']['direction']);
+		$this->assertSame('Bijlage', $uploads[0]['metadata']['informatieobjecttype']);
+		$this->assertSame(['office-document'], $uploads[0]['metadata']['keywords']);
+		$this->assertSame('Aanvraag dakkapel', $uploads[0]['metadata']['description']);
+	}//end testTheMessagesFilesAreFiledOnTheCaseItOpens()
+
+	/**
+	 * A second delivery answers the first case and files nothing a second time.
+	 *
+	 * @return void
+	 */
+	public function testASecondDeliveryFilesNothingTwice(): void {
+		$uploads = [];
+		$files = [['name' => 'foto.jpg', 'mime' => 'image/jpeg', 'size' => 3, 'content' => 'jpg']];
+		$listener = $this->listener($this->intake(files: $this->filer($uploads)));
+		$listener->handle($this->event(uuid: 'im-1', files: $files));
+		$listener->handle($this->event(uuid: 'im-2', files: $files));
+
+		$this->assertCount(1, ($this->written['case'] ?? []));
+		$this->assertCount(1, $uploads);
+	}//end testASecondDeliveryFilesNothingTwice()
+
+	/**
+	 * A refused message files nothing anywhere.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMessageFilesNothing(): void {
+		$this->caseTypeExists = false;
+		$uploads = [];
+		$this->listener($this->intake(files: $this->filer($uploads)))->handle(
+			$this->event(files: [['name' => 'a.pdf', 'mime' => 'application/pdf', 'size' => 1, 'content' => 'x']])
+		);
+
+		$this->assertSame([], $uploads);
+	}//end testARefusedMessageFilesNothing()
 
 	/**
 	 * A service account that runs the operation as whoever is signed in.

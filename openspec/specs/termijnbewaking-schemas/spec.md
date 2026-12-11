@@ -198,10 +198,10 @@ computes `endDateCurrent` SHALL stay case data, as REQ-TOT-002 requires;
 only the day it lands on SHALL be rolled.
 
 #### Scenario: The bezwaar term lands on Koningsdag
-@e2e exclude unit fixture pair on the seeded calendar; ObjectionTermSchedulerTest
+@e2e exclude unit fixture pair on the seeded calendar; ObjectionTermDatesTest
 
 - **GIVEN** a bekendmaking six weeks before 27 April
-- **WHEN** `ObjectionTermScheduler::computeTermijn()` runs with the roll on
+- **WHEN** `ObjectionTermDates::computeTermijn()` runs with the roll on
 - **THEN** the bezwaar term SHALL end on the next ordinary day
 - **AND** the reminder a week earlier SHALL also land on an ordinary day
 
@@ -220,7 +220,7 @@ only the day it lands on SHALL be rolled.
 - **AND** the same SHALL hold when an unused remainder is taken off
 
 #### Scenario: A term without the roll is unchanged
-@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and ObjectionTermSchedulerTest
+@e2e exclude `rollToWorkingDay` is not on a definition until `terms-on-the-engine-calendar` lands, so the off half of every fixture pair is a unit case; TermijnTimerRollTest and ObjectionTermDatesTest
 
 - **GIVEN** a definition with `rollToWorkingDay` false
 - **WHEN** any of the three paths computes a date
@@ -288,11 +288,11 @@ counting mode. A flag alone SHALL NOT stand in for the size.
 - **THEN** the case SHALL record the term as met with no overrun
 
 #### Scenario: The complaint acknowledgement keeps its dates
-@e2e exclude behaviour parity over the existing service, asserted in tests/Unit/Service/ComplaintServiceTest.php
+@e2e exclude the acknowledgement term is the case type's declaration, read on the case (REQ-CMP-CT-10); asserted in tests/vitest/complaintSideColumnBoard.spec.js. ComplaintService and its private constant retired (complaints-are-a-case-type 3.2)
 
-- **GIVEN** a complaint case
-- **WHEN** its acknowledgement deadline is computed from the declaration
-- **THEN** the date SHALL be the one the private constant produces today
+- **GIVEN** a case of the `klacht-behandeling` case type
+- **WHEN** its acknowledgement term is read
+- **THEN** it SHALL be the case type's declared `acknowledgementTerm`, materialised on the case
 
 #### Scenario: The overrun is reportable
 @e2e exclude asserted in tests/Unit/Service/Term/FirstResponseOutcomeTest.php::testTheOverrunIsReportedFromTheStoredNumbers
@@ -459,3 +459,14 @@ counting their declarations name.
 - **WHEN** the work queue scores it
 - **THEN** its days until the deadline SHALL be 2
 
+### Requirement: An administrator maintains the working calendar in one place (REQ-CRS-20)
+
+An administrator SHALL maintain the working days and closure days on one settings page. A closure day added there SHALL count as a non-working day in the next term computed by any part of dossiq.
+
+Rows: `8.12` (dossiq matrix).
+
+#### Scenario: A local closure day
+@e2e exclude changes the national working calendar every suite reads; covered by tests/Unit/Service/WorkingDaysAreAdministeredTest.php and tests/vitest/workingCalendarInOnePlace.spec.js
+- **GIVEN** an administrator who adds 2 January as a closure day
+- **WHEN** a five working day term starts on 31 December
+- **THEN** the term skips 2 January

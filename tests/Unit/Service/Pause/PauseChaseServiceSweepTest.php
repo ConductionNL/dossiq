@@ -52,6 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\Pause\PauseReason
  * @uses \OCA\Dossiq\Service\Pause\PauseStep
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PauseChaseServiceSweepTest extends TestCase {
 	use MakesCaseDateNormaliser;

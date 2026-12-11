@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Starts a case of another case type from a case and links the two.
@@ -45,7 +46,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class RelatedCaseStarter implements RelatedCaseStarterInterface {
 
@@ -74,8 +75,9 @@ class RelatedCaseStarter implements RelatedCaseStarterInterface {
 	 *
 	 * @throws RuntimeException On a refusal, named by its code.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
+	#[Override]
 	public function start(string $caseId, string $caseType, string $title = ''): array {
 		$caseType = trim($caseType);
 		if ($caseType === '') {

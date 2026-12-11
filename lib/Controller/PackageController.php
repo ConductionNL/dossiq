@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IUserSession;
 /**
  * The shipped package catalogue and the on-request install.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageController extends Controller {
 
@@ -72,7 +72,7 @@ class PackageController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [...] }`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-01-case-types-by-package/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
+	 * @spec openspec/specs/case-types/spec.md#requirement-every-user-can-read-the-names-of-the-shipped-packages
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -110,7 +110,7 @@ class PackageController extends Controller {
 	 *
 	 * @return JSONResponse The installer's outcome.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function install(string $id): JSONResponse {

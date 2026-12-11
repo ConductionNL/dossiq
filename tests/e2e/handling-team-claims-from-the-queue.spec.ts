@@ -4,8 +4,8 @@
  *
  * A member of a case type's handling team opens an unclaimed case of that type
  * and claims it from the queue. The member holds no admin rights: the read
- * comes from the case type naming `behandelaars` as its handling team, the
- * branch of CaseAccessGuard::hasCaseReadAccess this change added.
+ * comes from the case type naming `behandelaars` as its handling team, which
+ * OpenRegister answers from the case schema's declared read rules.
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -68,7 +68,9 @@ test.describe('A handling team member claims an unclaimed case from the queue', 
 		await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
 
 		await page.goto(`/apps/${REGISTER}/queue`, PAGE_LOAD)
-		const row = page.locator('tbody tr').filter({ hasText: title })
+		// The queue draws its rows as a table or as the object list, whichever view the
+		// reader last chose; both carry the row actions menu as their last button.
+		const row = page.locator('tbody tr, .cn-object-list__item').filter({ hasText: title })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 
 		await row.locator('button').last().click()

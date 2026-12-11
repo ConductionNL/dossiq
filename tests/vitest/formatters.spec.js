@@ -73,8 +73,14 @@ describe('the caseTitle formatter', () => {
 	})
 
 	it('shows a dash rather than an empty cell for a missing reference', () => {
-		expect(formatters.caseTitle('')).toBe('-')
-		expect(formatters.caseTitle(undefined)).toBe('-')
+		expect(formatters.caseTitle('', {}, undefined, undefined, undefined)).toBe('-')
+		expect(formatters.caseTitle(undefined, {}, undefined, undefined, undefined)).toBe('-')
+	})
+
+	it('leaves a missing reference out of a row template, separator and all (#5310)', () => {
+		expect(formatters.caseTitle('', {})).toBe('')
+		expect(formatters.statusTypeName(undefined, {})).toBe('')
+		expect(formatters.caseTypeName(null, {})).toBe('')
 	})
 
 	it('keeps the raw id, so the View case action still has a uuid to push', () => {
@@ -167,6 +173,10 @@ describe('the case type list formatters', () => {
 		expect(formatters.draftState(true)).toBe('Draft')
 		expect(formatters.draftState(false)).toBe('Published')
 		expect(formatters.draftState(undefined)).toBe('Published')
+		// A replaced version, listed under All versions, is not Published (#5833).
+		expect(formatters.draftState(false, { supersededBy: 'ct-v2' })).toBe('Replaced')
+		expect(formatters.draftState(false, { supersededBy: null })).toBe('Published')
+		expect(formatters.draftState(true, { supersededBy: 'ct-v2' })).toBe('Draft')
 	})
 })
 

@@ -165,7 +165,9 @@ test.describe('Case timeline — one history, in the sidebar', () => {
 		// on a Dutch instance.
 		const actionSelect = sidebar.locator('.cn-audit-filters__select').first()
 		await expect(actionSelect).toBeVisible({ timeout: 15_000 })
-		await actionSelect.click()
+		// Open it on its combobox: a click on the wrapper's centre lands beside
+		// the toggle and leaves the dropdown shut.
+		await actionSelect.getByRole('combobox').first().click()
 
 		// NcEllipsisedOption splits an option's label across elements, so match
 		// the option by its TEXT rather than by an accessible name that the

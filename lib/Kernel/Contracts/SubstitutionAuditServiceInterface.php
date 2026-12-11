@@ -49,4 +49,17 @@ interface SubstitutionAuditServiceInterface {
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
 	public function getActionsForSubstitution(string $substitutionId): array;
+
+	/**
+	 * Stamp a capacity entry on a case if the actor acted under substitution.
+	 *
+	 * @param string $caseId  The case being worked on.
+	 * @param string $actorId The acting user id.
+	 * @param string $action  A short action label (e.g. "task-completed").
+	 *
+	 * @return array<string, mixed>|null The stamped entry, or null when own work.
+	 *
+	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md#requirement-actions-performed-under-substitution-must-carry-a-capacity-audit-trail
+	 */
+	public function stampIfSubstituted(string $caseId, string $actorId, string $action): ?array;
 }//end interface

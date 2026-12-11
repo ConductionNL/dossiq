@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Doorlooptijd\CaseTypeThroughputCalculator;
 use OCA\Dossiq\Service\Doorlooptijd\DeadlineComplianceCalculator;
 use OCA\Dossiq\Service\Doorlooptijd\NormAverage;
 use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
+use Override;
 
 /**
  * Computes throughput-time metrics for the case dashboard.
@@ -87,6 +88,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-doorlooptijd-dashboard/tasks.md#T01
 	 */
+	#[Override]
 	public function getMetrics(array $params): array {
 		$caseTypeFilter = $this->stringParam(params: $params, key: 'caseType');
 		$period = ($this->stringParam(params: $params, key: 'period') ?? '12m');
@@ -143,7 +145,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @return string|null The date as `Y-m-d`, or null when there is no (valid) window.
 	 *
-	 * @spec openspec/changes/lead-time-breakdown-closed-within/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	public function closedOnOrAfter(?string $within, ?DateTimeImmutable $today = null): ?string {
 		if ($within === null || preg_match('/^(\d+)([dm])$/', $within, $match) !== 1) {
@@ -194,6 +196,7 @@ class DoorlooptijdService implements DoorlooptijdServiceInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-csv/spec.md#requirement-the-processing-time-figures-download-as-csv
 	 */
+	#[Override]
 	public function getMonthlyRows(array $params): array {
 		$caseTypeFilter = null;
 		if (isset($params['caseType']) === true && is_string($params['caseType']) === true && $params['caseType'] !== '') {

@@ -46,6 +46,7 @@ use OCP\IGroupManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * The platform admin check and the audit anchor for the tenant boundary.
@@ -92,6 +93,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function isPlatformAdmin(string $userId): bool {
 		return $this->groupManager->isAdmin($userId);
 	}//end isPlatformAdmin()
@@ -115,8 +117,9 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @return bool True when the anchor exists afterwards.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
+	#[Override]
 	public function ensureAuditAnchor(string $organisationUuid): bool {
 		$uuid = trim($organisationUuid);
 		$objectService = $this->getObjectService();
@@ -139,7 +142,7 @@ class TenantService implements TenantServiceInterface {
 	 *
 	 * @return bool True when the anchor exists afterwards.
 	 *
-	 * @spec openspec/changes/tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation/specs/tenant-organisation-boundary/spec.md
 	 */
 	private function writeAnchor(object $objectService, string $uuid): bool {
 		$organisation = $this->organisations->findOrganisation(uuid: $uuid);

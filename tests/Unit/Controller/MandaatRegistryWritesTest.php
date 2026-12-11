@@ -29,6 +29,7 @@ use LogicException;
 use OCA\Dossiq\Controller\MandaatRegistryController;
 use OCA\Dossiq\Controller\OrganisatieRolController;
 use OCA\Dossiq\Service\Mandaat\MandaatRegistryService;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -136,8 +137,12 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateAnswers200(string $class, string $create, string $update, string $key): void {
+		$this->registry->method('list')->with($key)->willReturn(
+			[['@self' => ['id' => 'other'], 'naam' => 'Ander'], ['@self' => ['id' => 'obj-1'], 'id' => 'obj-1', 'naam' => 'Burgemeester', 'niveau' => 3]]
+		);
+		// The body is laid over the stored fields: what it leaves out is kept, never nulled.
 		$this->registry->expects($this->once())->method('save')
-			->with($key, ['naam' => 'Wethouder', 'actief' => true], 'obj-1')
+			->with($key, ['naam' => 'Wethouder', 'niveau' => 3, 'actief' => true], 'obj-1')
 			->willReturn(['id' => 'obj-1']);
 
 		$response = $this->controller($class)->$update('obj-1');
@@ -179,6 +184,7 @@ class MandaatRegistryWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherFailureIsALogged500(string $class, string $create, string $update, string $key): void {
+		$this->registry->method('list')->willReturn([['@self' => ['id' => 'obj-1']]]);
 		$this->registry->method('save')->willThrowException(new LogicException('db gone'));
 		$this->logger->expects($this->once())->method('error')->with(
 			'Failed to save mandate registry object (' . $key . '): db gone',
@@ -190,4 +196,49 @@ class MandaatRegistryWritesTest extends TestCase {
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		$this->assertSame(['message' => 'Failed to save: db gone'], $response->getData());
 	}//end testAnyOtherFailureIsALogged500()
+	/**
+	 * An update of an id the registry does not hold answers 404 and saves nothing.
+	 *
+	 * The save upserts: without this check a made-up id was created under that id.
+	 *
+	 * @dataProvider writes
+	 *
+	 * @param string $class   Controller class.
+	 * @param string $create  Create method.
+	 * @param string $update  Update method.
+	 * @param string $key     Schema config key.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateOfAnUnknownIdIs404(string $class, string $create, string $update, string $key): void {
+		$this->registry->method('list')->with($key)->willReturn([['@self' => ['id' => 'obj-2']]]);
+		$this->registry->expects($this->never())->method('save');
+
+		$response = $this->controller($class)->$update('obj-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Not found'], $response->getData());
+	}//end testAnUpdateOfAnUnknownIdIs404()
+
+	/**
+	 * A body the schema refuses answers 422 with the reason, and is not logged as a failure.
+	 *
+	 * @dataProvider writes
+	 *
+	 * @param string $class  Controller class.
+	 * @param string $create Create method.
+	 *
+	 * @return void
+	 */
+	public function testASchemaRefusalIs422(string $class, string $create): void {
+		$this->registry->method('save')->willThrowException(
+			new ValidationException('The required property (roleName) is missing.')
+		);
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller($class)->$create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame(['message' => 'The required property (roleName) is missing.'], $response->getData());
+	}//end testASchemaRefusalIs422()
 }//end class

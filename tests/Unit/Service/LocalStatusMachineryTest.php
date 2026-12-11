@@ -28,10 +28,11 @@
  *    table constant (`const *TRANSITIONS =` / `const *VALID_STATUSES =`)
  *    must sit in ALLOWED_TABLES with the reason it may. Everything else
  *    rides the engine.
- * 3. A DECLARED LIFECYCLE AGREES WITH ITS SERVICE. The complaint schema's
- *    x-openregister-lifecycle must mirror ComplaintService::TRANSITIONS
- *    edge for edge in BOTH register manifests, so the Dutch-versus-English
- *    drift this change fixed cannot reopen quietly.
+ * 3. A DECLARED LIFECYCLE NAMES ONLY ITS ENUM'S STATES. The complaint
+ *    schema's x-openregister-lifecycle (the record-import source since
+ *    ComplaintService retired, complaints-are-a-case-type 3.2) names only
+ *    states of its status enum in BOTH register manifests, so the
+ *    Dutch-versus-English drift this change fixed cannot reopen quietly.
  *
  * WHAT THIS CANNOT SEE. The check is per file and lexical. A machine hidden
  * behind indirection passes; the per-surface unit tests carry the finer
@@ -48,14 +49,13 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/case-status-onto-engine-lifecycle/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\ComplaintService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -91,10 +91,8 @@ class LocalStatusMachineryTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED_TABLES = [
-		'lib/Service/StateMachineService.php' => 'the AWB beschikking legal machine with content immutability and immutable stateMachineLog records; termijnbewaking-op-engine-timers 2.2 keeps it explicitly and moves only the cron trigger.',
 		'lib/Service/CaseDocuments/InformatieobjectStatusLifecycle.php' => 'the ZGW/DRC-mandated document status canon; also declared on the document schema lifecycle. This file is the single definition.',
 		'lib/Service/CaseDocumentsService.php' => 're-exports of the InformatieobjectStatusLifecycle canon for existing callers; declares no machine of its own.',
-		'lib/Service/ComplaintService.php' => 'agrees edge for edge with the complaint schema x-openregister-lifecycle (asserted below); thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
 		'lib/Service/Consultation/ConsultationStatusRules.php' => 'moved out of ConsultationService (method-decomposition slice 8y); agrees with the consultation schema x-openregister-lifecycle; thinning onto OR TransitionEngine is staged in case-status-onto-engine-lifecycle tasks 5.1.',
 		'lib/Service/AdviceService.php' => 'membership check beside AdviceAuthorizationGuard (domain authz); the declared adviesAanvraag lifecycle agrees; thinning follows termijnbewaking-op-engine-timers 2.5 (the expiry timer) per case-status-onto-engine-lifecycle tasks 5.3.',
 		'lib/Service/Grant/GrantService.php' => 'subsidy process domain machine without a declared schema lifecycle yet;'
@@ -189,30 +187,17 @@ class LocalStatusMachineryTest extends TestCase {
 	}//end testTheAllowlistCarriesNoStaleEntries()
 
 	/**
-	 * 🔴 THE COMPLAINT DECLARATION MIRRORS THE SERVICE TABLE, IN BOTH
+	 * 🔴 THE COMPLAINT DECLARATION NAMES ONLY ENUM STATES, IN BOTH
 	 * MANIFESTS.
 	 *
 	 * The complaint x-openregister-lifecycle once carried Dutch state names
 	 * against an English enum: a declared machine naming states the enum
-	 * forbids, dead as written. This pins the fix: the declared edge set
-	 * equals ComplaintService::TRANSITIONS, and every declared state is an
-	 * enum member, in dossiq_register.json AND dossiq_mock_register.json
-	 * (the mock duplicates every slug).
+	 * forbids, dead as written. This pins the fix: every declared state is an
+	 * enum member and the lifecycle declares edges, in dossiq_register.json
+	 * AND dossiq_mock_register.json (the mock duplicates every slug).
+	 * ComplaintService and its table retired (complaints-are-a-case-type 3.2).
 	 */
-	public function testTheComplaintLifecycleMirrorsTheServiceTable(): void {
-		$constant = new \ReflectionClassConstant(ComplaintService::class, 'TRANSITIONS');
-		$table = $constant->getValue();
-		self::assertIsArray($table);
-
-		$serviceEdges = [];
-		foreach ($table as $from => $tos) {
-			foreach ($tos as $to) {
-				$serviceEdges[] = $from . ' -> ' . $to;
-			}
-		}
-
-		sort($serviceEdges);
-
+	public function testTheComplaintLifecycleNamesOnlyEnumStates(): void {
 		$root = dirname(__DIR__, 3);
 		$manifests = [
 			'lib/Settings/dossiq_register.json',
@@ -242,14 +227,7 @@ class LocalStatusMachineryTest extends TestCase {
 				}
 			}
 
-			sort($declaredEdges);
-
-			self::assertSame(
-				$serviceEdges,
-				$declaredEdges,
-				'The declared complaint lifecycle and ComplaintService::TRANSITIONS drifted apart in ' . $manifest
-				. '. They must agree edge for edge until the table is thinned onto OR TransitionEngine (staged tasks 5.1).'
-			);
+			self::assertNotSame([], $declaredEdges, 'The complaint lifecycle declares no transition in ' . $manifest);
 
 			foreach (array_unique($declaredStates) as $state) {
 				self::assertContains(
@@ -260,7 +238,7 @@ class LocalStatusMachineryTest extends TestCase {
 				);
 			}
 		}//end foreach
-	}//end testTheComplaintLifecycleMirrorsTheServiceTable()
+	}//end testTheComplaintLifecycleNamesOnlyEnumStates()
 
 	/**
 	 * Locate the complaint schema node in a register manifest.

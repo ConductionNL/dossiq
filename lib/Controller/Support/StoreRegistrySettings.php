@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
  * The store registry connection in the app config.
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class StoreRegistrySettings {
 
@@ -43,7 +43,7 @@ class StoreRegistrySettings {
 	 * @param IAppConfig                         $appConfig App config store holding the registry connection.
 	 * @param ConfiguredRegistryServiceInterface $registry  Records the Store card's status.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -61,7 +61,7 @@ class StoreRegistrySettings {
 	 * @return array{registryUrl: string, registryRegister: string, registryTokenSet: bool} The connection, minus the token value.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function read(): array {
 		return [
@@ -92,7 +92,7 @@ class StoreRegistrySettings {
 	 * @return void
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function save(mixed $url, mixed $register, mixed $token): void {
 		if (is_string($url) === true) {

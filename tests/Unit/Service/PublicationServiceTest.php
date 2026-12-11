@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * ObjectService stub matching the named-argument signatures used by PublicationService.
@@ -259,7 +260,9 @@ class PublicationServiceTest extends TestCase {
 		$this->assertSame(expected: 'requested', actual: $result['delivery']['status']);
 		$this->assertSame(expected: 'evt-42', actual: $result['delivery']['eventId']);
 		$this->assertSame(expected: 2, actual: $result['delivery']['matchedSubscriptions']);
-		$this->assertNotSame(expected: '', actual: (string)$result['delivery']['correlationId']);
+		// dossiq#3186: the case uuid is the correlation id, which integriq keeps as call_log.traceId.
+		$this->assertSame(expected: 'c1', actual: (string)$result['delivery']['correlationId']);
+		$this->assertSame(expected: 'c1', actual: $dispatched->getCorrelationId());
 		$this->assertSame(
 			expected: $result['delivery']['correlationId'],
 			actual: $saved['publications'][0]['delivery']['correlationId']
@@ -346,4 +349,40 @@ class PublicationServiceTest extends TestCase {
 		$this->expectException(exception: \RuntimeException::class);
 		$this->service->publish('c1', ['channel' => 'website']);
 	}//end testPublishThrowsWhenObjectServiceMissing()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without integriq's delivery event the delivery is refused, logged, and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testPublishRecordsRefusalWhenIntegriqIsAbsent(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === '\\OCA\\Integriq\\Event\\DeliveryRequestedEvent' ? false : \class_exists($class, $autoload)));
+		$objectService = $this->createMock(originalClassName: PublicationObjectServiceStub::class);
+		$objectService->method('find')->willReturn(['id' => 'c1']);
+		$objectService->method('saveObject')->willReturnArgument(0);
+		$this->settingsService->method('getObjectService')->willReturn($objectService);
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Publication delivery refused: integriq is not installed',
+			['app' => 'dossiq', 'caseId' => 'c1', 'channel' => 'gemeenteblad']
+		);
+		$service = new PublicationService(settingsService: $this->settingsService, eventDispatcher: $this->eventDispatcher, logger: $logger);
+
+		$result = $service->publish('c1', ['channel' => 'gemeenteblad']);
+
+		$this->assertSame(expected: 'refused', actual: $result['delivery']['status']);
+		$this->assertSame(expected: 'integriq_not_installed', actual: $result['delivery']['reason']);
+		$this->assertSame(expected: ['status', 'reason', 'requestedAt'], actual: array_keys($result['delivery']));
+	}//end testPublishRecordsRefusalWhenIntegriqIsAbsent()
 }//end class

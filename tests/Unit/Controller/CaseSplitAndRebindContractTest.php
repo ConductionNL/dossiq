@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseRebindController;
 use OCA\Dossiq\Controller\CaseSplitController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseRebindService;
 use OCA\Dossiq\Service\Cases\CaseSplitExecutor;
 use OCP\AppFramework\Http;
@@ -57,7 +57,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Controller\CaseSplitController
  * @covers \OCA\Dossiq\Controller\CaseRebindController
- * @uses \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  * @uses \OCA\Dossiq\Service\CaseRebindService
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitExecutor
  * @uses \OCA\Dossiq\Service\Cases\CaseSplitFields
@@ -92,7 +92,7 @@ class CaseSplitAndRebindContractTest extends TestCase {
 	/**
 	 * The split controller over a guard with this verdict.
 	 *
-	 * @param bool                  $mayMutate What CaseAccessGuard answers.
+	 * @param bool                  $mayMutate What CaseAccessQuestion answers.
 	 * @param array<int, string>    $parts     What the executor says may be divided.
 	 * @param IUserSession|null     $session   The session, or a default handler.
 	 *
@@ -103,8 +103,8 @@ class CaseSplitAndRebindContractTest extends TestCase {
 		array $parts = ['documents', 'parties'],
 		?IUserSession $session = null,
 	): CaseSplitController {
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayMutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayMutate);
 
 		$executor = $this->createMock(CaseSplitExecutor::class);
 		$executor->method('divisibleParts')->willReturn($parts);
@@ -193,7 +193,7 @@ class CaseSplitAndRebindContractTest extends TestCase {
 			appName: 'dossiq',
 			request: $this->createMock(IRequest::class),
 			rebind: $service,
-			accessGuard: $this->createMock(CaseAccessGuard::class),
+			accessGuard: $this->createMock(CaseAccessQuestion::class),
 			userSession: $this->session($uid),
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -267,8 +267,8 @@ class CaseSplitAndRebindContractTest extends TestCase {
 			static fn (string $name, mixed $default = null): mixed => ($body[$name] ?? $default)
 		);
 
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId, \OCP\IUser $user): bool => ($user->getUID() === 'coord')
 		);
 

@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-step-has-its-own-what-now-card-req-cmp-ct-04
  */
 
 declare(strict_types=1);
@@ -113,7 +113,8 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 		$this->assertTrue(condition: ($schemas['case']['properties']['statusStage']['readOnly'] ?? false));
 		$calculation = ($schemas['case']['configuration']['x-openregister-calculations']['statusStage'] ?? []);
 		$this->assertTrue(condition: ($calculation['materialise'] ?? false), message: 'the case page reads the stage off the case it holds');
-		$this->assertSame(expected: ['prop' => '@ref.statusType.stage'], actual: ($calculation['expression'] ?? null));
+		// Coalesced to '': a bare null is an absent operand, and OpenRegister keeps the stored stage then.
+		$this->assertSame(expected: ['coalesce' => [['prop' => '@ref.statusType.stage'], '']], actual: ($calculation['expression'] ?? null));
 		$this->assertSame(
 			expected: ['statusRole', 'statusStage'],
 			actual: ($schemas['caseType']['properties']['nextStep']['properties']['field']['enum'] ?? null)
@@ -145,7 +146,7 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 	 */
 	public function testTheHearingReadsAsTheBoard(): void {
 		$stages = $this->complaintType()['nextStep']['stages'];
-		$nl     = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/l10n/nl.json'), true)['translations'];
+		$nl     = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/l10n/source/nl.json'), true)['translations'];
 
 		$hearing = $stages['hoorgesprek'];
 		$this->assertSame(expected: 'Wat nu? Stap 3: hoorgesprek', actual: $nl[$hearing['title']]);
@@ -172,8 +173,8 @@ class ComplaintStepsHaveTheirOwnNextStepTest extends TestCase {
 	 */
 	public function testEveryTextIsTranslated(): void {
 		$root = dirname(__DIR__, 3);
-		$en   = json_decode((string)file_get_contents($root . '/l10n/en.json'), true)['translations'];
-		$nl   = json_decode((string)file_get_contents($root . '/l10n/nl.json'), true)['translations'];
+		$en   = json_decode((string)file_get_contents($root . '/l10n/source/en.json'), true)['translations'];
+		$nl   = json_decode((string)file_get_contents($root . '/l10n/source/nl.json'), true)['translations'];
 		foreach ($this->complaintType()['nextStep']['stages'] as $stage => $card) {
 			$texts = array_merge([$card['title']], array_column($card['checklist'], 'label'), isset($card['after']) === true ? [$card['after']] : []);
 			foreach ($texts as $text) {

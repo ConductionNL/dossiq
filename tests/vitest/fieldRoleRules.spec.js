@@ -16,7 +16,7 @@
  *    comparison on one of these fields would make that sentence false while
  *    everything still looked right.
  *
- * @spec openspec/changes/field-rules-declared/specs/security-hardening/spec.md
+ * @spec openspec/specs/security-hardening/spec.md
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'

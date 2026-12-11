@@ -104,6 +104,38 @@ class CaseMergeStore {
 	}//end readCase()
 
 	/**
+	 * The case this one was merged into, read as the system, or ''.
+	 *
+	 * Following a merge chain needs only each link's `mergedInto`, and it is
+	 * followed for callers who cannot read the case: an applicant on the
+	 * public status page has no session, and the mail intake runs without a
+	 * user. Only the next id leaves this method, never the case.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return string The case it was merged into, or ''.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	public function mergedIntoOf(string $caseId): string {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->registerId();
+		$schema = $this->caseSchemaId();
+		if ($objectService === null || $register === '' || $schema === '') {
+			return '';
+		}
+
+		try {
+			$case = $this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $caseId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: case "' . $caseId . '" could not be read: ' . $e->getMessage());
+			return '';
+		}
+
+		return $this->referencedId(value: ($case['mergedInto'] ?? null));
+	}//end mergedIntoOf()
+
+	/**
 	 * Write a few fields onto a case, as the system.
 	 *
 	 * What a merge writes on a case (`mergedInto`, `mergeRelinked`) is
@@ -277,7 +309,7 @@ class CaseMergeStore {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function referencedId(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);

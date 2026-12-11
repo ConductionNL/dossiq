@@ -80,7 +80,7 @@ test.describe('Case map', () => {
 	 * zoom and the auto-fit are not claimed here.
 	 */
 	// @e2e openspec/specs/case-map-overview/spec.md#scenario-overview-01a-display-all-cases-on-map
-	test('the case map renders the Cases index in map view, a point as a pin and a shape as a path', async ({ page }) => {
+	test('the case map renders the Cases index in map view, a point as a marker and a shape as a path', async ({ page }) => {
 		const rows = [
 			{
 				id: 'e2e-overview-point',
@@ -111,14 +111,26 @@ test.describe('Case map', () => {
 			timeout: 30_000,
 		})
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
+		// CnMapWidget draws a point without a marker number as a status-coloured
+		// circle marker, an SVG path in the overlay pane like the polygon; only a
+		// numbered point or a configured icon becomes a `.leaflet-marker-icon`.
+		// A circle's path is drawn with arcs (`a`), a polygon's with lines only.
+		const shapes = page.locator('.leaflet-overlay-pane path.leaflet-interactive')
 		await expect(
-			page.locator('.leaflet-marker-pane .leaflet-marker-icon'),
-			'the point case is drawn as one marker, the unlocated case as none',
-		).toHaveCount(1, { timeout: 15_000 })
-		await expect(
-			page.locator('.leaflet-overlay-pane path.leaflet-interactive'),
+			shapes,
+			'the point and the polygon are drawn, the unlocated case is not',
+		).toHaveCount(2, { timeout: 15_000 })
+		const outlines = await shapes.evaluateAll((paths) =>
+			paths.map((p) => p.getAttribute('d') ?? ''),
+		)
+		expect(
+			outlines.filter((d) => /a/i.test(d)),
+			'the point case is drawn as one circle marker',
+		).toHaveLength(1)
+		expect(
+			outlines.filter((d) => !/a/i.test(d)),
 			'the polygon case is drawn as one shape',
-		).toHaveCount(1, { timeout: 15_000 })
+		).toHaveLength(1)
 	})
 })
 

@@ -24,7 +24,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/workflow-definition-model/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
  * Sorts, reads ids from and encodes workflow definition rows.
  *
  * @spec openspec/specs/workflow-definition-model/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DefinitionRows {
 
@@ -51,7 +51,7 @@ final class DefinitionRows {
 	 * @return array<int, array<string, mixed>> The versions, newest first.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function newestFirst(array $results): array {
 		$rows = $this->normalizedRows(results: $results);
@@ -74,7 +74,7 @@ final class DefinitionRows {
 	 * @return array<int, string> The ids.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function idsOf(array $rows): array {
 		$ids = [];
@@ -102,7 +102,7 @@ final class DefinitionRows {
 	 * @return array<string, mixed> The object ready to store.
 	 *
 	 * @spec openspec/specs/workflow-definition-model/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function withJsonEncoded(array $merged, array $jsonProperties): array {
 		foreach ($jsonProperties as $property) {
@@ -121,7 +121,7 @@ final class DefinitionRows {
 	 *
 	 * @return array<int, array<string, mixed>> The normalised rows.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function normalizedRows(array $results): array {
 		$rows = [];

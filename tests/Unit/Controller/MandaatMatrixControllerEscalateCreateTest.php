@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mandaat-matrix-03-escalation-engine/tasks.md
+ * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +32,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MandaatMatrixController;
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -49,6 +51,7 @@ use RuntimeException;
  * Unit tests for MandaatMatrixController::escalateCreate().
  *
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 
@@ -64,7 +67,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 	 *
 	 * @var MandaatEscalatieService|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private MandaatEscalatieService $escalation;
+	private CaseMandates $mandates;
 
 	/**
 	 * Current user session.
@@ -87,7 +90,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->escalation = $this->createMock(MandaatEscalatieService::class);
+		$this->mandates = $this->createMock(CaseMandates::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new MandaatMatrixController(
@@ -95,11 +98,12 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 			request: $this->request,
 			userSession: $this->userSession,
 			check: $this->createMock(MandaatCheckService::class),
-			escalation: $this->escalation,
+			escalation: $this->createMock(MandaatEscalatieService::class),
 			gebruik: $this->createMock(MandaatGebruikService::class),
 			import: $this->createMock(MandaatImportService::class),
 			settings: $this->createMock(SettingsService::class),
 			logger: $this->createMock(LoggerInterface::class),
+			held: $this->mandates,
 		);
 	}//end setUp()
 
@@ -136,7 +140,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 	 */
 	public function testAnonymousCallerIsRejectedAndServiceNeverRuns(): void {
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->escalation->expects($this->never())->method('createEscalatie');
+		$this->mandates->expects($this->never())->method('escalate');
 
 		$response = $this->controller->escalateCreate();
 
@@ -160,13 +164,14 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 		);
 
 		$created = [
-			'caseId' => 'Z/2026/1',
-			'status' => 'open',
-			'targetUserId' => 'bob',
+			'taskId' => 'task-1',
+			'act' => 'wmo-toekennen',
+			'candidateUsers' => ['bob'],
+			'candidateGroups' => [],
 		];
 
-		$this->escalation->expects($this->once())
-			->method('createEscalatie')
+		$this->mandates->expects($this->once())
+			->method('escalate')
 			->with('Z/2026/1', 'wmo-toekenning', 'alice', 'ceiling_exceeded')
 			->willReturn($created);
 
@@ -195,10 +200,10 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 			]
 		);
 
-		$this->escalation->expects($this->once())
-			->method('createEscalatie')
+		$this->mandates->expects($this->once())
+			->method('escalate')
 			->with('Z/2026/2', 'wmo-toekenning', 'alice', 'non_competent')
-			->willReturn(['status' => 'open']);
+			->willReturn(['taskId' => 'task-2', 'act' => 'wmo-toekennen', 'candidateUsers' => ['bob'], 'candidateGroups' => []]);
 
 		$response = $this->controller->escalateCreate();
 
@@ -213,7 +218,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 	public function testMissingRequiredFieldIsBadRequest(): void {
 		$this->authenticate();
 		$this->withBody(['caseId' => 'Z/2026/3']);
-		$this->escalation->expects($this->never())->method('createEscalatie');
+		$this->mandates->expects($this->never())->method('escalate');
 
 		$response = $this->controller->escalateCreate();
 
@@ -239,7 +244,7 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 			]
 		);
 
-		$this->escalation->method('createEscalatie')
+		$this->mandates->method('escalate')
 			->willThrowException(new RuntimeException('register not configured'));
 
 		$response = $this->controller->escalateCreate();
@@ -247,4 +252,22 @@ final class MandaatMatrixControllerEscalateCreateTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['message' => 'register not configured'], $response->getData());
 	}//end testServiceFailureBecomesBadRequest()
+
+	/**
+	 * A refusal (nobody holds the act, decidiq unreachable) answers with its own status and rule.
+	 *
+	 * @return void
+	 */
+	public function testARefusalAnswersWithItsStatus(): void {
+		$this->authenticate();
+		$this->withBody(['caseId' => 'Z/2026/5', 'decisionType' => 'toekenning', 'escalationReason' => 'ceiling_exceeded']);
+		$this->mandates->method('escalate')->willThrowException(
+			new RefusedException(rule: 'mandate-no-holder', sentence: 'Nobody holds the mandate for this decision, so it cannot be escalated.')
+		);
+
+		$response = $this->controller->escalateCreate();
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('mandate-no-holder', ((array)$response->getData())['error']);
+	}//end testARefusalAnswersWithItsStatus()
 }//end class

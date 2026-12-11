@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\ArchiveProcedureField
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class BrondatumArchiefValidatorTest extends TestCase {
 	use MakesZrcRuleGroup;

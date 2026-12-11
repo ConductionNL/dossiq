@@ -50,7 +50,7 @@ use UnexpectedValueException;
  * short-circuits on a recorded id, because not dispatching at all is cheaper
  * than dispatching and being told nothing changed.
  *
- * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+ * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 class DossiqEnsureCommitteeNode implements ICallFlowNode {
 
@@ -80,7 +80,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return void
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function __construct(
         private readonly CommitteeDelegationServiceInterface $delegation,
@@ -97,7 +97,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return string The namespaced node id.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function getId(): string {
         return 'dossiq.ensureCommittee';
@@ -110,7 +110,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return string The translated name.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function getDisplayName(): string {
         return $this->l10n->t('Register the advisory committee');
@@ -123,7 +123,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return string The translated description.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function getDescription(): string {
         return $this->l10n->t('Make sure the objection advisory committee is held as a governance body, and note its id on the objection.');
@@ -136,7 +136,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return string The icon name.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function getIcon(): string {
         return 'account-group';
@@ -151,7 +151,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @return boolean True when available in this scope.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function isAvailableForScope(int $scope): bool {
         return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
@@ -168,7 +168,7 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @throws UnexpectedValueException When the field name is blank.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
      */
     public function validateConfig(array $config): void {
         if (array_key_exists('committeeField', $config) === false) {
@@ -193,8 +193,8 @@ class DossiqEnsureCommitteeNode implements ICallFlowNode {
      *
      * @throws RuntimeException When the committee cannot be resolved or raised.
      *
-     * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md
-     * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+     * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
+     * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
      */
     public function execute(FlowNodeCall $call): array {
         $items = $call->items;

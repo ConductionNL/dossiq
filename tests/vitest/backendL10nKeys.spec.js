@@ -4,7 +4,7 @@
  *
  * The backend key scanner: which catalogue keys the server can translate, and
  * every t()/n() call whose key is not written at the call declared with where
- * its keys come from. It runs before any key leaves l10n/<lang>.json, so a key
+ * its keys come from. It runs before any key leaves l10n/source/<lang>.json, so a key
  * the server translates is never dropped.
  *
  * @spec FINISH-ORDER.md DECISIONS 29 Nov 2026 (fleet backend l10n catalogue size, option (a): a scanner for dynamically translated backend keys first)

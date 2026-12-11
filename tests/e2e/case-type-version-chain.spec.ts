@@ -37,9 +37,11 @@ import { expect, test } from '@playwright/test'
 import {
 	createObject,
 	getRequestToken,
+	listObjects,
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
@@ -117,12 +119,17 @@ test.describe('A case type carries its versions, and a case can move along them'
 				order: 1,
 			}),
 		)
-		await createObject(api, token, 'statusType', {
-			name: 'Afgehandeld',
-			caseType: versionOne,
-			order: 2,
-			isFinal: true,
-		})
+		const statusOneAfgehandeld = objectId(
+			await createObject(api, token, 'statusType', {
+				name: 'Afgehandeld',
+				caseType: versionOne,
+				order: 2,
+				isFinal: true,
+			}),
+		)
+		// A lifecycle on OpenRegister's edges (dossiq#8543), which a new
+		// version carries along with the statuses.
+		await seedLinearLifecycle(api, token, versionOne, [statusOneOntvangen, statusOneAfgehandeld])
 
 		runningCase = objectId(
 			await seedCase(api, token, {
@@ -334,6 +341,29 @@ test.describe('A case type carries its versions, and a case can move along them'
 				order: 3,
 			}),
 		)
+		// Status moves run on OpenRegister's edges: a status no transition of
+		// the case's lifecycle reaches is a state it refuses to enter
+		// ('lifecycle-off-edge-refused'). Give the new status its edge in
+		// version 2's own template (the copy the new version carried), from
+		// the status the move just landed the case in.
+		const landed = (await showObject(api, 'case', runningCase)).status
+		const templates = await listObjects(api, 'workflowTemplate', { caseType: versionTwo })
+		expect(templates.length, 'version 2 carries its own lifecycle template').toBeGreaterThan(0)
+		for (const template of templates) {
+			const transitions = typeof template.transitions === 'string'
+				? JSON.parse(template.transitions || '[]')
+				: (template.transitions ?? [])
+			transitions.push({
+				id: 'e2e-only-on-two',
+				label: `${RUN_PREFIX} naar Alleen in v2`,
+				fromStatus: landed,
+				toStatus: onlyOnTwo,
+				guards: [],
+			})
+			await updateObject(api, token, 'workflowTemplate', objectId(template), {
+				transitions: JSON.stringify(transitions),
+			})
+		}
 		// PATCH, not a read-modify-write PUT: OpenRegister answers the case's
 		// JSON-encoded `activity` decoded, and a PUT of that read is refused
 		// for its type. Only the status is the point here.

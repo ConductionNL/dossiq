@@ -38,7 +38,7 @@ use OCA\Dossiq\Controller\Support\IntakeFilingActs;
 use OCA\Dossiq\Controller\Support\ForwardActs;
 use OCA\Dossiq\Controller\Support\FilingChoices;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\FilterPipelineInterface;
 use OCA\Dossiq\Kernel\Contracts\InboundMailIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
@@ -71,6 +71,8 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Support\SessionUid
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
+ * @uses \OCA\Dossiq\Service\Email\InboundMessageRow
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 final class MailIntakeControllerCoverageTest extends TestCase {
 
@@ -105,9 +107,9 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $caseAccessGuard;
+	private CaseAccessQuestionInterface $caseAccessGuard;
 
 	/**
 	 * The session.
@@ -133,7 +135,7 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 		$this->bounce          = $this->createMock(originalClassName: BounceActionInterface::class);
 		$this->move            = $this->createMock(originalClassName: MoveActionInterface::class);
 		$this->intake          = $this->createMock(originalClassName: InboundMailIntakeInterface::class);
-		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 
 		$this->user = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('intaker');
@@ -385,7 +387,7 @@ final class MailIntakeControllerCoverageTest extends TestCase {
 	 */
 	public function testFileOnCaseWhoseSessionEndsBeforeTheCaseCheckIsUnauthenticated(): void {
 		$this->session->method('getUser')->willReturnOnConsecutiveCalls($this->user, null);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->intake->expects($this->never())->method('fileOnCase');
 
 		$response = $this->controller(defaultSession: false)

@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const php = fs.readFileSync(path.join(ROOT, 'lib/Prerequisites.php'), 'utf8')
 const tab = fs.readFileSync(path.join(ROOT, 'src/views/settings/tabs/PrerequisitesTab.vue'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 const block = (name) => php.slice(php.indexOf(`const ${name} = [`), php.indexOf('];', php.indexOf(`const ${name} = [`)))
 const reasons = ['EXTENSIONS', 'APPS_REQUIRED', 'APPS_OPTIONAL'].flatMap((name) => [...block(name).matchAll(/=> '([^']+)'/g)].map((m) => m[1]))

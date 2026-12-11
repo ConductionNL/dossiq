@@ -7,7 +7,7 @@
  * as label-left facts rows, the line on how it is set, and the override kept
  * on the card.
  *
- * @spec openspec/changes/priority-card-reads-like-the-board/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
  */
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
 import fs from 'fs'
@@ -31,7 +31,7 @@ const simple = buildProfiledManifest(
 ).pages.find((page) => page.id === 'CaseDetail').config
 
 const card = simple.widgets.find((widget) => widget.id === 'case-priority-card')
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqCase Prioriteit card', () => {
 	it('is a facts card with the priority as its header pill', () => {

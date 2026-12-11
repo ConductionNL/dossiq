@@ -8,7 +8,7 @@
  * the read-only notice, promoting asks nothing, and every act asks in the
  * order the boards draw it.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

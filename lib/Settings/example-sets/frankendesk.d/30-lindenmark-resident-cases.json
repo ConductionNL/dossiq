@@ -1,0 +1,831 @@
+{
+	"$comment": "Dossiq's part of La Frankendesk's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark, Ministerie van Burgerzaken en Binnenland), boards frankendesk/PtOverview, PtCase, PtMessages and PtDocuments: the cases of the example resident Noor Lindqvist (OpenRegister's cast, key noor), each with portalSubject her account and organisationPublicName the ministry. Install the case type package first: `occ dossiq:package:install burgerzaken` (Verhuizing doorgeven, Paspoort aanvragen, Uittreksel bevolkingsregister); every case type and status is found by a lookup, because the set loader cannot install a package and a published case type cannot be removed with the set. The inzage request uses woo-verzoek version 2, which ships on every install. Four cases: LM-2026-00871 her move to Lindelaan 12, in progress at Team Bevolkingsregister and waiting for a proof of the new address (board PtCase); LM-2026-00794 the passport she asked for on behalf of her daughter Ava, decided and ready at the desk; LM-2026-00652 her request to see the notes on the new desk policy, in progress at Team Openbaarheid; LM-2026-00512 her extract from the population register, issued 52 days ago. One open request for that proof (aanvullingsverzoek, due in four days), the board's 'Vraagt uw actie' row. Five documents as board PtDocuments lists them (the two receipts, the passport decision, the extract, and her own application for the move), as PDFs under frankendesk/. Each case carries its public history (timelineEntries, nl and en), as board PtCase's Verloop lists it. The teams are cast groups, each with an organisatieRol whose public name the portal shows as the case's handler. Dates are offsets from the install day; the boards' today is 5 December 2026. Her portal account, mandates and messages are portaliq's fragment of the same set. lm-concept-uittreksel is no case yet: Noor's saved, unsent application for an Uittreksel bevolkingsregister (two of its four parts answered), a draft she owns in the portal, which Mijn Lindenmark lists under Vraagt uw actie (board PtOverview: 'Maak uw aanvraag Uittreksel bevolkingsregister af'). Its title, case type and channel are the start action's defaults, which find it.",
+	"objects": [
+		{
+			"key": "lm-team-bevolkingsregister",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Bevolkingsregister",
+				"publicName": "Team Bevolkingsregister",
+				"description": "Inschrijvingen, verhuizingen en uittreksels uit het bevolkingsregister",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:bevolkingsregister.gid}}"
+			}
+		},
+		{
+			"key": "lm-team-reisdocumenten",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Reisdocumenten",
+				"publicName": "Team Reisdocumenten",
+				"description": "Paspoorten en identiteitskaarten",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:reisdocumenten.gid}}"
+			}
+		},
+		{
+			"key": "lm-team-openbaarheid",
+			"register": "dossiq",
+			"schema": "organisatieRol",
+			"data": {
+				"roleName": "Team Openbaarheid",
+				"publicName": "Team Openbaarheid",
+				"description": "Verzoeken om inzage en actieve openbaarmaking",
+				"roleType": "ambtelijk",
+				"ncGroupId": "{{cast:openbaarheid.gid}}"
+			}
+		},
+		{
+			"key": "lm-persoon-noor",
+			"register": "dossiq",
+			"schema": "brpPerson",
+			"data": {
+				"masterEntityRef": "6b766b00-0000-4000-8104-000000000001",
+				"citizenServiceNumber": "{{cast:noor.bsn}}",
+				"name": {
+					"givenNames": "{{cast:noor.firstNames}}",
+					"surname": "{{cast:noor.familyName}}"
+				},
+				"birth": {
+					"date": "{{cast:noor.birthDate}}"
+				},
+				"residence": {
+					"street": "{{cast:noor.address.street}}",
+					"houseNumber": "{{cast:noor.address.number}}",
+					"postcode": "{{cast:noor.address.postcode}}",
+					"city": "{{cast:noor.address.city}}"
+				},
+				"displayName": "{{cast:noor.displayName}}",
+				"description": ""
+			}
+		},
+		{
+			"key": "lm-zaak-verhuizing",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "LM-2026-00871",
+				"title": "Verhuizing doorgeven, Lindelaan 12",
+				"description": "Noor Lindqvist en haar dochter Ava verhuizen op 15 december 2026 van Kastanjehof 4 naar Lindelaan 12 in Lindenstad (huur, Woonstichting Linde). Het team wacht op een bewijs van het nieuwe adres, uiterlijk 9 december.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "person",
+				"requester": "{{object:lm-persoon-noor.id}}",
+				"initiatorDisplayName": "{{cast:noor.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:bevolkingsregister.gid}}",
+				"startDate": "{{date:-3}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-3 09:48}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-3 11:30}}"
+					}
+				],
+				"organisationPublicName": "Ministerie van Burgerzaken en Binnenland",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"receivedAt": "{{datetime:-3 09:48}}",
+				"currentStatusEnteredAt": "{{datetime:-3 11:30}}",
+				"lastActivityAt": "{{datetime:0 10:12}}",
+				"tags": [
+					"verhuizing"
+				],
+				"intakeAnswers": {
+					"wieVerhuist": "Noor Lindqvist en Ava Lindqvist",
+					"nieuwAdres": "Lindelaan 12, 1012 LD Lindenstad",
+					"verhuisdatum": "2026-12-15",
+					"oudAdres": "Kastanjehof 4, 1017 KH Lindenstad",
+					"huurOfKoop": "Huur, verhuurder Woonstichting Linde",
+					"bewijsVanHetAdres": "nog niet meegestuurd"
+				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "verhuizing-doorgeven"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-zaak-paspoort",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "LM-2026-00794",
+				"title": "Paspoort aanvragen, Ava Lindqvist",
+				"description": "Noor Lindqvist vraagt namens haar dochter Ava (12) een paspoort aan. Het paspoort ligt sinds het besluit klaar aan het loket op Burgerplein 1; ophalen binnen drie maanden.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-besluit-genomen}}",
+				"initiatorType": "person",
+				"requester": "{{object:lm-persoon-noor.id}}",
+				"initiatorDisplayName": "{{cast:noor.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:reisdocumenten.gid}}",
+				"startDate": "{{date:-11}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-11 14:20}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-10 09:05}}"
+					},
+					{
+						"status": "{{lookup:status-besluit-genomen}}",
+						"enteredAt": "{{datetime:-4 15:40}}"
+					}
+				],
+				"organisationPublicName": "Ministerie van Burgerzaken en Binnenland",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"receivedAt": "{{datetime:-11 14:20}}",
+				"currentStatusEnteredAt": "{{datetime:-4 15:40}}",
+				"lastActivityAt": "{{datetime:-4 15:40}}",
+				"tags": [
+					"reisdocument"
+				],
+				"intakeAnswers": {
+					"voorWie": "Ava Lindqvist, dochter (12)",
+					"grondslag": "ouderlijk gezag",
+					"document": "paspoort",
+					"pasfoto": "meegestuurd"
+				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "paspoort-aanvragen"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-besluit-genomen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Besluit genomen"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-zaak-inzage",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "LM-2026-00652",
+				"title": "Inzage in documenten: nota's over het nieuwe loketbeleid",
+				"description": "Noor Lindqvist vraagt inzage in de nota's en adviezen over het nieuwe loketbeleid van het ministerie (openingstijden en afspraken aan het loket), van 1 januari tot 1 november 2026.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "person",
+				"requester": "{{object:lm-persoon-noor.id}}",
+				"initiatorDisplayName": "{{cast:noor.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:openbaarheid.gid}}",
+				"startDate": "{{date:-25}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-25 19:40}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-7 10:00}}"
+					}
+				],
+				"organisationPublicName": "Ministerie van Burgerzaken en Binnenland",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"receivedAt": "{{datetime:-25 19:40}}",
+				"currentStatusEnteredAt": "{{datetime:-7 10:00}}",
+				"lastActivityAt": "{{datetime:-7 10:00}}",
+				"tags": [
+					"inzage"
+				],
+				"wooRequest": {
+					"onderwerp": "Nota's over het nieuwe loketbeleid",
+					"omschrijving": "De nota's en adviezen over het nieuwe loketbeleid (openingstijden en afspraken aan het loket), van 1 januari tot 1 november 2026.",
+					"periodeVan": "2026-01-01",
+					"periodeTot": "2026-11-01",
+					"origin": "portal",
+					"verzoekerNaam": "{{cast:noor.displayName}}",
+					"verzoekerEmail": "{{cast:noor.email}}"
+				},
+				"properties": [
+					{
+						"propertyDefinition": "{{lookup:veld-onderwerp}}",
+						"name": "onderwerp",
+						"value": "Nota's over het nieuwe loketbeleid"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerNaam}}",
+						"name": "verzoekerNaam",
+						"value": "{{cast:noor.displayName}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
+						"name": "verzoekerEmail",
+						"value": "{{cast:noor.email}}"
+					}
+				]
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"veld-onderwerp": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "onderwerp"
+					}
+				},
+				"veld-verzoekerNaam": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerNaam"
+					}
+				},
+				"veld-verzoekerEmail": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "verzoekerEmail"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-zaak-uittreksel",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"identifier": "LM-2026-00512",
+				"title": "Uittreksel bevolkingsregister",
+				"description": "Noor Lindqvist vroeg een gewaarmerkt uittreksel uit het bevolkingsregister aan; het is dezelfde dag digitaal verstrekt en geldig tot 14 april 2027.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgerond}}",
+				"initiatorType": "person",
+				"requester": "{{object:lm-persoon-noor.id}}",
+				"initiatorDisplayName": "{{cast:noor.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignedGroup": "{{cast:bevolkingsregister.gid}}",
+				"startDate": "{{date:-52}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-52 08:55}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-52 08:58}}"
+					},
+					{
+						"status": "{{lookup:status-afgerond}}",
+						"enteredAt": "{{datetime:-52 09:02}}"
+					}
+				],
+				"organisationPublicName": "Ministerie van Burgerzaken en Binnenland",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"receivedAt": "{{datetime:-52 08:55}}",
+				"currentStatusEnteredAt": "{{datetime:-52 09:02}}",
+				"lastActivityAt": "{{datetime:-52 09:02}}",
+				"endDate": "{{date:-52}}",
+				"tags": [
+					"uittreksel"
+				]
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "uittreksel-bevolkingsregister"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-afgerond": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgerond"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-concept-uittreksel",
+			"register": "dossiq",
+			"schema": "case",
+			"data": {
+				"title": "Uittreksel bevolkingsregister",
+				"caseType": "{{lookup:caseType}}",
+				"intakeChannel": "website",
+				"portalSubject": "{{cast:noor.uid}}",
+				"portalParty": "subject:{{cast:noor.uid}}",
+				"intakeAnswers": {
+					"voorWie": "zelf",
+					"soortUittreksel": "huidig"
+				},
+				"@self": {
+					"status": "draft",
+					"owner": "portal:{{cast:noor.uid}}"
+				}
+			},
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "uittreksel-bevolkingsregister"
+					}
+				}
+			}
+		},
+		{
+			"key": "lm-doc-ontvangstbewijs-verhuizing",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Ontvangstbewijs verhuizing.pdf",
+					"title": "Ontvangstbewijs verhuizing"
+				}
+			],
+			"data": {
+				"title": "Ontvangstbewijs verhuizing",
+				"fileName": "Ontvangstbewijs verhuizing.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Ontvangstbewijs",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-3}}",
+				"taal": "nld",
+				"sender": "Team Bevolkingsregister"
+			}
+		},
+		{
+			"key": "lm-zio-ontvangstbewijs-verhuizing",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-verhuizing.id}}",
+				"informatieobject": "{{object:lm-doc-ontvangstbewijs-verhuizing.id}}",
+				"registrationDate": "{{datetime:-3 09:48}}"
+			}
+		},
+		{
+			"key": "lm-doc-aanvraag-verhuizing",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Uw aanvraag verhuizing.pdf",
+					"title": "Uw aanvraag verhuizing",
+					"tags": [
+						"portal:from-applicant"
+					]
+				}
+			],
+			"data": {
+				"title": "Uw aanvraag verhuizing",
+				"fileName": "Uw aanvraag verhuizing.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Aanvraag",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-3}}",
+				"taal": "nld",
+				"sender": "{{cast:noor.displayName}}"
+			}
+		},
+		{
+			"key": "lm-zio-aanvraag-verhuizing",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-verhuizing.id}}",
+				"informatieobject": "{{object:lm-doc-aanvraag-verhuizing.id}}",
+				"registrationDate": "{{datetime:-3 09:48}}"
+			}
+		},
+		{
+			"key": "lm-doc-besluit-paspoort",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Besluit paspoortaanvraag Ava Lindqvist.pdf",
+					"title": "Besluit paspoortaanvraag Ava Lindqvist"
+				}
+			],
+			"data": {
+				"title": "Besluit paspoortaanvraag Ava Lindqvist",
+				"fileName": "Besluit paspoortaanvraag Ava Lindqvist.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Besluit",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-4}}",
+				"taal": "nld",
+				"sender": "Team Reisdocumenten"
+			}
+		},
+		{
+			"key": "lm-zio-besluit-paspoort",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-paspoort.id}}",
+				"informatieobject": "{{object:lm-doc-besluit-paspoort.id}}",
+				"registrationDate": "{{datetime:-4 15:40}}"
+			}
+		},
+		{
+			"key": "lm-doc-ontvangstbewijs-paspoort",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Ontvangstbewijs paspoortaanvraag.pdf",
+					"title": "Ontvangstbewijs paspoortaanvraag"
+				}
+			],
+			"data": {
+				"title": "Ontvangstbewijs paspoortaanvraag",
+				"fileName": "Ontvangstbewijs paspoortaanvraag.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Ontvangstbewijs",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-11}}",
+				"taal": "nld",
+				"sender": "Team Reisdocumenten"
+			}
+		},
+		{
+			"key": "lm-zio-ontvangstbewijs-paspoort",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-paspoort.id}}",
+				"informatieobject": "{{object:lm-doc-ontvangstbewijs-paspoort.id}}",
+				"registrationDate": "{{datetime:-11 14:21}}"
+			}
+		},
+		{
+			"key": "lm-doc-pasfoto-ava",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Pasfoto Ava Lindqvist.jpg",
+					"title": "Pasfoto Ava Lindqvist",
+					"tags": [
+						"portal:from-applicant"
+					]
+				}
+			],
+			"data": {
+				"title": "Pasfoto Ava Lindqvist",
+				"fileName": "Pasfoto Ava Lindqvist.jpg",
+				"format": "image/jpeg",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Bijlage",
+				"direction": "incoming",
+				"creatiedatum": "{{date:-11}}",
+				"taal": "nld",
+				"sender": "{{cast:noor.displayName}}"
+			}
+		},
+		{
+			"key": "lm-zio-pasfoto-ava",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-paspoort.id}}",
+				"informatieobject": "{{object:lm-doc-pasfoto-ava.id}}",
+				"registrationDate": "{{datetime:-11 14:20}}"
+			}
+		},
+		{
+			"key": "lm-doc-uittreksel",
+			"register": "dossiq",
+			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "frankendesk/Uittreksel bevolkingsregister, Noor Lindqvist.pdf",
+					"title": "Uittreksel bevolkingsregister, Noor Lindqvist"
+				}
+			],
+			"data": {
+				"title": "Uittreksel bevolkingsregister, Noor Lindqvist",
+				"fileName": "Uittreksel bevolkingsregister, Noor Lindqvist.pdf",
+				"format": "application/pdf",
+				"vertrouwelijkheidaanduiding": "zaakvertrouwelijk",
+				"status": "final",
+				"informatieobjecttype": "Uittreksel",
+				"direction": "outgoing",
+				"creatiedatum": "{{date:-52}}",
+				"taal": "nld",
+				"sender": "Team Bevolkingsregister"
+			}
+		},
+		{
+			"key": "lm-zio-uittreksel",
+			"register": "dossiq",
+			"schema": "zaakinformatieobject",
+			"data": {
+				"case": "{{object:lm-zaak-uittreksel.id}}",
+				"informatieobject": "{{object:lm-doc-uittreksel.id}}",
+				"registrationDate": "{{datetime:-52 09:02}}"
+			}
+		},
+		{
+			"key": "lm-aanvulling-verhuizing-bewijs",
+			"register": "dossiq",
+			"schema": "aanvullingsverzoek",
+			"data": {
+				"case": "{{object:lm-zaak-verhuizing.id}}",
+				"caseTitle": "Verhuizing doorgeven, Lindelaan 12",
+				"caseIdentifier": "LM-2026-00871",
+				"summary": "Stuur een huurovereenkomst of koopakte mee bij uw verhuizing",
+				"missingItems": [
+					{
+						"item": "Huurovereenkomst of koopakte van Lindelaan 12, of een toestemming van de hoofdbewoner",
+						"received": false
+					}
+				],
+				"requestedAt": "{{datetime:0 10:12}}",
+				"hersteltermijn": "{{date:4}}",
+				"state": "open",
+				"actionLabel": "Beantwoorden",
+				"portalSubject": "{{cast:noor.uid}}"
+			}
+		}
+	],
+	"timelineEntries": [
+		{
+			"key": "lm-verloop-verhuizing-ingediend",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-3 09:48}}",
+				"visibility": "public",
+				"message": "Aanvraag ingediend. Ontvangstbewijs met zaaknummer LM-2026-00871 verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Application submitted. Receipt with case number LM-2026-00871 sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-3 09:48}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-verhuizing-toegewezen",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-3 11:30}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Bevolkingsregister.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Bevolkingsregister."
+						}
+					},
+					"act": "team",
+					"to": "Team Bevolkingsregister"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-verhuizing-bewijs-gevraagd",
+			"data": {
+				"object": "{{object:lm-zaak-verhuizing.id}}",
+				"kind": "taak",
+				"at": "{{datetime:0 10:12}}",
+				"visibility": "public",
+				"message": "Team Bevolkingsregister vraagt een bewijs van uw nieuwe adres, uiterlijk 9 december.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Team Bevolkingsregister asks for a proof of your new address, by 9 December."
+						}
+					},
+					"act": "created",
+					"title": "Stuur een bewijs van uw nieuwe adres"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-ingediend",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-11 14:21}}",
+				"visibility": "public",
+				"message": "Aanvraag ingediend met de pasfoto van Ava. Ontvangstbewijs verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Application submitted with Ava's photo. Receipt sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-11 14:21}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-toegewezen",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-10 09:05}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Reisdocumenten.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Reisdocumenten."
+						}
+					},
+					"act": "team",
+					"to": "Team Reisdocumenten"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-paspoort-besluit",
+			"data": {
+				"object": "{{object:lm-zaak-paspoort.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-4 15:40}}",
+				"visibility": "public",
+				"message": "Besluit genomen: het paspoort ligt klaar aan het loket op Burgerplein 1. Haal het binnen drie maanden op.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Decision taken: the passport is ready at the desk at Burgerplein 1. Collect it within three months."
+						}
+					},
+					"to": "Besluit genomen"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-inzage-ontvangen",
+			"data": {
+				"object": "{{object:lm-zaak-inzage.id}}",
+				"kind": "ontvangstbevestiging",
+				"at": "{{datetime:-25 19:40}}",
+				"visibility": "public",
+				"message": "Verzoek om inzage ontvangen. Ontvangstbevestiging verstuurd.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Request for access received. Acknowledgement sent."
+						}
+					},
+					"channel": "portal",
+					"sentAt": "{{datetime:-25 19:41}}"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-inzage-in-behandeling",
+			"data": {
+				"object": "{{object:lm-zaak-inzage.id}}",
+				"kind": "toewijzing",
+				"at": "{{datetime:-7 10:00}}",
+				"visibility": "public",
+				"message": "Zaak toegewezen aan Team Openbaarheid. Het team verzamelt de nota's en beoordeelt per document wat openbaar kan.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Case assigned to Team Openbaarheid. The team gathers the notes and assesses per document what can be made public."
+						}
+					},
+					"act": "team",
+					"to": "Team Openbaarheid"
+				}
+			}
+		},
+		{
+			"key": "lm-verloop-uittreksel-verstrekt",
+			"data": {
+				"object": "{{object:lm-zaak-uittreksel.id}}",
+				"kind": "statuswijziging",
+				"at": "{{datetime:-52 09:02}}",
+				"visibility": "public",
+				"message": "Uittreksel verstrekt. Het staat bij uw documenten en is geldig tot 14 april 2027.",
+				"fields": {
+					"portalTranslations": {
+						"en": {
+							"message": "Extract issued. It is with your documents and valid until 14 April 2027."
+						}
+					},
+					"to": "Afgerond"
+				}
+			}
+		}
+	]
+}

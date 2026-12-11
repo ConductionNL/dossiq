@@ -12,7 +12,7 @@
  * banner, only while `@self.can` grants that action, so a reader who may not
  * claim the case sees nothing.
  *
- * @spec openspec/changes/claim-to-edit-banner/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'
@@ -20,8 +20,8 @@ import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'))
 const manifest = read('src/manifest.json')
-const en = read('l10n/en.json').translations
-const nl = read('l10n/nl.json').translations
+const en = read('l10n/source/en.json').translations
+const nl = read('l10n/source/nl.json').translations
 const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
 const widget = (id) => caseDetail.config.widgets.find((entry) => entry.id === id)
 

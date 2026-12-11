@@ -60,11 +60,22 @@ interface FirstRunReadinessInterface {
 	public function brokenTourSteps(?array $manifest = null): array;
 
 	/**
-	 * Every declared item, with whether it is done and why not.
+	 * Every declared item, or only the named ones, with whether it is done and why not.
+	 *
+	 * @param array<int, string>|null $only The item ids to read, or null for every declared item.
 	 *
 	 * @return array<int, array<string, mixed>> The reported items.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
-	public function report(): array;
+	public function report(?array $only = null): array;
+
+	/**
+	 * The readiness items the setup wizard's rows name, in the shipped manifest.
+	 *
+	 * @return array<int, string> The item ids.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function wizardItems(): array;
 }//end interface

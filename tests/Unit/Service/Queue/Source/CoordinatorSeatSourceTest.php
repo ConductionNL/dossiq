@@ -26,6 +26,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CoordinatorSeatSourceTest extends TestCase {
 	use PersonalSourcesL10n;

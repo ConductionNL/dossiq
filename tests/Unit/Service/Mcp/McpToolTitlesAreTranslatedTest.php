@@ -80,8 +80,8 @@ class McpToolTitlesAreTranslatedTest extends TestCase {
 		$en = $this->catalogue(locale: 'en');
 		$nl = $this->catalogue(locale: 'nl');
 
-		self::assertArrayHasKey($title, $en, 'l10n/en.json lacks the MCP tool title "' . $title . '".');
-		self::assertArrayHasKey($title, $nl, 'l10n/nl.json lacks the MCP tool title "' . $title . '".');
+		self::assertArrayHasKey($title, $en, 'l10n/source/en.json lacks the MCP tool title "' . $title . '".');
+		self::assertArrayHasKey($title, $nl, 'l10n/source/nl.json lacks the MCP tool title "' . $title . '".');
 		self::assertNotSame('', trim((string)$nl[$title]));
 		self::assertNotSame($en[$title], $nl[$title], 'The Dutch value of "' . $title . '" is the English one.');
 	}//end testTheTitleHasADutchTranslation()
@@ -94,7 +94,7 @@ class McpToolTitlesAreTranslatedTest extends TestCase {
 	 * @return array<string, string> Translation per key.
 	 */
 	private function catalogue(string $locale): array {
-		$path = dirname(__DIR__, 4) . '/l10n/' . $locale . '.json';
+		$path = dirname(__DIR__, 4) . '/l10n/source/' . $locale . '.json';
 		$decoded = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 		return (array)($decoded['translations'] ?? []);
 	}//end catalogue()

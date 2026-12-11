@@ -1,12 +1,22 @@
 # ADR-005: The workflow and transition services are an ADR-022 documented exception
 
-- **Status:** Accepted
+- **Status:** Retired (6 December 2026): no listed path exists any more, see Retirement
 - **Date:** 2026-09-11
 - **Sunset:** 2027-01-31
 - **Gate 23 rules:** 5
 - **Deciders:** Ruben van der Linde, dossiq architecture
 - **Scope:** dossiq, case status machinery and the CMMN case plan
 - **References:** hydra ADR-022 (apps consume OpenRegister abstractions), exception clause. Hydra gate 23, `or-abstraction-anti-patterns`, rule 5. Change `retire-cmmn-caseplanstate`. Canonical specs `status-transition-engine`, `case-status-machinery`, `case-bulk-status-transition`, `beschikking-generatie`.
+
+## Retirement (6 December 2026)
+
+The gate suppresses nothing under this ADR any more. Every path it listed is gone:
+
+- `lib/Service/Cmmn/PlanItemStateMachine.php`: deleted with the CMMN case plan (`retire-cmmn-caseplanstate`).
+- `lib/Service/BulkStatusTransitionService.php`: deleted; the bulk move runs through OpenRegister's bulk actions (`TransitionCasesAction`).
+- `lib/Service/StatusTransitionService.php`: deleted by `case-status-on-the-openregister-edges-lifecycle` (task 5.1). A case's status moves on OpenRegister's edges lifecycle, read from the case's `workflowTemplate`. What stays in dossiq is the app's own judgement and record, named by what it does: `CaseEdgeGuard` and `GuardedMove` (the typed pre-flight, D-9), `CaseStatusPanel` (the moves offered and withheld), `FreeFormMove` (the administrator's move off the edges, D-6), `CaseMoveLedger` (the status records) and the `CaseMoveEffects` listener. None of them matches rule 5's name patterns, and none keeps a transition table: the edges are OpenRegister's.
+
+The text below is the record of why the exception existed.
 
 ## Context
 
@@ -36,9 +46,13 @@ a readiness preview and per-case failure isolation. It holds no map of its own.
 OpenRegister has no bulk transition and no bulk available-actions, so there is
 nothing to consume yet.
 
-`StateMachineService` is the beschikking machine: six states, one back edge, and
-immutability from `signed`. That shape is exactly what a declared lifecycle
-validates on every save, so this one is a duplicate too.
+`StateMachineService` was the beschikking machine: six states, one back edge, and
+immutability from `signed`. It is retired (5 December 2026,
+`decision-lifecycle-on-the-register`): the beschikking schema declares the
+lifecycle, the frozen fields, the write-once successor pointer and the delete
+refusal, OpenRegister enforces them, and what was left (asking the register
+whether a move is allowed, and the transition log) is `DecisionMoves`, which no
+longer carries a table of its own. Its path is off the list below.
 
 ## Decision
 
@@ -50,13 +64,12 @@ usual. Every suppression is printed on every gate run with this ADR named
 beside it.
 
 - `lib/Service/Cmmn/PlanItemStateMachine.php`
-- `lib/Service/StateMachineService.php`
 - `lib/Service/StatusTransitionService.php`
 - `lib/Service/BulkStatusTransitionService.php`
 
 ## The gap this ADR records
 
-Only one of the four has a change that retires it.
+Of the three paths still listed, one has a change that retires it.
 
 `retire-cmmn-caseplanstate` owns `Cmmn/PlanItemStateMachine`. It stands at zero
 of sixteen tasks. Its order is fixed by data risk: project the blob, drain it
@@ -65,12 +78,10 @@ the `casePlanState` property last, because OpenRegister strips undeclared
 properties on the next save and removing the declaration while rows are
 populated destroys them.
 
-The other three have **no owning change at all**. That is the gap, and it is the
+The other two have **no owning change at all** (the third, `StateMachineService`, has retired). That is the gap, and it is the
 reason this ADR carries a shorter sunset than the tenant one.
 
-- `StateMachineService` needs the beschikking lifecycle declared on the register,
-  the immutability rule moved to a guard, and then the class deleted. No change
-  proposes this yet.
+- `StateMachineService`: done, see above (`decision-lifecycle-on-the-register`).
 - `StatusTransitionService` needs an abstraction OpenRegister does not have:
   a lifecycle whose edge list comes from a related definition object, carrying
   per-edge guards, authorization and actions. The archived
@@ -80,7 +91,7 @@ reason this ADR carries a shorter sunset than the tenant one.
   endpoint itself is generic and belongs upstream, and should be proposed as an
   OpenRegister change now rather than waiting.
 
-Writing the three missing changes is the work this ADR asks for. An exception
+Writing the two missing changes is the work this ADR asks for. An exception
 with no plan behind it is a permanent one.
 
 ## What this exception does not cover
@@ -97,13 +108,11 @@ transition event OpenRegister raises for them, so none of them fan out.
 
 ## Sunset
 
-**2027-01-31.** On that date the gate stops honouring this ADR and all four
+**2027-01-31.** On that date the gate stops honouring this ADR and all three
 paths count again.
 
-Two of the four can retire well before it. `Cmmn/PlanItemStateMachine` goes once
-the drain report shows zero populated blobs. `StateMachineService` goes as soon
-as the beschikking lifecycle is declared, and a request that moves a signed
-beschikking back to draft is refused by OpenRegister rather than by dossiq.
+`Cmmn/PlanItemStateMachine` can retire well before it, once the drain report
+shows zero populated blobs. `StateMachineService` has retired.
 
 ## Status of the work
 

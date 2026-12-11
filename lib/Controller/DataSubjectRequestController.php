@@ -14,7 +14,7 @@
  *
  * 🔑 AUTHORIZATION IS THE CASE'S, NOT A ROLE'S. These endpoints are
  * `#[NoAdminRequired]` because a privacy officer is not a Nextcloud
- * administrator, and they are guarded per case by `CaseAccessGuard` because
+ * administrator, and they are guarded per case by `CaseAccessQuestion` because
  * the subject of the request is on somebody's case file, not on the instance
  * at large. An endpoint that only checked "is authenticated" would let any
  * account on the instance count what we hold about any person by iterating
@@ -44,7 +44,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Controller\Support\CaseCaller;
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DataSubjectRequestCaseInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,7 +73,7 @@ class DataSubjectRequestController extends Controller {
 	 * @param string                 $appName     The app name.
 	 * @param IRequest               $request     The request.
 	 * @param DataSubjectRequestCaseInterface $requests    The case side of a data subject request.
-	 * @param CaseAccessGuardInterface        $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface        $accessGuard Per-case authorization, failing closed.
 	 * @param IUserSession           $userSession The session.
 	 * @param LoggerInterface        $logger      The logger.
 	 *
@@ -85,7 +85,7 @@ class DataSubjectRequestController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly DataSubjectRequestCaseInterface $requests,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {

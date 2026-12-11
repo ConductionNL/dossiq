@@ -6245,7 +6245,7 @@
                   "script": {
                     "exec": [
                       "if(pm.response.code == 201) {",
-                      "    pm.globals.set(\"created_zaaktype_url\", pm.response.json().url);",
+                      "    pm.environment.set(\"created_zaaktype_url\", pm.response.json().url);",
                       "}"
                     ],
                     "type": "text/javascript"
@@ -10183,7 +10183,7 @@
                   "script": {
                     "exec": [
                       "if(pm.response.code == 201) {",
-                      "    pm.globals.set(\"created_informatieobjecttype_url\", pm.response.json().url);",
+                      "    pm.environment.set(\"created_informatieobjecttype_url\", pm.response.json().url);",
                       "}"
                     ],
                     "type": "text/javascript"

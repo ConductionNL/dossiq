@@ -49,8 +49,23 @@ describe('dashboardWidgets module', () => {
 
 	it('selects nearly due and stalled cases by their own windows', () => {
 		expect(byId('procest_deadline_alerts_widget').config.source.params.deadline).toEqual({ lte: '@today+3d' })
-		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
-		expect(byId('procest_stalled_cases_widget').config.source.params['@self']).toEqual({ lastUserActivity: { lt: '@today-7d', orNull: true } })
+		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', soonWithin: 3, todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
+		// Idle by the case's own lastActivityAt, as the in-app card: OpenRegister's
+		// @self.lastUserActivity is empty on every imported case (DqNextcloudDashboard).
+		const stalled = byId('procest_stalled_cases_widget').config
+		expect(stalled.source.params.lastActivityAt).toEqual({ lt: '@today-7d' })
+		expect(stalled.source.params['@self']).toBeUndefined()
+		expect(stalled.source.params._extend).toEqual(['calculations'])
+		expect(stalled.subtitle).toBe('{daysSinceActivity} days idle')
+	})
+
+	it('puts the case number and type, and the task\'s case and priority, under the title', () => {
+		const deadlines = byId('procest_deadline_alerts_widget').config
+		expect(deadlines.source.params._extend).toEqual(['caseType'])
+		expect(deadlines.meta).toEqual(['#{identifier}', '{caseType.title}'])
+		const reminders = byId('procest_task_reminders_widget').config
+		expect(reminders.meta).toEqual(['Case {subject.identifier}', '{priority}'])
+		expect(reminders.valueLabels.priority).toEqual({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })
 	})
 
 	it('registers no widget the server no longer offers, so core finds a panel for every callback', () => {

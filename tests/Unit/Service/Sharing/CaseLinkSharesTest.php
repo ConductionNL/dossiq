@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(OpenRegisterSharingGateway::class)]
 #[UsesClass(CaseAccessLinkService::class)]
 #[UsesClass(AccessLinkProjection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\CaseLinkShareRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\MintedShare::class)]
 final class CaseLinkSharesTest extends TestCase {
 	/**
 	 * Calls made on the OpenRegister stand-ins, in order.

@@ -2,35 +2,27 @@
 
 ## Purpose
 
-Three ways dossiq used to get slow, closed. Audit-log endpoints are bounded and
-filtered on the server. The production build ships no full source maps. The app
-manifest is not made deeply reactive at boot.
+Three ways dossiq used to get slow, closed. The substitution index is bounded on
+the server. The production build ships no full source maps. The app manifest is
+not made deeply reactive at boot.
+
+The archival audit-log endpoint (`GET /api/archief/audit-log`, `ArchiefController`)
+that this spec used to bound was retired with the app-local archival and e-Depot
+chain (8d5c4b1c0): archiving and its audit trail are OpenRegister's, and dossiq
+serves no audit-log endpoint of its own any more (dossiq#2583).
 
 ## Requirements
 
-### Requirement: Audit-log endpoints are bounded and server-filtered
+### Requirement: The substitution index is bounded
 
-The system MUST NOT serve the full archief audit-log register in a single response, and MUST NOT
-filter audit-log rows by loading the entire register into PHP memory first.
-
-#### Scenario: Audit-log endpoint is paginated
-
-- **GIVEN** the `overdracht_audit_log_schema` register holds more rows than one page
-- **WHEN** a client calls `GET /api/archief/audit-log`
-- **THEN** the response SHALL respect `_limit`/`_offset` query parameters
-- **AND** SHALL NOT return every row in the register in one payload
-
-#### Scenario: Batch audit lookup filters server-side
-
-- **GIVEN** a client requests the audit trail for one archiving batch id
-- **WHEN** `ArchiefController` resolves the matching audit-log rows
-- **THEN** the batch-id filter SHALL be applied by the OpenRegister query (object-field filter),
-  not by fetching all rows and scanning them in PHP with `array_filter`/`str_contains`
+The system MUST NOT load the entire substitution register in one unbounded query to build the
+substitution list.
 
 #### Scenario: Substitution index is bounded
 
 - **GIVEN** the substitution schema register
-- **WHEN** `SubstitutionController` resolves the full substitution list for its index/filter logic
+- **WHEN** `SubstitutionController::index()` asks `SubstitutionAccessGuard::listVisibleTo()` for the
+  substitutions the caller may see, which reads them through `SubstitutionAccessGuard::allSubstitutions()`
 - **THEN** the underlying `searchObjectsAsArrays()` call SHALL include a `_limit`, consistent with
   the pagination pattern used elsewhere in this app (e.g. `RaadsinformatieFeedController`)
 

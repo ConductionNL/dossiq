@@ -41,6 +41,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Runs the team migration on upgrade and reports what it could not map.
@@ -70,6 +71,7 @@ class MigrateCaseTeamsToGroups implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Move the team of existing cases from an organisation role to its Nextcloud group';
 	}//end getName()
@@ -83,6 +85,7 @@ class MigrateCaseTeamsToGroups implements IRepairStep {
 	 *
 	 * @spec openspec/specs/role-routing-via-or-rbac/spec.md#requirement-existing-cases-move-to-the-group-their-role-names-req-team-03
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		try {
 			$report = $this->migration->run(apply: true);

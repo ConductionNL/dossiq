@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -28,11 +28,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * A transition's `writeObject` action runs OpenRegister's object-write node on the case.
  *
- * @spec openspec/changes/transition-writes-an-object/specs/automatic-actions/spec.md
+ * @spec openspec/specs/automatic-actions/spec.md
  */
 class WriteObjectHandlerTest extends TestCase {
 
@@ -216,4 +217,73 @@ class WriteObjectHandlerTest extends TestCase {
     }//end testWithoutOpenRegisterItFailsByName()
 
 
+    /**
+     * A write that fails without a message still fails by a name.
+     *
+     * @return void
+     */
+    public function testAFailureWithoutAMessageIsNamed(): void {
+        $result = $this->handler(new RuntimeException(''))
+            ->handle(['type' => 'writeObject', 'register' => 'r', 'schema' => 's'], ['id' => 'case-1'], ['userId' => 'sanne']);
+
+        $this->assertFalse($result->succeeded);
+        $this->assertSame('write_object_failed', $result->error);
+
+    }//end testAFailureWithoutAMessageIsNamed()
+
+
+    /**
+     * A container that answers something other than the node catalogue is treated as no OpenRegister.
+     *
+     * @return void
+     */
+    public function testAnUnresolvedCatalogueFailsByName(): void {
+        $container = $this->createMock(ContainerInterface::class);
+        $container->method('get')->willReturn(new \stdClass());
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with(
+            'WriteObjectHandler: OpenRegister node catalogue unavailable',
+            ['error' => 'OpenRegister\'s node catalogue did not resolve']
+        );
+
+        $result = (new WriteObjectHandler($container, $logger))->handle(['type' => 'writeObject'], [], []);
+
+        $this->assertFalse($result->succeeded);
+        $this->assertSame('write_object_needs_openregister', $result->error);
+
+    }//end testAnUnresolvedCatalogueFailsByName()
+
+    /**
+     * Without OpenRegister's node catalogue class the container is not asked and the action fails by name.
+     *
+     * @return void
+     */
+    public function testWithoutTheCatalogueClassItFailsByName(): void {
+        FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === FlowNodeRegistry::class ? false : \class_exists($class, $autoload)));
+        $container = $this->createMock(ContainerInterface::class);
+        $container->expects($this->never())->method('get');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with(
+            'WriteObjectHandler: OpenRegister node catalogue unavailable',
+            ['error' => 'OpenRegister is not installed']
+        );
+
+        $result = (new WriteObjectHandler($container, $logger))->handle(['type' => 'writeObject'], [], []);
+
+        $this->assertFalse($result->succeeded);
+        $this->assertSame('write_object_needs_openregister', $result->error);
+
+    }//end testWithoutTheCatalogueClassItFailsByName()
+
+
+    /**
+     * Drop the function overrides a test put in place.
+     *
+     * @return void
+     */
+    protected function tearDown(): void {
+        FunctionShadow::reset();
+        parent::tearDown();
+
+    }//end tearDown()
 }//end class

@@ -36,7 +36,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\Dossiq\Tests\Unit\Architecture;
 /**
  * Lists the catch blocks that answer nothing, and compares them to an allowlist.
  *
- * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+ * @spec openspec/specs/quality-gates/spec.md
  */
 final class CatchReturnNullScanner {
 	/**
@@ -71,7 +71,7 @@ final class CatchReturnNullScanner {
 	 *
 	 * @return array<int, array{file: string, method: string, line: int, occurrence: int, returns: string}>
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public static function scanDirectory(string $dir, string $root): array {
 		$files = [];
@@ -104,7 +104,7 @@ final class CatchReturnNullScanner {
 	 *
 	 * @return array<int, array{file: string, method: string, line: int, occurrence: int, returns: string}>
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public static function scanFile(string $path, string $root): array {
 		$source = (string)file_get_contents($path);
@@ -158,7 +158,7 @@ final class CatchReturnNullScanner {
 	 *
 	 * @return array{unlisted: array<int, string>, stale: array<int, string>, ceiling: array<int, string>}
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public static function compare(array $sites, array $allowed): array {
 		$entries = [];
@@ -208,7 +208,7 @@ final class CatchReturnNullScanner {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/refusals-carry-a-status/specs/quality-gates/spec.md
+	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public static function key(array $entry): string {
 		return sprintf(

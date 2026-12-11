@@ -126,7 +126,7 @@ final class TermKind {
 	 * @return bool True when the vocabulary knows it.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isKnown(string $kind): bool {
 		return in_array($kind, self::ALL, true);
@@ -145,7 +145,7 @@ final class TermKind {
 	 * @return string One of the four kinds.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ofInstance(array $instance): string {
 		$kind = (string)($instance['kind'] ?? '');
@@ -171,7 +171,7 @@ final class TermKind {
 	 * @return bool True only for the statutory term.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isCitizenVisible(string $kind): bool {
 		return $kind === self::STATUTORY;
@@ -185,7 +185,7 @@ final class TermKind {
 	 * @return array<int, array<string, mixed>> The statutory ones, reindexed.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function citizenVisible(array $terms): array {
 		$visible = [];

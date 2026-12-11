@@ -172,7 +172,7 @@ final class ApplicatieRules {
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
 	 */
 	private function firstTakenClientId(array $clientIds, ?string $excludeUuid): mixed {
-		$allConsumers = $this->zgwService->getConsumerMapper()->findAll();
+		$allConsumers = $this->zgwService->callerAuth()->consumers()->findAll();
 
 		foreach ($allConsumers as $consumer) {
 			$data = $consumer->jsonSerialize();
@@ -370,7 +370,7 @@ final class ApplicatieRules {
 	 * @return JSONResponse|null Error response or null if valid.
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function validateAutorisatieScopes(array $body): ?JSONResponse {
 		$autorisaties = $body['autorisaties'] ?? [];

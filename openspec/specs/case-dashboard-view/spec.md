@@ -23,9 +23,13 @@ The Case Dashboard View is the primary working screen for behandelaars. It combi
 **Relationship to existing specs**: This spec COMPOSES elements from `case-management` (panels), `task-management` (task section), `roles-decisions` (participants, decisions), and `dashboard` (app-level overview). It adds layout, interactions, and cross-panel behaviors.
 **Feature tier**: MVP (layout, panel composition, navigation), V1 (configurable layout, quick actions, keyboard shortcuts, contactmomenten, linked objects)
 
+**Reconciled 11 Dec 2026 (cov-unit-7 NOTE 01:44:56Z):** REQ-CDV-01..12 were written for the 2025 wireframe below (Pinia panels, an isFinal dropdown, a Verwijderen dialog). The case page that ships is the manifest `CnDetailPage` of REQ-CDV-13..23. Each of REQ-CDV-02..12 now carries a note saying what was amended, superseded or not built, and each scenario either describes the shipped behaviour with its test or carries an `@e2e exclude` naming what replaced it.
+
 **Competitive context**: Dimpact ZAC uses an Angular SPA with Material UI and a tabbed case detail view (zaak-view). Key features include: full audit trail in a history tab, WebSocket-driven real-time updates (screen events), BAG object linking, and betrokkenen management. The ZAC case view integrates with Solr for search and Flowable for process state. Dossiq uses the `CnDetailPage` layout from `@conduction/nextcloud-vue` with a sidebar model, providing a more Nextcloud-native feel.
 
 ## Layout
+
+The 2025 wireframe, kept for history. The shipped layout is the board's (REQ-CDV-14, REQ-CDV-16).
 
 ```
 +-------------------------------------------------------------+
@@ -85,6 +89,7 @@ The system MUST provide a single integrated view that combines all case-related 
 **Feature tier**: MVP
 
 #### Scenario CDV-01a: Load case dashboard
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN case "Bouwvergunning Keizersgracht 100" (identifier "2026-042")
 - WHEN the behandelaar navigates to the case (from case list, My Work, or direct URL)
@@ -93,6 +98,7 @@ The system MUST provide a single integrated view that combines all case-related 
 - AND the URL MUST be bookmarkable: `/apps/dossiq/cases/2026-042`
 
 #### Scenario CDV-01b: Load case from different entry points
+@e2e exclude router-level: every entry point opens the same page by its address (CDV-01a); the trail goes to the Cases list (REQ-CDV-15), not back to the entry point, and the list keeps its place (REQ-CPL-01, case-page-and-list-as-a-place.spec.ts)
 
 - GIVEN the case "2026-042" exists
 - WHEN the behandelaar navigates from:
@@ -105,12 +111,14 @@ The system MUST provide a single integrated view that combines all case-related 
 - AND the "Back" button MUST navigate to the entry point (not always the case list)
 
 #### Scenario CDV-01c: Case not found
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN a user navigates to `/apps/dossiq/cases/nonexistent-id`
 - THEN the system MUST display a 404 state: "Zaak niet gevonden"
 - AND a "Terug naar overzicht" button MUST be available
 
 #### Scenario CDV-01d: Loading state
+@e2e exclude the loading state is nextcloud-vue CnDetailPage chrome, tested there; dossiq declares no skeleton of its own
 
 - GIVEN case data is being fetched from OpenRegister
 - WHEN the page renders before data arrives
@@ -121,19 +129,22 @@ The system MUST provide a single integrated view that combines all case-related 
 
 ### REQ-CDV-02: Cross-Panel Interactions
 
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** the case page is the manifest `CnDetailPage` with five tabs and Meer (REQ-CDV-16), not a set of Pinia panels. What carries over: a move on the lifecycle timeline, a completed task, a changed handler and a decision show on the page without a reload, and every write lands on the one History (REQ-CDV-17, REQ-CDV-20). There is no document checklist panel (see REQ-CDV-06).
+
 Actions in one panel MUST immediately reflect in other panels without requiring a page reload, using Pinia store reactivity.
 
 **Feature tier**: MVP
 
 #### Scenario CDV-02a: Status change updates timeline
+@e2e tests/e2e/case-lifecycle-on-the-page.spec.ts
 
-- GIVEN the behandelaar changes status from "Ontvangen" to "In behandeling" via the status timeline
-- THEN the status timeline dots MUST update (Ontvangen filled, In behandeling highlighted)
-- AND the activity timeline MUST immediately show: "Status gewijzigd van 'Ontvangen' naar 'In behandeling'"
-- AND if new tasks are auto-created by the status change, the tasks panel MUST update
-- AND the case info panel MUST reflect any status-dependent field changes
+- GIVEN a case on the case page
+- WHEN the handler moves it to the next stage on the lifecycle timeline
+- THEN the timeline marks the new step without a page reload
+- AND the move is written to the case's History (REQ-CDV-17)
 
 #### Scenario CDV-02b: Document upload updates checklist
+@e2e exclude REQ-CDV-06 is superseded (no checklist panel); a missing required document refuses the move that needs it, case-required-document-blocks-status.spec.ts
 
 - GIVEN the behandelaar uploads a document "Welstandsadvies" via the documents panel
 - THEN the documents checklist MUST update: "Welstandsadvies" changes from missing to present (checkmark)
@@ -141,19 +152,22 @@ Actions in one panel MUST immediately reflect in other panels without requiring 
 - AND the activity timeline MUST show: "Document 'Welstandsadvies' toegevoegd door [user]"
 
 #### Scenario CDV-02c: Task completion updates progress
+@e2e tests/e2e/case-task-pane.spec.ts
 
-- GIVEN the behandelaar completes task "Review documenten" via the tasks panel
-- THEN the task MUST show a checkmark and move to completed state
-- AND the task count MUST update: "4/5"
-- AND the activity timeline MUST show: "Taak 'Review documenten' afgerond door [user]"
+- GIVEN an open task on the case
+- WHEN the handler completes it from the case page
+- THEN the task is confirmed by name, the page stays on the case and the next task is shown
+- AND the last task completed leaves the empty text, and View all lists it as completed
 
 #### Scenario CDV-02d: Participant change updates info panel
+@e2e exclude the handler seat changes in place and is stored at once (CDV-03d, case-working-screen.spec.ts); the change lands on History through the audit trail (REQ-CDV-17); there is no separate info panel to update
 
 - GIVEN the behandelaar changes the handler from "Jan" to "Maria" via the participants panel
 - THEN the case info panel MUST immediately update the handler display to "Maria"
 - AND the activity timeline MUST show: "Behandelaar gewijzigd van Jan naar Maria"
 
 #### Scenario CDV-02e: Decision creation updates decisions panel
+@e2e exclude decisions come from the lifecycle step's decision dialog, not a decisions panel (REQ-CM-12a/12b, Ruben 8 Dec #5390/#5373); the Decisions tab lists them, case-decisions-tab.spec.ts
 
 - GIVEN the behandelaar creates a new besluit via the decisions panel
 - THEN the decisions panel MUST immediately show the new besluit with: type, datum, toelichting
@@ -164,19 +178,23 @@ Actions in one panel MUST immediately reflect in other panels without requiring 
 
 ### REQ-CDV-03: Quick Actions
 
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** the quick actions are the lifecycle timeline's stage buttons, the History tab's note field, the handler seat, the Tasks tab's New task and the Files tab's Add files and drop zone. A dialog opens where a form is needed (a result, a task); that is the board's design, not a regression.
+
 The case dashboard MUST provide quick actions for the most common operations without opening modal dialogs.
 
 **Feature tier**: MVP
 
-#### Scenario CDV-03a: Quick status change
+#### Scenario CDV-03a: Quick status change on the lifecycle timeline
+@e2e tests/e2e/case-lifecycle-on-the-page.spec.ts
 
-- GIVEN the case dashboard is open
-- WHEN the behandelaar clicks the current status in the timeline
-- THEN a dropdown MUST appear with available next statuses (from NcSelect)
-- AND selecting a status MUST update immediately (inline, no modal)
-- AND if the selected status is final (isFinal=true), a result prompt MUST appear
+- GIVEN the case page is open
+- WHEN the handler looks at the lifecycle timeline
+- THEN only the moves this user may make are offered, as stage buttons (no dropdown)
+- AND a failed guard disables the button and names what is missing
+- AND closing the case asks for a result, and its confirm button stays disabled until one is picked
 
 #### Scenario CDV-03b: Quick note addition
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the activity timeline panel
 - WHEN the behandelaar types in the "Add note" input and presses Enter
@@ -185,14 +203,16 @@ The case dashboard MUST provide quick actions for the most common operations wit
 - AND the input MUST clear for the next note
 
 #### Scenario CDV-03c: Quick task creation
+@e2e tests/e2e/case-tasks-tab-with-tasks.spec.ts
 
-- GIVEN the tasks panel
-- WHEN the behandelaar clicks "Nieuwe taak" and types a task title
-- THEN a task MUST be created linked to the case with status "available"
-- AND the task MUST appear in the tasks panel immediately
-- AND the task MUST be navigable to its detail page
+- GIVEN the Tasks tab of a case
+- WHEN the handler clicks New task
+- THEN the task form opens for this case (also when the case has no tasks yet, case-tasks-card-empty.spec.ts)
+- AND the tab shows how many tasks are open and done, each with its state, due date and handler
+- AND clicking a task opens that task
 
 #### Scenario CDV-03d: Quick handler assignment
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the participants section shows no handler assigned
 - WHEN the behandelaar types a username in the handler field
@@ -200,70 +220,75 @@ The case dashboard MUST provide quick actions for the most common operations wit
 - AND selecting a user MUST immediately persist the assignment via `objectStore.saveObject()`
 
 #### Scenario CDV-03e: Quick document upload
+@e2e tests/e2e/case-documents-on-the-case.spec.ts
 
-- GIVEN the documents panel
-- WHEN the behandelaar drags a file onto the documents area or clicks "Upload"
-- THEN the document MUST be uploaded to the Nextcloud Files folder for this case
-- AND a case_document link MUST be created in OpenRegister
-- AND the documents checklist MUST update
+- GIVEN the Files tab of a case
+- WHEN the handler clicks Add files or drags files over the list
+- THEN Add files is a button and a drag shows the drop state (REQ-CDV-22)
+- AND a file in the case folder is a document with derived defaults
 
 ---
 
 ### REQ-CDV-04: Contactmomenten Integration
 
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** contact moments are listed on the case's Contact tab (Log contact, newest first), not interleaved in the History timeline. The 2025 channel-icon and click-through-to-Pipelinq wording is retired.
+
 The case dashboard MUST display contactmomenten (contact moments) linked to the case, showing all interactions with the initiator/aanvrager.
 
 **Feature tier**: V1
 
-#### Scenario CDV-04a: Display contactmomenten in timeline
+#### Scenario CDV-04a: Contact moments on the Contact tab
+@e2e tests/e2e/case-communication.spec.ts
 
-- GIVEN a case with 3 contactmomenten from Pipelinq:
-  - Mar 1: Telefoon -- "Vraag over status aanvraag" (KCC medewerker: Anouk)
-  - Feb 15: E-mail -- "Aanvullende documenten verstuurd" (Petra Jansen)
-  - Jan 16: Balie -- "Aanvraag ingediend" (Petra Jansen)
-- WHEN the behandelaar views the case dashboard
-- THEN the contactmomenten MUST appear in the activity timeline, interleaved with other events by date
-- AND each contactmoment MUST show: kanaal icon (telefoon/e-mail/balie), samenvatting, medewerker, datum
-- AND the behandelaar MUST be able to click through to the full contactmoment in Pipelinq
+- GIVEN a case with logged contact moments
+- WHEN the handler opens the Contact tab
+- THEN the tab lists this case's contacts and not another case's
+- AND the newest contact is the first row
+- AND a call logged with Log contact carries the case and the signed-in user and shows up in the tab
 
 #### Scenario CDV-04b: Contactmoment channel icons
+@e2e exclude channel icons and the click-through to Pipelinq were the 2025 wireframe; the Log contact form asks for the channel and the Contact tab lists it per row, case-communication.spec.ts
 
 - GIVEN contactmomenten with different channels
 - THEN each channel MUST have a distinct icon: phone icon for telefoon, email icon for e-mail, person icon for balie, chat icon for chat
 - AND the channel label MUST be shown as tooltip on hover
 
 #### Scenario CDV-04c: No contactmomenten available
+@e2e tests/e2e/case-communication.spec.ts
 
-- GIVEN a case with no linked contactmomenten
-- WHEN viewing the activity timeline
-- THEN the timeline MUST still function normally showing only case-native events
-- AND no "contactmomenten" section or empty state needs to be shown separately
+- GIVEN a case with no contact moments
+- WHEN the handler opens the case page
+- THEN the Contact tab is shown with its empty state
+- AND History works as for any case
 
 ---
 
 ### REQ-CDV-05: Linked Cases and Objects
+
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** sub-cases are the Sub-cases section of the case page; linked objects (BAG and other object types) are the Objects tab, linked with Link object; persons are parties on the Parties tab (REQ-CM-08), not 'BRP Persoon' rows in an objects panel.
 
 The case dashboard MUST display linked cases (parent/child, related) and linked objects (BAG addresses, BRP persons).
 
 **Feature tier**: V1
 
 #### Scenario CDV-05a: Display sub-cases
+@e2e tests/e2e/case-sub-cases-on-the-page.spec.ts
 
-- GIVEN a parent case "Bouwproject Centrum" with 2 sub-cases: "Sloopvergunning" (status: Afgehandeld) and "Bouwvergunning" (status: In behandeling)
-- WHEN the behandelaar views the case dashboard
-- THEN a "Gerelateerde zaken" section MUST show the sub-cases with: title, identifier, status badge, deadline
-- AND each sub-case MUST be clickable to navigate to its own case dashboard
-- AND the parent case MUST show a "Deelzaken" label; sub-cases MUST show "Hoofdzaak: [parent title]"
+- GIVEN a parent case with two sub-cases
+- WHEN the handler views the parent's case page
+- THEN both sub-cases are listed with status, assignee and deadline, and rolled up
+- AND clicking one opens that sub-case
 
-#### Scenario CDV-05b: Display linked BAG object
+#### Scenario CDV-05b: Display linked objects
+@e2e tests/e2e/case-objects.spec.ts
 
-- GIVEN a case linked to a BAG nummeraanduiding "Keizersgracht 100, 1015 AA Amsterdam"
-- WHEN the behandelaar views the case dashboard
-- THEN the "Gekoppelde objecten" panel MUST show: type "BAG Adres", identifier, full address
-- AND clicking the object MUST open its detail in a sidebar or new view
-- AND the data MUST be fetched from the BAG mock register in OpenRegister
+- GIVEN a case linked to an object (a building, an address, any object type)
+- WHEN the handler opens the Objects tab
+- THEN the tab lists this case's objects and not another case's
+- AND the sidebar groups them by object type
 
 #### Scenario CDV-05c: Display linked BRP person
+@e2e exclude a person on a case is a party on the Parties tab (REQ-CM-08, board DqCaseParties), case-parties.spec.ts; there is no BRP row in an objects panel
 
 - GIVEN a case linked to a BRP persoon BSN "999993653" (Suzanne Moulin)
 - WHEN the behandelaar views the case dashboard
@@ -271,28 +296,33 @@ The case dashboard MUST display linked cases (parent/child, related) and linked 
 - AND clicking MUST open the person details (if authorized)
 
 #### Scenario CDV-05d: Add linked object
+@e2e tests/e2e/case-objects.spec.ts
 
-- GIVEN the behandelaar wants to link a BAG address to the case
-- WHEN clicking "Object koppelen" in the linked objects panel
-- THEN a search dialog MUST allow searching BAG addresses by postcode, huisnummer, or straatnaam
-- AND selecting a result MUST create a `caseObject` link in OpenRegister
-- AND the linked objects panel MUST update immediately
+- GIVEN the Objects tab of a case
+- WHEN the handler uses Link object
+- THEN the form asks for the object's fields and never for the case
+- AND the linked object carries the case and shows up in the tab
+- AND a link without an object type cannot be saved and the field is marked
 
 #### Scenario CDV-05e: No linked objects
+@e2e tests/e2e/case-objects.spec.ts
 
 - GIVEN a case with no linked objects
-- WHEN viewing the case dashboard
-- THEN the linked objects panel MUST show: "Geen gekoppelde objecten" with an "Object koppelen" button
+- WHEN the handler opens the Objects tab
+- THEN the tab shows its empty state and the way to link one
 
 ---
 
 ### REQ-CDV-06: Document Checklist Panel
+
+**Superseded (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** the case page has no document checklist panel. Files is the case folder and nothing else (REQ-CDV-16, REQ-CDV-21, REQ-CDV-22); a required document that is missing refuses the status move that needs it and names it (case-required-document-blocks-status.spec.ts). The scenarios below describe the retired panel and are kept for history, not as the current contract.
 
 The case dashboard MUST display a document checklist showing required and uploaded documents per case type.
 
 **Feature tier**: V1
 
 #### Scenario CDV-06a: Display required documents
+@e2e exclude REQ-CDV-06 is superseded (no checklist panel); Files is the case folder (REQ-CDV-16), a missing required document refuses its move, case-required-document-blocks-status.spec.ts
 
 - GIVEN a case type "Omgevingsvergunning Bouw" with required documents: bouwtekening, constructieberekening, situatietekening, welstandsadvies, foto's bestaande situatie
 - AND 3 of 5 documents have been uploaded
@@ -302,6 +332,7 @@ The case dashboard MUST display a document checklist showing required and upload
 - AND missing documents MUST be visually distinct (greyed out or with warning icon)
 
 #### Scenario CDV-06b: Upload document to checklist slot
+@e2e exclude REQ-CDV-06 is superseded; files are added with Add files or a drop (REQ-CDV-22), case-documents-on-the-case.spec.ts
 
 - GIVEN the "Welstandsadvies" slot is empty
 - WHEN the behandelaar clicks the upload button next to "Welstandsadvies"
@@ -310,6 +341,7 @@ The case dashboard MUST display a document checklist showing required and upload
 - AND a `caseDocument` record MUST be created linking the file to the document type
 
 #### Scenario CDV-06c: Additional (non-required) documents
+@e2e exclude REQ-CDV-06 is superseded; every file is a row of the Files tab, documents from another case are linked rows (REQ-CDV-21)
 
 - GIVEN the case has 2 additional documents uploaded that don't match a required type
 - WHEN viewing the documents panel
@@ -320,23 +352,28 @@ The case dashboard MUST display a document checklist showing required and upload
 
 ### REQ-CDV-07: Responsive Layout
 
+**Superseded (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** the layout is the board's (identity row, five tabs and Meer, right column of case collections; REQ-CDV-14, REQ-CDV-16). How the strip behaves at 1024 px is the scenario 'The five tabs fit a laptop screen'. A print layout is not built. The scenarios below describe the 2025 wireframe and are kept for history.
+
 The case dashboard MUST be usable on different screen sizes, following Nextcloud's responsive design patterns.
 
 **Feature tier**: MVP
 
 #### Scenario CDV-07a: Desktop layout (>1200px)
+@e2e exclude REQ-CDV-07 is superseded; the layout is the board's, tested in case-detail-kpis-and-tabs.spec.ts and case-header.spec.ts
 
 - GIVEN a desktop screen with width 1440px
 - THEN the layout MUST use the two-column layout (60/40 split) as shown in the wireframe
 - AND all panels MUST render side-by-side
 
 #### Scenario CDV-07b: Tablet layout (768-1200px)
+@e2e exclude REQ-CDV-07 is superseded; the strip at 1024 px is the scenario 'The five tabs fit a laptop screen' (REQ-CDV-16)
 
 - GIVEN a tablet screen with width 1024px
 - THEN the layout MUST stack panels in a single column: status timeline, case info, deadline, activity timeline, tasks, documents, participants, properties, decisions, linked objects
 - AND touch targets MUST be at least 44x44px per WCAG AA
 
 #### Scenario CDV-07c: Print view
+@e2e exclude REQ-CDV-07 is superseded; no print layout is built
 
 - GIVEN the behandelaar pressing Ctrl+P on the case dashboard
 - THEN the print layout MUST show all case information in a clean, printable format
@@ -348,11 +385,14 @@ The case dashboard MUST be usable on different screen sizes, following Nextcloud
 
 ### REQ-CDV-08: Keyboard Navigation
 
+**Not built (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** the manifest case page has no keyboard shortcuts of its own; no change carries them. The scenarios stay as a V1 wish and carry an exclude so the coverage count does not read them as a gap in shipped work.
+
 The case dashboard SHALL support keyboard shortcuts for power users, consistent with Nextcloud keyboard shortcut conventions.
 
 **Feature tier**: V1
 
 #### Scenario CDV-08a: Keyboard shortcuts
+@e2e exclude not built: the manifest case page has no keyboard shortcuts (REQ-CDV-08 note)
 
 - GIVEN the case dashboard is focused
 - THEN the following shortcuts MUST work:
@@ -364,6 +404,7 @@ The case dashboard SHALL support keyboard shortcuts for power users, consistent 
   - `?` -- show keyboard shortcut help overlay
 
 #### Scenario CDV-08b: Shortcut conflicts
+@e2e exclude not built: no shortcuts, so nothing to conflict (REQ-CDV-08 note)
 
 - GIVEN the user is typing in a text input (note, task title, etc.)
 - WHEN pressing shortcut keys (N, T, S, D)
@@ -371,6 +412,7 @@ The case dashboard SHALL support keyboard shortcuts for power users, consistent 
 - AND only `Esc` MUST work to blur the input
 
 #### Scenario CDV-08c: Shortcut help overlay
+@e2e exclude not built: no shortcut help overlay (REQ-CDV-08 note)
 
 - GIVEN the user presses `?`
 - THEN a modal MUST display all available shortcuts with descriptions
@@ -380,11 +422,14 @@ The case dashboard SHALL support keyboard shortcuts for power users, consistent 
 
 ### REQ-CDV-09: Custom Properties Panel
 
+**Superseded (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** case type questions (property definitions) are asked on the New case form and stored on the case (case-create-form.spec.ts); on the case page they are fields of the Data panel, not a separate Custom Properties panel.
+
 The case dashboard MUST display case-specific custom properties defined by the case type's property definitions.
 
 **Feature tier**: V1
 
 #### Scenario CDV-09a: Display custom properties
+@e2e exclude REQ-CDV-09 is superseded; case type questions are answered on New case and stored on the case, case-create-form.spec.ts
 
 - GIVEN a case type "Omgevingsvergunning" with property definitions: bouwkosten (currency), oppervlakte (number + unit m2), aantal bouwlagen (integer)
 - AND the case has values: bouwkosten = 180000, oppervlakte = 180, aantal bouwlagen = 3
@@ -393,6 +438,7 @@ The case dashboard MUST display case-specific custom properties defined by the c
 - AND the formatting MUST respect the property definition type
 
 #### Scenario CDV-09b: Edit custom properties
+@e2e exclude REQ-CDV-09 is superseded; a stored answer is a field of the Data panel, edited in place like any field (CDV-10b)
 
 - GIVEN the behandelaar has edit permissions and the case is not at final status
 - WHEN clicking the edit icon on a property
@@ -400,6 +446,7 @@ The case dashboard MUST display case-specific custom properties defined by the c
 - AND saving MUST persist the value to the case_property schema in OpenRegister
 
 #### Scenario CDV-09c: No custom properties defined
+@e2e exclude REQ-CDV-09 is superseded; there is no Custom Properties panel to hide
 
 - GIVEN a case type with no property definitions
 - THEN the custom properties panel MUST NOT be rendered (hide completely)
@@ -408,72 +455,82 @@ The case dashboard MUST display case-specific custom properties defined by the c
 
 ### REQ-CDV-10: Save and Validation
 
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** fields are edited in place on the case page. An emptied required title is refused and the stored title stays; concurrent edits are kept apart by the edit lock (the first handler holds it, a second handler sees who), not by a version-conflict message after save.
+
 The case dashboard MUST validate edits before saving and provide clear feedback on validation errors.
 
 **Feature tier**: MVP
 
 #### Scenario CDV-10a: Validate required fields
+@e2e tests/e2e/case-working-screen.spec.ts
 
-- GIVEN the behandelaar clears the case title (required field) and clicks Save
-- THEN a validation error MUST appear: "Titel is verplicht"
-- AND the save MUST NOT proceed
-- AND the error MUST appear inline next to the title field (not as a toast)
+- GIVEN the handler empties the case title on the case page
+- WHEN the edit is committed
+- THEN the empty title is refused
+- AND the stored title stays
 
 #### Scenario CDV-10b: Successful save
+@e2e tests/e2e/case-working-screen.spec.ts
 
 - GIVEN the behandelaar edits the title and description and clicks Save
 - THEN the system MUST persist via `objectStore.saveObject('case', updateData)`
 - AND a success indication MUST appear (green checkmark or brief toast)
 - AND the activity timeline MUST record: "Bijgewerkt: title, description"
 
-#### Scenario CDV-10c: Concurrent edit conflict
+#### Scenario CDV-10c: Concurrent edits are kept apart by the edit lock
+@e2e tests/e2e/case-edit-lock.spec.ts
 
-- GIVEN two behandelaars are editing the same case simultaneously
-- AND user A saves first, then user B tries to save
-- WHEN user B's save encounters a version conflict
-- THEN the system MUST notify user B: "De zaak is ondertussen gewijzigd door een ander. Vernieuw de pagina om de laatste versie te zien."
-- AND user B's changes MUST NOT overwrite user A's changes
+- GIVEN a handler is editing a case
+- THEN the lock they take names them on the object
+- AND a second handler sees the holder and is not the holder
+- AND leaving releases the lock, so the case is free for the next handler
+- AND an untouched case carries no lock
 
 ---
 
 ### REQ-CDV-11: Read-Only Mode
+
+**Amended (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** 'read-only' means no inline editor and no page Edit, no lifecycle move, and the result named in the header (CaseDetail header chip on the result reference, dossiq#9504).
 
 The case dashboard MUST render in read-only mode when the case is at a final status or the user lacks edit permissions.
 
 **Feature tier**: MVP
 
 #### Scenario CDV-11a: Final status read-only
+@e2e tests/e2e/case-closed-is-read-only.spec.ts
 
-- GIVEN a case at final status "Afgehandeld"
-- WHEN viewing the case dashboard
-- THEN all form inputs MUST be disabled
-- AND the Save button MUST be hidden
-- AND the status dropdown MUST NOT allow changes
-- AND the result MUST be displayed prominently
+- GIVEN a case at its final status
+- WHEN the handler views the case page
+- THEN it offers no inline editor and no page Edit, where an open case of the same type does
+- AND the lifecycle timeline offers no move (case-lifecycle-on-the-page.spec.ts)
+- AND the result is named in the header, on a chip labelled with the result's name (dossiq#9504, vitest)
 
 #### Scenario CDV-11b: Reopened case becomes editable
+@e2e tests/e2e/case-closed-is-read-only.spec.ts
 
-- GIVEN a case that was "Afgehandeld" is reopened (if supported)
-- WHEN the status changes back to a non-final status
-- THEN the case MUST become editable again
-- AND the Save button MUST reappear
+- GIVEN a closed case is reopened
+- THEN it is editable again: the title edits in place and is stored
 
 ---
 
 ### REQ-CDV-12: Delete Case
 
+**Superseded (cases-are-archival-no-delete, Ruben 17 Nov 2026; REQ-CM-90) (reconciled 11 Dec 2026, cov-unit-7 NOTE 01:44:56Z):** a case is never deleted by anyone, through any door. The case schema declares `x-openregister-archival`; OpenRegister refuses a delete with 403 `SCHEMA_ARCHIVAL_IMMUTABLE` and dossiq's own delete route with 403 `cases_are_archival`. Destruction runs only through the destruction list. The delete-dialog scenarios are kept for history.
+
 The case dashboard MUST support deleting a case with appropriate warnings.
 
 **Feature tier**: MVP
 
-#### Scenario CDV-12a: Delete case with linked tasks
+#### Scenario CDV-12a: A case is not deleted
+@e2e tests/e2e/case-delete-guard.spec.ts
 
-- GIVEN a case with 5 linked tasks
-- WHEN the behandelaar clicks "Verwijderen"
-- THEN a confirmation dialog MUST appear: "Deze zaak heeft 5 gekoppelde taken. Weet u zeker dat u deze zaak wilt verwijderen?"
-- AND confirming MUST delete the case and navigate to the case list
+- GIVEN any case, open or closed, held or not
+- WHEN a client deletes it through OpenRegister's object API or dossiq's delete route
+- THEN the delete is refused (403 `SCHEMA_ARCHIVAL_IMMUTABLE` / `cases_are_archival`)
+- AND the case is still there afterwards
 
 #### Scenario CDV-12b: Delete case without tasks
+@e2e exclude REQ-CDV-12 is superseded (cases are archival, REQ-CM-90); there is no delete confirmation to show
 
 - GIVEN a case with no linked tasks
 - WHEN the behandelaar clicks "Verwijderen"
@@ -481,6 +538,7 @@ The case dashboard MUST support deleting a case with appropriate warnings.
 - AND confirming MUST delete and navigate to the case list
 
 #### Scenario CDV-12c: Delete case at final status
+@e2e exclude REQ-CDV-12 is superseded (cases are archival, REQ-CM-90); a closed case leaves only through the destruction list
 
 - GIVEN a case at final status "Afgehandeld"
 - THEN the Delete button MUST still be available (cases may need to be purged)
@@ -784,8 +842,15 @@ tab the handler opened deliberately.
 
 - **GIVEN** a viewport 1024 pixels wide
 - **WHEN** the handler opens the case page
-- **THEN** the tab strip SHALL sit above the fold
-- **AND** every one of the five tabs and Meer SHALL be visible without a scroll or a gesture
+- **THEN** the tab strip SHALL sit above the fold, on one line
+- **AND** every work tab SHALL be on the strip or under the strip's last tab, More, and none SHALL be clipped or end past the viewport
+- **AND** the strip's own controls (the Meer panels and Actions) SHALL be visible without a scroll or a gesture
+
+> Amended 2026-12-11 (cov-unit-7 NOTE): "every tab visible" described the strip before the board strip kept to one
+> line (nextcloud-vue `board-tabs-fit-the-width`). Measured live on development (NC34, OpenRegister main) at 1024x768:
+> the strip's bar is 688 pixels and its tabs need 675 side by side, beside a 114-pixel Meer button, so one line
+> cannot hold them all. Since nextcloud-vue#3479 the Actions menu beside a full strip draws as its icon, which is the
+> most room the chrome can give back; the rest go under More, the board's own answer (DqCase, design-system#1344).
 
 > Measured 2026-09-09 at 1024 pixels: six tabs need 661 pixels on one line, and the strip's
 > tab row has roughly 280. A full-width strip yields about 570, so one line is not reachable
@@ -810,7 +875,7 @@ tab the handler opened deliberately.
 - **AND** each section SHALL carry its own heading
 
 #### Scenario: A section whose widget does not resolve stays silent
-@e2e tests/e2e/case-detail-kpis-and-tabs.spec.ts
+@e2e exclude {library behaviour of the `sections` container: nextcloud-vue tests/components/CnSectionsWidget.spec.js 'hides the heading and the space of a section whose widget drew nothing' plants an unregistered widget type beside a resolving one; dossiq ships no unresolvable section to plant on a live case page}
 
 - **GIVEN** a `case-sections` tab holding a section whose widget type the registry cannot resolve
 - **WHEN** the handler opens that tab
@@ -907,6 +972,7 @@ The Add location dialog SHALL open at the wizard width, name its address field o
 list, and draw the BAG and cadastre cards 12px rounded with a 17px title at 700 over rows 8px apart.
 
 #### Scenario: DqCaseLocation
+@e2e exclude {style read from the component in tests/vitest/caseLocationDialogBoardLook.spec.js: wizard width, 200px layer list, cards side by side at 17px/700}
 
 - **WHEN** a handler opens Add location on a case
 - **THEN** the dialog is 720px wide
@@ -918,7 +984,7 @@ The simple case page SHALL offer an "AI oversight" tab that holds the AI Chat Co
 the case as its context, and SHALL say hermiq is not installed when it is absent. The tab SHALL wait under Acties and
 SHALL take its place in the strip while it is open. The launcher hex and the Assistant sidebar tab SHALL stay.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: AI oversight opens from Acties
 
 - **WHEN** a handler opens AI-toezicht from Acties on a case
 - **THEN** the tab shows the assistant's window, open, with its agents, sessions and input
@@ -929,7 +995,7 @@ The case page's AI oversight tab SHALL list hermiq's advisory decisions on the c
 the user, the question or suggestion, the outcome and the model; SHALL offer the case schema's macros; and SHALL
 show the assistant chat in the side column while it is open.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: decisions, macros and the chat
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** "Wat de assistent op deze zaak deed" lists the decisions recorded for this case
@@ -941,7 +1007,7 @@ show the assistant chat in the side column while it is open.
 The AI-toezicht list SHALL read the case's AI oversight records through hermiq's subject endpoint with the case as
 subject, and SHALL name the outcomes used, adapted, not used and rejected.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: the list reads through the case
 
 - **WHEN** a handler who may open the case opens AI-toezicht
 - **THEN** the list shows the case's suggestions, a suggestion nobody acted on as "Niet gebruikt"
@@ -951,7 +1017,7 @@ subject, and SHALL name the outcomes used, adapted, not used and rejected.
 While the AI oversight tab is open, the four generic side cards SHALL stand aside, so the Assistant chat is the side
 column's card. Beside every other tab they SHALL show as before.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: the side column holds the assistant
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the side column holds the Assistent card and not Termijn, Verzoeker, Behandeling or Werkinstructie
@@ -961,7 +1027,7 @@ column's card. Beside every other tab they SHALL show as before.
 A case type SHALL list the declared macros its cases offer, in order, and the Macro's card SHALL show only those. A case
 type that lists none SHALL offer none.
 
-#### Scenario: Woo request and objection
+#### Scenario: DqCaseAssistant: macros chosen per case type
 
 - **WHEN** a handler opens AI-toezicht on a Woo request
 - **THEN** the card offers "Woo-verzoek afronden" and "Opschorten voor aanvulling"
@@ -974,7 +1040,7 @@ for supplementary information" (the term suspended under the case type's rules, 
 Aanvullende gegevens), each bound by name to a manual flow the schema declares. Every step that changes the case SHALL
 carry a label written for people.
 
-#### Scenario: DqCaseAssistant
+#### Scenario: DqCaseAssistant: two macros on the case schema
 
 - **WHEN** a handler opens AI-toezicht on a case
 - **THEN** the Macro's card lists "Woo-verzoek afronden" and "Opschorten voor aanvulling"
@@ -1021,7 +1087,7 @@ carry a label written for people.
 - REQ-CDV-07c: Print view with text-based status timeline.
 - REQ-CDV-08: Keyboard shortcuts (N for note, T for task, S for status, D for documents, Esc, ?).
 - REQ-CDV-09: Custom properties panel (property definitions are in the schema but no case-level property editor is visible).
-- REQ-CDV-10c: Concurrent edit conflict detection.
+- REQ-CDV-10c: Concurrent edits are kept apart by the edit lock detection.
 - Cross-panel reactive updates (partial -- status changes update the timeline via in-memory array push, but other users' changes are not reflected without page reload).
 
 **Mock Registers (dependency):** This spec depends on mock BRP and BAG registers being available in OpenRegister for linked object display (REQ-CDV-05b/c). These registers are available as JSON files that can be loaded on demand from `openregister/lib/Settings/`. Production deployments should connect to the actual Haal Centraal BRP API and BAG API via OpenConnector.

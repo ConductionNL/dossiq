@@ -78,6 +78,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Redaction\RedactedUpload
  * @uses \OCA\Dossiq\Service\Redaction\RedactionRun
  * @uses \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Redaction\RedactionOriginal
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentRedactionServiceTest extends TestCase {
 

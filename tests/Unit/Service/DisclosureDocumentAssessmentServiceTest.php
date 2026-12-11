@@ -93,6 +93,11 @@ interface RedactionProposalObjectServiceStub {
  * @uses \OCA\Dossiq\Review\DocumentRelevance
  * @uses \OCA\Dossiq\Review\PagesSeen
  * @uses   \OCA\Dossiq\Service\DisclosureAssessmentLocation
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\DossierCompiler
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureDocumentAssessmentServiceTest extends TestCase {
 
@@ -365,7 +370,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function testFindAssessmentReturnsNullWhenORUnavailable(): void {
 		$this->settingsService->method('getObjectService')->willReturn(null);
@@ -378,7 +383,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function testFindAssessmentReturnsExistingRecord(): void {
 		$objectServiceMock = $this->createMock(RedactionProposalObjectServiceStub::class);
@@ -469,7 +474,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function testSaveRedactionProposalThrowsWhenORUnavailable(): void {
 		$this->settingsService->method('getObjectService')->willReturn(null);
@@ -485,7 +490,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function testSaveRedactionProposalThrowsWhenNotYetAssessed(): void {
 		$objectServiceMock = $this->createMock(RedactionProposalObjectServiceStub::class);
@@ -509,7 +514,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-llm-anonymisation/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-1
 	 */
 	public function testSaveRedactionProposalAttachesProposalToExistingRecord(): void {
 		$existing = [
@@ -929,7 +934,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	public function testAVerdictMarksAnUnmarkedDocumentInScope(): void {
 		$store = new InMemoryRegister();
@@ -955,7 +960,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	public function testAVerdictKeepsAnOutOfScopeMarking(): void {
 		$store = new InMemoryRegister();
@@ -974,7 +979,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-verdict-marks-its-document-in-scope/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
+	 * @spec openspec/specs/document-review/spec.md#requirement-a-verdict-on-an-unmarked-document-marks-it-in-scope-req-wrt-006
 	 */
 	public function testARefusedVerdictMarksNothing(): void {
 		$store = new InMemoryRegister();
@@ -1030,7 +1035,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testThePartlyPublicAssessmentsAreTheCasesOwn(): void {
 		$register = new InMemoryRegister();

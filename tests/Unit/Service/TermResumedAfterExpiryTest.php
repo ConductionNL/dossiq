@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+ * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,8 +37,10 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class TermResumedAfterExpiryTest extends TestCase {
 

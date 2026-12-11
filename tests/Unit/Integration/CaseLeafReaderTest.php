@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Integration\CaseLeafReader
  * @uses \OCA\Dossiq\Integration\CaseLeafRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseLeafReaderTest extends TestCase {
 

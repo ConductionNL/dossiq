@@ -5,7 +5,7 @@
  * You group templates in folders: the Templates page shows a folder per
  * category its templates carry, All templates on top (REQ-CRS-39, row 11.23).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/property-definition-management/spec.md
+ * @spec openspec/specs/property-definition-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'
@@ -27,8 +27,8 @@ describe('the Templates page folders', () => {
 	})
 
 	it('shows the category beside the title', () => {
-		const columns = page.config.columns
-		expect(columns.indexOf('category')).toBe(columns.indexOf('title') + 1)
+		const keys = page.config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		expect(keys.indexOf('category')).toBe(keys.indexOf('title') + 1)
 	})
 
 	it('lists the same schema the folders group on', () => {
@@ -45,6 +45,6 @@ describe('the Templates page folders', () => {
 	})
 
 	it('reads All templates in Dutch', () => {
-		expect(readJson('l10n/nl.json').translations['All templates']).toBe('Alle sjablonen')
+		expect(readJson('l10n/source/nl.json').translations['All templates']).toBe('Alle sjablonen')
 	})
 })

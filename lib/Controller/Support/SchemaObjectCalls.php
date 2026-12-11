@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Creates, patches and lists the objects of one schema, answering each failure.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SchemaObjectCalls {
 
@@ -49,7 +49,7 @@ final class SchemaObjectCalls {
 	 * @param string $createFailure The error a genuine fault on a create answers with, as a 500.
 	 * @param string $patchFailure The error any failure on a patch answers with, as a 500.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly string $createFailure,
@@ -109,6 +109,11 @@ final class SchemaObjectCalls {
 	public function patched(array $store, string $id, array $changes, Closure $answer): JSONResponse {
 		[$objectService, $register, $schema] = $store;
 
+		// A patch on an id nobody stored is a 404, not a 500 from the write.
+		if ($this->knownObject(store: $store, id: $id) === false) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
 		try {
 			$updated = $this->patchObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id, changes: $changes);
 		} catch (Throwable $e) {
@@ -117,6 +122,24 @@ final class SchemaObjectCalls {
 
 		return $answer($updated);
 	}//end patched()
+
+	/**
+	 * Whether an object with this id is stored; a read that fails counts as known, so the write decides.
+	 *
+	 * @param array{0: object, 1: string, 2: string} $store The object service, register and schema.
+	 * @param string                                 $id    The object id.
+	 *
+	 * @return bool
+	 */
+	private function knownObject(array $store, string $id): bool {
+		[$objectService, $register, $schema] = $store;
+
+		try {
+			return $this->findObjectAsArray(objectService: $objectService, register: $register, schema: $schema, id: $id) !== null;
+		} catch (Throwable $e) {
+			return true;
+		}
+	}//end knownObject()
 
 	/**
 	 * The objects matching the filters, or none when the read fails.

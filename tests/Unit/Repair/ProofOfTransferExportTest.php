@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,8 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Repair\ProofDocumentTarget
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class ProofOfTransferExportTest extends TestCase {
 

@@ -40,7 +40,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\AppointmentController;
 use OCA\Dossiq\Service\AppointmentService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -79,9 +79,9 @@ class AppointmentControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard (fails closed).
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -101,7 +101,7 @@ class AppointmentControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->appointmentService = $this->createMock(AppointmentService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new AppointmentController(
 			request: $this->request,
@@ -153,7 +153,7 @@ class AppointmentControllerContractTest extends TestCase {
 		$this->appointmentService->expects($this->never())->method('cancelAppointment');
 		$this->appointmentService->expects($this->never())->method('markNoShow');
 		$this->appointmentService->expects($this->never())->method('getTimeslots');
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 
 		$responses = [
 			'cancel' => $this->controller->cancel(appointmentId: 'apt-1'),
@@ -181,7 +181,7 @@ class AppointmentControllerContractTest extends TestCase {
 	public function testCancelDeniesWhenTheOwningCaseCannotBeResolved(): void {
 		$this->signIn();
 		$this->appointmentService->method('getCaseIdForAppointment')->willReturn(null);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 		$this->appointmentService->expects($this->never())->method('cancelAppointment');
 
 		$response = $this->controller->cancel(appointmentId: 'apt-unknown');
@@ -204,7 +204,7 @@ class AppointmentControllerContractTest extends TestCase {
 			->willReturn('case-88');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-88', $user)
 			->willReturn(false);
 		$this->appointmentService->expects($this->never())->method('cancelAppointment');
@@ -224,7 +224,7 @@ class AppointmentControllerContractTest extends TestCase {
 	public function testCancelReturnsTheCancelledAppointmentForAClearedCaller(): void {
 		$this->signIn();
 		$this->appointmentService->method('getCaseIdForAppointment')->willReturn('case-88');
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 
 		$this->appointmentService->expects($this->once())
 			->method('cancelAppointment')
@@ -254,7 +254,7 @@ class AppointmentControllerContractTest extends TestCase {
 			->willReturn('case-99');
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-99', $user)
 			->willReturn(false);
 		$this->appointmentService->expects($this->never())->method('markNoShow');
@@ -274,7 +274,7 @@ class AppointmentControllerContractTest extends TestCase {
 	public function testNoShowMarksANoShowRatherThanCancelling(): void {
 		$this->signIn();
 		$this->appointmentService->method('getCaseIdForAppointment')->willReturn('case-99');
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 
 		$this->appointmentService->expects($this->once())
 			->method('markNoShow')
@@ -341,4 +341,23 @@ class AppointmentControllerContractTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['success' => true, 'timeslots' => []], $response->getData());
 	}//end testTimeslotsDefaultsTheDateToTodayWhenTheQueryOmitsIt()
+
+	/**
+	 * Without a JCC/Qmatic backend the service throws; the probe answers a JSON
+	 * 503 instead of an uncaught 500.
+	 *
+	 * @return void
+	 */
+	public function testTimeslotsAnswers503WhenNoBackendIsConfigured(): void {
+		$this->signIn();
+		$this->withRequestParams([]);
+
+		$this->appointmentService->method('getTimeslots')
+			->willThrowException(new \RuntimeException('No external appointment backend configured.'));
+
+		$response = $this->controller->timeslots();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['success' => false, 'error' => 'No appointment backend is available'], $response->getData());
+	}//end testTimeslotsAnswers503WhenNoBackendIsConfigured()
 }//end class

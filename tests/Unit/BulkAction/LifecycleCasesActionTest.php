@@ -32,6 +32,7 @@ use RuntimeException;
  * the failures of the lifecycle service.
  *
  * @covers \OCA\Dossiq\BulkAction\LifecycleCasesAction
+ * @uses \OCA\Dossiq\BulkAction\BulkOutcome
  */
 class LifecycleCasesActionTest extends TestCase {
 
@@ -228,4 +229,24 @@ class LifecycleCasesActionTest extends TestCase {
 		$this->expectExceptionMessage('gesture must be one of suspend, resume, extend');
 		$action->validateParameters(['gesture' => 'reopen', 'reason' => 'r']);
 	}//end testOnlyTheThreeGesturesAreAccepted()
+
+	/**
+	 * The label and description are translated through the app's l10n.
+	 *
+	 * @return void
+	 */
+	public function testTheLabelAndDescriptionAreTranslated(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
+		$action = new LifecycleCasesAction(
+			lifecycle: $this->createMock(originalClassName: CaseLifecycleService::class),
+			l10n: $l10n
+		);
+
+		$this->assertSame(expected: 'NL: Suspend, resume or extend the term', actual: $action->getLabel());
+		$this->assertSame(
+			expected: 'NL: Applies one statutory lifecycle gesture to every selected case, with the reason recorded on each.',
+			actual: $action->getDescription()
+		);
+	}//end testTheLabelAndDescriptionAreTranslated()
 }//end class

@@ -48,6 +48,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Turns the caseType uuid a case carries into the slug the register keys by.
@@ -96,6 +97,7 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 	 *
 	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
+	#[Override]
 	public function toSlug(string $reference): string {
 		$reference = trim($reference);
 		if ($reference === '') {

@@ -11,7 +11,7 @@
  */
 
 import axios from '@nextcloud/axios'
-import { translate } from '@nextcloud/l10n'
+import { translate, translatePlural } from '@nextcloud/l10n'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
@@ -35,6 +35,7 @@ function instance(ids, fileName = '') {
 	const vm = {
 		...Dialog.methods,
 		t: translate,
+		n: translatePlural,
 		fileName,
 		busy: null,
 		error: 'old',
@@ -64,7 +65,7 @@ describe('bulk document run golden', () => {
 		const vm = instance(['i1', 'i2'])
 		await vm.runBulk('/apps/dossiq/api/bulk/status', { status: 'final' })
 		expect(axios.post).toHaveBeenCalledWith('/apps/dossiq/api/bulk/status', { ids: ['i1', 'i2'], status: 'final' })
-		expect(mockSuccess).toHaveBeenCalledWith('2 of 3 document(s) updated')
+		expect(mockSuccess).toHaveBeenCalledWith('2 of 3 documents updated')
 		expect(mockError).not.toHaveBeenCalled()
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
 		expect(vm.error).toBe('')
@@ -87,7 +88,7 @@ describe('bulk document run golden', () => {
 		const vm = instance(['i1'])
 		await vm.runBulk('/p', {})
 		expect(vm.results).toEqual([])
-		expect(mockSuccess).toHaveBeenCalledWith('0 of 0 document(s) updated')
+		expect(mockSuccess).toHaveBeenCalledWith('0 of 0 documents updated')
 	})
 
 	it.each([

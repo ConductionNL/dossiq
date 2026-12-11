@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 import { ZGW_RESOURCE_NAMES, zgwResourceName } from '../../src/views/settings/zgwResourceNames.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const MAPPING_FILES = path.join(ROOT, 'lib/Settings/zgw_mappings')
 const defaults = fs.readdirSync(MAPPING_FILES)
 	.filter((name) => name.endsWith('_mappings.json'))

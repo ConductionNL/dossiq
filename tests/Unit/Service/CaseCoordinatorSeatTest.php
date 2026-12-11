@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\People\CaseSeats
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  *
- * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md
+ * @spec openspec/specs/people-on-the-case/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseCoordinatorSeatTest extends TestCase {
 
@@ -68,7 +69,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testACaseCarriesBothSeats(): void {
 		$seats = $this->seats();
@@ -86,7 +87,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testTheCoordinatorIsARoleBindingAndNotACaseField(): void {
 		$this->seats()->nameCoordinator(caseId: 'case-1', participant: 'sofie');
@@ -107,7 +108,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testNamingACoordinatorReplacesTheSeatHolder(): void {
 		$seats = $this->seats();
@@ -123,7 +124,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testACoordinatorFindsTheirCases(): void {
 		$seats = $this->seats();
@@ -151,7 +152,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testEmptyingTheSeatNamesWhoHeldIt(): void {
 		$seats = $this->seats();
@@ -167,7 +168,7 @@ class CaseCoordinatorSeatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/handing-a-case-over/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
+	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
 	public function testAnInstanceWithNoCoordinatorRoleTypeRefuses(): void {
 		$this->store->rows['roleType'] = [];

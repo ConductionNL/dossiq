@@ -3,8 +3,9 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open === true"
+		width="form"
 		:name="t('dossiq', 'Ask a partner')"
 		size="normal"
 		data-testid="partner-ask-dialog"
@@ -71,15 +72,15 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcTextArea,
 	NcTextField,
@@ -100,7 +101,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,

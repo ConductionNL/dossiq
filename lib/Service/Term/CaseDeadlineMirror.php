@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermKind;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Which statutory term decides a case's deadline, and the write that applies it.
@@ -52,6 +53,13 @@ use Throwable;
 class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 	use SearchesObjects;
+
+	/**
+	 * The deadline an instance being saved decides, per case uuid, while its case is written.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $incoming = [];
 
 	/**
 	 * Constructor.
@@ -112,6 +120,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function isStatutory(array $instance): bool {
 		return self::kindIsStatutory(instance: $instance);
 	}//end isStatutory()
@@ -143,6 +152,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function followInstance(?array $instance): bool {
 		if ($instance === null || $this->isStatutory(instance: $instance) === false) {
 			return false;
@@ -150,6 +160,81 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 
 		return $this->follow(caseId: trim((string)($instance['case'] ?? '')));
 	}//end followInstance()
+
+	/**
+	 * Bring the case in line with an instance that is being saved, before it is stored.
+	 *
+	 * OpenRegister withholds the after-save events inside a system operation
+	 * (an example set install), so TermInstanceMovesCaseDeadlineListener never
+	 * hears of such a term. Its before-save event still comes: the instance is
+	 * counted with the case's stored terms, and the case takes the deadline
+	 * that decides, through the same write as follow().
+	 *
+	 * @param array<string, mixed> $instance The instance as it is being saved.
+	 * @param string               $uuid     Its uuid, '' when it has none yet.
+	 *
+	 * @return bool True when the case was written.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	#[Override]
+	public function followIncoming(array $instance, string $uuid): bool {
+		$caseId = trim((string)($instance['case'] ?? ''));
+		if ($caseId === '' || $this->isStatutory(instance: $instance) === false) {
+			return false;
+		}
+
+		try {
+			$deciding = self::decidingInstance(instances: $this->withIncoming(caseId: $caseId, instance: $instance, uuid: $uuid));
+			$deadline = self::endOf(instance: ($deciding ?? []));
+			$case = $this->storedCase(caseId: $caseId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Dossiq termijn: the case or its terms could not be read to follow its statutory term',
+				['case' => $caseId, 'error' => $e->getMessage()]
+			);
+
+			return false;
+		}
+
+		if ($deadline === '' || $case === null || $this->agrees(case: $case, deadline: $deadline) === true) {
+			return false;
+		}
+
+		// The case's save asks deadlineFor() (CaseDeadlineFollowsTermListener)
+		// while this instance is not stored yet: it answers this deadline then.
+		$this->incoming[$caseId] = $deadline;
+		try {
+			return $this->write(caseId: $caseId, deadline: $deadline);
+		} finally {
+			unset($this->incoming[$caseId]);
+		}
+	}//end followIncoming()
+
+	/**
+	 * The case's stored terms with the instance being saved in place of its stored version, newest start first.
+	 *
+	 * @param string               $caseId   The case uuid.
+	 * @param array<string, mixed> $instance The instance as it is being saved.
+	 * @param string               $uuid     Its uuid, '' when it has none yet.
+	 *
+	 * @return array<int, array<string, mixed>> The instances.
+	 *
+	 * @throws RefusedException When the store could not be asked.
+	 */
+	private function withIncoming(string $caseId, array $instance, string $uuid): array {
+		$instances = [$instance];
+		foreach ($this->store->allForCase(caseId: $caseId) as $stored) {
+			$storedUuid = (string)($stored['id'] ?? ($stored['uuid'] ?? ''));
+			if ($uuid === '' || $storedUuid !== $uuid) {
+				$instances[] = $stored;
+			}
+		}
+
+		usort($instances, static fn (array $a, array $b): int => strcmp((string)($b['startDate'] ?? ''), (string)($a['startDate'] ?? '')));
+
+		return $instances;
+	}//end withIncoming()
 
 	/**
 	 * The end date of an instance as `Y-m-d`, or the empty string.
@@ -179,9 +264,16 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function deadlineFor(string $caseId): ?string {
 		if (trim($caseId) === '') {
 			return null;
+		}
+
+		// The case is being written for an instance that is not stored yet
+		// (followIncoming()): that instance decides, as it will once stored.
+		if (isset($this->incoming[$caseId]) === true) {
+			return $this->incoming[$caseId];
 		}
 
 		// An unreadable store REFUSES (TermInstanceStore::allForCase()); it is
@@ -207,6 +299,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
 	 */
+	#[Override]
 	public function follow(string $caseId): bool {
 		try {
 			$deadline = $this->deadlineFor(caseId: $caseId);
@@ -226,14 +319,27 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 			return false;
 		}
 
-		$stored = substr(trim((string)($case['deadline'] ?? '')), 0, 10);
-		$mirrored = substr(trim((string)($case[self::FIELD] ?? '')), 0, 10);
-		if ($stored === $deadline && $mirrored === $deadline) {
+		if ($this->agrees(case: $case, deadline: $deadline) === true) {
 			return false;
 		}
 
 		return $this->write(caseId: $caseId, deadline: $deadline);
 	}//end follow()
+
+	/**
+	 * Whether a stored case already carries this deadline, as `deadline` and as its mirror.
+	 *
+	 * @param array<string, mixed> $case     The stored case.
+	 * @param string               $deadline The `Y-m-d` deadline.
+	 *
+	 * @return bool True when nothing needs writing.
+	 */
+	private function agrees(array $case, string $deadline): bool {
+		$stored = substr(trim((string)($case['deadline'] ?? '')), 0, 10);
+		$mirrored = substr(trim((string)($case[self::FIELD] ?? '')), 0, 10);
+
+		return $stored === $deadline && $mirrored === $deadline;
+	}//end agrees()
 
 	/**
 	 * The stored case, or null when it is not there. A failed read throws.

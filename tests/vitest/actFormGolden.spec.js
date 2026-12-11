@@ -6,7 +6,7 @@
  * whole form every act opens, for each scope that changes it. The snapshot
  * was recorded on the code before the form was split into input builders.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

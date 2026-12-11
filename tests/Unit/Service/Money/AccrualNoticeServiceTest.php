@@ -48,12 +48,18 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\TermTimerService
  * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\ThresholdShares
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaWriter
  * @uses \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
+ * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AccrualNoticeServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;
@@ -501,5 +507,103 @@ class AccrualNoticeServiceTest extends TestCase {
 		self::assertSame('afwijkend', $b['regime']);
 		self::assertSame(40000, $b['plafondCalculated']);
 		self::assertSame([['rate' => AccrualNoticeService::TARIFF_AWB_FIRST_BAND]], $b['rateBands']);
+	}
+	/**
+	 * A service whose own settings answer this object service and leave the definition schema out when asked.
+	 *
+	 * @param object $objects          The object service the service writes and reads definitions through.
+	 * @param bool   $definitionSchema Whether the deadline-definition schema is configured.
+	 *
+	 * @return AccrualNoticeService
+	 */
+	private function serviceOver(object $objects, bool $definitionSchema): AccrualNoticeService {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static function (string $key) use ($definitionSchema): string {
+				return match ($key) {
+					'register' => 'dossiq',
+					'termijn_definitie_schema' => $definitionSchema === true ? 'deadlineDefinition' : '',
+					'notice_of_default_schema' => 'noticeOfDefault',
+					'accruing_amount_schema' => 'penaltyPaymentCalculation',
+					default => '',
+				};
+			},
+		);
+
+		return new AccrualNoticeService($settings, $this->termService, $this->logger);
+	}
+
+	/**
+	 * Seed a deviating definition and an exceeded term pointing at it.
+	 *
+	 * @return void
+	 */
+	private function seedDeviating(): void {
+		$this->objects->seed('deadlineDefinition', [
+			'id' => 'td-dev',
+			'caseType' => 'woo-verzoek',
+			'standardDurationDays' => 28,
+			'countExtensions' => 1,
+			'deviatingPenaltyPaymentRegime' => ['plafond' => 40000],
+			'validFrom' => '2026-01-01',
+		]);
+		$this->seedExceeded(id: 'ti-dev', definitionId: 'td-dev');
+	}
+
+	/**
+	 * Without a configured definition schema the deviating regime cannot be read, so the Awb regime applies.
+	 *
+	 * @return void
+	 */
+	public function testWithoutADefinitionSchemaTheAwbRegimeApplies(): void {
+		$this->seedDeviating();
+
+		$b = $this->serviceOver(objects: $this->objects, definitionSchema: false)
+			->registerNotice('ti-dev', new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+
+		self::assertSame('awb-default', $b['regime']);
+		self::assertSame(144200, $b['plafondCalculated']);
+	}
+
+	/**
+	 * A definition read that fails falls back to the Awb regime instead of refusing the notice.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDefinitionReadFallsBackToTheAwbRegime(): void {
+		$this->seedDeviating();
+		$objects = new class($this->objects) {
+			/**
+			 * @param object $inner The store writes go to.
+			 */
+			public function __construct(private object $inner) {
+			}
+
+			/**
+			 * @param mixed ...$args The read arguments.
+			 *
+			 * @return never
+			 */
+			public function find(mixed ...$args): never {
+				throw new \RuntimeException('definition store down');
+			}
+
+			/**
+			 * @param string       $name The method.
+			 * @param array<mixed> $args The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $name, array $args): mixed {
+				return $this->inner->$name(...$args);
+			}
+		};
+
+		$b = $this->serviceOver(objects: $objects, definitionSchema: true)
+			->registerNotice('ti-dev', new DateTimeImmutable('2026-03-15'), 'post')['penaltyPaymentCalculation'];
+
+		self::assertSame('awb-default', $b['regime']);
+		self::assertSame(144200, $b['plafondCalculated']);
 	}
 }

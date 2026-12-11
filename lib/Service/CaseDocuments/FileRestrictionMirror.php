@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use Throwable;
  * The file sits in the case's folder, which every reader of the case can list through OpenRegister. Without this the
  * exception would hide the document's row and still serve its bytes.
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
  */
 class FileRestrictionMirror {
 
@@ -59,7 +59,7 @@ class FileRestrictionMirror {
 	 *
 	 * @return bool True when the service resolves.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
 	public function isAvailable(): bool {
 		return $this->service() !== null;
@@ -77,7 +77,7 @@ class FileRestrictionMirror {
 	 *
 	 * @throws RuntimeException When OpenRegister cannot restrict files.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
 	public function restrict(int $fileId, array $users, array $groups, string $reason): void {
 		$this->requireService()->restrict(new FileRestrictionRequest(fileId: $fileId, users: $users, groups: $groups, reason: $reason));
@@ -92,7 +92,7 @@ class FileRestrictionMirror {
 	 *
 	 * @throws RuntimeException When OpenRegister cannot restrict files.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-every-path-that-returns-the-document-or-its-file-honours-the-exception
 	 */
 	public function lift(int $fileId): void {
 		$this->requireService()->lift($fileId);

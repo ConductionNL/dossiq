@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Writes the example rows of the packages that are current here.
  *
- * @spec openspec/changes/package-examples/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class InstalledPackageExamples {
 	use StampsPackageRows;
@@ -69,7 +69,7 @@ class InstalledPackageExamples {
 	 *
 	 * @return array<int, array<string, mixed>> One outcome per installed package.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function forInstalled(): array {
 		$installed = array_values(
@@ -90,7 +90,7 @@ class InstalledPackageExamples {
 	 * @return array<string, mixed> status, package, version and message; written,
 	 *         adopted and skipped counts when example rows were written.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function forPackage(string $id): array {
 		$package = $this->packages->read(id: $id);
@@ -109,7 +109,7 @@ class InstalledPackageExamples {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function forShippedPackage(string $id, array $package): array {
 		$validation = $this->validator->validateShipped(package: $package);
@@ -133,7 +133,7 @@ class InstalledPackageExamples {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function notCurrent(string $id, PackageInstallRun $run): array {
 		return $this->outcome(
@@ -152,7 +152,7 @@ class InstalledPackageExamples {
 	 *
 	 * @return array<string, mixed> The outcome.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function examplesOf(string $id, PackageInstallRun $run): array {
 		$groups = $this->nonEmptyGroups(run: $run);
@@ -175,7 +175,7 @@ class InstalledPackageExamples {
 	 *
 	 * @return array<int, array<string, mixed>> The example groups, none empty.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function nonEmptyGroups(PackageInstallRun $run): array {
 		$examples = new PackageExamples(appConfig: $this->appConfig, logger: $this->logger);

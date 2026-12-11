@@ -14,6 +14,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { byId } from './helpers/ncFormStubs.js'
 
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
 vi.mock('vue-material-design-icons/ContentSave.vue', () => ({ default: { name: 'ContentSave', render: () => null } }))
 
@@ -84,7 +85,7 @@ describe('MandaatEditor mounted', () => {
 		const wrapper = mount(MandaatEditor)
 
 		await wrapper.find('.nc-button--secondary').trigger('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
@@ -125,9 +126,9 @@ describe('DeadlineDefinitionEditor mounted', () => {
 
 	it('takes a typed zaaktype by label or as text, and resets cleared selects to their defaults', async () => {
 		const wrapper = mount(DeadlineDefinitionEditor, {
-			props: { definition: { caseType: 'Bezwaar', case_type: 'bezwaar', countingMode: 'workingDays', category: 'herstel', extendable: true, maxExtensionDagen: 7 } },
+			props: { definition: { caseType: 'bezwaar', case_type: 'legacy', countingMode: 'workingDays', category: 'herstel', extendable: true, maxExtensionDagen: 7 } },
 		})
-		expect(wrapper.find('.nc-frame__name').text()).toBe('New version of Bezwaar')
+		expect(wrapper.find('.nc-frame__name').text()).toBe('New version of bezwaar')
 		expect(byId(wrapper, 'NcSelect', 'td-zaaktype').props('modelValue')).toEqual({ id: 'bezwaar', label: 'bezwaar' })
 		expect(byId(wrapper, 'NcTextField', 'td-ext-dagen').props('modelValue')).toBe('7')
 
@@ -161,7 +162,7 @@ describe('DeadlineDefinitionEditor mounted', () => {
 			.toEqual(['Zaaktype is required', 'Wettelijke grondslag is required', 'Duration must be at least 1 day'])
 
 		await wrapper.find('.nc-button--secondary').trigger('click')
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

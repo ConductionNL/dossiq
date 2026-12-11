@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * The calendar-day count behind a term's end date.
  *
  * @covers \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  *
  * @uses \OCA\Dossiq\Service\Term\WorkingDayRoll
  */
@@ -57,7 +58,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testASilentDefinitionCountsCalendarDays(): void {
 		$end = $this->definitions()->endDateFor(
@@ -75,7 +76,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testTheCountCrossesAMonthAndALeapDay(): void {
 		$definitions = $this->definitions();
@@ -104,7 +105,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAZeroDayTermEndsWhereItStarts(): void {
 		$end = $this->definitions()->endDateFor(
@@ -128,7 +129,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testANegativeDurationCountsForwardAsItAlwaysDid(): void {
 		$end = $this->definitions()->endDateFor(
@@ -148,7 +149,7 @@ class TermDefinitionsEndDateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/counting-mode-per-term/specs/termijnbewaking-schemas/spec.md
+	 * @spec openspec/specs/termijnbewaking-schemas/spec.md
 	 */
 	public function testAWorkingDayTermWithNoEngineFallsBackAndSaysSo(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

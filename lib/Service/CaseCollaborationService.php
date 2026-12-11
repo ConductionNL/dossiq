@@ -29,7 +29,6 @@ namespace OCA\Dossiq\Service;
 
 use DateTime;
 use OCA\Dossiq\Kernel\Contracts\CaseCollaborationServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
@@ -108,15 +107,24 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 			return ['error' => 'Invalid, unauthorized or revoked federated share token'];
 		}
 
-		return $this->appendEntry(
-			federatedShareId: $federatedShareId,
-			entry: [
-				'actor' => $resolved['sharedWith'],
-				'actorType' => 'remote',
-				'cloudId' => $resolved['sharedWith'],
-				'message' => $message,
-				'createdAt' => (new DateTime())->format('c'),
-			],
+		$entry = [
+			'actor' => $resolved['sharedWith'],
+			'actorType' => 'remote',
+			'cloudId' => $resolved['sharedWith'],
+			'message' => $message,
+			'createdAt' => (new DateTime())->format('c'),
+		];
+
+		$found = $this->activityStore();
+		if (isset($found['error']) === true) {
+			return $found;
+		}
+
+		// The caller has no session; the token, bound to this share above, is
+		// its credential (dossiq#1296).
+		$store = $found['store'];
+		return (array)$store->runAsTokenHolder(
+			operation: fn (): array => $this->appendToShare(store: $store, federatedShareId: $federatedShareId, entry: $entry),
 		);
 	}//end postRemoteActivity()
 
@@ -156,7 +164,18 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 			return ['error' => 'Invalid, unauthorized or revoked federated share token'];
 		}
 
-		return ['entries' => $this->listActivity(federatedShareId: $federatedShareId)];
+		$found = $this->activityStore();
+		if (isset($found['error']) === true) {
+			return ['entries' => []];
+		}
+
+		// Read as the holder of the token bound to this share above; as the
+		// anonymous caller the stream read empty (dossiq#1296).
+		return [
+			'entries' => (array)$found['store']->runAsTokenHolder(
+				operation: fn (): array => $this->listActivity(federatedShareId: $federatedShareId),
+			),
+		];
 	}//end listRemoteActivity()
 
 	/**
@@ -170,6 +189,22 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @return array The updated activity object data, or an error array
 	 */
 	private function appendEntry(string $federatedShareId, array $entry): array {
+		$found = $this->activityStore();
+		if (isset($found['error']) === true) {
+			return $found;
+		}
+
+		return $this->appendToShare(store: $found['store'], federatedShareId: $federatedShareId, entry: $entry);
+	}//end appendEntry()
+
+	/**
+	 * The store a federated activity stream is kept in, or why there is none.
+	 *
+	 * @return array{store: FederatedActivityStore}|array{error: string} The store, or the error to answer.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-sharing-fails-closed-when-the-or-federation-leaf-is-unavailable
+	 */
+	private function activityStore(): array {
 		$objectService = $this->getObjectService();
 		if ($objectService === null) {
 			return ['error' => 'Federated case collaboration requires the OpenRegister federation leaf'];
@@ -182,17 +217,15 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 			return ['error' => 'Federated case collaboration is not configured'];
 		}
 
-		return $this->appendToShare(
-			store: new FederatedActivityStore(
+		return [
+			'store' => new FederatedActivityStore(
 				objectService: $objectService,
 				register: $register,
 				shareSchema: $shareSchema,
 				activitySchema: $activitySchema,
 			),
-			federatedShareId: $federatedShareId,
-			entry: $entry,
-		);
-	}//end appendEntry()
+		];
+	}//end activityStore()
 
 	/**
 	 * Append one entry to a share that is found and not revoked.
@@ -204,10 +237,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 	 * @return array The updated activity object data, or an error array
 	 */
 	private function appendToShare(FederatedActivityStore $store, string $federatedShareId, array $entry): array {
-		$shareObj = $store->objectService->find(
-			$federatedShareId,
-			new ObjectFindOptions(register: (int)$store->register, schema: (int)$store->shareSchema)
-		);
+		$shareObj = $store->findShare(federatedShareId: $federatedShareId);
 		if ($shareObj === null) {
 			return ['error' => 'Federated share not found'];
 		}
@@ -269,6 +299,7 @@ class CaseCollaborationService implements CaseCollaborationServiceInterface {
 		$this->tenantAuditTrail->emit(
 			[
 				'action' => 'federated_case_activity_posted',
+				'anchor' => TenantAuditTrailService::ANCHOR_CASE,
 				'actor' => $entry['actor'],
 				'role' => $entry['actorType'],
 				'resource' => (string)($activity['caseId'] ?? ''),

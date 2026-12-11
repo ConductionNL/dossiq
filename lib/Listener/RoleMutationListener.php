@@ -41,6 +41,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Invalidates resolver cache when role records mutate.
@@ -76,6 +77,7 @@ class RoleMutationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false
 			&& $event instanceof ObjectUpdatedEvent === false
@@ -148,7 +150,7 @@ class RoleMutationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		return (new SerialisedObject())->fromEvent(event: $event, methods: ['getObject', 'getNewObject', 'getOldObject']);

@@ -80,7 +80,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *        term, and sending it does (decision 180).
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		TermServiceInterface $termService,
@@ -107,7 +107,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *
 	 * @return string The uuid, empty when there is none.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function referenced(mixed $value): string {
 		return (new ReferencedUuid())->inReference(value: $value);
@@ -123,8 +123,8 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
 	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-statutory-term-counts-from-receipt-req-ote-02
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handle(Event $event): void {
 		$payload = $this->createdCase(event: $event);
@@ -161,7 +161,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 * @return array{statutory: array<string, mixed>|null, planned: array<string, mixed>|null}
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resolvedTerms(string $caseType, array $context): array {
 		return [
@@ -229,7 +229,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *
 	 * @param array<string, mixed> $payload The case payload.
 	 *
-	 * @return array<string, mixed> The organisation, service and priority.
+	 * @return array<string, mixed> The organisation, service, priority and the case's own fields.
 	 */
 	private function termContext(array $payload): array {
 		// Which term this case actually gets. One case type can carry several:
@@ -243,6 +243,8 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			'service' => $this->referenced(value: ($payload['procedureType'] ?? null)),
 			'priority' => $this->referenced(value: ($payload['priority'] ?? null)),
 			'caseTypeId' => $this->referenced(value: ($payload['caseType'] ?? null)),
+			// A definition's `whenCase` reads the case's own fields.
+			'case' => $payload,
 		];
 	}//end termContext()
 

@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Finds the existing row a package row stands for.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class ExistingRowMatcher {
 
@@ -93,7 +93,7 @@ class ExistingRowMatcher {
 	 *
 	 * @return array<string, mixed>|null The existing row.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function find(
 		object $objectService,
@@ -187,7 +187,7 @@ class ExistingRowMatcher {
 	 *
 	 * @return array<string, mixed>|null The row held here, or null.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function findBy(RowMatchRun $run, array $properties): ?array {
 		$wanted = $this->wantedValues(row: $run->row, properties: $properties);

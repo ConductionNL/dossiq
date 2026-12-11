@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
  * @uses \OCA\Dossiq\Service\Email\InboundMessage
  * @uses \OCA\Dossiq\Service\Email\SenderBlocklist
+ * @uses \OCA\Dossiq\Service\Email\MailAddress
  */
 class BlockedSenderFilterTest extends TestCase {
 

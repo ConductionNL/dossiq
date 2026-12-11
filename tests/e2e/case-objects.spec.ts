@@ -28,7 +28,7 @@
  * search performs, addressed in a way that cannot go stale.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { openCasePanel } from './helpers/case-panels.ts'
@@ -70,6 +70,11 @@ const TYPED_ID = `${RUN_PREFIX}-typed-object`
 
 const BUILDING_TYPE = 'building'
 const VEHICLE_TYPE = 'vehicle'
+/** An object type made for this run only, to prove a new one is offered. */
+const NEW_TYPE = `${RUN_PREFIX}-tree`
+
+/** The OpenRegister schemas this spec made, removed again in teardown. */
+const madeSchemas: string[] = []
 
 let api: APIRequestContext
 let token: string
@@ -108,6 +113,44 @@ async function seedObject(
 		description,
 	})
 	return objectId(created)
+}
+
+/**
+ * Make an object type as an administrator does: an OpenRegister schema no app
+ * ships. The Link object form offers every such schema by its title
+ * (GET /api/case-objects/types).
+ *
+ * @param title The object type's name.
+ */
+async function makeObjectType(title: string): Promise<void> {
+	const res = await api.post('/index.php/apps/openregister/api/schemas', {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		data: {
+			title,
+			slug: `${RUN_PREFIX}-type-${title}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+			properties: { name: { type: 'string' } },
+		},
+	})
+	expect(res.ok(), `create schema ${title} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	madeSchemas.push(String((await res.json()).id))
+}
+
+/**
+ * Give the Link object form its object type: picked from the select when the
+ * instance has object types an administrator made, typed when it has none
+ * (the form then keeps a plain text field).
+ *
+ * @param dialog The Link object dialog.
+ * @param value  The object type.
+ */
+async function giveObjectType(dialog: Locator, value: string): Promise<void> {
+	const field = dialog.locator('[data-cn-field="objectType"]')
+	if ((await field.locator('.v-select').count()) === 0) {
+		await field.getByRole('textbox').fill(value)
+		return
+	}
+	await field.locator('.vs__dropdown-toggle').click()
+	await dialog.page().getByRole('option', { name: value, exact: true }).click()
 }
 
 /**
@@ -228,6 +271,12 @@ test.describe('Case objects', () => {
 			formCaseId,
 		] = seeded.map(objectId)
 
+		// The types this spec links, made as an administrator makes them, so the
+		// Link object form offers them whichever way the instance is set up.
+		for (const type of [BUILDING_TYPE, VEHICLE_TYPE, NEW_TYPE]) {
+			await makeObjectType(type)
+		}
+
 		await seedObject(
 			objectsCaseId,
 			BUILDING_TYPE,
@@ -263,11 +312,17 @@ test.describe('Case objects', () => {
 		// takes them before the next run rather than this teardown failing on
 		// a 403 it was never going to win.
 		await cleanupRunObjects(api, token, ['caseObject'])
+		for (const id of madeSchemas) {
+			await api.delete(`/index.php/apps/openregister/api/schemas/${id}`, {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			}).catch(() => undefined)
+		}
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#the-tab-lists-the-cases-objects
 	// @e2e case-management::the-tab-lists-the-cases-objects
+	// @e2e case-dashboard-view::cdv-05b-display-linked-objects
 	test('the tab lists this case objects and not another case one', async ({
 		page,
 	}) => {
@@ -296,6 +351,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#an-empty-case-shows-the-tab
 	// @e2e case-management::an-empty-case-shows-the-tab
+	// @e2e case-dashboard-view::cdv-05e-no-linked-objects
 	test('a case without objects shows the tab, its empty state and the way out', async ({
 		page,
 	}) => {
@@ -399,6 +455,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#a-linked-object-shows-up-in-the-tab
 	// @e2e case-management::a-linked-object-shows-up-in-the-tab
+	// @e2e case-dashboard-view::cdv-05d-add-linked-object
 	test('an object linked from the case carries that case and shows up in the tab', async ({
 		page,
 	}) => {
@@ -415,10 +472,7 @@ test.describe('Case objects', () => {
 		})
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 
-		await dialog
-			.locator('[data-cn-field="objectType"]')
-			.getByRole('textbox')
-			.fill(BUILDING_TYPE)
+		await giveObjectType(dialog, BUILDING_TYPE)
 		await dialog
 			.locator('[data-cn-field="objectIdentification"]')
 			.getByRole('textbox')
@@ -463,6 +517,35 @@ test.describe('Case objects', () => {
 		await expect(row, 'the row shows the description').toContainText(
 			'The shed at the back',
 		)
+	})
+
+	// @e2e openspec/specs/admin-settings/spec.md#a-new-object-type-is-offered-on-the-case
+	test('an object type an administrator made is offered on the case, and a record schema is not', async ({
+		page,
+	}) => {
+		await page.goto(`/apps/${REGISTER}/cases/${formCaseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
+
+		await clickHeaderAction(page, 'cn-action-link-object')
+
+		const dialog = page.getByRole('dialog').filter({
+			has: page.locator('[data-testid-modal="cn-form-dialog"]'),
+		})
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+
+		const field = dialog.locator('[data-cn-field="objectType"]')
+		await expect(field.locator('.v-select'), 'the object type is a choice once object types exist').toHaveCount(1, { timeout: 20_000 })
+		await field.locator('.vs__dropdown-toggle').click()
+		const options = page.getByRole('option')
+		await expect(options.filter({ hasText: NEW_TYPE }), 'the new object type is offered').toHaveCount(1, { timeout: 20_000 })
+		// dossiq's own records (case, task) are not object types a case links.
+		await expect(page.getByRole('option', { name: 'Case', exact: true })).toHaveCount(0)
+		await expect(page.getByRole('option', { name: 'Task', exact: true })).toHaveCount(0)
+		await page.keyboard.press('Escape')
+		await page.keyboard.press('Escape')
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#a-link-without-an-object-type-is-refused
@@ -513,10 +596,7 @@ test.describe('Case objects', () => {
 		// Filling the object type is what releases the button: that is what
 		// makes the refusal ABOUT the object type rather than about the form
 		// being in some other unsaveable state.
-		await dialog
-			.locator('[data-cn-field="objectType"]')
-			.getByRole('textbox')
-			.fill(BUILDING_TYPE)
+		await giveObjectType(dialog, BUILDING_TYPE)
 		await expect(save).toBeEnabled({ timeout: 10_000 })
 
 		await page.keyboard.press('Escape')

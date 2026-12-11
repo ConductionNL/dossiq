@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,15 +31,19 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * decidiq first, then the mapped schema serialised; the ZGW service's answers when nothing is read.
  *
  * @covers \OCA\Dossiq\Service\Zgw\ZgwStoredObject
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Zgw\ResourceRoute
  */
 final class ZgwStoredObjectTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The reads of the local store: id, register and schema.
@@ -87,8 +91,8 @@ final class ZgwStoredObjectTest extends TestCase {
 		};
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('notFoundResponse')->willReturn(new JSONResponse(data: ['marker' => 'not found'], statusCode: 404));
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(data: ['marker' => 'not found'], statusCode: 404));
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
 				data: ['marker' => $operation . ': ' . $error->getMessage()],
 				statusCode: 503

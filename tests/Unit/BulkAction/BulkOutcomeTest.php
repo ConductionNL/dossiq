@@ -23,7 +23,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\BulkAction\BulkOutcome
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 final class BulkOutcomeTest extends TestCase {
 

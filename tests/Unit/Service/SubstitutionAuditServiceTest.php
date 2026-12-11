@@ -63,6 +63,7 @@ if (interface_exists(SubstitutionObjectServiceStub::class) === false) {
  * Unit tests for SubstitutionAuditService.
  *
  * @covers \OCA\Dossiq\Service\SubstitutionAuditService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubstitutionAuditServiceTest extends TestCase {
 

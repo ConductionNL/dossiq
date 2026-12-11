@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
  * DsoCaseService used. The bodies are the ones it held; the log lines still
  * name that service, so what an administrator reads in the log is unchanged.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class IntakeSourceRecords {
 
@@ -68,7 +68,7 @@ final class IntakeSourceRecords {
 	 *
 	 * @throws \RuntimeException When the record is missing.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requirePermitApplication(string $permitApplicationId): array {
 		$permitApplication = $this->findObjectAsArray(
@@ -94,7 +94,7 @@ final class IntakeSourceRecords {
 	 *
 	 * @throws \RuntimeException When the zaak cannot be found.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function requireCase(string $caseId, array $where): array {
 		$case = $this->findObjectAsArray(
@@ -122,7 +122,7 @@ final class IntakeSourceRecords {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function syncPermitApplicationStatus(array $change): void {
 		try {

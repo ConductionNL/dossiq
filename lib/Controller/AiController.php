@@ -34,7 +34,7 @@ use OCA\Dossiq\Controller\Support\SuggestionActionReport;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AiAuditServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AiServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,7 +63,7 @@ class AiController extends Controller {
 	 * @param AiAuditServiceInterface $auditService The AI oversight audit service
 	 * @param IUserSession $userSession The user session
 	 * @param LoggerInterface $logger The logger interface
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
 	 *
 	 * @return void
 	 */
@@ -73,7 +73,7 @@ class AiController extends Controller {
 		private AiAuditServiceInterface $auditService,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -235,7 +235,7 @@ class AiController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function recordAction(): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -250,7 +250,7 @@ class AiController extends Controller {
 		}
 
 		$caseId = (string)$this->request->getParam('caseId', '');
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -267,7 +267,7 @@ class AiController extends Controller {
 	 * @return array<string, mixed> The stored entry.
 	 *
 	 * @spec openspec/specs/ai-oversight-dispatch/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function recordedAction(SuggestionActionReport $report, string $caseId, IUser $user): array {
 		return $this->auditService->recordUserAction(
@@ -334,7 +334,7 @@ class AiController extends Controller {
 			return $this->badRequest(error: 'caseId is required');
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

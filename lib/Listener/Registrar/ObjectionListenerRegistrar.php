@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Listener\ObjectionDecisionListener;
-use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
+use OCA\Dossiq\Listener\ObjectionDecisionOutcomeListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -46,6 +46,17 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
 class ObjectionListenerRegistrar {
+
+	/**
+	 * The decision app's conclusion event, under both namespaces (FQN strings: the app is optional).
+	 *
+	 * @var array<int, string>
+	 */
+	private const DECISION_CONCLUDED_EVENTS = [
+		'OCA\Decidiq\Event\DecisionConcludedEvent',
+		'OCA\Decidesk\Event\DecisionConcludedEvent',
+	];
+
 	/**
 	 * Register the bezwaar listeners.
 	 *
@@ -71,6 +82,13 @@ class ObjectionListenerRegistrar {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $preSave) {
 			$context->registerEventListener(event: $preSave, listener: DeliberationStartGuard::class);
 		}
+
+		// T08 path 3: the decision app's conclusion moves a decision on an objection out of awaiting-decidesk.
+		foreach (self::DECISION_CONCLUDED_EVENTS as $event) {
+			if (class_exists('\\' . $event) === true) {
+				$context->registerEventListener(event: $event, listener: ObjectionDecisionOutcomeListener::class);
+			}
+		}
 	}//end register()
 
 	/**
@@ -91,13 +109,8 @@ class ObjectionListenerRegistrar {
 			listener: ObjectionAdviceRequestedListener::class
 		);
 
-		// Bezwaar-hearing default-session seeding when a bezwaar enters
-		// status "Hearing planned" — listener defers to
-		// HearingService::seedDefaultHearing.
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: ObjectionHearingScheduledListener::class
-		);
+		// The hoorzitting is a session of the case type, planned from the case
+		// (case-session-with-parties-and-minutes 2.3); nothing seeds one here.
 
 		// Bezwaar-decision guard: a bezwaar may only enter status
 		// "Decision on objection" when a published bezwaarDecision

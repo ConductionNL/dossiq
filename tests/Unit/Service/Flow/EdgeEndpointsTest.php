@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Flow\EdgeEndpoints
  * @uses \OCA\Dossiq\Service\External\RegisterValues
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class EdgeEndpointsTest extends TestCase {
 
@@ -38,7 +38,7 @@ class EdgeEndpointsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnEndpointReadsAsItsIds(): void {
 		$endpoints = new EdgeEndpoints();
@@ -54,7 +54,7 @@ class EdgeEndpointsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testASwapKeepsTheEndpointsShape(): void {
 		$endpoints = new EdgeEndpoints();
@@ -69,7 +69,7 @@ class EdgeEndpointsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNewTargetsKeepTheEdgesShape(): void {
 		$endpoints = new EdgeEndpoints();

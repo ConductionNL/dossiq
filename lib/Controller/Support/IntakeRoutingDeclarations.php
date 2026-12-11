@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use OCP\IUser;
  * The routing half of a case type's intake declaration.
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeRoutingDeclarations {
 
@@ -45,7 +45,7 @@ class IntakeRoutingDeclarations {
 	 * @param DuplicatePolicyInterface   $duplicates What this case type does about a case that already exists.
 	 * @param RefusalOutcomeInterface    $refusal    Refusal as an outcome of routing.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly AssigneeNarrowingInterface $narrowing,
@@ -63,7 +63,7 @@ class IntakeRoutingDeclarations {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function routingFor(array $caseType, IUser $user): array {
 		return [

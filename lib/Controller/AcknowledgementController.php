@@ -42,7 +42,7 @@ namespace OCA\Dossiq\Controller;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AcknowledgementServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -68,7 +68,7 @@ class AcknowledgementController extends Controller {
 	 *
 	 * @param IRequest               $request         The HTTP request.
 	 * @param AcknowledgementServiceInterface $acknowledgement The acknowledgement of receipt.
-	 * @param CaseAccessGuardInterface        $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface        $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession           $userSession     The current session.
 	 * @param IL10N                  $l10n            The translations.
 	 * @param LoggerInterface        $logger          The logger.
@@ -76,7 +76,7 @@ class AcknowledgementController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AcknowledgementServiceInterface $acknowledgement,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
@@ -100,7 +100,7 @@ class AcknowledgementController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => $this->l10n->t('You cannot read this case.')],
 				Http::STATUS_FORBIDDEN
@@ -138,7 +138,7 @@ class AcknowledgementController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => $this->l10n->t('You cannot change this case.')],
 				Http::STATUS_FORBIDDEN

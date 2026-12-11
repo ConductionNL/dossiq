@@ -15,7 +15,17 @@
 				"marleen",
 				"pieter",
 				"fatma",
-				"lars"
+				"lars",
+				"karinverbeek",
+				"mariekejansen"
+			]
+		},
+		{
+			"group": "leidinggevenden",
+			"displayName": "Leidinggevenden",
+			"members": [
+				"marleen",
+				"anouk"
 			]
 		},
 		{
@@ -38,7 +48,8 @@
 			"displayName": "Dossiq gevoelige gegevens",
 			"members": [
 				"thomas",
-				"pieter"
+				"pieter",
+				"fatma"
 			]
 		},
 		{
@@ -46,7 +57,8 @@
 			"displayName": "Dossiq sociaal domein",
 			"members": [
 				"fatma",
-				"pieter"
+				"pieter",
+				"esra"
 			]
 		},
 		{
@@ -68,6 +80,13 @@
 			"displayName": "Dossiq beheer",
 			"members": [
 				"noor"
+			]
+		},
+		{
+			"group": "opencatalogi-publishers",
+			"displayName": "opencatalogi-publishers",
+			"members": [
+				"pieter"
 			]
 		},
 		{
@@ -173,6 +192,10 @@
 		{
 			"key": "email_transport",
 			"value": "zaken@zuiddrecht.nl"
+		},
+		{
+			"key": "email_intake_role",
+			"value": "dossiq-coordinators"
 		}
 	],
 	"userPreferences": [
@@ -283,6 +306,7 @@
 				"citizenServiceNumber": "{{cast:sanne.bsn}}",
 				"name": {
 					"givenNames": "{{cast:sanne.firstNames}}",
+					"namePrefix": "{{cast:sanne.prefix}}",
 					"surname": "{{cast:sanne.familyName}}"
 				},
 				"birth": {
@@ -462,6 +486,7 @@
 				"citizenServiceNumber": "{{cast:jvanwijk.bsn}}",
 				"name": {
 					"givenNames": "{{cast:jvanwijk.givenName}}",
+					"namePrefix": "{{cast:jvanwijk.prefix}}",
 					"surname": "{{cast:jvanwijk.familyName}}"
 				},
 				"birth": {
@@ -2164,6 +2189,46 @@
 				"identifier": "advies_ontvangen",
 				"label": "Adviezen ontvangen",
 				"order": 4
+			}
+		},
+		{
+			"key": "notitiesjabloon-eerste-contact",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Eerste contact",
+				"kind": "note",
+				"body": "Eerste contact met deze persoon.\nVraag: \nAfgesproken: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-terugbelgesprek",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Terugbelgesprek",
+				"kind": "note",
+				"body": "Teruggebeld over: \nUitkomst: \nVervolg: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-klachtafhandeling",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Klachtafhandeling",
+				"kind": "note",
+				"body": "Klacht: \nBesproken met de klager: \nAfspraak: "
+			}
+		},
+		{
+			"key": "notitiesjabloon-afspraak-gemaakt",
+			"register": "dossiq",
+			"schema": "contentTemplate",
+			"data": {
+				"name": "Afspraak gemaakt",
+				"kind": "note",
+				"body": "Afspraak op: \nWaar: \nWaarover: "
 			}
 		},
 		{
@@ -4696,6 +4761,18 @@
 			}
 		},
 		{
+			"key": "iot-vergunning-document",
+			"register": "dossiq",
+			"schema": "informatieobjecttype",
+			"data": {
+				"description": "Document bij een vergunningaanvraag",
+				"informatieobjectcategorie": "incoming",
+				"vertrouwelijkheidaanduiding": "openbaar",
+				"schema": "informatieobject",
+				"startValidity": "{{date:-365}}"
+			}
+		},
+		{
 			"key": "jeugdwet-gezin-oosthaven",
 			"register": "dossiq",
 			"schema": "case",
@@ -4903,7 +4980,7 @@
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:henk.displayName}}",
 				"creatiedatum": "{{date:-12}}",
@@ -4939,7 +5016,7 @@
 				"format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "internal",
 				"sender": "Groenbeheer",
 				"creatiedatum": "{{date:-11}}",
@@ -4972,7 +5049,7 @@
 				"format": "application/pdf",
 				"vertrouwelijkheidaanduiding": "vertrouwelijk",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:groenenco.name}}",
 				"creatiedatum": "{{date:-10}}",
@@ -5013,7 +5090,7 @@
 				"format": "application/zip",
 				"vertrouwelijkheidaanduiding": "openbaar",
 				"status": "final",
-				"informatieobjecttype": "{{object:iot-woo-document.id}}",
+				"informatieobjecttype": "{{object:iot-vergunning-document.id}}",
 				"direction": "incoming",
 				"sender": "{{cast:henk.displayName}}",
 				"creatiedatum": "{{date:-12}}",
@@ -8683,6 +8760,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-advies",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/advies-verlichting-fietspad.pdf",
+					"title": "Advies verlichting fietspad"
+				}
+			],
 			"data": {
 				"title": "Advies verlichting fietspad",
 				"fileName": "advies-verlichting-fietspad.pdf",
@@ -8734,6 +8817,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-mail-aannemer",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/mail-aannemer-planning.eml",
+					"title": "Mail aannemer over planning"
+				}
+			],
 			"data": {
 				"title": "Mail aannemer over planning",
 				"fileName": "mail-aannemer-planning.eml",
@@ -8788,6 +8877,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-raadsvoorstel",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/raadsvoorstel-fietspad-lindelaan.pdf",
+					"title": "Raadsvoorstel fietspad Lindelaan"
+				}
+			],
 			"data": {
 				"title": "Raadsvoorstel fietspad Lindelaan",
 				"fileName": "raadsvoorstel-fietspad-lindelaan.pdf",
@@ -8839,6 +8934,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-klachtenlijst",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/klachtenlijst-bewoners-lindelaan.xlsx",
+					"title": "Klachtenlijst bewoners Lindelaan"
+				}
+			],
 			"data": {
 				"title": "Klachtenlijst bewoners Lindelaan",
 				"fileName": "klachtenlijst-bewoners-lindelaan.xlsx",
@@ -8893,6 +8994,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-interne-notitie",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/interne-notitie-budget.docx",
+					"title": "Interne notitie budget"
+				}
+			],
 			"data": {
 				"title": "Interne notitie budget",
 				"fileName": "interne-notitie-budget.docx",
@@ -8947,6 +9054,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-offerte",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/offerte-lantaarnpalen.pdf",
+					"title": "Offerte lantaarnpalen"
+				}
+			],
 			"data": {
 				"title": "Offerte lantaarnpalen",
 				"fileName": "offerte-lantaarnpalen.pdf",
@@ -8998,6 +9111,12 @@
 			"key": "woo-fietspad-besluitklaar-doc-plattegrond",
 			"register": "dossiq",
 			"schema": "informatieobject",
+			"files": [
+				{
+					"path": "zuiddrecht/woo-fietspad-lindelaan/plattegrond-lichtmasten.pdf",
+					"title": "Plattegrond lichtmasten"
+				}
+			],
 			"data": {
 				"title": "Plattegrond lichtmasten",
 				"fileName": "plattegrond-lichtmasten.pdf",
@@ -11788,13 +11907,18 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Zienswijze derde belanghebbende vragen",
 						"config": {
-							"question": "Zienswijze derde belanghebbende vragen",
-							"details": "Stuur de derde de stukken die hem raken en vraag binnen twee weken om een zienswijze.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Zienswijze derde belanghebbende vragen",
+							"description": "Stuur de derde de stukken die hem raken en vraag binnen twee weken om een zienswijze.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,
@@ -11840,13 +11964,18 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Documenten aanleveren voor het Woo-verzoek",
 						"config": {
-							"question": "Documenten aanleveren voor het Woo-verzoek",
-							"details": "Zoek de documenten over het onderwerp van het verzoek en lever ze aan in het dossier van de zaak.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Documenten aanleveren voor het Woo-verzoek",
+							"description": "Zoek de documenten over het onderwerp van het verzoek en lever ze aan in het dossier van de zaak.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,
@@ -11892,13 +12021,18 @@
 					},
 					{
 						"id": "vraag",
-						"type": "dossiq.askPerson",
+						"type": "openregister.user-task",
 						"name": "Verdagingsbrief versturen",
 						"config": {
-							"question": "Verdagingsbrief versturen",
-							"details": "Stuur de verzoeker de verdagingsbrief met de reden en de nieuwe uiterste datum.",
-							"assignee": "{{cast:woo-en-informatie.gid}}",
-							"dueInDays": "10"
+							"title": "Verdagingsbrief versturen",
+							"description": "Stuur de verzoeker de verdagingsbrief met de reden en de nieuwe uiterste datum.",
+							"assignee": {
+								"type": "group",
+								"id": "{{cast:woo-en-informatie.gid}}"
+							},
+							"dueAt": "+10 days",
+							"outcomeKey": "answer",
+							"failOnWithdraw": true
 						},
 						"position": {
 							"x": 40,

@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/changes/gis-integration/tasks.md
- * @spec openspec/changes/migrate-pdok-to-openconnector/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-migrate-pdok-to-openconnector/tasks.md
  */
 
 declare(strict_types=1);

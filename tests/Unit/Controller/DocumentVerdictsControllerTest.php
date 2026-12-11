@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DocumentVerdictsController;
 use OCA\Dossiq\Review\DocumentVerdicts;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -45,8 +45,8 @@ class DocumentVerdictsControllerTest extends TestCase {
 	 * @return DocumentVerdictsController
 	 */
 	private function controller(DocumentVerdicts&MockObject $verdicts, bool $read = true, bool $loggedIn = true): DocumentVerdictsController {
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($read);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($read);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($loggedIn === true) {

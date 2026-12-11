@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\CaseType;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
+use Override;
 
 /**
  * What happens to a case of this type: the group, the handler, the messages
@@ -96,6 +97,8 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 		'hersteltermijn-reminder',
 		'doorzending',
 		'niet-ontvankelijk',
+		'status-changed',
+		'decision-made',
 	];
 
 	/**
@@ -114,6 +117,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 */
+	#[Override]
 	public function block(array $caseType): array {
 		return [
 			'defaultGroup' => $this->defaultGroup(caseType: $caseType),
@@ -133,6 +137,7 @@ final class CaseTypeHandling implements CaseTypeHandlingInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function defaultGroup(array $caseType): string {
 		$declared = $this->switchValue(caseType: $caseType, name: 'defaultGroup');
 		if (is_string($declared) === true && $declared !== '') {

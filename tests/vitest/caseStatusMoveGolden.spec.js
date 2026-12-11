@@ -6,7 +6,7 @@
  * the reads and the write a board move makes, and every sentence it throws.
  * The transition helpers are stubbed so only this function's flow is pinned.
  *
- * @spec openspec/changes/kanban-board-keyboard-status-transition/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
+ * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,8 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\Controller\CaseArchiveController
  * @covers \OCA\Dossiq\Controller\CaseActsController
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class CaseArchiveControllerTest extends TestCase {
 

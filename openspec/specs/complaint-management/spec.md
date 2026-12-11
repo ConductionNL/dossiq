@@ -6,188 +6,8 @@ status-note: Reverse-synced 2026-06-13 from an archived fully-implemented change
 
 ## Purpose
 Manages citizen complaints as first-class entities with their own schema, sequential numbering, and the Awb chapter 9 lifecycle with enforced deadlines and extension (verdaging). Supports multi-channel intake, hearings (hoorgesprek) including calendar and video integration, escalation to formal cases, disposition tracking, complainant communication, and configurable per-tenant categories. Provides list, detail, and dashboard views plus frequency analysis that flags recurring patterns and systemic issues for management attention.
+
 ## Requirements
-### Requirement: Complaints MUST be first-class entities with dedicated schema
-The system SHALL treat complaints as first-class entities with their own OpenRegister schema and lifecycle, distinct from a regular zaak but sharing the case infrastructure.
-
-#### Scenario: Register a new complaint via intake form
-- **GIVEN** the Dossiq complaints module is enabled
-- **WHEN** a case worker registers a complaint received from a citizen
-- **THEN** a complaint object MUST be created in OpenRegister with:
-  - `klachtnummer`: auto-generated (format: `KL-{year}-{sequence}`, e.g., `KL-2026-0041`)
-  - `klager`: reference to the person filing the complaint (name, email, phone, BSN if known)
-  - `onderwerp`: subject of the complaint (short title)
-  - `omschrijving`: detailed description of the complaint
-  - `ontvangstdatum`: date the complaint was received
-  - `ontvangstkanaal`: intake channel enum (`balie`, `telefoon`, `email`, `brief`, `website`, `socialmedia`)
-  - `categorie`: complaint category (configurable per tenant)
-  - `betrokkenMedewerker`: optional reference to the employee the complaint is about
-  - `betrokkenAfdeling`: optional reference to the department
-  - `status`: initial status `ontvangen`
-  - `behandelaar`: assigned complaint handler
-  - `prioriteit`: priority level (`laag`, `normaal`, `hoog`, `urgent`)
-
-#### Scenario: Complaint numbering is sequential per year
-- **GIVEN** 40 complaints have been registered in 2026
-- **WHEN** a new complaint is created on 2026-03-20
-- **THEN** the complaint number MUST be `KL-2026-0041`
-- **AND** the sequence MUST reset to 0001 on January 1, 2027
-
-#### Scenario: Complaint intake from multiple channels
-- **GIVEN** a complaint arrives via email to klachten@gemeente.nl
-- **WHEN** the n8n email trigger processes the incoming email
-- **THEN** a complaint object MUST be auto-created with `ontvangstkanaal` set to `email`
-- **AND** the email body MUST be stored as `omschrijving`
-- **AND** the sender's email MUST be stored in `klager.email`
-- **AND** the complaint handler MUST receive a notification to review and complete the intake
-
-#### Scenario: Complaint data validation
-- **GIVEN** a case worker is creating a new complaint
-- **WHEN** they attempt to save without filling required fields (`onderwerp`, `omschrijving`, `ontvangstdatum`)
-- **THEN** the system MUST display validation errors for each missing required field
-- **AND** the complaint MUST NOT be saved until validation passes
-
-### Requirement: Complaints MUST follow the Awb chapter 9 lifecycle with enforced deadlines
-The Awb prescribes specific complaint handling timelines that the system MUST calculate and enforce.
-
-#### Scenario: Awb deadline calculation on complaint creation
-- **GIVEN** complaint `KL-2026-0041` is received on 2026-03-01 (Monday)
-- **WHEN** the complaint is created
-- **THEN** the system MUST automatically calculate:
-  - `ontvangstbevestigingDeadline`: 5 working days = 2026-03-08 (following Monday, skipping weekend)
-  - `afhandelDeadline`: 6 weeks = 2026-04-12
-  - `verdagingMogelijk`: true (4-week extension available, extending to 2026-05-10)
-- **AND** these deadlines MUST be stored on the complaint object
-
-#### Scenario: Complaint lifecycle status transitions
-- **GIVEN** complaint `KL-2026-0041` with status `ontvangen`
-- **THEN** the following status transitions MUST be enforced:
-  - `ontvangen` -> `ontvangst_bevestigd` (acknowledgment sent)
-  - `ontvangst_bevestigd` -> `in_behandeling` (investigation started)
-  - `in_behandeling` -> `hoorgesprek_gepland` (hearing scheduled)
-  - `hoorgesprek_gepland` -> `hoorgesprek_afgerond` (hearing completed)
-  - `hoorgesprek_afgerond` -> `afgehandeld` (resolution with disposition)
-  - Any status -> `ingetrokken` (complainant withdraws)
-- **AND** skipping the hearing stages MUST be allowed when the complainant waives the right to be heard
-
-#### Scenario: Acknowledgment deadline warning at 3 days
-- **GIVEN** complaint `KL-2026-0041` received on 2026-03-01 with `ontvangstbevestigingDeadline` 2026-03-08
-- **AND** the current date is 2026-03-05 (3 working days elapsed)
-- **AND** status is still `ontvangen` (no acknowledgment sent)
-- **THEN** the system MUST send a warning notification to the complaint handler
-- **AND** the complaint MUST appear in the "Dreigend verlopen" section of the complaints dashboard
-
-#### Scenario: Resolution deadline warning and escalation
-- **GIVEN** complaint `KL-2026-0041` has `afhandelDeadline` 2026-04-12
-- **AND** the current date is 2026-04-05 (1 week before deadline)
-- **AND** status is `in_behandeling`
-- **THEN** the system MUST send a warning to the handler and their coordinator
-- **AND** if the deadline passes without resolution, the complaint MUST be flagged as "Verlopen"
-- **AND** the coordinator MUST receive an escalation notification
-
-#### Scenario: Request deadline extension (verdaging)
-- **GIVEN** complaint `KL-2026-0041` has `afhandelDeadline` 2026-04-12 and `verdagingMogelijk` is true
-- **WHEN** the handler requests a 4-week extension with written justification
-- **THEN** `afhandelDeadline` MUST be updated to 2026-05-10
-- **AND** `verdagingMogelijk` MUST be set to false (only one extension allowed per Awb)
-- **AND** the complainant MUST be notified of the extension with the justification
-- **AND** the extension MUST be recorded in the audit trail
-
-### Requirement: Complaints MUST support a hearing (hoorgesprek)
-The system SHALL support a hearing (hoorgesprek) process, as the Awb gives the complainant the right to be heard before a decision is made on the complaint.
-
-#### Scenario: Schedule a hearing
-- **GIVEN** complaint `KL-2026-0041` is `in_behandeling`
-- **WHEN** the handler schedules a hearing
-- **THEN** a hearing record MUST be created as a linked object with:
-  - `datum`: scheduled date and time
-  - `locatie`: location (physical address or video conferencing link)
-  - `deelnemers`: list of participants (klager, behandelaar, betrokken medewerker, optional witnesses)
-  - `type`: hearing type (`fysiek`, `telefonisch`, `videogesprek`)
-- **AND** the complaint status MUST change to `hoorgesprek_gepland`
-- **AND** calendar invitations MUST be sent to all participants via Nextcloud Calendar (`OCP\Calendar\IManager`)
-
-#### Scenario: Record hearing outcome
-- **GIVEN** the hearing for `KL-2026-0041` has taken place
-- **WHEN** the handler records the outcome
-- **THEN** the hearing record MUST be updated with:
-  - `verslag`: summary of the hearing (mandatory)
-  - `conclusie`: preliminary conclusion
-  - `aanwezigen`: actual attendees (may differ from planned participants)
-  - `datumAfgerond`: actual hearing date
-- **AND** the complaint status MUST change to `hoorgesprek_afgerond`
-
-#### Scenario: Complainant waives right to hearing
-- **GIVEN** complaint `KL-2026-0041` is `in_behandeling`
-- **WHEN** the complainant explicitly waives their right to be heard
-- **THEN** the handler MUST record the waiver with: waiver date, method (email/brief/telefoon), and confirmation text
-- **AND** the complaint MUST skip the hearing stages and proceed directly to disposition
-- **AND** the waiver MUST be stored as a document attached to the complaint
-
-#### Scenario: Hearing with video conferencing integration
-- **GIVEN** the hearing type is `videogesprek`
-- **WHEN** the hearing is scheduled
-- **THEN** the system MUST create a Talk conversation (via `OCP\Talk\IBroker`) and attach the link to the hearing record
-- **AND** the video link MUST be included in the calendar invitation
-
-### Requirement: Complaints MUST support escalation to formal cases
-The system SHALL support escalation of a complaint to a formal case (zaak) when a complaint reveals a larger issue, while maintaining the bidirectional link.
-
-#### Scenario: Escalate complaint to formal case
-- **GIVEN** complaint `KL-2026-0041` reveals a systemic service failure in the building permits department
-- **WHEN** the handler clicks "Escaleren naar zaak" and selects zaaktype "Intern onderzoek"
-- **THEN** a new zaak MUST be created in Dossiq with the selected zaaktype
-- **AND** the zaak MUST reference the originating complaint (`bronKlacht`: complaint ID)
-- **AND** the complaint MUST reference the created zaak (`geescaleerdeZaak`: case ID)
-- **AND** the complaint's documents and hearing records MUST be accessible from the zaak
-- **AND** the complaint status MUST remain independently trackable (not closed by escalation)
-
-#### Scenario: View escalated case from complaint
-- **GIVEN** complaint `KL-2026-0041` has been escalated to case "ZAAK-2026-000567"
-- **WHEN** viewing the complaint detail
-- **THEN** a "Gerelateerde zaak" section MUST show the linked case with: case number, status, and a link to the case detail
-- **AND** updates to the case MUST be visible in the complaint's activity timeline
-
-#### Scenario: Multiple complaints escalate to same case
-- **GIVEN** 3 complaints about the same department issue are received
-- **WHEN** the handler escalates all 3 to the same case
-- **THEN** the case MUST reference all 3 complaints
-- **AND** each complaint MUST reference the case
-- **AND** the case detail MUST show all linked complaints
-
-### Requirement: Disposition tracking MUST record how complaints are resolved
-The system SHALL record how complaints are resolved through a formal disposition (oordeel) that classifies the outcome.
-
-#### Scenario: Close complaint with disposition
-- **GIVEN** complaint `KL-2026-0041` has been investigated and the hearing is completed
-- **WHEN** the handler closes the complaint
-- **THEN** a disposition MUST be recorded with:
-  - `oordeel`: enum (`gegrond`, `deels_gegrond`, `ongegrond`, `ingetrokken`, `niet_ontvankelijk`)
-  - `toelichting`: explanation of the judgment (mandatory for `gegrond` and `deels_gegrond`)
-  - `maatregelen`: actions taken or promised (structured list with description and responsible party)
-  - `afsluitdatum`: date of closure
-  - `afsluitbrief`: reference to the formal response letter document
-- **AND** the complaint status MUST change to `afgehandeld`
-
-#### Scenario: Disposition requires coordinator approval
-- **GIVEN** the tenant is configured to require approval for complaint dispositions
-- **WHEN** the handler submits a disposition with oordeel `gegrond`
-- **THEN** the disposition MUST enter `wacht_op_goedkeuring` state
-- **AND** the coordinator MUST receive a task to review and approve or reject the disposition
-- **AND** the complaint deadline timer MUST continue running during approval
-
-#### Scenario: Generate formal response letter
-- **GIVEN** complaint `KL-2026-0041` has disposition `deels_gegrond` with maatregelen
-- **WHEN** the handler clicks "Afsluitbrief genereren"
-- **THEN** the system MUST generate a response letter using the complaint template (via Docudesk integration)
-- **AND** the letter MUST include: complaint number, subject, disposition, explanation, and proposed measures
-- **AND** the letter MUST be stored as a document linked to the complaint
-
-#### Scenario: Disposition statistics
-- **GIVEN** 100 complaints were closed in Q1 2026
-- **WHEN** a manager views the disposition report
-- **THEN** the system MUST show: gegrond (15%), deels_gegrond (25%), ongegrond (45%), ingetrokken (10%), niet_ontvankelijk (5%)
-- **AND** the percentages MUST be broken down by category and department
 
 ### Requirement: Frequency analysis MUST detect patterns in complaints
 The system SHALL detect patterns in complaints, as recurring complaints about the same subject, department, or employee signal systemic issues that require management attention.
@@ -222,28 +42,6 @@ The system SHALL detect patterns in complaints, as recurring complaints about th
 - **THEN** KPI cards MUST show actual vs. target for each metric
 - **AND** metrics exceeding targets MUST be highlighted in red
 
-### Requirement: Complaint categories MUST be configurable per tenant
-The system SHALL support configurable complaint categories per tenant, allowing each municipality to define its own categories to match their organizational structure.
-
-#### Scenario: Configure complaint categories
-- **GIVEN** a tenant admin accesses Settings > Klachtcategorieen
-- **WHEN** they define categories
-- **THEN** they MUST be able to create, edit, and deactivate categories with: name, description, default handler (user or group), and SLA override (custom deadline)
-- **AND** default categories MUST be pre-configured: "Dienstverlening", "Bejegening", "Wachttijd", "Informatievoorziening", "Procedures"
-
-#### Scenario: Category-specific routing
-- **GIVEN** category "Bejegening" has default handler set to group "HR-Klachten"
-- **WHEN** a complaint is created with category "Bejegening"
-- **THEN** the complaint MUST be automatically assigned to the "HR-Klachten" group
-- **AND** a member of the group MUST be able to claim the complaint
-
-#### Scenario: Deactivate category without data loss
-- **GIVEN** category "Legacy categorie" has 15 historical complaints
-- **WHEN** the admin deactivates the category
-- **THEN** new complaints MUST NOT be assignable to this category
-- **AND** existing complaints with this category MUST retain their category value
-- **AND** the category MUST still appear in historical reports
-
 ### Requirement: Complaint views MUST integrate with the Dossiq dashboard
 Complaints MUST be accessible through dedicated views and dashboard widgets.
 
@@ -270,36 +68,242 @@ Complaints MUST be accessible through dedicated views and dashboard widgets.
 - **GIVEN** a coordinator or manager views the dashboard
 - **THEN** complaint KPI cards MUST show: total complaints this month, average resolution time, Awb compliance rate (% resolved within deadline), and disposition breakdown (gegrond/ongegrond pie chart)
 
-### Requirement: Complainant communication MUST be tracked
-All communication with the complainant MUST be recorded as part of the complaint record.
-
-#### Scenario: Send acknowledgment letter
-- **GIVEN** complaint `KL-2026-0041` is in status `ontvangen`
-- **WHEN** the handler clicks "Ontvangstbevestiging verzenden"
-- **THEN** a template letter MUST be generated (via Docudesk) with: complaint number, received date, handler name, and expected resolution date
-- **AND** the letter MUST be sent via the configured channel (email or print queue)
-- **AND** the complaint status MUST change to `ontvangst_bevestigd`
-- **AND** the sent letter MUST be stored as a document linked to the complaint
-
-#### Scenario: Track phone call with complainant
-- **GIVEN** the handler makes a phone call to the complainant
-- **WHEN** they record the call in the complaint
-- **THEN** a communication record MUST be created with: date, duration, summary, and follow-up actions
-- **AND** the communication MUST appear in the complaint's activity timeline
-
-#### Scenario: Complainant submits additional information
-- **GIVEN** complaint `KL-2026-0041` is `in_behandeling`
-- **WHEN** the complainant sends additional documents via email
-- **THEN** the n8n email handler MUST link the attachments to the existing complaint (matching on complaint number in subject line)
-- **AND** the handler MUST receive a notification about the new attachments
-
 ### Requirement: The complaint patterns sit on the process analysis page
 
 The frequency analysis SHALL be drawn at the foot of the process analysis page, as board DqProcessAnalysis draws "Klachten: terugkerende patronen": the last full quarter against the one before, four figures against their targets, the system report with its pdf export, complaints per category (a rise above 50 % flagged), per department, per channel and per month, and the average handling time per category. It SHALL be drawn only for the roles of that page. It SHALL NOT carry the per-employee threshold alert, which goes only to the hr coordinator and the department head.
 
+The patterns SHALL be read from the cases of the shipped complaint case type (`klacht-behandeling`, REQ-CMP-CT-01), not from the legacy complaint records the upgrade carries into cases: a case is received on its start date, its category and department are its case properties `klachtCategorie` and `afdeling`, its channel is its intake channel, it is handled once it has an end date, it is handled within the term when that end date falls on or before its deadline (else 42 days after receipt), and it is upheld when the latest finding recorded on it is `upheld` or `partly-upheld`.
+
 #### Scenario: A manager reads the quarter's complaint patterns
-@e2e exclude needs the SIG endpoint GET /api/complaints/patterns; the configuration is covered by tests/vitest/processComplaintPatterns.spec.js
+@e2e exclude needs the endpoint GET /api/complaints/patterns; the configuration is covered by tests/vitest/processComplaintPatterns.spec.js
 - **GIVEN** complaints in the last two quarters
 - **WHEN** a manager opens the process analysis page
 - **THEN** the complaint cards show the quarter's figures, the system report and the breakdowns
 - **AND** no card names an employee
+
+### Requirement: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)
+
+Dossiq SHALL ship, in its register, the case type "Klacht behandeling" (`klacht-behandeling`) with the steps of board DqComplaints as statuses (Ontvangen, Bevestigd, Hoorgesprek, Oordeel, Antwoordbrief, Afgehandeld), the roles Klager, Betrokken medewerker and Klachtencoördinator, the results gegrond, deels gegrond, ongegrond, niet-ontvankelijk and ingetrokken, the hearing as a declared session (`sessions[]`, key `hoorgesprek`, waivable under Awb 9:10 lid 2) and the term of Awb 9:11 (6 weeks from receipt, 10 weeks when a complaints committee advises, one extension of at most 4 weeks). Registering, handling, hearing and deciding a complaint SHALL use the generic case, session, term and result capabilities; no class or route SHALL be named after complaints.
+
+#### Scenario: A complaint starts as a case with its term
+
+- **GIVEN** the package `klachtbehandeling` is installed
+- **WHEN** a handler starts a case of type "Klacht" with receipt date 1 March
+- **THEN** the case SHALL carry a decision term ending 12 April
+- **AND** the complaint list (board DqComplaints) SHALL show it
+- @e2e tests/e2e/complaint-case-type.spec.ts
+
+#### Scenario: The hearing is a session on the case
+
+- **GIVEN** a complaint case in status "in behandeling"
+- **WHEN** the handler plans the hearing with the complainant and the employee concerned
+- **THEN** a session with those parties SHALL be linked to the case and appear in its history
+- @e2e tests/e2e/complaint-case-type.spec.ts
+
+### Requirement: Existing complaint records move onto cases once (REQ-CMP-CT-02)
+
+The upgrade SHALL carry every stored `complaint` object into a case of type "Klacht behandeling" through the case type's `recordImports` declaration (run by the generic repair step `RunUpgradeRecordImports`), keeping its receipt date, subject, complainant, handler, intake channel, term end and outcome, the record's id in `externalReference` and its complaint number as a former reference, and a second run SHALL create nothing.
+
+#### Scenario: The carry-over is idempotent
+
+- **GIVEN** three stored `complaint` objects
+- **WHEN** the repair step runs twice
+- **THEN** three complaint cases SHALL exist, each naming its source in `externalReference`
+- @e2e exclude a repair step on upgrade has no browser surface; asserted in PHPUnit
+
+### Requirement: A case type can pick a second statutory term (REQ-CMP-CT-03)
+
+A case type SHALL be able to name, in `statutoryTermDefinition`, a second statutory term definition of its own, and a new case of that type SHALL get that term instead of the default one, unless an organisation, service or priority definition matches first. A definition marked `pickedByCaseType` SHALL never be a case type's default term. dossiq SHALL ship `td-klacht-behandeling-commissie` for `klacht-behandeling` (Awb 9:11 lid 1, ten weeks when a complaints committee advises, one extension of at most four weeks); `klacht-behandeling` SHALL ship with no pick, so its default stays six weeks.
+
+#### Scenario: A body with a complaints committee gets ten weeks
+
+- **GIVEN** `klacht-behandeling` with `statutoryTermDefinition` set to `td-klacht-behandeling-commissie`
+- **WHEN** a complaint received on 1 March becomes a case
+- **THEN** its statutory term SHALL end on 10 May, resolved from the case type's pick
+- @e2e exclude term resolution is asserted in PHPUnit
+
+#### Scenario: Without a pick the default six weeks stays
+
+- **GIVEN** `klacht-behandeling` with no `statutoryTermDefinition`
+- **WHEN** a complaint received on 1 March becomes a case
+- **THEN** its statutory term SHALL end on 12 April
+- @e2e exclude term resolution is asserted in PHPUnit
+
+### Requirement: A complaint step has its own what-now card (REQ-CMP-CT-04)
+
+Each status of the shipped complaint case type MUST name its own `stage` (`ontvangen`, `bevestigd`,
+`hoorgesprek`, `oordeel`, `antwoordbrief`, `afgehandeld`), the case MUST carry the stage of the status
+it sits in as the materialised, read-only `statusStage`, and the complaint case type's `nextStep` MUST
+key its cards on it (`field: statusStage`) with one card per step. Hoorgesprek and Oordeel share the
+role `in-progress`, and a card keyed on the role stood for both. The buttons keep keying on the role.
+Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
+
+#### Scenario: The hearing's card reads as the board
+@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php pins the seed and the texts; nextcloud-vue tests/components/CnDetailPageNextStepFrom.spec.js reads the card off the named field; the rendered card is checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek whose acknowledgement of receipt went out
+- **WHEN** the handler opens it
+- **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
+
+#### Scenario: The verdict has a card of its own
+@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php
+- **GIVEN** a complaint moved on to Oordeel
+- **WHEN** the handler opens it
+- **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card
+
+### Requirement: A session marks its case (REQ-CMP-CT-05)
+
+Planning a session on a case MUST write when it takes place on the case (`sessionPlannedFor`), and
+recording its minutes MUST write when they were recorded (`sessionMinutesAt`), so the case's "What now?"
+checklist can tick "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast" (board
+DqComplaints). A mark that cannot be written MUST be logged and MUST NOT undo or refuse the session act.
+
+#### Scenario: The hearing's checklist follows the session
+@e2e exclude PHPUnit tests/Unit/Service/Session/SessionServiceTest.php, SessionFollowUpsTest and CaseSessionMarksTest; the rendered ticks are checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek whose acknowledgement went out
+- **WHEN** the handler plans the hearing, and later records its minutes
+- **THEN** "Hoorgesprek gepland" ticks after the first, and "Leg het verslag van het hoorgesprek vast" after the second
+
+### Requirement: The handler records a session's minutes from the case (REQ-CMP-CT-06)
+
+A case with a planned session MUST offer "Record minutes" (board DqComplaints, "Verslag vastleggen"), which
+offers the case's sessions without minutes, the latest first, and posts what the handler wrote to
+`POST /api/cases/{caseId}/sessions/{sessionId}/minutes`. The server MUST refuse a caller who may not change
+the case (403) and a session the case does not hold (404) before anything is written, MUST answer minutes
+the session's rules refuse with the rule's sentence (400), and on success MUST close the session as held
+and mark the case (`sessionMinutesAt`, REQ-CMP-CT-05).
+
+#### Scenario: The hearing's minutes tick the last item
+@e2e exclude PHPUnit tests/Unit/Controller/CaseSessionControllerTest.php and vitest tests/vitest/sessionMinutesDialog.spec.js; checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek with its hearing planned
+- **WHEN** the handler records the minutes from the case
+- **THEN** the session is held, and "Leg het verslag van het hoorgesprek vast" ticks on the case's card
+
+### Requirement: A case escalates to a case of another type and goes on (REQ-CMP-CT-07)
+
+A case whose type lists `side-related-cases` in `sideCards` (the complaint type; board DqComplaints
+"Gerelateerd") MUST list its related cases with number, case type and status, and offer "Escalate to a case".
+`POST /api/cases/{caseId}/related-case` MUST start a case of the chosen type at its initial status, carrying
+only the source's description, link it on both cases as `vervolg`, and leave the source's status alone.
+
+#### Scenario: A complaint is escalated to an internal investigation
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php and tests/Unit/Service/CaseCopyServiceTest.php; checked live in 4.2
+- **GIVEN** a complaint in Hoorgesprek
+- **WHEN** the handler escalates it to a case of the type "Intern onderzoek"
+- **THEN** a new Intern onderzoek case is open, linked to the complaint
+- **AND** the complaint's Gerelateerd card lists it, and the complaint is still in Hoorgesprek
+
+#### Scenario: Only a handler who may change the case escalates it
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
+- **GIVEN** a user who may read the complaint but not change it
+- **WHEN** they post an escalation
+- **THEN** the answer is 403 and no case is written
+
+#### Scenario: An unknown case type is refused
+@e2e exclude PHPUnit tests/Unit/Service/CaseCopyServiceTest.php
+- **WHEN** the escalation names a case type that does not resolve
+- **THEN** the answer is 404 with code `case_type_not_found` and no case is written
+
+#### Scenario: A refused link leaves the new case standing
+@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
+- **WHEN** the new case is written but the link is refused
+- **THEN** the answer carries the new case with `linked: false`
+
+### Requirement: A case shows the terms of its case type's other open cases at risk (REQ-CMP-CT-08)
+
+A case whose type lists `case-type-terms-at-risk` in `overviewCards` (the complaint type; board DqComplaints
+"Dreigend verlopen en verlopen") MUST show, under its overview, the open cases of the same case type whose term
+ends within a week (About to expire) and those whose term has passed (Expired), each with its number, title and
+term date, the nearest term first.
+
+#### Scenario: The handler sees the complaints about to expire and expired
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** open complaints whose terms end in two days, in six days and in twenty days, and two whose terms passed
+- **WHEN** the handler opens any complaint
+- **THEN** About to expire lists the first two and Expired the last two, and the complaint due in twenty days is in neither
+
+### Requirement: The related cases are headed by the facts the case type declares (REQ-CMP-CT-09)
+
+A case type MAY declare `relatedFacts`, the lines its cases' Related card draws above the related cases
+(board DqComplaints "Gerelateerd": "Melding 2026-1187, waar de klacht over gaat", "3 eerdere klachten dit jaar over
+dezelfde afdeling"). `GET /api/cases/{caseId}/related-facts` MUST answer them as `{ title, meta }` rows, guarded by
+read access to the case: a `{ field, note }` fact writes the case's own value of that field with the note under it; a
+`{ countSameField, text: { one, other } }` fact counts the OTHER cases of the same type, started this calendar year
+and readable by the caller, holding the same value of that field. A fact the case gives nothing to say (no value, a
+count of zero) MUST write no line, and a type that declares none MUST draw nothing above its related cases.
+
+#### Scenario: The handler reads what the complaint is about and how often its department drew complaints
+@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint about Melding 2026-1187 against Beheer openbare ruimte, three other complaints against that
+  department this year, one against Vergunningen and one against Beheer openbare ruimte last year
+- **WHEN** the handler opens the complaint
+- **THEN** Gerelateerd reads "Melding 2026-1187, waar de klacht over gaat" and "3 eerdere klachten dit jaar over dezelfde afdeling" above the related cases
+
+#### Scenario: Nothing to count writes no line
+@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php
+- **GIVEN** the only complaint against Vergunningen this year
+- **WHEN** the handler opens it
+- **THEN** Gerelateerd reads the subject line and no count line
+
+### Requirement: The acknowledgement row names the acknowledgement's own term (REQ-CMP-CT-10)
+
+A case type MAY declare `acknowledgementTerm`, an ISO 8601 duration within which a case of its type acknowledges
+receipt (the complaint type: P3D). The case MUST carry it as `acknowledgementTerm`, materialised from its type, and
+the complaint's Termijn card MUST lead its acknowledgement row with it (board DqComplaints: "Binnen 3 dagen, verstuurd
+14 okt per e-mail"). A type without one keeps the row as it was.
+
+#### Scenario: The acknowledgement went out by e-mail
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint whose acknowledgement went out by e-mail on 2 December
+- **WHEN** the handler opens it
+- **THEN** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 2 dec per e-mail"
+
+#### Scenario: The acknowledgement has not gone out yet
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint just received
+- **WHEN** the handler opens it
+- **THEN** the row reads "Binnen 3 dagen, nog niet verstuurd"
+
+### Requirement: A case whose term runs out is escalated to the role its type names (REQ-CMP-CT-11)
+
+A case type MAY declare `overdueEscalation: { genericRole }`. On the term rung where a case's term runs out, the
+Nextcloud users holding a role of that generic kind on the case MUST be notified, once, and the case MUST record
+`overdueEscalatedAt`, `overdueEscalatedTo` and `overdueEscalatedRole`. The complaint type escalates to its `coordinator`. Under Verlopen the
+case type's escalated expired cases MUST read as a notice naming the role (board DqComplaints: "Escalatie naar
+de klachtencoördinator").
+
+#### Scenario: The coordinator hears of a complaint past its term
+@e2e exclude PHPUnit tests/Unit/Service/Term/TermRoleNoticeTest.php; the rung fires on OpenRegister's engine timer, checked live in 4.2
+- **GIVEN** a complaint with Joris Vink as Klachtencoördinator, whose term ran out
+- **WHEN** the term rung for the end of the term fires
+- **THEN** Joris Vink gets the notification that the case's term ran out, and the case records when, to whom and
+  under which role (Klachtencoördinator)
+- **AND** a second firing tells nobody
+
+#### Scenario: The handler sees which expired complaints were escalated
+@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** two expired complaints of which one was escalated on 3 December
+- **WHEN** the handler opens any complaint
+- **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: naar de Klachtencoördinator, gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
+- **AND** a case escalated under a role type without a name reads "Escalatie. <number>: gemeld op 3 dec; ..."
+
+### Requirement: The sent acknowledgement is a document of the case (REQ-CMP-CT-12)
+
+When an acknowledgement of receipt goes out, the app MUST file it on the case as it went out (its rendered subject and
+body, as a text document with provenance `sent-notice`) and the duty MUST name that document as
+`acknowledgementDuty.documentId`. The complaint's acknowledgement row then ends with "the letter is in Documents"
+(board DqComplaints: "Binnen 3 dagen, verstuurd 14 okt per e-mail; de brief staat in Documenten"). A letter that cannot
+be filed leaves the duty met, because it went out. Text until Filinq renders letters, then a PDF through Filinq
+(Ruben, 3 Dec 2026).
+
+#### Scenario: The acknowledgement went out and is filed
+@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
+- **GIVEN** a complaint whose acknowledgement went out by e-mail on 3 December
+- **WHEN** the handler opens it
+- **THEN** its Documents hold "Ontvangstbevestiging zaak <number>" with the text that went out
+- **AND** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 3 dec per e-mail; de brief staat in Documenten"
+
+#### Scenario: The letter could not be filed
+@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php
+- **GIVEN** an acknowledgement that went out while the case folder could not be written
+- **WHEN** the duty is recorded
+- **THEN** it reads met, names no document, and the row reads as before

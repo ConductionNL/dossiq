@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  Substitution (vervanging/waarneming) create modal — isolated NcDialog form
+  Substitution (vervanging/waarneming) create modal — isolated CnDialog form
   per ADR-004 (modal isolation). Lets a handler register their own waarnemer,
   or (when allowCoordinator is true) a coordinator register on behalf of an
   absent handler. The backend enforces all authorisation.
@@ -10,7 +10,8 @@
   @spec openspec/specs/handler-vervanging-waarneming/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Register substitution')"
 		:open="true"
 		size="normal"
@@ -29,7 +30,7 @@
 				<NcTextField
 					v-model="form.substitute"
 					:label="t('dossiq', 'Substitute (user id)')"
-					:placeholder="t('dossiq', 'Waarnemer who covers the work…')"
+					:placeholder="t('dossiq', 'Colleague who covers the work…')"
 					:error="!!errors.substitute" />
 				<p v-if="errors.substitute" class="form-error" role="alert">
 					{{ errors.substitute }}
@@ -113,13 +114,13 @@
 				{{ t('dossiq', 'Register substitution') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcSelect,
 	NcTextField,
@@ -144,7 +145,7 @@ export default {
 	name: 'SubstitutionFormModal',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcSelect,
 		NcTextField,

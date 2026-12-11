@@ -48,6 +48,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Sets `isDraft: false` once on the seeded case types that were stored as drafts.
@@ -105,6 +106,7 @@ class PublishSeededCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Publish the seeded case types that were stored as drafts';
 	}//end getName()
@@ -121,6 +123,7 @@ class PublishSeededCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === '1') {
 			$output->info('Seeded case types were published before; skipping.');

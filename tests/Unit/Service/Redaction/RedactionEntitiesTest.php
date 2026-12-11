@@ -68,6 +68,20 @@ class RedactionEntitiesTest extends TestCase {
 	}//end testFilinqEntitiesKeepTheirDetailsAndSkippedOnesAreDropped()
 
 	/**
+	 * Span offsets count characters, so a value after an accented name reads whole (dossiq#1295).
+	 *
+	 * @return void
+	 */
+	public function testSpanOffsetsAreCharactersAfterMultibyteText(): void {
+		$result = $this->entities->fromSpans(
+			spans: [['category' => 'phone', 'start' => 9, 'end' => 19, 'source' => 'rule']],
+			text: 'Zoë Müll 0612345678'
+		);
+
+		$this->assertSame(expected: [['type' => 'PHONE', 'value' => '0612345678', 'source' => 'rule']], actual: $result);
+	}//end testSpanOffsetsAreCharactersAfterMultibyteText()
+
+	/**
 	 * A span takes its value from the text when it carries none, and a rule span stays a rule.
 	 *
 	 * @return void

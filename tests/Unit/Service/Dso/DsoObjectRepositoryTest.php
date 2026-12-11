@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Dso\DsoObjectRepository
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Dso\DashboardFilters
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DsoObjectRepositoryTest extends TestCase {
 

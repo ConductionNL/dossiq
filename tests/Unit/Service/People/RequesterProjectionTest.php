@@ -32,6 +32,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\People\RequesterProjection
  * @uses \OCA\Dossiq\Service\Support\TrustedRevealRead
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RequesterProjectionTest extends TestCase {
 

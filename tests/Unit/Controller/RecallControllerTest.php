@@ -29,7 +29,7 @@ use OCA\Dossiq\Review\ReviewDepth;
 use OCA\Dossiq\Review\StoppingRuleMet;
 use OCA\Dossiq\Review\StoppingRules;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RecallControllerTest extends TestCase {
 
@@ -109,9 +110,9 @@ class RecallControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturn($read);
-		$guard->method('hasCaseMutationAccess')->willReturn($mutate);
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturn($read);
+		$guard->method('allowsHandle')->willReturn($mutate);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('handler-h');
 		$session = $this->createMock(IUserSession::class);
@@ -120,6 +121,9 @@ class RecallControllerTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $one, string $many, int $count, array $parameters = []): string => vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $parameters)
+		);
 		$tasks = $this->createMock(EngineTaskGateway::class);
 		$tasks->method('mirrorImport')->willReturn('engine-task-1');
 		$userManager = $this->createMock(IUserManager::class);

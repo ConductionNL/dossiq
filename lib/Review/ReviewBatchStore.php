@@ -19,7 +19,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * Writes a Review batch into the batch schema.
  *
  * @spec openspec/specs/document-review/spec.md#requirement-batches-are-assigned-to-named-reviewers-before-any-verdict-req-wrt-003
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ReviewBatchStore {
 
@@ -51,7 +51,7 @@ final class ReviewBatchStore {
 	 * @param SettingsServiceInterface $settingsService The settings and OpenRegister access.
 	 * @param LoggerInterface          $logger          Logs a batch that could not be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -68,7 +68,7 @@ final class ReviewBatchStore {
 	 *
 	 * @throws RefusedException When the batch cannot be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function save(array $batch): array {
 		$uuid = ($batch['id'] ?? ($batch['uuid'] ?? null));
@@ -96,7 +96,7 @@ final class ReviewBatchStore {
 	 *
 	 * @throws RefusedException When the batch cannot be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function writeBatch(array $batch, ?string $uuid) {
 		try {

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mobiel-inspectie-offline/tasks.md#Task-9
+ * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
  */
 
 declare(strict_types=1);

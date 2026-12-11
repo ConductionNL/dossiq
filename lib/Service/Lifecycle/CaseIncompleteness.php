@@ -74,10 +74,12 @@ class CaseIncompleteness {
 	 *
 	 * @param CaseStatusStore $store Reads and writes the case.
 	 * @param CaseJournal $journal The case's own record.
+	 * @param CaseDeclaredFields|null $declared The field names a case can carry; null skips the check.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
 		private readonly CaseJournal $journal,
+		private readonly ?CaseDeclaredFields $declared = null,
 	) {
 	}//end __construct()
 
@@ -92,7 +94,7 @@ class CaseIncompleteness {
 	 *
 	 * @return array<string, mixed> How the case now reads.
 	 *
-	 * @throws RefusedException When the case cannot be read.
+	 * @throws RefusedException When the case cannot be read, or a field is not one the case declares.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -106,6 +108,8 @@ class CaseIncompleteness {
 				$named[] = $field;
 			}
 		}
+
+		$this->refuseUndeclared(case: $case, named: $named);
 
 		$case[self::FLAG_FIELD] = ($named !== []);
 		$case[self::FIELDS_FIELD] = json_encode($named);
@@ -121,6 +125,41 @@ class CaseIncompleteness {
 			'missingFields' => $named,
 		];
 	}//end record()
+
+	/**
+	 * Refuse a field name the case does not declare (400).
+	 *
+	 * A typo stored as a missing field can never be filled, so the case would
+	 * read incomplete for good.
+	 *
+	 * @param array<string, mixed> $case The loaded case.
+	 * @param list<string> $named The field names given.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When a name is not declared.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	private function refuseUndeclared(array $case, array $named): void {
+		if ($named === [] || $this->declared === null) {
+			return;
+		}
+
+		$known = $this->declared->namesFor(case: $case);
+		if ($known === null) {
+			return;
+		}
+
+		$unknown = array_values(array_diff($named, $known));
+		if ($unknown !== []) {
+			throw new RefusedException(
+				rule: 'field-not-declared',
+				sentence: 'Name only fields this case has.',
+				status: 400,
+			);
+		}
+	}//end refuseUndeclared()
 
 	/**
 	 * The fields a case is missing.

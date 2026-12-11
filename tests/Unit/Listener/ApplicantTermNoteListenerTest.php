@@ -55,6 +55,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ApplicantTermNoteListenerTest extends TestCase {
 
@@ -94,6 +98,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 				'case_schema' => 'case-schema-id',
 				'case_type_schema' => 'caseType',
 				'termijn_instance_schema' => 'deadlineInstance',
+				'status_type_schema' => 'statusType',
 				default => '',
 			}
 		);
@@ -254,7 +259,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testThePlannedEndDateBecomesThePlannedDecisionDate(): void {
 		$modified = $this->update(payload: [
@@ -273,7 +278,7 @@ class ApplicantTermNoteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t02
 	 */
 	public function testNoPlannedEndDateClearsThePlannedDecisionDate(): void {
 		$cleared = $this->update(payload: [
@@ -382,4 +387,124 @@ class ApplicantTermNoteListenerTest extends TestCase {
 			CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
 		);
 	}//end testItIsRegisteredBelowTheTermDeadline()
+/**
+	 * The applicant's words travel in English beside the Dutch: the status's
+	 * public label in English and the term note in English.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testTheWordsAreWrittenInEnglishBesideTheDutch(): void {
+		$this->seedTerm();
+		$this->objects->seed('statusType', ['id' => 'st-1', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'description' => ['nl' => 'Intern', 'en' => 'Internal'], 'publicDescription' => ['nl' => 'Wij zoeken de documenten.', 'en' => 'We are looking for the documents.']]);
+		$modified = $this->update([
+			'caseType' => 'ct-1',
+			'status' => 'st-1',
+			'deadline' => '2026-10-20',
+			'extensionCount' => 1,
+			'activity' => (string)json_encode([['type' => 'extend', 'reason' => 'Wij moeten derden om hun mening vragen.', 'newEndDate' => '2026-11-03']]),
+		])->getModifiedData();
+
+		self::assertSame(
+			['en' => ['statusPublicLabel' => 'In progress', 'statusPublicDescription' => 'We are looking for the documents.', 'termNote' => 'We extended the term by two weeks. The reason: Wij moeten derden om hun mening vragen.']],
+			$modified['portalTranslations']
+		);
+	}//end testTheWordsAreWrittenInEnglishBesideTheDutch()
+
+	/**
+	 * A public label in Dutch only never lets the internal name speak English;
+	 * a status without a public label speaks its name; unchanged words are not
+	 * written again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-applicant-reads-the-case-in-the-portals-language
+	 */
+	public function testOnlyThePublicLabelsLanguagesCount(): void {
+		$this->seedTerm();
+		$this->objects->seed('statusType', ['id' => 'st-nl', 'name' => ['nl' => 'Toets register B', 'en' => 'Check register B'], 'publicLabel' => ['nl' => 'In behandeling']]);
+		$this->objects->seed('statusType', ['id' => 'st-name', 'name' => ['nl' => 'Ontvangen', 'en' => 'Received']]);
+		$base = ['caseType' => 'ct-1', 'deadline' => '2026-11-03', 'legalDecisionDate' => '2026-11-03', 'termNote' => ''];
+
+		$dutchOnly = $this->update(array_merge($base, ['status' => 'st-nl']))->getModifiedData();
+		self::assertArrayNotHasKey('portalTranslations', $dutchOnly, 'No English words: nothing to write over the empty field.');
+
+		$named = $this->update(array_merge($base, ['status' => 'st-name']))->getModifiedData();
+		self::assertSame(['en' => ['statusPublicLabel' => 'Received']], $named['portalTranslations']);
+
+		$again = $this->update(array_merge($base, ['status' => 'st-name', 'portalTranslations' => ['en' => ['statusPublicLabel' => 'Received']]]))->getModifiedData();
+		self::assertArrayNotHasKey('portalTranslations', $again);
+	}//end testOnlyThePublicLabelsLanguagesCount()
+
+	/**
+	 * Another event is ignored, and an object that cannot be read leaves the save as it was.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnreadableObjectWritesNothing(): void {
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		$entity = $this->getMockBuilder(ObjectEntity::class)->onlyMethods(['jsonSerialize'])->getMock();
+		$entity->method('jsonSerialize')->willThrowException(new \RuntimeException('broken'));
+		$event = new ObjectUpdatingEvent($entity, null);
+		$this->listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnotherEventOrAnUnreadableObjectWritesNothing()
+
+	/**
+	 * A note that cannot be worked out is logged and the save goes on as it was carried.
+	 *
+	 * @return void
+	 */
+	public function testANoteThatCannotBeWorkedOutLeavesTheSaveAsItWas(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => match ($key) {
+				'register' => 'dossiq',
+				'case_schema' => 'case-schema-id',
+				'case_type_schema' => 'caseType',
+				default => '',
+			}
+		);
+		$note = $this->createMock(ApplicantTermNote::class);
+		$note->expects(self::once())->method('fieldsFor')->willThrowException(new \RuntimeException('no sentence'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			self::stringContains('could not be worked out'),
+			['error' => 'no sentence']
+		);
+		$listener = new ApplicantTermNoteListener(
+			settingsService: $settings,
+			note: $note,
+			caseTypes: new CaseTypeReader($settings),
+			logger: $logger,
+		);
+
+		$entity = new ObjectEntity();
+		$entity->setObject(['caseType' => 'ct-1', 'deadline' => '2026-10-20', 'termNote' => 'oud']);
+		$entity->setSchema('case-schema-id');
+		$entity->setUuid('case-1');
+		$event = new ObjectUpdatingEvent($entity, null);
+		$listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testANoteThatCannotBeWorkedOutLeavesTheSaveAsItWas()
+
+	/**
+	 * The status id is read from a reference, an expanded object or nothing usable.
+	 *
+	 * @return void
+	 */
+	public function testTheStatusIdIsReadFromEveryShape(): void {
+		$statusId = new \ReflectionMethod($this->listener, 'statusId');
+
+		self::assertSame('st-1', $statusId->invoke($this->listener, ['status' => ' st-1 ']));
+		self::assertSame('st-2', $statusId->invoke($this->listener, ['status' => ['uuid' => 'st-2']]));
+		self::assertSame('st-3', $statusId->invoke($this->listener, ['status' => ['@self' => ['id' => 'st-3']]]));
+		self::assertSame('', $statusId->invoke($this->listener, ['status' => 7]));
+		self::assertSame('', $statusId->invoke($this->listener, []));
+	}//end testTheStatusIdIsReadFromEveryShape()
 }//end class

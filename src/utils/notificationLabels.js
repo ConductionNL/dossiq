@@ -55,6 +55,14 @@ export function notificationLabels() {
 			'A supplier invoice is almost due',
 		),
 		'supplierTender.tenderPublished': t('dossiq', 'A tender award is published'),
+		'supplierQualification.qualificationExpiringOfficers': t(
+			'dossiq',
+			'A supplier qualification is about to expire',
+		),
+		'supplierQualification.qualificationExpiringSupplier': t(
+			'dossiq',
+			'A supplier is reminded to renew a qualification',
+		),
 		'termijnGebeurtenis.termResumedAfterPause': t(
 			'dossiq',
 			'A paused term resumes by itself',

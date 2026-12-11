@@ -10,7 +10,7 @@
  * an archived case refuses every write until it is back; Reopen otherwise.
  * Refused, it says what the board says.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
 const CaseLifecycleMenuDialog = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
-const nl = (await import('../../l10n/nl.json')).default.translations
+const nl = (await import('../../l10n/source/nl.json')).default.translations
 
 const BOARD = 'Only for a finished or archived case.'
 const LABEL = 'Reopen or restore from the archive'

@@ -35,13 +35,17 @@ webpackConfig.entry = {
 	},
 	dashboardWidgets: {
 		import: path.join(__dirname, 'src', 'dashboardWidgets.js'),
-		filename: appId + '-dashboardWidgets.js',
+		// "l10n" in the name: Nextcloud then adds no catalogue with it (the
+		// registrar loads it with the widgets, src/dashboardWidgets.js).
+		filename: appId + '-dashboardWidgets-l10nOnDemand.js',
 	},
 	// On Mail's page: offers dossiq's New case dialog to OpenRegister's Mail
 	// panel. Tiny on purpose; the dialog itself is an on-demand chunk.
 	mailCreateDialog: {
 		import: path.join(__dirname, 'src', 'mail-create-dialog.js'),
-		filename: appId + '-mail-create-dialog.js',
+		// "l10n" in the name: Nextcloud adds no dossiq catalogue to Mail's page
+		// with it; the dialog loads it when it opens.
+		filename: appId + '-mail-create-dialog-l10nOnDemand.js',
 	},
 }
 
@@ -93,7 +97,9 @@ webpackConfig.resolve = {
 			__dirname,
 			'node_modules/vue/dist/vue.runtime.esm-bundler.js',
 		),
-		pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+		// pinia 4 is ESM-only: exports maps '.' -> ./dist/pinia.js with no
+		// main/module, so a directory alias no longer resolves. Point at the file.
+		pinia$: path.resolve(__dirname, 'node_modules/pinia/dist/pinia.js'),
 		// Dedupe vue-router to ONE copy (absolute file): a symlinked lib checkout
 		// ships its own vue-router (a different MAJOR), so a per-importer resolve
 		// gives @nextcloud/vue's RouterLink a different router instance than
@@ -214,6 +220,12 @@ webpackConfig.plugins.push(new webpack.NormalModuleReplacementPlugin(/^@mdi\/js$
 // mean each widget's `Util::addScript` PHP call can reference the chunk
 // directly without a manifest. The vendor chunk is loaded once and cached
 // across every widget/page in the app.
+// The Mail-page entry stays out of both shared chunks: Mail's page loads only
+// that entry, so a shared chunk it waits on never arrives and it never runs.
+// (@nextcloud/l10n resolves to the library's lean module, which the nc-vue
+// group would otherwise take.)
+const notMailEntry = (chunk) => chunk.name !== 'mailCreateDialog'
+
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
 	splitChunks: {
@@ -224,14 +236,21 @@ webpackConfig.optimization = {
 			defaultVendors: false,
 			ncVue: {
 				name: appId + '-shared-nc-vue',
-				// Initial chunks only: the library's own on-demand pieces (its
-				// widget renderers, dialogs, charts, editors) stay async chunks
+				// Initial chunks only (withLeanBundles narrows the function to
+				// them): the library's own on-demand pieces (its widget
+				// renderers, dialogs, charts, editors) stay async chunks
 				// instead of being pulled into the one chunk every page loads.
-				chunks: 'initial',
+				chunks: notMailEntry,
 				// A symlinked local nextcloud-vue checkout resolves outside
 				// node_modules (webpack follows the symlink to its real path),
 				// so match on the `nextcloud-vue` path segment, not node_modules.
 				test: /[\\/]node_modules[\\/]@nextcloud[\\/]vue[\\/]|[\\/]nextcloud-vue[\\/]/,
+				// Only what both pages use (the app and the admin settings). A
+				// module one entry alone needs stays in that entry's bundle, so
+				// an app page no longer downloads the settings-only components
+				// and the settings page not the app's: 413 KB less on every app
+				// page, 1.4 MB less on the settings page.
+				minChunks: 2,
 				priority: 30,
 				reuseExistingChunk: true,
 				enforce: true,
@@ -239,7 +258,7 @@ webpackConfig.optimization = {
 			},
 			vendor: {
 				name: appId + '-shared-vendor',
-				chunks: 'initial',
+				chunks: notMailEntry,
 				test: /[\\/]node_modules[\\/](vue|pinia|vue-material-design-icons|@vueuse|core-js)[\\/]/,
 				priority: 20,
 				reuseExistingChunk: true,
@@ -272,5 +291,25 @@ class LibraryStylesheetCopy {
 
 }
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// templates/index.php and templates/settings/admin.php load both shared
+// chunks by name. With minChunks: 2 the library chunk exists only while both
+// entries use the library, so a build that would leave a page loading a
+// missing file fails here instead.
+const SHARED_CHUNKS = [appId + '-shared-vendor.js', appId + '-shared-nc-vue.js']
+class SharedChunksEmitted {
+
+	apply(compiler) {
+		compiler.hooks.afterEmit.tap('SharedChunksEmitted', (compilation) => {
+			for (const file of SHARED_CHUNKS) {
+				if (!compilation.getAsset(file)) {
+					compilation.errors.push(new Error(file + ' was not emitted, but the page templates load it.'))
+				}
+			}
+		})
+	}
+
+}
+webpackConfig.plugins.push(new SharedChunksEmitted())
 
 module.exports = withLeanBundles(webpackConfig)

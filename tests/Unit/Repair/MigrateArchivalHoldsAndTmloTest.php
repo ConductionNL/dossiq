@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Repair\MigrateArchivalToOpenRegister
  * @uses   \OCA\Dossiq\Repair\ProofOfTransferExport
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MigrateArchivalHoldsAndTmloTest extends TestCase {
 

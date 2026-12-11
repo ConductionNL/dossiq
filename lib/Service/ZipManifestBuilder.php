@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Service\Support\OwnedFileFinder;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
@@ -70,13 +69,11 @@ class ZipManifestBuilder {
 	 * Constructor.
 	 *
 	 * @param ZgwDocumentService $documentService Binary file storage service.
-	 * @param InformatieobjectAccessGuard $accessGuard Confidentiality guard.
 	 * @param LoggerInterface $logger Logger.
 	 * @param OwnedFileFinder|null           $files      Reads a case document's file by id, through its owner's folder.
 	 */
 	public function __construct(
 		private readonly ZgwDocumentService $documentService,
-		private readonly InformatieobjectAccessGuard $accessGuard,
 		private readonly LoggerInterface $logger,
 		private readonly ?OwnedFileFinder $files = null,
 	) {
@@ -115,53 +112,31 @@ class ZipManifestBuilder {
 	}//end buildManifest()
 
 	/**
-	 * Filter a document list to those the user is cleared to read.
-	 *
-	 * @param IUser|null $user The caller, or null (treated as no extra filtering).
-	 * @param array<int, array<string, mixed>> $documents Candidate documents.
-	 *
-	 * @return array<int, array<string, mixed>> The clearance-filtered list.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
-	 */
-	public function filterByClearance(?IUser $user, array $documents): array {
-		if ($user === null) {
-			return array_values($documents);
-		}
-
-		return array_values($this->accessGuard->filterDossierForUser(user: $user, informatieobjecten: $documents));
-	}//end filterByClearance()
-
-	/**
 	 * Build a ZIP archive at the given path for the supplied documents.
 	 *
-	 * Documents above the caller's clearance are excluded before any file is
-	 * read. Under self::LAYOUT_PER_TYPE the archive contains one sub-folder per
+	 * The documents are the ones the caller read from OpenRegister, which left
+	 * out what their clearance or an access exception hides. Under self::LAYOUT_PER_TYPE the archive contains one sub-folder per
 	 * informatieobjecttype; under self::LAYOUT_FLAT every document sits at the
 	 * root. A `manifest.csv` is always written at the root.
 	 *
 	 * @param string $targetPath Filesystem path to write the ZIP to.
-	 * @param IUser|null $user The caller (for clearance filtering).
 	 * @param array<int, array<string, mixed>> $documents Candidate documents.
 	 * @param string $layout self::LAYOUT_PER_TYPE or self::LAYOUT_FLAT.
 	 *
-	 * @return array<string, mixed> Result with `path`, `included` count and `excluded` count.
+	 * @return array<string, mixed> Result with `path` and the `included` count.
 	 *
 	 * @throws \RuntimeException When the ZIP archive cannot be created.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
 	 */
-	public function buildZip(string $targetPath, ?IUser $user, array $documents, string $layout = self::LAYOUT_PER_TYPE): array {
-		$candidateCount = count($documents);
-		$included = $this->filterByClearance(user: $user, documents: $documents);
-		$excluded = ($candidateCount - count($included));
+	public function buildZip(string $targetPath, array $documents, string $layout = self::LAYOUT_PER_TYPE): array {
+		$included = array_values($documents);
 
 		$this->writeArchive(run: new DossierZipRun(zip: self::openArchive(targetPath: $targetPath), layout: $layout), included: $included);
 
 		return [
 			'path' => $targetPath,
 			'included' => count($included),
-			'excluded' => $excluded,
 		];
 	}//end buildZip()
 
@@ -169,7 +144,7 @@ class ZipManifestBuilder {
 	 * Write the manifest and every included document into the archive, and close it.
 	 *
 	 * @param DossierZipRun                    $run      The archive being written.
-	 * @param array<int, array<string, mixed>> $included The documents the user is cleared for.
+	 * @param array<int, array<string, mixed>> $included The documents to archive.
 	 *
 	 * @return void
 	 */

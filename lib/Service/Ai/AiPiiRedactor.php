@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Ai;
 
+use RuntimeException;
+
 /**
  * Detects and scrubs deterministically-detectable PII.
  *
@@ -56,7 +58,8 @@ class AiPiiRedactor {
 	/**
 	 * Deterministically detect PII spans in free text.
 	 *
-	 * Returns character offsets rather than scrubbing, so callers (e.g.
+	 * Returns character (not byte) offsets rather than scrubbing, the same
+	 * convention hermiq's detect-pii uses, so callers (e.g.
 	 * `DisclosureAnonymisationAssistService`) can present the exact matched ranges for
 	 * human review and treat them as an immutable "rules floor" that an
 	 * LLM-assisted proposal is layered on top of, never allowed to remove
@@ -70,6 +73,7 @@ class AiPiiRedactor {
 	 *                                                                                 Spans sorted by `start`, ascending.
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/design.md
 	 */
 	public function detectSpans(string $text): array {
 		$spans = [];
@@ -82,9 +86,12 @@ class AiPiiRedactor {
 
 			foreach ($matches[0] as $match) {
 				[$matchedText, $byteOffset] = $match;
+				// PCRE reports byte offsets; hermiq's detect-pii and the review UI
+				// count characters, so convert here (dossiq#1295).
+				$start   = mb_strlen(substr($text, 0, $byteOffset), 'UTF-8');
 				$spans[] = [
-					'start' => $byteOffset,
-					'end' => ($byteOffset + strlen($matchedText)),
+					'start' => $start,
+					'end' => ($start + mb_strlen($matchedText, 'UTF-8')),
 					'category' => $category,
 					'text' => $matchedText,
 				];
@@ -110,7 +117,13 @@ class AiPiiRedactor {
 	 */
 	public function strip(string $prompt): string {
 		foreach (self::PII_PATTERNS as $type => $pattern) {
-			$prompt = preg_replace($pattern, '[' . strtoupper($type) . '_REMOVED]', $prompt);
+			$stripped = preg_replace($pattern, '[' . strtoupper($type) . '_REMOVED]', $prompt);
+			// A pattern that fails must not hand on the unredacted prompt.
+			if ($stripped === null) {
+				throw new RuntimeException('The prompt could not be redacted.');
+			}
+
+			$prompt = $stripped;
 		}
 
 		return $prompt;

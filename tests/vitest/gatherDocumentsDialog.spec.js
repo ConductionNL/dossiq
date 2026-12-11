@@ -11,7 +11,7 @@
  * reason. What is refused at the add stays on screen with the server's
  * sentence; what was added leaves the pick list.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -173,6 +173,7 @@ async function mountDialog(sources = SOURCES, plan = RECORDED_PLAN) {
 		global: {
 			stubs: {
 				NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 				NcButton: {
 					props: ['disabled'],
 					emits: ['click'],

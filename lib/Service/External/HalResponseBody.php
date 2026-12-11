@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCP\Http\Client\IResponse;
 /**
  * The list or the object a registry answer carries.
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 final class HalResponseBody {
 
@@ -44,7 +44,7 @@ final class HalResponseBody {
 	 *
 	 * @return array<int|string, mixed> The listed objects.
 	 *
-	 * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function embeddedList(string $body, string $key): array {
 		$data = json_decode($body, true);
@@ -68,7 +68,7 @@ final class HalResponseBody {
 	 *
 	 * @return array<string, mixed> The object, or an empty array when there is none.
 	 *
-	 * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function singleObject(string $body, string $key): array {
 		$data = json_decode($body, true);
@@ -91,7 +91,7 @@ final class HalResponseBody {
 	 *
 	 * @return array<string, mixed>|int The object, an empty array, or the failed status.
 	 *
-	 * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function objectOf(IResponse $response, string $key): array|int {
 		$status = (int)$response->getStatusCode();

@@ -42,7 +42,7 @@ interface AiOversightDelegationServiceInterface {
 	 *
 	 * @return boolean True when hermiq recorded it; false when hermiq is absent or refused.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/ai-oversight-surface/spec.md
+	 * @spec openspec/specs/ai-oversight-surface/spec.md
 	 */
 	public function delegate(array $entry): bool;
 }//end interface

@@ -41,6 +41,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Command\DrainIntakeObjectsCommand
  * @uses   \OCA\Dossiq\Service\Intake\IntakeObjectDrain
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Command\PortalDrainCalls
+ * @uses \OCA\Dossiq\Command\PortalDrainSetup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DrainIntakeObjectsCommandEdgesTest extends TestCase {
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\Support\DrcChunkedUpload;
 use OCA\Dossiq\Controller\Support\DrcDocumentCreate;
 use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
 use OCA\Dossiq\Controller\Support\DrcDocumentRemoval;
+use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwMappingService;
@@ -40,6 +41,9 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Each document helper on its own.
@@ -49,9 +53,16 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\Support\DrcDocumentRemoval
  * @covers \OCA\Dossiq\Controller\Support\DrcDocumentDownload
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Controller\Support\DocumentReferenceRules
+ * @uses \OCA\Dossiq\Service\Zgw\DocumentReferences
  */
 class DrcDocumentHelpersTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * A 25 MB upload is three parts of at most 10 MB, listed with their size and address.
@@ -60,7 +71,7 @@ class DrcDocumentHelpersTest extends TestCase {
 	 */
 	public function testAnUploadInPartsListsEachPartWithItsSize(): void {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('buildBaseUrl')->willReturn('https://example.test/documenten/api/v1/bestandsdelen');
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://example.test/documenten/api/v1/bestandsdelen');
 		$upload = $this->upload(zgw: $zgw);
 
 		$fileSize = 25 * 1024 * 1024;
@@ -85,16 +96,19 @@ class DrcDocumentHelpersTest extends TestCase {
 		$rules = $this->createMock(originalClassName: ZgwBusinessRulesService::class);
 		$rules->method('validate')->willReturn(['valid' => false, 'status' => Http::STATUS_BAD_REQUEST]);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getRequestBody')->willReturn(['titel' => 'x']);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturn(['code' => 'invalid']);
-		$zgw->expects($this->never())->method('publishNotification');
+		$this->partsOf($zgw)->method('body')->willReturn(['titel' => 'x']);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
+		$this->answersOf($zgw)->method('validationError')->willReturn(['code' => 'invalid']);
+		$this->notificationsOf($zgw)->expects($this->never())->method('publish');
 
 		$create = new DrcDocumentCreate(
 			zgwService: $zgw,
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			objects: new MappedObjectCalls(),
-			chunkedUpload: $this->upload(zgw: $zgw)
+			chunkedUpload: $this->upload(zgw: $zgw),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 		$response = $create->create(resource: 'enkelvoudiginformatieobjecten', mappingConfig: []);
 
@@ -109,16 +123,26 @@ class DrcDocumentHelpersTest extends TestCase {
 	 */
 	public function testADeleteThatDidNotHappenCleansNothingUp(): void {
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getObjectService')->willReturn(null);
-		$zgw->method('handleDestroy')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND));
-		$zgw->expects($this->never())->method('getDocumentService');
+		$this->bridgeOf($zgw)->method('objectService')->willReturn(null);
+		$this->resourcesOf($zgw)->method('destroy')->willReturn(new JSONResponse(data: ['detail' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND));
+		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents->expects($this->never())->method($this->anything());
 		$objects = new MappedObjectCalls();
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$removal = new DrcDocumentRemoval(
 			zgwService: $zgw,
+			documents: $documents,
 			request: $this->createMock(originalClassName: IRequest::class),
-			referenceRules: new DocumentReferenceRules(zgwService: $zgw, l10n: $l10n, objects: $objects),
-			objects: $objects
+			referenceRules: new DocumentReferenceRules(
+				zgwService: $zgw,
+				l10n: $l10n,
+				objects: $objects,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw)
+			),
+			objects: $objects,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $removal->destroyGebruiksrecht(uuid: 'gr-1')->getStatus());
@@ -134,12 +158,16 @@ class DrcDocumentHelpersTest extends TestCase {
 		$mappings = $this->createMock(originalClassName: ZgwMappingService::class);
 		$mappings->method('getMapping')->willReturn(null);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getZgwMappingService')->willReturn($mappings);
-		$zgw->expects($this->never())->method('getDocumentService');
+		$documents = $this->createMock(originalClassName: ZgwDocumentService::class);
+		$documents->expects($this->never())->method($this->anything());
 		$download = new DrcDocumentDownload(
 			zgwService: $zgw,
+			documents: $documents,
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			mappings: $mappings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$response = $download->download(uuid: 'doc-1');
@@ -158,9 +186,12 @@ class DrcDocumentHelpersTest extends TestCase {
 	private function upload(ZgwService $zgw): DrcChunkedUpload {
 		return new DrcChunkedUpload(
 			zgwService: $zgw,
+			documents: $this->createMock(originalClassName: ZgwDocumentService::class),
 			request: $this->createMock(originalClassName: IRequest::class),
 			l10n: $this->createMock(originalClassName: IL10N::class),
-			objects: new MappedObjectCalls()
+			objects: new MappedObjectCalls(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end upload()
 }//end class

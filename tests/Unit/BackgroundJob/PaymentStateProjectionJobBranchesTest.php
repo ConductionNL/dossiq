@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\BackgroundJob\OpenCaseSweep
  * @uses \OCA\Dossiq\Service\EmailArchivalService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PaymentStateProjectionJobBranchesTest extends TestCase {
 	use MakesBackgroundServiceAccount;

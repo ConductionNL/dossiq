@@ -21,7 +21,7 @@
   @spec openspec/specs/case-management/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="large"
@@ -77,15 +77,14 @@
 				{{ t('dossiq', 'See what would happen') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnBulkJobProgress, CnSelectionScope } from '@conduction/nextcloud-vue'
+import { CnBulkJobProgress, CnDialog, CnSelectionScope } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcTextArea,
 	NcTextField,
@@ -104,7 +103,7 @@ export default {
 		CnBulkJobProgress,
 		CnSelectionScope,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,

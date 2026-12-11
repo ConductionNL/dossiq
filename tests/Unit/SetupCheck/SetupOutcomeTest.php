@@ -23,7 +23,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Dossiq\SetupCheck\SetupOutcome
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SetupOutcomeTest extends TestCase {
 

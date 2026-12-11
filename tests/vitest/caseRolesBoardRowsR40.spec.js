@@ -6,7 +6,7 @@
  * verzoeker", "Geen geheimhouding" on the primary person only, and the indicator
  * as "Indicator: meerdere meldingen".
  *
- * @spec openspec/changes/case-roles-board-rows-r40/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
+ * @spec openspec/specs/case-roles-board-rows-r40/spec.md#requirement-the-roles-rows-read-as-the-board-draws-them
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Roles rows as the board draws them', () => {
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')

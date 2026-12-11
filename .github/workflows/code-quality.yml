@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `beta` IS IN THIS LIST, and `master` is out. Both halves matter.
     #
@@ -65,7 +65,7 @@ on:
     # is now one of the two places the browser verdict is produced, and a
     # promotion that triggers no run of its own produces none. The other 20
     # core apps already list `beta` here.
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -164,7 +164,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
     # `e2e-shards` below is declared by ConductionNL/.github#758 (merged
     # 2026-09-11). This call must stay at @main: an input the called workflow
     # does not declare makes the whole call fail, so pinning to a ref that
@@ -197,12 +197,13 @@ jobs:
       enable-eslint: true
       enable-phpunit: true
       enable-coverage-guard: true
-      # Newman stays off, and the reason below is measured rather than
-      # remembered. See the long note further down, and #2460.
-      enable-newman: false
-      newman-collection-path: "data"
-      newman-environment-path: "tests/zgw/zgw-environment.json"
-      newman-seed-command: "bash apps/dossiq/tests/zgw/seed-consumers.sh"
+      # Newman is ON and runs tests/postman/ only: collections that seed what
+      # they need themselves and pass on a clean Nextcloud 34 with
+      # openregister main. The ZGW collections in data/ and the local-pass
+      # collections in tests/newman and tests/integration stay where they are,
+      # each with its `@newman exclude` reason; see the note further down.
+      enable-newman: true
+      newman-collection-path: "tests/postman"
       # `ref` moved off `feature/php-linting`. That is a short-lived quality
       # branch, not a line anyone develops against: pinning the FOUNDATION app
       # to it made every CI instance behave unlike any environment dossiq is
@@ -384,7 +385,10 @@ jobs:
       # cwd for this step is the Nextcloud server root.
       playwright-seed-command: 'bash apps/dossiq/tests/e2e/ci-seed.sh'
 
-      # Integration Tests (Newman) stays OFF here, and the reason is MEASURED.
+      # Integration Tests (Newman) runs tests/postman/ (switched on 7 Dec 2026).
+      # The ZGW compliance collections in data/ are NOT in that path, and the
+      # history below is why they stay out of it until their own defects are
+      # fixed.
       #
       # It used to read "the ZGW compliance collections fail at 95%+ because the
       # ZGW API implementation is still in progress". Nobody had run them. On a
@@ -415,11 +419,10 @@ jobs:
       # property, which needs the inbound mapping to differ between create and
       # update.
       #
-      # Turning the switch on today would also do nothing: both collections
-      # carry an `@newman exclude` marker in their own info.description, and
-      # ConductionNL/.github#714 taught the runner to honour it. The job would
-      # report green having run zero requests. The switch and the two markers
-      # come off in the same commit, and not before.
+      # Both ZGW collections carry an `@newman exclude` marker in their own
+      # info.description, and ConductionNL/.github#714 taught the runner to
+      # honour it. Moving them into tests/postman/ and dropping the two markers
+      # happen in the same commit, and not before.
       #
       # This used to say FOUR, and two of those four were never ZGW at all:
       # the leges and zaakportaal collections called controllers that had

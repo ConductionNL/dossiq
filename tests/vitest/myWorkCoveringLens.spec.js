@@ -14,7 +14,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const cases = manifest.pages.find((page) => page.id === 'Cases')
 const myWork = cases.config.defaultSavedViews.find((view) => view.slug === 'my-work')
 

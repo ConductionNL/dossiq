@@ -15,3 +15,8 @@ pill's text SHALL meet WCAG AA contrast against its ground.
 
 - **GIVEN** the VTH tab with an active checklist "Brandveiligheid", version 3
 - **THEN** its row shows "Brandveiligheid", "Versie 3 · …" and an "Actief" pill in the success tint at 5.77:1
+
+#### Scenario: Active checklists first
+
+- **GIVEN** the active checklists "Bouwtoezicht fase 1 - Fundering" and "Brandveiligheid" and the inactive "Asbest"
+- **THEN** the list reads the two active ones by name and "Asbest" last, as board DqVthSettings draws it

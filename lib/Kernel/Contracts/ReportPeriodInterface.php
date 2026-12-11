@@ -56,7 +56,7 @@ interface ReportPeriodInterface {
 	 *
 	 * @return bool True for a known preset.
 	 *
-	 * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+	 * @spec openspec/specs/analytics-dashboard-surface/spec.md
 	 */
 	public function isPreset(mixed $preset): bool;
 }//end interface

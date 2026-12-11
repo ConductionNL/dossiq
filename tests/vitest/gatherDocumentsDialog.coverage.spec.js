@@ -11,8 +11,8 @@
  * a notice code the dialog has no sentence for; and a search refused
  * locally before anything is asked.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -58,6 +58,11 @@ const PLAN = {
 
 const stubs = {
 	NcDialog: {
+		emits: ['closing'],
+		template:
+			'<div><button data-testid="stub-dialog-closing" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',
+	},
+	CnDialog: {
 		emits: ['closing'],
 		template:
 			'<div><button data-testid="stub-dialog-closing" @click="$emit(\'closing\')" /><slot /><slot name="actions" /></div>',

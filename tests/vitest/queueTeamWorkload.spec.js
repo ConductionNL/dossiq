@@ -42,14 +42,24 @@ describe('the queue\'s Team today card', () => {
 				responsePath: 'handlers',
 				userField: 'handler',
 				countField: 'openCaseCount',
+				overdueField: 'overdueCount',
+				unassignedPath: 'unassigned',
 			},
 			capacity: 12,
 			countLabel: { one: '{count} case', other: '{count} cases' },
+			overdueLabel: { one: '{count} overdue', other: '{count} overdue' },
+			unassignedLabel: 'Unassigned',
 		})
 	})
 
+	it('has Dutch for its overdue and unassigned labels (DASH-013a/013b)', () => {
+		const nl = readJson('l10n', 'source', 'nl.json').translations
+		expect(nl['{count} overdue']).toBe('{count} te laat')
+		expect(nl.Unassigned).toBe('Niet toegewezen')
+	})
+
 	it('has Dutch for its count labels', () => {
-		const nl = readJson('l10n', 'nl.json').translations
+		const nl = readJson('l10n', 'source', 'nl.json').translations
 		expect(nl['{count} case']).toBe('{count} zaak')
 		expect(nl['{count} cases']).toBe('{count} zaken')
 	})

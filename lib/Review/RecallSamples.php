@@ -27,6 +27,7 @@ use OCA\Dossiq\Kernel\Contracts\RecallSamplesInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCaseDocumentsInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Draws a simple random sample from the documents a review set aside or has not
@@ -69,7 +70,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		SettingsServiceInterface $settingsService,
@@ -100,6 +101,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
+	#[Override]
 	public function draw(string $caseId, int $size, string $assignee, string $userId, ?int $seed = null): array {
 		$this->assertAssigneeChosen(assignee: $assignee);
 		$row = $this->drawnSample(caseId: $caseId, request: ['size' => $size, 'seed' => $seed, 'userId' => $userId]);
@@ -237,6 +239,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
+	#[Override]
 	public function judge(string $caseId, string $sampleId, string $documentRef, bool $inScope, string $userId): array {
 		$sample = $this->find(caseId: $caseId, sampleId: $sampleId);
 		$judgement = ['documentRef' => $documentRef, 'inScope' => $inScope, 'caseId' => $caseId, 'userId' => $userId];
@@ -336,6 +339,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
+	#[Override]
 	public function forCase(string $caseId): array {
 		$samples = array_map(fn (array $sample): array => $this->withProgress(sample: $sample), $this->store->rows(caseId: $caseId));
 		usort(
@@ -355,6 +359,7 @@ class RecallSamples implements RecallSamplesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-the-recall-is-estimated-from-an-elusion-sample-with-its-uncertainty-req-wrs-002
 	 */
+	#[Override]
 	public function withProgress(array $sample): array {
 		$documents = array_map('strval', (array)($sample['documents'] ?? []));
 		$judged = count(array_intersect($documents, array_map('strval', array_keys((array)($sample['judgements'] ?? [])))));

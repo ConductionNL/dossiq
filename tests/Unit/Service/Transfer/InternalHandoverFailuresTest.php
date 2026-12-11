@@ -43,6 +43,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses   \OCA\Dossiq\Service\Transfer\HandoverSettlement
  * @uses   \OCA\Dossiq\Service\Routing\RoutingNote
+ * @uses \OCA\Dossiq\Service\Transfer\CaseSeatReconciler
+ * @uses \OCA\Dossiq\Service\Transfer\TeamDirectory
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class InternalHandoverFailuresTest extends TestCase {
 
@@ -65,6 +68,13 @@ class InternalHandoverFailuresTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The object service the handover writes through, the register when null.
+	 *
+	 * @var object|null
+	 */
+	private ?object $objectService = null;
+
 	protected function setUp(): void {
 		$this->store = new InMemoryRegister();
 		$this->store->seed(
@@ -95,7 +105,7 @@ class InternalHandoverFailuresTest extends TestCase {
 	 */
 	private function handover(): InternalHandover {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->store);
+		$settings->method('getObjectService')->willReturn($this->objectService ?? $this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => ([
 				'register' => 'dossiq',
@@ -266,4 +276,67 @@ class InternalHandoverFailuresTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $this->store->writes, message: 'Only the transfer record is written.');
 		$this->assertTrue(condition: $this->store->row(schema: 'case', uuid: 'case-1')['handoverPending']);
 	}//end testAHandoverWithoutACaseIsSettledAlone()
+
+	/**
+	 * A case row without an id is settled on the record only: the case is not written.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutAnIdIsNotWritten(): void {
+		$this->store->rows['case']['case-1'] = ['title' => 'Dakkapel', 'assignedGroup' => 'toezicht', 'handoverPending' => true];
+
+		$settled = $this->handover()->accept(transferId: 't-1', acceptedBy: 'sofie');
+
+		$this->assertSame(expected: 'accepted', actual: $settled['status']);
+		$this->assertSame(expected: 1, actual: $this->store->writes);
+		$this->assertTrue(condition: $this->store->rows['case']['case-1']['handoverPending']);
+	}//end testACaseWithoutAnIdIsNotWritten()
+
+	/**
+	 * A store that answers a save with nothing readable is refused as unrecorded, the case left alone.
+	 *
+	 * @return void
+	 */
+	public function testASaveAnsweringNothingIsUnrecorded(): void {
+		$inner = $this->store;
+		$this->objectService = new class($inner) {
+			/**
+			 * Constructor.
+			 *
+			 * @param InMemoryRegister $inner The register reads go to.
+			 */
+			public function __construct(private readonly InMemoryRegister $inner) {
+			}
+
+			/**
+			 * Read from the inner register.
+			 *
+			 * @param int|string                                                      $id      The uuid.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions|null $options The target.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function find(int|string $id, ?\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions $options = null): ?array {
+				return $this->inner->find($id, $options);
+			}
+
+			/**
+			 * Answer every save with nothing.
+			 *
+			 * @param array<string, mixed> $object  The object.
+			 * @param mixed                $options The target.
+			 *
+			 * @return null
+			 */
+			public function saveObject(array $object, mixed $options = null): mixed {
+				return null;
+			}
+		};
+
+		$refusal = $this->refusalOf(call: fn () => $this->handover()->accept(transferId: 't-1', acceptedBy: 'sofie'));
+
+		$this->assertSame(expected: InternalHandover::CASE_UNREADABLE, actual: $refusal->getRule());
+		$this->assertNull(actual: $refusal->getPrevious());
+		$this->assertSame(expected: 'pending', actual: $inner->row(schema: 'casetransfer', uuid: 't-1')['status']);
+	}//end testASaveAnsweringNothingIsUnrecorded()
 }//end class

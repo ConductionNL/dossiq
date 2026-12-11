@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/beschikking-generatie/tasks.md#T05
+ * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T05
  */
 
 declare(strict_types=1);

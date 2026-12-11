@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SettlementController;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Money\SettlementOverview;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -38,15 +38,15 @@ class SettlementControllerTest extends TestCase {
 	/** @var SettlementOverview&MockObject */
 	private SettlementOverview $overview;
 
-	/** @var CaseAccessGuardInterface&MockObject */
-	private CaseAccessGuardInterface $caseAccess;
+	/** @var CaseAccessQuestionInterface&MockObject */
+	private CaseAccessQuestionInterface $caseAccess;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $session;
 
 	protected function setUp(): void {
 		$this->overview   = $this->createMock(SettlementOverview::class);
-		$this->caseAccess = $this->createMock(CaseAccessGuardInterface::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->session    = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
@@ -58,7 +58,7 @@ class SettlementControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheSettlements(): void {
 		$settlements = ['empty' => false, 'settlements' => [['id' => 'settlement-1', 'status' => 'determined']]];
-		$this->caseAccess->method('hasCaseReadAccess')->with('case-1', $this->anything())->willReturn(true);
+		$this->caseAccess->method('allowsRead')->with('case-1', $this->anything())->willReturn(true);
 		$this->overview->expects($this->once())->method('forCase')->with('case-1')->willReturn($settlements);
 
 		$response = $this->controller()->forCase(caseId: ' case-1 ');
@@ -73,7 +73,7 @@ class SettlementControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonReaderIsRefusedBeforeAnythingIsRead(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccess->method('allowsRead')->willReturn(false);
 		$this->overview->expects($this->never())->method('forCase');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller()->forCase(caseId: 'case-1')->getStatus());
@@ -106,7 +106,7 @@ class SettlementControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
 		$this->overview->method('forCase')->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller()->forCase(caseId: 'case-1');
@@ -122,7 +122,7 @@ class SettlementControllerTest extends TestCase {
 	 */
 	public function testAReaderGetsTheGrantChainAndANonReaderIsRefused(): void {
 		$chain = ['empty' => false, 'executions' => [['id' => 'execution-1', 'interimReports' => [], 'settlements' => []]]];
-		$this->caseAccess->method('hasCaseReadAccess')->willReturnCallback(
+		$this->caseAccess->method('allowsRead')->willReturnCallback(
 			fn (string $caseId): bool => $caseId === 'case-1'
 		);
 		$this->overview->expects($this->once())->method('chainForCase')->with('case-1')->willReturn($chain);
@@ -140,7 +140,7 @@ class SettlementControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingGrantChainReadAnswersUnavailable(): void {
-		$this->caseAccess->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccess->method('allowsRead')->willReturn(true);
 		$this->overview->method('chainForCase')->willThrowException(new RuntimeException('down'));
 
 		$response = $this->controller()->grantChain(caseId: 'case-1');
@@ -156,11 +156,11 @@ class SettlementControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.1
 	 */
 	public function testAReaderGetsTheGrantAccountabilityAndANonReaderIsRefused(): void {
 		$accountability = ['empty' => false, 'interimReports' => [['id' => 'report-1']], 'recoveries' => []];
-		$this->caseAccess->method('hasCaseReadAccess')->willReturnCallback(
+		$this->caseAccess->method('allowsRead')->willReturnCallback(
 			fn (string $caseId): bool => $caseId !== 'case-2'
 		);
 		$this->overview->method('accountabilityForCase')->willReturnCallback(

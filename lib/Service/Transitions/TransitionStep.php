@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use RuntimeException;
 
 /**
  * A declared move on a loaded case: the ask, the case as read and the transition it takes.
@@ -34,6 +35,21 @@ final class TransitionStep {
 		public readonly array $transition,
 	) {
 	}//end __construct()
+
+	/**
+	 * Refuse a transition that names no target status.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the transition names no target status.
+	 *
+	 * @spec openspec/specs/status-transition-engine/spec.md
+	 */
+	public function assertHasTarget(): void {
+		if ($this->toStatus() === '') {
+			throw new RuntimeException('transition_missing_to_status');
+		}
+	}//end assertHasTarget()
 
 	/**
 	 * The same move on another copy of the case, such as the one just saved.
@@ -90,7 +106,7 @@ final class TransitionStep {
 	 * @return array<string, mixed> The move as CaseMoveLedger records and dispatches it.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function move(?string $comment, array $evaluatedGuards): array {
 		return [

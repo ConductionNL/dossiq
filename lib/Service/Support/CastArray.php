@@ -43,7 +43,7 @@ final class CastArray {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function toArray(mixed $value): array {
 		if (is_array($value) === true) {
@@ -60,4 +60,21 @@ final class CastArray {
 
 		return [];
 	}//end toArray()
+
+	/**
+	 * A stored value as an array: a JSON string is decoded first, then cast as toArray() does.
+	 *
+	 * @param mixed $value A JSON string, an array, an entity or anything else.
+	 *
+	 * @return array<mixed> The array, empty when the value holds none.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function decoded(mixed $value): array {
+		if (is_string($value) === true) {
+			$value = json_decode($value, true);
+		}
+
+		return $this->toArray(value: $value);
+	}//end decoded()
 }//end class

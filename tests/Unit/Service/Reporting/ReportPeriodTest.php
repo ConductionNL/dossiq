@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Month presets start on the first of a month; `all` has no start.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 class ReportPeriodTest extends TestCase {
 

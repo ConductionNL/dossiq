@@ -1,0 +1,61 @@
+{
+	"$comment": "The handling teams of the ministry's case types. The generic packages (beleidsnota, beleidsdossier, kamervragen, subsidie) and the shipped woo-verzoek case type name no ministry group, so no ministry account held the update right on a case: the Mail sidebar's 'Koppelen aan' answered 403 ('does not have permission to update objects in schema Case') when Wouter Dijkstra linked a mail to MVZ-2026-4021. Each change appends the cast group that handles the case type to its `handling.teams`; the save of the case type re-projects the handling team rules onto the case schema (CaseTeamAccessListener), so the team reads and updates the cases of that type. The packages stay as shipped, and removing the set takes the teams off again (as kvk.json does for beroep and zuiddrecht.d/67 for woo-verzoek).",
+	"changes": [
+		{
+			"key": "mvz-beleidsnota-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "beleidsnota"
+			},
+			"append": {
+				"handling.teams": "{{cast:beleid.gid}}"
+			}
+		},
+		{
+			"key": "mvz-beleidsdossier-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "beleidsdossier"
+			},
+			"append": {
+				"handling.teams": "{{cast:beleid.gid}}"
+			}
+		},
+		{
+			"key": "mvz-kamervragen-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "kamervragen"
+			},
+			"append": {
+				"handling.teams": "{{cast:parlement.gid}}"
+			}
+		},
+		{
+			"key": "mvz-subsidie-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "subsidie"
+			},
+			"append": {
+				"handling.teams": "{{cast:subsidies.gid}}"
+			}
+		},
+		{
+			"key": "mvz-woo-verzoek-handling-team",
+			"register": "dossiq",
+			"schema": "caseType",
+			"where": {
+				"identifier": "woo-verzoek",
+				"version": 2
+			},
+			"append": {
+				"handling.teams": "{{cast:woo.gid}}"
+			}
+		}
+	]
+}

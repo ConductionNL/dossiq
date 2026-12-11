@@ -110,8 +110,10 @@ export default {
 		async queueRun() {
 			this.queueing = true
 			try {
-				await queueSearchIndexRun()
-				showSuccess(t('dossiq', 'The search index is updated in the background.'))
+				const answer = await queueSearchIndexRun()
+				showSuccess(answer.alreadyQueued
+					? t('dossiq', 'An update of the search index is already waiting to run.')
+					: t('dossiq', 'The search index is updated in the background.'))
 			} catch (e) {
 				showError(t('dossiq', 'The search index could not be updated: {error}', { error: String(e?.message ?? e) }))
 			} finally {

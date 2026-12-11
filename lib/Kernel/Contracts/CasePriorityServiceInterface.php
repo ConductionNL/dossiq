@@ -50,4 +50,14 @@ interface CasePriorityServiceInterface {
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
 	public function resolve(array $case): array;
+
+	/**
+	 * The term-raise rule dossiq declares and OpenRegister's engine evaluates.
+	 *
+	 * @return array<string, mixed> The declaration, or an empty array when the
+	 *                              file is unreadable.
+	 *
+	 * @spec openspec/specs/case-priority/spec.md
+	 */
+	public function termRaiseRule(): array;
 }//end interface

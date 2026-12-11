@@ -131,7 +131,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *                                                        ({@see \OCA\Dossiq\Service\Intake\IntakeCaseTypes::jointFilings()}),
 	 *                                                        one create action each.
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-a-portal-filing-must-not-be-held-in-an-intermediate-object
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-joint-case-naming-the-co-applicant-req-portal-034
 	 */
 	public function __construct(
@@ -142,139 +142,6 @@ class CitizenManifest implements CitizenManifestInterface {
 	) {
 	}//end __construct()
 
-	/**
-	 * What a Woo request asks, in the order the steps ask it. `collectionId`
-	 * is not here: only the dossier variant carries it, and it is hidden.
-	 */
-	/**
-	 * Where each Woo answer lands on the case: the subject and the question
-	 * are the case's title and description, the rest is the request as sent.
-	 */
-	private const WOO_FIELD_MAP = [
-		'onderwerp' => 'title',
-		'omschrijving' => 'description',
-		'periodeVan' => 'wooRequest.periodeVan',
-		'periodeTot' => 'wooRequest.periodeTot',
-		'documentSoorten' => 'wooRequest.documentSoorten',
-		'toelichting' => 'wooRequest.toelichting',
-		'verzoekerNaam' => 'wooRequest.verzoekerNaam',
-		'verzoekerEmail' => 'wooRequest.verzoekerEmail',
-		'verzoekerType' => 'wooRequest.verzoekerType',
-	];
-
-	private const WOO_FIELDS = [
-		'onderwerp',
-		'omschrijving',
-		'periodeVan',
-		'periodeTot',
-		'documentSoorten',
-		'toelichting',
-		'verzoekerNaam',
-		'verzoekerEmail',
-		'verzoekerType',
-	];
-
-	/**
-	 * The words of each field, from the mockup (DossiqWoo.dc.html).
-	 *
-	 * NO `required` HERE, on purpose. Portaliq takes a required marker from a
-	 * written schema's own `required` list or from the action's
-	 * `requiredFields`, and drops `required` on a field config in silence
-	 * (REQ-SMF-023/024). A `required` written here would read as a promise the
-	 * form does not keep. Only `onderwerp` is required, because it is the only
-	 * one dossiq's own route refuses a request without; whether the other five
-	 * should be refused there too is decision 0.1 of this change.
-	 */
-	private const WOO_FIELD_CONFIGS = [
-		'onderwerp' => ['label' => 'Waar gaat uw verzoek over?'],
-		'omschrijving' => ['label' => 'Welke informatie wilt u hebben?', 'size' => 'large'],
-		// DATES ARE ASKED AS DATES: portaliq renders `input: date` as day,
-		// month and year (REQ-SMF-003) and sends `jjjj-mm-dd`. As free text a
-		// resident wrote "01-01-2026", which the route refused.
-		'periodeVan' => ['label' => 'Vanaf welke datum zoekt u informatie?', 'input' => 'date'],
-		'periodeTot' => ['label' => 'Tot en met welke datum?', 'input' => 'date'],
-		// The answer cards, not a dropdown: `widget: choices` with the options
-		// in `optionsProviders` below. Portaliq reads the options from there
-		// and nowhere else, so a `choices` list written inline here is dropped
-		// in silence (measured through its own resolvers).
-		'documentSoorten' => ['label' => 'Welke documenten zoekt u?', 'widget' => 'choices'],
-		'toelichting' => ['label' => 'Wilt u nog iets toelichten?', 'size' => 'large'],
-		// Portaliq starts these two from the signed-in resident's own name
-		// and e-mail address; the resident can still change them.
-		'verzoekerNaam' => ['label' => 'Uw naam', 'prefill' => 'name'],
-		'verzoekerEmail' => ['label' => 'Uw e-mailadres', 'prefill' => 'email'],
-		'verzoekerType' => ['label' => 'U vraagt dit als', 'widget' => 'choices'],
-	];
-
-	/**
-	 * Where the two multiple-choice fields get their options. The values are
-	 * the ones `DisclosureRequestForm` accepts and the case keeps; the labels are
-	 * what the resident reads.
-	 */
-	private const WOO_OPTIONS = [
-		'documentSoorten' => [
-			'type' => 'static',
-			'options' => [
-				['value' => 'besluiten', 'label' => 'Besluiten en vergunningen'],
-				['value' => 'rapporten', 'label' => 'Rapporten en adviezen'],
-				['value' => 'correspondentie', 'label' => 'E-mails en brieven'],
-				['value' => 'alles', 'label' => 'Alles wat de gemeente hierover heeft'],
-			],
-		],
-		'verzoekerType' => [
-			'type' => 'static',
-			'options' => [
-				['value' => 'burger', 'label' => 'Inwoner'],
-				['value' => 'journalist', 'label' => 'Journalist'],
-				['value' => 'organisatie', 'label' => 'Organisatie'],
-			],
-		],
-	];
-
-	/**
-	 * The three steps of the request, as the portal boards draw them. Every
-	 * field of `WOO_FIELDS` sits in exactly one of them, which is what
-	 * portaliq requires to keep a step at all, and the last one reviews the
-	 * answers instead of asking for more. The first step asks the request
-	 * itself, the period and the kinds of document included.
-	 */
-	private const WOO_STEPS = [
-		[
-			'id' => 'vraag',
-			'title' => 'Uw verzoek',
-			'description' => 'Vertel ons welke informatie u zoekt. Hoe preciezer uw vraag, hoe sneller u antwoord krijgt.',
-			'fields' => ['onderwerp', 'omschrijving', 'periodeVan', 'periodeTot', 'documentSoorten', 'toelichting'],
-		],
-		[
-			'id' => 'gegevens',
-			'title' => 'Uw gegevens',
-			'description' => 'Wij gebruiken deze gegevens alleen voor uw verzoek.',
-			'fields' => ['verzoekerNaam', 'verzoekerEmail', 'verzoekerType'],
-		],
-		['id' => 'controleren', 'title' => 'Controleren en versturen', 'review' => true],
-	];
-
-	/**
-	 * Save and come back: portaliq keeps the answers per signed-in resident
-	 * for this many days and says so in the form. Dossiq stores nothing until
-	 * the request is sent, so a draft never becomes a case, never starts a
-	 * term and never reaches a handler's queue.
-	 */
-	private const WOO_DRAFT = ['retentionDays' => 30];
-
-	/**
-	 * What the resident reads once the request is in. `{identifier}`,
-	 * `{termStartsDay}` and `{deadlineDay}` come from the answer the route
-	 * gives (decision 179: the case is stamped inside its create), the dates as
-	 * a letter writes them ("14 oktober 2026", WrittenCase). A sentence whose
-	 * placeholder has no value is left out, so a case whose deadline is not
-	 * computed yet promises no date.
-	 */
-	private const WOO_CONFIRMATION = [
-		'title' => 'Wij hebben uw Woo-verzoek ontvangen',
-		'body' => 'Uw zaaknummer is {identifier}. Wij tellen de termijn vanaf {termStartsDay}. U krijgt uiterlijk op {deadlineDay} antwoord.',
-		'next' => 'U vindt uw verzoek onder Zaken. U krijgt ook een ontvangstbevestiging in uw berichten.',
-	];
 	/**
 	 * The collections a citizen may list, and what each one is scoped by.
 	 *
@@ -287,16 +154,22 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-co-applicant-reads-the-cases-shared-with-them-req-portal-031
 	 */
 	public function collections(): array {
-		return [
-			$this->caseCollection(),
-			$this->questionsCollection(),
-			$this->messagesCollection(),
-			$this->requestsCollection(),
-			$this->permitCollection(),
-			(new SharedCaseCollection())->declaration(),
-			// The cases and requests per theme page (portal-parking-theme-collections).
-			...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
-		];
+		return array_values(
+			array_filter(
+				[
+					$this->caseCollection(),
+					$this->questionsCollection(),
+					$this->messagesCollection(),
+					// Absent when no filing case type is set (array_filter below).
+					$this->requestsCollection(),
+					$this->permitCollection(),
+					(new SharedCaseCollection())->declaration(),
+					// The cases and requests per theme page (portal-parking-theme-collections).
+					...(new PortalThemes())->collections(cases: $this->caseCollection(), questions: $this->questionsCollection()),
+				],
+				static fn (?array $collection): bool => $collection !== null
+			)
+		);
 	}//end collections()
 
 	/**
@@ -329,32 +202,45 @@ class CitizenManifest implements CitizenManifestInterface {
 	}//end messagesCollection()
 
 	/**
-	 * The requests the resident submitted.
+	 * The requests the resident submitted: their bezwaar and klacht cases.
 	 *
-	 * @return array<string, mixed>
+	 * `createBezwaar` and `createKlacht` open a case of the filing case type
+	 * from the first request (a-request-form-opens-the-case-at-once D-3), so
+	 * "Mijn verzoeken" lists the resident's own cases of those case types. The
+	 * `portaalVerzoek` schema it read before is drained and removed (task 3.3).
+	 * Without a filing case type there is nothing to file, and no page.
+	 *
+	 * @return array<string, mixed>|null The collection, or null when no filing case type is set.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/tasks.md#task-3.3
 	 */
-	private function requestsCollection(): array {
+	private function requestsCollection(): ?array {
+		$caseTypes = array_values(
+			array_unique(
+				array_filter(
+					array_map(
+						static fn (mixed $caseType): string => trim((string)$caseType),
+						[($this->caseTypes['createBezwaar'] ?? ''), ($this->caseTypes['createKlacht'] ?? '')]
+					),
+					static fn (string $caseType): bool => $caseType !== ''
+				)
+			)
+		);
+		if ($caseTypes === []) {
+			return null;
+		}
+
 		return [
 			'id' => 'verzoeken',
 			'register' => PortalContributionProvider::REGISTER,
-			'schema' => 'portaalVerzoek',
-			'scopeField' => 'submitterRef',
+			'schema' => 'case',
+			'scopeField' => 'portalSubject',
+			'filter' => ['caseType' => $caseTypes],
 			'label' => 'Mijn verzoeken',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => [
-				'kind',
-				'category',
-				'subject',
-				'rationale',
-				'reference',
-				'status',
-				'submittedAt',
-				'deadline',
-				'withinTerm',
-			],
+			'fields' => PortalContributionProvider::CITIZEN_CASE_FIELDS,
 		];
 	}//end requestsCollection()
 
@@ -455,7 +341,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed> The collection.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-resident-sees-what-the-organisation-still-needs-from-them-req-srpd-001
-	 * @spec openspec/changes/portal-case-page-next-step/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-30-portal-case-page-next-step/tasks.md#t01
 	 */
 	private function questionsCollection(): array {
 		return [
@@ -701,7 +587,7 @@ class CitizenManifest implements CitizenManifestInterface {
 		// ("more", with no title), so leaving `collectionId` out gave the
 		// dossier variant a titleless extra step holding one invisible field.
 		// Measured through portaliq's own resolvers.
-		$steps = self::WOO_STEPS;
+		$steps = DisclosureRequestPortalForm::STEPS;
 		$steps[0]['fields'] = array_merge(['collectionId'], $steps[0]['fields']);
 
 		return [
@@ -716,7 +602,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			'attachTo' => ['app' => 'opencatalogi', 'schema' => 'collection'],
 			'rowField' => 'collectionId',
 			'minTrust' => 'low',
-			'fields' => array_merge(['collectionId'], self::WOO_FIELDS),
+			'fields' => array_merge(['collectionId'], DisclosureRequestPortalForm::FIELDS),
 			// WHICH FIELDS THE FORM REFUSES TO SEND EMPTY. Declared here, not
 			// as `required` on the field: portaliq reads a required marker
 			// only from the written schema's own `required` list and from an
@@ -725,11 +611,11 @@ class CitizenManifest implements CitizenManifestInterface {
 			// nothing else could mark it. A `fieldConfigs.*.required` is
 			// dropped in silence, which is how the marker was lost before.
 			'requiredFields' => ['onderwerp'],
-			'fieldConfigs' => (['collectionId' => ['visible' => false]] + self::WOO_FIELD_CONFIGS),
-			'optionsProviders' => self::WOO_OPTIONS,
+			'fieldConfigs' => (['collectionId' => ['visible' => false]] + DisclosureRequestPortalForm::FIELD_CONFIGS),
+			'optionsProviders' => DisclosureRequestPortalForm::OPTIONS,
 			'steps' => $steps,
-			'draft' => self::WOO_DRAFT,
-			'confirmation' => self::WOO_CONFIRMATION,
+			'draft' => DisclosureRequestPortalForm::DRAFT,
+			'confirmation' => DisclosureRequestPortalForm::CONFIRMATION,
 			'submitLabel' => 'Verzoek versturen',
 			// Still here for a portal that renders no confirmation page: it
 			// reads this one line instead (portaliq REQ-SMF-022).
@@ -778,19 +664,21 @@ class CitizenManifest implements CitizenManifestInterface {
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
 			'scopeField' => 'portalSubject',
+			// The party the session files for, written by portaliq (as residentCaseFiling()).
+			'partyField' => self::PARTY_FIELD,
 			// The current version of the Woo case type when the provider found
 			// one, else the seeded first version (woo-request-intake: a request
 			// is filed on the version nothing has superseded).
 			'defaults' => ['caseType' => $this->wooCaseType(), 'intakeChannel' => 'website'],
-			'fieldMap' => self::WOO_FIELD_MAP,
+			'fieldMap' => DisclosureRequestPortalForm::FIELD_MAP,
 			'minTrust' => 'low',
-			'fields' => self::WOO_FIELDS,
+			'fields' => DisclosureRequestPortalForm::FIELDS,
 			'requiredFields' => ['onderwerp'],
-			'fieldConfigs' => self::WOO_FIELD_CONFIGS,
-			'optionsProviders' => self::WOO_OPTIONS,
-			'steps' => self::WOO_STEPS,
-			'draft' => self::WOO_DRAFT,
-			'confirmation' => self::WOO_CONFIRMATION,
+			'fieldConfigs' => DisclosureRequestPortalForm::FIELD_CONFIGS,
+			'optionsProviders' => DisclosureRequestPortalForm::OPTIONS,
+			'steps' => DisclosureRequestPortalForm::STEPS,
+			'draft' => DisclosureRequestPortalForm::DRAFT,
+			'confirmation' => DisclosureRequestPortalForm::CONFIRMATION,
 			'submitLabel' => 'Verzoek versturen',
 			'successMessage' => 'Uw Woo-verzoek is ontvangen. U vindt het onder Mijn zaken.',
 		];
@@ -912,7 +800,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed>|null The action, or null when no case type is configured.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-dossiq-offers-its-start-points-to-the-signed-out-home-req-srpd-006
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-bezwaar-objection-filing-within-legal-deadline
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-bezwaar-objection-filing-within-legal-deadline
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function objectionAction(): ?array {
@@ -974,7 +862,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * @return array<string, mixed>|null The action, or null when no case type is configured.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-klacht-complaint-filing-and-optional-subsidie-aanvragen
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/zaakportaal-mijngemeente/spec.md#requirement-klacht-complaint-filing-and-optional-subsidie-aanvragen
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-case-page-offers-bezwaar-and-klacht-for-the-case-on-screen
 	 */
 	private function complaintAction(): ?array {
@@ -1031,6 +919,12 @@ class CitizenManifest implements CitizenManifestInterface {
 			'register' => PortalContributionProvider::REGISTER,
 			'schema' => 'case',
 			'scopeField' => 'portalSubject',
+			// Portaliq writes the party the session files for here:
+			// `kvk:<n>` for a company signed in with eHerkenning, else
+			// `subject:<ref>`, so a company's cases list for the company and a
+			// mandate reaches them (site-business-and-authorisation D2;
+			// portaliq session-party-reaches-the-case-app).
+			'partyField' => self::PARTY_FIELD,
 			'minTrust' => 'low',
 			'fields' => [
 				'title',

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -94,7 +94,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedActNamesTheRole(): void {
 		$gate = $this->gate(roles: ['archive' => 'archivaris']);
@@ -120,7 +120,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAHandlerInTheGroupMayAct(): void {
 		$gate = $this->gate(roles: ['archive' => 'archivaris'], memberOf: ['archivaris']);
@@ -137,7 +137,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARoleIsPerAct(): void {
 		$gate = $this->gate(
@@ -154,7 +154,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUndeclaredRoleFallsTwoDifferentWays(): void {
 		$gate = $this->gate(roles: []);
@@ -173,7 +173,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAdministratorMayActWhateverIsDeclared(): void {
 		$gate = $this->gate(
@@ -191,7 +191,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testNoSessionMeansNoAct(): void {
 		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);
@@ -220,7 +220,7 @@ class CaseLifecycleGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnresolvableCheckRefuses(): void {
 		$rules = $this->createMock(originalClassName: LifecycleCaseTypeRules::class);

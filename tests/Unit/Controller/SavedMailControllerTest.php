@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SavedMailController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Controller\SavedMailFiles;
 use OCA\Dossiq\Service\Email\SavedMailImport;
 use OCP\AppFramework\Http;
@@ -76,9 +76,9 @@ final class SavedMailControllerTest extends TestCase {
 	/**
 	 * Whether this caller may change this case.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The node the caller's folder answers with, or null.
@@ -114,11 +114,11 @@ final class SavedMailControllerTest extends TestCase {
 			]
 		);
 
-		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessGuard::class)
+		$this->caseAccessGuard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseMutationAccess'])
+			->onlyMethods(['allowsHandle'])
 			->getMock();
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('behandelaar');
@@ -193,11 +193,11 @@ final class SavedMailControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseTheCallerMayNotChangeIsRefused(): void {
-		$guard = $this->getMockBuilder(CaseAccessGuard::class)
+		$guard = $this->getMockBuilder(CaseAccessQuestion::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasCaseMutationAccess'])
+			->onlyMethods(['allowsHandle'])
 			->getMock();
-		$guard->method('hasCaseMutationAccess')->willReturn(false);
+		$guard->method('allowsHandle')->willReturn(false);
 		$this->caseAccessGuard = $guard;
 
 		$this->import->expects(self::never())->method('import');
@@ -213,7 +213,7 @@ final class SavedMailControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestWithNoCaseIsRefused(): void {
-		$this->caseAccessGuard->expects(self::never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects(self::never())->method('allowsHandle');
 		$this->import->expects(self::never())->method('import');
 
 		$response = $this->controller()->read(caseId: '   ', fileId: 42);

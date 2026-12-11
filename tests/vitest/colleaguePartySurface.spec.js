@@ -6,7 +6,7 @@
  * its picker offers residents, organisations and colleagues, so a colleague
  * (the colleague party schema) can be added to a case.
  *
- * @spec openspec/changes/colleague-party/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
+ * @spec openspec/specs/party-pages/spec.md#requirement-a-colleague-can-be-a-party-on-a-case
  */
 
 import fs from 'fs'

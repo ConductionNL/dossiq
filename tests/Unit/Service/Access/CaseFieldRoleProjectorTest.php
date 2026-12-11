@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/field-rules-declared/specs/security-hardening/spec.md
+ * @spec openspec/specs/security-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -32,8 +32,8 @@ namespace OCA\Dossiq\Tests\Unit\Service\Access;
 
 use OCA\Dossiq\Service\Access\CaseFieldRoleProjector;
 use OCA\Dossiq\Service\Access\FieldRoleLedger;
+use OCA\Dossiq\Service\Access\FieldRoleLedgerStore;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
-use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration
  * @uses \OCA\Dossiq\Service\Settings\RegisterFragmentMerger
  *
- * @spec openspec/changes/field-rules-declared/specs/security-hardening/spec.md
+ * @spec openspec/specs/security-hardening/spec.md
  */
 class CaseFieldRoleProjectorTest extends TestCase {
 
@@ -61,9 +61,8 @@ class CaseFieldRoleProjectorTest extends TestCase {
 	 */
 	private function projector(): CaseFieldRoleProjector {
 		return new CaseFieldRoleProjector(
-			store: $this->createMock(CaseTypeStore::class),
-			declaration: new FieldRoleRuleDeclaration(),
 			ledger: new FieldRoleLedger(declaration: new FieldRoleRuleDeclaration()),
+			records: $this->createMock(originalClassName: FieldRoleLedgerStore::class),
 			slugs: $this->createMock(SchemaSlugResolver::class),
 			fragments: new RegisterFragmentMerger(),
 			container: $this->createMock(ContainerInterface::class),

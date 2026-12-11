@@ -77,6 +77,34 @@ describe('pages-seen reporter', () => {
 		expect(axios.post).toHaveBeenCalledTimes(2)
 		expect(axios.post.mock.calls[1][1]).toEqual({ pages: [4] })
 	})
+
+	it('settles: sends what is pending and resolves only once every report in flight is answered', async () => {
+		let answerFirst
+		axios.post.mockImplementationOnce(() => new Promise((resolve) => {
+			answerFirst = resolve
+		}))
+		const reporter = createPagesSeenReporter({ caseId: 'case-x', documentRef: 'doc-1' })
+
+		// A report on its way when the reviewer acts.
+		reporter.displayed(1, 2)
+		await vi.advanceTimersByTimeAsync(400)
+		expect(axios.post).toHaveBeenCalledTimes(1)
+		// And a page not posted yet.
+		reporter.displayed(2, 2)
+
+		let settled = false
+		const settling = reporter.settle().then(() => {
+			settled = true
+		})
+		await flushPromises()
+		expect(axios.post).toHaveBeenCalledTimes(2)
+		expect(axios.post.mock.calls[1][1]).toEqual({ pages: [2], pageCount: 2 })
+		expect(settled).toBe(false)
+
+		answerFirst({ data: { unseen: [] } })
+		await settling
+		expect(settled).toBe(true)
+	})
 })
 
 describe('DocumentReviewPanel', () => {

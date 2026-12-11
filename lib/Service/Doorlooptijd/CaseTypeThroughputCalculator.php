@@ -163,7 +163,7 @@ class CaseTypeThroughputCalculator {
 		$shares = [];
 		foreach (array_slice($tally, 0, $limit, true) as $caseTypeId => $counts) {
 			$labels[] = ($titles[$caseTypeId] ?? $caseTypeId);
-			$shares[] = (int)round(($counts['met'] / $counts['total']) * 100);
+			$shares[] = (int)round(((float)$counts['met'] / (float)$counts['total']) * 100.0);
 		}
 
 		return ['labels' => $labels, 'shares' => $shares];
@@ -332,7 +332,7 @@ class CaseTypeThroughputCalculator {
 			return null;
 		}
 
-		return (int)round(($met / $judged) * 100);
+		return (int)round(((float)$met / (float)$judged) * 100.0);
 	}//end share()
 
 	/**

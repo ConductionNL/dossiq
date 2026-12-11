@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Starter;
 /**
  * Adopts and refreshes shipped rows for ShippedConfigurationService.
  *
- * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class ShippedRowAdopter {
 	/**
@@ -59,7 +59,7 @@ class ShippedRowAdopter {
 	 *
 	 * @return array{outcome: string, reason: string} `refreshed`, `unchanged` or `kept`, and why it was kept.
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function refresh(array $row, array $how): array {
 		$current = $how['rows']->row(configKey: $row['objectsKey'], id: $row['targetObject']);

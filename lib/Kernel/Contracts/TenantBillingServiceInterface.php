@@ -103,7 +103,7 @@ interface TenantBillingServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When month is malformed.
 	 *
-	 * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
 	 */
 	public function runInvoicing(string $tenantId, string $month): array;
 }//end interface

@@ -33,7 +33,7 @@ use stdClass;
  * @covers \OCA\Dossiq\Service\AssessmentBatchTarget
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-5
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AssessmentBatchTargetTest extends TestCase {
 

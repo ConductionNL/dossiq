@@ -23,21 +23,19 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\AccessExceptionNames;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\Files\NotPermittedException;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Loading, guarding, filtering and reading the bytes of a document.
+ * Loading, guarding and reading the bytes of a document.
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader
  *
@@ -47,15 +45,12 @@ class InformatieobjectReaderLoadTest extends TestCase {
 
 	private CaseDocumentsService&MockObject $files;
 
-	private InformatieobjectAccessGuard&MockObject $guard;
-
 	private ZgwDocumentService&MockObject $documents;
 
 	private IUser&MockObject $user;
 
 	protected function setUp(): void {
 		$this->files     = $this->createMock(CaseDocumentsService::class);
-		$this->guard     = $this->createMock(InformatieobjectAccessGuard::class);
 		$this->documents = $this->createMock(ZgwDocumentService::class);
 		$this->user      = $this->createMock(IUser::class);
 	}//end setUp()
@@ -70,36 +65,33 @@ class InformatieobjectReaderLoadTest extends TestCase {
 	private function reader(?AccessExceptionNames $names = null): InformatieobjectReader {
 		return new InformatieobjectReader(
 			fileService: $this->files,
-			accessGuard: $this->guard,
 			documentService: $this->documents,
 			exceptionNames: $names,
 		);
 	}//end reader()
 
 	/**
-	 * A readable document is answered as loaded, after the clearance check ran on it.
+	 * A document the caller's own read finds is answered as loaded.
 	 *
 	 * @return void
 	 */
 	public function testAReadableDocumentIsAnswered(): void {
 		$doc = ['id' => 'doc-1', 'vertrouwelijkheidaanduiding' => 'openbaar'];
 		$this->files->expects($this->exactly(2))->method('getInformatieobject')->with('doc-1')->willReturn($doc);
-		$this->guard->expects($this->exactly(2))->method('assertCanRead')->with($this->user, $doc);
 
-		self::assertSame($doc, $this->reader()->loadReadable(user: $this->user, infoObjectId: 'doc-1'));
-		self::assertNull($this->reader()->guardReadable(user: $this->user, infoObjectId: 'doc-1'));
+		self::assertSame($doc, $this->reader()->loadReadable(infoObjectId: 'doc-1'));
+		self::assertNull($this->reader()->guardReadable(infoObjectId: 'doc-1'));
 	}//end testAReadableDocumentIsAnswered()
 
 	/**
-	 * A store that cannot answer is 503 with its message; the guard is not asked.
+	 * A store that cannot answer is 503 with its message.
 	 *
 	 * @return void
 	 */
 	public function testAStoreThatCannotAnswerIs503(): void {
 		$this->files->method('getInformatieobject')->willThrowException(new RuntimeException('OpenRegister is not available'));
-		$this->guard->expects($this->never())->method('assertCanRead');
 
-		$response = $this->reader()->loadReadable(user: $this->user, infoObjectId: 'doc-1');
+		$response = $this->reader()->loadReadable(infoObjectId: 'doc-1');
 
 		self::assertInstanceOf(JSONResponse::class, $response);
 		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
@@ -113,42 +105,13 @@ class InformatieobjectReaderLoadTest extends TestCase {
 	 */
 	public function testAMissingDocumentIs404(): void {
 		$this->files->method('getInformatieobject')->willReturn(null);
-		$this->guard->expects($this->never())->method('assertCanRead');
 
-		$response = $this->reader()->guardReadable(user: $this->user, infoObjectId: 'gone');
+		$response = $this->reader()->guardReadable(infoObjectId: 'gone');
 
 		self::assertInstanceOf(JSONResponse::class, $response);
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		self::assertSame(['error' => 'Informatieobject not found'], $response->getData());
 	}//end testAMissingDocumentIs404()
-
-	/**
-	 * A caller without the clearance gets 403 and never the document.
-	 *
-	 * @return void
-	 */
-	public function testInsufficientClearanceIs403(): void {
-		$this->files->method('getInformatieobject')->willReturn(['id' => 'doc-1', 'vertrouwelijkheidaanduiding' => 'geheim']);
-		$this->guard->method('assertCanRead')->willThrowException(new NotPermittedException('no'));
-
-		$response = $this->reader()->loadReadable(user: $this->user, infoObjectId: 'doc-1');
-
-		self::assertInstanceOf(JSONResponse::class, $response);
-		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		self::assertSame(['error' => 'Insufficient clearance for this document'], $response->getData());
-	}//end testInsufficientClearanceIs403()
-
-	/**
-	 * Filtering a dossier is the guard's answer for this user.
-	 *
-	 * @return void
-	 */
-	public function testFilteringIsTheGuardsAnswer(): void {
-		$all = [['id' => 'a'], ['id' => 'b']];
-		$this->guard->expects($this->once())->method('filterDossierForUser')->with($this->user, $all)->willReturn([['id' => 'a']]);
-
-		self::assertSame([['id' => 'a']], $this->reader()->filterForUser(user: $this->user, informatieobjecten: $all));
-	}//end testFilteringIsTheGuardsAnswer()
 
 	/**
 	 * The bytes come from the document service; a failing read is null, not an exception.

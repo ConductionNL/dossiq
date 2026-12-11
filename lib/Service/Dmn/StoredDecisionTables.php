@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Reads, evaluates and writes dossiq's tables in OpenRegister's register.
@@ -43,7 +44,7 @@ use Throwable;
  * from another app makes every consumer fatal while that app is absent or
  * mid-upgrade. Absent means null, never an empty decision.
  *
- * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+ * @spec openspec/specs/decision-tables/spec.md
  */
 class StoredDecisionTables implements StoredDecisionTablesInterface {
 	use SearchesObjects;
@@ -87,8 +88,9 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @return string The stored key, or empty for an empty key.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function keyFor(string $key): string {
 		$key = strtolower(trim($key));
 		if ($key === '') {
@@ -117,7 +119,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @throws Throwable When no table carries the reference, or the evaluation fails, including when no rule matches.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function evaluate(string $reference, array $inputs): ?array {
 		$store = $this->store();
@@ -142,7 +144,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @throws Throwable When no table carries the reference, or it cannot be executed.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	public function find(string $reference): ?array {
 		$store = $this->store();
@@ -167,8 +169,9 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @throws RuntimeException When the register cannot be read (OpenRegister absent, or the register not imported yet).
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function idOf(string $storedKey): ?string {
 		try {
 			$rows = $this->searchObjectsAsArraysUnscoped(
@@ -199,8 +202,9 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the table.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
+	#[Override]
 	public function save(array $table): array {
 		$row = $this->rowFor(table: $table);
 		if ($row['key'] === '' || $row['name'] === '') {
@@ -219,7 +223,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function rowFor(array $table): array {
 		return [
@@ -243,7 +247,7 @@ class StoredDecisionTables implements StoredDecisionTablesInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister refuses the table.
 	 *
-	 * @spec openspec/changes/decision-tables-live-in-openregister/specs/decision-tables/spec.md
+	 * @spec openspec/specs/decision-tables/spec.md
 	 */
 	private function writeRow(array $row): void {
 		try {

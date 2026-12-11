@@ -27,6 +27,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Copy the file of every attachment a portal message names into that message's folder.
@@ -89,6 +90,7 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Copy the attachments of every Dossiq portal message into the message folder';
 	}//end getName()
@@ -102,6 +104,7 @@ class CopyMessageAttachmentsIntoMessageFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::DONE_KEY, '') === self::DONE_VERSION) {
 			return;

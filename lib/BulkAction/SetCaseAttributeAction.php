@@ -190,7 +190,7 @@ class SetCaseAttributeAction implements StepBulkActionInterface {
 	 * @return BulkActionResult What happened, or what would.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
 		return $this->forCase(step: $step, work: fn (string $caseId): BulkActionResult => $this->applyTo(step: $step, caseId: $caseId));

@@ -42,7 +42,9 @@
                     "hersteltermijn-request",
                     "hersteltermijn-reminder",
                     "doorzending",
-                    "niet-ontvankelijk"
+                    "niet-ontvankelijk",
+                    "status-changed",
+                    "decision-made"
                   ]
                 }
               },

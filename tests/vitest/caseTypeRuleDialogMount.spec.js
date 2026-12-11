@@ -15,6 +15,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/vue', async () => (await import('./helpers/ncFormStubs.js')).ncFormStubs())
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({ ...(await importOriginal()), CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
 
 const { default: CaseTypeRuleDialog } = await import('../../src/modals/CaseTypeRuleDialog.vue')
 
@@ -175,7 +176,7 @@ describe('CaseTypeRuleDialog mounted', () => {
 		const wrapper = mount(CaseTypeRuleDialog)
 
 		await wrapper.find('.nc-button--tertiary').trigger('click')
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 		dialog.vm.$emit('update:open', true)
 		dialog.vm.$emit('update:open', false)
 

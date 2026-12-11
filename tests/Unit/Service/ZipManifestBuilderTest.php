@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T04
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T04
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,12 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionRule;
-use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
-use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,8 +38,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\ZipManifestBuilder
  *
- * @uses \OCA\Dossiq\Service\InformatieobjectAccessGuard
- * @uses \OCA\Dossiq\Service\DossierZipRun
+ * @covers \OCA\Dossiq\Service\DossierZipRun
+ * @uses \OCA\Dossiq\Service\Support\OwnedFileFinder
  */
 class ZipManifestBuilderTest extends TestCase {
 
@@ -61,13 +58,6 @@ class ZipManifestBuilderTest extends TestCase {
 	private ZipManifestBuilder $builder;
 
 	/**
-	 * Real guard wired with a configurable clearance.
-	 *
-	 * @var InformatieobjectAccessGuard
-	 */
-	private InformatieobjectAccessGuard $guard;
-
-	/**
 	 * Temp paths to clean up.
 	 *
 	 * @var string[]
@@ -75,7 +65,7 @@ class ZipManifestBuilderTest extends TestCase {
 	private array $tmpPaths = [];
 
 	/**
-	 * Set up fixtures with an intern-clearance guard.
+	 * Set up fixtures.
 	 *
 	 * @return void
 	 */
@@ -85,24 +75,8 @@ class ZipManifestBuilderTest extends TestCase {
 			static fn (string $uuid, string $fileName) => 'content-of-' . $uuid
 		);
 
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getConfigValue')->willReturnMap([
-			['dossier_default_clearance', 'intern', 'intern'],
-			['dossier_clearance_group_map', '', ''],
-		]);
-		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->willReturn(false);
-		$groupManager->method('getUserGroupIds')->willReturn([]);
-
-		$this->guard = new InformatieobjectAccessGuard(
-			settingsService: $settings,
-			groupManager: $groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-			exceptions: $this->createConfiguredMock(DocumentAccessExceptionRule::class, ['admits' => true]),
-		);
 		$this->builder = new ZipManifestBuilder(
 			documentService: $this->documents,
-			accessGuard: $this->guard,
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -121,17 +95,6 @@ class ZipManifestBuilderTest extends TestCase {
 		}
 
 	}//end tearDown()
-
-	/**
-	 * Make an intern-clearance user.
-	 *
-	 * @return IUser
-	 */
-	private function internUser(): IUser {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('u');
-		return $user;
-	}//end internUser()
 
 	/**
 	 * buildManifest produces a header row and one row per document.
@@ -176,10 +139,9 @@ class ZipManifestBuilderTest extends TestCase {
 		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
 		$this->tmpPaths[] = $path;
 
-		$result = $this->builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_PER_TYPE);
+		$result = $this->builder->buildZip($path, $docs, ZipManifestBuilder::LAYOUT_PER_TYPE);
 
 		$this->assertSame(2, $result['included']);
-		$this->assertSame(0, $result['excluded']);
 
 		$zip = new \ZipArchive();
 		$this->assertTrue($zip->open($path) === true);
@@ -195,46 +157,6 @@ class ZipManifestBuilderTest extends TestCase {
 		$zip->close();
 
 	}//end testBuildZipHasManifestAndTypeFolders()
-
-	/**
-	 * buildZip excludes documents above the caller's clearance.
-	 *
-	 * @return void
-	 */
-	public function testBuildZipExcludesAboveClearance(): void {
-		$docs = [
-			['id' => 'inf-1', 'fileName' => 'open.pdf', 'informatieobjecttype' => 'Aanvraag', 'vertrouwelijkheidaanduiding' => 'openbaar'],
-			['id' => 'inf-2', 'fileName' => 'geheim.pdf', 'informatieobjecttype' => 'Advies', 'vertrouwelijkheidaanduiding' => 'geheim'],
-			['id' => 'inf-3', 'fileName' => 'top.pdf', 'informatieobjecttype' => 'Advies', 'vertrouwelijkheidaanduiding' => 'zeer_geheim'],
-		];
-
-		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
-		$this->tmpPaths[] = $path;
-
-		// intern clearance: only the openbaar document is included.
-		$result = $this->builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_FLAT);
-
-		$this->assertSame(1, $result['included']);
-		$this->assertSame(2, $result['excluded']);
-
-		$zip = new \ZipArchive();
-		$zip->open($path);
-		$names = [];
-		for ($i = 0; $i < $zip->numFiles; $i++) {
-			$names[] = $zip->getNameIndex($i);
-		}
-
-		$this->assertContains('open.pdf', $names);
-		$this->assertNotContains('geheim.pdf', $names);
-		$this->assertNotContains('top.pdf', $names);
-
-		// manifest.csv reflects only the one included row (header + 1 data row).
-		$manifest = $zip->getFromName('manifest.csv');
-		$lines = array_filter(explode("\n", trim((string)$manifest)));
-		$this->assertCount(2, $lines);
-		$zip->close();
-
-	}//end testBuildZipExcludesAboveClearance()
 
 	/**
 	 * A document without an id or a file name, or whose file cannot be read,
@@ -256,7 +178,7 @@ class ZipManifestBuilderTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('Dossiq dossier ZIP: skipped unreadable file kwijt.pdf (gone)');
-		$builder = new ZipManifestBuilder(documentService: $documents, accessGuard: $this->guard, logger: $logger);
+		$builder = new ZipManifestBuilder(documentService: $documents, logger: $logger);
 		$docs = [
 			['id' => 'inf-1', 'fileName' => 'open.pdf', 'vertrouwelijkheidaanduiding' => 'openbaar'],
 			['id' => 'inf-2', 'fileName' => 'kwijt.pdf', 'vertrouwelijkheidaanduiding' => 'openbaar'],
@@ -266,9 +188,9 @@ class ZipManifestBuilderTest extends TestCase {
 
 		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
 		$this->tmpPaths[] = $path;
-		$result = $builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_FLAT);
+		$result = $builder->buildZip($path, $docs, ZipManifestBuilder::LAYOUT_FLAT);
 
-		$this->assertSame(['path' => $path, 'included' => 4, 'excluded' => 0], $result);
+		$this->assertSame(['path' => $path, 'included' => 4], $result);
 		$zip = new \ZipArchive();
 		$zip->open($path);
 		$names = [];
@@ -295,7 +217,6 @@ class ZipManifestBuilderTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnMap([[42, $file]]);
 		$builder = new ZipManifestBuilder(
 			documentService: $documents,
-			accessGuard: $this->guard,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root)
 		);
@@ -306,7 +227,7 @@ class ZipManifestBuilderTest extends TestCase {
 
 		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'ziptest-');
 		$this->tmpPaths[] = $path;
-		$builder->buildZip(targetPath: $path, user: $this->internUser(), documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
+		$builder->buildZip(targetPath: $path, documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
 
 		$zip = new \ZipArchive();
 		$zip->open(filename: $path);
@@ -341,7 +262,6 @@ class ZipManifestBuilderTest extends TestCase {
 		$mountCache->method('getMountsForFileId')->willReturnMap([[42, null, [$mount]]]);
 		$builder = new ZipManifestBuilder(
 			documentService: $documents,
-			accessGuard: $this->guard,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			files: new \OCA\Dossiq\Service\Support\OwnedFileFinder(rootFolder: $root, mountCache: $mountCache)
 		);
@@ -351,7 +271,7 @@ class ZipManifestBuilderTest extends TestCase {
 
 		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'ziptest-');
 		$this->tmpPaths[] = $path;
-		$builder->buildZip(targetPath: $path, user: $this->internUser(), documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
+		$builder->buildZip(targetPath: $path, documents: $docs, layout: ZipManifestBuilder::LAYOUT_FLAT);
 
 		$zip = new \ZipArchive();
 		$zip->open(filename: $path);
@@ -373,7 +293,7 @@ class ZipManifestBuilderTest extends TestCase {
 		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
 		$this->tmpPaths[] = $path;
 
-		$this->builder->buildZip($path, $this->internUser(), $docs, ZipManifestBuilder::LAYOUT_PER_TYPE);
+		$this->builder->buildZip($path, $docs, ZipManifestBuilder::LAYOUT_PER_TYPE);
 
 		$zip = new \ZipArchive();
 		$zip->open($path);
@@ -390,4 +310,41 @@ class ZipManifestBuilderTest extends TestCase {
 		$zip->close();
 
 	}//end testBuildZipDeduplicatesFilenames()
+
+	/**
+	 * A target that cannot hold an archive (a directory) is refused with its path.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeCreatedIsRefused(): void {
+		$dir = sys_get_temp_dir();
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Could not create ZIP archive at ' . $dir);
+
+		$this->builder->buildZip($dir, [], ZipManifestBuilder::LAYOUT_FLAT);
+	}//end testAnArchiveThatCannotBeCreatedIsRefused()
+
+	/**
+	 * A filename that is only a traversal segment is stored as "unknown".
+	 *
+	 * @return void
+	 */
+	public function testATraversalFilenameIsStoredAsUnknown(): void {
+		$path = (string)tempnam(sys_get_temp_dir(), 'ziptest-');
+		$this->tmpPaths[] = $path;
+
+		$this->builder->buildZip($path, [['id' => 'inf-1', 'fileName' => '..', 'informatieobjecttype' => 'Advies']], ZipManifestBuilder::LAYOUT_FLAT);
+
+		$zip = new \ZipArchive();
+		$zip->open($path);
+		$names = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$names[] = $zip->getNameIndex($i);
+		}
+
+		$zip->close();
+		$this->assertContains('unknown', $names);
+		$this->assertNotContains('..', $names);
+	}//end testATraversalFilenameIsStoredAsUnknown()
 }//end class

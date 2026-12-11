@@ -5,7 +5,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import { readFileSync } from 'node:fs'
@@ -33,7 +33,7 @@ vi.mock('../../src/services/intakeTriageApi.js', () => ({
 }))
 vi.mock('../../src/services/initiatorSearch.js', () => ({ initiatorChoice: async () => ({}) }))
 
-const { DESK_ASK, INTAKE_CHANNELS, SERVED_ORDER_FROM, caseTypeServedLayout, fetchServedRegistrationForm, servedFormLayout, withServedForm } = await import('../../src/services/servedRegistrationForm.js')
+const { DESK_ASK, INTAKE_CHANNELS, SERVED_ORDER_FROM, caseTypeServedDraft, caseTypeServedLayout, fetchServedRegistrationForm, servedDraft, servedFormLayout, withServedForm } = await import('../../src/services/servedRegistrationForm.js')
 const { createCaseWithDuplicateCheck } = await import('../../src/services/createCaseWithDuplicateCheck.js')
 
 const served = {
@@ -201,5 +201,62 @@ describe('servedFormLayout (15.4)', () => {
 				expect(action.layoutFrom).toEqual({ key: 'caseType', handler: 'caseTypeServedLayout' })
 			}
 		}
+	})
+})
+
+describe('the caller\'s draft of the served form (15.4 drafts)', () => {
+	const answer = (drafts) => ({ items: [served], drafts })
+
+	it('offers the newest draft of the served form, without the case type or nested keys', () => {
+		const draft = servedDraft(answer([
+			{ id: 'd1', registrationFormId: 'c1d2', values: { applicantName: 'Oud' }, updatedAt: '2026-12-01T09:00:00Z' },
+			{ id: 'd2', registrationFormId: 'c1d2', values: { applicantName: 'Jan Voorbeeld', caseType: 'other', 'address.street': 'x', note: '' }, updatedAt: '2026-12-03T09:00:00Z' },
+			{ id: 'd3', registrationFormId: 'another-form', values: { applicantName: 'Niet deze' }, updatedAt: '2026-12-04T09:00:00Z' },
+		]))
+		expect(draft).toEqual({ values: { applicantName: 'Jan Voorbeeld' }, updated: '2026-12-03T09:00:00Z' })
+	})
+
+	it('offers nothing without a form, without drafts or with only empty answers', () => {
+		expect(servedDraft(null)).toBeNull()
+		expect(servedDraft({ items: [], drafts: [{ registrationFormId: 'c1d2', values: { a: 'b' } }] })).toBeNull()
+		expect(servedDraft(answer([]))).toBeNull()
+		expect(servedDraft(answer([{ registrationFormId: 'c1d2', values: { applicantName: '  ' } }]))).toBeNull()
+	})
+
+	it('shares one leaf read between the layout and the draft of one pick', async () => {
+		get.mockResolvedValue({ data: answer([{ registrationFormId: 'c1d2', values: { applicantName: 'Jan Voorbeeld' }, updatedAt: '2026-12-03T09:00:00Z' }]) })
+		const [layout, draft] = await Promise.all([caseTypeServedLayout('ct-1'), caseTypeServedDraft('ct-1')])
+		expect(get).toHaveBeenCalledTimes(1)
+		expect(layout).not.toBeNull()
+		expect(draft.values).toEqual({ applicantName: 'Jan Voorbeeld' })
+		await caseTypeServedDraft('ct-1')
+		expect(get).toHaveBeenCalledTimes(2)
+	})
+
+	it('offers nothing when the leaf is not there', async () => {
+		get.mockRejectedValue(new Error('404'))
+		expect(await caseTypeServedDraft('ct-1')).toBeNull()
+	})
+})
+
+describe('buildiq\'s own served shape (fields and sections by name, presets by field)', () => {
+	const buildiqForm = {
+		id: 'rf-1',
+		channel: 'balie',
+		sections: [{ name: 'aanvrager', label: 'Aanvrager', order: 1 }, { name: 'verzoek', order: 2 }],
+		fields: [{ name: 'requester', section: 'aanvrager' }, { name: 'title', section: 'verzoek' }, { name: 'note' }],
+		presets: [{ field: 'confidentiality', value: 'intern', hidden: true }],
+	}
+
+	it('lays the fields out by name under their section labels', () => {
+		expect(servedFormLayout(buildiqForm)).toEqual({
+			requester: { order: SERVED_ORDER_FROM, section: 'Aanvrager' },
+			title: { order: SERVED_ORDER_FROM + 1, section: 'verzoek' },
+			note: { order: SERVED_ORDER_FROM + 2 },
+		})
+	})
+
+	it('writes a preset named by field', () => {
+		expect(withServedForm({ title: 'x' }, buildiqForm)).toEqual(expect.objectContaining({ confidentiality: 'intern', intakeChannel: 'balie' }))
 	})
 })

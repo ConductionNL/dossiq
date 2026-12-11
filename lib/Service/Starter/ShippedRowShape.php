@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Support\JsonEncodedStringProperties;
 /**
  * Restores the written shape of a row that read back from the store.
  *
- * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 final class ShippedRowShape {
 
@@ -47,7 +47,7 @@ final class ShippedRowShape {
 	 *
 	 * @return array<string, mixed> The row as it is written.
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function asWritten(array $object, string $objectsKey): array {
 		$encoder = new JsonEncodedStringProperties();

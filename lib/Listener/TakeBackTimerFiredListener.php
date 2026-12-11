@@ -38,6 +38,7 @@ use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Turns a take-back breach into the case going back to its pool.
@@ -71,8 +72,9 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-10-10-routing-by-weight-position-and-area/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;
@@ -102,7 +104,7 @@ class TakeBackTimerFiredListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The metadata, carrying a case and where it was routed, or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function takeBackFire(FlowTimerFiredEvent $event): ?array {
 		$metadata = (new TimerFire())->metadataFrom(event: $event, source: TakeBackWindowInterface::METADATA_SOURCE);

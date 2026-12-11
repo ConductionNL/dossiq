@@ -348,7 +348,8 @@ final class StubApiDriftTest extends TestCase {
 				}
 
 				if ($alias === $first) {
-					return substr($use[1], 0, (strlen($use[1]) - strlen($first))) . $name;
+					// The import replaces the alias, which need not be the imported short name.
+					return $use[1] . substr($name, strlen($first));
 				}
 			}
 		}

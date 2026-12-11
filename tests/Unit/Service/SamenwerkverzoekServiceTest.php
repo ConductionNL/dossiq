@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
  */
 
 declare(strict_types=1);
@@ -71,6 +71,7 @@ interface SamenwerkObjectServiceStub {
  * Unit tests for SamenwerkverzoekService.
  *
  * @covers \OCA\Dossiq\Service\SamenwerkverzoekService
+ * @uses \OCA\Dossiq\Service\Support\SavedObjectArray
  */
 class SamenwerkverzoekServiceTest extends TestCase {
 
@@ -142,7 +143,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testInitiateSamenwerkingCreatesObject(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);
@@ -223,7 +224,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testRespondToSamenwerkingAcceptUpdatesStatus(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);
@@ -288,7 +289,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T03
 	 */
 	public function testRespondToSamenwerkingRejectUpdatesStatus(): void {
 		$objectServiceMock = $this->createMock(ObjectServiceInterface::class);
@@ -348,7 +349,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAnAdministratorMayChangeACooperationRequest(): void {
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
@@ -368,7 +369,7 @@ class SamenwerkverzoekServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUnresolvableGroupManagerRefuses(): void {
 		$this->container->method('get')->willThrowException(new \RuntimeException('no container'));

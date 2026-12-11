@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseRelatedFacts;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -41,7 +41,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+ * @spec openspec/specs/complaint-management/spec.md
  */
 class CaseRelatedFactsController extends Controller {
 
@@ -50,14 +50,14 @@ class CaseRelatedFactsController extends Controller {
 	 *
 	 * @param IRequest                 $request     Inbound request.
 	 * @param IUserSession             $userSession The signed-in user.
-	 * @param CaseAccessGuardInterface $guard       Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $guard       Per-case authorization (fails closed).
 	 * @param CaseRelatedFacts         $facts       Reads the case type's declared facts against the case.
 	 * @param LoggerInterface          $logger      Logs a read that failed.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly CaseRelatedFacts $facts,
 		private readonly LoggerInterface $logger,
 	) {
@@ -67,7 +67,7 @@ class CaseRelatedFactsController extends Controller {
 	/**
 	 * The fact lines the case's type declares above its related cases (`relatedFacts`).
 	 *
-	 * Per-object guard: `CaseAccessGuard::hasCaseReadAccess()`. A count over other
+	 * Per-object guard: `CaseAccessQuestion::allowsRead()`. A count over other
 	 * cases of the type reads them as the caller, so it counts only what the caller may read.
 	 *
 	 * @param string $caseId Case UUID.
@@ -76,7 +76,7 @@ class CaseRelatedFactsController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [{ title, meta }] }`, 401, 403, or 503 when OpenRegister cannot read.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md
+	 * @spec openspec/specs/complaint-management/spec.md
 	 */
 	public function index(string $caseId): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -84,7 +84,7 @@ class CaseRelatedFactsController extends Controller {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['ok' => false, 'reason' => 'access_denied'], Http::STATUS_FORBIDDEN);
 		}
 

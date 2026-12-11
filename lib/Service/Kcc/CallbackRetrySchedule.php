@@ -66,7 +66,7 @@ class CallbackRetrySchedule {
 	 * @spec openspec/specs/kcc-klantcontact-integratie/spec.md#requirement-callback-scheduling-and-sla-tracking
 	 */
 	public function nextRetryAt(DateTimeImmutable $from, int $attemptCount): DateTimeImmutable {
-		$minutes = (int) min((self::BASE_MINUTES * (2 ** max(0, $attemptCount))), self::CAP_MINUTES);
+		$minutes = (int) min(((float)self::BASE_MINUTES * (2.0 ** max(0, $attemptCount))), (float)self::CAP_MINUTES);
 
 		return $from->add(new DateInterval('PT'.$minutes.'M'));
 	}//end nextRetryAt()

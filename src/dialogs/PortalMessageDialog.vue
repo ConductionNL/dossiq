@@ -1,6 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="isOpen"
+		width="form"
 		:name="t('dossiq', 'Message the applicant')"
 		size="normal"
 		data-testid="portal-message-dialog"
@@ -56,10 +57,11 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
@@ -67,7 +69,6 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcTextArea,
 	NcTextField,
@@ -75,6 +76,7 @@ import {
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openableDialog } from '../mixins/openable.js'
 import { logContactMoment } from '../services/pipelinqCaseApi.js'
+import { serverSentence } from '../utils/serverSentence.js'
 
 /**
  * The handler writes to the applicant of a case, in the portal.
@@ -129,7 +131,7 @@ export default {
 	name: 'PortalMessageDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextArea,
 		NcTextField,
@@ -318,11 +320,11 @@ export default {
 			this.sending = true
 			try {
 				await this.postMessage(payload)
-			} catch {
-				this.error = t(
+			} catch (failure) {
+				this.error = serverSentence(failure, t(
 					'dossiq',
 					'The message could not be sent. Try again in a moment.',
-				)
+				))
 			} finally {
 				this.sending = false
 			}

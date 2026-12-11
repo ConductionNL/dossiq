@@ -40,7 +40,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ReviewPlanContractRegistrar {
 	/**
@@ -50,7 +50,7 @@ class ReviewPlanContractRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(BatchSelectionInterface::class, BatchSelection::class);

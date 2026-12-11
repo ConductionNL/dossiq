@@ -44,10 +44,12 @@ use OCA\Dossiq\Kernel\Contracts\ApprovalRequestInterface;
 use OCA\Dossiq\Service\CaseType\ApprovalGateDeclaration;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
+use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\Lifecycle\LoadsCaseOrRefuses;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use RuntimeException;
+use Override;
 
 /**
  * Raises the decidiq decision a gated act waits on, and links it to the case.
@@ -67,12 +69,14 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 * @param CaseTypeResolver                  $caseTypes The effective case type.
 	 * @param ContractDecisionDelegationService $decisions The one seam that raises a decidiq decision.
 	 * @param SettingsService                   $settings  The register and schema the case lives in.
+	 * @param GovernanceBodyReader|null         $bodies    Asks decidiq whether the gate's governance body exists.
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
 		private readonly CaseTypeResolver $caseTypes,
 		private readonly ContractDecisionDelegationService $decisions,
 		private readonly SettingsService $settings,
+		private readonly ?GovernanceBodyReader $bodies = null,
 	) {
 	}//end __construct()
 
@@ -89,10 +93,12 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	 *
 	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
 	 */
+	#[Override]
 	public function raise(string $caseId, string $act, string $userId): array {
 		$case = $this->foundCase(caseId: $caseId);
 		$gate = $this->gateOf(case: $case, act: $act);
 		$this->refuseWithoutGovernanceBody(gate: $gate);
+		$this->refuseAnUnknownGovernanceBody(gate: $gate);
 
 		$decisionRef = $this->raiseDecision(case: $case, request: $gate + ['caseId' => $caseId, 'userId' => $userId]);
 
@@ -128,7 +134,7 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	/**
 	 * Refuse a gate that names no governance body.
 	 *
-	 * decidiq decides an approval under its governance body's domain. Raised
+	 * Decidiq decides an approval under its governance body's domain. Raised
 	 * without one it lands in the restricted domain, where it can never be
 	 * decided, and the act would wait forever. So the ask is refused, naming
 	 * the missing body (decision 30 Nov 2026, option a).
@@ -155,10 +161,40 @@ class ApprovalRequest implements ApprovalRequestInterface {
 	}//end refuseWithoutGovernanceBody()
 
 	/**
+	 * Refuse a gate whose governance body decidiq says it does not hold.
+	 *
+	 * A decision for an unknown body is left unhandled by decidiq, which the raise
+	 * reads as an outage (503). A misconfigured case type is not an outage, so
+	 * decidiq is asked first; only its explicit "not found" refuses. An absent
+	 * or failing decidiq still falls through to the raise and its 503.
+	 *
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string} $gate The gate.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When decidiq holds no such governance body.
+	 *
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md#requirement-a-case-is-gated-by-the-approval-outcome-decidiq-walks-req-dec-01
+	 */
+	private function refuseAnUnknownGovernanceBody(array $gate): void {
+		$bodyId = trim((string)($gate['governanceBody'] ?? ''));
+		if ($this->bodies?->knownToDecidiq(bodyId: $bodyId) !== false) {
+			return;
+		}
+
+		throw new RefusedException(
+			rule: 'approval-governance-body-unknown',
+			sentence: "The governance body '" . $bodyId . "' named for " . $gate['label']
+				. ' does not exist in decidiq. Name an existing governance body on the approval gate of the case type.',
+			status: RefusedException::STATUS_UNPROCESSABLE,
+		);
+	}//end refuseAnUnknownGovernanceBody()
+
+	/**
 	 * Raise the decidiq decision the gate waits on.
 	 *
-	 * @param array<string, mixed> $case    The case.
-	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate, the case UUID and who is asking.
+	 * @param array<string, mixed>                                                                             $case    The case.
+	 * @param array{act: string, decisionType: string, label: string, governanceBody?: string, caseId: string, userId: string} $request The gate.
 	 *
 	 * @return string The decision reference.
 	 *

@@ -34,14 +34,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import { useAppStatus } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { CASE_REGISTER, CASE_SCHEMA } from './caseAccessApi.js'
-import { pageWidgetsById, servedWidgetsTab } from './servedWidgetKinds.js'
+import { kindName, pageWidgetsById, servedComponentKind, servedWidget, servedWidgetsTab } from './servedWidgetKinds.js'
 
 /** The leaf id, equal on both halves so the leaf gate can pair them. */
 export const PAGE_LAYOUT_LEAF = 'buildiq-page-layout'
@@ -58,7 +58,7 @@ export const PAGE_LAYOUT_APPS = Object.freeze(['buildiq', 'openbuild'])
  * @param {Array<string>} [apps] The app ids that answer the leaf.
  * @return {boolean}
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function isPageLayoutServed(apps = PAGE_LAYOUT_APPS) {
 	return apps.some((app) => Boolean(useAppStatus(app).enabled.value))
@@ -74,7 +74,7 @@ export const TASK_PANEL_PLACEMENTS = Object.freeze(['side', 'tab', 'none'])
  * @param {string} [leaf] The leaf to ask.
  * @return {Promise<object|null>} The served layout (`items[0]`), or null when nothing answers.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchServedPageLayout(target, leaf = PAGE_LAYOUT_LEAF) {
 	const register = target?.register
@@ -106,7 +106,7 @@ export async function fetchServedPageLayout(target, leaf = PAGE_LAYOUT_LEAF) {
  * @param {object|null} layout The served layout.
  * @return {{placement: string, tabs: Array<string>, collapsed: boolean}|null} The panel, or null when the layout declares none this page knows.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function taskPanelOf(layout) {
 	const panel = layout?.taskList?.panel
@@ -133,9 +133,9 @@ export function taskPanelOf(layout) {
  * @param {{tabsWidget: string, host: string, widget: string, label?: string}} target The page parts involved.
  * @return {object} The page config to render.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-the-case-page-shows-its-task-panel-beside-the-tabs-req-crs-17
+ * @spec openspec/specs/case-page/spec.md#requirement-the-case-page-shows-its-task-panel-beside-the-tabs-req-crs-17
  */
 export function applyTaskPanel(config, panel, target) {
 	const found = panel && target ? locateTaskList(config, target) : null
@@ -165,15 +165,15 @@ export function applyTaskPanel(config, panel, target) {
  * that names none of them changes nothing: with no layout the config comes
  * back as it was given. A served `widgets` tab the page does not have
  * becomes a tab of its own, its widgets read as the case page widget kinds
- * (`servedWidgetKinds.js`, REQ-CRS-46); the page-level `widgets` outside any
- * tab are not placed.
+ * (`servedWidgetKinds.js`, REQ-CRS-46); the page-level `widgets[]` go into
+ * the tabs they name (`applyServedWidgets`).
  *
  * @param {object} config The page config (never changed).
  * @param {object|null} layout The served layout (`items[0]`).
  * @param {{tabsWidget?: string, taskList?: {tabsWidget: string, host: string, widget: string, label?: string}}} declared The page's `servedLayout` declaration.
  * @return {object} The page config to render.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function applyServedLayout(config, layout, declared) {
 	if (!layout || typeof layout !== 'object' || !config || typeof config !== 'object') {
@@ -183,7 +183,71 @@ export function applyServedLayout(config, layout, declared) {
 	// The task panel first: its tab ids are matched on the manifest's labels,
 	// which the served tabs may rename.
 	const next = applyTaskPanel(config, taskPanelOf(layout), declared?.taskList)
-	return applyServedHeader(applyServedTabs(next, layout, tabsWidget), layout)
+	// The served widgets before the tabs, for the same reason.
+	const placed = applyServedWidgets(next, layout, tabsWidget)
+	return applyServedHeader(applyServedTabs(placed, layout, tabsWidget), layout)
+}
+
+/**
+ * The page config with the layout's page-level `widgets[]` placed in the tabs
+ * they name (competitor-parity 15.1b).
+ *
+ * A served widget is `{id, component, tab, config?}`. `component` names a
+ * library widget component, read as a case page widget kind (REQ-CRS-46):
+ * `Cn<Kind>Widget` is kind `<kind>`, so `CnMapWidget` is a map of the case's
+ * locations (`servedComponentKind`). Without a known component the `id` is
+ * read as a kind or a case page widget id. The widget is added as the last
+ * section of the tab `tab` names (matched as the task panel's tabs are),
+ * in the served order. Left out: a widget that resolves to nothing dossiq
+ * renders, a tab the page does not have, and a tab whose body is not a
+ * `sections` widget (it has no place for a second widget).
+ *
+ * @param {object} config The page config (never changed).
+ * @param {object|null} layout The served layout.
+ * @param {string} tabsWidget The id of the page's `tabs` widget.
+ * @return {object} The page config, the same object when nothing is placed.
+ *
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
+ */
+export function applyServedWidgets(config, layout, tabsWidget) {
+	const served = Array.isArray(layout?.widgets) ? layout.widgets : []
+	const widgets = Array.isArray(config?.widgets) ? config.widgets : []
+	const host = widgets.find((widget) => widget && widget.id === tabsWidget)
+	const tabs = host?.content?.tabs
+	if (served.length === 0 || !Array.isArray(tabs)) {
+		return config
+	}
+	const known = pageWidgetsById(config)
+	const added = new Map()
+	served.forEach((entry, index) => {
+		if (!entry || typeof entry !== 'object' || typeof entry.tab !== 'string' || entry.tab === '') {
+			return
+		}
+		const tabId = dossiqTabId(tabs, entry.tab)
+		const tab = tabId === null ? null : tabs.find((candidate) => tabIdOf(candidate) === tabId)
+		const body = tab ? widgets.find((widget) => widget && widget.id === tab.widgetId) : null
+		if (!body || body.type !== 'sections' || !Array.isArray(body.content?.sections)) {
+			return
+		}
+		const kind = servedComponentKind(entry.component)
+		const id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `${index}`
+		const widget = servedWidget({ id: kind || id, config: entry.config }, known, `served-widget-${kindName(id)}`)
+		if (widget === null) {
+			return
+		}
+		const list = added.get(body) || []
+		list.push({ label: widget.title || '', widget })
+		added.set(body, list)
+	})
+	if (added.size === 0) {
+		return config
+	}
+	return {
+		...config,
+		widgets: widgets.map((widget) => (added.has(widget)
+			? { ...widget, content: { ...widget.content, sections: [...widget.content.sections, ...added.get(widget)] } }
+			: widget)),
+	}
 }
 
 /**
@@ -200,7 +264,7 @@ export function applyServedLayout(config, layout, declared) {
  * @param {string} tabsWidget The id of the page's `tabs` widget.
  * @return {object} The page config, the same object when nothing changes.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function applyServedTabs(config, layout, tabsWidget) {
 	const served = Array.isArray(layout?.tabs) ? layout.tabs : []
@@ -260,7 +324,7 @@ export function applyServedTabs(config, layout, tabsWidget) {
  * @param {object|null} layout The served layout.
  * @return {object} The page config, the same object when nothing changes.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function applyServedHeader(config, layout) {
 	const served = Array.isArray(layout?.header?.fields) ? layout.header.fields : []
@@ -438,7 +502,7 @@ export const UPLOAD_FIELD_VISIBILITIES = Object.freeze(['editable', 'readOnly', 
  * @param {object|null} layout The served layout.
  * @return {Object<string, {label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}>} The fields, empty when the layout declares none.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export function uploadFieldsOf(layout) {
 	const declared = Array.isArray(layout?.uploadFields) ? layout.uploadFields : []
@@ -458,7 +522,7 @@ export function uploadFieldsOf(layout) {
  * @param {object|null} entry One entry of `uploadFields[]`.
  * @return {string|null} The name, null when the entry names none.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function uploadFieldName(entry) {
 	const name = entry && typeof entry === 'object' ? (entry.field ?? entry.key) : null
@@ -471,7 +535,7 @@ function uploadFieldName(entry) {
  * @param {object} entry One entry of `uploadFields[]` that names a field.
  * @return {{label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}} The field.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function uploadFieldOf(entry) {
 	const hasDefault = entry.default !== undefined && entry.default !== null && entry.default !== ''
@@ -491,7 +555,7 @@ function uploadFieldOf(entry) {
  * @param {string} [leaf] The leaf to ask.
  * @return {Promise<Object<string, {label: string, order: (number|null), visibility: string, default: (string|Array<string>|null)}>>} The fields, empty without buildiq or an answer.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 export async function fetchCaseUploadFields(caseId, leaf = PAGE_LAYOUT_LEAF) {
 	const layout = await fetchServedPageLayout({ register: CASE_REGISTER, schema: CASE_SCHEMA, objectId: caseId }, leaf)

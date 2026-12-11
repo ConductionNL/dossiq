@@ -128,9 +128,19 @@ Blocks clusters 3.1, 3.2 and 4.2. Additive, so it can land before any of them.
       2026-09-11: disabling the map lookup reddened that test, alone. A sibling
       test at line 349 pins that a row value can never name a page the manifest
       did not declare.
-- [ ] 1.4 `actionsDispatcher.js`: an action `type: "run-action"` that runs a
+- [x] 1.4 `actionsDispatcher.js`: an action `type: "run-action"` that runs a
       flow node, and a `@pick:` config token. Unblocks documents-on-the-case
       3.3.
+
+      **Retired, 5 Dec 2026 (DECISION dossiq-2).** Its only consumer is gone:
+      documents-on-the-case 3.3 was rescoped on 2026-10-22 to the Generate
+      document dialog in the CaseDetail header and archived on 2026-11-16
+      (`openspec/changes/archive/2026-11-16-documents-on-the-case/tasks.md`,
+      "Nothing left to build here"). Building a `run-action` type, a one-node
+      OpenRegister endpoint and a `@pick:` token now would add vocabulary with
+      no reader, so none of the four decisions below needs taking. If a later
+      change wants a flow node run from a button, it starts from the analysis
+      kept here.
 
       **Not done, and the old wording hid that.** This task used to read
       "dispatch a declared action by name". Read literally that has been true
@@ -164,10 +174,11 @@ Blocks clusters 3.1, 3.2 and 4.2. Additive, so it can land before any of them.
       names, whether a suspending token belongs in the closed vocabulary at
       all, and the `run-action` name collision) are written out on
       documents-on-the-case 3.3. This item should probably leave section 1.
-- [ ] 1.5 Docs page + JSDoc per changed prop, `check:docs` and `check:jsdoc`
+- [x] 1.5 Docs page + JSDoc per changed prop, `check:docs` and `check:jsdoc`
       green, baseline bumped only if coverage genuinely improved.
 
-      **Green for everything that has landed, so it reopens when 1.4 does.**
+      **Green for everything that has landed, and 1.4 is retired, so nothing
+      reopens it (5 Dec 2026).**
       Run on 2026-09-11 in a clean clone of nextcloud-vue `development` at
       `f8ad729ba`. `npm run check:docs` exits 0: 492 of 492 public exports
       documented, 259 of 259 component docs covering their props and slots.
@@ -397,6 +408,7 @@ programme and the reason wave 1 goes first.
       Absorb the request/response mechanics into `Task` + task form; leave
       Awb-specific fields on a dossiq schema where they are genuinely legal
       procedure (D-7). Needs 1.1.
+      > Open (5 Dec 2026): tracked by `advice-onto-task` (written 5 Dec by lane dossiq-3: map and decisions done, pin/move/remove open); ticks when that change is archived.
 - [ ] 3.2 **Inspection checklists** (7 schemas, 57 properties):
       `inspectieChecklist`, `inspectionChecklist`, `inspectionChecklistTemplate`,
       `inspectionChecklistRun`, `inspectionResult`, `checklistItem`,
@@ -406,6 +418,7 @@ programme and the reason wave 1 goes first.
       Note this supersedes the archived `inspection-forms-via-forms-leaf`
       decision, which routed the same surfaces through the NC Forms leaf; say
       so explicitly in that change rather than leaving two live answers.
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 
       **State 2026-10-10.** Mapped field by field in its own change,
       `inspection-checklists-onto-task`. The grade moves from `mechanics only`
@@ -414,12 +427,13 @@ programme and the reason wave 1 goes first.
       not fit `Task.checklist`, which holds a checked box and nothing else.
       Five decisions are open there (Q-dossiq-L5-3).
 
+      > Open (5 Dec 2026): tracked by `inspection-checklists-onto-task` (lane dossiq-3); ticks when that change is archived.
 ## 4. Wave 3 — the independent clusters
 
 Each stands alone. Six already have a dossiq change that stalled; those are
 continued, not replaced.
 
-- [ ] 4.1 **Tenancy** onto `Organisation`. Existing change now at 3/5: the
+- [x] 4.1 **Tenancy** onto `Organisation`. Existing change now at 3/5: the
       MAP is done (#2333) and it changed the shape of the work. `tenant`
       itself maps almost completely once renames are allowed, but five of its
       six satellites have nowhere to go: OpenRegister has no configuration
@@ -442,13 +456,27 @@ continued, not replaced.
       step 5 and remove-casetask 7.1. On its head gate 23 counts no
       `Tenant*.php` file. Open after it lands: tenancy 6.4, held for the
       next release.
+      > Open (5 Dec 2026): tracked by `tenancy-onto-openregister-organisation` (lane dossiq-3).
+      > Done 7 Dec 2026: `tenancy-onto-openregister-organisation` has every task ticked and is archived (`openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation`, dossiq#8932).
 - [ ] 4.2 **Documents** onto `File` + the files leaf (7 schemas, including
       `usageRights`, which is ZGW `gebruiksrechten` and belongs here rather
       than with access control). Existing
       change at 11/13, both remaining tasks blocked on 1.2 and 1.4.
-- [ ] 4.3 **Workflow / case plan** onto `Flow` + `CaseItem` (2 schemas).
+      > Open (5 Dec 2026): 1.4 is retired and 1.2 is done (DossierTab stays, see 1.2), so this item waits only on the choice written on 1.2.
+      > 10 Dec 2026 (dossiq-a5): the choice on 1.2 is made (Ruben, RUBEN-DECISIONS 4, option a: grow
+      > `CnObjectListWidget`, then retire DossierTab). Measured on nextcloud-vue development and dossiq development
+      > today, both halves are already true: `CnObjectListWidget` carries `groupBy`/`groupLabelResolve`,
+      > `selectable` + `bulkActions`, `sortable`, `facet` (array values such as keywords count per value) and
+      > `upload`/`dropZone`; and `DossierTab` is gone (the case's Documents tab was retired 2026-09-13 for the Files
+      > tab, `src/manifest.json` note on `case-files`; no `DossierTab` file is left in `src/`). So no widget work and no
+      > page swap is left for this item. What is left is the data half this row names: the 7 document schemas onto
+      > OpenRegister's `File` and the files leaf, which no lane has started; it stays open for that.
+- [x] 4.3 **Workflow / case plan** onto `Flow` + `CaseItem` (2 schemas).
       Existing change `retire-cmmn-caseplanstate` at 0/16. The largest of the
       wave-3 items.
+      > Open (5 Dec 2026): tracked by `retire-cmmn-caseplanstate` (lane dossiq-3).
+  - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
+  - Done 7 Dec 2026 (helper-learniq-2): dossiq#8933 removed `case.casePlanState` together with its drain (retire-cmmn-caseplanstate 3.2), and dossiq#8937 archived the change with every task ticked (`openspec/changes/archive/2026-12-07-retire-cmmn-caseplanstate`, canonical spec `openspec/specs/retire-cmmn-caseplanstate/spec.md`). The case plan lives in OpenRegister's case layer and `caseModel` stays as authoring data.
 - [x] 4.4 **Federation onto `FederatedShare`: REJECTED at field level.**
       One of `caseFederatedShare`'s eleven properties and one of
       `casetransfer`'s thirteen find a column. `fieldSnapshot`,
@@ -467,6 +495,8 @@ continued, not replaced.
 - [ ] 4.6 **Contacts** (existing change at 12/16) and **email** (at 8/20) are
       already in flight against the contacts and email leaves. Continue.
 
+      > Open (5 Dec 2026): tracked by `contacts-domain` and `case-mail-through-the-mail-account-with-rfc-8058` (lane dossiq-3).
+      > 7 Dec 2026 (helper-learniq-2): contacts is done (`contacts-domain` archived 2026-12-07 with every task ticked). Email is left: `case-mail-through-the-mail-account-with-rfc-8058` 1.1, 1.2, 1.3b, 1.4 and 1.5 wait on the upstream Mail header option.
 ## 5. Done
 
 - [ ] 5.1 Every cluster graded `field-verified`, `owned elsewhere` or

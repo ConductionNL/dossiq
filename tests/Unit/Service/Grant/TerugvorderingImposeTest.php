@@ -37,7 +37,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Term\DayCount
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 class TerugvorderingImposeTest extends TestCase {
 

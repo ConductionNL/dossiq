@@ -7,7 +7,7 @@
  * confidentiality level, the actions, the statuses the edit rights hold in,
  * and what the role may do with documents.
  *
- * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import fs from 'fs'
@@ -20,7 +20,7 @@ const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id 
 const rights = page.configAppend.widgets.find((widget) => widget.id === 'case-type-rights').content
 const fields = Object.fromEntries(rights.add.fields.map((field) => [field.key, field]))
 const caseType = read('lib/Settings/register.d/99-case-type-rights-enforced.json').components.schemas.caseType.properties.rightsMatrix.items.properties
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Rights tab editor (case-type-rights-enforced)', () => {
 	it('adds, edits and removes rows', () => {

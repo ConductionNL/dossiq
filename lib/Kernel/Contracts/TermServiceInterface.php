@@ -108,6 +108,17 @@ interface TermServiceInterface {
 	public function instancesForCase(string $caseId): array;
 
 	/**
+	 * The case's statutory term that is not completed, or null.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>|null The running statutory term, or null (also when the read fails).
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function runningStatutoryTerm(string $caseId): ?array;
+
+	/**
 	 * Mark a TermijnInstance as completed.
 	 *
 	 * @param string $termInstanceId Instance id.
@@ -153,7 +164,7 @@ interface TermServiceInterface {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 */
 	public function recordEvent(
 		string $termInstanceId,

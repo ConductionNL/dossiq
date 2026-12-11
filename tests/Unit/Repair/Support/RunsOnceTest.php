@@ -29,6 +29,9 @@ use stdClass;
  * Done steps skip, missing OpenRegister is reported, otherwise the work runs once.
  *
  * @covers \OCA\Dossiq\Repair\Support\RunsOnce
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Repair\SeedContributedCaseTypes
+ * @uses \OCA\Dossiq\Repair\Support\RepairSchema
  */
 class RunsOnceTest extends TestCase {
 

@@ -53,6 +53,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Support;
 
 use OCA\Dossiq\Kernel\Contracts\JsonEncodedStringPropertiesInterface;
+use Override;
 
 /**
  * Restores the declared string shape of JSON-encoded properties before a write.
@@ -108,6 +109,7 @@ class JsonEncodedStringProperties implements JsonEncodedStringPropertiesInterfac
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function mergeForWrite(array $stored, array $updates, string $schemaSlug): array {
 		return $this->reencode(object: array_merge($stored, $updates), schemaSlug: $schemaSlug);
 	}//end mergeForWrite()

@@ -123,7 +123,7 @@ class ZgwMappingController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function update(string $resourceKey): JSONResponse {

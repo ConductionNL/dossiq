@@ -36,6 +36,7 @@ use OCA\Dossiq\Kernel\Contracts\DocumentWriteGateInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
+use Override;
 
 /**
  * Refuses a document write before it runs, or lets it through.
@@ -68,6 +69,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-document-write-needs-the-change-right-on-every-case-of-the-document
 	 */
+	#[Override]
 	public function refusedWrite(IUser $user, string $documentId): ?JSONResponse {
 		$caseId = $this->caseWrites->refusedCase(user: $user, documentId: $documentId);
 		if ($caseId === null) {
@@ -87,6 +89,7 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/specs/document-writes-need-every-case/spec.md#requirement-a-bulk-document-write-is-refused-whole
 	 */
+	#[Override]
 	public function refusedBulkMetadata(IUser $user, array $ids): ?JSONResponse {
 		$refused = $this->caseWrites->firstRefused(user: $user, documentIds: $ids);
 		if ($refused === null) {
@@ -109,13 +112,14 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[Override]
 	public function refusedBulkTransition(IUser $user, array $ids): ?JSONResponse {
 		$refusal = $this->refusedBulkMetadata(user: $user, ids: $ids);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		if ($this->bulk->allReadable(user: $user, ids: $ids) === false) {
+		if ($this->bulk->allReadable(ids: $ids) === false) {
 			return new JSONResponse(
 				['error' => 'Insufficient clearance for one or more selected documents'],
 				Http::STATUS_FORBIDDEN,
@@ -128,7 +132,6 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	/**
 	 * Apply one metadata change to every listed document, reporting per id.
 	 *
-	 * @param IUser                $user     The caller.
 	 * @param array<mixed>         $ids      The document ids.
 	 * @param array<string, mixed> $metadata The metadata to apply.
 	 *
@@ -136,8 +139,9 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function updateAll(IUser $user, array $ids, array $metadata): array {
-		return $this->bulk->updateAll(user: $user, ids: $ids, metadata: $metadata);
+	#[Override]
+	public function updateAll(array $ids, array $metadata): array {
+		return $this->bulk->updateAll(ids: $ids, metadata: $metadata);
 	}//end updateAll()
 
 	/**
@@ -167,8 +171,9 @@ class DocumentWriteGate implements DocumentWriteGateInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
+	 * @spec openspec/specs/document-access-exception/spec.md#requirement-the-who-can-see-this-card-shows-the-exception-and-changes-it
 	 */
+	#[Override]
 	public function withChangeRight(IUser $user, array $documents): array {
 		return $this->caseWrites->withChangeRight(user: $user, documents: $documents);
 	}//end withChangeRight()

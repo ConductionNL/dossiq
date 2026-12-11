@@ -24,6 +24,7 @@ use OCA\Dossiq\Review\DocumentRelevance;
 use OCA\Dossiq\Service\SettingsService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Listener\Support\ReadsEventObjects
  * @uses \OCA\Dossiq\Review\PagesSeen
  * @uses \OCA\Dossiq\Review\ReviewDepth
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DocumentRelevanceTest extends TestCase {
 
@@ -87,6 +89,12 @@ class DocumentRelevanceTest extends TestCase {
 				$uuid = $options->uuid;
 				$this->saved[] = ['uuid' => $uuid, 'object' => $object];
 				return ($object + ['id' => ($uuid ?? 'new-1')]);
+			}
+
+			public function patchObject(ObjectPatch $patch, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->saved[] = ['uuid' => $patch->objectId, 'object' => $patch->data];
+				$stored = (array_column($this->rows, null, 'id')[$patch->objectId] ?? []);
+				return (array_merge($stored, $patch->data));
 			}
 		};
 		$this->objects->rows = [

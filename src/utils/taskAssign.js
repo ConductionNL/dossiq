@@ -8,7 +8,7 @@
  * @param {string} kind `user` or `group`.
  * @param {string} target The uid or the group id.
  * @return {{url: string, body: object}}
- * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 export function assignRequest(taskId, kind, target) {
 	const base = `/apps/openregister/api/flow-tasks/${encodeURIComponent(taskId)}`

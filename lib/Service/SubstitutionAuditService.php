@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Appends and queries capacity-stamped activity entries.
@@ -80,6 +81,7 @@ class SubstitutionAuditService implements SubstitutionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function stampIfSubstituted(string $caseId, string $actorId, string $action): ?array {
 		$stamp = new CapacityStamp();
 		$stamp->caseId = $caseId;
@@ -224,6 +226,7 @@ class SubstitutionAuditService implements SubstitutionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function getActionsForSubstitution(string $substitutionId): array {
 		if ($substitutionId === '') {
 			return [];

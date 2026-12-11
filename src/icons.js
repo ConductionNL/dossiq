@@ -34,8 +34,11 @@ import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue
 import AlertOctagonOutline from 'vue-material-design-icons/AlertOctagonOutline.vue'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import Archive from 'vue-material-design-icons/Archive.vue'
+import ArchiveArrowDownOutline from 'vue-material-design-icons/ArchiveArrowDownOutline.vue'
+import ArchiveArrowUpOutline from 'vue-material-design-icons/ArchiveArrowUpOutline.vue'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
 import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
+import ArrowULeftTop from 'vue-material-design-icons/ArrowULeftTop.vue'
 import ArrowUpBoldCircle from 'vue-material-design-icons/ArrowUpBoldCircle.vue'
 import At from 'vue-material-design-icons/At.vue'
 import BadgeAccountOutline from 'vue-material-design-icons/BadgeAccountOutline.vue'
@@ -140,8 +143,10 @@ import FilePdfBox from 'vue-material-design-icons/FilePdfBox.vue'
 import FileQuestionOutline from 'vue-material-design-icons/FileQuestionOutline.vue'
 import FileSign from 'vue-material-design-icons/FileSign.vue'
 import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
+import FilterVariant from 'vue-material-design-icons/FilterVariant.vue'
 import FlagCheckered from 'vue-material-design-icons/FlagCheckered.vue'
 import FlagOutline from 'vue-material-design-icons/FlagOutline.vue'
+import Folder from 'vue-material-design-icons/Folder.vue'
 import FolderAccountOutline from 'vue-material-design-icons/FolderAccountOutline.vue'
 import FolderCogOutline from 'vue-material-design-icons/FolderCogOutline.vue'
 import FolderMultipleOutline from 'vue-material-design-icons/FolderMultipleOutline.vue'
@@ -161,6 +166,7 @@ import HandBackRightOutline from 'vue-material-design-icons/HandBackRightOutline
 import HandHeartOutline from 'vue-material-design-icons/HandHeartOutline.vue'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
 import Headset from 'vue-material-design-icons/Headset.vue'
+import HelpCircle from 'vue-material-design-icons/HelpCircle.vue'
 import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
 import HumanMaleChild from 'vue-material-design-icons/HumanMaleChild.vue'
@@ -248,10 +254,12 @@ import TimerOutline from 'vue-material-design-icons/TimerOutline.vue'
 import TimerSandEmpty from 'vue-material-design-icons/TimerSandEmpty.vue'
 import TimerSandFull from 'vue-material-design-icons/TimerSandFull.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import TrayArrowDown from 'vue-material-design-icons/TrayArrowDown.vue'
 import TrayArrowUp from 'vue-material-design-icons/TrayArrowUp.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
 import Tune from 'vue-material-design-icons/Tune.vue'
+import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewColumnOutline from 'vue-material-design-icons/ViewColumnOutline.vue'
 import ViewDashboard from 'vue-material-design-icons/ViewDashboard.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
@@ -279,7 +287,10 @@ export default {
 	AlertOctagonOutline,
 	AlertOutline,
 	Archive,
+	ArchiveArrowDownOutline,
+	ArchiveArrowUpOutline,
 	ArchiveOutline,
+	ArrowULeftTop,
 	ArrowRight,
 	ArrowUpBoldCircle,
 	At,
@@ -385,11 +396,13 @@ export default {
 	Delete,
 	DeleteClockOutline,
 	Download,
+	FilterVariant,
 	FlagCheckered,
 	FlagOutline,
 	FolderAccountOutline,
 	FolderMultipleOutline,
 	FolderCogOutline,
+	Folder,
 	FolderOutline,
 	FolderPlusOutline,
 	FolderTextOutline,
@@ -406,6 +419,7 @@ export default {
 	HandHeartOutline,
 	HandshakeOutline,
 	Headset,
+	HelpCircle,
 	HelpCircleOutline,
 	History,
 	HumanMaleChild,
@@ -493,10 +507,12 @@ export default {
 	TimerSandEmpty,
 	TimerSandFull,
 	Translate,
+	TrashCanOutline,
 	TrayArrowDown,
 	TrayArrowUp,
 	TrayFull,
 	Tune,
+	Upload,
 	ViewColumnOutline,
 	ViewDashboard,
 	ViewDashboardOutline,

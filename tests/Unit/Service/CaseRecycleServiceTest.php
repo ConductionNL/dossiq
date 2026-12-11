@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Recycle\LiveCaseReader
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
+ * @uses \OCA\Dossiq\Service\Recycle\CaseStoreLocation
  */
 class CaseRecycleServiceTest extends TestCase {
 
@@ -325,7 +326,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLensListsDeletedCasesWithTheirWindow(): void {
 		$rows = $this->service()->deletedCases(forUser: 'archivaris', isAdmin: true);
@@ -440,7 +441,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAStrangerSeesNothingInTheLens(): void {
 		$stranger = $this->service()->deletedCases(forUser: 'iemand-anders', isAdmin: false);
@@ -456,7 +457,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOlderRowStillGetsAWindow(): void {
 		$window = $this->service()->window(entity: CaseRecycleServiceTestEntity::anOlderCase());
@@ -471,7 +472,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARestoreIsRecordedWithItsActor(): void {
 		$result = $this->service()->restore(caseId: 'case-9');
@@ -492,7 +493,7 @@ class CaseRecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-recycle-window/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testALiveCaseCannotBeRestored(): void {
 		$this->mapper = new class {

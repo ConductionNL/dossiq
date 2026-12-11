@@ -39,8 +39,8 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -64,19 +64,19 @@ class StatusTransitionController extends Controller {
 	 *
 	 * @param string $appName The app name
 	 * @param IRequest $request The HTTP request
-	 * @param StatusTransitionServiceInterface $transitionEngine The engine service
+	 * @param CaseStatusMoves $moves The status panel, the guarded move and the free-form move
 	 * @param IUserSession $userSession The current session
 	 * @param LoggerInterface $logger The logger
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed)
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed)
 	 * @param IL10N|null $l10n The translator a refusal's sentence is written in; the app's own when left out
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly StatusTransitionServiceInterface $transitionEngine,
+		private readonly CaseStatusMoves $moves,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly ?IL10N $l10n = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
@@ -104,7 +104,7 @@ class StatusTransitionController extends Controller {
 		}
 
 		try {
-			$result = $this->transitionEngine->getAvailableTransitions(caseId: $caseId);
+			$result = $this->moves->panel->getAvailableTransitions(caseId: $caseId);
 			return new JSONResponse($result);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -163,7 +163,7 @@ class StatusTransitionController extends Controller {
 			// REQ-STE-12: the result the case closes with, when the target status
 			// is final. The engine decides whether it is needed; the controller
 			// only carries it.
-			$result = $this->transitionEngine->execute(
+			$result = $this->moves->guarded->execute(
 				caseId: $caseId,
 				transitionId: $transitionId,
 				comment: $this->optionalString(body: $body, key: 'comment'),
@@ -265,7 +265,7 @@ class StatusTransitionController extends Controller {
 	 * Execute an admin-only free-form transition.
 	 *
 	 * 🔑 THIS IS THE HAND-SET PATH, and REQ-LIFE-03 is enforced on it inside
-	 * {@see StatusTransitionService::executeFreeForm()} rather than here. The
+	 * {@see FreeFormMove::execute()} rather than here. The
 	 * engine owns the write, so any other caller it grows gets the rule too,
 	 * and this controller keeps one collaborator fewer.
 	 *
@@ -313,10 +313,11 @@ class StatusTransitionController extends Controller {
 		$toStatusId = (string)($body['toStatusId'] ?? '');
 
 		try {
-			$result = $this->transitionEngine->executeFreeForm(
+			$result = $this->moves->freeForm->execute(
 				caseId: $caseId,
 				toStatusId: $toStatusId,
 				comment: $this->optionalString(body: $body, key: 'comment'),
+				resultTypeId: $this->optionalString(body: $body, key: 'resultTypeId'),
 			);
 			return new JSONResponse($result);
 		} catch (RefusedException $e) {
@@ -371,7 +372,7 @@ class StatusTransitionController extends Controller {
 		}
 
 		try {
-			$result = $this->transitionEngine->replay(caseId: $caseId);
+			$result = $this->moves->panel->replay(caseId: $caseId);
 			return new JSONResponse($result);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -398,7 +399,7 @@ class StatusTransitionController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 

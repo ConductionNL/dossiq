@@ -75,6 +75,8 @@ interface CaseNumberObjectServiceStub {
  * Unit tests for CaseNumberService.
  *
  * @covers \OCA\Dossiq\Service\CaseNumberService
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
 class CaseNumberServiceTest extends TestCase {
 

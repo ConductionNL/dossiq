@@ -12,7 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const source = (name) => fs.readFileSync(path.resolve(__dirname, '../../src/dialogs', `${name}.vue`), 'utf8')
 const dutch = (key) => nl.translations[key]

@@ -4,7 +4,7 @@
 /**
  * Marking a case read from its row when the write is refused.
  *
- * @spec openspec/changes/unread-state-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { markCaseRead } from '../../src/utils/caseUnread.js'

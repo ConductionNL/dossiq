@@ -71,7 +71,7 @@
 					</span>
 					<span class="case-terms-tab__hint">
 						{{
-							t('dossiq', '{done} of {total} phases done', {
+							n('dossiq', '{done} of {total} phase done', '{done} of {total} phases done', progress.phasesTotal || 0, {
 								done: progress.phasesDone || 0,
 								total: progress.phasesTotal || 0,
 							})
@@ -150,6 +150,12 @@
 								<span class="case-terms-tab__hint">{{
 									row.hint
 								}}</span>
+								<span
+									v-if="row.condition"
+									class="case-terms-tab__hint"
+									:data-testid="`case-terms-condition-${row.kind}`">
+									{{ row.condition }}
+								</span>
 							</td>
 							<td>{{ row.endDate || t('dossiq', 'Not set') }}</td>
 							<td>

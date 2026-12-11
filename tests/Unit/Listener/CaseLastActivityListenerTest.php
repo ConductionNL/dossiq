@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Kernel\Contracts\SubstitutionAuditServiceInterface;
 use OCA\Dossiq\Listener\CaseLastActivityListener;
 use OCA\Dossiq\Service\Activity\CaseActivityStamp;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
@@ -34,6 +35,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\Comments\CommentsEvent;
 use OCP\Comments\IComment;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -158,6 +161,93 @@ class CaseLastActivityListenerTest extends TestCase {
 
 		self::assertSame(expected: ['case-5'], actual: $this->stamped);
 	}//end testACompletedTaskStampsItsCase()
+
+	/**
+	 * A substitute's work gets a capacity entry with the signed-in user; with no session nothing is stamped.
+	 *
+	 * @return void
+	 */
+	public function testWorkIsCapacityStampedForTheSignedInUser(): void {
+		$calls    = [];
+		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity->method('stampIfSubstituted')->willReturnCallback(
+			static function (string $caseId, string $actorId, string $action) use (&$calls): ?array {
+				$calls[] = [$caseId, $actorId, $action];
+				return null;
+			}
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('marieke');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver->method('resolveFromPayload')->willReturnCallback(
+			static fn (array $payload): string => (string)($payload['@self']['schema'] ?? '')
+		);
+		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+
+		$listener = new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session);
+		$listener->handle($this->updated(before: ['status' => 'st-1'], after: ['status' => 'st-2']));
+		$listener->handle($this->updated(before: ['status' => 'st-1', 'title' => 'a'], after: ['status' => 'st-1', 'title' => 'b']));
+		$listener->handle(new ObjectCreatedEvent($this->entity(record: ['case' => 'case-9'], schema: 'caseDocument')));
+
+		self::assertSame(expected: [['case-1', 'marieke', 'status-moved'], ['case-9', 'marieke', 'record-added']], actual: $calls);
+
+		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous->method('getUser')->willReturn(null);
+		$capacity->expects($this->never())->method('stampIfSubstituted');
+		(new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $anonymous))
+			->handle($this->updated(before: ['status' => 'st-1'], after: ['status' => 'st-2']));
+	}//end testWorkIsCapacityStampedForTheSignedInUser()
+
+	/**
+	 * A failing capacity stamp does not fail the work.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCapacityStampIsSwallowed(): void {
+		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity->method('stampIfSubstituted')->willThrowException(new \RuntimeException('store down'));
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('marieke');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$resolver->method('resolveFromPayload')->willReturn('case');
+		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+		$stamp->expects($this->once())->method('stamp');
+
+		(new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session))
+			->handle($this->updated(before: ['status' => 'st-1'], after: ['status' => 'st-2']));
+	}//end testAFailingCapacityStampIsSwallowed()
+
+	/**
+	 * A completed task and an added note are capacity-stamped under their own action labels.
+	 *
+	 * @return void
+	 */
+	public function testTaskAndNoteWorkCarryTheirOwnCapacityAction(): void {
+		$calls    = [];
+		$capacity = $this->createMock(originalClassName: SubstitutionAuditServiceInterface::class);
+		$capacity->method('stampIfSubstituted')->willReturnCallback(
+			static function (string $caseId, string $actorId, string $action) use (&$calls): ?array {
+				$calls[] = [$caseId, $actorId, $action];
+				return null;
+			}
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('marieke');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$resolver = $this->createMock(originalClassName: ObjectSchemaSlugResolver::class);
+		$stamp = $this->createMock(originalClassName: CaseActivityStamp::class);
+
+		$listener = new CaseLastActivityListener(stamp: $stamp, slugResolver: $resolver, capacity: $capacity, userSession: $session);
+		$listener->handle($this->task(state: 'completed', caseId: 'case-5', committed: true));
+		$listener->handle($this->comment(kind: 'add', objectType: 'openregister', objectId: 'case-3'));
+
+		self::assertSame(expected: [['case-5', 'marieke', 'task-completed'], ['case-3', 'marieke', 'note-added']], actual: $calls);
+	}//end testTaskAndNoteWorkCarryTheirOwnCapacityAction()
 
 	/**
 	 * An entity whose payload is this record in this schema.

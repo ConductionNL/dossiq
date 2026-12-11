@@ -26,7 +26,7 @@
  * look up. `NotificationAnnotationValidator` refuses anything but boolean true,
  * so `"yes"` is how a rule quietly addresses nobody.
  *
- * @spec openspec/changes/case-followers/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  * @spec openspec/specs/case-management/spec.md#requirement-the-case-page-shows-one-follow-control-req-cm-40a
  */
 
@@ -131,7 +131,7 @@ describe('following is declared on the case page', () => {
 
 	it('leaves no Follow strip in the banner row', () => {
 		const stack = caseDetail.config.widgets.find((w) => w.id === 'case-banner-stack')
-		expect(stack.content.sections.map((s) => s.widgetId)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories'])
+		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories', 'case-milestone-progress'])
 		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'case', 'CaseFollowStrip.vue'))).toBe(false)
 		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'case', 'CaseFollowersPanel.vue'))).toBe(false)
 	})
@@ -205,10 +205,12 @@ describe('what a follower actually hears', () => {
 		const rule = caseNotifications.caseMovedForItsFollowers
 
 		expect(rule, 'the case schema addresses no followers').toBeTruthy()
-		// `transition` and not `updated`: ObjectTransitionedEvent fires when
-		// the status engine moves the case, where `updated` fires on every
-		// save and a follower would hear about every field edit.
-		expect(rule.trigger.type).toBe('transition')
+		// `updated` on a changed `status` (#7777): ObjectTransitionedEvent only
+		// fires from OpenRegister's own TransitionEngine, while dossiq moves a
+		// case with a save. The condition is what keeps a follower from
+		// hearing about every field edit, so it must stay.
+		expect(rule.trigger.type).toBe('updated')
+		expect(rule.trigger.condition).toEqual({ field: 'status', operator: 'changed' })
 		expect(rule.enabled).toBe(true)
 		expect(rule.recipients).toEqual([{ watchers: true }])
 	})

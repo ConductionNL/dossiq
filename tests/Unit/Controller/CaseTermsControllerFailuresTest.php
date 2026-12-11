@@ -26,9 +26,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTermsController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekResolutionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\OpenWorkloadAgeServiceInterface;
 use OCP\AppFramework\Http;
@@ -65,9 +65,9 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	/**
 	 * The guard double.
 	 *
-	 * @var CaseAccessGuardInterface&MockObject
+	 * @var CaseAccessQuestionInterface&MockObject
 	 */
-	private CaseAccessGuardInterface $guard;
+	private CaseAccessQuestionInterface $guard;
 
 	/**
 	 * The session double.
@@ -93,9 +93,9 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	/**
 	 * The resolution service double.
 	 *
-	 * @var AanvullingsverzoekResolutionServiceInterface&MockObject
+	 * @var SupplementRequestResolutionInterface&MockObject
 	 */
-	private AanvullingsverzoekResolutionServiceInterface $resolution;
+	private SupplementRequestResolutionInterface $resolution;
 
 	/**
 	 * Fresh doubles; sofie is signed in and may read and change every case.
@@ -105,12 +105,12 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	protected function setUp(): void {
 		$this->terms = $this->createMock(CaseTermsServiceInterface::class);
 		$this->workload = $this->createMock(OpenWorkloadAgeServiceInterface::class);
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->aanvullingen = $this->createMock(AanvullingsverzoekServiceInterface::class);
-		$this->resolution = $this->createMock(AanvullingsverzoekResolutionServiceInterface::class);
-		$this->guard->method('hasCaseReadAccess')->willReturn(true);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->resolution = $this->createMock(SupplementRequestResolutionInterface::class);
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sofie');
@@ -243,8 +243,8 @@ class CaseTermsControllerFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testReceivingWithoutChangeAccessIsForbidden(): void {
-		$this->guard = $this->createMock(CaseAccessGuardInterface::class);
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->resolution->expects($this->never())->method('recordAnswer');
 
 		$response = $this->controller()->receiveInformation(caseId: 'case-1');

@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,13 +36,22 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScope
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
  */
 class ZrcDocumentLinkSyncTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * What the store was asked, in order.
@@ -171,16 +180,14 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 		$mappingService->method('getMapping')->willReturnCallback(static fn (string $key): ?array => $mappings[$key] ?? null);
 
 		$this->zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$this->zgw->method('getObjectService')->willReturn($store);
-		$this->zgw->method('getLogger')->willReturn($logger);
-		$this->zgw->method('getZgwMappingService')->willReturn($mappingService);
-		$this->zgw->method('buildBaseUrl')->willReturn('https://h/zaken/api/v1/zaken');
+		$this->bridgeOf($this->zgw)->method('objectService')->willReturn($store);
+		$this->partsOf($this->zgw)->method('baseUrl')->willReturn('https://h/zaken/api/v1/zaken');
 		$this->zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '12', 'sourceSchema' => '34']);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n);
+		return new ZrcDocumentLinkSync(zgwService: $this->zgw, request: $this->createMock(originalClassName: IRequest::class), l10n: $l10n, mappings: $mappingService, logger: $logger, openRegister: $this->bridgeOf($this->zgw));
 	}//end sync()
 
 	/**
@@ -190,8 +197,8 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	 */
 	public function testACreatedLinkIsSavedWhereItsMappingSays(): void {
 		$sync = $this->sync(mappings: ['objectinformatieobject' => ['sourceRegister' => '21', 'sourceSchema' => '22']]);
-		$this->zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$this->zgw->method('applyInboundMapping')->willReturnCallback(
+		$this->mappingOf($this->zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgw)->method('inbound')->willReturnCallback(
 			static fn (array $body): array => [
 				'object' => $body['object'],
 				'document' => $body['informatieobject'],
@@ -284,7 +291,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	/**
 	 * A zaak delete over a ZIO mapping that cannot be searched is refused with a 409 and searches nothing (zrc-023).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */
@@ -310,7 +317,7 @@ class ZrcDocumentLinkSyncTest extends TestCase {
 	/**
 	 * Without a ZIO mapping a zaak delete goes on with nothing to clean up; with a searchable one it pages its ZIOs first.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 *
 	 * @return void
 	 */

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\Dossiq\Repair\LinkInFlightRemainingDecisionsRepair
  * @uses \OCA\Dossiq\Repair\Support\RepairSchema
  * @uses \OCA\Dossiq\Repair\Support\RepairSchemas
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MapLegacyArchivalActionsTest extends TestCase {
 

@@ -38,7 +38,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class ListenerRegistrar {
 	/**

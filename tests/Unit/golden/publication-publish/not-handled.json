@@ -12,7 +12,7 @@
                     "delivery": {
                         "status": "refused",
                         "reason": "not_handled",
-                        "correlationId": "<correlation-id>",
+                        "correlationId": "case-1",
                         "requestedAt": "<now>"
                     }
                 }
@@ -20,7 +20,7 @@
             "delivery": {
                 "status": "refused",
                 "reason": "not_handled",
-                "correlationId": "<correlation-id>",
+                "correlationId": "case-1",
                 "requestedAt": "<now>"
             }
         },
@@ -65,7 +65,7 @@
                             "delivery": {
                                 "status": "refused",
                                 "reason": "not_handled",
-                                "correlationId": "<correlation-id>",
+                                "correlationId": "case-1",
                                 "requestedAt": "<now>"
                             }
                         }
@@ -93,7 +93,7 @@
                 "besluitDocument": "doc-7",
                 "identifier": "Z-2026-0042"
             },
-            "correlationId": "<correlation-id>",
+            "correlationId": "case-1",
             "externalReference": "Z-2026-0042",
             "userId": null
         },

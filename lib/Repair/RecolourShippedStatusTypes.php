@@ -24,6 +24,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Give the statuses dossiq shipped the colour their boards draw.
@@ -99,6 +100,7 @@ class RecolourShippedStatusTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Give the statuses Dossiq ships the colour their boards draw';
 	}//end getName()
@@ -112,6 +114,7 @@ class RecolourShippedStatusTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-shipped-status-takes-the-colour-its-boards-draw
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$this->onceOnSchema(output: $output, work: fn (RepairSchema $target) => $this->recolour(target: $target, output: $output));
 	}//end run()

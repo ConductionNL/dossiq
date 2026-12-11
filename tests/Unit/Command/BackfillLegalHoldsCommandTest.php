@@ -37,6 +37,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * OpenRegister is not installed in the unit environment, so every run here
  * reaches the refusal; the scan and the applier have golden tests of their own.
+ * Other tests in the suite declare empty OpenRegister classes, so whether
+ * `class_exists()` holds depends on test order: the container here refuses
+ * every lookup, which makes the refusal the outcome either way.
  *
  * @covers \OCA\Dossiq\Command\BackfillLegalHoldsCommand
  */
@@ -94,7 +97,7 @@ class BackfillLegalHoldsCommandTest extends TestCase {
 	 */
 	private function runCommand(array $input=[]): CommandTester {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->never())->method('get');
+		$container->method('get')->willThrowException(new \RuntimeException('OpenRegister is not installed.'));
 
 		$tester = new CommandTester(
 			new BackfillLegalHoldsCommand(

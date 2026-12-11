@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T06
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T06
  */
 
 declare(strict_types=1);
@@ -349,6 +349,8 @@ class DsoControllerRequestStub implements IRequest {
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
+ * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
 class DsoControllerTest extends TestCase {
 
@@ -456,7 +458,7 @@ class DsoControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T06
 	 */
 	public function testTransitionStatusReturns401WhenUnauthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -471,7 +473,7 @@ class DsoControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T06
 	 */
 	public function testTransitionStatusReturns400WhenStatusMissing(): void {
 		$userMock = $this->createMock(IUser::class);
@@ -493,7 +495,7 @@ class DsoControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T06
 	 */
 	public function testTransitionStatusReturns403WhenNotAuthorized(): void {
 		$userMock = $this->createMock(IUser::class);
@@ -544,7 +546,7 @@ class DsoControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dso-omgevingsloket/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T06
 	 */
 	public function testGenerateBeschikkingReturns400WhenOutcomeMissing(): void {
 		$userMock = $this->createMock(IUser::class);

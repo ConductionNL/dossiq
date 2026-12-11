@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-access-exception/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
+ * @spec openspec/specs/document-access-exception/spec.md#requirement-a-document-can-carry-an-access-exception-with-a-reason
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\CaseDocuments\DocumentAccessExceptionWriter;
 use OCA\Dossiq\Service\CaseDocuments\DocumentCaseIds;
 use OCA\Dossiq\Service\CaseDocuments\FileRestrictionMirror;
 use OCA\Dossiq\Service\CaseDocuments\RestrictedDocumentReaders;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -92,8 +92,7 @@ class DocumentAccessExceptionWriterValidationTest extends TestCase {
 	private function writer(): DocumentAccessExceptionWriter {
 		$rule = new DocumentAccessExceptionRule(
 			caseIds: $this->createMock(originalClassName: DocumentCaseIds::class),
-			cases: $this->createMock(originalClassName: CaseAccessGuard::class),
-			groupManager: $this->groups,
+			cases: $this->createMock(originalClassName: CaseAccessQuestion::class),
 		);
 
 		return new DocumentAccessExceptionWriter(

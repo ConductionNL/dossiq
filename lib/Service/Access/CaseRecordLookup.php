@@ -208,6 +208,32 @@ class CaseRecordLookup {
 	}//end everyRowOf()
 
 	/**
+	 * The case row read regardless of the caller, or [].
+	 *
+	 * For a reconcile, which runs as the background service account on an
+	 * upgrade or after an example set: that account may read no case, so the
+	 * caller-scoped caseRow() answered [] and every case read as declaring
+	 * nothing (`not-declared`, nothing granted). Nothing read here is answered
+	 * to a caller.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/case-reviewer-access/spec.md#requirement-existing-records-are-reconciled-on-upgrade-req-cra-012
+	 */
+	public function caseRowRegardless(string $caseId): array {
+		$objectService = $this->settingsService->getObjectService();
+		$register = $this->settingsService->getConfigValue('register');
+		$schema = $this->settingsService->getConfigValue('case_schema');
+		if ($objectService === null || $register === '' || $schema === '' || $caseId === '') {
+			return [];
+		}
+
+		return ($this->findObjectAsArrayUnscoped(objectService: $objectService, register: $register, schema: $schema, id: $caseId) ?? []);
+	}//end caseRowRegardless()
+
+	/**
 	 * The case row, or [].
 	 *
 	 * @param string $caseId The case uuid.

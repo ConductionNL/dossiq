@@ -1,0 +1,91 @@
+{
+  "_note": "Finish, abort and archive as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9). Design D-9 names them `kind: transition` actions over the provider lifecycle, but the case's lifecycle field is a reference to a statusType row each tenant creates (99-case-lifecycle-final.json), so there is no static list of moves to serve; they run the app node `dossiq.case-ending` over CaseEndingActs whole instead, which keeps the reason, the role per act (LifecycleActorGate), the complete-data check on finish, the result, the terminal status, the retention nomination and the journal entry exactly as /api/case/{caseId}/finish, /abort and /archive write them. Offered to the case's handler, the same match as `handle`; archive also to administrators, because LifecycleActorGate lets archiving fall closed to an administrator when the case type names no archive group, and an administrator is seldom the handler. The routes stay one release with a Deprecation header. case 1.90.1 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.90.1",
+        "configuration": {
+          "x-openregister-action": {
+            "finish": {
+              "name": "Finish the case",
+              "description": "Close the case with its result, a reason in its journal.",
+              "label": { "nl": "Afronden", "en": "Finish" },
+              "icon": "CheckCircleOutline",
+              "surfaces": ["detail-menu"],
+              "when": { "!": [ { "var": "object.endDate" } ] },
+              "whenMessage": { "nl": "Deze zaak is al afgesloten.", "en": "This case has already ended." },
+              "inputs": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": { "type": "string", "minLength": 1, "title": "Reason" },
+                  "resultTypeId": { "type": "string", "title": "Result" },
+                  "status": { "type": "string", "title": "End status" }
+                }
+              },
+              "steps": [
+                { "id": "finish", "type": "dossiq.case-ending", "config": { "act": "finish" } }
+              ]
+            },
+            "abort": {
+              "name": "Abort the case",
+              "description": "Close the case without a decision, for example when the request is withdrawn.",
+              "label": { "nl": "Afbreken", "en": "Abort" },
+              "icon": "CloseCircleOutline",
+              "surfaces": ["detail-menu"],
+              "when": { "!": [ { "var": "object.endDate" } ] },
+              "whenMessage": { "nl": "Deze zaak is al afgesloten.", "en": "This case has already ended." },
+              "inputs": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": { "type": "string", "minLength": 1, "title": "Reason" },
+                  "resultTypeId": { "type": "string", "title": "Result" },
+                  "status": { "type": "string", "title": "End status" }
+                }
+              },
+              "steps": [
+                { "id": "abort", "type": "dossiq.case-ending", "config": { "act": "abort" } }
+              ]
+            },
+            "archive": {
+              "name": "Archive the case",
+              "description": "Archive a case that has ended, with the retention its result carries.",
+              "label": { "nl": "Archiveren", "en": "Archive" },
+              "icon": "ArchiveOutline",
+              "surfaces": ["detail-menu"],
+              "when": { "!!": [ { "var": "object.endDate" } ] },
+              "whenMessage": { "nl": "Alleen een afgesloten zaak kan worden gearchiveerd.", "en": "Only a case that has ended can be archived." },
+              "inputs": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": { "type": "string", "minLength": 1, "title": "Reason" }
+                }
+              },
+              "steps": [
+                { "id": "archive", "type": "dossiq.case-ending", "config": { "act": "archive" } }
+              ]
+            }
+          }
+        },
+        "authorization": {
+          "finish": [
+            { "group": "authenticated", "match": { "assignee": "$userId" } }
+          ],
+          "abort": [
+            { "group": "authenticated", "match": { "assignee": "$userId" } }
+          ],
+          "archive": [
+            { "group": "authenticated", "match": { "assignee": "$userId" } },
+            "admin"
+          ]
+        }
+      }
+    }
+  }
+}

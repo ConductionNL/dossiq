@@ -32,13 +32,14 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import { confirmSessionPassword, ensureUser, provisioningContext } from './helpers/auth.ts'
 import {
 	createObject,
 	getRequestToken,
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedLinearLifecycle,
 	showObject,
 } from './helpers/fixtures.ts'
 
@@ -167,6 +168,12 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 			}),
 		)
 
+		// Both types need a lifecycle on OpenRegister's edges (dossiq#8543):
+		// the running case starts in the kapvergunning's status, and after the
+		// rebind it moves along the omgevingsvergunning's.
+		await seedLinearLifecycle(api, token, kapvergunning, [kapInBehandeling])
+		await seedLinearLifecycle(api, token, omgevingsvergunning, [omgInBehandeling, omgToetsing])
+
 		// The property that makes the mapping cost something: the target asks
 		// for it in Toetsing, and the case filed as a kapvergunning has never
 		// been asked for it.
@@ -189,6 +196,9 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		// shortcut, so the admin session is made a member for this file and
 		// taken out again after it.
 		coordinator = await whoAmI(api)
+		// Group writes need a recent password confirmation; the captured
+		// session can be older than that late in a long run.
+		await confirmSessionPassword(api)
 		await ocsForm(api, token, 'post', '/ocs/v2.php/cloud/groups', {
 			groupid: COORDINATORS,
 		})
@@ -207,6 +217,7 @@ test.describe('A coordinator rebinds a running case to the right case type', () 
 		}
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+		await confirmSessionPassword(api)
 		await ocsForm(api, token, 'delete', `/ocs/v2.php/cloud/users/${coordinator}/groups`, {
 			groupid: COORDINATORS,
 		})

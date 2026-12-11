@@ -53,7 +53,7 @@ class BrkRegistrar {
 	 * Selected by `integration.brk.mode` (external-integrations-test-environments
 	 * config-tier model). DEFAULT `log` = dormant (no external call).
 	 * `test`/`live` binds the BrkApiAdapter (Kadaster Haal Centraal BRK Bevragen
-	 * API v2) — see openspec/changes/brk-woz-register-adapters/design.md.
+	 * API v2) — see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *

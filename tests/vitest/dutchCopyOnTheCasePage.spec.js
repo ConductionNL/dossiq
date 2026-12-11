@@ -32,7 +32,7 @@ const ROOT = path.resolve(__dirname, '../..')
 function readJson(...parts) {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 }
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const dutch = (text) => nl[text] ?? text
 
 const fragments = fs

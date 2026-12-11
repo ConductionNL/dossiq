@@ -92,17 +92,6 @@ The active tenant is OpenRegister's active organisation, read through
 keeps no session key of its own. `TenantContext` carries it for the request.
 Neither chooses a tenant; both read OpenRegister's choice.
 
-### The tenant migration, for one release only (Q1, Q7)
-
-- `lib/Service/TenantMigrationService.php` (gate 23 rules: 4)
-
-It moves the legacy tenant rows onto Organisations, from `occ dossiq:migrate-tenants`
-and from the `MigrateTenantsToOrganisations` repair step on every upgrade, and
-reports how many tenants are left unmigrated. Its own sunset is the next dossiq
-release: task 6.4 of `tenancy-onto-openregister-organisation` deletes the class
-and this entry once a person records that the repair step reports zero. The gate
-reads only the ADR-wide `Sunset:` line, so 2027-03-31 stays the backstop.
-
 ### Membership, role and mandate lookups, kept until they move to OpenRegister (Q2)
 
 - `lib/Service/TenantAuthenticationService.php` (gate 23 rules: 4)
@@ -230,5 +219,6 @@ Done, on the branches named in the changes:
 
 ## Next
 
-Task 6.4 in the release after: delete `TenantMigrationService` and its entry here once the repair
-step reports zero unmigrated tenants.
+Done 7 Dec 2026 (task 6.4): the repair step reported zero unmigrated tenants on the demo host, so
+`TenantMigrationService`, `occ dossiq:migrate-tenants`, the repair step and their entry here are
+deleted.

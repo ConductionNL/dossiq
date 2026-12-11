@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 const fragment = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.d/88-postvak.json'), 'utf8'))
 const columns = fragment.pages.find((p) => p.id === 'Postvak').config.columns
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 describe('Postvak cell wording', () => {
 	it('words the proposal as "Lijkt op {value}"', () => {

@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Service\CaseType;
  *
  *  - A MOVE NOTHING CAN FIRE. Both readers of a transition compare its
  *    `fromStatus` to the status the case is in with a strict equality:
- *    `StatusTransitionService::assertTransitionAllowed()` refuses anything
+ *    `GuardedMove::execute()` refuses anything
  *    else, and `Transitions\OfferedTransitions::leadsFrom()` never offers it.
  *    So a `fromStatus` that is empty, `*`, or a status this type does not
  *    declare is a move that is authored, stored, exported and never offered.

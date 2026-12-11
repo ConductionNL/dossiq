@@ -11,7 +11,7 @@
  * the case, and it is the shape a naive `${sent.length} sent` produces on
  * every party of every case in the fleet.
  *
- * @spec openspec/changes/document-correspondents/specs/document-zaakdossier/spec.md
+ * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
 import fs from 'fs'

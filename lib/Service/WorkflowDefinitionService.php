@@ -74,6 +74,7 @@ use OCA\Dossiq\Service\Workflow\WorkflowDefinitionRepository;
 use OCA\Dossiq\Service\Workflow\WorkflowJsonProperty;
 use OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Lifecycle + consumer service for workflowTemplate objects.
@@ -116,7 +117,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 *                                                freezing
 	 * @param WorkflowJsonProperty $json The JSON-string property codec
 	 * @param LoggerInterface $logger The logger
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly WorkflowDefinitionRepository $repository,
@@ -145,6 +146,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
 	 */
+	#[Override]
 	public function getActiveDefinitionFor(string $caseTypeId, ?string $variant = null): ?array {
 		$active = $this->listActiveDefinitionsFor(caseTypeId: $caseTypeId);
 		if ($active === []) {
@@ -250,6 +252,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function getDefinitionForCase(string $caseId): ?array {
 		$case = $this->repository->findCase(caseId: $caseId);
 		if ($case === null) {
@@ -279,6 +282,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function listVersions(string $caseTypeId): array {
 		return $this->repository->listVersionsForCaseType(caseTypeId: $caseTypeId);
 	}//end listVersions()
@@ -297,8 +301,9 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 * @return array<string, mixed>|null Updated definition or null
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function publish(string $id): ?array {
 		$current = $this->publishableDraft(id: $id);
 		if ($current === null || $this->bothSchemasConfigured() === false) {
@@ -384,8 +389,9 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 * @return array<string, mixed>|null Updated definition or null
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function deprecate(string $id): ?array {
 		$current = $this->repository->findById(id: $id);
 		if ($current === null) {
@@ -411,8 +417,9 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 * @return array<string, mixed>|null New draft definition or null
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function cloneDefinition(string $id): ?array {
 		$source = $this->repository->findById(id: $id);
 		if ($source === null) {
@@ -450,7 +457,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 * @return array<string, mixed>|null The created draft or null on failure
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function createDraft(array $payload): ?array {
 		$caseTypeId = (string)($payload['caseType'] ?? '');
@@ -550,7 +557,7 @@ class WorkflowDefinitionService implements WorkflowDefinitionServiceInterface {
 	 * @return bool True when nothing had to change or the write succeeded.
 	 *
 	 * @spec openspec/specs/workflow-variants/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function deprecatePreviousActive(array $route): bool {
 		$previousActive = $this->getActiveDefinitionFor(caseTypeId: $route['caseTypeId'], variant: $route['variant']);

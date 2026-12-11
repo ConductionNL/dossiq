@@ -19,25 +19,19 @@ use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
 use OCA\Dossiq\Service\CaseDateNormaliser;
-use OCA\Dossiq\Service\ComplaintService;
 use OCA\Dossiq\Service\Consultation\ConsultationDependencyGraph;
 use OCA\Dossiq\Service\Consultation\ConsultationRecords;
 use OCA\Dossiq\Service\Consultation\ConsultationRepository;
-use OCA\Dossiq\Service\Conversation\TalkConversationBroker;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\SubCase\SubCaseDeriver;
 use OCA\Dossiq\Service\Obligations\ObligationService;
-use OCA\Dossiq\Service\DispositionService;
-use OCA\Dossiq\Service\HearingCalendarService;
-use OCA\Dossiq\Service\HearingService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\BewijsstukService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Service\Grant\TussenrapportageService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
-use OCA\Dossiq\Service\WorkingDayCalculator;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -132,10 +126,7 @@ class ObjectNamingStore {
  * and the object those fields name is left as it was.
  *
  * @covers \OCA\Dossiq\Service\AppointmentService
- * @covers \OCA\Dossiq\Service\ComplaintService
  * @covers \OCA\Dossiq\Service\ConsultationService
- * @covers \OCA\Dossiq\Service\HearingService
- * @covers \OCA\Dossiq\Service\DispositionService
  * @covers \OCA\Dossiq\Service\Objection\DecisionService
  * @covers \OCA\Dossiq\Service\Grant\GrantDecisionService
  * @covers \OCA\Dossiq\Service\Grant\GrantService
@@ -218,10 +209,7 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 	public static function createPaths(): array {
 		return [
 			'appointment' => ['appointment'],
-			'complaint' => ['complaint'],
 			'consultation' => ['consultation'],
-			'complaint hearing' => ['hearing'],
-			'disposition' => ['disposition'],
 			'bezwaar decision draft' => ['decision'],
 			'subsidy decision draft' => ['beschikking'],
 			'subsidy application' => ['aanvraag'],
@@ -263,19 +251,15 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 		$users  = $this->createMock(IUserSession::class);
 		match ($path) {
 			'appointment' => $this->appointments()->bookAppointment(caseId: 'case-1', data: self::FORGED + ['start' => '2026-11-10T10:00:00+01:00']),
-			'complaint' => (new ComplaintService($this->settings, $logger, $this->workingDays(), $this->caseDates()))
-				->createComplaint(data: self::FORGED + ['subject' => 'S', 'description' => 'D', 'receiptDate' => '2026-11-02']),
 			'consultation' => $this->consultations()->createConsultation(data: self::FORGED + ['parentCase' => 'case-1', 'adviceAuthority' => 'milieu', 'questionFormulation' => 'Q']),
-			'hearing' => (new HearingService($this->settings, $logger, $this->createMock(HearingCalendarService::class), $this->createMock(TalkConversationBroker::class)))
-				->scheduleHearing('complaint-1', self::FORGED + ['date' => '2026-11-20T10:00:00', 'type' => 'fysiek']),
-			'disposition' => (new DispositionService($this->settings, $logger))->submitDisposition('complaint-1', self::FORGED + ['opinion' => 'dismissed', 'reasoning' => 'R']),
-			'decision' => (new DecisionService($this->settings, $users, $this->createMock(StatusTransitionService::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
+			'decision' => (new DecisionService($this->settings, $users, $this->createMock(GuardedMove::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator(), new \OCA\Dossiq\Service\Objection\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
 			'beschikking' => (new GrantDecisionService(
 				settingsService: $this->settings,
 				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
 				userSession: $users,
-				logger: $logger
+				logger: $logger,
+				moves: new \OCA\Dossiq\Service\Grant\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())
 			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
 			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
 				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),
@@ -313,20 +297,6 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 			$this->createMock(OwningCaseResolver::class),
 		);
 	}//end appointments()
-
-	/**
-	 * A working-day calculator that adds calendar days.
-	 *
-	 * @return WorkingDayCalculator
-	 */
-	private function workingDays(): WorkingDayCalculator {
-		$days = $this->createMock(WorkingDayCalculator::class);
-		$days->method('addWorkingDays')->willReturnCallback(
-			static fn (\DateTimeImmutable $start, int $days): \DateTimeImmutable => $start->modify('+' . $days . ' days')
-		);
-
-		return $days;
-	}//end workingDays()
 
 	/**
 	 * The consultation service, over the store.

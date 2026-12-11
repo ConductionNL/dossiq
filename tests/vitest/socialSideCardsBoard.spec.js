@@ -16,7 +16,7 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const layout = readJson('src', 'menu-layout.simple.json')
 const caseDetail = layout.pages.find((page) => page.id === 'CaseDetail').config
 const card = (id) => caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqSocialDomain side column', () => {
 	it('lists notice, Consent, Who, then Status for Melding Jeugdwet', () => {

@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-07-financial-integration/tasks.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ final class PayoutRequest {
 	 *
 	 * @throws RuntimeException When the IBAN or the account holder name is invalid.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertPayable(): void {
 		if ($this->hasValidIban() === false) {
@@ -98,7 +98,7 @@ final class PayoutRequest {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-07-financial-integration/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function hasValidIban(): bool {
 		$iban = strtoupper(preg_replace('/\s+/', '', $this->iban));

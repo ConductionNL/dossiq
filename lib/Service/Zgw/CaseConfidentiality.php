@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Service\Zgw;
  *
  * Stateless: it reads only the autorisaties and the level it is given.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseConfidentiality {
 
@@ -56,7 +56,7 @@ class CaseConfidentiality {
 	 *
 	 * @return array
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function readAuthorisations(array $autorisaties): array {
 		return array_values(
@@ -78,7 +78,7 @@ class CaseConfidentiality {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function allows(array $lezenAuths, mixed $confidentiality): bool {
 		$caseLevel = self::LEVELS[$confidentiality] ?? 1;

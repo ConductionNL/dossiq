@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Portal\PortalReportRevealRecorder
  * @covers \OCA\Dossiq\Portal\PortalReportReveal
  * @covers \OCA\Dossiq\Listener\PortalReportRevealedListener
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class PortalReportRevealRecorderTest extends TestCase {
 	private const REPORT = 'report-1';
@@ -201,4 +202,22 @@ class PortalReportRevealRecorderTest extends TestCase {
 		$this->assertCount(1, $this->recorded);
 		$this->assertSame(['vertrouwenspersonen'], $this->recorded[0]['audienceGroups']);
 	}//end testTheListenerHandsTheEventOnAndIgnoresAForeignOne()
+
+	/**
+	 * A reveal of no fields says so in Dutch rather than leaving the parentheses empty.
+	 *
+	 * @return void
+	 */
+	public function testARevealOfNoFieldsSaysGeenVelden(): void {
+		$reveal = new PortalReportReveal(
+			reportId: self::REPORT,
+			requestedBy: 'rbos',
+			custodian: 'vtrouw',
+			motivation: 'Nodig',
+			revealedFields: [],
+			occurredAt: '2026-12-03T07:00:00+00:00'
+		);
+
+		$this->assertSame(expected: 'Melder onthuld aan rbos (geen velden), toegestaan door vtrouw', actual: $reveal->message());
+	}//end testARevealOfNoFieldsSaysGeenVelden()
 }//end class

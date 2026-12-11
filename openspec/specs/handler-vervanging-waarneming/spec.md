@@ -19,9 +19,9 @@ capacity-stamp service + query, bulk reassignment (preview/execute/audit/digest)
 controllers/routes, and the full UI (user settings, coordinator admin, bulk-reassign modal,
 My Work "waargenomen voor" badge + filter). Deferred (cross-app): fanning deadline/signalering
 notifications to the active waarnemer for the duration (OR notification-engine wiring — the
-substitute is notified on registration and the resolution primitive exists), and retrofitting
-`stampIfSubstituted()` into every existing case/task mutation call-site (the stamp service +
-endpoints exist and are tested).
+substitute is notified on registration and the resolution primitive exists). The capacity stamp
+is written where case work is recognised (`CaseLastActivityListener`: a status move, a note, a
+logged contact, a document added, a completed task), for the signed-in user.
 
 ## Requirements
 
@@ -114,7 +114,7 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 
 #### Scenario: Timeline shows the substituted capacity
 
-@e2e exclude no call-site produces a capacity stamp yet — `SubstitutionAuditService::stampIfSubstituted()` has zero callers in `lib/`, which is the retrofit this spec's own status paragraph records as deferred, so a substitute completing a task writes no `actedOnBehalfOf` entry and no "namens" timeline line exists to read. The query side of the stamp is covered by `tests/e2e/spec-coverage/handler-vervanging-waarneming.spec.ts` against the `#all-actions-under-a-substitution-are-queryable` scenario. Restore a citation here when the stamp is wired into the case and task mutation paths.
+@e2e exclude the capacity entry is written (`CaseLastActivityListener` calls `stampIfSubstituted()` on case work, covered by CaseLastActivityListenerTest::testWorkIsCapacityStampedForTheSignedInUser), but the case timeline does not yet render a `substitution-action` entry as a "namens" line, so there is no line to read. The query side of the stamp is covered by `tests/e2e/spec-coverage/handler-vervanging-waarneming.spec.ts` against the `#all-actions-under-a-substitution-are-queryable` scenario. Restore a citation here when the stamp is wired into the case and task mutation paths.
 
 - **GIVEN** an active substitution where Marieke covers Jan
 - **WHEN** Marieke completes a task on one of Jan's substituted cases

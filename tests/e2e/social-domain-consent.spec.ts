@@ -54,10 +54,12 @@ import {
 	createObject,
 	getRequestToken,
 	objectId,
+	purgeObject,
 	RUN_PREFIX,
 	seedCase,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
+import { occPurge } from './helpers/occ.ts'
 import { expectRefused, NOT_FOUND } from './helpers/refusals.ts'
 
 /** OpenRegister's object API for the dossiq register. */
@@ -92,6 +94,13 @@ const PASSWORD = 'e2e-Sdc-Outsider-2026!'
 
 let api: APIRequestContext
 let token = ''
+
+/**
+ * The case only its handling team may see. The admin's teardown cannot list
+ * or delete it, and while it lives its case type cannot be purged, so the
+ * spec purges it by id itself.
+ */
+let teamOnlyCase = ''
 
 /**
  * Seed a published case type carrying the run prefix.
@@ -157,6 +166,9 @@ test.describe('Social domain consent and safeguards', () => {
 	})
 
 	test.afterAll(async () => {
+		if (teamOnlyCase !== '') {
+			await purgeObject(api, token, 'case', teamOnlyCase)
+		}
 		await cleanupRunObjects(api, token, ['toestemming', 'case', 'caseType'])
 		await api.dispose()
 	})
@@ -242,6 +254,7 @@ test.describe('Social domain consent and safeguards', () => {
 			caseType: teamOnly,
 		})
 		const caseId = objectId(created)
+		teamOnlyCase = caseId
 
 		const outsider = await playwright.request.newContext({
 			baseURL,
@@ -256,6 +269,11 @@ test.describe('Social domain consent and safeguards', () => {
 			// The admin is not in the handling team either.
 			await expectRefused(await provisioning.get(`${OBJECTS}/case/${caseId}`), NOT_FOUND, 'an administrator outside the team opening the case')
 		} finally {
+			// The case answers not found to everyone outside the team, the
+			// administrator who cleans up included, so the run's sweep never
+			// sees it, and the case type it points at then cannot be purged
+			// ("Cases use this case type"). occ purges it without a user.
+			await occPurge([caseId])
 			await provisioning.delete(`/ocs/v2.php/cloud/groups/${encodeURIComponent(wijkteam)}?format=json`).catch(() => undefined)
 			await Promise.all([outsider.dispose(), provisioning.dispose()])
 		}

@@ -19,7 +19,7 @@ import {
 } from '../../src/views/settings/adminFields.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const admin = fs.readFileSync(path.join(ROOT, 'src', 'views', 'settings', 'AdminRoot.vue'), 'utf8')
 const shipped = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'widget_roles.json'), 'utf8')).widgets
 

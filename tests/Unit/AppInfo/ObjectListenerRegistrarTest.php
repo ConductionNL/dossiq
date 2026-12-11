@@ -16,7 +16,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/case-delete-guard/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -54,6 +54,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CacheInvalidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DeleteGuardListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
  */
 class ObjectListenerRegistrarTest extends TestCase {
 
@@ -63,7 +66,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
 	public function testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate(): void {
 		$registered = $this->registrations();
@@ -107,7 +110,7 @@ class ObjectListenerRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
+	 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-contact-moment-logged-on-a-case-is-appended-to-pipelinqs-record-req-plq-02
 	 */
 	public function testTheContactMomentAppendIsOnTheCreateEvent(): void {
 		$registered = $this->registrations();

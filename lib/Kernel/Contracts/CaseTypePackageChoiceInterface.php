@@ -98,7 +98,7 @@ interface CaseTypePackageChoiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One outcome per installed package.
 	 *
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function writeExamplesOfInstalled(): array;
 }//end interface

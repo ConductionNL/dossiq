@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
 const table = simple.configAppend.widgets.find((widget) => widget.id === 'case-tasks-card').content
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the case task table', () => {
 	it('shows the deadline as a date and the link under the table', () => {

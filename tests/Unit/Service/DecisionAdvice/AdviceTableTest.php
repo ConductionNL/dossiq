@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\DecisionAdvice\AdviceTable
  * @uses   \OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceRefusal
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AdviceTableTest extends TestCase {
 
@@ -58,7 +58,7 @@ class AdviceTableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheFormOffersTheValuesTheRulesUse(): void {
 		$this->assertSame(
@@ -76,7 +76,7 @@ class AdviceTableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheValuesAndTheRecommendationAreRead(): void {
 		$this->assertSame(

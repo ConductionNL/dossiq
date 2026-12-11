@@ -50,6 +50,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Supersedes the older copies of a seeded case type stored more than once.
@@ -79,6 +80,7 @@ class SupersedeDuplicateSeededCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Supersede the older copies of a seeded case type stored twice';
 	}//end getName()
@@ -92,6 +94,7 @@ class SupersedeDuplicateSeededCaseTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		$register      = (string)$this->settingsService->getConfigValue('register');

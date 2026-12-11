@@ -199,8 +199,10 @@ test.describe('a document names its correspondents', () => {
 		// joins role, notes and the document count with ' · ' (nextcloud-vue
 		// CnObjectPartiesWidget, design-system #811); the separate
 		// `data-party-documents` span is only drawn outside the board row.
+		// Addressed by the Roles list's own row: with the Contacts app present
+		// the Parties tab also lists the same person in its contacts card.
 		await expect(
-			page.getByRole('listitem').filter({ hasText: `${RUN_PREFIX} Gemeente` }),
+			page.getByTestId('cn-object-parties-party').filter({ hasText: `${RUN_PREFIX} Gemeente` }),
 		).toContainText(/·\s*1\D/)
 
 		// And the properties dialog offers exactly the two parties of THIS

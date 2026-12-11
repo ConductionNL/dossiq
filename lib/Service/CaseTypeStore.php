@@ -6,7 +6,7 @@
  * Every OpenRegister read the case-type resolver performs.
  *
  * Split out of `CaseTypeResolver` for the reason `CaseStatusStore` was split
- * out of `StatusTransitionService`: the resolver keeps only the decision logic
+ * out of the former `StatusTransitionService`: the resolver keeps only the decision logic
  * — which ancestor a row came from, which declaration wins, whether a parent
  * closes a loop — while the mechanics of reaching the object store live here.
  * Resolving the bridge, reading the register and schema ids out of
@@ -208,6 +208,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function activeTemplate(string $caseTypeId, string|array|null $named=null): array {
 		$namedId = $this->referenceId(value: $named);
 		if ($namedId !== '') {
@@ -295,6 +296,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
+	#[Override]
 	public function everyCaseType(array $scope=[]): array {
 		$objectService = $this->settingsService->getObjectService();
 		$register = $this->settingsService->getConfigValue(key: 'register');
@@ -343,6 +345,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function rowId(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));
 		if ($id === '' && isset($row['@self']) === true && is_array($row['@self']) === true) {
@@ -449,7 +452,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function asRow(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Grant\StaatssteunClassifier
  *
- * @spec openspec/changes/subsidieverlening-keten/tasks.md#TASK-SUB-25
+ * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-25
  */
 class StaatssteunClassifierTest extends TestCase {
 
@@ -64,16 +64,6 @@ class StaatssteunClassifierTest extends TestCase {
 		$this->assertSame(50000.0, $this->classifier->deMinimisHeadroom(250000.0));
 		$this->assertSame(0.0, $this->classifier->deMinimisHeadroom(350000.0));
 	}//end testHeadroom()
-
-	/**
-	 * REQ-SUB-008: above the ceiling a state-aid ground is mandatory.
-	 *
-	 * @return void
-	 */
-	public function testRequiresGrondslag(): void {
-		$this->assertFalse($this->classifier->requiresStaatssteunGrondslag(40000.0, 250000.0));
-		$this->assertTrue($this->classifier->requiresStaatssteunGrondslag(60000.0, 250000.0));
-	}//end testRequiresGrondslag()
 
 	/**
 	 * @return void

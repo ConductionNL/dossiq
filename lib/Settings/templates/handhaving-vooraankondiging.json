@@ -1,0 +1,12 @@
+{
+  "id": "handhaving-vooraankondiging",
+  "title": "Vooraankondiging handhaving",
+  "description": "Kondigt een last onder dwangsom of bestuursdwang aan en geeft de overtreder twee weken voor een zienswijze (Awb 4:8).",
+  "category": "document",
+  "version": "1.0.0",
+  "documentType": "Vooraankondigingsbrief",
+  "notes": [
+    "Na verzenden loopt de zienswijzetermijn van twee weken. Daarna neemt u het handhavingsbesluit, met de zienswijze erin meegewogen."
+  ],
+  "body": "Geachte heer, mevrouw,\n\nBij een controle hebben wij een overtreding geconstateerd. Het gaat om {{case.title}}, kenmerk {{case.identifier}}.\n\nVoornemen tot handhaving\n\nWij zijn van plan u een last onder dwangsom of bestuursdwang op te leggen, zodat de overtreding ophoudt. In het besluit staat welke maatregelen u moet nemen en binnen welke termijn.\n\nUw zienswijze\n\nVoordat wij besluiten, kunt u ons binnen twee weken na de datum van deze brief laten weten wat u van dit voornemen vindt. Dat kan schriftelijk of mondeling. Wij betrekken uw zienswijze bij ons besluit.\n\nHeft u de overtreding binnen deze termijn op, laat ons dat dan weten. Dan beoordelen wij of handhaving nog nodig is.\n\nMet vriendelijke groet,\n\nDe behandelaar"
+}

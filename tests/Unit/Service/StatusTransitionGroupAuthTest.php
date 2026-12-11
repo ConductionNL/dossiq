@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\Transitions\TransitionAuthorizer
  *
- * @spec openspec/changes/migrate-role-routing-to-or-rbac/tasks.md#P-5.1
+ * @spec openspec/changes/archive/2026-06-15-migrate-role-routing-to-or-rbac/tasks.md#P-5.1
  */
 final class StatusTransitionGroupAuthTest extends TestCase {
 

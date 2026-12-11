@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Transcription orchestrator for voice-memo FieldEvidence records.
@@ -96,6 +97,7 @@ class TranscriptionService implements TranscriptionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mobiel-inspectie-offline/tasks.md#Task-9
 	 */
+	#[Override]
 	public function queue(array $evidence): array {
 		if (($evidence['type'] ?? null) !== 'voice_memo') {
 			throw new InvalidArgumentException('Only voice_memo evidence can be queued for transcription');

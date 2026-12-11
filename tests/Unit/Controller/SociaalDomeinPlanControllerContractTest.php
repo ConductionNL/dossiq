@@ -49,7 +49,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SociaalDomeinPlanController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanGoals;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanInterventions;
 use OCA\Dossiq\Service\SociaalDomein\CasePlanReview;
@@ -180,8 +180,8 @@ class SociaalDomeinPlanControllerContractTest extends TestCase {
 		$store->method('read')->willReturnCallback(
 			static fn (string $schema, string $id): array => ['id' => $id, 'plan' => self::PLAN_ID, 'caseId' => 'case-1']
 		);
-		$guard = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn(true);
+		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn(true);
 
 		return new SociaalDomeinPlanController(
 			appName: 'dossiq',

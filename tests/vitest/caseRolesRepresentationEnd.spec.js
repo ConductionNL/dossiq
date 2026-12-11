@@ -5,7 +5,7 @@
  * Board DqCaseParties "Rollen": a party that acts for another ends its row
  * with "Machtiging tot 31 dec", the end of its link.
  *
- * @spec openspec/changes/case-roles-representation-end/specs/case-roles-representation-end/spec.md#requirement-a-representative-on-a-case-shows-when-the-representation-ends
+ * @spec openspec/specs/case-roles-representation-end/spec.md#requirement-a-representative-on-a-case-shows-when-the-representation-ends
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -21,6 +21,6 @@ describe('the end of a representation on a case\'s parties', () => {
 		const roles = people.content.sections.map((section) => section.widget).find((widget) => widget.id === 'case-party-roles')
 
 		expect(roles.content.representationUntil).toBe('Authorisation until {date}')
-		expect(read('l10n/nl.json').translations['Authorisation until {date}']).toBe('Machtiging tot {date}')
+		expect(read('l10n/source/nl.json').translations['Authorisation until {date}']).toBe('Machtiging tot {date}')
 	})
 })

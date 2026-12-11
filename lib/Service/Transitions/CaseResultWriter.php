@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
+use Override;
 
 /**
  * Reads whether a status closes a case, and writes the result it closes with.
@@ -83,6 +84,7 @@ class CaseResultWriter implements CaseResultWriterInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function isFinalStatus(string $statusTypeId): bool {
 		$statusType = $this->findRow(schemaKey: 'status_type_schema', id: $statusTypeId);
 		$flag = ($statusType['isFinal'] ?? false);
@@ -387,7 +389,7 @@ class CaseResultWriter implements CaseResultWriterInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function toArray(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);

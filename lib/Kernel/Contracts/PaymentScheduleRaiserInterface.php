@@ -44,7 +44,7 @@ interface PaymentScheduleRaiserInterface {
 	 *
 	 * @return int How many instalments were raised.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	public function raiseDue(DateTimeImmutable $today): int;
 

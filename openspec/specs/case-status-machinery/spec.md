@@ -11,19 +11,17 @@ must agree.
 
 ### Requirement: one write path for case status
 
-`case.status` MUST change only through `StatusTransitionService` (its
-guarded `execute()`, the admin `executeFreeForm()`, and the flow-node
-seam that wraps the same `lib/Service/Transitions/` handlers). No second
-public entry point to the transition engine may exist: a facade or
-wrapper without production callers is dead machinery and MUST be
-removed.
+`case.status` MUST change only through OpenRegister's lifecycle engine, which
+reads the case's routes from its workflow template. No dossiq class may perform
+a status move of its own; the administrator's free-form move is the one
+exception, and only while ADR-005 names it.
 
 #### Scenario: no second entry point to the transition engine
 
 - GIVEN the tree after this change
 - WHEN `lib/` is scanned for the retired classes
-- THEN `WorkflowEngineService` does not exist as a file
-- AND the scanner test fails naming any file that brings it back
+- THEN `WorkflowEngineService`, `StatusTransitionService` and `CaseActionProvider` do not exist as files
+- AND the scanner test fails naming any file that brings one back
 
 `@e2e exclude` structural backend assertion; pinned by
 LocalStatusMachineryTest.
@@ -56,19 +54,18 @@ object-form dialect OR validates (`field`, `initial`, `transitions`,
 `final`), MUST name only states of the field's enum, and where an
 app-side transition table exists for the same object it MUST agree with
 the declaration edge for edge. The complaint lifecycle is rewritten
-under this rule in both register manifests.
+under this rule in both register manifests; since `ComplaintService`
+retired (complaints-are-a-case-type 3.2) no app-side table exists for it.
 
 #### Scenario: the complaint declaration mirrors the service table
 
 - GIVEN the complaint schema in `dossiq_register.json` and
   `dossiq_mock_register.json`
-- WHEN the declared transitions are compared with
-  `ComplaintService::TRANSITIONS`
-- THEN the edge sets are equal
+- WHEN the declared transitions are read
+- THEN the lifecycle declares at least one transition
 - AND every declared state is a member of the status enum
 
-`@e2e exclude` manifest and service parity; pinned by
-LocalStatusMachineryTest.
+`@e2e exclude` manifest parity; pinned by LocalStatusMachineryTest.
 
 ### Requirement: the transition-table census is closed
 
@@ -234,3 +231,53 @@ A case type MAY opt in to closing a case after a period of no activity. The defa
 - **GIVEN** the background service account as the acting user
 - **WHEN** it asks to abort a case of a case type that did not opt in, or to finish or archive any case
 - **THEN** the act SHALL be refused
+
+### Requirement: a case moves only along its own template's routes (REQ-CSE-01)
+
+The `case` schema's `x-openregister-lifecycle` MUST declare `edges` over
+`workflowTemplate`: the case's pinned template when it names one, otherwise the
+one active template of its case type and route. A status write that is not an
+edge out of the current status MUST be refused by OpenRegister, and a case that
+resolves to no template or to two MUST NOT move.
+
+#### Scenario: a listed edge moves the case
+
+- GIVEN a case in status Ontvangen whose template lists an edge Ontvangen to In behandeling
+- WHEN a handler allowed by that edge performs it
+- THEN the case is In behandeling
+- AND one case status record names the handler and the edge
+
+#### Scenario: an off-route write is refused
+
+- GIVEN a case in status Ontvangen whose template has no edge to Afgehandeld
+- WHEN a client writes status Afgehandeld on the case
+- THEN OpenRegister refuses the write with `lifecycle-invalid-transition`
+- AND the case stays Ontvangen
+
+#### Scenario: a case on an older template version keeps its routes
+
+- GIVEN a case pinned to version 3 of its template while version 4 is active
+- WHEN the available moves are read
+- THEN they are version 3's edges out of the current status
+
+### Requirement: a refused or withheld move keeps its reason (REQ-CSE-02)
+
+`CaseEdgeGuard` MUST run the checks dossiq ran before a move, in the same order
+(roles and routing rule, `requiresSettled`, `notPerformedBy`, typed guards,
+capacity), and MUST answer the first refusal with the reason a handler read
+before this change.
+
+#### Scenario: an unsettled dependency withholds the move with its reason
+
+- GIVEN an edge that requires the obligation "Zienswijze" to be settled
+- AND the obligation is open
+- WHEN the case page lists the moves
+- THEN the edge is shown withheld with the reason the template declares
+- AND performing it anyway is refused with that reason
+
+#### Scenario: a move after a failing automatic action reports it
+
+- GIVEN an edge whose automatic action sendEmail fails
+- WHEN the handler performs the edge
+- THEN the case moves
+- AND the response names the action that did not run (REQ-STE-14)

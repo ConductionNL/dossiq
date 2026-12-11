@@ -41,6 +41,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses   \OCA\Dossiq\Service\Support\ReferencedUuid
  * @uses   \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\CreatedCase
+ * @uses \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  */
 class DeadlineCaseCreatedListenerTest extends TestCase {
 
@@ -251,7 +254,7 @@ class DeadlineCaseCreatedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
+	 * @spec openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once/specs/case-intake-destination/spec.md#requirement-the-case-create-must-carry-its-term-fields
 	 */
 	public function testADraftBindsNoTermUntilItIsSent(): void {
 		$listener = $this->listener(answer: new DateTimeImmutable('2026-10-12T08:30:00+02:00'));

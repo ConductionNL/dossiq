@@ -26,18 +26,28 @@
  * seeding of four phases with declared shares would be the whole test.
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { openCaseSidebar } from './helpers/case-panels.ts'
 import {
 	createObject,
 	getRequestToken,
 	objectId,
+	pinAppConfig,
 	RUN_PREFIX,
 	seedCase,
+	SENDER_KEY,
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	navToRoute,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 /** dossiq's own term endpoints, addressed by case. */
 const TERMS_BASE = '/index.php/apps/dossiq/api/cases'
@@ -104,8 +114,31 @@ async function seedDeclaringType(
 		isFinal: false,
 		phaseTermDays: PHASE_DAYS,
 	})
+	const phaseId = objectId(phase)
+	const done = await createObject(api, token, 'statusType', {
+		name: `${RUN_PREFIX} Afgehandeld`,
+		caseType: caseTypeId,
+		order: 2,
+		isFinal: true,
+	})
 
-	return { caseTypeId, phaseId: objectId(phase) }
+	// A case's status moves on OpenRegister's edges (dossiq#8543): a case type
+	// with no active workflow template has no moves at all, and a case is born
+	// in its type's initial status. So the phase is where a case starts, and
+	// one active template names the phase and the way out of it.
+	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: phaseId })
+	await createObject(api, token, 'workflowTemplate', {
+		title: `${RUN_PREFIX} Terms workflow ${suffix}`,
+		caseType: caseTypeId,
+		isActive: true,
+		isDraft: false,
+		version: 1,
+		transitions: JSON.stringify([
+			{ id: 't1', label: 'Afhandelen', fromStatus: phaseId, toStatus: objectId(done), guards: [] },
+		]),
+	})
+
+	return { caseTypeId, phaseId }
 }
 
 /**
@@ -122,83 +155,166 @@ async function readTerms(api: any, caseId: string) {
 	return response.json()
 }
 
+/**
+ * Open the case page and its Terms tab, and wait until the clocks are drawn.
+ *
+ * Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens from the
+ * header's More menu.
+ *
+ * @param page   The page.
+ * @param caseId The case uuid.
+ */
+async function openTermsTab(page: Page, caseId: string) {
+	await navToRoute(page, `/cases/${caseId}`)
+	await (await openCaseSidebar(page))
+		.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
+		.click()
+	await expect(page.getByTestId('case-terms-tab')).toBeVisible(PAGE_LOAD)
+	await expect(page.getByTestId('case-terms-progress')).toBeVisible(PAGE_LOAD)
+}
+
+/**
+ * The end date one clock row shows, as the ISO date the panel prints.
+ *
+ * @param page The page.
+ * @param kind The term kind.
+ */
+async function shownEndDate(page: Page, kind: string): Promise<string> {
+	const cell = page.getByTestId(`case-terms-row-${kind}`).locator('td').nth(1)
+	return (await cell.innerText()).trim()
+}
+
+/** An ISO date `days` calendar days from today. */
+function isoInDays(days: number): string {
+	return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** The hint a clock the applicant never sees carries, in either locale. */
+const NOT_FOR_THE_APPLICANT = /Not shown to the applicant|Niet zichtbaar voor de aanvrager/
+
+/**
+ * Fill the ask form on the case page and send it; answer the server's response.
+ *
+ * @param page   The page, on the case.
+ * @param caseId The case uuid.
+ */
+async function askFromTheCasePage(page: Page, caseId: string) {
+	await dismissSupportDialog(page)
+	await clickHeaderAction(page, 'cn-action-request-information')
+	const form = page.getByTestId('aanvulling-vragen-modal')
+	await expect(form).toBeVisible({ timeout: 20_000 })
+	// Each missing item is added to the list one at a time.
+	for (const item of ['Bankafschrift', 'Bouwtekening']) {
+		await form.getByTestId('aanvulling-vragen-item-new').fill(item)
+		await form.getByTestId('aanvulling-vragen-item-add').click()
+	}
+	await expect(form.getByTestId('aanvulling-vragen-item')).toHaveCount(2)
+	// A seeded case has no parties, so the recipient is typed; the term keeps
+	// the form's default.
+	await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
+	await form.getByTestId('aanvulling-vragen-rationale').fill(`${RUN_PREFIX} Aanvraag is onvolledig`)
+
+	const asked = page.waitForResponse(
+		(response) =>
+			response.url().includes(`/api/cases/${caseId}/information-request`)
+			&& response.request().method() === 'POST',
+	)
+	await form.getByTestId('aanvulling-vragen-send').click()
+	return { form, answered: await asked }
+}
+
+/**
+ * Every information request on a case, as the read answers them.
+ *
+ * @param api    Authenticated request context.
+ * @param token  The request token.
+ * @param caseId The case uuid.
+ */
+async function requestsOn(api: any, token: string, caseId: string) {
+	return (
+		await api.get(`${TERMS_BASE}/${caseId}/aanvullingsverzoeken`, {
+			headers: { requesttoken: token },
+		})
+	).json()
+}
+
 test.describe('The four clocks on a case', () => {
-	test('four clocks on one case are four instances, each naming its kind', async ({
+	// @e2e termijn-binding::four-clocks-on-one-case-are-four-instances
+	// @e2e termijn-reporting::a-handler-triages-by-progress
+	test('four clocks on one case are four rows, each naming its kind, under a progress figure', async ({
 		request,
 		page,
 	}) => {
 		const token = await getRequestToken(request)
 		const { caseTypeId, phaseId } = await seedDeclaringType(request, token)
 
-		const seeded = await seedCase(request, token, {
-			title: `${RUN_PREFIX} Four clocks`,
-			caseType: caseTypeId,
-			status: phaseId,
-		})
-		const caseId = objectId(seeded)
-
-		const body = await readTerms(request, caseId)
-		const kinds = body.terms.map((term: any) => term.kind)
-
-		expect(kinds, 'the statutory term is bound from the lead time').toContain(
-			'statutory',
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Four clocks`,
+				caseType: caseTypeId,
+				status: phaseId,
+			}),
 		)
-		expect(kinds, 'the planned end is its own instance').toContain('planned')
-		expect(kinds, 'the internal target is its own instance').toContain(
-			'internal',
-		)
+		// Entering the phase is what starts its clock, and the listener that
+		// starts it runs on an UPDATE, so the case is saved into it.
+		await updateObject(request, token, 'case', caseId, { status: phaseId })
 
-		// Every instance says what it is. A clock with no kind is the collapsed
-		// field this change replaces.
-		for (const term of body.terms) {
-			expect(term.kind, 'every instance names its kind').toBeTruthy()
+		const errors = trackDossiqErrors(page)
+		await openTermsTab(page, caseId)
+
+		const rows = page.locator('[data-testid^="case-terms-row-"]')
+		await expect(rows, 'four clocks are four rows, not one collapsed field').toHaveCount(4)
+		for (const kind of ['statutory', 'planned', 'internal', 'phase']) {
+			const row = page.getByTestId(`case-terms-row-${kind}`)
+			await expect(row, `the ${kind} clock is its own row`).toBeVisible()
+			await expect(
+				row.locator('.case-terms-tab__kind'),
+				`the ${kind} row names its kind`,
+			).not.toHaveText('')
+			expect(await shownEndDate(page, kind), `the ${kind} row has an end date`).toMatch(
+				/^\d{4}-\d{2}-\d{2}$/,
+			)
 		}
 
-		// The case page draws them apart.
-		const errors = trackDossiqErrors(page)
-		await navToRoute(page, `/cases/${caseId}`)
-		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
-		// from the header's More menu.
-		await (await openCaseSidebar(page))
-			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
-			.click()
-		await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible(
-			PAGE_LOAD,
-		)
-		await expect(page.getByTestId('case-terms-row-planned')).toBeVisible()
-		await expect(page.getByTestId('case-terms-progress-figure')).toBeVisible()
+		// The triage pair: a progress figure and a days-left count.
+		await expect(page.getByTestId('case-terms-progress-figure')).toHaveText(/^\s*\d+\s*%\s*$/)
+		await expect(
+			page.getByTestId('case-terms-row-statutory').locator('.case-terms-tab__sentence'),
+			'the statutory row counts the days left',
+		).toHaveText(/\d+/)
 		expect(errors, 'the Terms tab logs no dossiq error').toEqual([])
 	})
 
-	test('an ontvankelijkheidstoets has its own two weeks inside eight', async ({
+	// @e2e termijn-binding::an-ontvankelijkheidstoets-has-two-weeks-inside-eight
+	test('an ontvankelijkheidstoets shows its own two weeks inside the eight', async ({
 		request,
+		page,
 	}) => {
 		const token = await getRequestToken(request)
 		const { caseTypeId, phaseId } = await seedDeclaringType(request, token)
 
-		const seeded = await seedCase(request, token, {
-			title: `${RUN_PREFIX} Phase clock`,
-			caseType: caseTypeId,
-			status: phaseId,
-		})
-		const caseId = objectId(seeded)
-
-		// Entering the phase is what starts its clock, and the listener that
-		// starts it runs on an UPDATE. A case created in the phase has not
-		// entered it yet, so the case is saved into it.
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Phase clock`,
+				caseType: caseTypeId,
+				status: phaseId,
+			}),
+		)
 		await updateObject(request, token, 'case', caseId, { status: phaseId })
 
-		const body = await readTerms(request, caseId)
-		const phaseTerm = body.terms.find((term: any) => term.kind === 'phase')
-		const statutory = body.terms.find((term: any) => term.kind === 'statutory')
+		await openTermsTab(page, caseId)
+		await expect(page.getByTestId('case-terms-row-phase'), 'entering the phase started its clock').toBeVisible()
 
-		expect(phaseTerm, 'entering the phase started a phase term').toBeTruthy()
-		expect(
-			phaseTerm.daysLeft,
-			'the phase is shorter than the case term it runs inside',
-		).toBeLessThan(statutory.daysLeft)
+		const phaseEnd = await shownEndDate(page, 'phase')
+		const caseEnd = await shownEndDate(page, 'statutory')
+		// Fourteen WORKING days lie at least fourteen calendar days out, and
+		// never past the statutory end the phase runs inside.
+		expect(phaseEnd >= isoInDays(PHASE_DAYS), `the phase ends ${phaseEnd}, two weeks out or later`).toBe(true)
+		expect(phaseEnd < caseEnd, `the phase (${phaseEnd}) ends inside the case term (${caseEnd})`).toBe(true)
+		await expect(page.getByTestId('case-terms-row-phase')).toHaveAttribute('data-tone', /ontime|soon/)
 	})
 
+	// @e2e termijn-binding::an-overrunning-phase-is-visible-before-the-case-is
 	test('an overrunning phase reads overdue while the case term reads on time', async ({
 		request,
 		page,
@@ -206,40 +322,26 @@ test.describe('The four clocks on a case', () => {
 		const token = await getRequestToken(request)
 		const { caseTypeId, phaseId } = await seedDeclaringType(request, token)
 
-		const seeded = await seedCase(request, token, {
-			title: `${RUN_PREFIX} Overrunning phase`,
-			caseType: caseTypeId,
-			status: phaseId,
-		})
-		const caseId = objectId(seeded)
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Overrunning phase`,
+				caseType: caseTypeId,
+				status: phaseId,
+			}),
+		)
+		await updateObject(request, token, 'case', caseId, { status: phaseId })
 
 		// Push the phase clock into the past, leaving the case term where it is.
 		const terms = await readTerms(request, caseId)
 		const phaseTerm = terms.terms.find((term: any) => term.kind === 'phase')
-		test.skip(
-			!phaseTerm,
-			'no phase clock was bound, so there is nothing to overrun',
-		)
+		expect(phaseTerm, 'entering the phase bound a phase clock').toBeTruthy()
 
-		const past = new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10)
 		await updateObject(request, token, 'deadlineInstance', phaseTerm.id, {
-			endDateCurrent: past,
+			endDateCurrent: isoInDays(-6),
 		})
 
-		const after = await readTerms(request, caseId)
-		const overrun = after.terms.find((term: any) => term.kind === 'phase')
-		const statutory = after.terms.find((term: any) => term.kind === 'statutory')
-
-		expect(overrun.overdue, 'the phase has run over').toBe(true)
-		expect(statutory.overdue, 'the case term has not').toBe(false)
-
 		const errors = trackDossiqErrors(page)
-		await navToRoute(page, `/cases/${caseId}`)
-		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
-		// from the header's More menu.
-		await (await openCaseSidebar(page))
-			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
-			.click()
+		await openTermsTab(page, caseId)
 		await expect(page.getByTestId('case-terms-row-phase')).toHaveAttribute(
 			'data-tone',
 			'overdue',
@@ -249,68 +351,79 @@ test.describe('The four clocks on a case', () => {
 			'data-tone',
 			'ontime',
 		)
+		await expect(page.getByTestId('case-terms-attention'), 'the run-out phase asks for attention').toBeVisible()
 		expect(errors, 'the Terms tab logs no dossiq error').toEqual([])
 	})
 
+	// @e2e termijn-binding::late-against-the-plan-on-time-against-the-law
 	test('late against the plan and on time against the law reads as both', async ({
 		request,
+		page,
 	}) => {
 		const token = await getRequestToken(request)
 		const { caseTypeId } = await seedDeclaringType(request, token)
 
-		const seeded = await seedCase(request, token, {
-			title: `${RUN_PREFIX} Late against the plan`,
-			caseType: caseTypeId,
-		})
-		const caseId = objectId(seeded)
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Late against the plan`,
+				caseType: caseTypeId,
+			}),
+		)
 
 		const terms = await readTerms(request, caseId)
 		const planned = terms.terms.find((term: any) => term.kind === 'planned')
-		test.skip(!planned, 'no planned end was bound, so there is no pair to read')
+		expect(planned, 'a planned end was bound').toBeTruthy()
 
-		const past = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10)
 		await updateObject(request, token, 'deadlineInstance', planned.id, {
-			endDateCurrent: past,
+			endDateCurrent: isoInDays(-3),
 		})
 
-		const after = await readTerms(request, caseId)
-
-		expect(
-			after.terms.find((term: any) => term.kind === 'planned').overdue,
+		await openTermsTab(page, caseId)
+		await expect(
+			page.getByTestId('case-terms-row-planned'),
 			'the plan is missed',
-		).toBe(true)
-		expect(
-			after.terms.find((term: any) => term.kind === 'statutory').overdue,
+		).toHaveAttribute('data-tone', 'overdue', PAGE_LOAD)
+		await expect(
+			page.getByTestId('case-terms-row-statutory'),
 			'the Awb is not',
-		).toBe(false)
-		expect(after.progress.plannedOverdue).toBe(true)
-		expect(after.progress.statutoryOverdue).toBe(false)
+		).toHaveAttribute('data-tone', 'ontime')
 	})
 
-	test('the internal target runs and stays off the citizen read', async ({
+	// @e2e termijn-binding::a-teamleider-steers-on-a-number-the-citizen-never-sees
+	test('the internal target runs beside the statutory term and stays off the citizen read', async ({
 		request,
+		page,
 	}) => {
 		const token = await getRequestToken(request)
 		const { caseTypeId } = await seedDeclaringType(request, token)
 
-		const seeded = await seedCase(request, token, {
-			title: `${RUN_PREFIX} Internal target`,
-			caseType: caseTypeId,
-		})
-		const caseId = objectId(seeded)
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Internal target`,
+				caseType: caseTypeId,
+			}),
+		)
 
-		const handler = await readTerms(request, caseId)
+		await openTermsTab(page, caseId)
+		const internal = page.getByTestId('case-terms-row-internal')
+		const statutory = page.getByTestId('case-terms-row-statutory')
+		await expect(internal, 'the teamleider sees the internal target').toBeVisible()
+		await expect(statutory, 'and the statutory term runs beside it').toBeVisible()
+		await expect(internal, 'the page says the applicant never sees it').toContainText(
+			NOT_FOR_THE_APPLICANT,
+		)
+		await expect(statutory).not.toContainText(NOT_FOR_THE_APPLICANT)
 		expect(
-			handler.terms.map((term: any) => term.kind),
-			'the teamleider sees the internal target',
-		).toContain('internal')
+			(await shownEndDate(page, 'internal')) < (await shownEndDate(page, 'statutory')),
+			'thirty days to steer on, inside the fifty-six of the law',
+		).toBe(true)
 
+		// The portal reads the citizen view; the internal target is not in it.
 		const citizen = await request.get(`${TERMS_BASE}/${caseId}/terms/citizen`, {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
 		expect(citizen.ok()).toBeTruthy()
 		const body = await citizen.json()
-
 		expect(
 			body.terms.map((term: any) => term.kind),
 			'the citizen read carries the statutory term and nothing else',
@@ -318,8 +431,10 @@ test.describe('The four clocks on a case', () => {
 		expect(body.terms.every((term: any) => term.kind === 'statutory')).toBe(true)
 	})
 
-	test('a subsidy round closes on a date, and a closed round still takes a case', async ({
+	// @e2e termijn-binding::a-subsidy-round-closes-on-a-date
+	test('a subsidy round closes on a date, and every case in it shows that date', async ({
 		request,
+		page,
 	}) => {
 		const token = await getRequestToken(request)
 		// A WORKING day: a statutory end on a Saturday or Sunday is rolled to
@@ -334,35 +449,30 @@ test.describe('The four clocks on a case', () => {
 			processingDeadlineDate: closesOn,
 		})
 
-		const january = objectId(
-			await seedCase(request, token, {
-				title: `${RUN_PREFIX} Early`,
-				caseType: caseTypeId,
-			}),
-		)
-		const february = objectId(
-			await seedCase(request, token, {
-				title: `${RUN_PREFIX} Later`,
-				caseType: caseTypeId,
-			}),
-		)
+		for (const title of ['Early', 'Later']) {
+			const caseId = objectId(
+				await seedCase(request, token, {
+					title: `${RUN_PREFIX} ${title}`,
+					caseType: caseTypeId,
+				}),
+			)
+			await openTermsTab(page, caseId)
+			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
+			expect(
+				await shownEndDate(page, 'statutory'),
+				`the ${title.toLowerCase()} application ends when the round closes`,
+			).toBe(closesOn)
+		}
+	})
 
-		const first = await readTerms(request, january)
-		const second = await readTerms(request, february)
-
-		expect(
-			first.terms.find((term: any) => term.kind === 'statutory').endDate,
-		).toBe(closesOn)
-		expect(
-			second.terms.find((term: any) => term.kind === 'statutory').endDate,
-		).toBe(closesOn)
-
-		// A round that has already closed still creates the case, visibly expired.
-		const passed = new Date(Date.now() - 30 * 86_400_000)
-			.toISOString()
-			.slice(0, 10)
+	// @e2e termijn-binding::an-application-to-a-closed-round-is-still-a-case
+	test('an application to a closed round is still a case, its term visibly expired', async ({
+		request,
+		page,
+	}) => {
+		const token = await getRequestToken(request)
 		const { caseTypeId: closedType } = await seedDeclaringType(request, token, {
-			processingDeadlineDate: passed,
+			processingDeadlineDate: isoInDays(-30),
 		})
 		const late = objectId(
 			await seedCase(request, token, {
@@ -371,12 +481,12 @@ test.describe('The four clocks on a case', () => {
 			}),
 		)
 
-		const lateTerms = await readTerms(request, late)
-		expect(lateTerms.case, 'the case exists').toBe(late)
-		expect(
-			lateTerms.terms.find((term: any) => term.kind === 'statutory').overdue,
-			'its term reads expired rather than refusing the application',
-		).toBe(true)
+		await openTermsTab(page, late)
+		await expect(
+			page.getByTestId('case-terms-row-statutory'),
+			'its term reads expired rather than the application being refused',
+		).toHaveAttribute('data-tone', 'overdue', PAGE_LOAD)
+		await expect(page.getByTestId('case-terms-attention')).toBeVisible()
 	})
 
 	test('an extension beyond the declared period is refused, and one inside it is not', async ({
@@ -417,9 +527,13 @@ test.describe('The four clocks on a case', () => {
 		).toBeTruthy()
 	})
 
-	test('the letter and the pause happen together, and a failed letter leaves the clock running', async ({
+	// @e2e termijn-pause-extension::the-letter-and-the-pause-happen-together
+	// @e2e termijn-pause-extension::receiving-the-aanvulling-resumes-the-term
+	test('asking from the case page sends, records and suspends in one act, and the answer resumes the clock', async ({
 		request,
+		page,
 	}) => {
+		test.setTimeout(120_000)
 		const token = await getRequestToken(request)
 		const { caseTypeId } = await seedDeclaringType(request, token)
 		const caseId = objectId(
@@ -428,54 +542,112 @@ test.describe('The four clocks on a case', () => {
 				caseType: caseTypeId,
 			}),
 		)
+		// The letter leaves through Nextcloud's mailer from dossiq's sender.
+		const sender = await pinAppConfig(request, token, SENDER_KEY, 'zaken@gemeente.test')
 
-		const asked = await request.post(
-			`${TERMS_BASE}/${caseId}/information-request`,
-			{
-				headers: { requesttoken: token },
-				data: {
-					items: ['Bankafschrift', 'Bouwtekening'],
-					recipient: 'admin',
-					durationDays: 14,
-					rationale: 'Aanvraag is onvolledig',
-				},
-			},
-		)
+		try {
+			await openTermsTab(page, caseId)
+			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
+			await expect(
+				page.getByTestId('case-terms-pause-statutory'),
+				'the clock runs before anything is asked',
+			).toHaveCount(0)
 
-		const body = await asked.json()
-
-		if (asked.ok()) {
+			const { form, answered } = await askFromTheCasePage(page, caseId)
+			expect(answered.ok(), `the ask went out, got ${answered.status()}`).toBe(true)
+			const body = await answered.json()
 			expect(body.sent, 'the request went out').toBe(true)
 			expect(body.suspended, 'and the term stopped in the same act').toBe(true)
-			expect(body.record.items, 'one record carries what was asked').toEqual([
-				'Bankafschrift',
-				'Bouwtekening',
-			])
+			await expect(form, 'a sent request closes the form').toBeHidden({ timeout: 20_000 })
 
+			// One record carries what was asked, and points at the suspension.
+			const records = await requestsOn(request, token, caseId)
+			expect(records.open, 'one open request').toBe(1)
+			const asking = records.requests[0]
+			expect(
+				asking.missingItems.map((item: any) => item.item),
+				'the record carries what was asked',
+			).toEqual(['Bankafschrift', 'Bouwtekening'])
+			expect(String(asking.deadlineInstance), 'and points at the suspension').not.toBe('')
+
+			// The case page shows the clock stopped.
+			await openTermsTab(page, caseId)
+			await expect(
+				page.getByTestId('case-terms-pause-statutory'),
+				'the statutory clock reads suspended on the case',
+			).toBeVisible(PAGE_LOAD)
+
+			// The applicant answers everything (through the intake channel).
 			const resumed = await request.post(
 				`${TERMS_BASE}/${caseId}/information-request/received`,
 				{
 					headers: { requesttoken: token },
-					data: { items: ['Bankafschrift', 'Bouwtekening'] },
+					data: { items: ['Bankafschrift', 'Bouwtekening'], complete: true },
 				},
 			)
-			expect(resumed.ok()).toBeTruthy()
-			expect((await resumed.json()).resumed).toBe(true)
-			return
+			expect(resumed.ok(), `the answer is taken, got ${resumed.status()}`).toBeTruthy()
+
+			await openTermsTab(page, caseId)
+			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
+			await expect(
+				page.getByTestId('case-terms-pause-statutory'),
+				'the statutory clock runs again',
+			).toHaveCount(0)
+
+			const after = await requestsOn(request, token, caseId)
+			expect(after.open, 'the request is closed').toBe(0)
+			expect(
+				after.requests[0].missingItems.every((item: any) => item.received === true),
+				'the record carries what was received',
+			).toBe(true)
+		} finally {
+			await pinAppConfig(request, token, SENDER_KEY, sender)
 		}
+	})
 
-		// The transport is not configured on this instance, which is the OTHER
-		// half of the requirement: a send that did not happen must leave the
-		// clock running. A 200 with `sent: false` would be the failure.
-		expect(
-			asked.status(),
-			'a failed send is not answered 200',
-		).toBeGreaterThanOrEqual(400)
-		expect(body.suspended ?? false, 'the term was NOT suspended').toBe(false)
+	// @e2e termijn-pause-extension::a-failed-letter-leaves-the-clock-running
+	test('a letter that cannot go out says so on the case and leaves the clock running', async ({
+		request,
+		page,
+	}) => {
+		test.setTimeout(120_000)
+		const token = await getRequestToken(request)
+		const { caseTypeId } = await seedDeclaringType(request, token)
+		const caseId = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} Unsent letter`,
+				caseType: caseTypeId,
+			}),
+		)
+		// No sender address: the mailer refuses, which is an unreachable transport.
+		const sender = await pinAppConfig(request, token, SENDER_KEY, null)
 
-		const after = await readTerms(request, caseId)
-		const statutory = after.terms.find((term: any) => term.kind === 'statutory')
-		expect(statutory.status, 'the clock is still running').not.toBe('paused')
+		try {
+			await openTermsTab(page, caseId)
+			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
+
+			const { form, answered } = await askFromTheCasePage(page, caseId)
+			expect(answered.ok(), 'a letter that did not go out is not answered 2xx').toBe(false)
+			expect(answered.status()).toBeGreaterThanOrEqual(400)
+			const body = await answered.json()
+			const sentence = String(body.message ?? body.error ?? '')
+			expect(sentence, 'the refusal says why').not.toBe('')
+			await expect(
+				form.getByTestId('aanvulling-vragen-error'),
+				'the failure is visible on the case',
+			).toContainText(sentence)
+
+			// Nothing was recorded, and the clock did not stop.
+			expect((await requestsOn(request, token, caseId)).open, 'no request was recorded').toBe(0)
+			await openTermsTab(page, caseId)
+			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
+			await expect(
+				page.getByTestId('case-terms-pause-statutory'),
+				'the statutory clock is still running',
+			).toHaveCount(0)
+		} finally {
+			await pinAppConfig(request, token, SENDER_KEY, sender)
+		}
 	})
 
 	test('the age of the open workload is answered per status, over open cases', async ({

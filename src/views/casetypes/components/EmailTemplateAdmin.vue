@@ -316,7 +316,7 @@ export default {
 		 * The case events a message can go out on, translated.
 		 *
 		 * @return {Array<{value: string, label: string}>} The options.
-		 * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+		 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 		 */
 		momentOptions() {
 			return MESSAGE_MOMENTS.map((option) => ({ value: option.value, label: t('dossiq', option.label) }))
@@ -326,7 +326,7 @@ export default {
 		 * The ways a message reaches the applicant, translated.
 		 *
 		 * @return {Array<{value: string, label: string}>} The options.
-		 * @spec openspec/changes/case-type-messages-moment-channel/specs/case-types/spec.md
+		 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 		 */
 		channelOptions() {
 			return MESSAGE_CHANNELS.map((option) => ({ value: option.value, label: t('dossiq', option.label) }))

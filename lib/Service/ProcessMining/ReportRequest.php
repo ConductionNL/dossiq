@@ -23,6 +23,7 @@ namespace OCA\Dossiq\Service\ProcessMining;
 use OCA\Dossiq\Kernel\Contracts\ReportRequestInterface;
 use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\Reporting\ReportPeriod;
+use Override;
 
 /**
  * Checks the report's query and turns it into the service's filters.
@@ -56,6 +57,7 @@ final class ReportRequest implements ReportRequestInterface {
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T02
 	 * @spec openspec/specs/procesanalyse-csv/spec.md#requirement-the-days-per-phase-download-as-csv
 	 */
+	#[Override]
 	public function refusal(array $query): ?string {
 		return ($this->refusedFilter(query: $query) ?? $this->refusedDisplay(query: $query) ?? $this->refusedDownload(query: $query));
 	}//end refusal()
@@ -72,6 +74,7 @@ final class ReportRequest implements ReportRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T02
 	 */
+	#[Override]
 	public function filters(array $query): array {
 		$query['from'] = ($query['from'] ?? $this->periodStart(period: ($query['period'] ?? null)));
 		$params = [];

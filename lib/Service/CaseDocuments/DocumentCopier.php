@@ -35,6 +35,7 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use Throwable;
+use Override;
 
 /**
  * Copies readable documents to another case, one result per document.
@@ -72,6 +73,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 *
 	 * @spec openspec/specs/documents-copy-to-case/spec.md#requirement-documents-are-copied-to-a-case-the-caller-may-add-to
 	 */
+	#[Override]
 	public function copyAll(IUser $user, array $ids, string $targetCaseId): array {
 		$results = [];
 		foreach ($ids as $id) {
@@ -89,7 +91,7 @@ class DocumentCopier implements DocumentCopierInterface {
 	 * @return array<string, mixed> The result.
 	 */
 	private function copyOne(DocumentCopy $copy): array {
-		if ($this->reader->guardReadable(user: $copy->user, infoObjectId: $copy->id) !== null) {
+		if ($this->reader->guardReadable(infoObjectId: $copy->id) !== null) {
 			return self::failed(id: $copy->id, error: 'Insufficient clearance');
 		}
 

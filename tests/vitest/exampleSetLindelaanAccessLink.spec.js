@@ -5,7 +5,8 @@
  * The example set's access link on the Lindelaan case, the row the Toegang
  * card on the simple People tab draws (people-tab-access-card task 2.1).
  *
- * @spec openspec/changes/people-tab-access-card/specs/case-page/spec.md
+ * @spec openspec/specs/case-page/spec.md
+ * OpenRegister mints the link itself (openregister example-set-access-links-and-grants 5.1).
  */
 
 import fs from 'fs'
@@ -53,5 +54,29 @@ describe('the Lindelaan access link example', () => {
 		}
 		expect(linkFragment.properties.shareType.enum).toContain('link')
 		expect(linkFragment.properties.status.enum).toContain(link.data.status)
+	})
+
+	it('has OpenRegister mint the link it describes, as the same account, with the same expiry', () => {
+		const minted = fragment.accessLinks.find((row) => row.key === 'woo-fietspad-link-sanne')
+		expect(minted.data.object).toBe(link.data.caseId)
+		expect(minted.data.createdBy).toBe(link.data.createdBy)
+		expect(minted.data.expiresAt).toBe(link.data.expiresAt)
+		expect(minted.data.capabilities).toEqual(['read'])
+		expect(minted.data.label).toBe(link.data.label)
+		expect(Object.keys(minted.data).sort()).toEqual(['capabilities', 'createdBy', 'expiresAt', 'label', 'object'])
+	})
+
+	it('names the minted link on the caseShare, never its anchor', () => {
+		const change = fragment.changes.find((row) => row.object === 'woo-fietspad-besluitklaar-link-sanne')
+		expect(change.schema).toBe('caseShare')
+		expect(change.set).toEqual({
+			accessLinkId: '{{accessLink:woo-fietspad-link-sanne.id}}',
+			accessLinkUuid: '{{accessLink:woo-fietspad-link-sanne.uuid}}',
+			accessLinkUrl: '{{accessLink:woo-fietspad-link-sanne.url}}',
+		})
+		expect(JSON.stringify({ accessLinks: fragment.accessLinks, changes: fragment.changes })).not.toMatch(/anchor/i)
+		for (const field of Object.keys(change.set)) {
+			expect(linkFragment.properties[field]).toBeTruthy()
+		}
 	})
 })

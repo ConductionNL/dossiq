@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Files\File;
  * Writes the informatieobject, and its case link, for one existing file.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T09
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class InformatieobjectFileWrite {
 
@@ -48,7 +48,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @param SettingsServiceInterface $settingsService Reads the join schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -63,7 +63,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function write(InformatieobjectTarget $target, array $stored): void {
 		[$folderUuid, $file] = $stored;
@@ -91,7 +91,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return array<string, mixed> The informatieobject.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function informatieobjectFor(File $file): array {
 		$content = (string)$file->getContent();
@@ -114,7 +114,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return string The author.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function authorOf(File $file): string {
 		$owner = $file->getOwner();
@@ -134,7 +134,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return array<string, mixed> The fields.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function describedFile(File $file, string $author): array {
 		return [
@@ -159,7 +159,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return string The UUID.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function savedUuid(mixed $saved): string {
 		$infoId = '';
@@ -178,7 +178,7 @@ final class InformatieobjectFileWrite {
 	 *
 	 * @return array<string, string> The join record.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function joinRecord(string $folderUuid, string $infoId): array {
 		return [

@@ -31,6 +31,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleLookups
  * @uses   \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ResultaattypeProcestypeAndArchiveRulesTest extends TestCase {
 

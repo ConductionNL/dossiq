@@ -10,7 +10,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 
 const page = manifest.pages.find((p) => p.id === 'CaseTypeDetail').config

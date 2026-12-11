@@ -22,11 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
-use OCP\IUser;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DossierZipExporter
@@ -113,13 +115,11 @@ class DossierZipExporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheArchiveBytesAreReturnedForEitherLayout(): void {
-		$user    = $this->createMock(IUser::class);
 		$docs    = [['id' => 'd1']];
 		$layouts = [];
 		$paths   = [];
 		$this->zip->expects($this->exactly(2))->method('buildZip')->willReturnCallback(
-			static function (string $targetPath, ?IUser $who, array $documents, string $layout) use ($user, $docs, &$layouts, &$paths): array {
-				self::assertSame($user, $who);
+			static function (string $targetPath, array $documents, string $layout) use ($docs, &$layouts, &$paths): array {
 				self::assertSame($docs, $documents);
 				file_put_contents($targetPath, 'PK-' . $layout);
 				$layouts[] = $layout;
@@ -129,8 +129,8 @@ class DossierZipExporterTest extends TestCase {
 			}
 		);
 
-		self::assertSame('PK-per-type', $this->exporter()->buildZipData($user, $docs, false));
-		self::assertSame('PK-flat', $this->exporter()->buildZipData($user, $docs, true));
+		self::assertSame('PK-per-type', $this->exporter()->buildZipData($docs, false));
+		self::assertSame('PK-flat', $this->exporter()->buildZipData($docs, true));
 		self::assertSame([ZipManifestBuilder::LAYOUT_PER_TYPE, ZipManifestBuilder::LAYOUT_FLAT], $layouts);
 		foreach ($paths as $path) {
 			self::assertFileDoesNotExist($path);
@@ -152,7 +152,7 @@ class DossierZipExporterTest extends TestCase {
 		);
 
 		try {
-			$this->exporter()->buildZipData($this->createMock(IUser::class), [], true);
+			$this->exporter()->buildZipData([], true);
 			self::fail('Expected the build failure to propagate');
 		} catch (RuntimeException $e) {
 			self::assertSame('zip failed', $e->getMessage());
@@ -161,4 +161,33 @@ class DossierZipExporterTest extends TestCase {
 		self::assertIsString($path);
 		self::assertFileDoesNotExist($path);
 	}//end testAFailingBuildPropagatesAndCleansUp()
+
+	/**
+	 * A temporary ZIP that cannot be removed is logged with its path; the bytes are still returned.
+	 *
+	 * @return void
+	 */
+	public function testATemporaryZipThatCannotBeRemovedIsLogged(): void {
+		$this->zip->method('buildZip')->willReturnCallback(
+			static function (string $targetPath): array {
+				file_put_contents($targetPath, 'PK-flat');
+				return [];
+			}
+		);
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged = [$message, $context];
+			}
+		);
+		$exporter = new DossierZipExporter($this->files, $this->zip, $logger);
+
+		$bytes = FunctionShadow::with('unlink', static fn (string $path): bool => false, static fn (): string => $exporter->buildZipData([], true));
+
+		self::assertSame('PK-flat', $bytes);
+		self::assertSame('Dossiq dossier: temporary ZIP could not be removed', $logged[0]);
+		self::assertFileExists($logged[1]['path']);
+		unlink($logged[1]['path']);
+	}//end testATemporaryZipThatCannotBeRemovedIsLogged()
 }//end class

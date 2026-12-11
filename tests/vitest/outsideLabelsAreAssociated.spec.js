@@ -6,7 +6,7 @@
  * of its own, so it needs a <label for> pointing at its id, or a screen reader
  * announces an unnamed text box (WCAG 1.3.1, 4.1.2).
  *
- * @spec openspec/changes/handing-a-case-over/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'node:fs'

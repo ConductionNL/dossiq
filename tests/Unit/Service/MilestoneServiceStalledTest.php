@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Milestone\StallCandidate
  * @covers \OCA\Dossiq\Service\Milestone\StallWindow
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MilestoneServiceStalledTest extends TestCase {
 	use MatchesGoldenFiles;

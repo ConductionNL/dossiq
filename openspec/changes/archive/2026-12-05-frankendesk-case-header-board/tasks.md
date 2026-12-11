@@ -1,0 +1,2 @@
+- [x] frankendesk.json menu overlay: CaseDetail header options
+- [x] Vitest guard in tests/vitest/frankendeskCaseList.spec.js

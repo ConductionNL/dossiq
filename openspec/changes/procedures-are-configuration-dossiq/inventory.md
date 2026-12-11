@@ -351,7 +351,7 @@ Kinds: procedure logic moves onto a capability; standards adapter stays code; ge
 | `Command/Backfill/AwbProceedingScanner.php` | 288 | Finds the cases that still carry an open Awb proceeding. | one-off migration | - | retire after it has run on every instance |
 | `Command/MigrateDecisionsToDecidiqCommand.php` | 149 | Migrate this app's besluiten onto decidiq's `Decision` schema. | one-off migration | - | retire after it has run on every instance |
 | `Repair/BackfillAdviceRequestObjection.php` | 202 | Copy the legacy objection key onto the schema-declared one. | one-off migration | - | retire after it has run on every instance |
-| `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | retire after it has run on every instance |
+| `Repair/CopyEmbeddedObjectionAuditTrail.php` | 259 | Copies every embedded bezwaar audit entry onto its record's OpenRegister trail, once. | one-off migration | - | deleted 7 Dec 2026 (gate-23-exceptions-retired 2.2, zero left to copy) |
 | `Repair/MapDisclosureRefusalGroundCodes.php` | 277 | Maps stored grounds once per row, marked, idempotent and non-fatal. | one-off migration | - | retire after it has run on every instance |
 | `Repair/MigrateCommitteesToDecidiq.php` | 266 | Raises a GovernanceBody per local committee and records the mapping. | one-off migration | - | retire after it has run on every instance |
 | `Repair/RewriteDisclosurePublicationSummaries.php` | 308 | Rewrites "WOO besluit voor zaak <uuid>" to the summary new decisions carry. | one-off migration | - | retire after it has run on every instance |

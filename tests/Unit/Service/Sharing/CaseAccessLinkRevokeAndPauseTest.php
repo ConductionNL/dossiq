@@ -22,6 +22,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Sharing\CaseAccessLinkService
+ * @uses \OCA\Dossiq\Service\Sharing\AccessLinkRequest
  */
 class CaseAccessLinkRevokeAndPauseTest extends TestCase {
 

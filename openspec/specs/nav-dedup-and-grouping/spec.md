@@ -5,123 +5,97 @@ status: done
 # nav-dedup-and-grouping Specification
 
 ## Purpose
-Cleans up the dossiq left navigation so no group and its child share the same label, relabelling the duplicate "Cases" and "Analytics" leaves and retiring the duplicate substitution entry while keeping every page routable. It introduces a "Work" group for the operational work-queue surfaces and completes the Cases and Analytics groups with their dossier and reporting surfaces, implemented purely through src/manifest.json and src/menu-layout.json with no backend, schema, or engine changes.
+Keeps the dossiq left navigation free of duplicate labels and duplicate entries while every page stays routable. In the full structure the operational work surfaces stand under one "My work" group and the reports are one Reports page in the settings foldout; the default simple structure is the one board DqSidebar draws (REQ-PNDG-007). Implemented through `src/manifest.json`, `src/menu-layout.json` and `src/menu-layout.simple.json`, with no backend, schema or engine changes.
+
+Amended 2026-12-10 to what ships (cov-pw-local NOTE 9 Dec: the earlier text described a "Cases" group, an "Analytics" group and two substitution entries that no longer exist).
 
 ## Requirements
 
 ### Requirement: REQ-PNDG-001 — The system SHALL render each navigation label at most once per group
 
 The system SHALL ensure no navigation group container and its own child render an identical label.
-The `Cases` leaf menu entry SHALL be relabelled from "Cases" to "All cases" and the `Analytics`
-leaf menu entry SHALL be relabelled from "Analytics" to "Doorlooptijd", while the `CasesGroup`
-container keeps label "Cases" and the `AnalyticsGroup` container keeps label "Analytics". The
-routes (`Cases`, `Doorlooptijd`) and pages of the relabelled leaves SHALL be unchanged. (ADR-012
-deduplication; ADR-037 the labels live in `src/manifest.json#menu`.)
+The `WorkGroup` container is labelled "My work"; its case-list child `MyWork` SHALL be labelled
+"Assigned to me" and the case index leaf `Cases` SHALL be labelled "All cases". Routes and pages of
+the leaves SHALL be unchanged. (ADR-012 deduplication; ADR-037 the labels live in `src/manifest.json#menu`.)
 
-#### Scenario: Cases group no longer contains a child labelled "Cases"
+#### Scenario: The My work group has no child labelled "My work"
 
-- **GIVEN** the merged navigation after `applyMenuRelocations` runs
-- **WHEN** a behandelaar opens the "Cases" group in the left nav
-- **THEN** the group container SHALL be labelled "Cases"
-- **AND** its case-index child SHALL be labelled "All cases", not "Cases"
-- **AND** the child SHALL still route to `Cases` (`/cases`)
+- **GIVEN** the full structure (`menu_structure` = `full`) after `applyMenuRelocations` runs
+- **WHEN** a behandelaar opens the "My work" group in the left nav
+- **THEN** the group container SHALL be labelled "My work"
+- **AND** its assigned-cases child SHALL be labelled "Assigned to me" and route to `Cases` with saved view `default:my-work`
+- **AND** its case-index child SHALL be labelled "All cases" and route to `Cases` (`/cases`)
 
-#### Scenario: Analytics group no longer contains a child labelled "Analytics"
+### Requirement: REQ-PNDG-002 — The system SHALL offer no substitution entry in the navigation
 
-- **GIVEN** the merged navigation after `applyMenuRelocations` runs
-- **WHEN** a team lead opens the "Analytics" group in the left nav
-- **THEN** the group container SHALL be labelled "Analytics"
-- **AND** its doorlooptijd child SHALL be labelled "Doorlooptijd", not "Analytics"
-- **AND** the child SHALL still route to `Doorlooptijd` (`/doorlooptijd`)
+Substitution is administered in the Substitution tab of the admin settings. `SubstitutionAdminMenu`
+SHALL stay in `src/menu-layout.json#removals` with its waiver in `removalsReplacedBy`, and
+`/substitution-admin` SHALL redirect to that tab. No navigation entry labelled "Substitution" or
+"Substitutions & reassignment" SHALL render.
 
-### Requirement: REQ-PNDG-002 — The system SHALL expose a single substitution navigation entry while keeping the substitution-settings page routable
+#### Scenario: No substitution entry appears in the nav
 
-The system SHALL retire the duplicate `SubstitutionMenu` top-level navigation entry (label
-"Substitution") by adding its id to `src/menu-layout.json#removals`, leaving `SubstitutionAdminMenu`
-(label "Substitutions & reassignment") as the only substitution navigation entry. The
-`SubstitutionSettings` page (`/substitution`, component `SubstitutionSettingsView`) SHALL remain
-declared in `src/manifest.json#pages` and SHALL stay routable for deep links and e2e specs.
-This change SHALL NOT relocate that page under Settings (that is the sibling
-`dossiq-config-to-settings`).
-
-#### Scenario: Only one substitution entry appears in the nav
-
-- **GIVEN** the merged navigation after `applyMenuRemovals` runs with `SubstitutionMenu` in removals
+- **GIVEN** the merged navigation in either structure
 - **WHEN** a user scans the navigation
-- **THEN** exactly one substitution-related top-level entry SHALL be present ("Substitutions & reassignment", route `SubstitutionAdmin`)
-- **AND** no entry labelled "Substitution" SHALL appear in the navigation
+- **THEN** no substitution-related entry SHALL be present
+- **AND** substitution SHALL be reachable through the admin settings' Substitution tab
 
-#### Scenario: The per-user substitution settings page stays reachable
+### Requirement: REQ-PNDG-003 — The system SHALL group the operational work surfaces under a single "My work" group
 
-- **GIVEN** the `SubstitutionMenu` nav entry has been removed
-- **WHEN** a user opens `/substitution` directly (deep link or e2e spec)
-- **THEN** the `SubstitutionSettingsView` page SHALL render
-- **AND** the page SHALL remain declared in `src/manifest.json#pages`
+The system SHALL keep the `WorkGroup` container (label "My work", route `MyWorkHome`) in
+`src/manifest.json#menu` and SHALL relocate `Queue`, `PersonalQueueMenu`, `EndOfDayMenu`, `MyWork`,
+`Cases`, `Tasks`, `CaseObjectsMenu` and `WorkflowBoard` under it via `src/menu-layout.json#relocations`,
+so these surfaces render as children of one group rather than as flat top-level entries. This
+grouping is the full structure (`menu_structure` = `full`). The default simple structure
+(REQ-PNDG-007) is the one board DqSidebar draws: My work and Team queue stay top-level entries,
+and All cases, Board, Tasks and Objects stand under the Cases caption. The relocations SHALL be
+applied by the existing `applyMenuRelocations` engine; each relocated leaf's route and page SHALL
+be unchanged.
 
-### Requirement: REQ-PNDG-003 — The system SHALL group the operational work-queue surfaces under a single "Work" group
+#### Scenario: Work surfaces render under the My work group
 
-The system SHALL add a route-less `WorkGroup` container (label "Work") to `src/manifest.json#menu`
-and SHALL relocate the work-queue leaves `MyWork`, `Werkvoorraad`, `WorkflowBoard`, and `Transfers`
-under it via `src/menu-layout.json#relocations`, so these four surfaces render as children of one
-"Work" group rather than as flat top-level entries. This grouping is the full structure
-(`menu_structure` = `full`). The default simple structure (REQ-PNDG-007) is the one board
-DqSidebar draws: My work and Team queue stay top-level entries and Board stands under Cases.
-The relocations SHALL be applied by the
-existing `applyMenuRelocations` engine; no engine code SHALL be added. Each relocated leaf's route
-and page SHALL be unchanged.
-
-#### Scenario: Work-queue surfaces render under the Work group
-
-- **GIVEN** the full structure (`menu_structure` = `full`)
-- **AND** the merged navigation after `applyMenuRelocations` runs
+- **GIVEN** the full structure and the merged navigation after `applyMenuRelocations` runs
 - **WHEN** the left nav is rendered
-- **THEN** a top-level "Work" group SHALL contain `MyWork`, `Werkvoorraad`, `WorkflowBoard`, and `Transfers` as children
-- **AND** none of those four SHALL appear as a flat top-level entry
+- **THEN** a top-level "My work" group SHALL contain those eight entries as children
+- **AND** none of them SHALL appear as a flat top-level entry
 - **AND** each child SHALL keep its original route
 
-#### Scenario: An empty Work group does not render
+#### Scenario: An empty group does not render
 
 - **GIVEN** the `applyMenuRelocations` engine's final route-less-and-childless filter
-- **WHEN** the `WorkGroup` container has no children for a user's role
-- **THEN** the "Work" group SHALL NOT render (route-less container with no children is filtered out)
+- **WHEN** a route-less container has no children for a user's role
+- **THEN** that container SHALL NOT render
 
-### Requirement: REQ-PNDG-004 — The system SHALL complete the Cases and Analytics groups for the operational dossier and reporting surfaces
+### Requirement: REQ-PNDG-004 — The system SHALL offer the reports as one Reports page, not a menu branch
 
-The system SHALL relocate `LocationsMenu`, `StatusRecordsMenu`, and `ArchiefDashboardMenu` under
-`CasesGroup`, and SHALL keep `Cases` under `CasesGroup`; and SHALL keep `Analytics`, `CaseMap`, and
-`TermijnDashboardMenu` under `AnalyticsGroup` — all via `src/menu-layout.json#relocations`. The
-work-queue leaves (`Werkvoorraad`, `WorkflowBoard`, `Transfers`) SHALL be moved off `CasesGroup`
-onto `WorkGroup` (REQ-PNDG-003), so `CasesGroup` holds only case-dossier surfaces. No page SHALL be
-deleted and no route SHALL change.
+The leaf entries `Analytics` (Lead time), `TermijnDashboardMenu` and `ProcessMiningDashboardMenu`
+SHALL be in `removals` of both layout files with `Reports` as their waiver, and the `AnalyticsGroup`
+entry (label "Reports", route `Reports`) SHALL stand in the settings foldout (`section: settings`).
+The Reports page carries a card per report routing straight at its page, so the `Doorlooptijd`,
+`TermijnDashboard` and `ProcessMiningDashboard` pages SHALL stay declared and routable (ADR-112).
 
-#### Scenario: Cases group holds case-dossier surfaces only
+#### Scenario: Reports is one page of cards
 
-- **GIVEN** the merged navigation after relocations
-- **WHEN** the "Cases" group is opened
-- **THEN** it SHALL contain "All cases" (`Cases`), `Locations`, `StatusRecords`, and `ArchiefDashboard`
-- **AND** it SHALL NOT contain `Werkvoorraad`, `WorkflowBoard`, or `Transfers` (those live under "Work")
+- **GIVEN** either structure
+- **WHEN** a team lead looks for a report
+- **THEN** the settings foldout SHALL show "Reports", opening `/reports`
+- **AND** no "Analytics" group and no Lead time, Deadline monitoring or Process mining leaf SHALL render in the main navigation
+- **AND** `/doorlooptijd`, `/termijn-dashboard` and `/process-mining` SHALL still open their pages
 
-#### Scenario: Analytics group holds the reporting surfaces
+### Requirement: REQ-PNDG-005 — The system SHALL confine dedup and grouping to the manifest and the layout files
 
-- **GIVEN** the merged navigation after relocations
-- **WHEN** the "Analytics" group is opened
-- **THEN** it SHALL contain "Doorlooptijd" (`Analytics`), `CaseMap`, and `TermijnDashboard`
-- **AND** each SHALL keep its original route
+The system SHALL implement the navigation's dedup and grouping only in `src/manifest.json` (labels,
+containers) and `src/menu-layout.json` / `src/menu-layout.simple.json` (relocations, removals,
+sections), honouring ADR-037's separation: `src/manifest.d/*` fragments own *what exists*, the
+layout files own *where entries live*. No backend, schema, repair step, or
+`applyMenuRelocations`/`applyMenuRemovals` engine code SHALL be needed for it.
 
-### Requirement: REQ-PNDG-005 — The system SHALL confine all dedup and grouping edits to manifest.json and menu-layout.json
+#### Scenario: Where an entry lives is decided in the layout files
 
-The system SHALL implement this change using only `src/manifest.json` (relabel the two duplicate
-leaves; add the `WorkGroup` container) and `src/menu-layout.json` (relocations + the one removal),
-honouring ADR-037's separation: `src/manifest.d/*` fragments own *what exists* and SHALL NOT be
-edited here, while `src/menu-layout.json` owns *where entries live*. No backend, schema, repair
-step, or `applyMenuRelocations`/`applyMenuRemovals` engine code SHALL be modified.
-
-#### Scenario: No fragment or backend file is touched
-
-- **GIVEN** the diff for this change
-- **WHEN** the changed file set is inspected
-- **THEN** only `src/manifest.json`, `src/menu-layout.json`, and openspec/test files SHALL be modified
-- **AND** no file under `src/manifest.d/` and no PHP under `lib/` SHALL be modified
+- **GIVEN** a change that moves or retires a navigation entry
+- **WHEN** its changed file set is inspected
+- **THEN** the move SHALL be in `src/menu-layout.json` or `src/menu-layout.simple.json`
+- **AND** no file under `src/manifest.d/` and no PHP under `lib/` SHALL be needed for it
 
 ### Requirement: The simple structure is the default and an administrator can bring the full one back (REQ-PNDG-007)
 dossiq MUST show the simple structure unless the app setting `menu_structure`
@@ -260,3 +234,63 @@ page template is expanded, keeping the template's cards. Without the overlay bot
 - GIVEN `menu_overlay` is unset
 - WHEN a user opens an organisation
 - THEN the breadcrumb reads Organisations and the header is the shipped one
+
+### Requirement: The voorbeeldzaken example set configures the ministry's navigation
+The voorbeeldzaken example set MUST carry a `menu_overlay` that draws the navigation of board
+`rijkshuisstijl/Sidebar` over the simple structure profile, with configuration only.
+
+#### Scenario: The ministry's groups
+- GIVEN an instance with the voorbeeldzaken example set installed
+- WHEN Dossiq builds its navigation
+- THEN the main list MUST read Dashboard, Mijn werk, the caption Beleid en wetgeving, Dossiers,
+  Nota's, Kamervragen, Taken, the caption Relaties, Organisaties and Personen
+- AND Werkvoorraad, Werkbord and Objecten MUST NOT be drawn
+
+#### Scenario: Kamervragen asks for attention
+- GIVEN open Kamervragen cases
+- THEN the Kamervragen entry MUST open the cases list on the saved view over case type kamervragen
+- AND it MUST show their count as an attention count
+
+#### Scenario: The create button reads Nieuwe nota
+- GIVEN an instance with the voorbeeldzaken example set installed
+- WHEN Dossiq draws its navigation's create button (and the workplace header repeats it)
+- THEN its label MUST read Nieuwe nota, as boards `rijkshuisstijl/Sidebar` and `rijkshuisstijl/Header` draw it
+- AND it MUST open the simple profile's New case form unchanged
+
+### Requirement: REQ-PNDG-006: the navigation carries a Contacts domain at the top level
+
+You reach the people and organisations dossiq knows from the left navigation.
+The manifest `menu` SHALL carry one entry with id `Contacts`, label Contacts,
+icon `AccountGroupOutline`, route `Contacts` and order 25, so it renders
+after the My work group and before the footer. `menu-layout.json` SHALL NOT
+relocate, remove or lift it into the settings foldout. The entry SHALL have
+no children and SHALL be the only entry whose route leads to the `Contacts`
+page. The effective top level SHALL count Dashboard, My work and Contacts,
+which stays inside the ADR-097 ceiling of six. This is the full structure
+(`menu_structure` = `full`). In the default simple structure (REQ-PNDG-007)
+Contacts stands with Organisations under the Relations caption, as board
+DqSidebar draws it.
+
+#### Scenario: Contacts is a top-level entry
+@e2e tests/e2e/contacts-domain.spec.ts
+
+- **GIVEN** a signed-in handler on the full structure
+- **WHEN** you open dossiq
+- **THEN** the navigation SHALL show a link labelled Contacts after My work
+- **AND** the link SHALL open the Contacts index at `/contacts`
+
+#### Scenario: Contacts stays alone at the top level
+@e2e tests/e2e/contacts-domain.spec.ts
+
+- **GIVEN** the full structure
+- **AND** the effective menu after `menu-layout.json` is applied
+- **WHEN** you count the top-level entries outside the footer and the settings foldout
+- **THEN** they SHALL be Dashboard, My work and Contacts and nothing else
+- **AND** Contacts SHALL render as a leaf, not a group
+
+#### Scenario: The layout file leaves Contacts where the manifest put it
+@e2e exclude a unit test over src/menu-layout.json asserts that `Contacts` appears in neither `relocations`, `removals` nor `settingsSection`; no browser is needed
+
+- **GIVEN** `src/menu-layout.json`
+- **WHEN** the unit test reads its relocation, removal and settings lists
+- **THEN** none of them SHALL name `Contacts`

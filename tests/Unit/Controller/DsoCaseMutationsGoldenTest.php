@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
  */
 
 declare(strict_types=1);
@@ -55,7 +55,9 @@ interface DsoGoldenJsonRequest extends IRequest {
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\RequestBodyFields
  *
- * @spec openspec/changes/dso-omgevingsloket/tasks.md#T07
+ * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
+ * @uses \OCA\Dossiq\Controller\Support\CooperationRequestActions
+ * @uses \OCA\Dossiq\Controller\Support\GuardedCaseActions
  */
 class DsoCaseMutationsGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

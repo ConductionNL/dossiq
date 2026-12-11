@@ -109,6 +109,13 @@ class FakeTermijnStore {
 	public array $store = [];
 
 	/**
+	 * Called with the schema and the object at every saveObject(), before it is stored, as a save's listeners are.
+	 *
+	 * @var \Closure|null
+	 */
+	public ?\Closure $onSave = null;
+
+	/**
 	 * Auto-increment id sequence.
 	 *
 	 * @var int
@@ -361,6 +368,10 @@ class FakeTermijnStore {
 		if (empty($object['id']) === true) {
 			$this->seq++;
 			$object['id'] = $schema . '-' . $this->seq;
+		}
+
+		if ($this->onSave !== null) {
+			($this->onSave)($schema, $object);
 		}
 
 		$this->store[$schema][$object['id']] = $object;

@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\CaseLinkController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Relation\OutcomeCascade;
 use OCA\Dossiq\Service\Relation\RoleLinkService;
 use OCP\AppFramework\Http;
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Controller\CaseLinkController
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
 class CaseLinkControllerTest extends TestCase {
 
@@ -61,9 +62,9 @@ class CaseLinkControllerTest extends TestCase {
 	/**
 	 * The access guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * Build the doubles.
@@ -73,7 +74,7 @@ class CaseLinkControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->links    = $this->createMock(RoleLinkService::class);
 		$this->cascades = $this->createMock(OutcomeCascade::class);
-		$this->guard    = $this->createMock(CaseAccessGuard::class);
+		$this->guard    = $this->createMock(CaseAccessQuestion::class);
 	}//end setUp()
 
 	/**
@@ -107,7 +108,7 @@ class CaseLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLinkingSomebodyElsesCaseIsRefused(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->links->expects($this->never())->method('link');
 
 		$response = $this->controller(['target' => 'dec-1'])->link(caseId: 'case-1', role: 'reviews');
@@ -121,7 +122,7 @@ class CaseLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testALinkWithoutATargetIsRefused(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->links->expects($this->never())->method('link');
 
 		$response = $this->controller()->link(caseId: 'case-1', role: 'reviews');
@@ -135,7 +136,7 @@ class CaseLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUndeclaredRoleIsABadRequest(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->links->method('link')->willThrowException(new InvalidArgumentException("This case type declares no relation role 'x'."));
 
 		$response = $this->controller(['target' => 'dec-1'])->link(caseId: 'case-1', role: 'x');
@@ -150,7 +151,7 @@ class CaseLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRolesNeedReadAccess(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->links->expects($this->never())->method('rolesFor');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->roles(caseId: 'case-1')->getStatus());
@@ -163,7 +164,7 @@ class CaseLinkControllerTest extends TestCase {
 	 */
 	public function testACascadeOnACaseYouMayNotChangeIsRefused(): void {
 		$this->cascades->method('caseOf')->willReturn('case-9');
-		$this->guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$this->guard->method('allowsHandle')->willReturnCallback(
 			static fn (string $caseId): bool => $caseId !== 'case-9'
 		);
 		$this->cascades->expects($this->never())->method('run');
@@ -180,7 +181,7 @@ class CaseLinkControllerTest extends TestCase {
 	 */
 	public function testACascadeOnATargetWithoutACaseIsRefused(): void {
 		$this->cascades->method('caseOf')->willReturn('');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->cascades->expects($this->never())->method('run');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->cascade(name: 'hold', targetId: 'ch-1')->getStatus());
@@ -193,7 +194,7 @@ class CaseLinkControllerTest extends TestCase {
 	 */
 	public function testAnAllowedCascadeRunsWithItsInputs(): void {
 		$this->cascades->method('caseOf')->willReturn('case-1');
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->cascades->expects($this->once())
 			->method('run')
 			->with(name: 'settle', targetId: 'ch-1', inputs: ['amount' => 5])

@@ -17,7 +17,7 @@
  * the menu owes is to ask with the right case type, because asking with ''
  * returns only the templates meant for every case type.
  *
- * @spec openspec/changes/the-close-form-keeps-its-template/specs/template-library/spec.md
+ * @spec openspec/specs/template-library/spec.md
  */
 
 import axios from '@nextcloud/axios'

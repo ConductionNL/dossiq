@@ -139,7 +139,7 @@ class ChecklistTemplateControllerTest extends TestCase {
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
 	public function testCreateAnswersFourHundredWhenOpenRegisterRefusesThePayload(): void {
-		$this->request->method('getParams')->willReturn(['name' => '']);
+		$this->request->method('getParams')->willReturn(['name' => '', 'caseTypeRef' => 'vth']);
 		$this->templates
 			->method('create')
 			->willThrowException(
@@ -196,7 +196,7 @@ class ChecklistTemplateControllerTest extends TestCase {
 	 * @spec openspec/specs/inspection-checklists/spec.md
 	 */
 	public function testCreateStillAnswersFiveHundredForAGenuineServerFault(): void {
-		$this->request->method('getParams')->willReturn(['name' => 'VTH']);
+		$this->request->method('getParams')->willReturn(['name' => 'VTH', 'caseTypeRef' => 'ct-1']);
 		$this->templates
 			->method('create')
 			->willThrowException(new \TypeError('Argument #2 must be of type array, null given'));
@@ -209,4 +209,52 @@ class ChecklistTemplateControllerTest extends TestCase {
 			message: 'A code fault is the server\'s fault and must stay a 500.'
 		);
 	}//end testCreateStillAnswersFiveHundredForAGenuineServerFault()
+
+	/**
+	 * A checklist must have a case type (Ruben's decision of 8 Dec 2026 on
+	 * dossiq#6025): a create without one, or an update that clears it, is
+	 * refused before anything is stored; an update that leaves it out keeps it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	public function testAChecklistWithoutACaseTypeIsRefused(): void {
+		$payloads = [['name' => 'VTH'], ['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseTypeRef' => '', 'caseType' => '  ']];
+		$cleared = [['name' => 'VTH', 'caseTypeRef' => ''], ['name' => 'VTH', 'caseType' => null]];
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls(...[...$payloads, ...$cleared]);
+		$this->templates->expects($this->never())->method('create');
+		$this->templates->expects($this->never())->method('update');
+
+		foreach ($payloads as $ignored) {
+			$response = $this->controller->create();
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+			$this->assertSame(expected: ['message' => 'A checklist must have a case type.'], actual: $response->getData());
+		}
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller->update(id: 'c-1')->getStatus());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller->update(id: 'c-1')->getStatus());
+	}//end testAChecklistWithoutACaseTypeIsRefused()
+
+	/**
+	 * The editor's `caseTypeRef` or the stored `caseType` both count, and an
+	 * update without either keeps the stored one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inspection-checklists/spec.md
+	 */
+	public function testACaseTypeInEitherFieldIsAccepted(): void {
+		$this->request->method('getParams')->willReturnOnConsecutiveCalls(
+			['name' => 'VTH', 'caseType' => 'ct-1'],
+			['name' => 'VTH', 'caseTypeRef' => '', 'caseType' => 'ct-1'],
+			['name' => 'VTH']
+		);
+		$this->templates->expects($this->exactly(count: 2))->method('create')->willReturn(['id' => 'new']);
+		$this->templates->expects($this->once())->method('update')->willReturn(['id' => 'c-1']);
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $this->controller->create()->getStatus());
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $this->controller->create()->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller->update(id: 'c-1')->getStatus());
+	}//end testACaseTypeInEitherFieldIsAccepted()
 }//end class

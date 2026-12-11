@@ -60,6 +60,7 @@ The system MUST provide server-side quick-actions for status terugkoppelen, nieu
 - **GIVEN** an unsatisfied caller about an existing case
 - **WHEN** `QuickActionService::executeKlachtRegistreren()` runs
 - **THEN** a klacht case is created on the shipped case type `klacht-behandeling` (Klacht behandeling, Awb hoofdstuk 9) at its initial status, with a P42D deadline (Awb art. 9:11) and a link to the original case
+- **AND** the link is a related case on both sides, the original case being the klacht's subject (aard `onderwerp`); a link the caller may not write is logged and the klacht still stands
 
 #### Scenario: The seeded complaint action names a shipped case type
 - **GIVEN** a fresh install with the default KCC seed

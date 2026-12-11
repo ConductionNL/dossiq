@@ -42,6 +42,7 @@ use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use Override;
 
 /**
  * Plans and reads a person's own agenda items.
@@ -122,12 +123,13 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 * @param string $startsAt When it starts, any format DateTimeImmutable reads.
 	 * @param string $template Which template it came from, or an empty string.
 	 *
-	 * @return array{uid: string, startsAt: string, minutes: int} What was written.
+	 * @return array{uid: string, startsAt: string, minutes: int, calendar: string, davPath: string} What was written.
 	 *
 	 * @throws RuntimeException When the person has no writable calendar, or the moment is unreadable.
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
+	#[Override]
 	public function plan(string $userId, string $title, string $startsAt, string $template = ''): array {
 		$title = trim($title);
 		if ($title === '') {
@@ -143,7 +145,7 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 * @param string                $userId The user whose calendar it goes in.
 	 * @param array<string, string> $item   The trimmed `title`, the `startsAt` moment and the `template` that sets its length.
 	 *
-	 * @return array{uid: string, startsAt: string, minutes: int} The written item.
+	 * @return array{uid: string, startsAt: string, minutes: int, calendar: string, davPath: string} The written item.
 	 *
 	 * @throws RuntimeException When the item could not be written.
 	 */
@@ -157,11 +159,20 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 			throw new RuntimeException($this->l10n->t('The planned item could not be written.'));
 		}
 
-		if ($this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]) === false) {
+		$calendarUri = $this->write(userId: $userId, event: ['uid' => $uid, 'ics' => $ics]);
+		if ($calendarUri === null) {
 			throw new RuntimeException($this->l10n->t('You have no calendar this item can be written to.'));
 		}
 
-		return ['uid' => $uid, 'startsAt' => $start->format('Y-m-d\TH:i:sP'), 'minutes' => $minutes];
+		// The item lives in the person's own calendar, so it is removed there:
+		// in the Calendar app or with a CalDAV DELETE on this path.
+		return [
+			'uid' => $uid,
+			'startsAt' => $start->format('Y-m-d\TH:i:sP'),
+			'minutes' => $minutes,
+			'calendar' => $calendarUri,
+			'davPath' => 'calendars/' . $userId . '/' . $calendarUri . '/' . $uid . '.ics',
+		];
 	}//end planned()
 
 	/**
@@ -305,11 +316,11 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 	 * @param string                           $userId The person.
 	 * @param array{uid: string, ics: string} $event  The event uid, and the event.
 	 *
-	 * @return bool TRUE when it was written.
+	 * @return string|null The uri of the calendar it was written to, or null when none took it.
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
-	private function write(string $userId, array $event): bool {
+	private function write(string $userId, array $event): ?string {
 		foreach ($this->calendarsOf(userId: $userId) as $calendar) {
 			if (($calendar instanceof ICreateFromString) === false) {
 				continue;
@@ -322,13 +333,13 @@ class PersonalAgendaItemService implements PersonalAgendaItemServiceInterface {
 			try {
 				$calendar->createFromString($event['uid'] . '.ics', $event['ics']);
 
-				return true;
+				return $calendar->getUri();
 			} catch (Throwable $e) {
 				$this->logger->warning('Dossiq: a planned item could not be written: ' . $e->getMessage());
 			}
 		}
 
-		return false;
+		return null;
 	}//end write()
 
 	/**

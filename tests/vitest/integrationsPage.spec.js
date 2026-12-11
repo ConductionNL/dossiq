@@ -35,14 +35,12 @@ const register = readJson('lib', 'Settings', 'dossiq_register.json')
 const declaration = readJson('lib', 'Settings', 'connections.json')
 const iconsSource = read('src', 'icons.js')
 const adminRoot = read('src', 'views', 'settings', 'AdminRoot.vue')
-const registrySource = read('src', 'registry.js')
 const integriqSource = read('src', 'utils', 'integriqConnections.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = manifest.pages.find((p) => p.id === 'Integrations')
 const menuEntry = manifest.menu.find((m) => m.id === 'IntegrationsMenu')
-const oldSchema = register.components.schemas.dossiqIntegration
 const connections = declaration.connections
 const byKey = Object.fromEntries(connections.map((c) => [c.key, c]))
 
@@ -109,20 +107,18 @@ describe('the Integrations page', () => {
 		expect(page.config.showAdd).toBe(false)
 	})
 
-	it('sends Add integration to integriq through a handler that exists', () => {
+	// dossiq#5296: a header action that only leaves the app is a link, not a
+	// handler calling window.location.assign (nextcloud-vue header-action-href).
+	it('links Add integration to integriq', () => {
 		const add = (page.config.headerActions ?? []).find(
 			(a) => a.id === 'add-integration',
 		)
 		expect(add).toBeDefined()
 		expect(add.label).toBe('Add integration')
-		expect(add.handler).toBe('openIntegriqConnections')
-		// Defined AND registered as a handler, or the renderer cannot resolve it.
-		expect(integriqSource).toContain('export function openIntegriqConnections(')
+		expect(add.href).toBe('/apps/integriq/connections?app=dossiq&link=1')
+		expect(add.handler).toBeUndefined()
 		expect(integriqSource).toContain(
 			"'/apps/integriq/connections?app=dossiq&link=1'",
-		)
-		expect(registrySource).toMatch(
-			/\n\topenIntegriqConnections: \{\n\t\tkind: 'handler',\n\t\thandler: openIntegriqConnections,\n/,
 		)
 		expect(iconsSource).toContain(`\n\t${add.icon},`)
 	})
@@ -135,19 +131,15 @@ describe('the Integrations page', () => {
 
 	// public-api-access-with-keys-and-certificates 3.1: keys are issued on
 	// OpenRegister's screen, dossiq links there and issues none itself.
-	it("links Manage API keys to OpenRegister's Consumers screen through a registered handler", () => {
+	it("links Manage API keys to OpenRegister's Consumers screen", () => {
 		const keys = (page.config.headerActions ?? []).find(
 			(a) => a.id === 'manage-api-keys',
 		)
 		expect(keys).toBeDefined()
 		expect(keys.label).toBe('Manage API keys')
-		expect(keys.handler).toBe('openOpenRegisterConsumers')
-		expect(integriqSource).toContain('export function openOpenRegisterConsumers(')
 		// History mode in OpenRegister: a path, not a `#/` fragment.
-		expect(integriqSource).toContain("'/apps/openregister/consumers'")
-		expect(registrySource).toMatch(
-			/\n\topenOpenRegisterConsumers: \{\n\t\tkind: 'handler',\n\t\thandler: openOpenRegisterConsumers,\n/,
-		)
+		expect(keys.href).toBe('/apps/openregister/consumers')
+		expect(keys.handler).toBeUndefined()
 		expect(iconsSource).toContain(`\n\t${keys.icon},`)
 		expect(en['Manage API keys']).toBe('Manage API keys')
 		expect(nl['Manage API keys']).toBe('API-sleutels beheren')
@@ -318,39 +310,24 @@ describe('the connection declaration', () => {
 	})
 })
 
-describe('the old dossiqIntegration schema', () => {
-	it('stays in the register for one release, with a note naming the change', () => {
-		expect(oldSchema).toBeDefined()
-		expect(register.components.registers.dossiq.schemas).toContain(
-			'dossiqIntegration',
-		)
-		expect(oldSchema._meta.change).toBe(
-			'openspec/changes/adopt-connection-registry',
-		)
+// The schema the page read before adopt-connection-registry is gone
+// (REQ-ADMIN-028, dossiq#2716); RemoveRetiredIntegrationRows deletes its rows.
+describe('the old integration schema', () => {
+	const retired = (schemas) => Object.entries(schemas ?? {}).filter(
+		([, schema]) => schema?._meta?.change === 'openspec/changes/archive/2026-10-10-adopt-connection-registry'
+			|| schema?.title === 'Integration',
+	).map(([slug]) => slug)
+
+	it('is no longer in the register or the demo data', () => {
+		const mock = readJson('lib', 'Settings', 'dossiq_mock_register.json')
+		expect(retired(register.components.schemas)).toEqual([])
+		expect(retired(mock.components.schemas)).toEqual([])
 	})
 
-	it('is seeded by no register.d fragment', () => {
-		const dir = path.join(ROOT, 'lib', 'Settings', 'register.d')
-		for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-			const fragment = JSON.parse(
-				fs.readFileSync(path.join(dir, file), 'utf8'),
-			)
-			const objects = fragment?.components?.objects ?? []
-			expect(
-				objects.filter((o) => o?.['@self']?.schema === 'dossiqIntegration'),
-				`${file} still seeds dossiqIntegration rows`,
-			).toEqual([])
-		}
-	})
-
-	// Kept while the schema is: a revert brings the old page back onto it.
-	it('still restricts every action to admins', () => {
-		expect(oldSchema.authorization).toEqual({
-			read: ['admin'],
-			create: ['admin'],
-			update: ['admin'],
-			delete: ['admin'],
-		})
+	it('is no longer mapped to a config key', () => {
+		expect(read('lib', 'Service', 'Settings', 'SchemaSlugMap.php')).not.toContain(
+			"'dossiq_integration_schema'",
+		)
 	})
 })
 

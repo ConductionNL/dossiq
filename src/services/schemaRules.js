@@ -233,6 +233,27 @@ function firstSentence(text) {
 }
 
 /**
+ * The first sentence of a description, in the reader's language. The
+ * catalogue holds a schema description whole, so the whole text is translated
+ * first and cut after; only when it has no entry is its first sentence looked
+ * up on its own. Cutting first asked the catalogue for a key it never holds,
+ * and a two-sentence description stayed English in a Dutch tab.
+ *
+ * @param {string} description The description, untranslated.
+ * @param {(text: string) => string} translate The translate function.
+ * @return {string} Its first sentence, translated where the catalogue can.
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-lists-rules-as-rows
+ */
+export function translatedFirstSentence(description, translate) {
+	const whole = String(description || '').trim()
+	if (whole === '') {
+		return ''
+	}
+	const translated = translate(whole)
+	return translated !== whole ? firstSentence(translated) : translate(firstSentence(whole))
+}
+
+/**
  * The rules as rows a reader understands: titled by the field a rule writes
  * (its schema title, else its key in words), a line saying what it does (the
  * field's first sentence, else the kind's description), and a pill: a

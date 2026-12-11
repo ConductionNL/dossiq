@@ -31,7 +31,10 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * A store that answers every find with one ZIO row.
@@ -64,8 +67,24 @@ class ZrcShowDestroyStore {
 /**
  * @covers \OCA\Dossiq\Controller\ZrcController
  * @uses \OCA\Dossiq\Service\BeschikkingGenerationService
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseRemoval
+ * @uses \OCA\Dossiq\Controller\Support\ZrcClosedCaseState
+ * @uses \OCA\Dossiq\Controller\Support\ZrcDestroy
+ * @uses \OCA\Dossiq\Controller\Support\ZrcDocumentLinkSync
+ * @uses \OCA\Dossiq\Controller\Support\ZrcPermissionDenied
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwParentStateResolver
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseReadAccess
+ * @uses \OCA\Dossiq\Controller\Support\ZrcRelatedCases
+ * @uses \OCA\Dossiq\Service\Zgw\CaseConfidentiality
  */
 class ZrcShowDestroyTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	private const CASE_UUID = 'aaaaaaaa-1111-2222-3333-444444444444';
 
@@ -126,23 +145,21 @@ class ZrcShowDestroyTest extends TestCase {
 	 */
 	private function controller(): ZrcController {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
-		$zgw->method('consumerHasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
-		$zgw->method('getConsumerAuthorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
-		$zgw->method('getObjectService')->willReturn($this->store);
-		$zgw->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->authOf($zgw)->method('refusal')->willReturnCallback(fn (): ?JSONResponse => $this->jwtError);
+		$this->authOf($zgw)->method('hasScope')->willReturnCallback(fn ($r, $c, string $scope): bool => ($this->scopes[$scope] ?? false));
+		$this->authOf($zgw)->method('authorisaties')->willReturnCallback(fn (): ?array => $this->autorisaties);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($this->store);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $api, string $resource): ?array => ($resource === 'zaken') ? null : ['sourceRegister' => '1', 'sourceSchema' => $resource]
 		);
-		$zgw->method('buildBaseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
-		$zgw->method('resolveZaakClosed')->willReturn(false);
-		$zgw->method('handleShow')->willReturnCallback(
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(fn ($r, string $api, string $resource): string => 'https://nc/' . $api . '/' . $resource);
+		$this->resourcesOf($zgw)->method('show')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid): JSONResponse {
 				$this->calls[] = 'show ' . $resource . ' ' . $uuid;
 				return new JSONResponse(['uuid' => $uuid], $this->status);
 			}
 		);
-		$zgw->method('handleDestroy')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('destroy')->willReturnCallback(
 			function ($request, string $api, string $resource, string $uuid, $mapping, $closed, $forced): JSONResponse {
 				$this->calls[] = 'destroy ' . $resource . ' ' . $uuid . ' ' . var_export($closed, true) . ' ' . var_export($forced, true);
 				return new JSONResponse([], $this->status);
@@ -156,7 +173,6 @@ class ZrcShowDestroyTest extends TestCase {
 				return null;
 			}
 		);
-		$zgw->method('getZgwMappingService')->willReturn($mapping);
 
 		$relations = $this->createMock(CaseRelationService::class);
 		$relations->method('listRelations')->willReturn([['caseId' => 'other', 'aardRelatie' => 'vervolg']]);
@@ -164,13 +180,16 @@ class ZrcShowDestroyTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgw,
 			l10n: $l10n,
 			caseRelationService: $relations,
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mapping,
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 	}//end controller()
 
@@ -227,10 +246,14 @@ class ZrcShowDestroyTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'destroy zaakinformatieobjecten zio-1 false true',
+				// The real parent-state resolver reads the zaak's mapping; this store has no zaak, so the state is unknown.
+				'mapping case',
+				'destroy zaakinformatieobjecten zio-1 NULL true',
 				'mapping objectinformatieobject',
-				'destroy rollen rol-1 false true',
-				'destroy zaakinformatieobjecten zio-2 false true',
+				'mapping case',
+				'destroy rollen rol-1 NULL true',
+				'mapping case',
+				'destroy zaakinformatieobjecten zio-2 NULL true',
 			],
 			$this->calls
 		);

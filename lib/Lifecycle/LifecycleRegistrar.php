@@ -26,37 +26,27 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Lifecycle;
 
-use OCA\Dossiq\Kernel\Contracts\OpenRegisterGrantsGatewayInterface;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Listener\CaseMoveEffects;
+use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
- * Binds the lifecycle services OpenRegister resolves by name.
+ * Registers the listener that follows a case's committed moves.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/status-transition-engine/spec.md
  */
 class LifecycleRegistrar {
+
 	/**
-	 * Register the case lifecycle action provider.
+	 * Register what the case lifecycle hands to OpenRegister.
 	 *
-	 * The `case` schema's `x-openregister-lifecycle.provider` names this FQCN,
-	 * and OpenRegister's `LifecycleActionProviderRegistry` resolves it through
-	 * the server container, which does reach this app's container. Autowiring
-	 * alone would therefore probably work. It is stated anyway, for the same
-	 * reason the `ObjectServiceInterface` alias in Application is: that
-	 * registry is fail-closed, so a resolution that quietly failed would make
-	 * the whole available-actions call answer 502, and a user would read that
-	 * as a case whose timeline is dead rather than as a missing binding.
-	 *
-	 * The two guards this app already hands to the same engine
-	 * ({@see \OCA\Dossiq\Lifecycle\BezwaarDeadlineGuard} and
-	 * {@see \OCA\Dossiq\Lifecycle\HoorzittingAfzienGuard}) are named the same
-	 * way, from a transition's `requires`, and are left to autowiring. Neither
-	 * takes a constructor dependency, so there is nothing to state about them.
+	 * The `case` schema moves on OpenRegister's edges lifecycle
+	 * (case-status-on-the-openregister-edges-lifecycle). OpenRegister resolves
+	 * the edge guard and the stamp the schema names through the server
+	 * container, which autowires them here; what this app registers itself is
+	 * the listener that follows every committed move.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -65,23 +55,10 @@ class LifecycleRegistrar {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerService(
-			CaseActionProvider::class,
-			static fn (ContainerInterface $container): CaseActionProvider => new CaseActionProvider(
-				transitionEngine: $container->get(StatusTransitionServiceInterface::class),
-				grants: $container->get(OpenRegisterGrantsGatewayInterface::class),
-				// Claim it first: the moves of a case its reader does not handle.
-				claim: $container->get(CaseClaimRule::class),
-				// The acts a case offers, and what blocks them. Named here for
-				// the reason the others are: this service is built by hand, so
-				// a dependency added to the constructor and not to this call is
-				// an ArgumentCountError on the available-actions call, which a
-				// reader sees as a case whose timeline is dead. The four
-				// collaborators it takes were the provider's own until the list
-				// was split out; the list itself is autowired.
-				actions: $container->get(CaseActionList::class),
-				logger: $container->get(LoggerInterface::class),
-			)
-		);
+		// The case's status moves on OpenRegister's edges lifecycle: after
+		// every committed move OpenRegister fires this event, and the listener
+		// records it, retimes the clocks and dispatches the actions
+		// (case-status-on-the-openregister-edges-lifecycle D-3).
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CaseMoveEffects::class);
 	}//end register()
 }//end class

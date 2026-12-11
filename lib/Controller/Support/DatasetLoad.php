@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/specs/method-decomposition/spec.md
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ final class DatasetLoad {
 	 * @return DataResponse The outcome, carrying the counts.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function load(string $actionId, mixed $posted): DataResponse {
 		// The card's Load button names its dataset in the body. An older wizard
@@ -117,7 +117,7 @@ final class DatasetLoad {
 	 * @return DataResponse
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	public function decline(): DataResponse {
 		$this->appConfig->setValueString('dossiq', self::DATASET_KEY, DemoDataServiceInterface::NONE_DATASET);
@@ -134,7 +134,7 @@ final class DatasetLoad {
 	 * @return DataResponse|null
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function postedRefusal(mixed $posted): ?DataResponse {
 		if ($posted === null) {
@@ -156,7 +156,7 @@ final class DatasetLoad {
 	 * @return string The dataset id, or '' when none was chosen.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function chosenDataset(string $actionId, mixed $posted): string {
 		$picked = $this->appConfig->getValueString('dossiq', self::DATASET_KEY, '');
@@ -189,8 +189,8 @@ final class DatasetLoad {
 	 * @return DataResponse The outcome, carrying the counts.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/package-examples/specs/case-types/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function importDataset(string $picked): DataResponse {
 		try {
@@ -226,7 +226,7 @@ final class DatasetLoad {
 	 * @return DataResponse
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function importedAnswer(array $imported): DataResponse {
 		return new DataResponse(
@@ -252,7 +252,7 @@ final class DatasetLoad {
 	 * @return DataResponse|null The refusal, or null when the dataset is known.
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/specs/method-decomposition/spec.md
 	 */
 	private function refuseDataset(mixed $value): ?DataResponse {
 		$named = 'that';

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Raises the invoice when an enforcement act becomes forfeited.
@@ -75,6 +76,7 @@ class ForfeitInvoiceListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-money-is-configuration/spec.md (REQ-DQM-005)
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;

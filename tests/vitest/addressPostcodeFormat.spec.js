@@ -6,7 +6,7 @@
  * a postcode is stored as the registers keep it ("2999AA") and written as
  * people read it ("2999 AA"), through the facts `postcode` format.
  *
- * @spec openspec/changes/address-postcode-with-space/specs/contact-address-display/spec.md#requirement-an-address-writes-its-postcode-with-a-space
+ * @spec openspec/specs/contact-address-display/spec.md#requirement-an-address-writes-its-postcode-with-a-space
  */
 
 import fs from 'fs'

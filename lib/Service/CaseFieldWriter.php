@@ -25,7 +25,7 @@
  *    this path, but the DETERMINISTIC clobber — old snapshot over new data — is
  *    gone, which is the defect class this closes.
  *
- * The non-flow path (StatusTransitionService) already re-reads before writing;
+ * The non-flow path (`GuardedMove`) already re-reads before writing;
  * this gives the flow-handler path the same discipline.
  *
  * Nothing in it is specific to a case: it addresses the stored object by id

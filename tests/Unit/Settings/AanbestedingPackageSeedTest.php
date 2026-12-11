@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md
  */
 
 declare(strict_types=1);
@@ -87,7 +87,7 @@ class AanbestedingPackageSeedTest extends TestCase {
 	}//end testThePackagePassesTheShippedPackageRulesWithItsSeed()
 
 	public function testTheAwardAndTheRefusalAreDecisionTypesOfTheTenderCaseType(): void {
-		$caseType = self::json('case-type.json')['caseType']['id'];
+		$caseType = self::json('case-type.json')['caseType'][0]['id'];
 		$seed     = self::json('seed/10-decision-types.json');
 
 		$this->assertSame('decision_type_schema', $seed['schema']);
@@ -112,7 +112,7 @@ class AanbestedingPackageSeedTest extends TestCase {
 		$this->assertCount(1, $seed['rows']);
 		$term = $seed['rows'][0];
 
-		$this->assertSame(self::json('case-type.json')['caseType']['identifier'], $term['caseType'], 'bound by the case type slug');
+		$this->assertSame(self::json('case-type.json')['caseType'][0]['identifier'], $term['caseType'], 'bound by the case type slug');
 		$this->assertSame('Aw 2012 art. 2.127', $term['legalBasis']);
 		$this->assertSame(20, $term['standardDurationDays']);
 		$this->assertSame('calendarDays', $term['countingMode']);

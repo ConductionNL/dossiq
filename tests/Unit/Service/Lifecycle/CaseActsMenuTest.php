@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testARefusedActIsListedWithItsReasonAndRole(): void {
 		$menu = new CaseActsMenu(gate: $this->gate());
@@ -106,7 +106,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPermittedActCarriesNoReason(): void {
 		$menu = new CaseActsMenu(gate: $this->gate());
@@ -128,7 +128,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-as-a-first-class-record/specs/process-step-configuration/spec.md
+	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
 	public function testTheHalvesAreAskedForTheSignedInHandler(): void {
 		$always = $this->createMock(originalClassName: AlwaysAvailableActs::class);
@@ -163,7 +163,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+	 * @spec openspec/specs/besluitvorming-leaf/spec.md
 	 */
 	public function testAnUnwiredHalfAnswersAnEmptyListRatherThanFailing(): void {
 		$menu = new CaseActsMenu(gate: $this->gate());
@@ -181,7 +181,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-as-a-first-class-record/specs/process-step-configuration/spec.md
+	 * @spec openspec/specs/process-step-configuration/spec.md
 	 */
 	public function testNoSessionAsksForTheEmptyUser(): void {
 		$always = $this->createMock(originalClassName: AlwaysAvailableActs::class);
@@ -202,7 +202,7 @@ class CaseActsMenuTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testArchivingWaitsUntilTheCaseIsEnded(): void {
 		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);

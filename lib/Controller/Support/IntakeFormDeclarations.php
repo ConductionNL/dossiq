@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ use OCA\Dossiq\Kernel\Contracts\IntakeRequirementsInterface;
  * The form half of a case type's intake declaration.
  *
  * @spec openspec/specs/semantic-case-intake/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeFormDeclarations {
 
@@ -44,7 +44,7 @@ class IntakeFormDeclarations {
 	 * @param CaseClassificationInterface    $classification The facets and the access rule.
 	 * @param ClassificationSchemesInterface $schemes        The schemes this instance knows.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeRequirementsInterface $requirements,
@@ -61,7 +61,7 @@ class IntakeFormDeclarations {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/semantic-case-intake/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function formFor(array $caseType): array {
 		$classification = $this->classification->declarationFor(caseType: $caseType);

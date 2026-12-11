@@ -12,7 +12,7 @@
   computes the settled amount and, when the advances exceed it, proposes a
   recovery (draft, for the manager); the dialog only says what came back.
 
-  @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+  @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 -->
 <template>
 	<GrantStepDialog
@@ -97,7 +97,7 @@ export default {
 		 *
 		 * @return {Array<object>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		settlements() {
 			return this.executions.flatMap((execution) => (Array.isArray(execution.settlements) ? execution.settlements : [])
@@ -115,7 +115,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string}>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		settlementOptions() {
 			return this.settlements.map((row) => {
@@ -129,7 +129,7 @@ export default {
 		 *
 		 * @return {object|null}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		selected() {
 			return this.settlements.find((row) => row.id === this.settlementId) ?? null
@@ -140,7 +140,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		canSettle() {
 			return this.selected !== null
@@ -154,7 +154,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		selected() {
 			this.figures = {
@@ -171,7 +171,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		afterLoad() {
 			if (this.settlements.length === 1) {
@@ -186,7 +186,7 @@ export default {
 		 * @param {string} value What the handler typed.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		setFigure(name, value) {
 			this.figures = { ...this.figures, [name]: value }
@@ -197,7 +197,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		async settle() {
 			if (this.canSettle === false) {
@@ -221,7 +221,7 @@ export default {
 		 * @param {object} data The settle route's answer.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/grant-cases-from-application-to-settlement/tasks.md#1.2
+		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		outcomeOf(data) {
 			const settled = formatAmount(data?.determination?.determinedAmount)

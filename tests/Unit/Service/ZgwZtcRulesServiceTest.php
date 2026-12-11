@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/case-types-02-backend-validation/tasks.md#task-ct-12
+ * @spec openspec/changes/archive/2026-06-13-case-types-02-backend-validation/tasks.md#task-ct-12
  */
 
 declare(strict_types=1);
@@ -40,6 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Service\Zgw\ZgwRuleResults
  * @uses   \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Zgw\SchemaFilter
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZtcRulesServiceTest extends TestCase {
 	private ZgwZtcRulesService $svc;
@@ -136,7 +138,7 @@ class ZgwZtcRulesServiceTest extends TestCase {
 	/**
 	 * A zaaktype without status types may be published over ZGW (decision on Q-dossiq-L11-6).
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-zgw-publish-endpoint-guard/specs/zgw-business-rules-compliance/spec.md
+	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 *
 	 * @return void
 	 */

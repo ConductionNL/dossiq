@@ -151,10 +151,10 @@ knows no procedure and no case type.
 
 #### Scenario: Moving a count changes no number
 
-- **GIVEN** a deadline countdown that counted days itself (complaint alerts, the throughput dashboard, a stalled milestone)
+- **GIVEN** a deadline countdown that counted days itself (the throughput dashboard, a stalled milestone)
 - **WHEN** it asks `DayCount` instead
 - **THEN** every count its characterisation test pinned beforehand MUST be unchanged
-- @e2e exclude covered by ComplaintServiceTest, CaseEnricherTest and MilestoneServiceStalledTest
+- @e2e exclude covered by CaseEnricherTest and MilestoneServiceStalledTest
 
 ### Requirement: REQ-TOT-005 — Dwangsom accrual is a derivation, settled at decision time
 

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Reads and declares the one `stoppingRule` of a case.
@@ -83,6 +84,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
+	#[Override]
 	public function forCase(string $caseId): ?array {
 		$schema = $this->settingsService->getConfigValue(self::SCHEMA_KEY);
 		$objectService = $this->settingsService->getObjectService();
@@ -113,6 +115,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
+	#[Override]
 	public function reviewStarted(string $caseId): bool {
 		foreach ($this->reviews->forCase(caseId: $caseId) as $review) {
 			if (($review['relevance'] ?? DocumentRelevance::UNMARKED) !== DocumentRelevance::UNMARKED) {
@@ -137,6 +140,7 @@ class StoppingRules implements StoppingRulesInterface {
 	 *
 	 * @spec openspec/specs/document-review/spec.md#requirement-a-stopping-rule-is-declared-before-review-and-then-fixed-req-wrs-001
 	 */
+	#[Override]
 	public function declare(string $caseId, float $targetRecall, float $confidence, string $userId): array {
 		$this->requireInRange(targetRecall: $targetRecall, confidence: $confidence);
 

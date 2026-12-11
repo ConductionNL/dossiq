@@ -18,7 +18,8 @@
   @spec openspec/specs/zaaktype-versioning/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="t('dossiq', 'Start a new version')"
 		data-testid="case-type-new-version-dialog"
 		@closing="$emit('close')">
@@ -63,20 +64,20 @@
 				{{ t('dossiq', 'Start the draft') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import { caseTypeDialog } from '../mixins/caseTypeDialog.js'
 import { postAndLand } from '../utils/caseTypeDialogs.js'
 
 export default {
 	name: 'CaseTypeNewVersionDialog',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	mixins: [caseTypeDialog],
 

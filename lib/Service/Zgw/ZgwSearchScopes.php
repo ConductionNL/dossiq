@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Zgw;
  * {@see ZgwSearchScope} for why a scope that does not must never be searched.
  *
  * @spec openspec/specs/zgw-api-mapping/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ZgwSearchScopes {
 	/**
@@ -44,7 +44,7 @@ final class ZgwSearchScopes {
 	 * @return ZgwSearchScope|null The scope, or null when it cannot be searched.
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function ofMapping(?array $mappingConfig): ?ZgwSearchScope {
 		if ($mappingConfig === null) {
@@ -68,7 +68,7 @@ final class ZgwSearchScopes {
 	 * @return bool True when both references survive `buildSearchQuery()`'s int cast.
 	 *
 	 * @spec openspec/specs/zgw-api-mapping/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isSearchable(?array $mappingConfig): bool {
 		return $this->ofMapping(mappingConfig: $mappingConfig) !== null;

@@ -116,7 +116,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -236,9 +236,11 @@ export default {
 				0,
 			)
 
-			return t(
+			return n(
 				'dossiq',
+				'The erasure did not finish. {count} record still holds this person.',
 				'The erasure did not finish. {count} records still hold this person.',
+				left,
 				{ count: left },
 			)
 		},
@@ -258,6 +260,7 @@ export default {
 	},
 
 	methods: {
+		n,
 		t,
 
 		/**

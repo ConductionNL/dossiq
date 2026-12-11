@@ -98,6 +98,35 @@ export async function provisioningContext(
 }
 
 /**
+ * Confirm the admin's password on the session this context carries.
+ *
+ * Nextcloud asks for a recent password confirmation before group writes
+ * (`#[PasswordConfirmationRequired]` on provisioning's addGroup, deleteGroup
+ * and addToGroup): a session whose last confirmation is more than 30 minutes
+ * old is answered 403. globalSetup captures the admin session once, so in a
+ * suite longer than that every group write from a spec that runs late failed
+ * (custody-and-handover and case-type-rebind in a 1.1 h b*-c* sweep, green
+ * alone). `POST /login/confirm` stamps the confirmation on the server-side
+ * session, which every context sharing that cookie then carries.
+ *
+ * Harmless on a context without a session: the request logs in with its
+ * credentials and confirms that throwaway session.
+ *
+ * @param api A request context authenticated as the admin.
+ * @return Nothing; throws when the password is refused.
+ */
+export async function confirmSessionPassword(api: APIRequestContext): Promise<void> {
+	const password = process.env.ADMIN_PASSWORD ?? 'admin'
+	const res = await api.post('/index.php/login/confirm', {
+		headers: { 'OCS-APIRequest': 'true' },
+		form: { password },
+	})
+	if (!res.ok()) {
+		throw new Error(`confirming the admin password answered ${res.status()}: ${await res.text()}`)
+	}
+}
+
+/**
  * Create a Nextcloud account if it is not already there.
  *
  * Over the OCS provisioning API rather than `occ`, deliberately. `occ` is

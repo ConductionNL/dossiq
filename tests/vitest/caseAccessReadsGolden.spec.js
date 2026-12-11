@@ -8,7 +8,7 @@
  * a transport failure), grant and refusal rows with their source, the set as
  * of a moment, and the two reads behind the field rules.
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

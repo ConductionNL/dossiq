@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
 const parent = page.config.sideColumn.find((card) => card.id === 'side-case-type-parent')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the parent type card (DqCaseTypeFields)', () => {
 	it('reads the blueprint', () => {

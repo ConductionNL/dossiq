@@ -126,7 +126,7 @@ class DeletionWindowReader {
 	 * @return array<string, mixed>|null The window, or null.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function fromMarker(object $entity): ?array {
 		$marker = $this->marker(entity: $entity);
@@ -152,7 +152,7 @@ class DeletionWindowReader {
 	 *
 	 * @return DateTimeImmutable|null Midnight of that day.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function endsOn(array $marker): ?DateTimeImmutable {
 		$endsOn = trim((string)($marker['destroyableFrom'] ?? ($marker['purgeDate'] ?? '')));

@@ -17,6 +17,11 @@ const ROOT = path.resolve(__dirname, '../..')
 const page = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '89-search.json'), 'utf8')).pages[0]
 
 describe('DqSearchResults', () => {
+	it('finds a document by the text in its file and names the hit (REQ-CRS-09, dossiq#6607)', () => {
+		const documents = page.config.sourceConfig.kinds.find((kind) => kind.id === 'documents')
+		expect(documents).toMatchObject({ schema: 'informatieobject', contentSearch: true, contentNote: 'hit in the content' })
+	})
+
 	it('puts the kind chips on the toolbar row', () => {
 		expect(page.config.quickFilterPlacement).toBe('toolbar')
 	})
@@ -38,7 +43,7 @@ describe('DqSearchResults', () => {
 	})
 
 	it('words the line under a case as the board does, "Zaak 2026-0082" (nextcloud-vue search-subtitle-template)', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		const cases = page.config.sourceConfig.kinds.find((kind) => kind.id === 'cases')
 		expect(cases.subtitleTemplate.startsWith('Case {identifier}')).toBe(true)
 		expect(nl[cases.subtitleTemplate].startsWith('Zaak {identifier}')).toBe(true)
@@ -62,7 +67,7 @@ describe('DqSearchResults', () => {
 	})
 
 	it('names the case type under a found case and wraps long titles (r29, nextcloud-vue search-subtitle-resolve-and-wrap)', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 		const cases = page.config.sourceConfig.kinds.find((kind) => kind.id === 'cases')
 		expect(cases.subtitleTemplate).toBe('Case {identifier} · {caseTypeTitle}')
 		expect(nl[cases.subtitleTemplate]).toBe('Zaak {identifier} · {caseTypeTitle}')

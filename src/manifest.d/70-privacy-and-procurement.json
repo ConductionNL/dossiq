@@ -4,8 +4,19 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "screens-round12-domain-lists",
 		"boards": "DqContracts",
-		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there."
+		"why": "The contracts and suppliers lists the board draws. Contracts are `supplierContract` rows and suppliers are `supplier` rows, both already in the register. The data subject requests list that sat here is a view of the Cases page now (`data-subject-requests`, Ruben, 19 October 2026); /privacy/requests redirects there.",
+		"menuNote": "#6039: Contracts and Suppliers had no menu entry; only an admin reached them through Supplier portal accounts. A Procurement entry for everyone (no permission) opens Contracts, whose tabs lead to Suppliers (REQ-CLM-008, REQ-SUP-008). It sits in the settings foldout beside Case types, not in the main navigation, because the main navigation is the one boards DqSidebar and the example sets draw entry by entry. #6049: the 'Procurement' crumb pointed at Contracts, so on Contracts it went nowhere and on Suppliers sideways to a sibling tab; there is no Procurement level above the tabs, so the list pages carry no parent crumb and the tab strip is the way between them. #6040: a contract could not be opened; ContractDetail is the supplierContract detail page, so a row and View open it (CnPageRenderer finds it by register and schema)."
 	},
+	"menu": [
+		{
+			"id": "ProcurementMenu",
+			"label": "Procurement",
+			"icon": "HandshakeOutline",
+			"route": "Contracts",
+			"section": "settings",
+			"order": 34
+		}
+	],
 	"pages": [
 		{
 			"id": "Contracts",
@@ -16,10 +27,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplierContract",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -47,13 +54,18 @@
 				],
 				"_headerMetaNote": "Board DqContracts: '38 contracten bij 21 leveranciers', every contract and every supplier, not the filtered list's total.",
 				"headerMeta": "{count:contracts} contracts with {count:suppliers} suppliers",
-				"_afterListNote": "Board DqContracts draws the Leveranciers section under the contracts table; the supplier list is its first part.",
+				"_afterListNote": "Board DqContracts draws the Leveranciers section under the contracts table: a heading with a line under it, then the supplier list, the chosen supplier's qualification and its performance side by side (nextcloud-vue list-chooses-the-record-beside-it). The two cards are the supplier page's own, fed the supplier the list chose.",
+				"afterListSection": {
+					"title": "Suppliers",
+					"subtitle": "The supplier register, the qualification with its reminder and the performance that follows from the registers",
+					"columns": "auto"
+				},
 				"afterList": [
 					{
 						"id": "contracts-supplier-list",
 						"type": "record-list",
 						"title": "Supplier list",
-						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its status as a pill, and a way to add a supplier. The board's last delivery and the qualification and performance panels wait on the deliveries and qualification registers (REQ-SUP-004, REQ-SUP-005).",
+						"_note": "Board DqContracts Leveranciers, Leverancierslijst: the supplier register under the contracts, each supplier with its qualification standing (the level, or expired once the qualification lapsed: supplier.qualificationStanding) and its last delivery (the latest supplierDelivery.deliveredAt of the supplier, a row aggregate; left out while it has none), its status as a pill, and a way to add a supplier. A row chooses the supplier whose qualification and performance the two cards beside the list show (REQ-SUP-004, REQ-SUP-005); the first supplier is chosen when the list is read.",
 						"content": {
 							"register": "dossiq",
 							"schema": "supplier",
@@ -65,8 +77,25 @@
 							"limit": 5,
 							"presentation": "rows",
 							"density": "compact",
+							"selects": true,
 							"title": "{legalName}",
-							"meta": "Qualification level: {qualificationStanding}",
+							"aggregates": {
+								"lastDelivery": {
+									"register": "dossiq",
+									"schema": "supplierDelivery",
+									"op": "max",
+									"field": "deliveredAt",
+									"where": {
+										"supplier": "@self.id"
+									}
+								}
+							},
+							"meta": {
+								"parts": [
+									"Qualification level: {qualificationStanding}",
+									"Last delivery: {lastDelivery|date}"
+								]
+							},
 							"valueLabels": {
 								"qualificationStanding": {
 									"unqualified": "not qualified",
@@ -99,6 +128,114 @@
 								"variant": "tertiary"
 							}
 						}
+					},
+					{
+						"id": "contracts-supplier-qualification",
+						"type": "record-list",
+						"title": "Qualification: {legalName}",
+						"_note": "Board DqContracts Kwalificatie: <supplier>: the supplier page card supplier-qualifications, for the supplier the list beside it chose.",
+						"content": {
+							"register": "dossiq",
+							"schema": "supplierQualification",
+							"filter": {
+								"supplier": "@objectId"
+							},
+							"sort": {
+								"field": "validUntil",
+								"dir": "asc"
+							},
+							"limit": 10,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{summary} · valid until {validUntil|date}",
+							"pill": {
+								"field": "validityStanding",
+								"labels": {
+									"valid": "Valid",
+									"expiring": "Expiring soon",
+									"expired": "Expired"
+								},
+								"colorMap": {
+									"valid": "success",
+									"expiring": "warning",
+									"expired": "error"
+								}
+							},
+							"emptyText": "This supplier has not been qualified yet"
+						},
+						"selectionFrom": "contracts-supplier-list"
+					},
+					{
+						"id": "contracts-supplier-performance",
+						"type": "facts",
+						"title": "Performance: {legalName}",
+						"_note": "Board DqContracts Prestaties: <supplier>: the supplier page card supplier-performance, for the supplier the list beside it chose. Klachten counts the KCC contact moments of nature complaint that name the supplier (contactmoment 1.10.0).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/openregister/api/objects/aggregations/dossiq/supplierDelivery/value",
+								"params": {
+									"metrics[0][metric]": "avg",
+									"metrics[0][field]": "onTimePoints",
+									"metrics[1][metric]": "avg",
+									"metrics[1][field]": "deviationPoints",
+									"metrics[2][metric]": "count",
+									"metrics[3][metric]": "avg",
+									"metrics[3][field]": "slaPoints",
+									"filter[supplier]": "@objectId",
+									"filter[deliveredAt][gte]": "@today-365d"
+								}
+							},
+							"fields": [
+								{
+									"label": "Delivered on time",
+									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "Deviations",
+									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "SLA met",
+									"parts": [
+										{ "path": "values.avg_slaPoints", "format": "number", "decimals": 0, "phrase": "{n}%" },
+										{
+											"separator": " ",
+											"parts": [
+												{
+													"countFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true } },
+													"phrase": "{n} breaches",
+													"phraseOne": "1 breach",
+													"phraseZero": "no breaches"
+												},
+												{
+													"firstFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true }, "sort": { "field": "deliveredAt", "dir": "desc" } },
+													"path": "contract",
+													"label": "in contract",
+													"resolve": { "register": "dossiq", "schema": "supplierContract", "labelField": "number" }
+												}
+											]
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "Complaints",
+									"parts": [
+										{
+											"countFrom": { "register": "dossiq", "schema": "contactmoment", "filter": { "supplier": "@objectId", "nature": "complaint" } },
+											"phrase": "{n} via customer contact",
+											"phraseZero": "none via customer contact"
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								}
+							],
+							"footnote": "Derived from the registers (deliveries, SLA breaches, customer contact), not kept separately.",
+							"emptyText": "No deliveries in the last twelve months"
+						},
+						"selectionFrom": "contracts-supplier-list"
 					}
 				],
 				"headerMetaCounts": {
@@ -106,6 +243,24 @@
 					"suppliers": { "register": "dossiq", "schema": "supplier" }
 				},
 				"addLabel": "New contract",
+				"_formNote": "#6044: New contract and Edit asked the bare schema form, its fields in alphabetical order with what the contract is about and who it is with last. The form follows the work: the supplier (picked by legal name, x-label-field on supplierRef), the subject (required), the number, the term, the value, the renewal, the account manager (a Nextcloud user picker, referenceType nextcloud-user) and the status, two columns. The schema's title is Contract, so the dialog reads Create Contract / Edit Contract. termMonths is the register's calculation and supplierName its copy of the supplier's name for search; neither is asked.",
+				"includeFields": ["supplierRef", "subject", "number", "startDate", "endDate", "value", "renewalOption", "renewalWarning", "termReason", "accountManager", "status", "caseRef"],
+				"formSize": "large",
+				"formColumns": 2,
+				"fieldOverrides": {
+					"supplierRef": { "order": 1, "label": "Supplier" },
+					"subject": { "order": 2 },
+					"number": { "order": 3, "label": "Contract number" },
+					"startDate": { "order": 4 },
+					"endDate": { "order": 5 },
+					"value": { "order": 6, "label": "Value (euro)" },
+					"renewalOption": { "order": 7, "label": "Renewal option" },
+					"renewalWarning": { "order": 8, "label": "Renewal warning" },
+					"termReason": { "order": 9 },
+					"accountManager": { "order": 10, "label": "Account manager" },
+					"status": { "order": 11 },
+					"caseRef": { "order": 12, "label": "Procurement case" }
+				},
 				"headerButtons": [
 					{
 						"action": "export",
@@ -117,6 +272,55 @@
 						"label": "New contract",
 						"variant": "primary",
 						"icon": "Plus"
+					}
+				],
+				"_actionsNote": "#6041: a contract in force or running out asks decidiq for a renewal or a termination from its row. The endpoint raises the decision (DecisionRequestedEvent) and only then marks the contract as waiting (renewal-decision / termination-decision, so it shows under Decision needed); decidiq's outcome comes back onto the contract (ContractDecisionOutcomeListener). Without decidiq the actions are not offered, and the endpoint refuses with 503 rather than deciding anything itself.",
+				"actions": [
+					{
+						"id": "contract-request-renewal",
+						"type": "api-call",
+						"label": "Request renewal",
+						"icon": "Autorenew",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "renewal"
+						},
+						"confirm": true,
+						"confirmTitle": "Request renewal",
+						"confirmMessage": "Decidiq is asked to decide on renewing this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request renewal",
+						"successMessage": "The renewal decision is requested in decidiq.",
+						"errorMessage": "The renewal could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
+					},
+					{
+						"id": "contract-request-termination",
+						"type": "api-call",
+						"label": "Request termination",
+						"icon": "FileCancelOutline",
+						"url": "/apps/dossiq/api/contracts/@objectId/decision-request",
+						"method": "POST",
+						"payload": {
+							"kind": "termination"
+						},
+						"confirm": true,
+						"confirmTitle": "Request termination",
+						"confirmMessage": "Decidiq is asked to decide on terminating this contract. The contract shows under Decision needed until the decision is taken.",
+						"confirmLabel": "Request termination",
+						"successMessage": "The termination decision is requested in decidiq.",
+						"errorMessage": "The termination could not be requested.",
+						"visibleWhen": {
+							"appInstalled": "decidiq",
+							"field": "status",
+							"op": "in",
+							"value": ["active", "ending"]
+						}
 					}
 				],
 				"searchPlaceholder": "Search a contract or supplier",
@@ -171,15 +375,18 @@
 						}
 					}
 				],
+				"_columnsWidthNote": "DqContracts: the columns take the board's widths (contract 313, supplier 225, end date 150, status 175), the contract 16 px less because the live table is 1102 px against the board's 1119; value takes the rest (about 129). Split evenly, both names, the status pill and the End date head were cut.",
 				"columns": [
 					{
 						"key": "subject",
 						"label": "Contract",
-						"secondary": "{number}"
+						"secondary": "{number}",
+						"width": "297px"
 					},
 					{
 						"key": "supplierRef",
 						"label": "Supplier",
+						"width": "225px",
 						"widget": "fkResolve",
 						"widgetProps": {
 							"register": "dossiq",
@@ -196,11 +403,13 @@
 					{
 						"key": "endDate",
 						"label": "End date",
-						"formatter": "date"
+						"formatter": "date",
+						"width": "150px"
 					},
 					{
 						"key": "status",
 						"label": "Status",
+						"width": "175px",
 						"widget": "badge",
 						"widgetProps": {
 							"colorMap": {
@@ -235,10 +444,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "supplier",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -291,12 +496,27 @@
 					{
 						"key": "status",
 						"label": "Status",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"active": "success",
+								"inactive": "default",
+								"suspended": "error",
+								"blacklisted": "error"
+							}
+						}
 					},
 					{
 						"key": "qualityStatus",
 						"label": "Quality",
-						"widget": "badge"
+						"widget": "badge",
+						"widgetProps": {
+							"colorMap": {
+								"good": "success",
+								"fair": "warning",
+								"poor": "error"
+							}
+						}
 					}
 				],
 				"defaultSort": [
@@ -324,10 +544,6 @@
 				"showTitle": true,
 				"register": "dossiq",
 				"schema": "qualificationQuestionnaire",
-				"breadcrumb": {
-					"label": "Procurement",
-					"route": "Contracts"
-				},
 				"pageTabs": [
 					{
 						"label": "Contracts",
@@ -378,6 +594,66 @@
 					"showMetadata": true
 				},
 				"documentationUrl": "https://dossiq.conduction.nl"
+			}
+		},
+		{
+			"id": "ContractDetail",
+			"route": "/procurement/contracts/:id",
+			"type": "detail",
+			"title": "Contract",
+			"config": {
+				"register": "dossiq",
+				"schema": "supplierContract",
+				"_note": "#6040, REQ-CLM-008: one contract, with its supplier, term, value and status, the case it belongs to, and its documents in the sidebar's Files tab.",
+				"breadcrumb": {
+					"label": "Contracts",
+					"route": "Contracts"
+				},
+				"titleField": "subject",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"widgets": [
+					{
+						"id": "contract-data",
+						"type": "data",
+						"title": "Contract",
+						"icon": "FileSign",
+						"content": {
+							"title": "Contract",
+							"columns": 2,
+							"include": ["subject", "number", "status", "value", "startDate", "endDate", "termMonths", "termReason", "renewalOption", "renewalWarning", "accountManager"]
+						}
+					},
+					{
+						"id": "contract-links",
+						"type": "facts",
+						"title": "Supplier and case",
+						"icon": "OfficeBuildingOutline",
+						"content": {
+							"fields": [
+								{
+									"label": "Supplier",
+									"path": "supplierRef",
+									"resolve": { "register": "dossiq", "schema": "supplier", "labelField": "legalName" },
+									"route": "SupplierDetail"
+								},
+								{
+									"label": "Case",
+									"path": "caseRef",
+									"resolve": { "register": "dossiq", "schema": "case", "labelField": "title" },
+									"route": "CaseDetail"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{ "id": "1", "widgetId": "contract-data", "gridX": 0, "gridY": 0, "gridWidth": 8, "gridHeight": 5, "showTitle": false },
+					{ "id": "2", "widgetId": "contract-links", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 3 }
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true
+				}
 			}
 		},
 		{
@@ -467,6 +743,8 @@
 									"metrics[1][metric]": "avg",
 									"metrics[1][field]": "deviationPoints",
 									"metrics[2][metric]": "count",
+									"metrics[3][metric]": "avg",
+									"metrics[3][field]": "slaPoints",
 									"filter[supplier]": "@objectId",
 									"filter[deliveredAt][gte]": "@today-365d"
 								}
@@ -474,14 +752,51 @@
 							"fields": [
 								{
 									"label": "Delivered on time",
-									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months"
+									"template": "{values.avg_onTimePoints:number}% of {values.count} deliveries, 12 months",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								},
 								{
 									"label": "Deviations",
-									"template": "{values.avg_deviationPoints:number}% of the deliveries"
+									"template": "{values.avg_deviationPoints:number}% of the deliveries",
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "SLA met",
+									"parts": [
+										{ "path": "values.avg_slaPoints", "format": "number", "decimals": 0, "phrase": "{n}%" },
+										{
+											"separator": " ",
+											"parts": [
+												{
+													"countFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true } },
+													"phrase": "{n} breaches",
+													"phraseOne": "1 breach",
+													"phraseZero": "no breaches"
+												},
+												{
+													"firstFrom": { "register": "dossiq", "schema": "supplierDelivery", "filter": { "supplier": "@objectId", "slaBreached": true }, "sort": { "field": "deliveredAt", "dir": "desc" } },
+													"path": "contract",
+													"label": "in contract",
+													"resolve": { "register": "dossiq", "schema": "supplierContract", "labelField": "number" }
+												}
+											]
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
+								},
+								{
+									"label": "Complaints",
+									"parts": [
+										{
+											"countFrom": { "register": "dossiq", "schema": "contactmoment", "filter": { "supplier": "@objectId", "nature": "complaint" } },
+											"phrase": "{n} via customer contact",
+											"phraseZero": "none via customer contact"
+										}
+									],
+									"when": { "field": "values.count", "op": "gt", "value": 0 }
 								}
 							],
-							"footnote": "Derived from the registers (deliveries), not kept separately.",
+							"footnote": "Derived from the registers (deliveries, SLA breaches, customer contact), not kept separately.",
 							"emptyText": "No deliveries in the last twelve months"
 						}
 					},

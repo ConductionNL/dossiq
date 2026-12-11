@@ -31,6 +31,8 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\MandaatRegistryServiceInterface;
+use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -90,27 +92,76 @@ final class RegistryObjectWrite {
 	 * @spec openspec/specs/mandaat-matrix/spec.md
 	 */
 	public function update(string $schemaConfigKey, string $id): JSONResponse {
-		return $this->persist(schemaConfigKey: $schemaConfigKey, id: $id);
+		// The save is PUT-semantic and upserts: a partial body nulled the fields it left out
+		// (and failed on a required one), a made-up id created a row under that id.
+		$stored = $this->stored(schemaConfigKey: $schemaConfigKey, id: $id);
+		if ($stored === null) {
+			return new JSONResponse(['message' => 'Not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->persist(schemaConfigKey: $schemaConfigKey, id: $id, base: $stored);
 	}//end update()
+
+	/**
+	 * Whether a registry object with this id exists.
+	 *
+	 * @param string $schemaConfigKey Config key naming the schema.
+	 * @param string $id              The id to look for.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/mandaat-matrix/spec.md
+	 */
+	public function exists(string $schemaConfigKey, string $id): bool {
+		return $this->stored(schemaConfigKey: $schemaConfigKey, id: $id) !== null;
+	}//end exists()
+
+	/**
+	 * The stored fields of a registry object, without its identity keys, or null.
+	 *
+	 * @param string $schemaConfigKey Config key naming the schema.
+	 * @param string $id              The id to look for.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function stored(string $schemaConfigKey, string $id): ?array {
+		foreach ($this->registry->list(schemaConfigKey: $schemaConfigKey) as $row) {
+			$rowId = (string)($row['@self']['id'] ?? $row['id'] ?? '');
+			if ($rowId === $id) {
+				unset($row['@self'], $row['id'], $row['uuid']);
+				return $row;
+			}
+		}
+
+		return null;
+	}//end stored()
 
 	/**
 	 * Save a registry object from the request body.
 	 *
 	 * @param string      $schemaConfigKey Config key naming the schema.
 	 * @param string|null $id              Existing id, or null to create.
+	 * @param array       $base            The stored fields the body is laid over (update).
 	 *
 	 * @return JSONResponse The saved object, or an error.
 	 *
 	 * @spec openspec/specs/mandaat-matrix/spec.md
 	 */
-	private function persist(string $schemaConfigKey, ?string $id): JSONResponse {
+	private function persist(string $schemaConfigKey, ?string $id, array $base=[]): JSONResponse {
 		$data = $this->request->getParams();
 		unset($data['_route'], $data['id'], $data['uuid'], $data['@self']);
+		$data = array_merge($base, $data);
 
 		try {
 			$saved = $this->registry->save(schemaConfigKey: $schemaConfigKey, data: $data, id: $id);
 			return new JSONResponse(data: $saved, statusCode: $this->successStatus(id: $id));
 		} catch (RuntimeException $e) {
+			return new JSONResponse(
+				['message' => $e->getMessage()],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		} catch (ValidationException | CustomValidationException $e) {
+			// A body the schema refuses is the caller's mistake, not a server failure.
 			return new JSONResponse(
 				['message' => $e->getMessage()],
 				Http::STATUS_UNPROCESSABLE_ENTITY

@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AssessedDocumentsInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\OutstandingDocumentsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -55,7 +55,7 @@ class DocumentAssessmentController extends Controller {
 	 * @param IRequest             $request     The request.
 	 * @param OutstandingDocumentsInterface $outstanding Names the documents that wait for an assessment.
 	 * @param AssessedDocumentsInterface    $assessed    Lists every document under review with its assessment.
-	 * @param CaseAccessGuardInterface      $guard       Case read access.
+	 * @param CaseAccessQuestionInterface      $guard       Case read access.
 	 * @param IUserSession         $userSession The caller.
 	 * @param IL10N                $l10n        Translates the refusal the dialog shows.
 	 */
@@ -63,7 +63,7 @@ class DocumentAssessmentController extends Controller {
 		IRequest $request,
 		private readonly OutstandingDocumentsInterface $outstanding,
 		private readonly AssessedDocumentsInterface $assessed,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -131,7 +131,7 @@ class DocumentAssessmentController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => 'forbidden', 'message' => $this->l10n->t('You do not have access to this case.')],
 				Http::STATUS_FORBIDDEN

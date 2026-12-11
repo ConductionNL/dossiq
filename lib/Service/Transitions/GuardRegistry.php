@@ -76,7 +76,7 @@ class GuardRegistry {
 	/**
 	 * Whether a date on the case, plus any days of waiting, has been reached.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
 	public const DATE_REACHED = 'dateReached';
 

@@ -74,7 +74,7 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 		test.skip(complaintType === null, `this instance carries no ${IDENTIFIER} case type; the register import that ships it has not run here`)
 	})
 
-	// @e2e openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#scenario-a-complaint-starts-as-a-case-with-its-term
+	// @e2e openspec/specs/complaint-management/spec.md#scenario-a-complaint-starts-as-a-case-with-its-term
 	test('a complaint received on 1 March carries a term ending 12 April and is on the complaint list', async ({ page }) => {
 		expect(complaintType.processingDeadline, 'the default term is six weeks (Awb 9:11 lid 1)').toBe('P42D')
 		expect(String(complaintType.statutoryTermDefinition ?? ''), 'it picks no second term (REQ-CMP-CT-03)').toBe('')
@@ -107,7 +107,7 @@ test.describe('A complaint is a case of the shipped complaint case type', () => 
 		})
 	})
 
-	// @e2e openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#scenario-the-hearing-is-a-session-on-the-case
+	// @e2e openspec/specs/complaint-management/spec.md#scenario-the-hearing-is-a-session-on-the-case
 	test('the handler plans the hearing and a session with the parties is linked to the case', async ({ page }) => {
 		const hearing = ((complaintType.sessions ?? []) as any[]).find((s) => s.key === 'hoorgesprek')
 		expect(hearing, 'the case type declares the hearing as a session').toBeTruthy()

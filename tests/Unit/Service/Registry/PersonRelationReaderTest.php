@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+ * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
  */
 
 declare(strict_types=1);

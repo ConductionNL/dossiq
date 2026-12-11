@@ -61,7 +61,7 @@ interface PackageInstallerInterface {
 	 *
 	 * @return array<int, array{id: string, title: string, version: string, summary: string, install: string, installed: string, valid: bool}>
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function catalogue(): array;
 
@@ -77,7 +77,7 @@ interface PackageInstallerInterface {
 	 *         written, skipped and refreshed counts and the ids of the kept rows
 	 *         when installed.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function install(string $id): array;
 
@@ -101,7 +101,7 @@ interface PackageInstallerInterface {
 	 *
 	 * @return self The installer.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function fromRoot(string $root): self;
 
@@ -118,7 +118,7 @@ interface PackageInstallerInterface {
 	 *
 	 * @return array<string, mixed> As install().
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function installOverLocalChanges(string $id): array;
 }//end interface

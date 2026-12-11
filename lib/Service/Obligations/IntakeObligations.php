@@ -298,7 +298,7 @@ class IntakeObligations {
 	 *
 	 * @return int How many obligations were placed.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function placeAs(string $caseId, array $case): int {
 		$kinds  = $this->kinds->kindsOf(case: $case);
@@ -454,7 +454,7 @@ class IntakeObligations {
 	 *
 	 * @return bool False when a withdrawal could not be written.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function applyUnmetRule(array $case, string $kind, string $obligationId, string $reason): bool {
 		$rule = (string)($this->kinds->kindsOf(case: $case)[$kind]['whenUnmet'] ?? ObligationDeclaration::WHEN_UNMET_STAY);

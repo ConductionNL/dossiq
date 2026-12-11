@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCompletenessInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -51,7 +51,7 @@ class CaseCompletenessController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest               $request       The request.
-	 * @param CaseAccessGuardInterface        $caseAccess    Whether the caller may read the case.
+	 * @param CaseAccessQuestionInterface        $caseAccess    Whether the caller may read the case.
 	 * @param CaseCompletenessInterface       $completeness  Reads the case and ticks its items.
 	 * @param IUserSession           $userSession   The caller.
 	 * @param LoggerInterface        $logger        Logs a failed read.
@@ -60,7 +60,7 @@ class CaseCompletenessController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly CaseCompletenessInterface $completeness,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -84,12 +84,12 @@ class CaseCompletenessController extends Controller {
 			return new JSONResponse(['message' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not read this case.'], Http::STATUS_FORBIDDEN);
 		}
 
 		try {
-			$answer = $this->completeness->forCase(caseId: $caseId, user: $user);
+			$answer = $this->completeness->forCase(caseId: $caseId);
 			if ($answer === null) {
 				return new JSONResponse(['message' => 'Case not found.'], Http::STATUS_NOT_FOUND);
 			}

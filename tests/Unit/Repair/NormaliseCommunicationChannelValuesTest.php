@@ -159,6 +159,34 @@ class NormaliseCommunicationChannelValuesTest extends TestCase {
 	}//end testStoredValuesBecomeSlugsAndKeepWhatTheyHeld()
 
 	/**
+	 * A case without an id cannot be written, so it is skipped and does not hold the gate open.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutAnIdIsSkipped(): void {
+		$objects = $this->runStep(cases: [['communicationChannel' => 'Brief'], ['id' => 'c-2', 'communicationChannel' => 'Brief']]);
+
+		$this->assertSame(['c-2' => ['communicationChannel' => 'post', 'communicationChannelSource' => 'Brief']], $objects->patches);
+		$this->assertSame(NormaliseCommunicationChannelValues::DONE_VERSION, $this->config[NormaliseCommunicationChannelValues::DONE_KEY]);
+	}//end testACaseWithoutAnIdIsSkipped()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new NormaliseCommunicationChannelValues(
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			channels: new CommunicationChannel(),
+			logger: new NullLogger()
+		);
+
+		$this->assertSame('Turn every Dossiq case communication channel into a channel slug', $step->getName());
+	}//end testTheStepNamesItself()
+
+	/**
 	 * A case that cannot be written keeps the gate open for the next run, and
 	 * a finished run is not repeated.
 	 *

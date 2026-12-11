@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ namespace OCA\Dossiq\Service\Transitions;
 
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCP\IL10N;
+use Override;
 
 /**
  * Holds a transition until a day on the case has been reached.
@@ -41,7 +42,7 @@ use OCP\IL10N;
  * before an award becomes final, any wait a case type declares on one of
  * its date fields.
  *
- * @spec openspec/changes/tenders-run-on-the-tender-case-type
+ * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
  */
 class DateReachedGuard implements GuardEvaluatorInterface {
 
@@ -66,8 +67,9 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult Passed once the day is reached.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$field = (string)($guardConfig['field'] ?? '');
 		if ($field === '') {
@@ -125,7 +127,7 @@ class DateReachedGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return mixed The value, or null.
 	 *
-	 * @spec openspec/changes/tenders-run-on-the-tender-case-type
+	 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type
 	 */
 	private function valueOf(array $case, string $field): mixed {
 		if (isset($case[$field]) === true) {

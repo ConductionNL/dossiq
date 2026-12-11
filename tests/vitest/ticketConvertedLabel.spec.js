@@ -6,7 +6,7 @@
  * status `converted`; the ticket lists name it in words, as a handled state,
  * instead of printing the raw code.
  *
- * @spec openspec/changes/ticket-converted-label/specs/contact-tickets/spec.md#requirement-a-converted-ticket-is-named-in-words
+ * @spec openspec/specs/contact-tickets/spec.md#requirement-a-converted-ticket-is-named-in-words
  */
 
 import fs from 'fs'
@@ -14,7 +14,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * Every ticket status pill (one with the pipelinq `resolved` label).

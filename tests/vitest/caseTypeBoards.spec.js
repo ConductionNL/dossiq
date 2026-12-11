@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -11,6 +12,7 @@
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
+import { followedRow } from '@conduction/nextcloud-vue/src/utils/widgetSelection.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
@@ -34,7 +36,7 @@ const idsOf = (entry) => entry.widgetIds || [entry.widgetId]
 describe('the case type tab strip (REQ-CTB-1)', () => {
 	it('reads as the board', () => {
 		expect(tabs.filter((entry) => !entry.overflow).map((entry) => entry.id)).toEqual([
-			'overview', 'fields', 'statuses', 'phases', 'rules', 'rights', 'privacy', 'translations', 'versions', 'history',
+			'overview', 'fields', 'statuses', 'phases', 'rules', 'priority', 'rights', 'privacy', 'translations', 'versions', 'history',
 		])
 	})
 
@@ -51,9 +53,10 @@ describe('the case type tab strip (REQ-CTB-1)', () => {
 })
 
 describe('Phases and tasks (REQ-CTB-2)', () => {
-	it('holds the board\'s five cards, in order', () => {
+	it('holds the board\'s cards, in order', () => {
 		expect(idsOf(tab('phases'))).toEqual([
-			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages', 'case-type-milestones',
+			'case-type-phase-board', 'case-type-variants', 'case-type-terms-written', 'case-type-messages',
+			'case-type-advice-types', 'case-type-handling', 'case-type-portal-reach', 'case-type-reusable-steps', 'case-type-milestones',
 		])
 	})
 
@@ -82,6 +85,36 @@ describe('Phases and tasks (REQ-CTB-2)', () => {
 		for (const entry of tabs) {
 			expect(idsOf(entry), entry.id).not.toContain('case-type-workflow-editor')
 		}
+	})
+})
+
+describe('Priority (DqCaseTypePriority)', () => {
+	it('holds the case type matrix cells and the defaults at creation', () => {
+		expect(idsOf(tab('priority'))).toEqual(['case-type-priority-matrix', 'case-type-priority-defaults', 'case-type-priority-raise', 'case-type-priority-levels'])
+	})
+
+	it('edits priorityMatrix as cells of impact, urgency and priority', () => {
+		const matrix = widget('case-type-priority-matrix')
+		expect(matrix.type).toBe('field-list')
+		expect(matrix.content.field).toBe('priorityMatrix')
+		expect(matrix.content.columns.map((column) => column.path)).toEqual(['impact', 'urgency', 'priority'])
+		expect(matrix.content.add.fields.map((field) => field.key)).toEqual(['impact', 'urgency', 'priority'])
+		const schema = readJson('lib', 'Settings', 'dossiq_register.json').components.schemas.caseType.properties.priorityMatrix.items.properties
+		for (const field of matrix.content.add.fields) {
+			expect(field.options.map((option) => option.value)).toEqual(schema[field.key].enum)
+		}
+	})
+
+	it('words the instance term-raise rule from its endpoint', () => {
+		const raise = widget('case-type-priority-raise')
+		expect(raise.type).toBe('facts')
+		expect(raise.content.source.url).toBe('/apps/dossiq/api/priority/raise-rule')
+		expect(raise.content.rowsPath).toBe('rows')
+		expect(widget('case-type-priority-levels').content.rowsPath).toBe('levels')
+	})
+
+	it('shows the defaults a case starts with', () => {
+		expect(widget('case-type-priority-defaults').content.include).toEqual(['defaultImpact', 'defaultUrgency'])
 	})
 })
 
@@ -141,7 +174,7 @@ describe('card header actions (nextcloud-vue widget-header-actions)', () => {
 		['case-type-terms-written', 'Edit', 'properties'],
 	])('%s carries %s, opening the %s tab', (id, label, tabId) => {
 		expect(widget(id).headerActions).toEqual([
-			expect.objectContaining({ label, action: { type: 'navigate', target: `/settings/case-types/@objectId#${tabId}` } }),
+			expect.objectContaining({ label, action: { type: 'open-tab', tab: tabId } }),
 		])
 		expect(tab(tabId)).toBeTruthy()
 	})
@@ -181,8 +214,21 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 			widget: 'case-type-fields-editor',
 			register: 'dossiq',
 			schema: 'propertyDefinition',
-			when: { field: 'enumValues', op: 'notEmpty' },
+			when: [
+				{ field: 'enumValues', op: 'notEmpty' },
+				{ field: 'conceptScheme', op: 'notEmpty' },
+			],
 		})
+	})
+
+	it('follows a field whose options come from a concept scheme as well as one with its own options (nextcloud-vue follows-when-any-of)', () => {
+		const text = { id: 't', name: 'note', propertyType: 'string' }
+		const scheme = { id: 's', name: 'kind', propertyType: 'string', conceptScheme: 'bouwwerken' }
+		const own = { id: 'o', name: 'size', propertyType: 'enum', enumValues: ['S', 'M'] }
+		expect(followedRow({ rows: [text, scheme, own] }, card.follows)).toBe(scheme)
+		expect(followedRow({ rows: [text, own] }, card.follows)).toBe(own)
+		expect(followedRow({ rows: [text], selected: text }, card.follows)).toBeNull()
+		expect(followedRow({ rows: [text, scheme], selected: scheme }, card.follows)).toBe(scheme)
 	})
 
 	it('lists the options and adds one as a plain value', () => {
@@ -190,6 +236,17 @@ describe('the choice list beside Fields (DqCaseTypeFields, nextcloud-vue side-ca
 		expect(card.content.field).toBe('enumValues')
 		expect(card.content.add).toEqual(expect.objectContaining({ label: 'Add option', scalar: true, unique: true }))
 		expect(card.content.add.fields).toEqual([{ key: 'value', label: 'Option', required: true }])
+	})
+
+	it('switches the source of the options between its own list and a concept scheme (Bron van de opties)', () => {
+		const source = card.content.source
+		expect(card.content.variant).toBe('options')
+		expect(source.field).toBe('conceptScheme')
+		expect([source.label, source.ownLabel, source.schemeOptionLabel]).toEqual(['Source of the options', 'Own list', 'Concept list'])
+		expect(source.schemes).toEqual(expect.objectContaining({ path: 'results', valuePath: 'uri', labelPath: 'title' }))
+		expect(source.schemes.url).toMatch(/^\/apps\/openregister\/api\/objects\/vocabulary\/conceptScheme/)
+		expect(source.concepts.url).toBe('/apps/openregister/api/vocabulary/options?scheme={value}')
+		expect(source.concepts.codePath).toBe('notation')
 	})
 
 	it('sits above the parent type card', () => {

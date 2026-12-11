@@ -8,7 +8,7 @@
  * runtime, the server delta with the case-type views was thrown away and
  * `/cases?savedView=default:complaints` opened All cases, unfiltered.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-complaint-is-a-case-of-the-shipped-complaint-case-type-req-cmp-ct-01
  */
 
 import fs from 'fs'

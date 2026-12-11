@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * A person linked to a case, projected onto the case's `role` records.
@@ -75,6 +76,7 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
 	 */
+	#[Override]
 	public function project(array $link): string {
 		$caseId = trim((string)($link['objectUuid'] ?? ''));
 		$personUid = trim((string)($link['contactUid'] ?? ''));
@@ -156,6 +158,7 @@ class CaseRoleProjection implements CaseRoleProjectionInterface {
 	 *
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-req-poc-001-a-person-linked-to-a-case-shall-become-a-role-record-on-that-case
 	 */
+	#[Override]
 	public function retire(array $link): bool {
 		$caseId = trim((string)($link['objectUuid'] ?? ''));
 		$personUid = trim((string)($link['contactUid'] ?? ''));

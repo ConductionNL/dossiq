@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseActionsController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseCopyService;
 use OCA\Dossiq\Service\Flow\CaseFlowActions;
 use OCP\AppFramework\Http;
@@ -64,9 +64,9 @@ class CaseActionsControllerTest extends TestCase {
 	/**
 	 * The per-case guard.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session.
@@ -97,7 +97,7 @@ class CaseActionsControllerTest extends TestCase {
 	protected function setUp(): void {
 		$this->copyService = $this->createMock(CaseCopyService::class);
 		$this->flowActions = $this->createMock(CaseFlowActions::class);
-		$this->guard = $this->createMock(CaseAccessGuard::class);
+		$this->guard = $this->createMock(CaseAccessQuestion::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->request = $this->createMock(IRequest::class);
 
@@ -147,7 +147,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCopyIsRefusedWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->copyService->expects($this->never())->method('copy');
 
 		$response = $this->controller()->copy(caseId: 'case-1');
@@ -161,7 +161,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlanIsRefusedWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->flowActions->expects($this->never())->method('plan');
 
 		$response = $this->controller()->plan(caseId: 'case-1');
@@ -175,7 +175,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReadsAreRefusedWithoutReadAccess(): void {
-		$this->guard->method('hasCaseReadAccess')->willReturn(false);
+		$this->guard->method('allowsRead')->willReturn(false);
 		$this->flowActions->expects($this->never())->method('startableFlows');
 		$this->flowActions->expects($this->never())->method('planned');
 
@@ -192,7 +192,7 @@ class CaseActionsControllerTest extends TestCase {
 	public function testEveryGestureNeedsASession(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$this->guard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->guard->expects($this->never())->method('allowsHandle');
 
 		$controller = new CaseActionsController(
 			'dossiq',
@@ -215,7 +215,7 @@ class CaseActionsControllerTest extends TestCase {
 	 */
 	public function testTheGuardIsAskedWithTheRoutesCaseAndTheSessionUser(): void {
 		$seen = [];
-		$this->guard->method('hasCaseMutationAccess')->willReturnCallback(
+		$this->guard->method('allowsHandle')->willReturnCallback(
 			function (string $caseId, IUser $user) use (&$seen): bool {
 				$seen = [$caseId, $user->getUID()];
 
@@ -234,7 +234,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCopyForwardsTheTitleAndTheDocumentsFlag(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$seen = [];
 		$this->copyService->method('copy')->willReturnCallback(
 			function (string $caseId, array $options) use (&$seen): array {
@@ -259,7 +259,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDocumentsFlagReadsAStringFalseAsFalse(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->params['documents'] = 'false';
 		$seen = false;
 		$this->copyService->method('copy')->willReturnCallback(
@@ -282,7 +282,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlanRunsAsTheSessionUser(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$seen = '';
 		$this->flowActions->method('plan')->willReturnCallback(
 			function (string $caseId, string $caseTypeId, string $date, string $title, string $uid) use (&$seen): array {
@@ -304,7 +304,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalCarriesItsCodeAndStatus(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->copyService->method('copy')->willThrowException(new RuntimeException('case_not_found'));
 
 		$response = $this->controller()->copy(caseId: 'case-1');
@@ -320,7 +320,7 @@ class CaseActionsControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvalidPlanDateIsABadRequest(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flowActions->method('plan')->willThrowException(new RuntimeException('invalid_date'));
 
 		$response = $this->controller()->plan(caseId: 'case-1');
@@ -335,10 +335,10 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStopSeriesIsRefusedWithoutMutationAccess(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(false);
+		$this->guard->method('allowsHandle')->willReturn(false);
 		$this->flowActions->expects($this->never())->method('stopSeries');
 
 		$response = $this->controller()->stopSeries(caseId: 'case-1', flowId: 'flow-1');
@@ -352,10 +352,10 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStopSeriesCarriesTheRouteAndTheSessionUser(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$seen = [];
 		$this->flowActions->method('stopSeries')->willReturnCallback(
 			function (string $caseId, string $flowId, string $uid) use (&$seen): array {
@@ -378,10 +378,10 @@ class CaseActionsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/planned-case-series/specs/workflow-definition-engine/spec.md
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
 	 */
 	public function testStoppingAnUnknownSeriesIsNotFound(): void {
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flowActions->method('stopSeries')->willThrowException(new RuntimeException('case_not_found'));
 
 		$response = $this->controller()->stopSeries(caseId: 'case-1', flowId: 'flow-9');

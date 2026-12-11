@@ -44,8 +44,9 @@ A case created from an electronic submission SHALL trigger an
 ontvangstbevestiging without a person acting, per Awb 4:3a. The trigger
 SHALL be a declaration on the case type and SHALL NOT be a step in a
 workflow definition. A case type SHALL declare which intake channels owe
-an acknowledgement, defaulting to every electronic channel. A case created
-by hand SHALL NOT owe one unless the case type says so.
+an acknowledgement, defaulting to every electronic channel: `email`,
+`website`, `forms` and `zgw-api`. A case created by hand SHALL NOT owe one
+unless the case type says so.
 
 #### Scenario: an aanvraag arrives through the portal
 @e2e tests/e2e/ontvangstbevestiging.spec.ts
@@ -70,6 +71,7 @@ by hand SHALL NOT owe one unless the case type says so.
 - **THEN** no ontvangstbevestiging SHALL be sent
 
 #### Scenario: a case type cannot silently lose the duty
+@e2e exclude a warning in the publish response, with no screen of its own; covered by `tests/Unit/Service/CaseTypeAcknowledgementTest.php::testSwitchingTheDutyOffWarnsAndNamesTheArticle`
 
 - **GIVEN** a case type whose acknowledgement declaration is removed
 - **WHEN** it is published
@@ -355,7 +357,6 @@ A case type's `acknowledgement` declaration MAY set `emailCopy: true`. When it d
 - **GIVEN** a case type that declares `emailCopy` and a case without an e-mail address
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** the duty is met and the copy is recorded as not sent
-
 
 ### Requirement: A case records when it arrived and when its clock starts (REQ-TERM-040)
 
@@ -658,3 +659,90 @@ of which the case schema declares. The Woo case type SHALL declare `wooRequest.v
 - **GIVEN** the same case on a case type that declares no `addressFields`
 - **WHEN** the acknowledgement is attempted
 - **THEN** it SHALL be refused with `acknowledgement-no-address`
+
+### Requirement: A declared moment without a case-type template gets the instance text (REQ-NTX-002)
+
+When a case reaches a status change or a decision, and its case type has no active e-mail message template on that
+moment, the system SHALL send the instance-wide notice text for that moment to the applicant, but only when the case
+type declares the moment in its notification moments (status-changed, case-decided) and has it switched on. A case type
+that has its own template on the moment SHALL send its template and not the instance text. A case type that does not
+declare the moment SHALL send nothing. The instance text SHALL go out once per case, moment and occurrence, and SHALL be
+recorded on the case's public timeline.
+
+#### Scenario: the case type's template wins
+
+- **GIVEN** a case type with an active e-mail template on status-changed that also declares status-changed
+- **WHEN** a case of that type moves to another status
+- **THEN** the template is sent and the instance text is not
+
+#### Scenario: a declared moment without a template
+
+- **GIVEN** a case type without a template on status-changed that declares status-changed, switched on
+- **WHEN** a case of that type moves to another status
+- **THEN** the applicant is sent the instance status-change text once for that status entry
+
+#### Scenario: an undeclared moment
+
+- **GIVEN** a case type without a template on decision-made that does not declare case-decided
+- **WHEN** a decision is added to a case of that type
+- **THEN** nothing is sent to the applicant
+
+#### Scenario: a declared moment switched off
+
+- **GIVEN** a case type that declares status-changed with enabled false and has no template on it
+- **WHEN** a case of that type moves to another status
+- **THEN** nothing is sent to the applicant
+
+### Requirement: A Forms submission owes an acknowledgement by default (REQ-TERM-020)
+
+A case that comes in through a Nextcloud Forms form (`intakeChannel`
+`forms`) SHALL owe an acknowledgement by default (decision 236). A case type
+SHALL be able to switch that off by naming its own `intakeChannels` list
+without `forms`; the channels it does name SHALL keep owing one.
+
+#### Scenario: a request arrives through a Nextcloud Forms form
+@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnElectronicIntakeIsConfirmedOnceAndRecorded` (data set "a Nextcloud Forms form") and `tests/Unit/Service/CaseTypeAcknowledgementTest.php::testAFormsCaseOwesOneUnlessTheCaseTypeSwitchesItOff`
+
+- **GIVEN** a case type that declares nothing about its acknowledgement, bound to a Nextcloud Forms form
+- **WHEN** somebody submits the form with their e-mail address
+- **THEN** one ontvangstbevestiging SHALL be sent to that address
+- **AND** a second run for the same case SHALL send nothing
+
+#### Scenario: a case type switches the forms acknowledgement off
+@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeSwitchesTheFormsAcknowledgementOff`
+
+- **GIVEN** a case type whose `acknowledgement.intakeChannels` names `email`, `website` and `zgw-api`
+- **WHEN** a case of that type comes in through a Nextcloud Forms form
+- **THEN** no ontvangstbevestiging SHALL be sent
+- **AND** a case of that type from the portal SHALL still get one
+
+### Requirement: The acknowledgement is sent once and never to a draft (REQ-TERM-020)
+
+The acknowledgement SHALL be sent once per case, at the moment the case is
+received. A draft SHALL NOT be acknowledged: not when it is first saved and
+not by a job that reaches it while it is still a draft. Sending the draft
+SHALL queue the acknowledgement once (decisions 180 and 227).
+
+#### Scenario: a draft is acknowledged when it is sent, not when it is saved
+@e2e exclude a draft is saved and sent through the portal, which the dossiq e2e rig does not run; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent` and `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels`
+
+- **GIVEN** a draft case
+- **WHEN** it is saved, or a queued acknowledgement reaches it
+- **THEN** nothing SHALL be sent and nothing SHALL be recorded on the case
+- **WHEN** the draft is sent
+- **THEN** one ontvangstbevestiging SHALL be queued
+
+### Requirement: An address that fails validation gets no acknowledgement (REQ-TERM-020)
+
+An address
+that fails validation SHALL NOT be handed to a transport; a case with no
+valid address SHALL refuse as a case without an address and SHALL record
+the notice as not sent.
+
+#### Scenario: an address that fails validation gets no mail
+@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnAddressThatFailsValidationIsNeverMailed`
+
+- **GIVEN** a forms case whose e-mail answer reads `jan at example`
+- **WHEN** the acknowledgement runs
+- **THEN** no transport SHALL be called
+- **AND** the case SHALL record the notice as not sent, with the duty not met

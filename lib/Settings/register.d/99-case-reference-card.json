@@ -1,0 +1,20 @@
+{
+  "_note": "case-reference-card (or-11 HANDOFF 5 Dec 2026, openregister platform-reference-provider 3.1): a link to a case pasted in Talk, Text or Deck unfurls as a card drawn by OpenRegister's ObjectReferenceProvider from the schema's x-openregister-card. The case card shows its title, then the case number, the deadline and the handler. Summary rows are labelled by OpenRegister with the property name (ucfirst), so only properties whose name reads as a label and whose value is text are summarised (status, case type and requester hold uuids). The icon stays the schema's own. Dossiq registers no reference provider; no other schema declares a card. case moves to 1.81.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.81.0",
+        "configuration": {
+          "x-openregister-card": {
+            "titleProperty": "title",
+            "summary": ["identifier", "deadline", "assignee"]
+          }
+        }
+      }
+    }
+  }
+}

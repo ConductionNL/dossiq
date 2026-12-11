@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/payout-goes-through-finance/specs/payout/spec.md
+ * @spec openspec/specs/payout/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\PayoutController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Money\PayoutService;
 use OCA\Dossiq\Service\Support\OwningCaseResolver;
 use OCP\AppFramework\Http;
@@ -56,9 +56,9 @@ class PayoutControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$owning = $this->createMock(OwningCaseResolver::class);
 		$owning->method('resolveVia')->willReturn($caseId);
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseMutationAccess')->willReturn($mayMutate);
-		$guard->expects($this->never())->method('hasCaseReadAccess');
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsHandle')->willReturn($mayMutate);
+		$guard->expects($this->never())->method('allowsRead');
 
 		return new class('dossiq', $this->createMock(IRequest::class), $payouts, $session, $guard, $owning, $body) extends PayoutController {
 			/**
@@ -66,7 +66,7 @@ class PayoutControllerTest extends TestCase {
 			 * @param IRequest $request Request.
 			 * @param PayoutService $payouts Payouts.
 			 * @param IUserSession $userSession Session.
-			 * @param CaseAccessGuard $caseAccess Guard.
+			 * @param CaseAccessQuestion $caseAccess Guard.
 			 * @param OwningCaseResolver $owningCase Resolver.
 			 * @param array<string, mixed> $body The body this request carries.
 			 */
@@ -75,7 +75,7 @@ class PayoutControllerTest extends TestCase {
 				IRequest $request,
 				PayoutService $payouts,
 				IUserSession $userSession,
-				CaseAccessGuard $caseAccess,
+				CaseAccessQuestion $caseAccess,
 				OwningCaseResolver $owningCase,
 				private readonly array $body,
 			) {

@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Queue\Source\RegisterBackedSource
  * @uses \OCA\Dossiq\Service\Queue\QueueItem
  * @uses \OCA\Dossiq\Service\Queue\Source\WaitingRequestRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class AdviceQueueRowsTest extends TestCase {
 

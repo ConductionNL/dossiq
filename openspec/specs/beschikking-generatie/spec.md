@@ -153,7 +153,8 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 - **WHEN** the state transitions to `verzonden`
 - **THEN** `bezwaarTermijnEindDatum` SHALL be calculated as `2026-05-14` (6 weeks later)
 - **AND** `herinneringDatum` SHALL be set to `2026-05-07` (1 week before end)
-- **AND** a `BezwaarTrigger` object SHALL be created with `archiefTriggerActief: true` and `archiefDatum: 2026-05-15`
+- **AND** the decision's remedy term SHALL be bound and run on the case, its breach archiving the decision
+- **AND** no `bezwaarTrigger` object SHALL be created; that record and its own timer are retired
 
 #### Scenario: Received bezwaarschrift is linked to the decision
 
@@ -161,7 +162,7 @@ The system SHALL automatically start a 6-week bezwaar term (per Awb art. 6:7) on
 - **WHEN** the bezwaar-system processes the input
 - **THEN** the original beschikking's `bezwaarOntvangen` flag SHALL be set to `true`
 - **AND** the `bezwaarZaakId` SHALL be recorded
-- **AND** the archival trigger SHALL be disabled (to prevent archival while bezwaar is pending)
+- **AND** the remedy term SHALL be completed, so the decision is not archived while the bezwaar is pending
 
 ### Requirement: Archiefoverdracht met TMLO/MDTO-metadata (REQ-BES-007)
 
@@ -295,7 +296,7 @@ Beschikking templates in Docudesk SHALL be versioned with an effective date (`in
 
 ### Requirement: Data Model for Beschikking (REQ-BES-011)
 
-The Dossiq register SHALL define the `beschikking`, `stateMachineLog`, `bezwaarTrigger`, and
+The Dossiq register SHALL define the `beschikking`, `stateMachineLog` and
 `mandateArrangement` entities with all required properties, constraints, and relations per the
 data model in design.md.
 
@@ -601,3 +602,43 @@ A decision template SHALL be able to name a vendor engine (SmartDocuments or Xen
 - **WHEN** the handler generates the decision
 - **THEN** generation SHALL fail with "Xential is niet bereikbaar" and no document SHALL be stored
 - @e2e exclude the vendor is an external system; asserted in PHPUnit on the adapter
+
+### Requirement: The beschikking lifecycle is declared on the register (REQ-BES-014)
+
+The beschikking schema SHALL declare its states, its permitted transitions, the fields each state freezes and the states that refuse delete in `x-openregister-lifecycle`, and `supersededBy` SHALL be declared `immutable`, so OpenRegister refuses an undeclared move, a content edit after signing, a second successor pointer and a delete of a signed beschikking on every route. dossiq SHALL hold no copy of these rules: it asks OpenRegister which moves a beschikking may make before a side effect, and answers OpenRegister's refusals with its own 409.
+
+#### Scenario: A content edit through the object API is refused by the declaration
+
+- **GIVEN** a beschikking stored with status `signed`
+- **WHEN** an administrator writes `rationale` through OpenRegister's object API
+- **THEN** the write SHALL be refused naming `rationale` and the signed state
+- **AND** the stored `rationale` SHALL be unchanged
+- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
+
+#### Scenario: A process event is still written
+
+- **GIVEN** a beschikking stored with status `signed`
+- **WHEN** `dispatch` is written through OpenRegister's object API
+- **THEN** the write SHALL succeed
+- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
+
+#### Scenario: An undeclared move is refused
+
+- **GIVEN** a beschikking stored with status `signed`
+- **WHEN** `currentStatus` is written as `archived`
+- **THEN** the write SHALL be refused and the status SHALL stay `signed`
+- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
+
+#### Scenario: The successor pointer is written once
+
+- **GIVEN** a beschikking whose `supersededBy` holds a value
+- **WHEN** a different value is written
+- **THEN** the write SHALL be refused
+- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
+
+#### Scenario: A signed beschikking refuses delete on the register
+
+- **GIVEN** a beschikking stored with status `signed`
+- **WHEN** it is deleted through OpenRegister's object API, soft or permanently
+- **THEN** the delete SHALL be refused with 409 and the successor message, and the beschikking SHALL remain
+- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}

@@ -35,7 +35,9 @@ use OCA\Dossiq\Listener\CasePlanProjectionListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\DeadlineCaseCreatedListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
+use OCA\Dossiq\Listener\ContractDecisionOutcomeListener;
 use OCA\Dossiq\Listener\DecisionConcludedListener;
+use OCA\Dossiq\Listener\MandatoryAdviceOnReceiptListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -111,7 +113,7 @@ class WorkflowListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retire-cmmn-caseplanstate/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
+	 * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
 	 */
 	private function registerCasePlanListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -260,6 +262,16 @@ class WorkflowListenerRegistrar {
 			event: self::DRAFT_SENT_EVENT,
 			listener: AcknowledgementOnCreateListener::class
 		);
+		// The mandatory advice requests of the case type are placed at the
+		// same moment, queued for the same reason (case-type-advice-types).
+		$context->registerEventListener(
+			event: ObjectCreatedEvent::class,
+			listener: MandatoryAdviceOnReceiptListener::class
+		);
+		$context->registerEventListener(
+			event: self::DRAFT_SENT_EVENT,
+			listener: MandatoryAdviceOnReceiptListener::class
+		);
 	}//end registerAcknowledgementListeners()
 
 	/**
@@ -300,6 +312,8 @@ class WorkflowListenerRegistrar {
 			}
 
 			$context->registerEventListener(event: $event, listener: DecisionConcludedListener::class);
+			// #6041: a contract's renewal or termination outcome goes back onto the contract.
+			$context->registerEventListener(event: $event, listener: ContractDecisionOutcomeListener::class);
 		}
 	}//end registerDecisionListeners()
 }//end class

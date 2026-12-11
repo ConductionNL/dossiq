@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md
+ * @spec openspec/specs/kcc-routing/spec.md
  */
 
 declare(strict_types=1);
@@ -224,7 +224,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testOneSubmissionOpensACaseInEachDeclaredDepartment(): void {
 		$result = $this->fanOut()->submit(
@@ -248,7 +248,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testEachCaseNamesTheSubmission(): void {
 		$this->fanOut()->submit(
@@ -292,7 +292,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testTheCasesKnowAboutEachOther(): void {
 		$this->fanOut()->submit(
@@ -314,7 +314,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testTheSiblingsAreTiedWithTheSymmetricRelation(): void {
 		$result = $this->fanOut()->submit(
@@ -336,7 +336,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testEachCaseCarriesOnlyItsOwnDepartment(): void {
 		$this->fanOut()->submit(
@@ -358,7 +358,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testAFailedDestinationIsReportedAndTheOthersAreCreated(): void {
 		$this->store->retiredCaseType = 'ct-handhaving';
@@ -392,7 +392,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-routing-note/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-case-keeps-a-note-of-its-last-routing-event
 	 */
 	public function testEveryCaseOfASplitNamesItsSiblings(): void {
 		$this->fanOut()->submit(formCaseTypeId: 'ct-melding', submission: ['title' => 'Lantaarnpaal'], submissionId: 'sub-1');
@@ -406,7 +406,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testADisabledDestinationOpensNoCase(): void {
 		$this->caseType = [
@@ -432,7 +432,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testAFormWithNoDestinationsIsRefused(): void {
 		$this->caseType = ['title' => 'Melding'];
@@ -452,7 +452,7 @@ class IntakeFanOutTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-triage-and-refusal/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-one-submission-opens-several-cases-tracked-together-req-triage-06
 	 */
 	public function testThreeDestinationsRelateEveryPair(): void {
 		$this->caseType = [

@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Support\WritesReassignments
  * @uses   \OCA\Dossiq\Service\Support\ReassignmentBatch
+ * @uses \OCA\Dossiq\Service\Support\ReassignedItem
  */
 final class WritesReassignmentsTest extends TestCase {
 	/**

@@ -90,7 +90,14 @@ function formDialog(page: Page) {
  */
 async function openTaskEdit(page: Page): Promise<void> {
 	const verb = page.getByTestId('cn-detail-page-verb-edit')
-	if (await verb.isVisible().catch(() => false)) {
+	// `isVisible` answers at once, so right after a load or reload it read a
+	// header still drawing as 'no Edit verb' and went to a menu entry that is
+	// not there. Give the verb its moment to render first.
+	const hasVerb = await verb
+		.waitFor({ state: 'visible', timeout: 15_000 })
+		.then(() => true)
+		.catch(() => false)
+	if (hasVerb) {
 		await verb.click()
 	} else {
 		await openHeaderActionsMenu(page)

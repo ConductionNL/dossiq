@@ -24,6 +24,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
 use OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCP\IL10N;
+use Override;
 
 /**
  * Loads the records, record types and status types once and answers the
@@ -76,6 +77,7 @@ class ProcessingTimeReportService implements ProcessingTimeReportServiceInterfac
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[Override]
 	public function getReport(string $period, ?string $caseType, ?string $view, float $threshold): array {
 		$run            = new ProcessingTimeRun();
 		$run->period    = $period;

@@ -23,7 +23,7 @@
  * @link https://vng-realisatie.github.io/gemma-zaken/standaard/documenten/
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Dossiq\Service\Zgw;
  * Drc-006: the refusal of a change to a locked document without its own lock id.
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcLockRule {
 
@@ -59,7 +59,7 @@ final class DrcLockRule {
 	 * @return array|null Validation error, or null if valid
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function refusal(array $body, ?array $existingObject): ?array {
 		// Check if the document is locked.

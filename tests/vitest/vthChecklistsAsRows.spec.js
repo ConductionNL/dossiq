@@ -52,6 +52,19 @@ async function mountTab() {
 }
 
 describe('VTH checklists as library rows', () => {
+	it('lists the active checklists first and the inactive ones last, each by name', async () => {
+		axios.get.mockResolvedValue({ data: [
+			{ id: 'x', name: 'Asbest', active: false, version: 1, items: [] },
+			{ id: 'y', name: 'Brandveiligheid', active: true, version: 3, items: [] },
+			{ id: 'z', name: 'Bouwtoezicht fase 2 - Ruwbouw', active: true, version: 1, items: [] },
+			{ id: 'w', name: 'Bouwtoezicht fase 1 - Fundering', active: true, version: 1, items: [] },
+		] })
+		const wrapper = mount(ChecklistTemplatesTab)
+		await flushPromises()
+		const names = wrapper.findAllComponents({ name: 'CnObjectRow' }).map((row) => row.props('object').name)
+		expect(names).toEqual(['Bouwtoezicht fase 1 - Fundering', 'Bouwtoezicht fase 2 - Ruwbouw', 'Brandveiligheid', 'Asbest'])
+	})
+
 	it('draws one row per checklist with its name, version and size, and its state as a pill', async () => {
 		const rows = (await mountTab()).findAllComponents({ name: 'CnObjectRow' })
 		expect(rows).toHaveLength(2)
@@ -86,10 +99,11 @@ describe('the checklist template form', () => {
 		expect(dialog.exists()).toBe(true)
 		expect(dialog.props('item')).toMatchObject({ id: 'a' })
 		const schema = dialog.props('schema')
-		expect(Object.keys(schema.properties)).toEqual(['name', 'version', 'active', 'validFrom', 'items'])
+		expect(Object.keys(schema.properties)).toEqual(['name', 'caseTypeRef', 'version', 'active', 'validFrom', 'items'])
 		expect(schema.properties.items['x-widget']).toBe('sub-objects')
-		expect(Object.keys(schema.properties.items.items.properties)).toEqual(['question', 'type', 'required', 'weight'])
-		expect(schema.properties.items.items.properties.type.enum).toEqual(['boolean', 'text', 'enum', 'photo'])
+		expect(Object.keys(schema.properties.items.items.properties)).toEqual(['question', 'type', 'choices', 'numericMin', 'numericMax', 'helpText', 'photoRequired', 'required', 'weight'])
+		// The template's own answer types (dossiq#6024), not the old checklistItem vocabulary.
+		expect(schema.properties.items.items.properties.type.enum).toEqual(['yes_no_na', 'text', 'getal', 'meerkeuze', 'photo', 'meting'])
 	})
 
 	it('names no procedure in the form', async () => {

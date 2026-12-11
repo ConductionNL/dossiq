@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+ * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * send: the duty is met by the acknowledgement going out, so a failed write
  * is a warning and an empty id.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+ * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
  */
 final class AcknowledgementLetterFiling {
 
@@ -61,7 +61,7 @@ final class AcknowledgementLetterFiling {
 	 *
 	 * @return string The document record uuid, '' when nothing was filed.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-the-sent-acknowledgement-is-a-document-of-the-case-req-cmp-ct-12
 	 */
 	public function file(string $caseId, array $payload, array $met): string {
 		$subject = trim((string)($payload['subject'] ?? ''));

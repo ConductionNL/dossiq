@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Turns a failed checklist run into its HTTP answer.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class ChecklistRunFailure {
 	/**
@@ -49,7 +49,7 @@ final class ChecklistRunFailure {
 	 * @param LoggerInterface $logger  Logger.
 	 * @param string          $appName The app name the log lines carry.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -69,7 +69,7 @@ final class ChecklistRunFailure {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function answer(string $caseId, Throwable $exception): JSONResponse {
 		if ($exception instanceof OpenRegisterValidationException
@@ -121,7 +121,7 @@ final class ChecklistRunFailure {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function rejectedPayload(string $caseId, Throwable $exception): JSONResponse {
 		$this->logger->info(
@@ -143,7 +143,7 @@ final class ChecklistRunFailure {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/inspection-checklists/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function serverFault(string $caseId, Throwable $exception): JSONResponse {
 		$this->logger->error(

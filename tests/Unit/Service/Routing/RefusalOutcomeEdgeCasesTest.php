@@ -139,6 +139,7 @@ class FailingRefusalStore {
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
  * @spec openspec/specs/kcc-routing/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RefusalOutcomeEdgeCasesTest extends TestCase {
 

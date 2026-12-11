@@ -62,6 +62,23 @@ trait ProjectsOntoFlows {
 	private const FLOW_PAGE = 100;
 
 	/**
+	 * OpenRegister's flow version service, resolved by name like FLOW_SERVICE.
+	 *
+	 * @var string
+	 */
+	private const FLOW_VERSIONS = 'OCA\\OpenRegister\\Service\\Flow\\FlowVersionService';
+
+	/**
+	 * The reason OpenRegister gives when a definition change meets a published head.
+	 *
+	 * `FlowLifecycleRefused::REASON_IMMUTABLE`, read off the exception by its
+	 * `getReason()` so dossiq does not type against OpenRegister's service layer.
+	 *
+	 * @var string
+	 */
+	private const REASON_IMMUTABLE = 'version-immutable';
+
+	/**
 	 * Resolve OpenRegister's FlowService, or null when it is absent.
 	 *
 	 * Resolved by name rather than type-hinted, so dossiq keeps building and
@@ -131,8 +148,25 @@ trait ProjectsOntoFlows {
 	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
 	 */
 	private function writeFlow(object $flowService, array $document, string $marker, ?string $uuid): array {
+		$drafted = false;
 		try {
-			$flow = $flowService->save($document, $uuid);
+			try {
+				$flow = $flowService->save($document, $uuid);
+			} catch (Throwable $e) {
+				// A projection whose source changed after its flow was
+				// published: OpenRegister keeps a published version immutable
+				// and edits go to a draft. Open one, as the flow editor does,
+				// and write the projection there; the published version keeps
+				// serving until someone publishes the draft. Anything else is
+				// a real failure and stays one.
+				if ($uuid === null || $this->isPublishedHeadRefusal(error: $e) === false) {
+					throw $e;
+				}
+
+				$this->container->get(self::FLOW_VERSIONS)->createDraft($flowService->find($uuid));
+				$flow    = $flowService->save($document, $uuid);
+				$drafted = true;
+			}
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: could not project onto a flow',
@@ -142,13 +176,34 @@ trait ProjectsOntoFlows {
 			return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $e->getMessage()];
 		}
 
+		$detail = ('flow ' . (string)$flow->getUuid());
+		if ($drafted === true) {
+			$detail .= ' (written to a new draft; the published version keeps serving until the draft is published)';
+		}
+
 		return [
 			'outcome' => $this->outcomeFor(uuid: $uuid),
 			'marker' => $marker,
-			'detail' => ('flow ' . (string)$flow->getUuid()),
+			'detail' => $detail,
 		];
 
 	}//end writeFlow()
+
+	/**
+	 * Whether a save was refused because the flow's head is a published version.
+	 *
+	 * @param Throwable $error What the save threw.
+	 *
+	 * @return bool True for OpenRegister's immutable-version refusal.
+	 */
+	private function isPublishedHeadRefusal(Throwable $error): bool {
+		if (method_exists($error, 'getReason') === false) {
+			return false;
+		}
+
+		return $error->getReason() === self::REASON_IMMUTABLE;
+
+	}//end isPublishedHeadRefusal()
 
 	/**
 	 * Whether writing against this uuid counts as a create or an update.
@@ -177,7 +232,7 @@ trait ProjectsOntoFlows {
 	 *
 	 * @return array<int, array<string, mixed>> The decoded list.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function decodeList(mixed $value): array {
 		return (new RowList())->from(value: $value);

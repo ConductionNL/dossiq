@@ -167,3 +167,37 @@ regress. The old `consumeOutcome()` / `getDecisionOutcome()` poll path SHALL be 
 - **GIVEN** this change has shipped
 - **WHEN** the source is searched for `consumeOutcome`, `getDecisionOutcome`, `getLeaf` and `OCA\OpenRegister\Service\IntegrationService`
 - **THEN** none SHALL remain in `lib/`
+
+### Requirement: REQ-PDCD-008 — A Contract Asks decidiq For Its Renewal Or Termination
+
+A contract in force or running out (`active`, `ending`) SHALL offer "Request renewal" and "Request
+termination" on its row on Contracts (DOSSIQ-FIXES #6041). Choosing one SHALL raise a
+`contract-renewal` or `contract-termination` decision in decidiq about the contract (subject schema
+`supplierContract`, on its procurement case when it names one), and only once decidiq took the request
+SHALL the contract move to `renewal-decision` or `termination-decision` (shown under "Decision
+needed") and keep the decision as `decisionRef`. The caller SHALL be allowed to update the contract.
+Without decidiq the actions SHALL NOT be offered and the endpoint SHALL refuse with 503; nothing is
+approved by dossiq. When decidiq concludes the decision the contract waits on, the outcome SHALL come
+back onto the contract: an approved renewal puts it back in force (`active`), an approved termination
+lets it run out (`ending`), a rejected or withdrawn one puts it back in force; the outcome is kept as
+`decisionOutcome`.
+
+#### Scenario: A renewal request puts the contract under Decision needed
+
+- **GIVEN** an active contract and decidiq installed
+- **WHEN** a contract manager chooses "Request renewal" on its row
+- **THEN** decidiq SHALL receive a `contract-renewal` decision request about the contract
+- **AND** the contract SHALL be `renewal-decision` with the decision's id as `decisionRef`
+
+#### Scenario: Without decidiq nothing changes
+
+- **GIVEN** decidiq is not installed
+- **WHEN** the request endpoint is called
+- **THEN** it SHALL answer 503 and the contract SHALL keep its status
+
+#### Scenario: The outcome comes back onto the contract
+
+- **GIVEN** a contract waiting in `termination-decision` on decision D
+- **WHEN** decidiq concludes D as approved
+- **THEN** the contract SHALL be `ending` with `decisionOutcome` `approved`
+- **AND** a concluded decision other than D SHALL change nothing

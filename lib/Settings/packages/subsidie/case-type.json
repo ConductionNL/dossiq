@@ -5,7 +5,10 @@
     "title": "Subsidie",
     "category": "Subsidies",
     "grantChain": true,
-    "headerActions": ["pay-advance", "grant-settle"],
+    "headerActions": [
+      "pay-advance",
+      "grant-settle"
+    ],
     "primaryAction": "grant-settle",
     "description": "Subsidieaanvraag- en verstrekkingsproces conform Awb titel 4.2 en de gemeentelijke subsidieverordening",
     "purpose": "Behandeling van subsidieaanvragen van ontvangst tot beschikking",
@@ -42,9 +45,21 @@
     ],
     "tabs": [
       "overview",
-      "case-files",
+      {
+        "id": "case-files",
+        "label": {
+          "nl": "Documenten",
+          "en": "Documents"
+        }
+      },
       "case-grant-reports",
-      "case-grant-decisions",
+      {
+        "id": "case-grant-decisions",
+        "label": {
+          "nl": "Besluiten",
+          "en": "Decisions"
+        }
+      },
       "case-timeline-panel",
       "case-grant-advances",
       "case-parties-card",
@@ -154,6 +169,14 @@
             "source": "grant-accountability",
             "template": [
               {
+                "nl": "Ontvangen {interimReports.0.receivedOn|date}, beoordeeld als {interimReports.0.opinion} op {interimReports.0.assessedOn|date}",
+                "en": "Received {interimReports.0.receivedOn|date}, assessed as {interimReports.0.opinion} on {interimReports.0.assessedOn|date}"
+              },
+              {
+                "nl": "Ontvangen {interimReports.0.receivedOn|date}, {interimReports.0.status}",
+                "en": "Received {interimReports.0.receivedOn|date}, {interimReports.0.status}"
+              },
+              {
                 "nl": "Periode tot {interimReports.0.periodEnd|date}, beoordeeld als {interimReports.0.opinion} op {interimReports.0.assessedOn|date}",
                 "en": "Period to {interimReports.0.periodEnd|date}, assessed as {interimReports.0.opinion} on {interimReports.0.assessedOn|date}"
               },
@@ -202,28 +225,20 @@
             "template": [
               "{executions.0.status}",
               {
+                "nl": "Uiterlijk {granting.termEnd|date+13w}",
+                "en": "By {granting.termEnd|date+13w}"
+              },
+              {
                 "nl": "Nog niet ingediend",
                 "en": "Not submitted yet"
               }
             ],
             "maps": {
               "executions.0.status": {
-                "granted": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "in_execution": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "interim_report_received": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
-                "interim_report_assessed": {
-                  "nl": "Nog niet ingediend",
-                  "en": "Not submitted yet"
-                },
+                "granted": false,
+                "in_execution": false,
+                "interim_report_received": false,
+                "interim_report_assessed": false,
                 "determination_requested": {
                   "nl": "Ingediend, vaststelling gevraagd",
                   "en": "Submitted, settlement requested"
@@ -254,8 +269,8 @@
               },
               "{settlements.0.status}",
               {
-                "nl": "Nog niet",
-                "en": "Not yet"
+                "nl": "Nog niet: binnen 13 weken na de eindverantwoording. Het vastgestelde bedrag komt op de vaststelling, de zaak zelf verandert niet",
+                "en": "Not yet: within 13 weeks of the final report. The settled amount goes on the settlement; the case itself does not change"
               }
             ],
             "maps": {
@@ -279,6 +294,10 @@
               {
                 "nl": "{recoveries.0.amount|currency}, {recoveries.0.status}",
                 "en": "{recoveries.0.amount|currency}, {recoveries.0.status}"
+              },
+              {
+                "nl": "Nog geen voorstel. Blijven de werkelijke kosten onder {granted|currency}, dan stelt dossiq het verschil voor op deze zaak",
+                "en": "No proposal yet. If the actual costs stay below {granted|currency}, dossiq proposes the difference on this case"
               },
               {
                 "nl": "Nog geen voorstel",
@@ -350,6 +369,10 @@
                 "en": "Keep until"
               },
               "value": [
+                {
+                  "nl": "{keepUntil|date}, {keepYears} jaar",
+                  "en": "{keepUntil|date}, {keepYears} years"
+                },
                 "{keepUntil|date}",
                 {
                   "nl": "Niet ingesteld",

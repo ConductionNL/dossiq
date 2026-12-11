@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeLogInterface;
 use OCA\Dossiq\Service\Email\InboundMessage;
 use OCA\Dossiq\Service\Email\InboundMessageRow;
@@ -39,7 +39,7 @@ use Throwable;
  * refuses a case that caller may not read.
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class IntakeEntries {
 
@@ -49,15 +49,15 @@ class IntakeEntries {
 	 * @param IntakeLogInterface       $log             The intake log.
 	 * @param IntakeRoleGate           $roleGate        Who may run intake, and who the caller is.
 	 * @param IUserSession             $userSession     The caller.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, for the case a handler picks.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization, for the case a handler picks.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly IntakeLogInterface $log,
 		private readonly IntakeRoleGate $roleGate,
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 	}//end __construct()
 
@@ -67,7 +67,7 @@ class IntakeEntries {
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function refusal(): ?JSONResponse {
 		return $this->roleGate->refusal();
@@ -79,7 +79,7 @@ class IntakeEntries {
 	 * @return string
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function callerId(): string {
 		return $this->roleGate->callerId();
@@ -94,7 +94,7 @@ class IntakeEntries {
 	 * @return void
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function amend(string $entryId, array $changes): void {
 		$this->log->amend(entryId: $entryId, changes: $changes);
@@ -108,7 +108,7 @@ class IntakeEntries {
 	 * @return array<string, mixed>|JSONResponse The entry, or the 401, 403 or 404.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireWorkable(string $entryId): array|JSONResponse {
 		$refusal = $this->refusal();
@@ -139,7 +139,7 @@ class IntakeEntries {
 	 * @return array<string, mixed>|null The entry, or null.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function entryOrNull(string $entryId): ?array {
 		try {
@@ -157,7 +157,7 @@ class IntakeEntries {
 	 * @return InboundMessage The message.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function messageOf(array $entry): InboundMessage {
 		$message = (new InboundMessageRow())->message(
@@ -189,7 +189,7 @@ class IntakeEntries {
 	 * @return array<string, string> The results.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function resultsOf(array $entry): array {
 		return [
@@ -208,7 +208,7 @@ class IntakeEntries {
 	 * @return JSONResponse|null A refusal, or null when the caller may read it.
 	 *
 	 * @spec openspec/specs/case-email-integration/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function requireCaseReader(string $caseId): ?JSONResponse {
 		$user = $this->userSession->getUser();
@@ -216,7 +216,7 @@ class IntakeEntries {
 			return new JSONResponse(['message' => 'unauthenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['message' => 'Not authorized', 'case' => $caseId],
 				Http::STATUS_FORBIDDEN

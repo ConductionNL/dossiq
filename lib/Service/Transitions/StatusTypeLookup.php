@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
@@ -83,12 +84,14 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *                                            inherited statuses are found too.
 	 * @param LanguageMapText $text A translatable title or name as one string.
 	 * @param TranslatedText  $reader A translatable name in the reader's language.
+	 * @param CaseTypeStoreInterface|null $store The store the resolver reads through, forgotten with this class's reads.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly CaseTypeResolver $caseTypeResolver,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly TranslatedText $reader = new TranslatedText(),
+		private readonly ?CaseTypeStoreInterface $store = null,
 	) {
 	}//end __construct()
 
@@ -101,6 +104,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function nameFor(string $statusTypeId): string {
 		$statusType = $this->storedRowFor(statusTypeId: $statusTypeId);
 
@@ -159,6 +163,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
+	#[Override]
 	public function announcedLabelOf(string $statusTypeId): string {
 		$statusType = $this->rowFor(statusTypeId: $statusTypeId);
 
@@ -178,7 +183,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function rowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -295,6 +300,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function statusesOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];
@@ -356,6 +362,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function rowsOf(string $caseTypeId): array {
 		if (trim($caseTypeId) === '') {
 			return [];
@@ -377,7 +384,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The stored row, or an empty array when unresolvable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function storedRowFor(string $statusTypeId): array {
 		if ($statusTypeId === '') {
@@ -400,7 +407,7 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	 * @return array<string, mixed> The object, or an empty array when unreadable.
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	private function read(string $id, string $view): array {
 		$objectService = $this->settingsService->getObjectService();
@@ -441,6 +448,13 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	/**
 	 * Forget the status types read earlier in this request.
 	 *
+	 * Its own reads and the store's both: a type's status ROWS come from the
+	 * resolver, whose store keeps each answer for the request. Forgetting only
+	 * this class's names left a seed that had just created a type's statuses
+	 * reading "this type has none": on a first install the case-flow seed set
+	 * no opening status and added no edges, because no listener clears the
+	 * store while `occ app:enable` runs the repair steps.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
@@ -448,5 +462,6 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 	#[Override]
 	public function forget(): void {
 		$this->kept = [];
+		$this->store?->forget();
 	}//end forget()
 }//end class

@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\BerichtenboxServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,13 +63,13 @@ class BerichtenboxController extends Controller {
 	 * @param IRequest $request The request object.
 	 * @param BerichtenboxServiceInterface $berichtenboxService The Berichtenbox service.
 	 * @param IUserSession $userSession The user session.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
 	 */
 	public function __construct(
 		IRequest $request,
 		private BerichtenboxServiceInterface $berichtenboxService,
 		private IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -145,7 +145,7 @@ class BerichtenboxController extends Controller {
 		// Dispatches an official government message, with attachment, into a
 		// citizen's statutory message box. Externally visible and not
 		// undoable, so this is the strictest guard in the file.
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: (string)$caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: (string)$caseId, user: $user) === false) {
 			return new JSONResponse(
 				['success' => false, 'error' => 'Not authorized'],
 				Http::STATUS_FORBIDDEN
@@ -225,7 +225,7 @@ class BerichtenboxController extends Controller {
 		}
 
 		// Official correspondence with a citizen about this case.
-		if ($this->caseAccessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['success' => false, 'error' => 'Not authorized'],
 				Http::STATUS_FORBIDDEN

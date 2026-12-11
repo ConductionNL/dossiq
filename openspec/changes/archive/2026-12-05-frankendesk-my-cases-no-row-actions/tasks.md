@@ -1,0 +1,3 @@
+- [x] my-caseload overrides: actions [], show{Edit,Copy,Delete}Action false, headerFilters false
+- [x] @conduction/nextcloud-vue dev release with #2821 in the lock
+- [x] tests/vitest/frankendeskCaseList.spec.js

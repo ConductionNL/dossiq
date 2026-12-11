@@ -56,7 +56,8 @@ out of scope here: this picker queries the register tier.
 
 - **GIVEN** the seeded BRP register set
 - **WHEN** the user searches a seeded persona's name with type Person
-- **THEN** the matching `brpPerson` rows MUST be listed with name, birthdate, and BSN
+- **THEN** the matching `brpPerson` rows MUST be listed with name and birthdate
+- **AND** the BSN MUST NOT be listed, in full or masked: a number is revealed only on request (bsn-exact-lookup)
 
 #### Scenario: Company search hits the KvK register set
 
@@ -151,3 +152,63 @@ under the caller's rights, and SHALL answer the person without their number.
 
 - **WHEN** a Woo handler types a BSN
 - **THEN** the lookup answers 403 and records the refusal
+
+### Requirement: New case from a contact opens the case form with the requester filled in (REQ-IS-5)
+
+You file a case for the person in front of you without picking them again.
+`ContactDetail` and `OrganisationDetail` SHALL carry a header action
+`new-case-for-contact` of type `open-form` over schema `case` in register
+`dossiq` with `props: {"requester": "@objectId"}`. The form SHALL be the
+same case form `Dashboard` opens: `requester` renders through the initiator
+picker with the contact already chosen, and on save the projection fields
+`initiatorType`, `initiatorSourceId` and `initiatorDisplayName` SHALL be
+written from that choice as REQ-IS-4 requires. On success the cases list on
+the contact page SHALL show the new case.
+
+#### Scenario: File a case for a person
+@e2e tests/e2e/contacts-domain.spec.ts
+
+- **GIVEN** a seeded person's contact page
+- **WHEN** you press New case, enter a title and a case type, and save
+- **THEN** the saved case SHALL carry `requester` equal to the person's id
+- **AND** `initiatorDisplayName` SHALL equal the person's display name
+- **AND** the cases list on the contact page SHALL show the new case
+
+#### Scenario: The requester is prefilled, not retyped
+@e2e tests/e2e/contacts-domain.spec.ts
+
+- **GIVEN** the New case form opened from a contact page
+- **WHEN** you read the requester field
+- **THEN** it SHALL show the contact's name before you type anything
+
+### Requirement: A handler searches persons by BSN (REQ-CRS-21)
+
+The party picker SHALL find a person by an exact BSN for a handler allowed to look citizens up, and SHALL refuse the search for anyone else. Every search SHALL be recorded.
+
+Rows: `9.9` (dossiq matrix).
+
+#### Scenario: A handler finds a person
+@e2e exclude a BSN lookup against seeded BRP persons; covered by tests/Unit/Service/People/PersonNumberLookupTest.php and tests/Unit/Controller/PersonReadFailureTest.php
+- **GIVEN** a handler allowed to look citizens up
+- **WHEN** they type a valid nine digit BSN
+- **THEN** the person with that BSN is offered and the search is recorded
+
+### Requirement: The requester search asks integriq when it has the register (REQ-IS-6)
+
+When OpenRegister's live lookup for a person (`brp`) or a company (`kvk`) is not connected and integriq is installed, dossiq's requester lookup SHALL resolve the record through integriq's property source and take it over into the register as it does today. Otherwise it SHALL behave as before. The selection the picker emits SHALL be the same either way, and a person lookup SHALL pass dossiq's BSN guard and audit record first.
+
+#### Scenario: integriq has BRP
+@e2e exclude needs integriq with a BRP source behind it; covered by tests/Unit/Service/People/PersonRegistryLookupTest.php and the live run in the archived change's task 7.1
+
+- **GIVEN** OpenRegister's BRP lookup is not connected and integriq resolves `brp`
+- **WHEN** a handler types a BSN that is not in the register yet in the requester picker
+- **THEN** the person SHALL come from integriq's `brp` source and be stored as a `brpPerson`
+- **AND** the case SHALL store `requester`, `initiatorType` `person`, `initiatorSourceId` and `initiatorDisplayName` as before
+
+#### Scenario: integriq is not installed
+@e2e exclude integriq absent is the default stack; covered by tests/Unit/Service/People/CompanyNumberLookupTest.php
+
+- **GIVEN** integriq is not installed
+- **WHEN** a handler searches a company by KvK number
+- **THEN** the search SHALL answer from the register or OpenRegister's lookup as before
+- **AND** without either it SHALL say that no registry is connected

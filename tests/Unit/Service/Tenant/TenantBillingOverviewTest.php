@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-an-administrator-sees-and-runs-a-tenants-monthly-billing-req-tq-bill-01
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Tenant\TenantBillingOverview
  * @covers \OCA\Dossiq\Service\Tenant\BillingWords
  * @covers \OCA\Dossiq\Service\Tenant\TenantPackageStanding
+ * @uses \OCA\Dossiq\Service\TenantBillingService
  */
 class TenantBillingOverviewTest extends TestCase {
 	/**

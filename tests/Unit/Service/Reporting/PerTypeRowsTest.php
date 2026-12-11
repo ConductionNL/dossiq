@@ -29,14 +29,14 @@ class PerTypeRowsTest extends TestCase {
 					'caseTypeTitle' => 'Omgevingsvergunning',
 					'title' => 'Omgevingsvergunning',
 					'count' => 4,
-					'dwangsomTotalCents' => 123456,
+					'penaltyTotalCents' => 123456,
 					'penaltyTotalEuros' => 1234.56,
 				],
 				['caseType' => '42', 'caseTypeTitle' => '42', 'count' => 1, 'penaltyTotalEuros' => 0.0],
 			],
 			(new PerTypeRows())->listOf(
 				[
-					'ct-1' => ['title' => 'Omgevingsvergunning', 'count' => 4, 'dwangsomTotalCents' => 123456],
+					'ct-1' => ['title' => 'Omgevingsvergunning', 'count' => 4, 'penaltyTotalCents' => 123456],
 					42 => ['count' => 1],
 				]
 			)
@@ -44,7 +44,7 @@ class PerTypeRowsTest extends TestCase {
 	}//end testFiguresBecomeRowsWithTheirTypeTitleAndEuros()
 
 	public function testAnEmptyTitleFallsBackToTheTypeAndTheEurosAreRounded(): void {
-		$rows = (new PerTypeRows())->listOf(['ct-2' => ['title' => '', 'dwangsomTotalCents' => '999']]);
+		$rows = (new PerTypeRows())->listOf(['ct-2' => ['title' => '', 'penaltyTotalCents' => '999']]);
 
 		$this->assertSame('ct-2', $rows[0]['caseTypeTitle']);
 		$this->assertSame(9.99, $rows[0]['penaltyTotalEuros']);
@@ -56,10 +56,10 @@ class PerTypeRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCsvHasTheHeaderAndALinePerType(): void {
-		$csv = (new PerTypeRows())->csv(perType: ['ct-1' => ['totaal' => 4, 'binnenTermijnPct' => 75.0, 'dwangsomTotalCents' => 120], 7 => []]);
+		$csv = (new PerTypeRows())->csv(perType: ['ct-1' => ['total' => 4, 'withinTermPct' => 75.0, 'penaltyTotalCents' => 120], 7 => []]);
 
 		$this->assertSame(
 			expected: "caseType,totaal,binnenTermijnPct,gemiddeldeDoorlooptijdDagen,verlengingen,overschrijdingen,ingebrekestellingen,dwangsomTotalCents\n"
@@ -75,7 +75,7 @@ class PerTypeRowsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCountsAndTheAverage(): void {
 		$rows = new PerTypeRows();

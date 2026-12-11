@@ -40,7 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Repair\FlowRebindRun
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  *
- * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/status-transition-engine/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RebindCasesOffTheBasisFlowGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

@@ -9,7 +9,7 @@
 // (REQ-OTE-07), so this line and the deadline column never disagree about
 // which day "today" is.
 
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { daysUntilDeadline } from './deadlineCountdown.js'
 
 /**
@@ -57,7 +57,8 @@ function countedDeadlineWords(days) {
 	if (days > 1) {
 		return t('dossiq', 'deadline in {days} days', { days })
 	}
-	return t('dossiq', 'deadline {days} days ago', { days: Math.abs(days) })
+	const ago = Math.abs(days)
+	return n('dossiq', 'deadline {days} day ago', 'deadline {days} days ago', ago, { days: ago })
 }
 
 /**

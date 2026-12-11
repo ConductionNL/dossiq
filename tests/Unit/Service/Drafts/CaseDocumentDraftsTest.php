@@ -37,6 +37,7 @@ use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Drafts\CaseDocumentDrafts
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentTypeResolver
  * @uses   \OCA\Dossiq\Service\Access\CaseRecordLookup
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseDocumentDraftsTest extends TestCase {
 
@@ -305,4 +307,64 @@ class CaseDocumentDraftsTest extends TestCase {
 		self::assertNotContains(needle: '', haystack: $this->drafts->documentTypesForCase(caseId: self::CASE_ID));
 		self::assertSame(expected: [], actual: $this->drafts->documentTypesForCase(caseId: 'case-without-type'));
 	}//end testOnlyWellFormedDeclarationsNameDocumentTypes()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without filinq's request event the draft is filinq-missing and nothing is asked or filed.
+	 *
+	 * @return void
+	 */
+	public function testNoFilinqEventClassIsFilinqMissing(): void {
+		$this->wooCaseType();
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === CaseDocumentDrafts::REQUEST_EVENT ? false : \class_exists($class, $autoload)));
+
+		self::assertSame(['status' => 'filinq-missing', 'reason' => 'filinq-not-installed', 'informatieobject' => '', 'fileId' => 0], $this->drafts->draft(caseId: self::CASE_ID, purpose: 'decision'));
+		self::assertNull($this->request);
+		self::assertSame([], $this->filed);
+	}//end testNoFilinqEventClassIsFilinqMissing()
+
+	/**
+	 * A related schema the app has no setting for contributes no rows.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRelatedSchemaReadsNoRows(): void {
+		$this->wooCaseType();
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->register);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default
+		);
+		$resolver = $this->createMock(CaseTypeResolver::class);
+		$resolver->method('effectiveCaseType')->willReturn($this->caseType);
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			function (Event $event): void {
+				$this->request = $event;
+				$event->setResult(['fileId' => 92, 'mime' => 'application/pdf', 'name' => 'Besluit.pdf']);
+			}
+		);
+		$filer = $this->createMock(GeneratedDocumentFiler::class);
+		$filer->method('file')->willReturn(['id' => 'io-2']);
+		$drafts = new CaseDocumentDrafts(
+			settingsService: $settings,
+			caseTypes: new CaseTypeStore(settingsService: $settings),
+			resolver: $resolver,
+			draftData: new CaseDraftData(),
+			events: $events,
+			filer: $filer,
+		);
+
+		self::assertSame('drafted', $drafts->draft(caseId: self::CASE_ID, purpose: 'decision')['status']);
+		self::assertSame([], ($this->request?->getRequest() ?? [])['data']['wooDecision']['documents']);
+	}//end testAnUnconfiguredRelatedSchemaReadsNoRows()
 }//end class

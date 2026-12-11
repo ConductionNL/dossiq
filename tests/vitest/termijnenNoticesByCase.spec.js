@@ -32,7 +32,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const page = read('src/manifest.json').pages.find((p) => p.id === 'TermijnDashboard')
 const widget = page.config.widgets.find((w) => w.id === 'deadline-report-notices')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const plain = (text) => String(text).replace(/\u00a0/g, ' ')
 
 describe('the notices of default card (DqDeadlines)', () => {

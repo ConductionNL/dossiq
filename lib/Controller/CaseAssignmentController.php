@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAssignmentServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -80,7 +80,7 @@ class CaseAssignmentController extends Controller {
 	 *
 	 * @param IRequest              $request         The HTTP request.
 	 * @param CaseAssignmentServiceInterface $assignment      Claim and release.
-	 * @param CaseAccessGuardInterface       $caseAccessGuard Per-case authorization (fails closed).
+	 * @param CaseAccessQuestionInterface       $caseAccessGuard Per-case authorization (fails closed).
 	 * @param IUserSession          $userSession     The current session.
 	 * @param IL10N                 $l10n            The translations.
 	 * @param LoggerInterface       $logger          The logger.
@@ -88,7 +88,7 @@ class CaseAssignmentController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CaseAssignmentServiceInterface $assignment,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
@@ -139,9 +139,12 @@ class CaseAssignmentController extends Controller {
 			return $refusal;
 		}
 
-		return $this->answer(
-			caseId: $caseId,
-			run: fn (): array => $this->assignment->claim(caseId: $caseId, userId: $user->getUID()),
+		return $this->deprecated(
+			response: $this->answer(
+				caseId: $caseId,
+				run: fn (): array => $this->assignment->claim(caseId: $caseId, userId: $user->getUID()),
+			),
+			action: 'claim',
 		);
 	}//end claim()
 
@@ -161,18 +164,39 @@ class CaseAssignmentController extends Controller {
 			return $this->notSignedIn();
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(
 				['error' => $this->l10n->t('You can only release a case you handle yourself.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
 
-		return $this->answer(
-			caseId: $caseId,
-			run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
+		return $this->deprecated(
+			response: $this->answer(
+				caseId: $caseId,
+				run: fn (): array => $this->assignment->release(caseId: $caseId, userId: $user->getUID()),
+			),
+			action: 'release',
 		);
 	}//end release()
+
+	/**
+	 * Marks a claim or release answer as deprecated in favour of the declared action.
+	 *
+	 * The case schema declares `claim` and `release` (register.d/99-case-claim-release-actions.json);
+	 * OpenRegister runs them at /api/objects/dossiq/case/{id}/actions/{key}. This route stays one release.
+	 *
+	 * @param JSONResponse $response The route's answer.
+	 * @param string       $action   The declared action that succeeds it.
+	 *
+	 * @return JSONResponse The same answer with Deprecation and successor headers.
+	 */
+	private function deprecated(JSONResponse $response, string $action): JSONResponse {
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.'.$action);
+
+		return $response;
+	}//end deprecated()
 
 	/**
 	 * The per-case guard for a claim, decided from STORED state.

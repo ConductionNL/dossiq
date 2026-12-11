@@ -8,7 +8,7 @@
  * `bagApi.js` exactly.
  *
  * No UI component consumes this yet — mirrors the BAG/BRP/KvK precedent
- * (see openspec/changes/brk-woz-register-adapters/design.md).
+ * (see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md).
  *
  * The backend never turns "not configured" or "not found" into an HTTP
  * error — every response is 200 with a `lookupStatus` field
@@ -16,7 +16,7 @@
  * Callers should branch on `lookupStatus`, not on HTTP status, except for
  * 400 (malformed request) and 401 (no session).
  *
- * @see openspec/changes/brk-woz-register-adapters/design.md
+ * @see openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md
  */
 
 import axios from '@nextcloud/axios'

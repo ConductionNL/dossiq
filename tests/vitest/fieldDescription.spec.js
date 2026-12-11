@@ -6,7 +6,7 @@
  * words ("Keuzelijst, 6 opties", "Ja of nee, berekend"), and how it is
  * filled in (Verplicht, Optioneel, Alleen lezen).
  *
- * @spec openspec/changes/case-type-fields-columns/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -37,7 +37,7 @@ describe('fieldKind', () => {
 	})
 
 	it('keeps an unknown type as written', () => {
-		expect(fieldKind({ propertyType: 'NcTalk' })).toBe('NcTalk')
+		expect(fieldKind({ propertyType: 'somethingNew' })).toBe('somethingNew')
 		expect(fieldKind({})).toBe('')
 	})
 })
@@ -70,6 +70,18 @@ describe('fieldInCaseList', () => {
 		expect(fieldInCaseList({ name: 'welstandsgebied' }, caseType)).toBe('No')
 		expect(fieldInCaseList({ name: 'bouwkosten' }, {})).toBe('No')
 		expect(fieldInCaseList({ name: 'bouwkosten' }, null)).toBe('No')
+	})
+})
+
+describe('fieldShownInCaseList', () => {
+	it('is the state of the In the list switch, for a bare or a keyed column (dossiq#6402)', async () => {
+		const { fieldShownInCaseList } = await import('../../src/utils/fieldDescription.js')
+		const caseType = { 'x-index': { columns: ['status', { key: 'bouwkosten', label: 'Building costs' }] } }
+		expect(fieldShownInCaseList({ name: 'bouwkosten' }, caseType)).toBe(true)
+		expect(fieldShownInCaseList({ name: 'status' }, caseType)).toBe(true)
+		expect(fieldShownInCaseList({ name: 'welstandsgebied' }, caseType)).toBe(false)
+		expect(fieldShownInCaseList({}, caseType)).toBe(false)
+		expect(fieldShownInCaseList({ name: 'status' }, null)).toBe(false)
 	})
 })
 

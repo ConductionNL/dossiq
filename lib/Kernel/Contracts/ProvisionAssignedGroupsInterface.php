@@ -132,5 +132,11 @@ interface ProvisionAssignedGroupsInterface {
 		// administrator adds the officers and staff.
 		'dossiq-privacy',
 		'dossiq-sociaal-domein',
+		// OpenRegister's default FG group (its app config `processing_log_fg_group`):
+		// OpenRegister answers its processing register and processing log to it and
+		// RolePermissions grants the `fg` permission (the processing register page,
+		// admin-processing-register) from it, but OpenRegister creates no such group.
+		// Created empty; an administrator adds the data protection officer.
+		'privacy-officer',
 	];
 }//end interface

@@ -67,7 +67,7 @@ final class StandardProtocolPaths {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function matches(string $path): bool {
 		$relative = $this->appRelative(path: $path);
@@ -89,7 +89,7 @@ final class StandardProtocolPaths {
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function appRelative(string $path): string {
 		$candidate = '/'.ltrim($path, '/');

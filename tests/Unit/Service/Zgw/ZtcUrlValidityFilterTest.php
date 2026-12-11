@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Zgw;
 
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\ZtcUrlValidityFilter;
 use OCA\Dossiq\Service\ZgwService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,12 +42,20 @@ class ZtcUrlValidityFilterTest extends TestCase {
 
 	private ZgwService&MockObject $zgw;
 
+	/**
+	 * Reaches the object store.
+	 *
+	 * @var OpenRegisterBridge&MockObject
+	 */
+	private OpenRegisterBridge&MockObject $bridge;
+
 	/** @var list<array{string, string, string}> */
 	private array $finds = [];
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->zgw = $this->createMock(ZgwService::class);
+		$this->bridge = $this->createMock(OpenRegisterBridge::class);
 	}//end setUp()
 
 	private function withStore(): void {
@@ -73,7 +82,7 @@ class ZtcUrlValidityFilterTest extends TestCase {
 				return $this->rows[$id];
 			}
 		};
-		$this->zgw->method('getObjectService')->willReturn($service);
+		$this->bridge->method('objectService')->willReturn($service);
 		$this->zgw->method('loadMappingConfig')->willReturnCallback(
 			static fn (string $api, string $resource): ?array => $resource === 'besluittypen' ? null : ['sourceRegister' => '7', 'sourceSchema' => 'schema-' . $resource]
 		);
@@ -99,7 +108,7 @@ class ZtcUrlValidityFilterTest extends TestCase {
 			'omschrijving' => 'untouched',
 		];
 
-		$filtered = (new ZtcUrlValidityFilter($this->zgw))->filter(
+		$filtered = (new ZtcUrlValidityFilter($this->zgw, $this->bridge))->filter(
 			['informatieobjecttypen' => ['nested' => false, 'schemaKey' => 'document_type_schema']],
 			$data,
 			'2026-06-15'
@@ -112,7 +121,7 @@ class ZtcUrlValidityFilterTest extends TestCase {
 
 	public function testTheBoundaryDaysThemselvesAreValid(): void {
 		$this->withStore();
-		$filter = new ZtcUrlValidityFilter($this->zgw);
+		$filter = new ZtcUrlValidityFilter($this->zgw, $this->bridge);
 		$config = ['types' => ['nested' => false, 'schemaKey' => 'document_type_schema']];
 
 		$this->assertSame([$this->url(self::FUTURE)], $filter->filter($config, ['types' => [$this->url(self::FUTURE)]], '2026-07-01')['types']);
@@ -123,7 +132,7 @@ class ZtcUrlValidityFilterTest extends TestCase {
 		$this->withStore();
 		$current = ['caseType' => $this->url(self::CURRENT), 'aardRelatie' => 'vervolg'];
 
-		$filtered = (new ZtcUrlValidityFilter($this->zgw))->filter(
+		$filtered = (new ZtcUrlValidityFilter($this->zgw, $this->bridge))->filter(
 			['gerelateerdeZaaktypen' => ['nested' => true, 'schemaKey' => 'case_type_schema']],
 			['gerelateerdeZaaktypen' => [$current, ['caseType' => $this->url(self::DRAFT)], ['aardRelatie' => 'bijdrage']]],
 			'2026-06-15'
@@ -134,7 +143,7 @@ class ZtcUrlValidityFilterTest extends TestCase {
 
 	public function testAUrlIsKeptUnlookedWhenItsResourceHasNoMappingOrIsUnknown(): void {
 		$this->withStore();
-		$filter = new ZtcUrlValidityFilter($this->zgw);
+		$filter = new ZtcUrlValidityFilter($this->zgw, $this->bridge);
 		$broken = $this->url(self::BROKEN);
 
 		$this->assertSame([$broken], $filter->filter(['besluittypen' => ['nested' => false, 'schemaKey' => 'decision_type_schema']], ['besluittypen' => [$broken]], '2026-06-15')['besluittypen']);
@@ -144,8 +153,8 @@ class ZtcUrlValidityFilterTest extends TestCase {
 
 	public function testNothingIsFilteredWithoutConfigOrAStoreOrAList(): void {
 		$data = ['types' => [$this->url(self::DRAFT)], 'single' => $this->url(self::DRAFT)];
-		$this->zgw->method('getObjectService')->willReturn(null);
-		$filter = new ZtcUrlValidityFilter($this->zgw);
+		$this->bridge->method('objectService')->willReturn(null);
+		$filter = new ZtcUrlValidityFilter($this->zgw, $this->bridge);
 
 		$this->assertSame($data, $filter->filter([], $data, '2026-06-15'));
 		$this->assertSame($data, $filter->filter(['types' => ['nested' => false, 'schemaKey' => 'document_type_schema']], $data, '2026-06-15'));
@@ -155,6 +164,6 @@ class ZtcUrlValidityFilterTest extends TestCase {
 		$this->withStore();
 		$data = ['single' => $this->url(self::DRAFT)];
 
-		$this->assertSame($data, (new ZtcUrlValidityFilter($this->zgw))->filter(['single' => ['nested' => false, 'schemaKey' => 'document_type_schema'], 'absent' => ['nested' => false, 'schemaKey' => 'document_type_schema']], $data, '2026-06-15'));
+		$this->assertSame($data, (new ZtcUrlValidityFilter($this->zgw, $this->bridge))->filter(['single' => ['nested' => false, 'schemaKey' => 'document_type_schema'], 'absent' => ['nested' => false, 'schemaKey' => 'document_type_schema']], $data, '2026-06-15'));
 	}//end testAScalarFieldIsLeftAlone()
 }//end class

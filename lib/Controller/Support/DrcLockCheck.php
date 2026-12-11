@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IL10N;
 /**
  * Reads a document's lock and refuses an update that does not hold it.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcLockCheck {
 	use NormalisesObjectRows;
@@ -47,7 +47,7 @@ final class DrcLockCheck {
 	 * @param IL10N             $l10n    The localization service.
 	 * @param MappedObjectCalls $objects The calls on the object service for an object of a mapped schema.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -68,7 +68,7 @@ final class DrcLockCheck {
 	 *
 	 * @return JSONResponse|null Error response if lock check fails, null if OK.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function updateRefusal(object $objectService, EioUpdateRun $run): ?JSONResponse {
 		// Drc-009a/b: Document must be locked to allow updates.
@@ -97,7 +97,7 @@ final class DrcLockCheck {
 	 *
 	 * @return string|null The stored lock ID, or null if not locked
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storedLockId(EioDocument $document): ?string {
 		// Try OpenRegister's dedicated lock system first, then the object data blob.

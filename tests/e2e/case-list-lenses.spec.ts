@@ -394,6 +394,28 @@ async function firstQueryWith(
 	return seen.find((query) => query.get(key) !== null) as URLSearchParams
 }
 
+/**
+ * Narrow the Tasks list to this run's tasks with the list's own search box.
+ *
+ * The Tasks page draws "Search in this list" (the case-type facet that
+ * {@link narrowToThisRun} uses lives on the Cases pages only). With more
+ * tasks on the instance than one page holds, an unsearched first page of All
+ * need not show a seeded task at all; every seeded title carries the run
+ * prefix, so the search keeps exactly this run's tasks and the lens still
+ * decides which of them show.
+ *
+ * @param page The page.
+ * @return Resolves once the search is typed.
+ */
+async function narrowTasksToThisRun(page: Page): Promise<void> {
+	const label = /^(Search in this list|Zoeken in deze lijst)$/
+	await page
+		.getByRole('searchbox', { name: label })
+		.or(page.getByRole('textbox', { name: label }))
+		.first()
+		.fill(RUN_PREFIX)
+}
+
 async function listSettled(page: Page, present: string): Promise<void> {
 	await expect(row(page, present).first()).toBeVisible({ timeout: 30_000 })
 }
@@ -839,6 +861,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await expectLensActive(page, CHIPS.all)
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-other')
 
 		await chooseLens(page, CHIPS.mine)
@@ -853,6 +876,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.unclaimed)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-unclaimed')
 		// `scope=pooled` is "unassigned AND I am in its candidate pool", so a
 		// task somebody holds is out whoever that somebody is.
@@ -866,6 +892,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.all)
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-other')
 		// `scope=all` with no `isTerminal`, so a finished task is still here.
 		await expect(row(page, 'task-done').first()).toBeVisible({
@@ -880,6 +907,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.closed)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-done')
 		await expect(row(page, 'task-mine')).toHaveCount(0)
 	})
@@ -891,6 +921,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.overdue)
+		// Tasks other specs closed or left behind fill page one of this lens
+		// on a used instance; the rows asserted here are this run's.
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-overdue')
 		// The boundary, and the reason this file seeds a task due at the end
 		// of today at all. The engine derives `overdue` as `dueAt < now` on
@@ -917,6 +950,7 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		await visitTasks(page)
 
 		await chooseLens(page, CHIPS.dueThisWeek)
+		await narrowTasksToThisRun(page)
 		await listSettled(page, 'task-this-week')
 		// Today is inside the window and two days ago is not, which is the
 		// same boundary the Overdue test reads from the other side.

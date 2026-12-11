@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
+use Override;
 
 /**
  * Reports the collection and keeps its exclusions.
@@ -95,6 +96,7 @@ class DisclosureCollection implements DisclosureCollectionInterface {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-collected-e-mails-are-grouped-into-the-conversation-they-belong-to-req-wrc-006
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
+	#[Override]
 	public function report(string $caseId): array {
 		$plan = ($this->plans->planOf(caseId: $caseId) ?? []);
 		$custodians = array_fill_keys($this->plans->custodianNames(plan: $plan), $this->zero());
@@ -229,6 +231,7 @@ class DisclosureCollection implements DisclosureCollectionInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-exclusion-before-review-is-kept-with-its-reason-req-wrc-003
 	 */
+	#[Override]
 	public function exclude(string $caseId, string $documentRef, string $reason, string $note, string $userId): array {
 		$this->assertExcludable(caseId: $caseId, documentRef: $documentRef, reason: $reason);
 		$this->assertNotExcluded(caseId: $caseId, documentRef: $documentRef);

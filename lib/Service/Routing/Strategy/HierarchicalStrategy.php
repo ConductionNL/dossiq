@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Routing\Strategy;
 
 use OCA\Dossiq\Service\Routing\RoutingStrategyInterface;
+use Override;
 
 /**
  * Hierarchical fall-through strategy.
@@ -41,6 +42,7 @@ class HierarchicalStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function name(): string {
 		return 'hierarchical';
 	}//end name()
@@ -58,6 +60,7 @@ class HierarchicalStrategy implements RoutingStrategyInterface {
 	 *
 	 * @spec openspec/specs/role-based-step-routing/spec.md
 	 */
+	#[Override]
 	public function resolve(array $rule, array $case, array $roles): array {
 		$priorities = $this->priorities(rule: $rule);
 

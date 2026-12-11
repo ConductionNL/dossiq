@@ -18,6 +18,7 @@ import RolEditorDialog from '../../src/dialogs/RolEditorDialog.vue'
 
 const STUBS = {
 	NcDialog: { name: 'NcDialog', emits: ['update:open'], props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', emits: ['update:open'], props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { emits: ['click'], props: ['disabled'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { name: 'NcTextField', props: ['modelValue', 'error', 'helperText'], emits: ['update:modelValue'], template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />' },
 	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue', 'disabled'], emits: ['update:modelValue'], template: '<label class="switch"><input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)" /><slot /></label>' },
@@ -108,7 +109,7 @@ describe('CreateAccessLinkDialog', () => {
 	it('passes the dialog\'s open state on and closes on cancel', async () => {
 		const wrapper = mountDialog(CreateAccessLinkDialog, { caseId: 'case-1', open: true })
 
-		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('update:open', false)
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('update:open', false)
 		await button(wrapper, 'Cancel').trigger('click')
 
 		expect(wrapper.emitted('update:open')).toEqual([[false], [false]])
@@ -151,6 +152,7 @@ describe('RolEditorDialog', () => {
 			department: 'Ruimte',
 			team: 'Vergunningen',
 			mandateLevel: 3,
+			permissions: [],
 		}]])
 		expect(selects[1].props('modelValue')).toEqual(parents[1])
 	})
@@ -173,7 +175,7 @@ describe('RolEditorDialog', () => {
 
 	it('closes on cancel and when the dialog closes, not when it opens', async () => {
 		const wrapper = mountDialog(RolEditorDialog, {})
-		const dialog = wrapper.findComponent({ name: 'NcDialog' })
+		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 
 		dialog.vm.$emit('update:open', true)
 		dialog.vm.$emit('update:open', false)

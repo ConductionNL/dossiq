@@ -50,7 +50,7 @@ describe('the TaskDetail manifest page', () => {
 	it('has a breadcrumb back to Tasks and its case and deadline beside it (DqTask "bij zaak 2026-0074, deadline vandaag")', () => {
 		expect(config.breadcrumb).toMatchObject({ label: 'Tasks', route: 'Tasks' })
 		expect(config.headerMeta).toBe('at case {subject.identifier}, deadline {dueAt|relative}')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[config.headerMeta]).toBe('bij zaak {subject.identifier}, deadline {dueAt|relative}')
 	})
 

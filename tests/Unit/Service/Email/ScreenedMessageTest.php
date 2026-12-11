@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\Email\ScreenedMessage
+ * @uses \OCA\Dossiq\Service\Email\Filters\FilterVerdict
+ * @uses \OCA\Dossiq\Service\Email\InboundMessage
  */
 class ScreenedMessageTest extends TestCase {
 

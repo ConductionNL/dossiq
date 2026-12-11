@@ -11,6 +11,8 @@ status: in-progress
 
 ## Purpose
 
+A case moves between statuses only through allowed transitions: guards decide which moves a user may make, and entering a status brings its checklist tasks, which can hold the case there until they are done.
+
 ## Requirements
 
 ### Requirement: Guard Evaluation Engine
@@ -971,3 +973,15 @@ The engine SHALL offer a guard type `delegatedAuthorityGuard` that passes only w
 - GIVEN decidiq is not installed, throws, answers `no-allocation`, `over-ceiling` or `register-unreadable`, or the case names no act, or the amount is not a number
 - WHEN the guarded transition is attempted
 - THEN the guard refuses with a sentence for that reason, and never passes silently
+
+### Requirement: An administrator writes a rule's conditions and actions (REQ-CRS-38)
+
+The Rules tab of a case type SHALL let an administrator add a rule and change one, naming its conditions and the action it takes. A saved rule SHALL be listed and tried like every other rule.
+
+Rows: `11.20` (dossiq matrix).
+
+#### Scenario: A new rule
+@e2e exclude covered by tests/vitest/caseTypeRuleDialogMount.spec.js and tests/vitest/rulesTabLoadGolden.spec.js
+- **GIVEN** an administrator on a case type's Rules tab
+- **WHEN** they add a rule that requires a document when the status is Decision
+- **THEN** the rule is listed and trying it on a case shows its verdict

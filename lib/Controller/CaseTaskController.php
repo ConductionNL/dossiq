@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTaskActionsInterface;
 use OCA\Dossiq\Kernel\Contracts\TaskAttachmentServiceInterface;
 use OCP\AppFramework\Controller;
@@ -79,7 +79,7 @@ class CaseTaskController extends Controller {
 	 * @param IRequest              $request     The HTTP request.
 	 * @param CaseTaskActionsInterface       $tasks       Completes and claims a task, with dossiq's refusals in front.
 	 * @param TaskAttachmentServiceInterface $attachments Holds a file against an open task.
-	 * @param CaseAccessGuardInterface       $caseAccess  Per-case authorization, fails closed.
+	 * @param CaseAccessQuestionInterface       $caseAccess  Per-case authorization, fails closed.
 	 * @param IUserSession          $userSession The current session.
 	 * @param LoggerInterface       $logger      The logger.
 	 */
@@ -87,7 +87,7 @@ class CaseTaskController extends Controller {
 		IRequest $request,
 		private readonly CaseTaskActionsInterface $tasks,
 		private readonly TaskAttachmentServiceInterface $attachments,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -452,9 +452,9 @@ class CaseTaskController extends Controller {
 	 */
 	private function allowed(string $caseId, IUser $user, bool $write): bool {
 		if ($write === true) {
-			return $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			return $this->caseAccess->allowsHandle(caseId: $caseId, user: $user);
 		}
 
-		return $this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->caseAccess->allowsRead(caseId: $caseId, user: $user);
 	}//end allowed()
 }//end class

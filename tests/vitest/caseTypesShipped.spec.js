@@ -20,6 +20,14 @@ describe('the case type list in the simple profile', () => {
 		const chip = page.config.quickFilters.find((q) => q.label === 'Included')
 		expect(chip.filter).toEqual({ supersededBy: { isnull: true }, '@self': { owner: '__system__' } })
 		expect(chip.showCount).toBe(true)
-		expect(page.config.quickFilters.map((q) => q.label)).toEqual(['All', 'Published', 'Draft', 'Included'])
+		expect(page.config.quickFilters.map((q) => q.label)).toEqual(['All', 'Published', 'Draft', 'Included', 'All versions'])
+	})
+
+	it('offers All versions last, without the current-version condition (#5833)', () => {
+		const lenses = page.config.quickFilters
+		expect(lenses.at(-1)).toMatchObject({ label: 'All versions', filter: {}, showCount: true })
+		for (const lens of lenses.slice(0, -1)) {
+			expect(lens.filter.supersededBy).toEqual({ isnull: true })
+		}
 	})
 })

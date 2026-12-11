@@ -35,7 +35,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 declare(strict_types=1);
@@ -113,7 +113,7 @@ class WidgetRolesBiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testEveryDeclarationIsBoundToTheVisibilityEndpoint(): void {
 		$unbound = [];
@@ -210,7 +210,7 @@ class WidgetRolesBiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testTheVisibilityEndpointIsRouted(): void {
 		$routes = (string)file_get_contents(self::ROUTES);
@@ -237,7 +237,7 @@ class WidgetRolesBiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
 	 */
 	public function testEveryDeclaredRoleIsAGroupThisAppCreates(): void {
 		$widgets = new WidgetRoles();
@@ -278,14 +278,23 @@ class WidgetRolesBiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-roles-declared/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
 	public function testTheDeclaredAudienceIsTheOneTheEndpointEnforces(): void {
 		$widgets = new WidgetRoles();
 
+		// The two Procesanalyse reports gate on the wider Procesanalyse
+		// audience (ReportingAudience::PROCESS_ANALYSIS_GROUPS, decided 6 Dec
+		// 2026); every other tile's endpoint gates on the reporting audience.
+		$processAnalysis = ['/apps/dossiq/api/reports/process-mining', '/apps/dossiq/api/complaints/patterns'];
 		foreach ($this->declared() as $widget) {
+			$expected = ReportingAudience::ALLOWED_GROUPS;
+			if (in_array(($widget['content']['endpointSource']['url'] ?? ''), $processAnalysis, true) === true) {
+				$expected = ReportingAudience::PROCESS_ANALYSIS_GROUPS;
+			}
+
 			$this->assertSame(
-				ReportingAudience::ALLOWED_GROUPS,
+				$expected,
 				$widgets->rolesOf(widget: $widget),
 				(string)$widget['id'] . ' declares a different audience from the endpoint that feeds it'
 			);

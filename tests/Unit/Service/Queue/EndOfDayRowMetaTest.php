@@ -40,6 +40,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 class EndOfDayRowMetaTest extends TestCase {
 
 	/**
+	 * The ids the fake ObjectService was asked to find one by one, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $finds = [];
+
+	/**
+	 * The ids of each search the fake ObjectService answered, in order.
+	 *
+	 * @var list<list<string>>
+	 */
+	private array $searches = [];
+
+	/**
 	 * The meta reader over register objects by uuid and engine tasks by id.
 	 *
 	 * @param array<string, array<string, mixed>> $objects Register objects by uuid (cases and status types).
@@ -48,11 +62,37 @@ class EndOfDayRowMetaTest extends TestCase {
 	 * @return EndOfDayRowMeta The reader.
 	 */
 	private function meta(array $objects, array $tasks=[]): EndOfDayRowMeta {
-		$objectService = new class($objects) {
+		$this->finds = [];
+		$this->searches = [];
+		$objectService = new class($objects, $this->finds, $this->searches) {
 			/**
-			 * @param array<string, array<string, mixed>> $objects Objects by uuid.
+			 * @param array<string, array<string, mixed>> $objects  Objects by uuid.
+			 * @param list<string>                        $finds    The ids found one by one, in order.
+			 * @param list<list<string>>                  $searches The ids of each search, in order.
 			 */
-			public function __construct(private array $objects) {
+			public function __construct(private array $objects, private array &$finds, private array &$searches) {
+			}
+
+			/**
+			 * The slug search: the objects named by `_ids` that exist, as rows.
+			 *
+			 * @param string               $register The register slug.
+			 * @param string               $schema   The schema slug.
+			 * @param array<string, mixed> $filters  The filters.
+			 *
+			 * @return list<array<string, mixed>>
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters=[]): array {
+				$ids = ($filters['_ids'] ?? []);
+				$this->searches[] = $ids;
+				$rows = [];
+				foreach ($ids as $id) {
+					if (isset($this->objects[$id]) === true) {
+						$rows[] = ['id' => $id] + $this->objects[$id];
+					}
+				}
+
+				return $rows;
 			}
 
 			/**
@@ -63,6 +103,7 @@ class EndOfDayRowMetaTest extends TestCase {
 			 * @return object The object.
 			 */
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->finds[] = $id;
 				$register = $options?->register;
 				$schema = $options?->schema;
 				if (isset($this->objects[$id]) === false) {
@@ -125,6 +166,56 @@ class EndOfDayRowMetaTest extends TestCase {
 		$this->assertSame(expected: '2026-4836 · In behandeling', actual: $meta->openLine(facts: $facts));
 		$this->assertSame(expected: '2026-4836 · 15:40', actual: $meta->recordedLine(facts: $facts, time: '15:40'));
 	}//end testACaseNamesItsNumberAndStatus()
+
+	/**
+	 * Primed rows read their cases in one search and the cases' statuses in a
+	 * second, and the row lines then read nothing one by one; a case the
+	 * search did not answer is still read by itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/end-of-day-manifest/spec.md#requirement-each-row-names-its-case
+	 */
+	public function testPrimedRowsReadTheirCasesAndStatusesInTwoSearches(): void {
+		$c1 = '11111111-1111-4111-8111-111111111111';
+		$c2 = '22222222-2222-4222-8222-222222222222';
+		$gone = '33333333-3333-4333-8333-333333333333';
+		$s1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$meta = $this->meta(
+			objects: [
+				$c1 => ['identifier' => '2026-0001', 'title' => 'Eerste', 'status' => $s1],
+				$c2 => ['identifier' => '2026-0002', 'title' => 'Tweede', 'status' => $s1],
+				$s1 => ['name' => 'In behandeling'],
+			],
+			tasks: ['t1' => ['objectUuid' => $c2]]
+		);
+		$items = [
+			['subjectType' => 'case', 'subjectId' => $c1],
+			['subjectType' => 'task', 'subjectId' => 't1'],
+			['subjectType' => 'case', 'subjectId' => $gone],
+		];
+
+		$meta->prime(items: $items);
+		$lines = array_map(fn (array $item): string => $meta->openLine(facts: $meta->factsOf(item: $item)), $items);
+
+		$this->assertSame(expected: [[$c1, $c2, $gone], [$s1]], actual: $this->searches);
+		$this->assertSame(expected: [$gone], actual: $this->finds);
+		$this->assertSame(expected: ['2026-0001 · In behandeling', 'at 2026-0002 Tweede', ''], actual: $lines);
+	}//end testPrimedRowsReadTheirCasesAndStatusesInTwoSearches()
+
+	/**
+	 * Rows naming no uuid prime nothing: no search is sent for an empty list.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAUuidPrimeNoSearch(): void {
+		$meta = $this->meta(objects: ['c1' => ['identifier' => '2026-0001']]);
+
+		$meta->prime(items: [['subjectType' => 'case', 'subjectId' => 'c1'], ['subjectType' => 'case']]);
+
+		$this->assertSame(expected: [], actual: $this->searches);
+		$this->assertSame(expected: [], actual: $this->finds);
+	}//end testRowsWithoutAUuidPrimeNoSearch()
 
 	/**
 	 * A status name stored as a language map reads as its Dutch text, not "Array".

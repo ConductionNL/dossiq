@@ -1,0 +1,19 @@
+{
+  "_note": "cases-on-team-pages (or-03 HANDOVER 5 Dec 2026, openregister platform-team-resource-provider 3.1): a case appears on the Nextcloud team page of the team that handles it. The owning team is assignedGroup, the property access already reads; dossiq registers no team resource provider of its own, and no other schema opts in (the default is out). case moves to 1.79.0 so an existing instance re-imports the configuration, which OpenRegister's importer does not compare.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.79.0",
+        "configuration": {
+          "x-openregister-team-resources": {
+            "teamProperty": "assignedGroup"
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ What dossiq does for party pages. The requirements were first written by the cha
 
 The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts BSN head
 
 - **THEN** the BSN head is a plain label
 
@@ -18,7 +18,7 @@ The contacts list SHALL NOT offer sorting or a header filter on the BSN column.
 The Zaken, Tickets and Laatste contactmomenten cards of a contact or organisation page SHALL draw a hairline above
 their first row.
 
-#### Scenario: DqContact
+#### Scenario: DqContact cards rule above their first row
 
 - **THEN** a line runs under "Zaken" above the first case
 
@@ -44,7 +44,7 @@ The contact and organisation pages' case pills SHALL take the colour of the case
 
 The contacts and organisations lists SHALL show eight rows per page.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations eight rows per page
 
 - **GIVEN** 23 organisations
 - **THEN** the first page shows 8 and the pager follows the eighth row
@@ -109,20 +109,24 @@ A contact page SHALL carry a Notities card with "Notitie toevoegen" and a Sjablo
 A contact page SHALL offer, under Meer, "Contact verwijderen", "Gegevens exporteren (inzage)", "Gegevens wissen (verwijderverzoek)" and "Relatie beëindigen". Deleting SHALL always ask for confirmation, and the AVG actions SHALL show only to whoever holds the right. It mirrors pipelinq `client-management` Client Deletion and GDPR Data Subject Rights (decision 305).
 
 #### Scenario: DqContact deletion names what hangs on the contact
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude the confirmation is checked in tests/vitest/contactDelete.spec.js and nextcloud-vue's CnActionButtonsConfirmCounts.spec.js; the counts render once dossiq takes the nextcloud-vue -dev.N with confirmCounts
 
 - **GIVEN** Sanne de Vries with 8 cases and 4 tickets
 - **WHEN** a handler chooses Contact verwijderen
-- **THEN** the confirmation reads "Sanne de Vries hangt aan 8 zaken en 4 tickets" and says the cases and tickets keep their data but no longer point to this contact
+- **THEN** the confirmation names both numbers ("Zaken met Sanne de Vries: 8. Tickets: 4.") and says the cases and tickets keep their data but no longer point to this contact
+- **AND** "Toch verwijderen" deletes the contact and opens the contact list; "Annuleren" keeps it
+- **AND** when a number cannot be read the confirmation asks "Dit contact verwijderen?" without numbers
+
+The board's sentence "hangt aan 8 zaken en 4 tickets" reads wrong at one case or one ticket ("1 zaken"); the label-and-number form says the same for every count.
 
 #### Scenario: DqContact access export
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude half built: the Meer entry files an AVG-verzoek case for the contact (tests/vitest/contactAvgRequests.spec.js); the export itself runs on that case's AVG tab, so the file is offered there, not on the contact
 
 - **WHEN** a handler with the right chooses Gegevens exporteren (inzage)
 - **THEN** one file is offered with the data, the cases, the tickets, the contact moments and the notes, also as CSV
 
 #### Scenario: DqContact erasure preview
-@e2e exclude not built yet; the board follows pipelinq PqCustomer (design-system #1127)
+@e2e exclude half built: the Meer entry files an AVG-verzoek case for the contact (tests/vitest/contactAvgRequests.spec.js); the preview, the second person's approval and the run are on that case's AVG tab
 
 - **WHEN** a handler with the right chooses Gegevens wissen (verwijderverzoek)
 - **THEN** the preview lists what is erased and that the cases and tickets stay with the name "Geanonimiseerd"
@@ -192,7 +196,7 @@ checked against pipelinq's role kinds in one vocabulary.
 The organisations list SHALL show a long trade name in full over lines, and SHALL read an organisation without open
 cases as "Geen", as it reads one without open tickets.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations long name and no cases
 
 - **GIVEN** "Aannemersbedrijf Van Wijk B.V." and "Dagblad Drechtsteden B.V." without open cases
 - **THEN** the first name wraps over two lines, and the second organisation's Lopende zaken reads "Geen"
@@ -203,7 +207,7 @@ The latest contact moments card of a contact page and of an organisation page SH
 line with the moment, the channel, the direction and the case number, and SHALL show the count at the right of the
 card title.
 
-#### Scenario: DqContact
+#### Scenario: DqContact latest contact moments
 
 - **GIVEN** Sanne de Vries wrote in through e-mail about case 2026-0082
 - **THEN** the row's meta line reads "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0082"
@@ -219,7 +223,7 @@ card title.
 The organisation page SHALL show the board's six tabs in its strip: Overview, Cases, Contact moments, Contact persons,
 Files and Record history. The main contact card's link SHALL open the Contact persons tab.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation six tabs
 
 - **GIVEN** Buurtvereniging Oost with two contact persons
 - **THEN** the strip reads Overzicht, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie
@@ -240,7 +244,7 @@ The OrganisationDetail side cards "Open cases" and "Open tickets" SHALL draw the
 The contacts list SHALL give its name column room for the resident's address under the name, size BSN and place of
 residence to their values, leave the rest of the width to the description, and let the description sort.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts address under the name
 
 - **GIVEN** Henk Bakker, Kerkplein 3, Zuiddrecht
 - **THEN** his row reads "Kerkplein 3, Zuiddrecht" in full under his name
@@ -261,7 +265,7 @@ The contacts list's name column SHALL wrap (`cellClass: "cn-cell--wrap"`), so an
 The organisations list SHALL show a count of open cases or open tickets as a purple pill and an empty count as the
 muted text "Geen", in columns wide enough for their headers.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations count pill and zero text
 
 - **GIVEN** Buurtvereniging Oost with 1 open case and Sportclub Zuiddrecht with none
 - **THEN** Buurtvereniging Oost's Lopende zaken reads a purple "1" pill and Sportclub's the muted "Geen"
@@ -270,7 +274,7 @@ muted text "Geen", in columns wide enough for their headers.
 
 The organisations list SHALL draw each row's building icon on a teal tile.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations teal tile
 
 - **THEN** "Buurtvereniging Oost" has its building icon on a teal tile, the name 12px after it
 
@@ -278,7 +282,7 @@ The organisations list SHALL draw each row's building icon on a teal tile.
 
 The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal forms and other legal forms as stored.
 
-#### Scenario: DqOrganisations
+#### Scenario: DqOrganisations legal form abbreviation
 
 - **GIVEN** Aannemersbedrijf Van Wijk B.V. with legal form "Besloten Vennootschap"
 - **THEN** its Rechtsvorm reads "BV"
@@ -288,7 +292,7 @@ The organisations list SHALL show "BV", "NV", "VOF" and "CV" for those legal for
 The task list SHALL draw the handler as a 28px initials chip, and the contacts list SHALL draw each person as a 36px
 grey initials chip.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts initials chip
 
 - **THEN** "Sanne de Vries" has an "SV" chip, 36px and grey
 
@@ -297,7 +301,7 @@ grey initials chip.
 The Historie, Identiteit and Bereikbaar via cards of a contact or organisation page SHALL write dates as day and full
 month, with the year only outside the current year.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Historie last changed
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
@@ -307,7 +311,7 @@ month, with the year only outside the current year.
 The side "Historie" card on a contact page and on an organisation page SHALL end with "Historie bekijken", which
 opens the page's sidebar on its History tab.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Historie bekijken
 
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
@@ -318,7 +322,7 @@ opens the page's sidebar on its History tab.
 The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation header open case count
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
@@ -329,7 +333,7 @@ The contacts list SHALL show a "Geheimhouding" pill beside the BSN of a resident
 other residents. The BSN cell SHALL wrap, so where the board's 211px column is narrower than the masked BSN and the
 pill together (228px in Dutch), the pill reads in full under the BSN instead of being cut off.
 
-#### Scenario: DqContacts
+#### Scenario: DqContacts protected resident
 
 - **GIVEN** Bram Smit with data protection
 - **THEN** his row reads "*****4054 Geheimhouding" in the BSN column
@@ -339,7 +343,7 @@ pill together (228px in Dutch), the pill reads in full under the BSN instead of 
 The contact page's Contact card SHALL write the date of birth with the month in full. The case page's social side
 history SHALL draw stacked rows: the action, then the moment and who under it.
 
-#### Scenario: DqContact
+#### Scenario: DqContact date of birth written out
 
 - **GIVEN** Sanne de Vries, born 14 March 1988
 - **THEN** the Contact card reads "14 maart 1988"
@@ -349,7 +353,7 @@ history SHALL draw stacked rows: the action, then the moment and who under it.
 The contact page's Identity card SHALL draw the BSN row as one line across the card: the label, the masked number and
 "Tonen".
 
-#### Scenario: DqContact
+#### Scenario: DqContact BSN and Tonen on one line
 
 - **GIVEN** Sanne de Vries
 - **THEN** "BSN", "*****4001" and "Tonen" are on one line
@@ -392,7 +396,7 @@ An organisation SHALL be able to hold person parties in a contact role (Voorzitt
 Contactpersoon), exactly one of them as its main contact. The organisation page SHALL show the main contact with
 their role and correspondence address, and a link to all contact persons with their count.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation main contact
 
 - **GIVEN** Buurtvereniging Oost with Marja Verbeek as Voorzitter (main contact) and one more contact person
 - **THEN** the side card "Hoofdcontact" reads "MV Marja Verbeek, Voorzitter", her own e-mail address
@@ -468,7 +472,7 @@ The Identity side card of a contact page SHALL say how the person was last ident
 which date, and the Reachable via card SHALL say when and through which channel the last contact was. The entries
 about the person SHALL show whether or not the person has contact moments.
 
-#### Scenario: DqContact
+#### Scenario: DqContact identity from the newest moment
 
 - **GIVEN** Sanne de Vries reacted through Mijn Zuiddrecht, logged in with DigiD, on 4 October
 - **THEN** Identiteit opens with "Ingelogd met DigiD" and "bij het contactmoment van 4 oktober"
@@ -491,3 +495,44 @@ registration.
 
 - **GIVEN** Sanne de Vries has an active DigiD portal account and wrote through the portal on 4 October
 - **THEN** Bereikbaar via reads "Mijn Zuiddrecht, berichtenbox" and "Laatst contact op 4 oktober, via webformulier"
+
+### Requirement: The contact page lists the contact's documents and communication (REQ-CRS-04)
+
+The contact detail page SHALL list, beside the contact's cases, the documents linked to the contact and the contact moments and messages exchanged with them, newest first. Each row SHALL open the document or the moment it names.
+
+Rows: `5.4` (dossiq matrix).
+
+#### Scenario: A contact with a letter and a phone call
+@e2e exclude covered by tests/vitest/contactPageRowsOpenWhatTheyName.spec.js and tests/vitest/contactMomentDetailDialog.spec.js
+- **GIVEN** a contact with one linked document and one logged phone call
+- **WHEN** you open the contact page
+- **THEN** the documents list shows the letter and the communication list shows the phone call
+
+### Requirement: A party says which source owns it, and a source-owned party offers no plain delete
+
+Dossiq SHALL answer `GET /api/parties/{id}/ownership?schema=<brpPerson|kvkCompany>` for a party the
+caller may read with integriq's ownership answer (`mode`, `source`, `synchronization`, `lastSeen`,
+`absentAtSource`) plus `sourceOwned` (true when `mode` is `source` or
+`source with local additions`). Without integriq it SHALL answer `mode: local`,
+`sourceOwned: false`. A party the caller may not read SHALL answer 404. The contact page SHALL show a
+Source card for a source-owned person and SHALL NOT offer "Delete contact" for it; the organisation
+page SHALL show the same card for a source-owned company.
+
+#### Scenario: A person the BRP synchronisation maintains
+
+- **GIVEN** integriq is installed and its BRP synchronisation owns the person (`mode: source`)
+- **WHEN** a handler opens the contact
+- **THEN** the side column shows the Source card with the source and synchronisation
+- **AND** "Delete contact" is not offered
+
+#### Scenario: An instance without integriq
+
+- **GIVEN** integriq is not installed
+- **WHEN** a handler opens a contact
+- **THEN** the read answers `mode: local`, `sourceOwned: false`
+- **AND** "Delete contact" is offered as before
+
+#### Scenario: A party the caller may not read
+
+- **WHEN** the caller asks the ownership of a person they may not read
+- **THEN** the read answers 404 and says nothing about who maintains it

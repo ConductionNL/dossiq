@@ -6,7 +6,7 @@
  * ContactMomentDetailDialog: how a contact moment's times, codes and case
  * reference are put into words (REQ-CRS-04).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
@@ -14,6 +14,7 @@ import ContactMomentDetailDialog from '../../src/dialogs/ContactMomentDetailDial
 
 const STUBS = {
 	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
+	CnDialog: { name: 'CnDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
 	NcButton: { props: ['href'], emits: ['click'], template: '<a v-if="href" :href="href"><slot /></a><button v-else @click="$emit(\'click\')"><slot /></button>' },
 }
 

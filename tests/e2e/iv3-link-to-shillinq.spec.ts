@@ -94,7 +94,7 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 		await admin.dispose()
 	})
 
-	// @e2e openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#scenario-the-card-opens-shillinq
+	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-the-card-opens-shillinq
 	test('the card opens Shillinq', async ({ page }) => {
 		test.skip(!shillinq, 'Shillinq is not enabled on this instance; the card has no link to follow.')
 		trackDossiqErrors(page)
@@ -109,7 +109,7 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 		await expect(page, 'the reader lands in Shillinq, not on a dossiq page').not.toHaveURL(new RegExp(`/apps/${REGISTER}/`))
 	})
 
-	// @e2e openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
+	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
 	test('without Shillinq the card says so, with no link and no figure', async ({ page }) => {
 		test.skip(shillinq, 'Shillinq is enabled on this instance; this scenario is the instance without it.')
 		trackDossiqErrors(page)
@@ -120,7 +120,7 @@ test.describe('Costs per taakveld are in Shillinq', () => {
 		expect((await card.textContent()) ?? '', 'the card shows no figure').not.toMatch(MONEY)
 	})
 
-	// @e2e openspec/changes/case-costs-reported-per-iv3-taakveld/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
+	// @e2e openspec/specs/iv3-taakveld-2023-refinement/spec.md#scenario-without-shillinq-the-card-explains-itself
 	test('the Reports page shows no money figure per taakveld or case type', async ({ page }) => {
 		trackDossiqErrors(page)
 		// A cost figure would have to be read from somewhere: dossiq's retired

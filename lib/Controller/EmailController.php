@@ -189,7 +189,7 @@ class EmailController extends Controller {
 	 * data for any value of the id. The docblock above already records that the
 	 * case-data lookup is still a stub. THIS EXEMPTION EXPIRES THE MOMENT THAT
 	 * STUB IS FILLED IN: loading the case here makes it a per-object read and
-	 * it must then take the same CaseAccessGuard check as its siblings.
+	 * it must then take the same CaseAccessQuestion check as its siblings.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */

@@ -47,6 +47,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Timeline\StatusMoveEntry
  * @covers \OCA\Dossiq\Service\Timeline\TermEventEntry
  * @uses \OCA\Dossiq\Service\Timeline\StatusDisplayName
+ * @uses \OCA\Dossiq\Service\Timeline\TermEventLine
  */
 class StatusMoveAndTermEventEntryTest extends TestCase {
 
@@ -164,7 +165,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAMoveThroughTheAssistantIsMarkedOnTheHandlersLine(): void {
 		$this->statuses->method('nameFor')->willReturnMap([['st-new', 'Nieuw'], ['st-busy', 'In behandeling']]);
@@ -203,7 +204,7 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAPublicLineThroughTheAssistantKeepsItsPublicWords(): void {
 		$statuses = $this->createMock(originalClassName: StatusTypeLookup::class);
@@ -365,6 +366,21 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 		self::assertSame(['date' => '2027-01-04'], $this->calls[0]['fields']['messageVars']);
 		self::assertArrayNotHasKey('messageKey', $this->calls[1]['fields']);
 	}//end testAStartNamesItsDueDateAndAFreeSentenceHasNoKey()
+
+	/**
+	 * A handler's resume keys its days and reason, one day in the singular (CM-17b).
+	 *
+	 * @return void
+	 */
+	public function testAResumeKeysItsDaysAndReason(): void {
+		$entry = new TermEventEntry(timeline: $this->timeline);
+		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 10 dagen opschorting: Stukken binnen', moment: null);
+		$entry->recordEvent(instance: ['case' => 'case-1'], type: 'hervat', basis: 'AWB 4:15', rationale: 'Termijn hervat na 1 dag opschorting: Stukken binnen', moment: null);
+
+		self::assertSame('The deadline runs again after {days} days suspended: {reason}', $this->calls[0]['fields']['messageKey']);
+		self::assertSame(['days' => '10', 'reason' => 'Stukken binnen'], $this->calls[0]['fields']['messageVars']);
+		self::assertSame('The deadline runs again after 1 day suspended: {reason}', $this->calls[1]['fields']['messageKey']);
+	}//end testAResumeKeysItsDaysAndReason()
 
 	/**
 	 * A term event on an instance that names no case writes nothing.

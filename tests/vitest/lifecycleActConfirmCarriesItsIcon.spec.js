@@ -8,7 +8,7 @@
  * "Opschorten" with the pause icon). An act with its own confirm icon, such
  * as Archiveren, keeps that one.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

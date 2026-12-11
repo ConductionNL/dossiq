@@ -17,8 +17,8 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const menu = read('src/manifest.json').menu
-const en = read('l10n/en.json').translations
-const nl = read('l10n/nl.json').translations
+const en = read('l10n/source/en.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the attributes entry under Advanced', () => {
 	const folder = menu.find((entry) => entry.id === 'PropertyDefinitionsMenu')

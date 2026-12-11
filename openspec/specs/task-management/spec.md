@@ -656,22 +656,28 @@ The system MUST provide clear visual indicators for overdue tasks and support fi
 
 ---
 
-### Requirement: Task list MUST be reached via Mijn werk, not a sibling top-level menu
+### Requirement: Task list MUST stand under Cases in the menu and stay reachable from Mijn werk
 
-The global task list view (`/tasks`) MUST be discoverable through the "Mijn
-werk" top-level menu rather than as a sibling top-level menu entry. This
-matches the proposed IA placement `Mijn werk › Taken` and removes the
-duplicate framing where Tasks and My Work compete as separate "what's on my
-plate" entries.
+The global task list view (`/tasks`) MUST be an entry of the menu's "Zaken" / "Cases" group, as
+board DqSidebar draws it: All cases, Board, Tasks, Objects under the Cases caption in the simple
+structure (REQ-PNDG-007), and under the "My work" group in the full structure (REQ-PNDG-003). It
+MUST NOT stand as a loose top-level entry beside My work. Mijn werk keeps its own affordance to it.
 
-#### Scenario: Tasks does not appear as a top-level menu item
+Amended 2026-12-10 to the board (cov-pw-local NOTE 9 Dec): the earlier text said Tasks is not a
+menu entry at all, while DqSidebar draws "Taken" under Zaken and the menu has shipped it there.
 
-- GIVEN a behandelaar opens the Dossiq app
+#### Scenario: Tasks stands under Cases in the simple menu
+
+- GIVEN a behandelaar opens the Dossiq app on the default simple structure
 - WHEN the left navigation renders
-- THEN the top-level menu MUST NOT include an entry labelled "Tasks" /
-  "Taken" with a top-level icon
-- AND the manifest `menu[]` array MUST NOT contain an entry with
-  `id: "Tasks"` outside of the `section: "settings"` group
+- THEN "Tasks" / "Taken" MUST stand under the Cases caption, after All cases and Board and before Objects
+- AND it MUST NOT stand in the first, captionless group beside Dashboard, My work and Team queue
+
+#### Scenario: Tasks stands under My work in the full menu
+
+- GIVEN the full structure (`menu_structure` = `full`)
+- WHEN the left navigation renders
+- THEN "Tasks" MUST be a child of the "My work" group and not a flat top-level entry
 
 #### Scenario: Task list is reachable from Mijn werk
 
@@ -1230,7 +1236,7 @@ library provides a row action.
 - **GIVEN** a hoorzitting task carrying a verslag form
 - **WHEN** a handler opens it on the case
 - **THEN** the form SHALL be shown there
-- **AND** completing it SHALL store the verslag on the task
+- **AND** completing it SHALL store the verslag on the record its form names (the case, for a form declaring `schema: case`)
 
 #### Scenario: a blank required field refuses
 @e2e tests/e2e/task-as-a-first-class-record.spec.ts
@@ -1433,7 +1439,7 @@ All task management interfaces MUST comply with WCAG AA:
 - **Task CRUD**: Via the shared object store (`src/store/modules/object.js`) for OpenRegister-based tasks.
 - **My Work integration**: `src/views/MyWork.vue` includes tasks in the unified view with overdue highlighting, priority indicators, grouped sections (REQ-TASK-013).
 - **Dashboard widgets**: `lib/Dashboard/MyTasksWidget.php` and `src/views/widgets/MyTasksWidget.vue` -- Nextcloud dashboard widget showing assigned tasks. `src/views/dashboard/MyWorkPreview.vue` shows task summary on app dashboard.
-- **Navigation**: The global task list is reached via Mijn werk, not as a sibling top-level menu entry. The `Tasks` entry has been removed from `src/manifest.json` `menu[]`; the `pages[]` entry for `id: "Tasks"` is preserved so that `/tasks` continues to resolve for deep links and `CaseTasksTab` navigation. `src/views/MyWork.vue` surfaces an explicit "All tasks" (`Alle taken`) button that navigates to `/tasks`.
+- **Navigation**: The global task list stands under Cases in the menu (board DqSidebar; under My work in the full structure) and is also reached via Mijn werk. The `pages[]` entry for `id: "Tasks"` is preserved so that `/tasks` continues to resolve for deep links and `CaseTasksTab` navigation. `src/views/MyWork.vue` surfaces an explicit "All tasks" (`Alle taken`) button that navigates to `/tasks`.
 - **Router**: `src/router/index.js` includes routes for `/tasks`, `/tasks/new`, and `/tasks/:id`.
 - **Overdue highlighting**: Implemented in `MyWork.vue` with red indicators and "X days overdue" text (REQ-TASK-005, REQ-TASK-013).
 - **Priority badges**: Priority indicators shown in My Work view for high and urgent priorities.

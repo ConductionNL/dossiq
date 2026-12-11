@@ -18,7 +18,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const fragment = read('lib/Settings/register.d/99-case-type-penalty-on-late-decision.json').components.schemas.caseType
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
 const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTypeDetail')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the penalty on a late decision', () => {
 	it('is two caseType fields at 1.33.0', () => {

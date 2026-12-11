@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('dossiq', 'Edit ZGW Mapping: {key}', { key: resourceKey })"
 		size="large"
@@ -87,14 +87,14 @@
 				{{ t('dossiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcTextField,
 } from '@nextcloud/vue'
 import { openable } from '../mixins/openable.js'
@@ -104,7 +104,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

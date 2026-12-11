@@ -38,7 +38,7 @@ use OCA\Dossiq\Controller\Support\TranslatesRefusals;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ApprovalRequestInterface;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -63,14 +63,14 @@ class CaseApprovalController extends Controller {
 	 *
 	 * @param IRequest        $request         The HTTP request.
 	 * @param ApprovalRequestInterface $approvals       Starts the walk and records the link.
-	 * @param CaseAccessGuardInterface $caseAccessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization, failing closed.
 	 * @param IUserSession    $userSession     The current session.
 	 * @param LoggerInterface $logger          The logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ApprovalRequestInterface $approvals,
-		private readonly CaseAccessGuardInterface $caseAccessGuard,
+		private readonly CaseAccessQuestionInterface $caseAccessGuard,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -94,12 +94,16 @@ class CaseApprovalController extends Controller {
 			return new JSONResponse(['message' => 'Sign in first.', 'error' => 'not-authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->caseAccessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->notOnTheCase();
 		}
 
 		try {
-			return new JSONResponse($this->approvals->raise(caseId: $caseId, act: $act, userId: $user->getUID()));
+			$response = new JSONResponse($this->approvals->raise(caseId: $caseId, act: $act, userId: $user->getUID()));
+			// Succeeded by the case's declared action request-approval; this route stays one release.
+			$response->addHeader('X-Dossiq-Successor', 'x-openregister-action.request-approval');
+
+			return $response;
 		} catch (RefusedException $e) {
 			return $this->refused(op: 'raise approval', e: $e);
 		} catch (Throwable $e) {

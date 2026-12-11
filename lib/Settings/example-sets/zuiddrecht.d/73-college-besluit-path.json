@@ -1,0 +1,46 @@
+{
+	"$comment": "Zuiddrecht movie, part 4: a demo-sized walk of a College-besluit from Voorstel opstellen through the paraaf and the college meeting to a recorded decision and a closed case. Configuration only, on the besluitvorming package's College-besluit (`occ dossiq:package:install besluitvorming`, on request), so every change is optional and without the package the set installs as before. Lars de Koning (Beleidsadviseur verkeer, the case's handler) offers the advice for initialling (Ter parafering aanbieden: Voorstel opstellen to Parafering). A manager initials it and puts it on the college agenda (Paraferen en agenderen voor het college: Parafering to Vergadering), for members of leidinggevenden: Marleen Postma and Anouk Bakker, the set's two team leaders. In the meeting the college records its decision (Besluit van het college vastleggen, the package's Besluit vastleggen with the college as the only actor and no vote count asked: Vergadering to Besluit genomen): members of zuiddrecht-college, Karin Verbeek. Besluit genomen closes the case here (isFinal), so the move asks the result, Besluit genomen, and writes a decision (besluit) on the case dated that day; the package's publication and archiving steps stay for a municipality that walks them. Both groups read the case through the case type's handling teams; Karin also joins dossiq-medewerkers, the group that reads the case types (zuiddrecht.json). The package's own transitions stay in the list, so the longer road (Naar advies, Start parafering, Agenderen) still works; its Parafering compleet is also for the managers only, so no road leaves Parafering without a paraaf. Removing the set puts the flow, the status and the case type back as the package wrote them. The decision's fields are object-write placeholders (the case's title, id, endDate and description in double braces), filled from the case when the move is made; inside the transitions text their braces are written as the JSON escapes \\u007b and \\u007d, because the set loader fills every placeholder in double braces it finds when the set installs. When Lars offers the case for initialling, the managers (leidinggevenden) get a Nextcloud notification that it waits for their paraaf; when a manager puts it on the college agenda, the college (zuiddrecht-college) gets one too. Both are the transition's declared `notify` action (OpenRegister's send-notification step, groups expanded), so the next actor finds the case from the bell without a link.",
+	"changes": [
+		{
+			"key": "college-besluit-handling-teams",
+			"register": "dossiq",
+			"schema": "caseType",
+			"optional": true,
+			"where": {
+				"identifier": "bvw-college-besluit"
+			},
+			"set": {
+				"handling.teams": [
+					"leidinggevenden",
+					"zuiddrecht-college"
+				]
+			}
+		},
+		{
+			"key": "college-besluit-decision-closes-the-case",
+			"register": "dossiq",
+			"schema": "statusType",
+			"optional": true,
+			"where": {
+				"name": "Besluit genomen",
+				"caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd"
+			},
+			"set": {
+				"isFinal": true
+			}
+		},
+		{
+			"key": "college-besluit-demo-path",
+			"register": "dossiq",
+			"schema": "workflowTemplate",
+			"optional": true,
+			"where": {
+				"title": "College-besluit workflow v1",
+				"caseType": "b77b9918-c244-5f7e-9de2-6ea34e931fcd"
+			},
+			"set": {
+				"transitions": "[{\"id\": \"f4570c02-4f9f-58f0-b97b-4300c8f52894\", \"label\": {\"nl\": \"Naar advies\", \"en\": \"Send for advice\"}, \"fromStatus\": \"ec39b5a0-6c03-5015-bebb-7dd55e10317b\", \"toStatus\": \"a25d2a57-34e5-53eb-ac90-a8dd8635d835\", \"guards\": [], \"automaticActions\": []}, {\"id\": \"0cebb691-38f1-5df3-8be3-1de12b4e81bf\", \"label\": {\"nl\": \"Ter parafering aanbieden\", \"en\": \"Offer for initialling\"}, \"fromStatus\": \"ec39b5a0-6c03-5015-bebb-7dd55e10317b\", \"toStatus\": \"4e78b56b-70d5-5314-b959-d9f0d9279636\", \"guards\": [], \"automaticActions\": [{\"type\": \"notify\", \"userId\": \"leidinggevenden\", \"message\": \"Zaak \\\"\\u007b\\u007b title \\u007d\\u007d\\\" wacht op je paraaf. Open de zaak om te paraferen.\"}]}, {\"id\": \"0930c679-5596-5288-b19f-31b1c5c066a2\", \"label\": {\"nl\": \"Start parafering\", \"en\": \"Start initialling\"}, \"fromStatus\": \"a25d2a57-34e5-53eb-ac90-a8dd8635d835\", \"toStatus\": \"4e78b56b-70d5-5314-b959-d9f0d9279636\", \"guards\": [], \"automaticActions\": []}, {\"id\": \"ee2ddc84-7795-535a-891e-6388bf6feb45\", \"label\": {\"nl\": \"Parafering compleet\", \"en\": \"Initialling complete\"}, \"fromStatus\": \"4e78b56b-70d5-5314-b959-d9f0d9279636\", \"toStatus\": \"68ab762b-d585-537a-90c2-09cb8677c5e3\", \"guards\": [{\"type\": \"roleGuard\", \"allowedRoles\": [\"leidinggevenden\"]}], \"automaticActions\": []}, {\"id\": \"7b149cd6-7f1c-59e9-9da1-e27ecb4dec0a\", \"label\": {\"nl\": \"Paraferen en agenderen voor het college\", \"en\": \"Initial and put on the college agenda\"}, \"fromStatus\": \"4e78b56b-70d5-5314-b959-d9f0d9279636\", \"toStatus\": \"522f28c3-005f-510c-9524-8cf548650725\", \"guards\": [{\"type\": \"roleGuard\", \"allowedRoles\": [\"leidinggevenden\"]}], \"automaticActions\": [{\"type\": \"notify\", \"userId\": \"zuiddrecht-college\", \"message\": \"Zaak \\\"\\u007b\\u007b title \\u007d\\u007d\\\" staat op de agenda van het college. Open de zaak om het besluit vast te leggen.\"}]}, {\"id\": \"7a09211a-c2b1-5e2a-a9ae-9970afe38021\", \"label\": {\"nl\": \"Agenderen\", \"en\": \"Put on the agenda\"}, \"fromStatus\": \"68ab762b-d585-537a-90c2-09cb8677c5e3\", \"toStatus\": \"6358773e-715f-535b-90c7-e06536561575\", \"guards\": [], \"automaticActions\": []}, {\"id\": \"93ce96ce-cba6-57e8-a018-1cff55e0ee4f\", \"label\": {\"nl\": \"Naar vergadering\", \"en\": \"Send to the meeting\"}, \"fromStatus\": \"6358773e-715f-535b-90c7-e06536561575\", \"toStatus\": \"522f28c3-005f-510c-9524-8cf548650725\", \"guards\": [], \"automaticActions\": []}, {\"id\": \"f26be393-bc63-5411-8ac4-94bb3bfd4032\", \"label\": {\"nl\": \"Besluit van het college vastleggen\", \"en\": \"Record the college's decision\"}, \"fromStatus\": \"522f28c3-005f-510c-9524-8cf548650725\", \"toStatus\": \"e7da32f4-314d-5e9f-a0c4-6319a784b245\", \"guards\": [{\"type\": \"roleGuard\", \"allowedRoles\": [\"zuiddrecht-college\"]}], \"automaticActions\": [{\"type\": \"writeObject\", \"register\": \"dossiq\", \"schema\": \"decision\", \"operation\": \"create\", \"fields\": {\"title\": \"Collegebesluit: \\u007b\\u007btitle\\u007d\\u007d\", \"case\": \"\\u007b\\u007bid\\u007d\\u007d\", \"governingBody\": \"Het college van burgemeester en wethouders\", \"responsibleOrganisation\": \"Gemeente Zuiddrecht\", \"decisionDate\": \"\\u007b\\u007bendDate\\u007d\\u007d\", \"effectiveDate\": \"\\u007b\\u007bendDate\\u007d\\u007d\", \"explanation\": \"\\u007b\\u007bdescription\\u007d\\u007d\"}}]}, {\"id\": \"df6c38e5-7116-5726-ba99-88a19439a8be\", \"label\": {\"nl\": \"Bekendmaken\", \"en\": \"Announce\"}, \"guards\": [{\"type\": \"requiredDocument\", \"documentType\": \"Besluitdocument\"}], \"automaticActions\": [{\"type\": \"besluitvormingPublish\"}], \"fromStatus\": \"e7da32f4-314d-5e9f-a0c4-6319a784b245\", \"toStatus\": \"7e229319-9026-555d-bc6c-ec64e4c03a89\"}, {\"id\": \"b673dcd2-34cf-5c55-a9df-6c0591953936\", \"label\": {\"nl\": \"Archiveren\", \"en\": \"Archive\"}, \"guards\": [{\"type\": \"requiredDocument\", \"documentType\": \"Collegeadvies\"}, {\"type\": \"requiredDocument\", \"documentType\": \"Besluitdocument\"}, {\"type\": \"requiredDocument\", \"documentType\": \"Bekendmakingsbewijs\"}], \"automaticActions\": [{\"type\": \"setField\", \"field\": \"archiveStatus\", \"value\": \"gearchiveerd\"}], \"fromStatus\": \"7e229319-9026-555d-bc6c-ec64e4c03a89\", \"toStatus\": \"0960a903-030a-5187-a033-7c5645497b7d\"}]"
+			}
+		}
+	]
+}

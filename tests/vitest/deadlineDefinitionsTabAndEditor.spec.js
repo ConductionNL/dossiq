@@ -106,8 +106,22 @@ describe('DeadlineDefinitionsTab', () => {
 		w.vm.openNew()
 		await w.vm.onSave({ basis: 'Awb' })
 		expect(axios.patch).not.toHaveBeenCalled()
-		expect(axios.post).toHaveBeenCalledWith(`${D}/definitions`, { basis: 'Awb', validFrom: '2026-05-16', validUntil: null, version: 1 })
+		expect(axios.post).toHaveBeenCalledWith(`${D}/definitions`, { legalBasis: 'Awb', validFrom: '2026-05-16', validUntil: null, version: 1 })
 		expect(w.vm.editorOpen).toBe(false)
+	})
+
+	it('stores the form in the schema\'s field names and carries over what the form does not show', async () => {
+		const w = await mountIt(DeadlineDefinitionsTab)
+		w.vm.openEdit({ id: 'd1', '@self': { id: 'd1' }, version: 1, caseType: 'old', legalBasis: 'Awb', standardDurationWeeks: 8, rollToWorkingDay: true, kind: 'phase', validFrom: '2026-01-01', validUntil: null })
+		await w.vm.onSave({ case_type: 'permit', basis: 'Awb 4:13', duurDagen: 70, category: 'beslis', extendable: true, maxExtensionDagen: 14, countingMode: 'workingDays' })
+		expect(axios.post.mock.calls[0][1]).toEqual({
+			caseType: 'permit', legalBasis: 'Awb 4:13', standardDurationDays: 70, countingMode: 'workingDays', extensionCapacity: 14,
+			rollToWorkingDay: true, kind: 'phase', validFrom: '2026-05-16', validUntil: null, version: 2,
+		})
+		axios.post.mockClear()
+		w.vm.openNew()
+		await w.vm.onSave({ case_type: 'permit', basis: 'Awb', duurDagen: 5, extendable: false, maxExtensionDagen: 9 })
+		expect(axios.post.mock.calls[0][1].extensionCapacity).toBe(0)
 	})
 
 	it('closes the current version today and saves the next one from tomorrow', async () => {
@@ -148,8 +162,9 @@ describe('DeadlineDefinitionEditor', () => {
 	})
 
 	it('picks the named case type option and falls back on unknown choices', async () => {
-		const w = await mountIt(DeadlineDefinitionEditor, { definition: { caseType: 'Bezwaar', case_type: 'b1', category: 'odd', countingMode: 'odd' }, zaaktypeOptions: [{ id: 'b1', label: 'Bezwaar' }] })
-		expect([w.vm.title, w.vm.selectedZaaktype, w.vm.selectedCategorie.id, w.vm.selectedCountingMode.id]).toEqual(['New version of Bezwaar', { id: 'b1', label: 'Bezwaar' }, 'beslis', 'calendarDays'])
+		const w = await mountIt(DeadlineDefinitionEditor, { definition: { caseType: 'b1', legalBasis: 'Awb 7:10', standardDurationWeeks: 6, extensionCapacity: 14, category: 'odd', countingMode: 'odd' }, zaaktypeOptions: [{ id: 'b1', label: 'Bezwaar' }] })
+		expect([w.vm.title, w.vm.selectedZaaktype, w.vm.selectedCategorie.id, w.vm.selectedCountingMode.id]).toEqual(['New version of b1', { id: 'b1', label: 'Bezwaar' }, 'beslis', 'calendarDays'])
+		expect(w.vm.form).toMatchObject({ case_type: 'b1', basis: 'Awb 7:10', duurDagen: 42, extendable: true, maxExtensionDagen: 14 })
 		expect(w.vm.categorieOptions).toHaveLength(4)
 	})
 })

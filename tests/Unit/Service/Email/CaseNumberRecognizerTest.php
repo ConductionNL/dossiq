@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Email;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\Email\CaseNumberRecognizer;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -43,6 +43,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Email\CaseNumberRecognizer
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Support\SuppressesWarnings
+ * @uses \OCA\Dossiq\Service\Email\CaseSearchScope
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class CaseNumberRecognizerTest extends TestCase {
 
@@ -56,9 +58,9 @@ final class CaseNumberRecognizerTest extends TestCase {
 	/**
 	 * Answers whether the owner may read a case.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $access;
+	private CaseAccessQuestion $access;
 
 	/**
 	 * The logger.
@@ -81,7 +83,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->access = $this->createMock(CaseAccessGuard::class);
+		$this->access = $this->createMock(CaseAccessQuestion::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->owner = $this->createMock(IUser::class);
 	}//end setUp()
@@ -209,7 +211,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 				['identifier' => '2026-0001420', '@self' => ['id' => 'uuid-other']],
 			]
 		);
-		$this->access->expects($this->once())->method('hasCaseReadAccess')
+		$this->access->expects($this->once())->method('allowsRead')
 			->with('uuid-142', $this->owner)->willReturn(true);
 
 		$cases = $this->recognizer()->resolveCases(
@@ -231,7 +233,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 	public function testTheConfiguredIdsAreUsedWhenTheRowCarriesNone(): void {
 		$service = $this->objectService([['identifier' => '2026-000142', 'uuid' => 'uuid-142', '@self' => 'not-a-block']]);
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-000142'],
@@ -249,7 +251,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 	public function testTheSameCaseNamedTwiceIsLinkedOnce(): void {
 		$service = $this->objectService([['identifier' => '2026-000142', 'id' => 'uuid-142']]);
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-000142', '2026-000142'],
@@ -269,7 +271,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 				['identifier' => '2026-000142', 'id' => 'b'],
 			]
 		);
-		$this->access->expects($this->never())->method('hasCaseReadAccess');
+		$this->access->expects($this->never())->method('allowsRead');
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Dossiq: a case number resolves to more than one case; the mail is linked to none of them',
 			['app' => 'dossiq', 'case' => '2026-000142', 'matches' => 2]
@@ -283,7 +285,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 	public function testACaseTheOwnerCannotReadIsNotLinked(): void {
 		$service = $this->objectService([['identifier' => '2026-000142', 'id' => 'uuid-142']]);
-		$this->access->method('hasCaseReadAccess')->willReturn(false);
+		$this->access->method('allowsRead')->willReturn(false);
 
 		$this->assertSame(
 			[],
@@ -293,7 +295,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 
 	public function testARowWithoutAnIdIsNotLinkedAndAccessIsNotAsked(): void {
 		$service = $this->objectService([['identifier' => '2026-000142']]);
-		$this->access->expects($this->never())->method('hasCaseReadAccess');
+		$this->access->expects($this->never())->method('allowsRead');
 
 		$this->assertSame(
 			[],
@@ -305,7 +307,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 		$service = $this->objectService(
 			[['identifier' => '2026-000142', '@self' => ['id' => 'uuid-142', 'register' => 'zaken', 'schema' => ['x']]]]
 		);
-		$this->access->method('hasCaseReadAccess')->willReturn(true);
+		$this->access->method('allowsRead')->willReturn(true);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Dossiq: a matched case carries no numeric register or schema id; it is not linked rather than linked to id 0',
 			['app' => 'dossiq', 'case' => '2026-000142']
@@ -387,7 +389,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 			uuid: 'uuid-2026-0042',
 			row: ['identifier' => '2026-0042', '@self' => ['id' => 'uuid-2026-0042', 'register' => 5, 'schema' => 7]]
 		);
-		$this->access->method('hasCaseReadAccess')->with('uuid-2026-0042', $this->owner)->willReturn(true);
+		$this->access->method('allowsRead')->with('uuid-2026-0042', $this->owner)->willReturn(true);
 
 		$cases = $this->recognizer()->resolveCases(
 			candidates: ['2026-0042'],
@@ -425,7 +427,7 @@ final class CaseNumberRecognizerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANearMissOrUnknownNumberLinksNothingSilently(): void {
-		$this->access->expects($this->never())->method('hasCaseReadAccess');
+		$this->access->expects($this->never())->method('allowsRead');
 		$this->logger->expects($this->never())->method('warning');
 
 		$nearMiss = $this->objectService([['identifier' => '2026-0042-1', '@self' => ['id' => 'near']]]);

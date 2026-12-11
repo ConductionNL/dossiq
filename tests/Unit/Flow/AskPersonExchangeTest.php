@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  * @spec openspec/specs/case-flow-human-steps/spec.md
  */
 
@@ -33,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Flow\AskPersonExchange
  * @uses   \OCA\Dossiq\Flow\AskPersonTaskStore
  * @uses   \OCA\Dossiq\Flow\AskPersonRun
+ * @uses \OCA\Dossiq\Service\AssigneeResolver
  */
 class AskPersonExchangeTest extends TestCase {
 

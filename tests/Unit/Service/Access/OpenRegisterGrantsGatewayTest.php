@@ -31,7 +31,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway
  *
- * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class OpenRegisterGrantsGatewayTest extends TestCase {
 
@@ -103,7 +103,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnAbsentOpenRegisterAnswersNull(): void {
 		self::assertNull(
@@ -121,7 +121,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnOpenRegisterWithoutTheProvenanceReaderAnswersNull(): void {
 		$older = new class {
@@ -148,7 +148,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAThrowingEvaluatorAnswersNull(): void {
 		$throwing = new class {
@@ -200,7 +200,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheAnswerIsHandedOnVerbatim(): void {
 		$record = [
@@ -283,7 +283,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOnlyOpenRegistersOwnRefusalIsARefusal(): void {
 		self::assertFalse(
@@ -356,7 +356,7 @@ class OpenRegisterGrantsGatewayTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-grants-name-their-source/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAVerdictThatIsNotThereIsNotGuessed(): void {
 		$gateway = $this->gateway(installed: false);

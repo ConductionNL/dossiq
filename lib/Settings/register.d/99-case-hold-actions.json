@@ -1,0 +1,72 @@
+{
+  "_note": "Hold and release-hold as declared actions on the case (openregister object-actions-declared-and-run 5.3, design D-9: case acts become declared actions). Both run the app node `dossiq.case-hold`, which calls CaseHoldActs whole, so the wake date, the reason and the journal entry are written exactly as /api/case/{caseId}/hold and /release-hold write them. Offered to the case's handler only, the same match as `handle` (the routes ask CaseAccessQuestion::mayHandle). The routes stay one release with a Deprecation header. case 1.87.1 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.87.1",
+        "configuration": {
+          "x-openregister-action": {
+            "hold": {
+              "name": "Hold the case",
+              "description": "Put the case on hold until a date, with a reason in its journal. The term keeps running.",
+              "label": { "nl": "Aanhouden", "en": "Hold" },
+              "icon": "PauseCircleOutline",
+              "surfaces": ["header", "detail-menu"],
+              "inputs": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": {
+                  "reason": { "type": "string", "minLength": 1, "title": "Reason" },
+                  "until": { "type": "string", "format": "date", "title": "Until" }
+                }
+              },
+              "steps": [
+                { "id": "hold", "type": "dossiq.case-hold", "config": { "act": "hold" } }
+              ]
+            },
+            "release-hold": {
+              "name": "Take the case off hold",
+              "description": "Pick a held case up again before its date, with a reason in its journal.",
+              "label": { "nl": "Aanhouding opheffen", "en": "Take off hold" },
+              "icon": "PlayCircleOutline",
+              "surfaces": ["header", "detail-menu"],
+              "when": { "!!": [ { "var": "object.heldUntil" } ] },
+              "whenMessage": { "nl": "Deze zaak is niet aangehouden.", "en": "This case is not on hold." },
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "reason": { "type": "string", "title": "Reason" }
+                }
+              },
+              "steps": [
+                { "id": "release-hold", "type": "dossiq.case-hold", "config": { "act": "release" } }
+              ]
+            }
+          }
+        },
+        "authorization": {
+          "hold": [
+            {
+              "group": "authenticated",
+              "match": {
+                "assignee": "$userId"
+              }
+            }
+          ],
+          "release-hold": [
+            {
+              "group": "authenticated",
+              "match": {
+                "assignee": "$userId"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Issue (or change) the product a resident holds when a case ends with a positive outcome.
@@ -91,6 +92,7 @@ class CaseOutcomeProductIssuer implements CaseOutcomeProductIssuerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-portal-permits-as-held-products/tasks.md#2.1
 	 */
+	#[Override]
 	public function onConcludedDecision(string $caseId, string $decisionId, string $status, ?string $decidedAt): void {
 		try {
 			$this->issueFor(caseId: $caseId, decisionId: $decisionId, status: $status, decidedAt: $decidedAt);

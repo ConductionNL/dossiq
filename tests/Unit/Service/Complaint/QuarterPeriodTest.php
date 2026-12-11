@@ -74,7 +74,7 @@ class QuarterPeriodTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testNoMethodIsStatic(): void {
 		foreach ([QuarterPeriod::class, QuarterParam::class] as $class) {

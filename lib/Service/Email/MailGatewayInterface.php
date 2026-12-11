@@ -235,7 +235,7 @@ interface MailGatewayInterface {
 	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
 	 *         `state` is one of the MailDraftHandoff STATE_ constants.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function saveDraft(string $userId, array $message): array;
 }//end interface

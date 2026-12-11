@@ -46,7 +46,7 @@ interface HermiqAiFeatureClientInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The prompts.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-prompts-offered-on-a-case-come-from-hermiq
 	 */
 	public function prompts(string $scope): array;
 
@@ -61,7 +61,7 @@ interface HermiqAiFeatureClientInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The rows, by feature slug.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-case-type-screen-shows-where-each-feature-runs
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-case-type-screen-shows-where-each-feature-runs
 	 */
 	public function featureResidency(): array;
 }//end interface

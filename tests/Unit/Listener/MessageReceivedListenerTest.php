@@ -337,4 +337,28 @@ class MessageReceivedListenerTest extends TestCase {
 
 		return $account;
 	}//end passThroughAccount()
+
+	/**
+	 * The edges of the helpers: an event without setOutcome is told nothing, a message
+	 * without a uuid was never filed before, and a message without a sender has no correspondent.
+	 *
+	 * @return void
+	 */
+	public function testHelperEdgesAnswerNothing(): void {
+		$listener = $this->listener();
+		$this->log->expects($this->never())->method('findChannelEntry');
+
+		$filing = new \OCA\Dossiq\Listener\MessageFiling();
+		$filing->answer = 'filed';
+		$filing->caseId = 'case-1';
+		$event = new class extends Event {
+		};
+		(new \ReflectionMethod($listener, 'tell'))->invoke($listener, $event, $filing);
+		self::assertFalse(method_exists($event, 'getOutcome'));
+
+		self::assertNull((new \ReflectionMethod($listener, 'alreadyFiled'))->invoke($listener, null));
+		self::assertNull((new \ReflectionMethod($listener, 'alreadyFiled'))->invoke($listener, '   '));
+		self::assertSame('', (new \ReflectionMethod($listener, 'correspondent'))->invoke($listener, ['from' => ' ', 'subject' => 'x']));
+		self::assertSame('b@example.nl', (new \ReflectionMethod($listener, 'correspondent'))->invoke($listener, ['from' => '', 'correspondent' => ' b@example.nl ']));
+	}//end testHelperEdgesAnswerNothing()
 }//end class

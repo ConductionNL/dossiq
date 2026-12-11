@@ -9,14 +9,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\QuotaGate;
 use OCA\Dossiq\Service\QuotaLimitLabel;
 use OCA\Dossiq\Service\CaseDocuments\DossierUploadHandler;
@@ -63,7 +63,7 @@ class DossierUploadQuotaTest extends TestCase {
 		$gate->expects($this->once())->method('refusal')->with('storage_mb', 2)->willReturn(null);
 		$gate->expects($this->once())->method('record')->with('storage_mb', 2);
 
-		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessGuard::class), $gate))
+		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessQuestion::class), $gate))
 			->uploadOne(caseId: 'case-1', file: $this->upload(bytes: 1048577), metadata: []);
 
 		$this->assertTrue($result['success']);
@@ -78,7 +78,7 @@ class DossierUploadQuotaTest extends TestCase {
 		);
 		$gate->expects($this->never())->method('record');
 
-		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessGuard::class), $gate))
+		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessQuestion::class), $gate))
 			->uploadOne(caseId: 'case-1', file: $this->upload(bytes: 2 * 1048576), metadata: []);
 
 		$this->assertFalse($result['success']);
@@ -92,7 +92,7 @@ class DossierUploadQuotaTest extends TestCase {
 		$gate->method('refusal')->willReturn(null);
 		$gate->expects($this->never())->method('record');
 
-		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessGuard::class), $gate))
+		$result = (new DossierUploadHandler($files, $this->createMock(CaseAccessQuestion::class), $gate))
 			->uploadOne(caseId: 'case-1', file: $this->upload(bytes: 10), metadata: []);
 
 		$this->assertFalse($result['success']);

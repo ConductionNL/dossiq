@@ -48,6 +48,7 @@ describe('the search index facts', () => {
 		// OpenRegister keys `indexed` by schema slug; dossiq's are `case` and `document`.
 		expect(indexedText({ case: 118, caseType: 4 })).toBe('118 cases')
 		expect(indexedText({ document: 7 })).toBe('7 documents')
+		expect(indexedText({ case: 1, document: 1 })).toBe('1 case, 1 document')
 		// The plural keys are not what OpenRegister sends, so they name nothing.
 		expect(indexedText({ cases: 12, documents: 31 })).toBe('nothing yet')
 		expect(indexedText(null)).toBe('nothing yet')
@@ -168,6 +169,6 @@ describe('the setup wizard', () => {
 	it('names its first step Welcome', () => {
 		const manifest = JSON.parse(read('src', 'manifest.json'))
 		expect(manifest.setup.steps[0]).toMatchObject({ id: 'welcome', title: 'Welcome' })
-		expect(JSON.parse(read('l10n', 'nl.json')).translations.Welcome).toBe('Welkom')
+		expect(JSON.parse(read('l10n', 'source', 'nl.json')).translations.Welcome).toBe('Welkom')
 	})
 })

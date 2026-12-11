@@ -82,6 +82,9 @@
 					</template>
 					{{ note }}
 				</NcNoteCard>
+				<NcNoteCard v-if="filinqMissing" type="warning" data-testid="generate-document-no-filinq">
+					{{ t('dossiq', 'Generating a document needs the Filinq app. Ask your administrator to install Filinq; until then Generate stays off.') }}
+				</NcNoteCard>
 				<NcNoteCard v-if="error" type="error">
 					{{ error }}
 				</NcNoteCard>
@@ -100,7 +103,7 @@
 				v-if="!generated"
 				variant="primary"
 				data-testid="generate-document-confirm"
-				:disabled="submitting || !templateId"
+				:disabled="submitting || !templateId || filinqMissing"
 				@click="onGenerate">
 				<template #icon>
 					<FileDocumentEditOutline :size="20" />
@@ -130,6 +133,8 @@ import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditO
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openable } from '../mixins/openable.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
+import { filinqTemplateOptions, filinqTemplatesPath } from '../utils/filinqTemplates.js'
+import { appMissing, serverSentence } from '../utils/serverSentence.js'
 import { templateFillRows } from '../utils/templateFills.js'
 
 /**
@@ -146,7 +151,10 @@ import { templateFillRows } from '../utils/templateFills.js'
  * The templates come from `TemplateController#index`, the single library, and
  * the chosen one is rendered by Filinq and filed on the case by
  * `CaseDocumentGenerationService`, the same filing a flow's
- * `filinq.generate-document` step gets.
+ * `filinq.generate-document` step gets. Beside them it offers the document
+ * templates an administrator keeps in Filinq that apply to a case
+ * (src/utils/filinqTemplates.js), as `filinq:<id>`: the same endpoint asks
+ * Filinq for that template by id and files the result on the case.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
  * @spec openspec/specs/template-library/spec.md
@@ -167,11 +175,24 @@ export default {
 
 	mixins: [caseDialogResolved, openable],
 
+	props: {
+		/**
+		 * The template the dialog opens on, by its library id (an LHS
+		 * recommendation's "Draft the warning" opens on the warning letter).
+		 * One the library does not offer is ignored and the first stays chosen.
+		 */
+		template: {
+			type: String,
+			default: '',
+		},
+	},
+
 	emits: ['close', 'generated'],
 	data() {
 		return {
 			kase: null,
 			templates: [],
+			filinqTemplates: [],
 			templateId: null,
 			loadingTemplates: false,
 			generated: null,
@@ -181,6 +202,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether Filinq, which renders the document, is missing here (#5392).
+		 *
+		 * @return {boolean} True when Generate cannot work.
+		 * @spec openspec/specs/beschikking-generatie/spec.md
+		 */
+		filinqMissing() {
+			return appMissing('filinq')
+		},
+
 		/**
 		 * The library templates that render a document, by name, for the picker.
 		 *
@@ -231,7 +262,7 @@ export default {
 		},
 
 		templateOptions() {
-			return this.templates.filter((template) => template.category === 'document').map((template) => ({
+			const library = this.templates.filter((template) => template.category === 'document').map((template) => ({
 				value: template.id,
 				label: template.title || template.id,
 				description: [
@@ -239,6 +270,7 @@ export default {
 					template.description || '',
 				].filter(Boolean).join(' · '),
 			}))
+			return [...library, ...filinqTemplateOptions(this.filinqTemplates)]
 		},
 
 		/**
@@ -274,6 +306,18 @@ export default {
 		t,
 		n,
 		/**
+		 * The template to start on: the `template` prop when the library offers
+		 * it, else the first one (dossiq#6062).
+		 *
+		 * @return {string} A template option's value.
+		 * @spec openspec/specs/template-library/spec.md
+		 */
+		initialTemplateId() {
+			const asked = this.templateOptions.find((option) => this.template !== '' && option.value === this.template)
+			return asked ? asked.value : this.templateOptions[0].value
+		},
+
+		/**
 		 * Fetch the templates TemplateController#index returns.
 		 *
 		 * @return {Promise<void>}
@@ -283,18 +327,36 @@ export default {
 			this.loadingTemplates = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/dossiq/api/templates'),
-				)
+				const [{ data }, filinq] = await Promise.all([
+					axios.get(generateUrl('/apps/dossiq/api/templates')),
+					this.fetchFilinqTemplates(),
+				])
 				this.templates = data.results || []
+				this.filinqTemplates = filinq
 				if (!this.templateId && this.templateOptions.length > 0) {
-					this.templateId = this.templateOptions[0].value
+					this.templateId = this.initialTemplateId()
 				}
 			} catch {
 				this.templates = []
 				this.error = this.t('dossiq', 'The template library is unavailable.')
 			} finally {
 				this.loadingTemplates = false
+			}
+		},
+
+		/**
+		 * The Filinq templates that apply to a case; none when Filinq is not
+		 * installed or does not answer, so the library alone stays.
+		 *
+		 * @return {Promise<Array>} Filinq's rows.
+		 * @spec openspec/specs/generate-fills-per-template/spec.md
+		 */
+		async fetchFilinqTemplates() {
+			try {
+				const { data } = await axios.get(generateUrl(filinqTemplatesPath()))
+				return Array.isArray(data?.results) ? data.results : []
+			} catch {
+				return []
 			}
 		},
 
@@ -319,8 +381,8 @@ export default {
 				)
 				this.generated = data
 				this.$emit('generated', data)
-			} catch {
-				this.error = this.t('dossiq', 'The document could not be generated.')
+			} catch (failure) {
+				this.error = serverSentence(failure, this.t('dossiq', 'The document could not be generated.'))
 			} finally {
 				this.submitting = false
 			}

@@ -40,8 +40,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Objection;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
+use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
 use OCA\Dossiq\Service\Advice\AdviceTransitionWriter;
 use OCA\Dossiq\Service\AdviceDelegationService;
@@ -119,6 +119,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @param PanelIndependenceChecker $independence Awb Art. 7:13 lid 3 panel check
 	 * @param GovernanceBodyReader|null $governanceBodies Reads the committee back from decidiq, falling back locally
 	 * @param InternalWriteMarker $internalWrites Marks the transition's own save for DeliberationStartGuard
+	 * @param AdviceTaskStore|null $adviceTasks Writes the referral's advice task when `advice_store` is `task`
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -128,6 +129,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		PanelIndependenceChecker $independence,
 		private readonly ?GovernanceBodyReader $governanceBodies = null,
 		InternalWriteMarker $internalWrites = new InternalWriteMarker(),
+		private readonly ?AdviceTaskStore $adviceTasks = null,
 	) {
 		$this->guards = new AdviceTransitionGuards(
 			logger: $logger,
@@ -171,8 +173,46 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 			referral: ['bezwaar' => $objectionId, 'committee' => $commissieId],
 		);
 
-		return $this->saveNewRequest(store: $store, record: $record);
+		return $this->linkAdviceTask(store: $store, saved: $this->saveNewRequest(store: $store, record: $record));
 	}//end assignToCommittee()
+
+	/**
+	 * Write the referral's advice task and reference it on the request (advice-onto-task 4.4, D5).
+	 *
+	 * Nothing happens while the schemas are the store. A task that could not
+	 * be written leaves the referral as it is: the request is the Awb record
+	 * and stands without its task during the dual-run.
+	 *
+	 * @param array{objectService: object, register: string, schema: string} $store The request store.
+	 * @param array<string, mixed> $saved The saved request.
+	 *
+	 * @return array<string, mixed> The request, with `task` when one was written.
+	 *
+	 * @spec openspec/changes/advice-onto-task/specs/advice-management/spec.md#requirement-the-objections-awb-record-stays-on-dossiq-req-adv-task-02
+	 */
+	private function linkAdviceTask(array $store, array $saved): array {
+		$rowId = (string)($saved['@self']['id'] ?? ($saved['id'] ?? ($saved['uuid'] ?? '')));
+		$taskId = ($this->adviceTasks?->fileObjectionReferral(request: $saved, rowId: $rowId) ?? '');
+		if ($taskId === '') {
+			return $saved;
+		}
+
+		try {
+			return ($this->patchObjectAsArray(
+				objectService: $store['objectService'],
+				register: $store['register'],
+				schema: $store['schema'],
+				id: $rowId,
+				changes: ['task' => $taskId]
+			) ?? ($saved + ['task' => $taskId]));
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Dossiq BAC: the advice task was written but not referenced on the request: ' . $e->getMessage(),
+				['request' => $rowId, 'task' => $taskId]
+			);
+			return $saved;
+		}
+	}//end linkAdviceTask()
 
 	/**
 	 * The configured committee schema, refused when it or the store's register or schema is not configured.
@@ -228,9 +268,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @spec exclude one step of assignToCommittee(), which carries the requirement
 	 */
 	private function newRequest(array $payload, array $referral): array {
-		$deadline = (new DateTimeImmutable())
-			->modify('+' . self::DEFAULT_DEADLINE_DAYS . ' days')
-			->format('Y-m-d');
+		$deadline = date('Y-m-d', (int)strtotime('+' . self::DEFAULT_DEADLINE_DAYS . ' days'));
 
 		// `bezwaar` IS THE PROPERTY NAME. `objectionProceeding` is the
 		// SCHEMA it $refs — the two were confused, and every advice
@@ -242,7 +280,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		return array_merge(
 			['panel' => [], 'deadline' => $deadline],
 			$payload,
-			$referral + ['status' => 'assigned', 'assignedAt' => (new DateTimeImmutable())->format('c')]
+			$referral + ['status' => 'assigned', 'assignedAt' => date('c')]
 		);
 	}//end newRequest()
 
@@ -331,7 +369,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @throws RuntimeException When the committee is missing or archived.
 	 *
-	 * @spec openspec/changes/migrate-committees-to-decidiq/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
+	 * @spec openspec/specs/migrate-committees-to-decidiq/spec.md#requirement-req-mcd-003-reads-resolve-from-decidiq-falling-back-locally
 	 */
 	private function assertCommitteeAcceptsReferrals(array $committees, string $commissieId): void {
 		// Validate committee exists and is active. find() returns an
@@ -716,7 +754,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @throws RuntimeException When OpenRegister is not available, or no panel has been set
 	 * @throws GuardFailedException When a panel member is not independent, or independence cannot be verified
 	 *
-	 * @spec openspec/changes/every-move-into-deliberation-runs-the-panel-check/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
+	 * @spec openspec/specs/bezwaar-advisory-committee/spec.md#requirement-every-single-object-save-that-starts-deliberation-runs-the-panel-check
 	 */
 	public function guardDeliberationStart(array $request, string $requestId): void {
 		$store = ($this->requestStore() ?? throw new RuntimeException('OpenRegister is not available'));
@@ -742,8 +780,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 			return $update;
 		}
 
-		$update['adviceIssuedAt'] = (new DateTimeImmutable())
-			->format('c');
+		$update['adviceIssuedAt'] = date('c');
 
 		return $update;
 	}//end buildTransitionUpdate()

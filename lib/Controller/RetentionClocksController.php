@@ -5,7 +5,7 @@
  *
  *  - GET  /api/case/{caseId}/retention-clocks       the two clocks, apart
  *
- * Split from {@see CaseRecycleController}: the other gestures there act on a
+ * Split from the retired CaseRecycleController: the other gestures there acted on a
  * case in OpenRegister's recycle state, while this one reads a case that still
  * exists, so the ordinary case authority applies to it.
  *
@@ -24,7 +24,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * Answers the lawful-purpose clock and the archive clock of a live case.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class RetentionClocksController extends Controller {
 
@@ -58,7 +58,7 @@ class RetentionClocksController extends Controller {
 	 * @param LiveCaseRetentionClocks $clocks  The live case's two clocks.
 	 * @param LoggerInterface         $logger  The logger.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -80,7 +80,7 @@ class RetentionClocksController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[NoAdminRequired]
 	public function clocks(string $caseId): JSONResponse {

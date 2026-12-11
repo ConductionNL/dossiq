@@ -91,6 +91,11 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Service\Zgw\ZtcPublishAndDeleteChecks
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
  * @uses \OCA\Dossiq\Service\Transitions\DocumentCounts
+ * @uses \OCA\Dossiq\Review\CaseDocumentScope
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentBatchWriter
+ * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Transitions\DateReachedGuard
  */
 class WorkflowGuardConformanceTest extends TestCase {
 

@@ -4,7 +4,7 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * `l10n/en.json` and `l10n/nl.json` were append-only: `tests/l10n/check-l10n.js
+ * `l10n/source/en.json` and `l10n/source/nl.json` were append-only: `tests/l10n/check-l10n.js
  * --write` added every newly extracted key AFTER the existing entries, so two
  * branches that each add a string both write to the same last line of the same
  * file. Git sees two different edits to one region and calls it a conflict,
@@ -151,7 +151,7 @@ function mergeValue(base, ours, theirs) {
 /**
  * Parse a catalogue in either of the two shapes this repo keeps.
  *
- * `l10n/<locale>.json` is the source a human edits; `l10n/<locale>.js` is the
+ * `l10n/source/<locale>.json` is the source a human edits; `l10n/<locale>.js` is the
  * `OC.L10N.register(...)` call `scripts/build-l10n-js.js` generates from it,
  * and it conflicts in exactly the same place, so both are handled here.
  *
@@ -345,7 +345,7 @@ function toObject(entries) {
 }
 
 /**
- * Render the merged entries as `l10n/<locale>.json`.
+ * Render the merged entries as `l10n/source/<locale>.json`.
  *
  * With no conflicts this is the same `JSON.stringify(doc, null, 4)` that
  * `tests/l10n/check-l10n.js --write` produces, so a merged catalogue is

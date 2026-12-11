@@ -62,6 +62,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Custody\TakeoverAsk
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseTakeoverEscalationTest extends TestCase {
 	use MakesCaseDateNormaliser;

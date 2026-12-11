@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const contracts = read('src/manifest.d/70-privacy-and-procurement.json').pages.find((page) => page.id === 'Contracts')
 const status = read('lib/Settings/register.d/96-supplier-contract-status.json').components.schemas.supplierContract.properties.status
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the contracts default filter (DqContracts)', () => {
 	it('opens on the active and ending contracts, as the board does', () => {

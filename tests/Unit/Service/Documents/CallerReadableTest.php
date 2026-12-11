@@ -19,14 +19,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Documents;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Documents\CallerReadable;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -68,7 +68,7 @@ final class CallerReadableTest extends TestCase {
 		);
 		$root = $this->createMock(originalClassName: IRootFolder::class);
 		$root->expects($this->exactly(count: 3))->method('getUserFolder')->with('anna')->willReturn($folder);
-		$calls = new CallerReadable(rootFolder: $root, accessGuard: $this->createMock(originalClassName: CaseAccessGuardInterface::class));
+		$calls = new CallerReadable(rootFolder: $root, accessGuard: $this->createMock(originalClassName: CaseAccessQuestionInterface::class));
 
 		$this->assertSame(expected: $readable, actual: $calls->file(user: $this->user(), fileId: 7));
 		$this->assertNull(actual: $calls->file(user: $this->user(), fileId: 8));
@@ -81,8 +81,8 @@ final class CallerReadableTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseIsReadableAsTheGuardSays(): void {
-		$guard = $this->createMock(originalClassName: CaseAccessGuardInterface::class);
-		$guard->expects($this->exactly(count: 2))->method('hasCaseReadAccess')->willReturnMap(
+		$guard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$guard->expects($this->exactly(count: 2))->method('allowsRead')->willReturnMap(
 			[
 				['case-1', $this->user(), true],
 				['case-2', $this->user(), false],

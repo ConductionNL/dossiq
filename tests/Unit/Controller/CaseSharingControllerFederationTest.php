@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Dossiq\Controller\CaseSharingController
  * @covers \OCA\Dossiq\Controller\CaseFederationController
+ * @uses \OCA\Dossiq\Controller\Support\FederatedTokenCalls
  */
 class CaseSharingControllerFederationTest extends TestCase {
 	private IRequest $request;

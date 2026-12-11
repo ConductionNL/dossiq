@@ -28,6 +28,7 @@ use OCA\Dossiq\Kernel\Contracts\ConnectionTestServiceInterface;
 use OCP\Http\Client\IClientService;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Makes one real call to a configured endpoint and reports what happened.
@@ -106,6 +107,7 @@ class ConnectionTestService implements ConnectionTestServiceInterface {
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/admin-settings/spec.md
 	 */
+	#[Override]
 	public function probe(string $endpoint): array {
 		$result = ($this->untested(endpoint: $endpoint) + ['responseTimeMs' => 0]);
 
@@ -171,7 +173,7 @@ class ConnectionTestService implements ConnectionTestServiceInterface {
 	 * @return array<string, mixed> The answer, timed.
 	 */
 	private static function timed(array $result, float $started): array {
-		$result['responseTimeMs'] = (int)round(((microtime(true) - $started) * 1000));
+		$result['responseTimeMs'] = (int)round(((microtime(true) - $started) * 1000.0));
 		$result['measuredAt'] = gmdate('c');
 
 		return $result;

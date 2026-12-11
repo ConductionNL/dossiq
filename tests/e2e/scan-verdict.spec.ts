@@ -27,6 +27,8 @@
  * Run live on Nextcloud 34 with OpenRegister main and ci-seed.sh: 2/2.
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
@@ -52,6 +54,22 @@ const FILE_NAME = `${RUN_PREFIX}-scan.pdf`
  */
 function folderUrl(caseId: string, suffix: string): string {
 	return `/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}${suffix}`
+}
+
+/**
+ * Whether an app is enabled on the instance under test.
+ *
+ * @param api   Authenticated request context.
+ * @param appId The app id.
+ * @return Whether it is enabled.
+ */
+async function appEnabled(api: APIRequestContext, appId: string): Promise<boolean> {
+	const res = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	expect(res.ok(), `The enabled-apps list answered ${res.status()}.`).toBeTruthy()
+	const apps = ((await res.json())?.ocs?.data?.apps ?? []) as string[]
+	return apps.includes(appId)
 }
 
 test.describe('scan verdict on the row', () => {
@@ -130,7 +148,14 @@ test.describe('scan verdict on the row', () => {
 		)
 		expect(document, 'the dropped file is in the dossier').toBeTruthy()
 		expect(document.scanVerdict.state).toBe('not-scanned')
-		expect(document.scanVerdict.scannerPresent).toBe(false)
+		// OpenRegister refuses every upload until files_antivirus has a
+		// working scanner (file-actions REQ-UMS-001), so the file this spec
+		// drops can only exist on an instance that has one. What stays true
+		// on both kinds of instance is the claim above: no verdict without a
+		// scan. `scannerPresent` reports the instance as it is.
+		expect(document.scanVerdict.scannerPresent).toBe(
+			await appEnabled(request, 'files_antivirus'),
+		)
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#no-scanner-no-claim

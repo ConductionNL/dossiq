@@ -22,25 +22,28 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * Receives a document's content in parts and lists the parts it waits for.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DrcChunkedUpload {
 	use MapsAndStoresDocumentContent;
@@ -71,17 +74,23 @@ final class DrcChunkedUpload {
 	 * Constructor.
 	 *
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
+	 * @param ZgwDocumentServiceInterface $documents  Stores and reads the document files.
 	 * @param IRequest            $request    The incoming request: its sequence number and its base URL.
 	 * @param IL10N               $l10n       The localization service.
 	 * @param MappedObjectCalls   $objects    The calls on the object service for an object of a mapped schema.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly ZgwServiceInterface $zgwService,
+		private readonly ZgwDocumentServiceInterface $documents,
 		private readonly IRequest $request,
 		private readonly IL10N $l10n,
 		private readonly MappedObjectCalls $objects,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 	}//end __construct()
 
@@ -92,7 +101,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return string The JSON-encoded marker.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function pendingFileParts(int $fileSize): string {
 		return (string)json_encode(
@@ -114,7 +123,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return array The bestandsdelen.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function pendingBestandsdelen(array $objectData, string $uuid, int $fileSize): array {
 		$chunkInfo = $this->parseFileParts(objectData: $objectData);
@@ -137,7 +146,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function enrichWithBestandsdelen(JSONResponse $response, string $uuid): void {
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, self::EIO_RESOURCE);
@@ -172,7 +181,7 @@ final class DrcChunkedUpload {
 	 * @throws \Throwable When the document cannot be found.
 	 */
 	private function storedEioData(string $uuid, array $mappingConfig): array {
-		$existing = $this->objects->find(objectService: $this->zgwService->getObjectService(), uuid: $uuid, mapping: $mappingConfig);
+		$existing = $this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig);
 
 		return $this->objectToArray(row: $existing);
 	}//end storedEioData()
@@ -210,7 +219,7 @@ final class DrcChunkedUpload {
 	 *
 	 * @throws \Throwable When finding, storing or merging fails.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function receive(string $uuid, object $objectService, array $mappingConfig): JSONResponse {
 		// Find the EIO object.
@@ -268,7 +277,7 @@ final class DrcChunkedUpload {
 	 */
 	private function storeChunkAndCount(string $uuid, int $sequenceNumber, string $content, int $totalParts): array {
 		// Store the chunk.
-		$docService = $this->zgwService->getDocumentService();
+		$docService = $this->documents;
 		$chunkSize = $docService->storeChunk(
 			uuid: $uuid,
 			sequenceNumber: $sequenceNumber,
@@ -321,7 +330,7 @@ final class DrcChunkedUpload {
 	private function mergeUploadedChunks(array $objectData, string $uuid, int $totalParts, array $mappingConfig): int {
 		$fileName = $this->documentFileName(objectData: $objectData);
 
-		$mergedSize = $this->zgwService->getDocumentService()->mergeChunks(
+		$mergedSize = $this->documents->mergeChunks(
 			uuid: $uuid,
 			fileName: $fileName,
 			totalParts: $totalParts
@@ -343,7 +352,7 @@ final class DrcChunkedUpload {
 			$objectData['fileId'] = $mergedFileId;
 		}
 
-		$this->objects->save(objectService: $this->zgwService->getObjectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
+		$this->objects->save(objectService: $this->openRegister->objectService(), data: $objectData, mapping: $mappingConfig, uuid: $uuid);
 
 		return $mergedSize;
 	}//end mergeUploadedChunks()
@@ -429,7 +438,7 @@ final class DrcChunkedUpload {
 	 * @return array The bestandsdelen array with volgnummer, omvang, and url
 	 */
 	private function buildBestandsdelenArray(string $uuid, int $fileSize, int $totalParts): array {
-		$baseUrl = $this->zgwService->buildBaseUrl(
+		$baseUrl = $this->zgwService->requestParts()->baseUrl(
 			$this->request,
 			self::ZGW_API,
 			'bestandsdelen'

@@ -18,6 +18,8 @@
  * @spec openspec/specs/termijn-binding/spec.md
  */
 
+import { translatePlural as n } from '@nextcloud/l10n'
+
 /** The order the clocks are read in on a case page. */
 export const KIND_ORDER = ['statutory', 'planned', 'internal', 'phase']
 
@@ -123,12 +125,13 @@ export function daysLeftSentence(term, t) {
 		return t('dossiq', 'No end date')
 	}
 	if (term.overdue === true) {
-		return t('dossiq', '{days} days over', { days: Math.abs(term.daysLeft) })
+		const over = Math.abs(term.daysLeft)
+		return n('dossiq', '{days} day over', '{days} days over', over, { days: over })
 	}
 	if (term.daysLeft === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return t('dossiq', '{days} days left', { days: term.daysLeft })
+	return n('dossiq', '{days} day left', '{days} days left', term.daysLeft, { days: term.daysLeft })
 }
 
 /**
@@ -185,7 +188,7 @@ function unexplainedPauseSentence(term, t) {
 	const chases = chasesOf(term)
 	return chases === 0
 		? t('dossiq', 'Suspended')
-		: t('dossiq', 'Suspended, {chases} reminders sent', { chases })
+		: n('dossiq', 'Suspended, {chases} reminder sent', 'Suspended, {chases} reminders sent', chases, { chases })
 }
 
 /**
@@ -241,8 +244,32 @@ export function termRows(terms, t) {
 			sentence: daysLeftSentence(term, t),
 			pause: pauseSentence(term, t),
 			moves: moveLines(term, t),
+			condition: conditionLine(term, t),
 		}))
 		.sort((left, right) => rank(left.kind) - rank(right.kind))
+}
+
+/**
+ * Which case condition chose this term's definition, as one line, or '' when none did.
+ *
+ * @param {object} term A term the server answered, with `chosenBy` as field => value.
+ * @param {(app: string, text: string, vars?: object) => string} t The `t` binding.
+ *
+ * @return {string} The line.
+ * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md
+ */
+export function conditionLine(term, t) {
+	const chosenBy = term?.chosenBy
+	if (!chosenBy || typeof chosenBy !== 'object' || Array.isArray(chosenBy)) {
+		return ''
+	}
+	const parts = Object.entries(chosenBy)
+		.filter(([field, value]) => field !== '' && value !== null && typeof value !== 'object')
+		.map(([field, value]) => t('dossiq', '{field} equals {value}', { field, value: String(value) }))
+	if (parts.length === 0) {
+		return ''
+	}
+	return t('dossiq', 'This term applies because {condition}', { condition: parts.join(', ') })
 }
 
 /**

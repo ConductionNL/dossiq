@@ -34,6 +34,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { IS_SHARED_INSTANCE } from './base-url.ts'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -200,7 +201,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await api?.dispose()
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('an interim report is recorded and assessed as sufficient through the grant routes', async () => {
 		const { caseId, applicationId, executionId } = await grantedSubsidy('interim')
 
@@ -237,9 +238,16 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(execution.subsidieaanvraag).toBe(applicationId)
 		const application = await showObject(api, 'subsidieAanvraag', applicationId)
 		expect(application.case, 'the report is linked to the case').toBe(caseId)
+
+		// Board DqGrant 'Ontvangen 15 jul': the store stamped the day the report
+		// came in (interimReport.receivedAt), and the case reads it as receivedOn.
+		expect(String(report.receivedAt ?? ''), 'the report carries the day it came in').toMatch(/^\d{4}-\d{2}-\d{2}/)
+		const accountability = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/grant-accountability`, { headers: { 'OCS-APIRequest': 'true' } })
+		const accounted: any = await accountability.json()
+		expect(accounted.interimReports?.[0]?.receivedOn, 'the case reads the received day').toBe(String(report.receivedAt).slice(0, 10))
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	test('the handler records and assesses the report from the case page and the history shows both', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 
@@ -267,25 +275,29 @@ test.describe('A handler runs a grant from its case page', () => {
 		// the report back with its assessment. The case page mounts a card when its
 		// slot scrolls into view, so scroll to it first.
 		await page.reload(PAGE_LOAD)
-		// DqGrant: the reports stand on their own tab, "Rapportages 1".
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		// DqGrant: the reports stand on their own tab, "Rapportages 1". The board
+		// strip folds tabs that do not fit under More (CnTabs fitWidth), so the
+		// shared helper opens it wherever it sits.
+		await openCaseTab(page, /^Reports\b/)
 		const cardTitle = page.getByText('Interim reports', { exact: true }).filter({ visible: true }).first()
 		await cardTitle.scrollIntoViewIfNeeded()
 		const row = page.getByRole('row').filter({ hasText: number })
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await expect(row).toContainText(/voldoende/i)
-		await expect(row).toContainText('Approved')
+		// The card's pill reads the board's word for an approved report (DqGrant
+		// 'Akkoord', manifest case-grant-interim-reports pill labels).
+		await expect(row).toContainText(/Agreed|Akkoord/)
 		await page.screenshot({ path: test.info().outputPath('interim-card.png') })
 
 		// The history shows both steps, as Documenten entries naming the report.
-		await page.getByRole('tab', { name: /History/ }).first().click()
+		await openCaseTab(page, /^History\b/)
 		await expect(page.getByText('Interim report received', { exact: false }).first()).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByText(/Interim report assessed as voldoende/).first()).toBeVisible()
 		await expect(page.getByText(number).filter({ visible: true }).first()).toBeVisible()
 		await page.screenshot({ path: test.info().outputPath('interim-history.png') })
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('settling 35.000 of a 50.000 grant with 40.000 advanced proposes a 5.000 recovery', async () => {
 		const { caseId, executionId } = await grantedSubsidy('settle')
 		const determinationId = objectId(
@@ -328,7 +340,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		expect(row.status).toBe('determined')
 	})
 
-	// @e2e openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	// @e2e openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	test('the handler settles from the case page and the proposed recovery shows on the case', async ({ page }) => {
 		test.skip(grantCaseTypeId === '', skipReason)
 
@@ -357,7 +369,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		// The Settlement and Recovery cards (DqGrant, Verantwoording en
 		// vaststelling) read the settled amount and the proposed recovery back.
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await openCaseTab(page, /^Reports\b/)
 		await page.getByText('Settlement', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const settled = page.getByRole('row').filter({ hasText: '€35,000.00' }).filter({ hasText: 'Settled' })
 		await expect(settled, 'the settlement reads settled at 35.000').toBeVisible({ timeout: 20_000 })
@@ -376,7 +388,7 @@ test.describe('A handler runs a grant from its case page', () => {
 		await recover.getByTestId('grant-recover-submit').click()
 		await expect(recover).toBeHidden({ timeout: 20_000 })
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: /^Reports/ }).first().click()
+		await openCaseTab(page, /^Reports\b/)
 		await page.getByText('Recovery', { exact: true }).filter({ visible: true }).first().scrollIntoViewIfNeeded()
 		const imposed = page.getByRole('row').filter({ hasText: '€5,000.00' })
 		await expect(imposed).toBeVisible({ timeout: 20_000 })

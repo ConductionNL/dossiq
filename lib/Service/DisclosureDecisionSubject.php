@@ -36,7 +36,7 @@ final class DisclosureDecisionSubject {
 	 * @param array<string, mixed> $record The composed case title and assessment tally
 	 * @param string $label The line a resident reads under the decision's title
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		public readonly string $caseId,

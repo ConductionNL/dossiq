@@ -37,6 +37,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureRefusalGroundDeleteGuardTest extends TestCase {
 

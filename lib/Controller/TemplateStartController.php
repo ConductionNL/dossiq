@@ -31,9 +31,10 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\AnswersRegisterUnavailable;
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTemplateServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ContentTemplateServiceInterface;
+use OCA\Dossiq\Service\Conversation\CaseRecordStore;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -63,17 +64,19 @@ class TemplateStartController extends Controller {
 	 * @param IRequest               $request  The HTTP request.
 	 * @param CaseTemplateServiceInterface    $cases    The case templates.
 	 * @param ContentTemplateServiceInterface $content  The template library.
-	 * @param CaseAccessGuardInterface        $guard    Who may write to a case.
+	 * @param CaseAccessQuestionInterface        $guard    Who may write to a case.
 	 * @param IUserSession           $session  Who is asking.
 	 * @param LoggerInterface        $logger   Logger.
+	 * @param CaseRecordStore|null   $caseRecords Reads a case for its case type.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly CaseTemplateServiceInterface $cases,
 		private readonly ContentTemplateServiceInterface $content,
-		private readonly CaseAccessGuardInterface $guard,
+		private readonly CaseAccessQuestionInterface $guard,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
+		private readonly ?CaseRecordStore $caseRecords=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -158,7 +161,7 @@ class TemplateStartController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->guard->hasCaseReadAccess(caseId: $templateId, user: $user) === false) {
+		if ($this->guard->allowsRead(caseId: $templateId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not allowed'], Http::STATUS_FORBIDDEN);
 		}
 
@@ -219,22 +222,30 @@ class TemplateStartController extends Controller {
 		}
 
 		$caseId = (string)$this->request->getParam('case', '');
-		if ($caseId !== '' && $this->guard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId !== '' && $this->guard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['error' => 'Not allowed'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->offeredResponse(kind: $kind);
+		return $this->offeredResponse(kind: $kind, caseId: $caseId);
 	}//end contentTemplates()
 
 	/**
 	 * The content templates of a kind offered for the requested case type and search term.
 	 *
-	 * @param string $kind The template kind.
+	 * Without a `caseType` the case's own case type scopes the list, so a
+	 * surface that knows only the case (a note, a task) still gets the
+	 * templates of its case type.
+	 *
+	 * @param string $kind   The template kind.
+	 * @param string $caseId The case the handler works on, '' for none.
 	 *
 	 * @return JSONResponse
 	 */
-	private function offeredResponse(string $kind): JSONResponse {
+	private function offeredResponse(string $kind, string $caseId=''): JSONResponse {
 		$caseTypeId = (string)$this->request->getParam('caseType', '');
+		if ($caseTypeId === '' && $caseId !== '') {
+			$caseTypeId = $this->caseTypeIdOf(caseId: $caseId);
+		}
 		$search = (string)$this->request->getParam('search', '');
 
 		try {
@@ -251,4 +262,30 @@ class TemplateStartController extends Controller {
 
 		return new JSONResponse(['items' => $templates, 'total' => count($templates)]);
 	}//end offeredResponse()
+
+	/**
+	 * The case type of a case, '' when the case cannot be read.
+	 *
+	 * @param string $caseId The case.
+	 *
+	 * @return string The case type's id.
+	 */
+	private function caseTypeIdOf(string $caseId): string {
+		if ($this->caseRecords === null) {
+			return '';
+		}
+
+		try {
+			$case = $this->caseRecords->read(caseId: $caseId);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq: could not read the case for its templates: ' . $e->getMessage());
+			return '';
+		}
+
+		if ($case === null) {
+			return '';
+		}
+
+		return $this->caseRecords->caseTypeIdOf(case: $case);
+	}//end caseTypeIdOf()
 }//end class

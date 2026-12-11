@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Service\ZgwService
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwQueryFilters
  */
 class ZgwServiceQueryParamsTest extends TestCase {
 
@@ -58,7 +60,16 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	 * @return ZgwService
 	 */
 	private static function service(): ZgwService {
-		return (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
+		$service = (new \ReflectionClass(ZgwService::class))->newInstanceWithoutConstructor();
+		\Closure::bind(
+			static function () use ($service): void {
+				$service->fieldMapping = new \OCA\Dossiq\Service\Zgw\ZgwFieldMapping(mappingService: null);
+			},
+			null,
+			ZgwService::class
+		)();
+
+		return $service;
 	}//end service()
 
 	/**
@@ -67,7 +78,7 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheQueryBecomesOpenRegisterFilters(): void {
-		$filters = self::service()->translateQueryParams(
+		$filters = self::service()->fieldMapping()->queryFilters(
 			params: [
 				'_route' => 'dossiq.zrc.index',
 				'zgwApi' => 'zaken',
@@ -105,11 +116,11 @@ class ZgwServiceQueryParamsTest extends TestCase {
 	public function testOnlyAStringIsCutAndNoMappingFiltersNothing(): void {
 		$this->assertSame(
 			expected: ['caseType' => ['a/b', 'c/d']],
-			actual: self::service()->translateQueryParams(params: ['zaaktype' => ['a/b', 'c/d']], mappingConfig: self::mappingConfig())
+			actual: self::service()->fieldMapping()->queryFilters(params: ['zaaktype' => ['a/b', 'c/d']], mappingConfig: self::mappingConfig())
 		);
 		$this->assertSame(
 			expected: [],
-			actual: self::service()->translateQueryParams(params: ['zaaktype' => 'zt-1'], mappingConfig: [])
+			actual: self::service()->fieldMapping()->queryFilters(params: ['zaaktype' => 'zt-1'], mappingConfig: [])
 		);
 	}//end testOnlyAStringIsCutAndNoMappingFiltersNothing()
 }//end class

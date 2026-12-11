@@ -31,7 +31,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
  */
 
 /**
@@ -96,6 +96,26 @@ export function kindName(id) {
 		.replace(/([a-z])([A-Z])/g, '$1-$2')
 		.replace(/[\s_]+/g, '-')
 		.toLowerCase()
+}
+
+/**
+ * The kind a served widget component names: `Cn<Kind>Widget` (or `Cn<Kind>`)
+ * is kind `<kind>`, so `CnMapWidget` is `map` and `CnMetroLineWidget` is
+ * `metro-line` (competitor-parity 15.1b).
+ *
+ * @param {string} component The served component name.
+ * @return {string|null} The kind, or null when the name is none of the kinds.
+ */
+export function servedComponentKind(component) {
+	if (typeof component !== 'string') {
+		return null
+	}
+	const bare = component.trim().replace(/^Cn(?=[A-Z])/, '').replace(/Widget$/, '')
+	if (bare === '') {
+		return null
+	}
+	const kind = kindName(bare)
+	return kind !== 'custom' && Object.hasOwn(CASE_PAGE_WIDGET_KINDS, kind) ? kind : null
 }
 
 /**

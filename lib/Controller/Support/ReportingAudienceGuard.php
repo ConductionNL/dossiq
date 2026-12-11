@@ -52,4 +52,27 @@ trait ReportingAudienceGuard {
 
 		return null;
 	}//end refuseOutsideReportingAudience()
+
+	/**
+	 * Refuse a caller who may not read the two Procesanalyse reports.
+	 *
+	 * @param IUserSession               $userSession The session.
+	 * @param ReportingAudienceInterface $audience    Who may read the Procesanalyse reports.
+	 *
+	 * @return JSONResponse|null The refusal, or null to proceed.
+	 *
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md#requirement-report-endpoint-authorization
+	 */
+	private function ensureInProcessAnalysisAudience(IUserSession $userSession, ReportingAudienceInterface $audience): ?JSONResponse {
+		$user = $userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['message' => 'Not authenticated'], Http::STATUS_FORBIDDEN);
+		}
+
+		if ($audience->isInProcessAnalysisAudience(user: $user) === false) {
+			return new JSONResponse(['message' => ReportingAudienceInterface::PROCESS_ANALYSIS_REFUSAL], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end ensureInProcessAnalysisAudience()
 }

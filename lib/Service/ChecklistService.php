@@ -207,7 +207,7 @@ class ChecklistService {
 
 		$percent = 100;
 		if ($total > 0) {
-			$percent = (int)round((($completed / $total) * 100));
+			$percent = (int)round((((float)$completed / (float)$total) * 100.0));
 		}
 
 		return [

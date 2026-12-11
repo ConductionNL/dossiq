@@ -67,10 +67,6 @@
         "version": "1.0.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
-    "lib/Settings/dossiq_mock_register.json::bezwaarTrigger": {
-        "version": "1.0.0",
-        "digest": "aaecf40e087aad63a375ea51c1ff183bb6872768fb1627858f8d368eb6b09002"
-    },
     "lib/Settings/dossiq_mock_register.json::bezwaaradviescommissie": {
         "version": "1.0.0",
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
@@ -84,8 +80,8 @@
         "digest": "7f4d46785ced125954d2a0d0cc29021458aa6056b5f594a814f375934f92b55d"
     },
     "lib/Settings/dossiq_mock_register.json::case": {
-        "version": "1.13.0",
-        "digest": "f96b0b14875d02dd2b315b0fb64e2e116446b3fa5e157607998d18bfd930a76c"
+        "version": "1.13.3",
+        "digest": "a841b1524e406dac02678291675dd5e4752ce278be3f945f0514bb8380fd9000"
     },
     "lib/Settings/dossiq_mock_register.json::case-location": {
         "version": "1.0.0",
@@ -124,7 +120,7 @@
         "digest": "4c20d97d462c1534d3483fac40c5907dcf1ea524717600aab3ac4c9d1d822ab4"
     },
     "lib/Settings/dossiq_mock_register.json::caseType": {
-        "version": "1.2.0",
+        "version": "1.2.1",
         "digest": "fca0fc51a2b7b7de2289bb13e1b3adf8bc626a678576e2cf7d7bc0c91ea13390"
     },
     "lib/Settings/dossiq_mock_register.json::caseTypeGroup": {
@@ -206,10 +202,6 @@
     "lib/Settings/dossiq_mock_register.json::doorverbinding": {
         "version": "1.1.0",
         "digest": "f517922f5000565d110c1a9a335b5b7af20efd3bc498f007f2e748f308bd73ce"
-    },
-    "lib/Settings/dossiq_mock_register.json::dossiqIntegration": {
-        "version": "1.2.0",
-        "digest": "19c4aefae8b73c710df4be1b07850a503dd462550ec7c48479b9bbdcc4d18144"
     },
     "lib/Settings/dossiq_mock_register.json::dwangsomUitbetaling": {
         "version": "1.2.0",
@@ -364,8 +356,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_mock_register.json::objectionProceeding": {
-        "version": "1.0.0",
-        "digest": "992fc28f78a34e4146a3185fa1507b1e104e28b8cf92267d25b6da4a8cd5fbcc"
+        "version": "1.0.2",
+        "digest": "6713e3e28a999526fed3a681b0d49318ec6aba522230a44b05ecd11c59061b49"
     },
     "lib/Settings/dossiq_mock_register.json::organisatieRol": {
         "version": "1.1.0",
@@ -390,10 +382,6 @@
     "lib/Settings/dossiq_mock_register.json::portaalNotificatieVoorkeur": {
         "version": "1.0.0",
         "digest": "48c73209bf0274dca13d6d84336a9870769d9dfc3644a59feac667b5b5b6dc25"
-    },
-    "lib/Settings/dossiq_mock_register.json::portaalVerzoek": {
-        "version": "1.1.0",
-        "digest": "329dc53d338e7be9dc2a9f6030817c3204905fdc702f2c217efc7868dd5d7aaa"
     },
     "lib/Settings/dossiq_mock_register.json::propertyDefinition": {
         "version": "1.0.0",
@@ -572,8 +560,8 @@
         "digest": "7b03ca22831b40389a55a96d91ea99c8a9e7d7992b9a34c5c314682034809123"
     },
     "lib/Settings/dossiq_register.json::adviesAanvraag": {
-        "version": "1.2.0",
-        "digest": "9bf77da0d9040cee20f572242a57f89219e95e434fbbf0e7bdcb602f7a6d2802"
+        "version": "1.3.0",
+        "digest": "f18e4924fa3daaec5633689ec5d7eb48855e4ed6c45d90704c6bb878e35eb545"
     },
     "lib/Settings/dossiq_register.json::advisoryBody": {
         "version": "1.1.1",
@@ -596,7 +584,7 @@
         "digest": "f4a93f76ff3c94c12182673a2d2c25df33790289e2022f899e21181f24056203"
     },
     "lib/Settings/dossiq_register.json::bacAdviceRequest": {
-        "version": "1.0.1",
+        "version": "1.0.3",
         "digest": "84df72b37f1ce5bfc66db77981e756c338f266cf245fd16bd4a62bde32f09b2c"
     },
     "lib/Settings/dossiq_register.json::beroep": {
@@ -604,7 +592,7 @@
         "digest": "961d32bffd59a5bd06c30d04582202704f0faca8a56da757e136b9c4652322b9"
     },
     "lib/Settings/dossiq_register.json::bezwaarDecision": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "digest": "88a4ccda7c11573f6cf4adf06a2df9e73a65334e148fb419a2d3ed9bc1eb453a"
     },
     "lib/Settings/dossiq_register.json::bezwaaradviescommissie": {
@@ -612,11 +600,11 @@
         "digest": "d192c5258cfac5265db0ba34a5b226609855f6eac2abd56b6873df27df76427d"
     },
     "lib/Settings/dossiq_register.json::case": {
-        "version": "1.54.4",
-        "digest": "19cd81fd8097889ee18e597373c85cf74fa2b2ea4cc08c0a6f5f02d678ef7cdf"
+        "version": "1.56.1",
+        "digest": "68641a449aac0160e6658e47de83b1271796ec583e7bb243579a0b2588c46d56"
     },
     "lib/Settings/dossiq_register.json::case-location": {
-        "version": "1.1.0",
+        "version": "1.2.0",
         "digest": "858c3be5ffb1c2f26a43cce7ef4cb1ced5572bb57889a60dfcb71a521ea801c5"
     },
     "lib/Settings/dossiq_register.json::caseBerichtenboxMessage": {
@@ -624,7 +612,7 @@
         "digest": "24209f2f312a352f260402154452600da0d491caba9e72704f7046a33c7af328"
     },
     "lib/Settings/dossiq_register.json::caseCustody": {
-        "version": "1.0.0",
+        "version": "1.0.1",
         "digest": "1e292065ac93b0f59124ff10e9281de4c0e709f4055e1d70c413c74000dcf6cd"
     },
     "lib/Settings/dossiq_register.json::caseDocument": {
@@ -664,7 +652,7 @@
         "digest": "edf99e78dccf60f40528c7ec7906bda9a92c691e0142906b9d649af2120ac14a"
     },
     "lib/Settings/dossiq_register.json::caseType": {
-        "version": "1.46.0",
+        "version": "1.48.0",
         "digest": "dbbfd52696a00662451f8e487669d62c5b96851e3e68cff4350fa5cdf5983038"
     },
     "lib/Settings/dossiq_register.json::casetransfer": {
@@ -722,10 +710,6 @@
     "lib/Settings/dossiq_register.json::documentType": {
         "version": "1.2.1",
         "digest": "85bc84a566d0f11a93058152d14e2f5e54d7f74489f12fe808c306d6d1af2fb2"
-    },
-    "lib/Settings/dossiq_register.json::dossiqIntegration": {
-        "version": "1.3.1",
-        "digest": "ee7ba1a677a6330b86df7b915bb45e11dafa2b144602d2b948e21d81618d4b7b"
     },
     "lib/Settings/dossiq_register.json::emailTemplate": {
         "version": "1.2.1",
@@ -792,8 +776,8 @@
         "digest": "f1a352f650a6be2789776bf94667f8c5b3f651c2a90dfda17c07d205bf6dd8ef"
     },
     "lib/Settings/dossiq_register.json::objectionProceeding": {
-        "version": "1.0.1",
-        "digest": "8ed219dd41bbb7124129e1866a7ad3e851225c971b90f2299f61254109ceecd3"
+        "version": "1.0.3",
+        "digest": "3a1cc8d90f5b10ef75c2cdd5b954a565efb1bcd9fd2aca387f91a1a2aa9eeaa7"
     },
     "lib/Settings/dossiq_register.json::obligation": {
         "version": "1.1.0",
@@ -804,7 +788,7 @@
         "digest": "e37a0adaca52e32c69047e28defe2aeb8d55ebf266fe474288108a54ffee29cb"
     },
     "lib/Settings/dossiq_register.json::propertyDefinition": {
-        "version": "1.6.0",
+        "version": "1.6.1",
         "digest": "b4478fc7ca310f7ce4b0f0020f649f4ae8a3f9bb33b452893fcb3f0e14ee80ab"
     },
     "lib/Settings/dossiq_register.json::result": {
@@ -904,24 +888,24 @@
         "digest": "bb48c2734868033e2a338744b07d51b474182d7f6e3df9ee62829d49ed02ec2b"
     },
     "lib/Settings/register.d/25-brp-kvk.json::brpPerson": {
-        "version": "1.8.2",
+        "version": "1.8.3",
         "digest": "913f693d98c9025f53585f6e355a1fb178ab58647247a59b4bdb840bab407516"
     },
     "lib/Settings/register.d/25-brp-kvk.json::kvkCompany": {
-        "version": "1.8.0",
+        "version": "1.10.0",
         "digest": "246ca7d38a8c946fe5e81190e023190abc57eba78527cca430bf32ab00ff9c04"
     },
     "lib/Settings/register.d/25-unregistered-organisation.json::unregisteredOrganisation": {
-        "version": "1.0.0",
-        "digest": "91ecc3355bd93762e51fb3f44646161d812b859cd117b0998d171c346c57bd63"
+        "version": "1.0.1",
+        "digest": "06585bdb81dea76eebcbeba0b259cb5e43561c7fcab8521d3856b603cfb89708"
+    },
+    "lib/Settings/register.d/26-person-relation-ended.json::brpPerson": {
+        "version": "1.10.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/30-beschikking.json::beschikking": {
-        "version": "1.2.0",
-        "digest": "329e9dff1c44db3345bc05096cc589c1bd935176dadc5cc6e82e174b0949100e"
-    },
-    "lib/Settings/register.d/30-beschikking.json::bezwaarTrigger": {
-        "version": "1.0.1",
-        "digest": "9d0840104305becf4a28df6a0a749ba5c97e4d3a9c331dbb6d29f4eb2cea6dde"
+        "version": "1.4.0",
+        "digest": "16aeb9f1561e0df340fea6d01825868946b70bcc32c9676832a6a68978d410e3"
     },
     "lib/Settings/register.d/30-beschikking.json::mandateArrangement": {
         "version": "1.1.1",
@@ -1128,8 +1112,8 @@
         "digest": "627661d9b4b5c4fbc698f1d46eb729205dd419ca88f3c2b65b4b04a1540eda5b"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::avgIncident": {
-        "version": "1.1.1",
-        "digest": "6ae7a0456477b79b22c360e803b77c1ad76401a9832f01bdec39a81546f5e958"
+        "version": "1.2.0",
+        "digest": "c376207ab227d0c4cec7d07cf4f3eba4ed0dfcd74ca8b3501826e65fe5d9f312"
     },
     "lib/Settings/register.d/50-sociaal-domein.json::casePlanGoal": {
         "version": "1.2.0",
@@ -1196,7 +1180,7 @@
         "digest": "242247a5a7a881d3c8d4be5d2e774d95668320473031f27d9cfbdf1fa939ecf4"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieBeschikking": {
-        "version": "1.0.1",
+        "version": "1.1.0",
         "digest": "9e2e8d8aa41391b2b9d10c429f684fb600cb17b1f03c69098838039b66ca2014"
     },
     "lib/Settings/register.d/50-subsidie.json::subsidieRegeling": {
@@ -1223,20 +1207,16 @@
         "version": "1.0.1",
         "digest": "1e68a3b24c144cdaae10d19fbbb4c371626eadced83ff17da5e52376dbd156ee"
     },
-    "lib/Settings/register.d/50-zaakportaal.json::portaalVerzoek": {
-        "version": "1.1.1",
-        "digest": "a4959538e48e6ff024fa8f750a4996eaff47339e7a9dfa60db52bf3502c88982"
-    },
     "lib/Settings/register.d/54-data-subject-request.json::case": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineDefinition": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "digest": "c1d14c4fca22a09246ac620e4f8e01c478d93728d92f9c8399fd1bf15cb92332"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::deadlineInstance": {
-        "version": "1.5.1",
+        "version": "1.6.1",
         "digest": "425910e0859b4adc65eab5ad4c8975e09c15a806b9992831b8d4d5671e2ae24a"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::dwangsomUitbetaling": {
@@ -1252,7 +1232,7 @@
         "digest": "78185a62cb4923b125468417acd03408527faea2ed31fa0c1949a21521e8e15b"
     },
     "lib/Settings/register.d/60-termijnbewaking.json::termijnGebeurtenis": {
-        "version": "1.2.1",
+        "version": "1.3.0",
         "digest": "7370efb571dc048e8dd3ce8bffccd95c1e44e3dfe6973424385309d38f9c5a02"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::caseTypeGroup": {
@@ -1280,7 +1260,7 @@
         "digest": "3391da0907a3bd6a980484ef5b5f717950a053d465b738b34ffa6ed8394ffef9"
     },
     "lib/Settings/register.d/61-mandaat-matrix.json::organisatieRol": {
-        "version": "1.4.0",
+        "version": "1.5.0",
         "digest": "423897ce2daa7becc764809b952278c82c2b81c4184e313b3209f3828bfbc679"
     },
     "lib/Settings/register.d/62-handler-vervanging.json::substitution": {
@@ -1300,7 +1280,7 @@
         "digest": "28ba171eb78bbe9569c2450366c3db10b3a35127d00b86836e1ffddcd402d2b8"
     },
     "lib/Settings/register.d/64-personal-queue.json::workDigest": {
-        "version": "1.0.1",
+        "version": "1.0.2",
         "digest": "064a7ebdfaa9b3d6bfbdf646cf3730f7bcf17b372c4bfc9685265f5c8dbeef41"
     },
     "lib/Settings/register.d/65-milestone-tracking.json::milestoneDefinition": {
@@ -1351,6 +1331,18 @@
         "version": "",
         "digest": "8c91211e934f66f4087f1aca36e6412768ba40d7ed201ab149ccb8cf3009956a"
     },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::caseType": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/67-remedy-on-expiry.json::deadlineInstance": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/67-term-notices.json::noticeTemplate": {
+        "version": "1.0.0",
+        "digest": "b871588e4081d52085cfd3a89576f2cba9996d08d3c03e920db56775c79fb1dc"
+    },
     "lib/Settings/register.d/68-case-type-variants.json::caseType": {
         "version": "1.29.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1379,19 +1371,19 @@
         "version": "1.0.1",
         "digest": "4b8c3b0310eaae7f6ffb7fd86ee383eb70130dc0b8a3e2714d54579cd9432dca"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::besluitinformatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::besluitinformatieobject": {
         "version": "1.0.1",
         "digest": "5502a3050deecc40a475b936eb99a2f761a594dffadfa9dcaefbab14bbaf95c4"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::informatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::informatieobject": {
         "version": "1.3.0",
         "digest": "b2d86e6d7aacf7df98e996876a73b4042e64235aa96c5b99932e054287c4efc9"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::informatieobjecttype": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::informatieobjecttype": {
         "version": "1.0.1",
         "digest": "a9852adbb04ebe595e558e27fc7e3eb02491daecce2090e220b91cb84b1c3ae5"
     },
-    "lib/Settings/register.d/70-document-zaakdossier.json::zaakinformatieobject": {
+    "lib/Settings/register.d/70-documents-of-the-case.json::zaakinformatieobject": {
         "version": "1.0.0",
         "digest": "0480da82cb3de89dd12ab6cfc458d6daf43c68f9393a20b28387ca9a22cb0240"
     },
@@ -1408,8 +1400,8 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bacAdviceRequest": {
-        "version": "",
-        "digest": "92137892866119d65e67f98185481d0e5e2ee93ebaafa5048c6c391c4bc2170f"
+        "version": "1.0.4",
+        "digest": "f193d76c94270448535f98824722d2794ca666e5b246731f3df6c54c005e5bef"
     },
     "lib/Settings/register.d/72-committees-to-decidiq.json::bezwaaradviescommissie": {
         "version": "1.0.1",
@@ -1531,6 +1523,10 @@
         "version": "1.2.2",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/86-case-portal-translations.json::case": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/86-case-type-relation-roles.json::caseType": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1570,6 +1566,14 @@
     "lib/Settings/register.d/86-woo-delivered-set.json::wooDeliveredSet": {
         "version": "1.1.1",
         "digest": "0c37e60f4dd4e501ad65d1de0313f3cfa5decfbefce590c3dc43001beb863de3"
+    },
+    "lib/Settings/register.d/87-case-type-governance-body.json::case": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/87-case-type-governance-body.json::caseType": {
+        "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/87-case-type-sessions.json::caseType": {
         "version": "1.65.0",
@@ -1647,10 +1651,6 @@
         "version": "",
         "digest": "2b920a7a4185358cd9d6ece542e2aa33b950e895022fcc3f94797c0dbf9d9210"
     },
-    "lib/Settings/register.d/90-background-service-account.json::bezwaarTrigger": {
-        "version": "",
-        "digest": "6d9d03a3d9ca3520790628af0d4ed13954a53c86befde681a5d6f041f8e4f347"
-    },
     "lib/Settings/register.d/90-background-service-account.json::caseBerichtenboxMessage": {
         "version": "",
         "digest": "8c0969dfb1dab979342de9fac385c8e9ddbba568a395e3e30e8f4a728bb82178"
@@ -1712,7 +1712,7 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/91-case-type-tabs.json::caseType": {
-        "version": "1.54.0",
+        "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/92-admin-data-access.json::avgIncident": {
@@ -1748,12 +1748,20 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/92-case-type-transition-actions.json::caseType": {
-        "version": "1.55.0",
+        "version": "1.68.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/93-case-type-advice-types.json::caseType": {
+        "version": "1.72.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/93-tenant-subscription.json::tenantSubscription": {
         "version": "1.0.0",
         "digest": "c80f0ab5414808ddb708c434d5d64dfec32c6b6d247c999e09254d2b1ac21a0b"
+    },
+    "lib/Settings/register.d/94-consultation-answer.json::consultation": {
+        "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/95-dmn-decision-tables.json::decisionTable": {
         "version": "1.0.1",
@@ -1823,6 +1831,14 @@
         "version": "1.62.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-approval-action.json::case": {
+        "version": "1.89.0",
+        "digest": "42ba57bc8bf54055b7c5acb2a5b03b8b1fb711a2ee3583d601fe232f0d24d3bd"
+    },
+    "lib/Settings/register.d/99-case-claim-release-actions.json::case": {
+        "version": "1.86.1",
+        "digest": "610a3a2cfe67c2b97ef4f8244224d72f036bff694b9ad13a829b2d271dd12c2d"
+    },
     "lib/Settings/register.d/99-case-co-applicant.json::case": {
         "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -1851,13 +1867,45 @@
         "version": "1.57.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-ending-actions.json::case": {
+        "version": "1.90.1",
+        "digest": "70f1286eb46fda2296236eaa322fac3fcb53dccc4bf542e7a55228f4cdd3341e"
+    },
+    "lib/Settings/register.d/99-case-extension-allowed.json::case": {
+        "version": "1.94.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-field-property-source.json::case": {
+        "version": "1.93.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-field-property-source.json::propertyDefinition": {
+        "version": "1.13.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-form-layout-roles.json::case": {
+        "version": "1.76.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-grants-read.json::case": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-handle-and-posture.json::case": {
+        "version": "1.84.0",
+        "digest": "c4649cb34616d85a5ca0f1b18b0cc06625d0cf1644926dbf30b032b22a1dd114"
+    },
     "lib/Settings/register.d/99-case-handoff-case-type.json::case": {
         "version": "1.60.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-hold-actions.json::case": {
+        "version": "1.87.1",
+        "digest": "62b72840e1898e206883b758a00b0a9b4d2b8e215283a09251326006d5c88d0b"
+    },
+    "lib/Settings/register.d/99-case-incompleteness-action.json::case": {
+        "version": "1.88.0",
+        "digest": "6674668df67fca67cd01c7a3b86a1545b9d545407b3bda3860a1401813e68cba"
     },
     "lib/Settings/register.d/99-case-intake-answers.json::case": {
         "version": "1.70.0",
@@ -1879,8 +1927,16 @@
         "version": "1.58.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-lifecycle-final.json::case": {
+        "version": "1.83.0",
+        "digest": "4dfb0a6d77c83c768b103710a4c9c7299f7dcf243f5d8efc5c83aa7af8eed1ca"
+    },
     "lib/Settings/register.d/99-case-macro-rights.json::case": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-organisation-public-name.json::case": {
+        "version": "1.78.1",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-overdue-escalation.json::case": {
@@ -1892,12 +1948,48 @@
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-payment-state-labels.json::case": {
-        "version": "1.55.0",
+        "version": "1.56.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-platform-sharing.json::case": {
+        "version": "1.80.0",
+        "digest": "c6016db057d6235f956d0ceee2f1dba6cd7ea2a14e8485518da0c1c77edf167b"
+    },
+    "lib/Settings/register.d/99-case-portal-facts.json::case": {
+        "version": "1.95.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-portal-facts.json::propertyDefinition": {
+        "version": "1.14.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-publication-actions.json::case": {
+        "version": "1.91.0",
+        "digest": "f2e3f411a1a9cc91ac6e1e890af949fbc384e14d73df2bfa7f6abc91de4df2ec"
+    },
+    "lib/Settings/register.d/99-case-reference-card.json::case": {
+        "version": "1.81.0",
+        "digest": "863cc59ec430e87c5825ba35423a367d2118e861805d6d136e43a805da07d431"
+    },
+    "lib/Settings/register.d/99-case-role-binding-grants-read.json::case": {
+        "version": "1.92.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-role-binding-grants-read.json::role": {
+        "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-session-marks.json::case": {
         "version": "1.69.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-share-federatable.json::caseFederatedShare": {
+        "version": "1.1.0",
+        "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
+    },
+    "lib/Settings/register.d/99-case-share-federatable.json::casetransfer": {
+        "version": "1.3.0",
+        "digest": "b604f7f62247328617b6b0702d713591c485ca2adeb507392a23fe37b29eb3b3"
     },
     "lib/Settings/register.d/99-case-statutory-extension.json::case": {
         "version": "1.55.0",
@@ -1911,12 +2003,24 @@
         "version": "1.7.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-team-resources.json::case": {
+        "version": "1.79.0",
+        "digest": "64d40aa9a9fb690c5f408e9b2221072ff88630448dd78bd9cf39c6aebb36fa3e"
+    },
     "lib/Settings/register.d/99-case-term-signal-from.json::case": {
         "version": "1.65.0",
         "digest": "b882f4ab6453b1660546da19507b194c7d5626a26774632f6ca9d95f21ae2ba7"
     },
     "lib/Settings/register.d/99-case-type-advice-decision-table.json::caseType": {
         "version": "",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-closure-survey.json::case": {
+        "version": "1.85.0",
+        "digest": "77122b483f1ae201f0cda6c005e21e0ca9630f04ab3b7062a30dd18ed81dd96a"
+    },
+    "lib/Settings/register.d/99-case-type-closure-survey.json::caseType": {
+        "version": "1.70.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-type-completeness-items.json::caseType": {
@@ -1946,6 +2050,10 @@
     "lib/Settings/register.d/99-case-type-inspection-checklist.json::caseType": {
         "version": "1.49.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-name.json::case": {
+        "version": "1.96.0",
+        "digest": "b50e0a4a871954465cd5920ccd1d3bfc5277b38c2b48f307d16487e656133751"
     },
     "lib/Settings/register.d/99-case-type-next-step.json::caseType": {
         "version": "1.31.0",
@@ -1983,8 +2091,16 @@
         "version": "1.57.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-type-public-restriction.json::caseType": {
+        "version": "1.73.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-type-quick-actions.json::caseType": {
         "version": "1.30.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-type-readable-by-assignee.json::caseType": {
+        "version": "1.75.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-case-type-record-import-case-fields.json::caseType": {
@@ -2059,12 +2175,24 @@
         "version": "1.34.0",
         "digest": "28eec69afa9b55bf5cc426042868782ef4120c9615a46848fb65fd411cf2c6aa"
     },
+    "lib/Settings/register.d/99-contact-moment-about-supplier.json::contactmoment": {
+        "version": "1.10.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-decision-advice.json::decisionAdvice": {
         "version": "1.0.0",
         "digest": "ee792bb771d3a4b6f60560e195b1a966f4ab6def4249417f919c31e6f62da6ba"
     },
     "lib/Settings/register.d/99-document-access-exception.json::informatieobject": {
         "version": "1.7.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-document-clearance.json::informatieobject": {
+        "version": "1.8.0",
+        "digest": "294b78ba0beb9a1ba97278f03e12a4d813222bee3d87036f0d31409d206ed234"
+    },
+    "lib/Settings/register.d/99-document-type-starting-file-style.json::documentType": {
+        "version": "1.4.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-document-type-starting-file.json::documentType": {
@@ -2079,12 +2207,152 @@
         "version": "1.2.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-evaluation-calibration-flow.json::evaluation": {
+        "version": "1.1.0",
+        "digest": "42f55b7f777f38d92a5fdba54c85384ad49edf8952c29883d631ce429eb729ff"
+    },
+    "lib/Settings/register.d/99-field-portal-level.json::case": {
+        "version": "1.77.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-field-portal-level.json::propertyDefinition": {
+        "version": "1.12.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::caseType": {
+        "version": "1.71.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-finding-approval-and-letter.json::finding": {
+        "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-handover-rejected-by.json::casetransfer": {
+        "version": "1.4.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-intake-obligation-claim.json::case": {
         "version": "1.75.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-interim-report-received.json::interimReport": {
+        "version": "1.1.0",
+        "digest": "c2f089c65f183681c52cb5f85b4c0e029f7d3d430f45a65bc7ab6a8c8b4cce63"
+    },
+    "lib/Settings/register.d/99-legalising-application.json::caseType": {
+        "version": "1.74.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-legalising-application.json::resultType": {
+        "version": "1.2.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-objection-registered-by.json::objection": {
         "version": "1.1.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-organisation-role-permissions.json::organisatieRol": {
+        "version": "1.7.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::beschikking": {
+        "version": "1.4.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::brpPerson": {
+        "version": "1.10.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::callbackRequest": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::case": {
+        "version": "1.93.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::caseBerichtenboxMessage": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::colleague": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::contactmoment": {
+        "version": "1.10.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::customerContact": {
+        "version": "1.1.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::dispatch": {
+        "version": "1.1.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::dwangsomUitbetaling": {
+        "version": "1.2.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::jeugdwetZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::participatiewetZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::partnerOrganization": {
+        "version": "1.1.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::portaalNotificatieVoorkeur": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::sociaalDomeinAuditLog": {
+        "version": "1.2.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::subsidieAanvraag": {
+        "version": "1.0.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::supplier": {
+        "version": "1.4.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::supplierUser": {
+        "version": "1.1.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::toestemming": {
+        "version": "1.2.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::wmoZaak": {
+        "version": "1.3.1",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-personal-data-marks.json::zgwCatalogus": {
+        "version": "1.0.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplier": {
+        "version": "1.4.0",
+        "digest": "a0f5e55752d55b519404d0c73b9641a5a1344435ed51ba781b78ac1612fa5279"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplierContract": {
+        "version": "1.6.0",
+        "digest": "9f6ad2894345e593c402541ada9291a3de1aea68da99f06f68cb2702172eb563"
+    },
+    "lib/Settings/register.d/99-procurement-names-labels-and-search.json::supplierUser": {
+        "version": "1.1.0",
+        "digest": "affa6923df5d8526c0d13c5902b05769174271d3e369225d772f175fa40b458a"
+    },
+    "lib/Settings/register.d/99-property-definition-choice-labels.json::propertyDefinition": {
+        "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "lib/Settings/register.d/99-publication-notice-material-change.json::materialChangeRule": {
@@ -2094,6 +2362,10 @@
     "lib/Settings/register.d/99-publication-notice-material-change.json::publicationNotice": {
         "version": "1.1.0",
         "digest": "8d25d1504f179384d93c9360be89e4761bb26fe88f7210e60b1d21335c174360"
+    },
+    "lib/Settings/register.d/99-publication-notice-waiver-of-material-change.json::publicationNotice": {
+        "version": "1.2.0",
+        "digest": "e0ced0d77335ec241cf699b68c9ce41ac0574aa514445f3735d8949e1ff3bf00"
     },
     "lib/Settings/register.d/99-publication-notice.json::publicationNotice": {
         "version": "1.0.0",
@@ -2111,13 +2383,45 @@
         "version": "1.6.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-rights-kcc-records.json::callbackRequest": {
+        "version": "1.0.3",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-rights-kcc-records.json::customerContact": {
+        "version": "1.1.2",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-role-portal-subject.json::role": {
         "version": "1.3.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-role-type-scores-submissions.json::roleType": {
+        "version": "1.4.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-search-result-records.json::brpPerson": {
+        "version": "1.9.0",
+        "digest": "48f69b3881e1f5e781e36b830420bf633a1a3358281c703bedc4660cc9099a1a"
+    },
+    "lib/Settings/register.d/99-search-result-records.json::decision": {
+        "version": "1.3.0",
+        "digest": "921a958883ad9e2894534b544d33e99b4fb77a7587571073f53c05cc99f35e8d"
+    },
+    "lib/Settings/register.d/99-search-result-records.json::kvkCompany": {
+        "version": "1.9.0",
+        "digest": "862ca02c9baa5fb2c7f9922fce9877f952f3e432026d5107a975e3142c5b6092"
+    },
+    "lib/Settings/register.d/99-search-result.json::case": {
+        "version": "1.83.0",
+        "digest": "13febc163806dbbbf6633c10b80881acf4b1f831f651548d06283399e7bb2a6e"
+    },
+    "lib/Settings/register.d/99-search-result.json::caseType": {
+        "version": "1.69.0",
+        "digest": "755ad654ea865630c56b5e32d82ad0eaa41579357b5d434b779db81499bc3537"
+    },
     "lib/Settings/register.d/99-status-stage.json::case": {
-        "version": "1.68.0",
-        "digest": "6e291c3baebef35c2d6a222bcdbedb6970456870c1ccf70f519162b268f0bc94"
+        "version": "1.94.1",
+        "digest": "cbf85cdead51ac8022e3d971c727b9b04bfdc02950d1b661a39fdd6d90c397ad"
     },
     "lib/Settings/register.d/99-status-stage.json::caseType": {
         "version": "1.59.0",
@@ -2148,8 +2452,8 @@
         "digest": "cbb9bcbfc5fbc702d41e7ae7093330f369419334ef02d337a036db1f84b9fc34"
     },
     "lib/Settings/register.d/99-supplier-delivery.json::supplierDelivery": {
-        "version": "1.0.0",
-        "digest": "5270aeedeba3af52f1ad9138788290d16dac899e61752e550405601db4b30023"
+        "version": "1.1.0",
+        "digest": "639c5763ac4364bfd5c50d9b03b50e057585c8153e58838672bc1a0b9bf26b64"
     },
     "lib/Settings/register.d/99-supplier-qualification-standing.json::supplier": {
         "version": "1.3.0",
@@ -2166,6 +2470,10 @@
     "lib/Settings/register.d/99-template-category.json::workflowTemplate": {
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-tender-award-criteria.json::awardCriterion": {
+        "version": "1.0.0",
+        "digest": "0985ed63a80e068b8f4e0b56ddb3add093b344934bb11f8bb73f045f37012c62"
     },
     "lib/Settings/register.d/99-term-resumed-after-pause.json::termijnGebeurtenis": {
         "version": "1.3.0",

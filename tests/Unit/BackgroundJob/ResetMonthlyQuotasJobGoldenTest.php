@@ -46,11 +46,13 @@ interface ResetMonthlyQuotasLooseObjectServiceStub {
 	/**
 	 * Find objects.
 	 *
-	 * @param array<string, mixed> $config Query config.
+	 * @param array<string, mixed> $config        Query config.
+	 * @param bool                 $_rbac         Whether RBAC applies.
+	 * @param bool                 $_multitenancy Whether multitenancy applies.
 	 *
 	 * @return mixed
 	 */
-	public function findAll(array $config = []): mixed;
+	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): mixed;
 
 	/**
 	 * Save an object.

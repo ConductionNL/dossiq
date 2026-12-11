@@ -59,9 +59,10 @@ describe('overview cards per case type', () => {
 
 	it('keeps the domain cards on their own conditions', () => {
 		// A card only a case type's own list brings in (case-type-terms-at-risk,
-		// complaints-are-a-case-type REQ-CMP-CT-08) shows on that list alone.
+		// complaints-are-a-case-type REQ-CMP-CT-08; case-documents-list and
+		// case-approval-route, board DqNota Documenten and Parafen) shows on that list alone.
 		const listedOnly = overview.filter((candidate) => JSON.stringify(widget(candidate).visibleWhen) === JSON.stringify(optedIn(candidate)))
-		expect(listedOnly).toEqual(['case-type-terms-at-risk'])
+		expect(listedOnly).toEqual(['case-approval-route', 'case-documents-list', 'case-type-terms-at-risk'])
 		for (const id of overview.filter((candidate) => !GENERIC.includes(candidate) && candidate !== 'case-overview-sections' && !listedOnly.includes(candidate))) {
 			expect(JSON.stringify(widget(id).visibleWhen), id).toMatch(/@context\.caseType\.(category|tenderChain)/)
 		}

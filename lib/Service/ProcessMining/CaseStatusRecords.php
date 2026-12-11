@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\CaseDateNormaliser;
  * Status records per case, in time order; reads no store.
  *
  * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseStatusRecords {
 
@@ -60,7 +60,7 @@ class CaseStatusRecords {
 	 * @return array<string, array<int, array<string, mixed>>>
 	 *
 	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function byCase(array $records, array $cases): array {
 		$grouped = self::recordsOfKnownCases(records: $records, cases: $cases);

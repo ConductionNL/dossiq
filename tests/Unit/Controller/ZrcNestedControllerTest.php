@@ -22,13 +22,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
+use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Controller\ZrcController;
 use OCA\Dossiq\Controller\ZrcNestedController;
 use OCA\Dossiq\Service\CaseRelationService;
@@ -41,13 +42,25 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * @covers \OCA\Dossiq\Controller\ZrcNestedController
  * @uses   \OCA\Dossiq\Controller\ZrcController
  * @uses   \OCA\Dossiq\Controller\ZgwController
+ * @uses \OCA\Dossiq\Controller\Support\ZrcCaseParts
+ * @uses \OCA\Dossiq\Controller\Support\ZrcWriteParts
+ * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
+ * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
  */
 class ZrcNestedControllerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The public methods a class declares itself, constructor excluded.
@@ -127,21 +140,26 @@ class ZrcNestedControllerTest extends TestCase {
 	public function testAZaakeigenschapRunsTheZakenPath(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('validateJwtAuth')->willReturn(null);
+		$this->authOf($zgw)->method('refusal')->willReturn(null);
 		$list = new JSONResponse(data: ['list']);
-		$zgw->expects($this->once())->method('handleIndex')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
+		$this->resourcesOf($zgw)->expects($this->once())->method('index')->with($request, 'zaken', 'zaakeigenschappen')->willReturn($list);
 
 		$nested = new ZrcNestedController(
 			request: $request,
 			zgwService: $zgw,
-			zaken: new ZrcController(
+			zaken: ZrcControllerOver::build(
 				request: $request,
 				zgwService: $zgw,
 				l10n: $this->createMock(originalClassName: IL10N::class),
 				caseRelationService: $this->createMock(originalClassName: CaseRelationService::class),
 				statusEffects: $this->createMock(originalClassName: ZrcStatusEffects::class),
 				joinHoming: $this->createMock(originalClassName: DocumentJoinHoming::class),
+				mappings: $this->createMock(originalClassName: ZgwMappingServiceInterface::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($zgw),
 			),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgw)
 		);
 
 		$this->assertSame(expected: $list, actual: $nested->zaakeigenschappenIndex(zaakUuid: 'zaak-1'));

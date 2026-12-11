@@ -6,7 +6,7 @@
  * draw them: no page Actions menu, no way back to the dashboard on the
  * processing-time page, and the Dashboard's info line about its layout.
  *
- * @spec openspec/changes/page-topology-cleanup/specs/analytics-dashboard-surface/spec.md
+ * @spec openspec/specs/analytics-dashboard-surface/spec.md
  */
 
 import fs from 'fs'

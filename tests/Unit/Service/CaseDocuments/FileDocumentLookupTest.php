@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * A file id finds its record id across the whole register, unscoped by RBAC or tenancy.
  */
 #[CoversClass(FileDocumentLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ObjectSearch::class)]
 final class FileDocumentLookupTest extends TestCase {
 
 	/**

@@ -115,13 +115,29 @@ agenda MUST hold the five meetings of board kvk/LpTeamLead at 09:30, 10:30, 13:0
 ### Requirement: The kvk set's appointments carry the boards' place names
 
 The `kvk` example set SHALL give each appointment the place the KvK boards print under it, in lower case:
-"kamer 3.08", "balie 2", "telefonisch" or "online".
+"kamer 3.08", "balie 2", "telefonisch" or "online". Where the boards of the appointment's owner add a line after
+the place, or print another line instead, the location SHALL carry that line.
 
 #### Scenario: Sanne's agenda
 
 - GIVEN the `kvk` example set is installed
 - WHEN Sanne's appointments for today are read
-- THEN their locations are "kamer 3.08", "balie 2", "telefonisch" and "online", in that order
+- THEN their locations are "kamer 3.08 · Ruud Hofstede", "balie 2", "telefonisch" and "online", in that order
+
+#### Scenario: Ruud's agenda
+
+- GIVEN the `kvk` example set is installed
+- WHEN Ruud's appointments for today are read
+- THEN their locations are "kamer 3.08 · verdeling december", "deponeringen en de signalen aan het OM",
+  "met Esmée Vos en Bas Wolters · terugbelverzoeken", "online · Iris Brouwer" and "met facilitair", in that order
+- AND the last one is titled "Rooster balie zaterdag 5 december"
+
+#### Scenario: Sanne's work instruction session
+
+- GIVEN the `kvk` example set is installed
+- WHEN Sanne's appointment "Werkinstructie UBO-opgave 2.3" is read
+- THEN its description is "geldt vanaf 1 december · online sessie van Iris Brouwer", the meta line kvk/LpStart
+  prints under it in "Vandaag eerst"
 
 ### Requirement: The KvK set gives Sanne her saved views in the menu
 
@@ -154,6 +170,24 @@ open cases or how they are spread over the team.
 - THEN "Doorlooptijd per zaaktype" shows a bar for each of those case types, at about 1 to 7 working days
 - AND no bar for Deponering jaarrekening
 
+### Requirement: The kvk set's closed cases give the board's processing times on any install day
+
+The `kvk` example set SHALL contain closed cases whose working days, counted from start to end, average per case type
+to board kvk/LpTeamLead's values, and whose calendar days, averaged over the past 12 months, give 3,4. The values SHALL
+NOT depend on the weekday of the install day.
+
+#### Scenario: the processing-time chart of the team page
+- GIVEN the `kvk` example set is installed on any day
+- WHEN the team lead's page asks Dossiq's processing-time metrics with `breakdownClosedWithin` 1m
+- THEN the breakdown holds seven case types with average working days 1,2 (Inschrijving eenmanszaak), 2,0 (Wijziging
+  gegevens), 2,3 (Uitschrijving), 3,1 (Functionaris), 3,8 (Inschrijving bv/nv), 4,1 (UBO-opgave) and 6,5
+  (Buitenlandse rechtspersoon)
+
+#### Scenario: the processing-time figure
+- GIVEN the `kvk` example set is installed
+- WHEN the summary's `avgDays` is read
+- THEN it is 3,4
+
 ### Requirement: The kvk cases at risk name their company and KVK number
 Every case of the kvk example set that falls in "Termijnen in gevaar" (open, deadline within seven days) MUST have a
 kvkCompany row as requester, `initiatorType` company, `initiatorDisplayName` the company's trade name and
@@ -182,3 +216,12 @@ who MUST keep seven open cases, and the team queue MUST hold four unassigned cas
 - GIVEN the `kvk` example set is installed
 - WHEN the team lead reads the cases without a handler
 - THEN HR-2026-0400, HR-2026-0407, HR-2026-0411 and HR-2026-0413 wait in group registratie, status Ontvangen
+
+### Requirement: The KvK registration case carries a designed confirmation letter
+The kvk example set SHALL attach a styled, Dutch-language confirmation letter to case HR-2026-0412.
+
+#### Scenario: The handler opens the letter
+- **GIVEN** the kvk example set is installed
+- **WHEN** the handler opens 'Bevestiging inschrijving Bakkerij De Gouden Korst.docx' on HR-2026-0412
+- **THEN** the letter names mevrouw F. Roelofs, Broodmarkt 12, 3811 KX Amersfoort, HR-2026-0412 and both trade names
+- **AND** its default language is nl-NL

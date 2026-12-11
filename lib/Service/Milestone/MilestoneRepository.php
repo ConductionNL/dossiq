@@ -41,6 +41,7 @@ use OCA\Dossiq\Service\Support\ConfiguredSchemaRows;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use RuntimeException;
+use Override;
 
 /**
  * OpenRegister reads for milestone definitions and records.
@@ -83,6 +84,7 @@ class MilestoneRepository implements MilestoneRepositoryInterface {
 	 *
 	 * @spec openspec/specs/milestone-tracking/spec.md
 	 */
+	#[Override]
 	public function findDefinitions(string $caseTypeId): array {
 		$objectService = $this->requireObjectService();
 
@@ -125,6 +127,7 @@ class MilestoneRepository implements MilestoneRepositoryInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 */
+	#[Override]
 	public function findCaseTypeId(string $caseId): ?string {
 		$source = $this->caseSource();
 		if ($source === null) {

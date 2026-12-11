@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Override;
 /**
  * Records and assesses interim reports, and puts each step on the case's history.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
  */
 class InterimReportSteps implements TussenrapportageServiceInterface {
 	/**
@@ -61,7 +61,7 @@ class InterimReportSteps implements TussenrapportageServiceInterface {
 	 *
 	 * @return array<string, mixed> The approved report record.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	#[Override]
 	public function approveReport(string $reportId, ?string $beoordelingsoordeel = null, ?float $approvedAmount = null): array {
@@ -83,7 +83,7 @@ class InterimReportSteps implements TussenrapportageServiceInterface {
 	 *
 	 * @return array<string, mixed> The created report record.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-recording-and-assessing-an-interim-report
 	 */
 	#[Override]
 	public function createExpected(string $uitvoeringId, array $payload): array {

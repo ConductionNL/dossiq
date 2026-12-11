@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
 /**
  * A major declaration opens one channel, or refuses and says who is missing.
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class MajorCaseDeclarationTest extends TestCase {
 
@@ -112,7 +112,7 @@ class MajorCaseDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACalamiteitIsStoodUpInOneAct(): void {
 		$this->responders->method('resolve')->willReturn(
@@ -182,7 +182,7 @@ class MajorCaseDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOneChannelNotTwo(): void {
 		$this->responders->method('resolve')->willReturn(
@@ -206,7 +206,7 @@ class MajorCaseDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testUnresolvableRespondersRefuseTheDeclaration(): void {
 		$this->responders->method('resolve')->willReturn(
@@ -265,7 +265,7 @@ class MajorCaseDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheChannelClosesWithTheCaseAndItsContentStays(): void {
 		$this->responders->method('resolve')->willReturn(
@@ -294,7 +294,7 @@ class MajorCaseDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testClosingACaseWithNoChannelIsNotAnError(): void {
 		$this->broker->expects($this->never())->method('closeRoom');

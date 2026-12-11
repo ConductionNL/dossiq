@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class CaseHoldTest extends TestCase {
 
@@ -137,7 +138,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaseIsParkedUntilADate(): void {
 		$wake = $this->day(offset: '+30 days');
@@ -155,7 +156,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAHoldDoesNotStopTheClock(): void {
 		$this->holds->hold(caseId: 'case-1', reason: 'Wacht op de aanvrager', until: $this->day(offset: '+30 days'));
@@ -175,7 +176,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAHoldUntilYesterdayIsOver(): void {
 		$this->assertFalse(
@@ -197,7 +198,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @dataProvider refusals
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnImpossibleHoldIsRefused(string $reason, string $until, string $rule): void {
 		$named = '';
@@ -219,7 +220,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnUnreadableWakeDateIsRefused(): void {
 		try {
@@ -251,7 +252,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleasingACaseThatIsNotHeldIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -265,7 +266,7 @@ class CaseHoldTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testReleasingClearsTheHold(): void {
 		$this->holds->hold(caseId: 'case-1', reason: 'Wacht', until: $this->day(offset: '+30 days'));
@@ -279,4 +280,27 @@ class CaseHoldTest extends TestCase {
 		$this->assertSame(expected: 'release', actual: $last['type']);
 		$this->assertSame(expected: 'ahmed', actual: $last['by']);
 	}//end testReleasingClearsTheHold()
+
+	/**
+	 * A held case is not held again: the first hold stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAHeldCaseIsNotHeldTwice(): void {
+		$wake = $this->day(offset: '+30 days');
+		$this->holds->hold(caseId: 'case-1', reason: 'Wacht op de aanvrager', until: $wake);
+
+		try {
+			$this->holds->hold(caseId: 'case-1', reason: 'Iets anders', until: $this->day(offset: '+60 days'));
+			$this->fail(message: 'A second hold must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'case-already-held', actual: $e->getRule());
+			$this->assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$this->assertSame(expected: $wake, actual: $this->case['heldUntil']);
+		$this->assertSame(expected: 'Wacht op de aanvrager', actual: $this->case['holdReason']);
+	}//end testAHeldCaseIsNotHeldTwice()
 }//end class

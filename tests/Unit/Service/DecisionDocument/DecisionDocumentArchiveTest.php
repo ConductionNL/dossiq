@@ -13,7 +13,7 @@
  * @license   EUPL-1.2
  * @link      https://github.com/ConductionNL/dossiq
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -24,24 +24,39 @@ use OCA\Dossiq\Service\DecisionDocument\ArchivalAdapterInterface;
 use OCA\Dossiq\Service\DecisionDocument\AuditPacketBuilder;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
-use OCA\Dossiq\Service\StateMachineService;
+use OCA\Dossiq\Service\DecisionMoves;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps;
+use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\DocumentSeries\DocumentSeriesNumberer;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * Pins the refusal before ingest, the archive record with its TMLO metadata, and the audit packet's source.
  *
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentArchive
+ *
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class DecisionDocumentArchiveTest extends TestCase {
 
 	/**
 	 * The state-machine guard.
 	 *
-	 * @var StateMachineService&MockObject
+	 * @var DecisionMoves&MockObject
 	 */
-	private StateMachineService&MockObject $stateMachine;
+	private DecisionMoves&MockObject $stateMachine;
 
 	/**
 	 * Beschikking persistence.
@@ -71,7 +86,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->stateMachine = $this->createMock(originalClassName: StateMachineService::class);
+		$this->stateMachine = $this->createMock(originalClassName: DecisionMoves::class);
 		$this->repository = $this->createMock(originalClassName: DecisionDocumentRepository::class);
 		$this->adapter = $this->createMock(originalClassName: ArchivalAdapterInterface::class);
 		$this->packet = $this->createMock(originalClassName: AuditPacketBuilder::class);
@@ -83,8 +98,17 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 * @return DecisionDocumentArchive
 	 */
 	private function archive(): DecisionDocumentArchive {
+		$kinds = $this->createMock(originalClassName: MandaatVerifier::class);
+		$kinds->method('definitionFor')->willReturn(new DecisionDocumentDefinition(kind: 'beschikking', block: MandaatVerifier::DEFAULTS));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$lifecycle = new DecisionDocumentLifecycle(
+			validator: new DecisionDocumentValidator(container: $container),
+			numberer: $this->createMock(originalClassName: DocumentSeriesNumberer::class),
+			container: $container,
+		);
+
 		return new DecisionDocumentArchive(
-			stateMachine: $this->stateMachine,
+			steps: new DecisionDocumentSteps(kinds: $kinds, lifecycle: $lifecycle, moves: $this->stateMachine),
 			repository: $this->repository,
 			archivalAdapter: $this->adapter,
 			auditPacket: $this->packet,
@@ -98,7 +122,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 	 */
 	public function testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest(): void {
 		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'draft']);
-		$this->stateMachine->method('validateTransition')->willReturn(false);
+		$this->stateMachine->method('allowsMove')->willReturn(false);
 		$this->adapter->expects($this->never())->method('ingest');
 		$this->repository->expects($this->never())->method('save');
 
@@ -106,6 +130,45 @@ class DecisionDocumentArchiveTest extends TestCase {
 		$this->expectExceptionMessage(message: 'invalid_transition');
 		$this->archive()->archive(decisionId: 'b-1');
 	}//end testAStatusThatMayNotBeArchivedIsRefusedBeforeIngest()
+
+	/**
+	 * A move the core does not allow is refused before anything is ingested, whatever the declared lifecycle said.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAMoveTheCoreRefusesIsRefusedBeforeIngest(): void {
+		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'signed']);
+		$this->stateMachine->method('allowsMove')->willReturn(true);
+		$this->adapter->expects($this->never())->method('ingest');
+		$this->repository->expects($this->never())->method('save');
+
+		try {
+			$this->archive()->archive(decisionId: 'b-1');
+			$this->fail(message: 'A signed beschikking was archived before it was sent.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'decision-document-transition', actual: $e->getRule());
+		}
+	}//end testAMoveTheCoreRefusesIsRefusedBeforeIngest()
+
+	/**
+	 * A beschikking whose receipt was confirmed archives as a sent one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
+	 */
+	public function testAConfirmedReceiptArchivesAsASentBeschikking(): void {
+		$this->repository->method('requireBeschikking')->willReturn(['currentStatus' => 'received-confirmation', 'compositeContent' => ['fileId' => '9']]);
+		$this->stateMachine->method('allowsMove')->willReturn(true);
+		$this->adapter->expects($this->once())->method('ingest')->willReturn(['archiveId' => 'arc-6', 'destructionDate' => '2041-12-08']);
+		$this->repository->method('save')->willReturnArgument(0);
+		$this->stateMachine->expects($this->once())->method('logTransition')
+			->with('b-1', 'received-confirmation', 'archived', ['actor' => 'systeem', 'actorType' => 'systeem', 'trigger' => 'automatic']);
+
+		$this->assertSame(expected: 'archived', actual: $this->archive()->archive(decisionId: 'b-1')['currentStatus']);
+	}//end testAConfirmedReceiptArchivesAsASentBeschikking()
 
 	/**
 	 * An archived beschikking carries the archive's answer and its TMLO metadata, and logs the move.
@@ -122,7 +185,7 @@ class DecisionDocumentArchiveTest extends TestCase {
 				'compositeContent' => ['fileId' => '77'],
 			]
 		);
-		$this->stateMachine->method('validateTransition')->with('sent', 'archived')->willReturn(true);
+		$this->stateMachine->method('allowsMove')->with('b-1', 'archived')->willReturn(true);
 		$this->adapter->expects($this->once())->method('ingest')
 			->with(
 				'b-1',

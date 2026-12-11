@@ -16,7 +16,7 @@
                     "delivery": {
                         "status": "requested",
                         "eventId": "evt-9",
-                        "correlationId": "<correlation-id>",
+                        "correlationId": "case-1",
                         "matchedSubscriptions": 3,
                         "requestedAt": "<now>"
                     }
@@ -29,7 +29,7 @@
             "delivery": {
                 "status": "requested",
                 "eventId": "evt-9",
-                "correlationId": "<correlation-id>",
+                "correlationId": "case-1",
                 "matchedSubscriptions": 3,
                 "requestedAt": "<now>"
             }
@@ -79,7 +79,7 @@
                             "delivery": {
                                 "status": "requested",
                                 "eventId": "evt-9",
-                                "correlationId": "<correlation-id>",
+                                "correlationId": "case-1",
                                 "matchedSubscriptions": 3,
                                 "requestedAt": "<now>"
                             }
@@ -112,7 +112,7 @@
                 "besluitDocument": "doc-7",
                 "identifier": "Z-2026-0042"
             },
-            "correlationId": "<correlation-id>",
+            "correlationId": "case-1",
             "externalReference": "Z-2026-0042",
             "userId": null
         },

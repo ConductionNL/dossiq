@@ -81,6 +81,31 @@ import { caseActOption, clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from '
 const DAY = 24 * 60 * 60 * 1000
 
 /**
+ * A planned end date about 30 days out, on a Wednesday that is off the
+ * fixed-date public holidays, as is the same date 14 days on.
+ *
+ * The extension test expects the end date to move by exactly the case type's
+ * 14 days, and the Algemene termijnenwet moves a term that ends on a Saturday,
+ * Sunday or public holiday to the next working day. Seeded at "today + 30",
+ * the test went red on every day that put both dates on a weekend (on
+ * 10 Dec 2026 the case ended Saturday 9 Jan, the extension ran to Monday
+ * 25 Jan, and the term moved 16 days, which is the law and not a bug).
+ *
+ * @return The date as `YYYY-MM-DD`.
+ */
+function weekdayEnd(): string {
+	const holidays = ['01-01', '04-27', '05-05', '12-25', '12-26']
+	let t = Date.now() + 30 * DAY
+	const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+	while (new Date(t).getUTCDay() !== 3
+		|| holidays.includes(iso(t).slice(5))
+		|| holidays.includes(iso(t + 14 * DAY).slice(5))) {
+		t += DAY
+	}
+	return iso(t)
+}
+
+/**
  * Open the one lifecycle menu on the case page.
  *
  * Since lifecycle-acts-on-the-case there is one entry in the header actions
@@ -253,23 +278,21 @@ test.describe('Case lifecycle on the case page', () => {
 			]),
 		})
 
-		const seed = async (key: string, status: string) => {
+		const seed = async (key: string, status: string, resultTypeId?: string) => {
 			// Created in its lifecycle's initial state, THEN moved to this run's
 			// status: OpenRegister refuses a create that sets any other state
 			// ("A new object starts in <initial>; <status> cannot be set when it
-			// is created", 422).
+			// is created", 422), and a plain save may only follow an edge, so
+			// seedCase moves it the administrator's way.
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${key}`,
 				caseType: caseTypeId,
 				startDate: new Date().toISOString().slice(0, 10),
-				plannedEndDate: new Date(Date.now() + 30 * DAY)
-					.toISOString()
-					.slice(0, 10),
+				plannedEndDate: weekdayEnd(),
+				status,
+				...(resultTypeId ? { resultTypeId } : {}),
 			})
 			cases[key] = objectId(row)
-			if (status !== statusReceived) {
-				await updateObject(api, token, 'case', cases[key], { status })
-			}
 		}
 		await seed('advance', statusReceived)
 		await seed('guard', statusReceived)
@@ -277,7 +300,7 @@ test.describe('Case lifecycle on the case page', () => {
 		await seed('roles', statusProgress)
 		await seed('close', statusProgress)
 		await seed('noresult', statusProgress)
-		await seed('closed', statusDone)
+		await seed('closed', statusDone, resultGranted)
 		await seed('suspend', statusReceived)
 		await seed('extend', statusReceived)
 
@@ -350,7 +373,7 @@ test.describe('Case lifecycle on the case page', () => {
 	 * @param name   The end of the result type's name.
 	 */
 	const pickResult = async (page: any, dialog: any, name: string) => {
-		await dialog.getByTestId('cn-transition-input-resultTypeId').locator('input, .vs__dropdown-toggle').first().click()
+		await dialog.getByTestId('cn-transition-input-resultType').locator('input, .vs__dropdown-toggle').first().click()
 		await page.locator('[role="option"]').filter({ hasText: name }).first().click()
 	}
 
@@ -560,18 +583,11 @@ test.describe('Case lifecycle on the case page', () => {
 		await openCase(page, 'close')
 		await stageControl(page, statusDone).click()
 
-		// A closing move declares `resultTypeId` as a required input, which
-		// CaseActionProvider publishes, so the library's shared transition
-		// dialog asks for it before it posts.
-		//
-		// ⚠️ IT ASKS AS A TEXT BOX, NOT AS A PICKER. CnTransitionInputDialog
-		// derives each input's widget from the RECORD'S schema, and
-		// `resultTypeId` is not a property of `case`: it is an argument to the
-		// move. So an undeclared field falls back to a plain text input and a
-		// handler is asked to type a uuid, where the strip offered the case
-		// type's result types in a select. That is the sharpest thing this
-		// change gives up, and it is written into the PR body rather than left
-		// for the next reader to find.
+		// A closing edge asks for `resultType` as a required input: OpenRegister
+		// lists the edge and asks its guard (CaseEdgeGuard, as a
+		// LifecycleInputsInterface) what the move asks for, which answers the
+		// case type's results as options. So the library's shared transition
+		// dialog offers them in a picker before it posts.
 		const dialog = transitionDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await pickResult(page, dialog, 'Verleend')
@@ -598,7 +614,7 @@ test.describe('Case lifecycle on the case page', () => {
 			timeout: 15_000,
 		})
 		await expect(
-			page.getByTestId('cn-transition-input-resultTypeId'),
+			page.getByTestId('cn-transition-input-resultType'),
 		).toBeVisible({ timeout: 15_000 })
 		// The input is declared `required: true`, so the dialog's own confirm
 		// stays disabled. The question is asked before the post rather than the

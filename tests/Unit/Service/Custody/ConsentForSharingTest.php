@@ -41,6 +41,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Custody\ConsentRefusal
  * @uses   \OCA\Dossiq\Service\Custody\ConsentStanding
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Custody\StoredInstant
  */
 class ConsentForSharingTest extends TestCase {
 

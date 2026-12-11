@@ -75,7 +75,7 @@ interface MandaatCheckServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-02-authorization-engine/tasks.md
 	 * @spec openspec/specs/quality-gates/spec.md
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
 	public function isAuthorized(
 		string $userId,

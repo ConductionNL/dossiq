@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,8 +28,8 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Service\Custody\DossierRegister;
-use OCA\Dossiq\Service\InformatieobjectAccessGuard;
 use OCA\Dossiq\Service\InformatieobjectStore;
+use OCA\Dossiq\Service\Support\ObjectSearch;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -41,10 +41,17 @@ use RuntimeException;
  * The joins and informatieobject records of a case dossier.
  *
  * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DossierRecords {
 	use SearchesObjects;
+
+	/**
+	 * The rule name OpenRegister gives a refusal of its classification floor.
+	 *
+	 * @var string
+	 */
+	private const FLOOR_RULE = 'classification-floor';
 
 	/**
 	 * The register, read and refused the one shared way.
@@ -56,14 +63,12 @@ final class DossierRecords {
 	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService             $settingsService Settings service (config + ObjectService).
-	 * @param InformatieobjectAccessGuard $accessGuard     Whether a submitted classification may override the type default.
+	 * @param SettingsService $settingsService Settings service (config + ObjectService).
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
-		private readonly InformatieobjectAccessGuard $accessGuard,
 	) {
 		$this->dossierRegister = new DossierRegister(settingsService: $settingsService);
 	}//end __construct()
@@ -75,7 +80,7 @@ final class DossierRecords {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or the register is not configured.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function context(): array {
 		return $this->dossierRegister->context();
@@ -88,7 +93,7 @@ final class DossierRecords {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or the register is not configured.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function informatieobjects(): InformatieobjectStore {
 		[$objectService, $register] = $this->context();
@@ -111,7 +116,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function link(string $caseId, string $infoObjectId): array {
 		[$objectService, $register] = $this->context();
@@ -128,7 +133,8 @@ final class DossierRecords {
 			return [
 				'id' => ($existing[0]['id'] ?? ''),
 				'case' => $caseId,
-				'duplicated' => false,
+				// The join was already there: this link made no new one.
+				'duplicated' => true,
 			];
 		}
 
@@ -146,7 +152,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function unlink(string $caseId, string $infoObjectId): bool {
 		[$objectService, $register] = $this->context();
@@ -174,18 +180,24 @@ final class DossierRecords {
 	}//end unlink()
 
 	/**
-	 * The informatieobjecten joined to a case.
+	 * The informatieobjecten joined to a case, as the caller may read them unless a scope lifts that.
 	 *
-	 * @param string $caseId The case (zaak) UUID.
+	 * A lifted scope (`['_rbac' => false, '_multitenancy' => false]`) is only for an
+	 * answer that counts documents without showing them, such as a case's
+	 * completeness, to a caller already allowed to read the case.
+	 *
+	 * @param string              $caseId The case (zaak) UUID.
+	 * @param array<string, bool> $scope  The scope-lifting parameters, or none for the caller's read.
 	 *
 	 * @return list<array<string, mixed>> The documents.
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function documentsOf(string $caseId): array {
+	public function documentsOf(string $caseId, array $scope = []): array {
 		[$objectService, $register] = $this->context();
 		$joinSchema = $this->settingsService->getConfigValue('dossier_zaakinformatieobject_schema');
 		$store = new InformatieobjectStore(
@@ -194,38 +206,83 @@ final class DossierRecords {
 			infoSchema: $this->settingsService->getConfigValue('dossier_informatieobject_schema'),
 		);
 
-		$joins = $this->searchObjectsAsArrays(
-			objectService: $objectService,
-			register: $register,
+		$joins = $this->rowsOf(
+			store: $store,
 			schema: $joinSchema,
 			filters: ['case' => $caseId, '_limit' => 500],
+			scope: $scope,
 		);
 
-		return $this->joinedDocuments(store: $store, joins: $joins);
+		return $this->joinedDocuments(store: $store, joins: $joins, scope: $scope);
 	}//end documentsOf()
+
+	/**
+	 * Rows of one schema in the store's register, in the given scope.
+	 *
+	 * @param InformatieobjectStore $store   The register and object service.
+	 * @param string                $schema  The schema.
+	 * @param array<string, mixed>  $filters The search filters.
+	 * @param array<string, bool>   $scope   The scope-lifting parameters, or none for the caller's read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOf(InformatieobjectStore $store, string $schema, array $filters, array $scope): array {
+		return $this->searchObjectsWithin(
+			search: new ObjectSearch(
+				objectService: $store->objectService,
+				register: $store->register,
+				schema: $schema,
+				filters: $filters,
+				scope: $scope
+			)
+		);
+	}//end rowsOf()
 
 	/**
 	 * The informatieobjecten the join rows point at, skipping rows without one and documents that do not resolve.
 	 *
-	 * @param InformatieobjectStore $store Where the informatieobjecten are read from.
+	 * @param InformatieobjectStore            $store Where the informatieobjecten are read from.
 	 * @param array<int, array<string, mixed>> $joins The zaakinformatieobject join rows.
+	 * @param array<string, bool>              $scope The scope-lifting parameters, or none for the caller's read.
 	 *
 	 * @return array<int, array<string, mixed>> The documents.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
 	 */
-	private function joinedDocuments(InformatieobjectStore $store, array $joins): array {
-		$documents = [];
+	private function joinedDocuments(InformatieobjectStore $store, array $joins, array $scope): array {
+		$ids = [];
 		foreach ($joins as $join) {
 			$infoId = (string)($join['informatieobject'] ?? '');
-			if ($infoId === '') {
-				continue;
+			if ($infoId !== '') {
+				$ids[] = $infoId;
 			}
+		}
 
-			$doc = $this->findObjectAsArray(objectService: $store->objectService, register: $store->register, schema: $store->infoSchema, id: $infoId);
+		if ($ids === []) {
+			return [];
+		}
 
-			if ($doc !== null) {
-				$documents[] = $doc;
+		// ONE READ FOR THE WHOLE CASE, NOT ONE PER DOCUMENT. Every document of
+		// the case is asked for by id in a single search, so a case with twenty
+		// documents costs one OpenRegister read instead of twenty (making a
+		// starting document read the dossier for its file name: ~110 ms of
+		// that request). The same access rules apply as to a single find.
+		$byId = [];
+		$rows = $this->rowsOf(
+			store: $store,
+			schema: $store->infoSchema,
+			filters: ['_ids' => array_values(array_unique($ids)), '_limit' => count(array_unique($ids))],
+			scope: $scope,
+		);
+		foreach ($rows as $row) {
+			$byId[(string)($row['id'] ?? '')] = $row;
+		}
+
+		// In the order of the joins, as before.
+		$documents = [];
+		foreach ($ids as $infoId) {
+			if (isset($byId[$infoId]) === true) {
+				$documents[] = $byId[$infoId];
 			}
 		}
 
@@ -242,7 +299,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function find(string $infoObjectId): ?array {
 		[$objectService, $register] = $this->context();
@@ -267,7 +324,7 @@ final class DossierRecords {
 	 * @throws RuntimeException When OpenRegister is unavailable or config missing.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function patch(string $infoObjectId, array $changes): void {
 		[$objectService, $register] = $this->context();
@@ -284,7 +341,7 @@ final class DossierRecords {
 	 * @return string The classification.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function defaultClassification(string $type): string {
 		$objectService = $this->settingsService->getObjectService();
@@ -303,7 +360,7 @@ final class DossierRecords {
 		);
 
 		$level = (string)($record['vertrouwelijkheidaanduiding'] ?? '');
-		if (in_array($level, InformatieobjectAccessGuard::HIERARCHY, true) === true) {
+		if ((new DeclaredClassificationLevels())->has(level: $level) === true) {
 			return $level;
 		}
 
@@ -313,6 +370,10 @@ final class DossierRecords {
 	/**
 	 * The confidentiality an upload gets: the submitted one, or the type default.
 	 *
+	 * A submitted level is asked of OpenRegister's classification floor before
+	 * anything is written (the informatieobject schema reads its floor from the
+	 * document type), so a refused level leaves no file behind on the case.
+	 *
 	 * @param string $type The document type uuid.
 	 * @param array<string, mixed> $metadata The submitted metadata.
 	 *
@@ -321,14 +382,16 @@ final class DossierRecords {
 	 * @throws \InvalidArgumentException When the submitted level is less restrictive than the default.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T02
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
 	 */
 	public function uploadClassification(string $type, array $metadata): string {
-		$defaultClass = $this->defaultClassification(type: $type);
 		$classification = (string)($metadata['vertrouwelijkheidaanduiding'] ?? '');
 		if ($classification === '') {
-			$classification = $defaultClass;
-		} elseif ($this->accessGuard->isClassificationAllowed($defaultClass, $classification) === false) {
+			return $this->defaultClassification(type: $type);
+		}
+
+		if ($this->belowTypeFloor(type: $type, classification: $classification) === true) {
 			// REQ-ZAK-003d: a user may only override to a MORE restrictive level.
 			throw new InvalidArgumentException(
 				'Classification may not be less restrictive than the document type default'
@@ -337,6 +400,42 @@ final class DossierRecords {
 
 		return $classification;
 	}//end uploadClassification()
+
+	/**
+	 * Whether OpenRegister's classification floor refuses a level for a document of this type.
+	 *
+	 * Only the floor's own verdict counts: the sample carries just the level and
+	 * the type, so the schema's other rules are not asked. Without a validate
+	 * call (an older OpenRegister) nothing is refused here; the save still
+	 * refuses a level below the floor.
+	 *
+	 * @param string $type           The document type uuid.
+	 * @param string $classification The submitted level.
+	 *
+	 * @return bool True when the level ranks below the type's floor.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-document-clearance-declared-on-the-schema/tasks.md
+	 */
+	private function belowTypeFloor(string $type, string $classification): bool {
+		$store = $this->informatieobjects();
+		if ($store->infoSchema === '' || method_exists($store->objectService, 'validateObject') === false) {
+			return false;
+		}
+
+		$verdict = $store->objectService->validateObject(
+			object: ['vertrouwelijkheidaanduiding' => $classification, 'informatieobjecttype' => $type],
+			register: $store->register,
+			schema: $store->infoSchema,
+		);
+
+		foreach ((array)($verdict->errors ?? []) as $error) {
+			if (is_array($error) === true && ($error['rule'] ?? '') === self::FLOOR_RULE) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end belowTypeFloor()
 
 	/**
 	 * Create a zaakinformatieobject join object.
@@ -367,7 +466,7 @@ final class DossierRecords {
 			'id' => $joinId,
 			'case' => $caseId,
 			'informatieobject' => $infoObjectId,
-			'duplicated' => true,
+			'duplicated' => false,
 		];
 	}//end createJoin()
 
@@ -391,7 +490,7 @@ final class DossierRecords {
 	 *
 	 * @return string The saved object UUID, or '' when it cannot be resolved.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function savedUuid(mixed $saved): string {
 		if (is_object($saved) === true && is_callable([$saved, 'getUuid']) === true) {

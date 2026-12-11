@@ -16,7 +16,7 @@
 		data-testid="notice-of-default-dialog"
 		@closing="$emit('close')">
 		<div v-if="saved === null" class="notice-of-default">
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="receiptDate"
 				data-testid="notice-of-default-received"
 				type="date"
@@ -89,8 +89,8 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { noticeRefusal, registerNotice } from '../services/noticeOfDefaultApi.js'
 
@@ -109,9 +109,9 @@ export default {
 	name: 'NoticeOfDefaultDialog',
 
 	components: {
+		LabelledDatePicker,
 		CnDialog,
 		NcButton,
-		NcDateTimePicker,
 		NcSelect,
 	},
 

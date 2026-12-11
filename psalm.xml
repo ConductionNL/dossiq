@@ -37,6 +37,7 @@
         <file name="tests/Stubs/Integriq/Event/StufPersonQueryEvent.php" />
         <file name="tests/Stubs/Integriq/Event/StufCaseMutationEvent.php" />
         <file name="tests/Stubs/Integriq/Event/StufDocumentMutationEvent.php" />
+        <file name="tests/Stubs/Integriq/Event/OpenWorkQueryEvent.php" />
         <!-- OpenRegister's people-on-objects event contract. Same
              declaration-only discipline as the Integriq stubs above:
              PersonLinkListener is registered against these classes and
@@ -74,88 +75,148 @@
         <file name="tests/Stubs/AppHost/Observability/MetricsEngine.php" />
     </stubs>
     <issueHandlers>
+        <TaintedSSRF>
+            <errorLevel type="suppress">
+                <!-- The AI model address is administrator configuration, and
+                     curl connects to the address the guard inspected
+                     (CURLOPT_RESOLVE pins it against DNS rebinding). -->
+                <file name="lib/Service/AiService.php"/>
+                <!-- Local files under the package root: read() lets in only
+                     an id matching ID_PATTERN, so no path leaves the root. -->
+                <file name="lib/Service/CaseDefinition/PackageDirectory.php"/>
+            </errorLevel>
+        </TaintedSSRF>
+        <TaintedCallable>
+            <errorLevel type="suppress">
+                <!-- call_user_func([$error, 'getRule']) and 'getStatusCode':
+                     the method names are literals, only the receiver is the
+                     platform's refusal object. -->
+                <file name="lib/Service/Gdpr/PlatformDataSubjectRights.php"/>
+            </errorLevel>
+        </TaintedCallable>
+        <UndefinedMethod>
+            <errorLevel type="suppress">
+                <!-- Listeners on another app's event, matched with is_a()
+                     against the class NAME so dossiq loads without that app.
+                     The methods called are the event's own, after the match. -->
+                <file name="lib/Listener/CaseReadStateTriggersListener.php"/>
+                <file name="lib/Listener/CaseTypeRightsRowsListener.php"/>
+                <file name="lib/Listener/ExampleSetInstalledListener.php"/>
+            </errorLevel>
+        </UndefinedMethod>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <!-- These classes implement or extend an OpenRegister class.
+                     #[\Override] is checked when PHP links the class, so a
+                     method our stubs or a newer OpenRegister declare and the
+                     installed OpenRegister lacks would stop the class from
+                     loading at all. -->
+                <file name="lib/BulkAction/LifecycleCasesAction.php"/>
+                <file name="lib/BulkAction/MoveCaseTypeVersionAction.php"/>
+                <file name="lib/BulkAction/ReassignCasesAction.php"/>
+                <file name="lib/BulkAction/SetCaseAttributeAction.php"/>
+                <file name="lib/BulkAction/TransitionCasesAction.php"/>
+                <file name="lib/Controller/HealthController.php"/>
+                <file name="lib/Controller/MetricsController.php"/>
+                <file name="lib/Mcp/DossiqScannableServices.php"/>
+                <!-- These classes sit at PHPMD's coupling ceiling (13), and
+                     the attribute counts as one more dependency there. They
+                     take it when a split brings them under. -->
+                <file name="lib/AppInfo/Application.php"/>
+                <file name="lib/BackgroundJob/DailyDigestJob.php"/>
+                <file name="lib/Command/DrainIntakeObjectsCommand.php"/>
+                <file name="lib/Disclosure/DisclosureGatherAdd.php"/>
+                <file name="lib/Listener/CaseFolderNodeListener.php"/>
+                <file name="lib/Listener/CaseTypeParentCycleListener.php"/>
+                <file name="lib/Listener/DeadlineCaseCreatedListener.php"/>
+                <file name="lib/Listener/DecisionConcludedListener.php"/>
+                <file name="lib/Listener/ObjectionLegalHoldListener.php"/>
+                <file name="lib/Listener/TermTimerFiredListener.php"/>
+                <file name="lib/Repair/BackfillInformatieobjectMetadata.php"/>
+                <file name="lib/Repair/CaseFlowSeedDataRepairStep.php"/>
+                <file name="lib/Repair/LinkInFlightRemainingDecisionsRepair.php"/>
+                <file name="lib/Repair/LoadDefaultZgwMappings.php"/>
+                <file name="lib/Repair/MigrateWorkflowDefinitions.php"/>
+                <file name="lib/Repair/MoveOwnDeadlineClocksOntoTerms.php"/>
+                <file name="lib/Repair/RewriteRetiredFlowNodes.php"/>
+                <file name="lib/Review/ReviewBatches.php"/>
+                <file name="lib/Review/TriageRules.php"/>
+                <file name="lib/Service/AanvullingsverzoekService.php"/>
+                <file name="lib/Service/Access/CaseTeamAccessProjector.php"/>
+                <file name="lib/Service/AcknowledgementService.php"/>
+                <file name="lib/Service/Actions/AutomaticActionFlowMigrator.php"/>
+                <file name="lib/Service/AdviceService.php"/>
+                <file name="lib/Service/Ai/ReportGroupingConsumer.php"/>
+                <file name="lib/Service/AppointmentService.php"/>
+                <file name="lib/Service/Assistant/CaseAssistantService.php"/>
+                <file name="lib/Service/BeschikkingService.php"/>
+                <file name="lib/Service/CaseAccessPurposeService.php"/>
+                <file name="lib/Service/CaseCollaborationService.php"/>
+                <file name="lib/Service/CaseDocumentGenerationService.php"/>
+                <file name="lib/Service/CaseEmailService.php"/>
+                <file name="lib/Service/CasePlanProjectionService.php"/>
+                <file name="lib/Service/CaseReassignmentService.php"/>
+                <file name="lib/Service/CaseRebindService.php"/>
+                <file name="lib/Service/ConsultationService.php"/>
+                <file name="lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php"/>
+                <file name="lib/Service/DisclosureDecisionService.php"/>
+                <file name="lib/Service/DisclosureDocumentAssessmentService.php"/>
+                <file name="lib/Service/Email/BounceAction.php"/>
+                <file name="lib/Service/Email/InboundMailIntake.php"/>
+                <file name="lib/Service/Email/NextcloudMailGateway.php"/>
+                <file name="lib/Service/Kcc/CallbackService.php"/>
+                <file name="lib/Service/Money/PayoutService.php"/>
+                <file name="lib/Service/Objection/AdvisoryCommitteeService.php"/>
+                <file name="lib/Service/Publication/OutcomePublisher.php"/>
+                <file name="lib/Service/QuickActionService.php"/>
+                <file name="lib/Service/Recycle/CaseDestructionService.php"/>
+                <file name="lib/Service/Recycle/CaseRecycleService.php"/>
+                <file name="lib/Service/Redaction/DocumentRedactionService.php"/>
+                <file name="lib/Service/Remedy/RemedyLodging.php"/>
+                <file name="lib/Service/SamenwerkverzoekService.php"/>
+                <file name="lib/Service/Session/SessionService.php"/>
+                <file name="lib/Service/Sync/ConflictResolutionService.php"/>
+                <file name="lib/Service/TenantBillingService.php"/>
+                <file name="lib/Service/TenantQuotaService.php"/>
+                <file name="lib/Service/Term/DependentTermOffer.php"/>
+                <file name="lib/Service/TermService.php"/>
+                <file name="lib/Service/Timeline/CaseTimeline.php"/>
+                <file name="lib/Woo/WooRequestIntake.php"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
         <UndefinedDocblockClass errorLevel="suppress"/>
         <UndefinedClass>
             <errorLevel type="suppress">
-                <!-- Nextcloud's legacy bootstrap class. There is no OCP
-                     interface for registering another app's autoloader, so the
-                     ADR-040 load-order prelude in AppInfo\OpenRegisterAutoloader
-                     has to call OC_App::registerAutoloading() directly. It is
-                     server-private and therefore absent from nextcloud/ocp. -->
-                <referencedClass name="OC_App"/>
-                <!-- Nextcloud OCP Classes -->
-                <referencedClass name="OCP\AppFramework\App"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootstrap"/>
-                <referencedClass name="OCP\AppFramework\Controller"/>
-                <referencedClass name="OCP\AppFramework\IAppContainer"/>
-                <referencedClass name="OCP\App\IAppManager"/>
-                <referencedClass name="OCP\BackgroundJob\IJobList"/>
-                <referencedClass name="OCP\BackgroundJob\QueuedJob"/>
-                <referencedClass name="OCP\BackgroundJob\TimedJob"/>
-                <referencedClass name="OCP\EventDispatcher\Event"/>
-                <referencedClass name="OCP\EventDispatcher\IEventListener"/>
-                <referencedClass name="OCP\IAppConfig"/>
-                <referencedClass name="OCP\ICacheFactory"/>
-                <referencedClass name="OCP\IConfig"/>
-                <referencedClass name="OCP\IDBConnection"/>
-                <referencedClass name="OCP\IGroupManager"/>
-                <referencedClass name="OCP\IUserManager"/>
-                <referencedClass name="OCP\IUserSession"/>
-                <referencedClass name="OCP\IMemcache"/>
-                <referencedClass name="OCP\IRequest"/>
-                <referencedClass name="OCP\EventDispatcher\IEventDispatcher"/>
-                <referencedClass name="OCP\DB\QueryBuilder\IQueryBuilder"/>
-                <referencedClass name="OCP\AppFramework\Db\QBMapper"/>
-                <referencedClass name="OCP\AppFramework\Db\Entity"/>
-                <referencedClass name="OCP\Files\IRootFolder"/>
-                <referencedClass name="OCP\Files\Node"/>
-                <referencedClass name="OCP\Files\File"/>
-                <referencedClass name="OCP\Files\Folder"/>
-                <referencedClass name="OCP\Files\NotFoundException"/>
-                <referencedClass name="OCP\AppFramework\Http\JSONResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\TemplateResponse"/>
-                <referencedClass name="OCP\AppFramework\Http\DataResponse"/>
-                <referencedClass name="OCP\IL10N"/>
-                <referencedClass name="OCP\IURLGenerator"/>
-                <referencedClass name="OCP\Http\Client\IClient"/>
-                <referencedClass name="OCP\Http\Client\IClientService"/>
-                <referencedClass name="OCP\Notification\IManager"/>
-                <referencedClass name="OCP\Share\IManager"/>
                 <!-- OpenRegister cross-app classes (loaded dynamically) -->
-                <referencedClass name="OCA\OpenRegister\Db\ObjectEntity"/>
-                <referencedClass name="OCA\OpenRegister\Db\Mapping"/>
-                <referencedClass name="OCA\OpenRegister\Db\RegisterMapper"/>
-                <referencedClass name="OCA\OpenRegister\Db\SchemaMapper"/>
-                <referencedClass name="OCA\OpenRegister\Event\DeepLinkRegistrationEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatingEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectCreatedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatingEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectUpdatedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectDeletedEvent"/>
                 <referencedClass name="OCA\OpenRegister\Event\ObjectDeletingEvent"/>
-                <!-- remove-casetask: nothing writes a caseTask object any
-                     more, so the flow reads the engine's own task entity.
-                     Its terminal event is listed with the human-step seam
-                     below. -->
-                <referencedClass name="OCA\OpenRegister\Db\Task"/>
                 <!-- flow-business-timers (termijnbewaking-op-engine-timers) -->
                 <referencedClass name="OCA\OpenRegister\Event\FlowTimerFiredEvent"/>
-                <referencedClass name="OCA\OpenRegister\Db\FlowTimer"/>
-                <referencedClass name="OCA\OpenRegister\Exception\LockedException"/>
-                <!-- OpenRegister's two validation exceptions. Caught BY TYPE in
-                     TaskChecklistController, ChecklistTemplateController and BelplanController so a payload
-                     the schema refuses answers 400 instead of falling through to the
-                     500 arm. Same runtime-resolved, optional-app situation as
-                     LockedException above: PHP matches a catch type without
-                     autoloading, so an absent OpenRegister makes the arm inert rather
-                     than fatal. -->
-                <referencedClass name="OCA\OpenRegister\Exception\ValidationException"/>
-                <referencedClass name="OCA\OpenRegister\Exception\CustomValidationException"/>
-                <referencedClass name="OCA\OpenRegister\Service\ObjectService"/>
+                <!-- OpenRegister's configuration import service, resolved at
+                     runtime. The OpenRegister classes that have a stub under
+                     tests/Stubs (autoload-dev) are not listed: psalm reads
+                     those stubs, so a wrong name there turns red. -->
                 <referencedClass name="OCA\OpenRegister\Service\ConfigurationService"/>
-                <referencedClass name="OCA\OpenRegister\Service\RegisterService"/>
-                <referencedClass name="OCA\OpenRegister\Service\FileService"/>
-                <referencedClass name="OCA\OpenRegister\Service\CalendarEventService"/>
+                <!-- Contracts that came with OpenRegister main after this
+                     list was last kept: the leaving-object event the delete
+                     guards and immutability listeners hear, the handle verb,
+                     the principal resolver seam, the portal subject and
+                     completion types and the named-condition evaluator. Same
+                     optional-app situation as the entries above. -->
+                <referencedClass name="OCA\OpenRegister\Event\ObjectLeavingEvent"/>
+                <referencedClass name="OCA\OpenRegister\Event\PermissionVerb"/>
+                <referencedClass name="OCA\OpenRegister\Service\Flow\Principal\IPrincipalResolver"/>
+                <referencedClass name="OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent"/>
+                <referencedClass name="OCA\OpenRegister\Service\Portal\PortalCompletion"/>
+                <referencedClass name="OCA\OpenRegister\Service\Portal\PortalSubject"/>
+                <referencedClass name="OCA\OpenRegister\Service\Portal\PortalSubjectClaims"/>
+                <referencedClass name="OCA\OpenRegister\Service\Rules\NamedConditionEvaluator"/>
+                <!-- integriq's source-request event (optional app). -->
+                <referencedClass name="OCA\Integriq\Event\SourceRequestedEvent"/>
                 <!-- OpenRegister's Flow node contract (ADR-065: OR is the only
                      flow engine). Same dynamic-load situation as the entries
                      above: dossiq contributes nodes into OR's registry and
@@ -181,6 +242,9 @@
                      class it references legitimately is still undefined to
                      psalm. Adding the code without adding these three is what
                      turned this list red on `development`.
+                     FlowRunSignalService and FlowSignalRefused now have a stub
+                     under tests/Stubs, so psalm reads them and only the event
+                     is listed.
 
                      Do NOT add an entry here without checking the class
                      against ConductionNL/openregister first. A name that is
@@ -189,25 +253,8 @@
                      broken — which is precisely what this suppression would
                      then hide. -->
                 <referencedClass name="OCA\OpenRegister\Event\TaskTerminalEvent"/>
-                <referencedClass name="OCA\OpenRegister\Service\Flow\FlowRunSignalService"/>
-                <referencedClass name="OCA\OpenRegister\Exception\FlowSignalRefused"/>
-                <!-- Nextcloud internals loaded at runtime (not in OCP stubs) -->
-                <referencedClass name="OC_Util"/>
-                <!-- Dossiq ZGW controller referenced in middleware (not yet implemented) -->
-                <referencedClass name="OCA\Dossiq\Controller\ZgwController"/>
-                <!-- Additional OCP infrastructure types used across the fleet -->
-                <referencedClass name="OCP\AppFramework\Bootstrap\IBootContext"/>
-                <referencedClass name="OCP\AppFramework\Bootstrap\IRegistrationContext"/>
-                <referencedClass name="OCP\AppFramework\Db\DoesNotExistException"/>
-                <referencedClass name="OCP\DB\Exception"/>
-                <referencedClass name="OCP\IGroup"/>
-                <referencedClass name="OCP\IUser"/>
-                <referencedClass name="OCP\Migration\IRepairStep"/>
                 <!-- Nextcloud server internals -->
                 <referencedClass name="OC"/>
-                <!-- GuzzleHttp (loaded via composer at runtime) -->
-                <referencedClass name="GuzzleHttp\Client"/>
-                <referencedClass name="GuzzleHttp\Exception\GuzzleException"/>
             </errorLevel>
         </UndefinedClass>
         <UnusedClass errorLevel="suppress"/>

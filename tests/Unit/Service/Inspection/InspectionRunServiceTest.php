@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
  * @uses   \OCA\Dossiq\Service\Inspection\InspectionAnswers
  * @uses   \OCA\Dossiq\Service\ChecklistService
  * @uses   \OCA\Dossiq\Service\Support\ChecklistPayloadReader
+ * @uses \OCA\Dossiq\Service\Inspection\InspectionRunStart
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class InspectionRunServiceTest extends TestCase {
 

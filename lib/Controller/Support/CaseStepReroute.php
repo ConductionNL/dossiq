@@ -19,7 +19,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-05-11-role-based-step-routing/tasks.md#T05
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads a case and its workflow's steps, and resolves each step's rule.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class CaseStepReroute {
 
@@ -46,7 +46,7 @@ final class CaseStepReroute {
 	 * @param SettingsServiceInterface $settingsService The object service and the configured schemas.
 	 * @param RoleResolverServiceInterface $resolver Normalises a step's rule and resolves it against the case.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
@@ -63,7 +63,7 @@ final class CaseStepReroute {
 	 *
 	 * @return array<int, array<string, mixed>>|null One entry per routable step; null without OpenRegister.
 	 *
-	 * @throws RefusedException When a case's roles could not be read at all.
+	 * @throws RefusedException When no case has this id (404), or a case's roles could not be read at all.
 	 * @throws Throwable When the case or its workflow cannot be read.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-role-based-step-routing/tasks.md#T05
@@ -78,7 +78,11 @@ final class CaseStepReroute {
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');
 		$workflowSlug = $this->settingsService->getConfigValue('workflow_template_schema');
 
-		$case = $toArray($objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $caseSchema)));
+		try {
+			$case = $toArray($objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $caseSchema)));
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			throw new RefusedException(rule: 'case-not-found', sentence: 'No case has this id.', status: 404, previous: $e);
+		}
 
 		$steps = [];
 		$workflowId = (string)($case['workflowTemplate'] ?? '');

@@ -16,7 +16,7 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = expandedManifest().pages
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s latest contact moments', (id) => {
 	const content = pages.find((page) => page.id === id).config.widgets.find((widget) => widget.id === 'contact-latest-moments').content

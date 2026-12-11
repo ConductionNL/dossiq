@@ -8,7 +8,7 @@
  * dialogs share their refusal sentences.
  *
  * @spec openspec/specs/workflow-import-export/spec.md
- * @spec openspec/changes/case-type-version-chain/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 
 import { flushPromises, shallowMount } from '@vue/test-utils'

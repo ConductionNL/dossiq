@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/zgw-autorisaties-api/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IL10N;
  * Ac-003: the fields an autorisatie lacks for its component and scopes, as invalidParams.
  *
  * @spec openspec/specs/zgw-autorisaties-api/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AutorisatieScopeFields {
 	/**
@@ -121,7 +121,7 @@ final class AutorisatieScopeFields {
 	 * @return array<int, array{name: string, code: string, reason: string}> The invalid parameters.
 	 *
 	 * @spec openspec/specs/zgw-autorisaties-api/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function missingParams(int|string $index, mixed $autorisatie): array {
 		$params = [];

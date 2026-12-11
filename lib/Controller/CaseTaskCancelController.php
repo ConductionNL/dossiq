@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseActNoticesInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTaskActionsInterface;
 use OCP\AppFramework\Controller;
@@ -56,7 +56,7 @@ class CaseTaskCancelController extends Controller {
 	 *
 	 * @param IRequest        $request     The request.
 	 * @param CaseTaskActionsInterface $tasks       Reads and cancels the task through the engine.
-	 * @param CaseAccessGuardInterface $caseAccess  Write access on the task's case, failing closed.
+	 * @param CaseAccessQuestionInterface $caseAccess  Write access on the task's case, failing closed.
 	 * @param CaseActNoticesInterface  $notices     The refusal notice.
 	 * @param IUserSession    $userSession The caller.
 	 *
@@ -65,7 +65,7 @@ class CaseTaskCancelController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CaseTaskActionsInterface $tasks,
-		private readonly CaseAccessGuardInterface $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly CaseActNoticesInterface $notices,
 		private readonly IUserSession $userSession,
 	) {
@@ -130,7 +130,7 @@ class CaseTaskCancelController extends Controller {
 			return new JSONResponse(['message' => 'That task could not be found', 'error' => 'task_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return new JSONResponse(['message' => 'You may not act on this case', 'error' => 'not_authorized'], Http::STATUS_FORBIDDEN);
 		}
 

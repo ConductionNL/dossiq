@@ -30,7 +30,7 @@ function besides(id) {
 
 describe('case type side column per tab', () => {
 	it('gives every tab an id', () => {
-		expect(tabIds).toEqual(['overview', 'fields', 'statuses', 'phases', 'messages', 'rules', 'rights', 'privacy', 'translations', 'versions', 'portal', 'properties', 'case-page', 'history'])
+		expect(tabIds).toEqual(['overview', 'fields', 'statuses', 'phases', 'messages', 'rules', 'priority', 'rights', 'privacy', 'translations', 'versions', 'portal', 'properties', 'case-page', 'history'])
 	})
 
 	it('names only tabs that exist', () => {
@@ -44,6 +44,8 @@ describe('case type side column per tab', () => {
 		expect(on('fields')).toEqual(['side-case-type-choice-list', 'side-case-type-parent'])
 		// DqCaseTypeRules: Versions and Details beside the rules, as beside Statuses.
 		expect(on('rules')).toEqual(['side-case-type-versions', 'side-case-type-facts'])
+		// DqCaseTypePriority: Versions and Details beside the matrix.
+		expect(on('priority')).toEqual(['side-case-type-versions', 'side-case-type-facts'])
 	})
 
 	it('draws the check beside Overview, not in its body', () => {

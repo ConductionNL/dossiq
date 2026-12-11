@@ -8,7 +8,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
  */
 
 import { readFileSync } from 'node:fs'
@@ -121,5 +121,40 @@ describe('a served widget tab', () => {
 			],
 		}, 'case-panels')
 		expect(next).toBe(caseDetail)
+	})
+})
+
+describe('servedComponentKind (competitor-parity 15.1b)', () => {
+	it('reads Cn<Kind>Widget as its kind', async () => {
+		const { servedComponentKind } = await import('../../src/services/servedWidgetKinds.js')
+		expect(servedComponentKind('CnMapWidget')).toBe('map')
+		expect(servedComponentKind('CnMetroLineWidget')).toBe('metro-line')
+		expect(servedComponentKind('CnPersonCard')).toBe('person-card')
+		expect(servedComponentKind('Table')).toBe('table')
+	})
+
+	it('knows no kind for another name, for custom, or for no string', async () => {
+		const { servedComponentKind } = await import('../../src/services/servedWidgetKinds.js')
+		expect(servedComponentKind('CnUnknownWidget')).toBeNull()
+		expect(servedComponentKind('CnCustomWidget')).toBeNull()
+		expect(servedComponentKind('CnWidget')).toBeNull()
+		expect(servedComponentKind('')).toBeNull()
+		expect(servedComponentKind(undefined)).toBeNull()
+	})
+})
+
+describe('a served page-level widget on the real case page (competitor-parity 15.1b)', () => {
+	it('places buildiq\'s example permit-map (CnMapWidget, tab overview) on Overview as the case location map', () => {
+		const next = applyServedLayout(caseDetail, {
+			widgets: [{ id: 'permit-map', component: 'CnMapWidget', tab: 'overview' }],
+		}, caseDetail.servedLayout)
+		const overview = tabsOf(next).find((tab) => tab.label === 'Overview')
+		const body = widgetOf(next, overview.widgetId)
+		const last = body.content.sections[body.content.sections.length - 1]
+		expect(last.widget.id).toBe('served-widget-permit-map')
+		expect(last.widget.type).toBe('map')
+		expect(last.widget.content).toEqual(pageWidgetsById(caseDetail).get('case-location-map').content)
+		// The manifest is never changed.
+		expect(widgetOf(caseDetail, overview.widgetId).content.sections.some((s) => s.widget.id === 'served-widget-permit-map')).toBe(false)
 	})
 })

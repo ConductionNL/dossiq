@@ -28,6 +28,9 @@ use OCA\Dossiq\Service\ZgwService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * A delete whose read the store answers with no object, rather than an exception.
@@ -36,8 +39,13 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\BioRequest
  *
  * @spec openspec/specs/zgw-business-rules-compliance/spec.md
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  */
 final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
 
 	/**
@@ -51,15 +59,15 @@ final class BrcDocumentLinkHandlerEdgesTest extends TestCase {
 		$notFound = new JSONResponse(data: ['detail' => 'Not found'], statusCode: 404);
 
 		$zgw = $this->createMock(originalClassName: ZgwService::class);
-		$zgw->method('getObjectService')->willReturn($store);
+		$this->bridgeOf($zgw)->method('objectService')->willReturn($store);
 		$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '71']);
-		$zgw->expects($this->once())->method('notFoundResponse')->willReturn($notFound);
-		$zgw->expects($this->never())->method('storeFailureResponse');
-		$zgw->expects($this->never())->method('notifyDeleted');
+		$this->answersOf($zgw)->expects($this->once())->method('notFound')->willReturn($notFound);
+		$this->answersOf($zgw)->expects($this->never())->method('storeFailure');
+		$this->notificationsOf($zgw)->expects($this->never())->method('deleted');
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOioByDecisionAndIo');
 
-		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync))
+		$response = (new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
 			->destroy(request: $this->createMock(originalClassName: IRequest::class), uuid: self::BIO);
 
 		$this->assertSame(expected: $notFound, actual: $response);

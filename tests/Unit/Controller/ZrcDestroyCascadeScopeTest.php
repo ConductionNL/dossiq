@@ -38,7 +38,10 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use OCA\Dossiq\Tests\Support\ZrcControllerOver;
 
 /**
  * The object store, deleting for real and losing a slug exactly as the real
@@ -112,6 +115,10 @@ final class ZrcCascadeStore {
  * `ZrcController::destroy('zaken', …)` against an unsearchable ZIO mapping.
  */
 final class ZrcDestroyCascadeScopeTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	/**
 	 * The zaak under test.
 	 *
@@ -142,26 +149,27 @@ final class ZrcDestroyCascadeScopeTest extends TestCase {
 		);
 
 		$zgwService = $this->createMock(ZgwService::class);
-		$zgwService->method('validateJwtAuth')->willReturn(null);
-		$zgwService->method('consumerHasScope')->willReturn(true);
-		$zgwService->method('getObjectService')->willReturn($this->store);
-		$zgwService->method('getZgwMappingService')->willReturn($mappingService);
-		$zgwService->method('getLogger')->willReturn($this->createMock(LoggerInterface::class));
+		$this->authOf($zgwService)->method('refusal')->willReturn(null);
+		$this->authOf($zgwService)->method('hasScope')->willReturn(true);
+		$this->bridgeOf($zgwService)->method('objectService')->willReturn($this->store);
 		$zgwService->method('loadMappingConfig')->willReturn(
 			['sourceRegister' => '12', 'sourceSchema' => '34']
 		);
-		$zgwService->method('buildBaseUrl')->willReturn('https://example.test/zaken');
+		$this->partsOf($zgwService)->method('baseUrl')->willReturn('https://example.test/zaken');
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new ZrcController(
+		return ZrcControllerOver::build(
 			request: $this->createMock(IRequest::class),
 			zgwService: $zgwService,
 			l10n: $l10n,
 			caseRelationService: $this->createMock(CaseRelationService::class),
 			statusEffects: $this->createMock(ZrcStatusEffects::class),
 			joinHoming: $this->createMock(DocumentJoinHoming::class),
+			mappings: $mappingService,
+			logger: $this->createMock(LoggerInterface::class),
+			openRegister: $this->bridgeOf($zgwService)
 		);
 	}//end controllerWith()
 

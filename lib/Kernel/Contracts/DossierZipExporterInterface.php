@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCP\IUser;
 
 /**
  * Contract of DossierZipExporter.
@@ -40,7 +39,6 @@ interface DossierZipExporterInterface {
 	/**
 	 * Build the ZIP archive and return its bytes.
 	 *
-	 * @param IUser $user The requesting user (clearance filtering).
 	 * @param array<int, array<string, mixed>> $documents The documents to include.
 	 * @param bool $flatLayout True for a flat archive, false for per-type subfolders.
 	 *
@@ -50,7 +48,7 @@ interface DossierZipExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function buildZipData(IUser $user, array $documents, bool $flatLayout): string;
+	public function buildZipData(array $documents, bool $flatLayout): string;
 
 	/**
 	 * Collect the case's documents, optionally narrowed to selected ids.

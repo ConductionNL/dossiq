@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(path.join(ROOT, 'src/views/settings/AdminRoot.vue'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the connection row menu', () => {
 	it('fills the connections table\'s row actions slot for a row with a settings card', () => {
@@ -27,7 +27,7 @@ describe('the connection row menu', () => {
 	it('opens the row\'s settings card in the same tab', () => {
 		const actions = admin.slice(admin.indexOf('connectionRowActions() {'), admin.indexOf('connectionColumns() {'))
 		expect(actions).toContain("label: this.t('dossiq', 'Open settings')")
-		expect(actions).toContain('href: (row) => row.settingsUrl')
+		expect(actions).toContain('href: (row) => connectionSettingsHref(row.settingsUrl)')
 		expect(actions).toContain("linkTarget: '_self'")
 		expect(nl['Open settings']).toBe('Instellingen openen')
 	})

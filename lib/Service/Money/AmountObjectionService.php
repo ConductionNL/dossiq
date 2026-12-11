@@ -33,12 +33,14 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Money;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\AmountObjectionServiceInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\TermService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * Objection lifecycle for an accruing amount.
@@ -47,6 +49,20 @@ use RuntimeException;
  */
 class AmountObjectionService implements AmountObjectionServiceInterface {
 	use SearchesObjects;
+
+	/**
+	 * The status of an amount an objection froze.
+	 *
+	 * @var string
+	 */
+	private const STATUS_FROZEN = 'objection-bevroren';
+
+	/**
+	 * The status of an amount reconsidered after an objection.
+	 *
+	 * @var string
+	 */
+	private const STATUS_DECIDED = 'completed';
 
 	/**
 	 * Constructor.
@@ -82,12 +98,48 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
+	#[Override]
 	public function registerObjection(string $calculationId, string $basis, string $rationale): array {
+		$run = $this->openCalculation(calculationId: $calculationId);
+		$this->assertObjectionMayBeLodged(calculation: $run->calculation);
+
 		return $this->frozen(
-			run: $this->openCalculation(calculationId: $calculationId),
+			run: $run,
 			objection: ['calculationId' => $calculationId, 'basis' => $basis, 'rationale' => $rationale]
 		);
 	}//end registerObjection()
+
+	/**
+	 * Refuse an objection against an amount that is frozen already or was decided after an objection.
+	 *
+	 * A running amount and one a decision settled can be objected to; a second
+	 * objection while one runs, or one after the reconsidered amount is final,
+	 * would reopen a decided amount.
+	 *
+	 * @param array<string, mixed> $calculation The stored accruing amount.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException When the amount is frozen already (409 objection-already-lodged) or final (409 amount-already-decided).
+	 *
+	 * @spec openspec/specs/accruing-amount/spec.md
+	 */
+	private function assertObjectionMayBeLodged(array $calculation): void {
+		$status = (string)($calculation['status'] ?? '');
+		if ($status === self::STATUS_FROZEN) {
+			throw new RefusedException(
+				rule: 'objection-already-lodged',
+				sentence: 'An objection against this amount is already running.'
+			);
+		}
+
+		if ($status === self::STATUS_DECIDED) {
+			throw new RefusedException(
+				rule: 'amount-already-decided',
+				sentence: 'This amount was reconsidered after an objection and is final.'
+			);
+		}
+	}//end assertObjectionMayBeLodged()
 
 	/**
 	 * Freeze the calculation, put its payouts on hold and record the objection.
@@ -98,7 +150,7 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 * @return array<string, mixed> The calculation.
 	 */
 	private function frozen(ObjectionRun $run, array $objection): array {
-		$run->calculation['status'] = 'objection-bevroren';
+		$run->calculation['status'] = self::STATUS_FROZEN;
 		// The stored accrual reads stoppedOn: an objection freezes the amount.
 		if ((string)($run->calculation['stoppedOn'] ?? '') === '') {
 			$run->calculation['stoppedOn'] = (new DateTimeImmutable())->format('Y-m-d');
@@ -146,13 +198,22 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
 	 */
+	#[Override]
 	public function resolveObjection(string $calculationId, int $newAmountCents, string $basis): array {
 		if ($newAmountCents < 0) {
 			throw new RuntimeException('newBedragCents must be >= 0');
 		}
 
+		$run = $this->openCalculation(calculationId: $calculationId);
+		if ((string)($run->calculation['status'] ?? '') !== self::STATUS_FROZEN) {
+			throw new RefusedException(
+				rule: 'no-objection-lodged',
+				sentence: 'No objection runs against this amount, so there is nothing to reconsider.'
+			);
+		}
+
 		return $this->resolved(
-			run: $this->openCalculation(calculationId: $calculationId),
+			run: $run,
 			resolution: ['calculationId' => $calculationId, 'newAmountCents' => $newAmountCents, 'basis' => $basis]
 		);
 	}//end resolveObjection()
@@ -168,7 +229,7 @@ class AmountObjectionService implements AmountObjectionServiceInterface {
 	private function resolved(ObjectionRun $run, array $resolution): array {
 		$newAmountCents = $resolution['newAmountCents'];
 		$run->calculation['definitiveAmount'] = $newAmountCents;
-		$run->calculation['status'] = 'completed';
+		$run->calculation['status'] = self::STATUS_DECIDED;
 		$this->saveCalculation(run: $run);
 
 		$this->raisePayoutsAgain(run: $run, newAmountCents: $newAmountCents);

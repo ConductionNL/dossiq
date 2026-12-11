@@ -40,12 +40,12 @@
 				v-model="purpose"
 				data-testid="consent-record-purpose"
 				:label="t('dossiq', 'Purpose')" />
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="from"
 				data-testid="consent-record-from"
 				type="date"
 				:label="t('dossiq', 'Valid from')" />
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="until"
 				data-testid="consent-record-until"
 				type="date"
@@ -87,8 +87,8 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialog } from '../mixins/caseDialog.js'
 import {
 	CONSENT_REGISTER,
@@ -103,9 +103,9 @@ export default {
 	name: 'ConsentRecordDialog',
 
 	components: {
+		LabelledDatePicker,
 		CnDialog,
 		NcButton,
-		NcDateTimePicker,
 		NcTextField,
 	},
 

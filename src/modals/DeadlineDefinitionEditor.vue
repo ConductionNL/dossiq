@@ -3,10 +3,12 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcModal :name="title" size="normal" @close="$emit('close')">
+	<CnDialog
+		:name="title"
+		width="form"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="deadline-definition-editor">
-			<h2>{{ title }}</h2>
-
 			<div class="form-group">
 				<label class="required" for="td-zaaktype">{{
 					t('dossiq', 'Zaaktype')
@@ -119,44 +121,55 @@
 					}}
 				</p>
 			</div>
-
-			<div class="deadline-definition-editor__actions">
-				<NcButton @click="$emit('close')">
-					{{ t('dossiq', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" :disabled="saving" @click="save">
-					<template #icon>
-						<NcLoadingIcon v-if="saving" :size="18" />
-						<ContentSave v-else :size="18" />
-					</template>
-					{{
-						saving
-							? t('dossiq', 'Saving…')
-							: t('dossiq', 'Save new version')
-					}}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+
+		<template #actions>
+			<NcButton @click="$emit('close')">
+				{{ t('dossiq', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="saving" @click="save">
+				<template #icon>
+					<NcLoadingIcon v-if="saving" :size="18" />
+					<ContentSave v-else :size="18" />
+				</template>
+				{{
+					saving
+						? t('dossiq', 'Saving…')
+						: t('dossiq', 'Save new version')
+				}}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
-	NcModal,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import { savingFormEditor } from '../mixins/formEditor.js'
 
+/**
+ * A definition's duration in days: its days, else its weeks times seven, else an older field.
+ *
+ * @param {object|null} def The definition.
+ * @return {number} The days, 0 when it names none.
+ */
+function durationDaysOf(def) {
+	const days = Number(def?.standardDurationDays) || Number(def?.standardDurationWeeks) * 7
+	return days || def?.duurDagen || def?.duur || 0
+}
+
 export default {
 	name: 'DeadlineDefinitionEditor',
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcSelect,
@@ -184,13 +197,17 @@ export default {
 		return {
 			saving: false,
 			errors: {},
+			// A stored definition carries the schema's names (caseType,
+			// legalBasis, standardDurationDays or -Weeks, extensionCapacity);
+			// the older names are read too, so a row written before them
+			// still opens filled.
 			form: {
-				case_type: this.definition?.case_type || '',
-				basis: this.definition?.basis || '',
-				duurDagen: this.definition?.duurDagen || this.definition?.duur || 0,
+				case_type: this.definition?.caseType || this.definition?.case_type || '',
+				basis: this.definition?.legalBasis || this.definition?.basis || '',
+				duurDagen: durationDaysOf(this.definition),
 				category: this.definition?.category || 'beslis',
-				extendable: this.definition?.extendable || false,
-				maxExtensionDagen: this.definition?.maxExtensionDagen || 0,
+				extendable: Number(this.definition?.extensionCapacity) > 0 || this.definition?.extendable || false,
+				maxExtensionDagen: Number(this.definition?.extensionCapacity) || this.definition?.maxExtensionDagen || 0,
 				// Calendar days unless the definition says otherwise, so a new
 				// version of a term nobody has administered keeps counting the
 				// way it counted yesterday.
@@ -313,12 +330,5 @@ export default {
 	background: var(--color-background-dark);
 	padding: 8px 10px;
 	border-radius: 6px;
-}
-
-.deadline-definition-editor__actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 8px;
-	margin-top: 16px;
 }
 </style>

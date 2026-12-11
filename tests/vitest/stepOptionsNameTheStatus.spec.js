@@ -8,7 +8,7 @@
  * reads "To {status}"; a move an administrator gave a label of its own keeps
  * that label. Nothing here names a procedure: the status name is data.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -18,7 +18,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
 const CaseLifecycleMenuDialog = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
-const nl = (await import('../../l10n/nl.json')).default.translations
+const nl = (await import('../../l10n/source/nl.json')).default.translations
 const { label } = CaseLifecycleMenuDialog.methods
 
 /**

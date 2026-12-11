@@ -61,4 +61,22 @@ interface OwningCaseResolverInterface {
 		string $viaSchemaKey,
 		string $caseField = 'case',
 	): ?string;
+
+	/**
+	 * Resolve the owning case along a chain of links of any length.
+	 *
+	 * Each hop names the settings key of a schema and the property on its
+	 * object that points at the next object; the last object carries the case
+	 * in `$caseField`. Any link that does not resolve answers null (deny).
+	 *
+	 * @param string                                          $objectId  The first object's UUID.
+	 * @param array<int, array{schema: string, link: string}> $hops      The links to follow, first object first.
+	 * @param string                                          $schemaKey The settings key of the last object's schema.
+	 * @param string                                          $caseField The property on the last object holding the case ref.
+	 *
+	 * @return string|null The owning case UUID, or null when unresolvable.
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 */
+	public function resolveAlong(string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string;
 }//end interface

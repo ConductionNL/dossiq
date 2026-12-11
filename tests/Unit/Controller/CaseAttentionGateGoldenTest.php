@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseAttentionController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseAttentionFlagService;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -57,9 +57,9 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	/**
 	 * The access guard double.
 	 *
-	 * @var CaseAccessGuard&MockObject
+	 * @var CaseAccessQuestion&MockObject
 	 */
-	private CaseAccessGuard $guard;
+	private CaseAccessQuestion $guard;
 
 	/**
 	 * The session double.
@@ -75,7 +75,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->flags = $this->createMock(originalClassName: CaseAttentionFlagService::class);
-		$this->guard = $this->createMock(originalClassName: CaseAccessGuard::class);
+		$this->guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$this->session = $this->createMock(originalClassName: IUserSession::class);
 	}//end setUp()
 
@@ -99,7 +99,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 */
 	public function testWithoutAUserTheCallIsUnauthenticated(string $endpoint): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->guard->expects(self::never())->method('hasCaseMutationAccess');
+		$this->guard->expects(self::never())->method('allowsHandle');
 		$this->flags->expects(self::never())->method($endpoint);
 
 		self::assertSame(expected: [401, ['error' => 'You are not signed in.']], actual: $this->answer(endpoint: $endpoint));
@@ -116,7 +116,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 */
 	public function testWithoutMutationAccessTheCallIsForbidden(string $endpoint): void {
 		$user = $this->signIn();
-		$this->guard->expects(self::once())->method('hasCaseMutationAccess')->with('c-1', $user)->willReturn(false);
+		$this->guard->expects(self::once())->method('allowsHandle')->with('c-1', $user)->willReturn(false);
 		$this->flags->expects(self::never())->method($endpoint);
 
 		self::assertSame(
@@ -136,7 +136,7 @@ class CaseAttentionGateGoldenTest extends TestCase {
 	 */
 	public function testAnAllowedCallChangesTheFlag(string $endpoint): void {
 		$this->signIn();
-		$this->guard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->guard->method('allowsHandle')->willReturn(true);
 		$this->flags->expects(self::once())->method($endpoint)->with('c-1', 'sanne', 'why')->willReturn(['raised' => true]);
 
 		self::assertSame(expected: [200, ['raised' => true]], actual: $this->answer(endpoint: $endpoint));

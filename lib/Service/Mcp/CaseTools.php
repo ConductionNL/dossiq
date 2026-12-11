@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 
 declare(strict_types=1);
@@ -31,9 +31,9 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseToolsInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\CaseAssignmentService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\Dossiq\Service\Task\CaseTaskActions;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
@@ -47,7 +47,7 @@ use RuntimeException;
 /**
  * Tools on a single case.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
  */
 class CaseTools implements CaseToolsInterface {
 
@@ -60,16 +60,16 @@ class CaseTools implements CaseToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession            $userSession  The caller's session.
-	 * @param CaseAccessGuard         $caseAccess   Answers whether the caller may read or change the case.
-	 * @param StatusTransitionService $transitions  Owns the status machine.
+	 * @param CaseAccessQuestionInterface         $caseAccess   Answers whether the caller may read or change the case.
+	 * @param CaseStatusMoves         $transitions  The status moves a case offers, and the guarded move.
 	 * @param CaseAssignmentService   $assignment   Owns who holds a case.
 	 * @param CaseTaskActions         $tasks        The engine's task verbs, as the case page uses them.
 	 * @param IGroupManager           $groupManager Answers the coordinator (administrator) check.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
-		private readonly StatusTransitionService $transitions,
+		private readonly CaseAccessQuestionInterface $caseAccess,
+		private readonly CaseStatusMoves $transitions,
 		private readonly CaseAssignmentService $assignment,
 		private readonly CaseTaskActions $tasks,
 		private readonly IGroupManager $groupManager,
@@ -83,7 +83,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The current status and the allowed transitions, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-202-curated-aggregation-reads
 	 */
 	#[McpTool(
 		name: 'listAvailableTransitions',
@@ -103,11 +103,11 @@ class CaseTools implements CaseToolsInterface {
 
 		// The same check StatusTransitionController::available() runs: without
 		// it the current status of any case would be readable by anyone.
-		if ($this->caseAccess->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not read this case.');
 		}
 
-		return $this->transitions->getAvailableTransitions(caseId: $caseId, userId: $user->getUID());
+		return $this->transitions->panel->getAvailableTransitions(caseId: $caseId, userId: $user->getUID());
 	}//end listAvailableTransitions()
 
 	/**
@@ -124,7 +124,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The engine's answer, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'transitionCase',
@@ -163,7 +163,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The engine's answer, or an error envelope.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function transitioned(IUser $user, array $move): array {
 		try {
@@ -174,7 +174,7 @@ class CaseTools implements CaseToolsInterface {
 				resultTypeId: $this->orNull(value: $move['resultTypeId']),
 			);
 
-			return $this->transitions->executeAsked(
+			return $this->transitions->guarded->executeAsked(
 				ask: $ask->withVia(via: TransitionAsk::VIA_ASSISTANT),
 				comment: $this->orNull(value: $move['comment']),
 			);
@@ -200,7 +200,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The new assignment, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'reassignCase',
@@ -242,7 +242,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The completed task, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'completeTask',
@@ -277,7 +277,7 @@ class CaseTools implements CaseToolsInterface {
 	 *
 	 * @return array<string, mixed> The completed task, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	private function completeAsMutator(array $task, string $outcome): array {
 		$user = $this->mutator(caseId: (string)($task['objectUuid'] ?? ''));
@@ -309,7 +309,7 @@ class CaseTools implements CaseToolsInterface {
 			return $this->error(code: 'not_authenticated', message: 'No user session.');
 		}
 
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 

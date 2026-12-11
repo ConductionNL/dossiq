@@ -42,10 +42,11 @@
 				data-testid="case-email-match-account" />
 
 			<NcCheckboxRadioSwitch
-				v-model="enabled"
+				:modelValue="enabled"
 				type="switch"
 				:disabled="saving || account === 0"
-				data-testid="case-email-match-enabled">
+				data-testid="case-email-match-enabled"
+				@update:modelValue="onToggle">
 				{{ t('dossiq', 'Link mail from this account to my cases') }}
 			</NcCheckboxRadioSwitch>
 
@@ -58,18 +59,13 @@
 				}}
 			</p>
 
-			<div class="case-email-match__actions">
-				<NcButton
-					variant="primary"
-					:disabled="saving"
-					data-testid="case-email-match-save"
-					@click="save">
-					<template #icon>
-						<NcLoadingIcon v-if="saving" :size="20" />
-					</template>
-					{{ t('dossiq', 'Save') }}
-				</NcButton>
-			</div>
+			<p
+				v-if="saving"
+				class="case-email-match__saving"
+				data-testid="case-email-match-saving">
+				<NcLoadingIcon :size="16" />
+				{{ t('dossiq', 'Saving…') }}
+			</p>
 
 			<NcNoteCard
 				v-if="feedback"
@@ -91,7 +87,6 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
-	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -148,7 +143,6 @@ export function refusalMessages() {
 export default {
 	name: 'CaseEmailMatchSettings',
 	components: {
-		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -167,6 +161,7 @@ export default {
 			accounts: [],
 			status: null,
 			feedback: null,
+			confirmed: null,
 		}
 	},
 
@@ -199,12 +194,22 @@ export default {
 			},
 
 			/**
+			 * Choosing an account saves it straight away, like every other
+			 * personal setting (#5343).
+			 *
 			 * @spec openspec/specs/email-case-matching/spec.md
 			 * @param {object|null} option The option.
 			 * @return {void}
 			 */
 			set(option) {
-				this.account = option ? option.id : 0
+				const account = option ? option.id : 0
+				if (account === this.account) {
+					return
+				}
+				this.account = account
+				if (account !== 0) {
+					this.save()
+				}
 			},
 		},
 
@@ -256,6 +261,7 @@ export default {
 			this.account = Number(data.account) || 0
 			this.accounts = Array.isArray(data.accounts) ? data.accounts : []
 			this.status = data.status || null
+			this.confirmed = { enabled: this.enabled, account: this.account }
 		},
 
 		/**
@@ -283,7 +289,20 @@ export default {
 		},
 
 		/**
-		 * Save the caller's choice.
+		 * Flipping the switch saves straight away (#5343).
+		 *
+		 * @spec openspec/specs/email-case-matching/spec.md
+		 * @param {boolean} value The new switch state.
+		 * @return {Promise<void>}
+		 */
+		onToggle(value) {
+			this.enabled = value === true
+			return this.save()
+		},
+
+		/**
+		 * Save the caller's choice. A refused save puts the screen back on
+		 * what the server last confirmed, so it never shows an unsaved state.
 		 *
 		 * @spec openspec/specs/email-case-matching/spec.md
 		 * @return {Promise<void>}
@@ -291,6 +310,7 @@ export default {
 		async save() {
 			this.saving = true
 			this.feedback = null
+			const confirmed = this.confirmed
 			try {
 				const { data } = await axios.put(generateUrl(SETTINGS_URL), {
 					enabled: this.enabled,
@@ -313,6 +333,10 @@ export default {
 					message = t('dossiq', 'Choose a mail account first.')
 				}
 				this.feedback = { type: 'error', message }
+				if (confirmed) {
+					this.enabled = confirmed.enabled
+					this.account = confirmed.account
+				}
 			} finally {
 				this.saving = false
 			}
@@ -335,8 +359,11 @@ export default {
 	margin: 0;
 }
 
-.case-email-match__actions {
+.case-email-match__saving {
 	display: flex;
-	gap: 8px;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	color: var(--color-text-maxcontrast);
 }
 </style>

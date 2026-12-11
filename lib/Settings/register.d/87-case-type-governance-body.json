@@ -1,0 +1,30 @@
+{
+  "_note": "flow-decisions-name-their-governance-body (decision 30 Nov 2026, option a). A decision a flow raises about a case in decidiq is decided under a governance body; without one it stays in decidiq's fail-closed restricted domain and nobody can decide it. The shipped flows are generic and name no body, so the case type declares it and every save of a case carries it (CaseGovernanceBodyListener); decidiq's decidiq.request-decision step reads it off the case when the step itself names none.",
+  "components": {
+    "schemas": {
+      "caseType": {
+        "properties": {
+          "governanceBody": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Governance body that decides",
+            "description": "The decidiq governance body (uuid) under which the decisions a flow raises about cases of this type are decided, for example the team leads' body in the operations domain. Empty: such a decision stays refused until someone names a body, and the refusal says so."
+          }
+        }
+      },
+      "case": {
+        "properties": {
+          "governanceBody": {
+            "matchType": "exact",
+            "inputControl": "select",
+            "type": "string",
+            "format": "uuid",
+            "title": "Governance body that decides",
+            "description": "The decidiq governance body its case type declares. Set by dossiq on every save of the case, not by hand.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

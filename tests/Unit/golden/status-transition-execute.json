@@ -141,6 +141,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -149,8 +155,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -167,7 +172,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -183,12 +187,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -230,24 +247,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -257,9 +261,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -269,7 +270,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -453,6 +453,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -461,8 +467,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -479,7 +484,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -495,12 +499,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -542,24 +559,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-bob"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -569,9 +573,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-bob"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -581,7 +582,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -768,6 +768,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -776,8 +782,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -794,7 +799,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -810,12 +814,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -857,24 +874,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -884,9 +888,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -896,7 +897,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -1083,6 +1083,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -1091,8 +1097,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -1109,7 +1114,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -1125,12 +1129,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -1172,24 +1189,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": ""
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -1199,9 +1203,6 @@
                         {
                             "type": "createTask",
                             "for": ""
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -1211,7 +1212,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -1600,6 +1600,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -1608,8 +1614,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -1626,7 +1631,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -1642,12 +1646,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -1689,21 +1706,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "toStatus": "st-closed"
-                    }
                 }
             ],
             [
@@ -1713,9 +1720,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -1725,7 +1729,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -2172,12 +2175,17 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
                         "id": "case-1",
-                        "version": 7,
-                        "reloaded": true
+                        "version": 7
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -2190,7 +2198,6 @@
                     "case": {
                         "id": "case-1",
                         "version": 7,
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -2202,12 +2209,21 @@
                     "case": {
                         "id": "case-1",
                         "version": 7,
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 7
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "version": 7
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -2245,7 +2261,6 @@
                     "case": {
                         "id": "case-1",
                         "version": 7,
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "status": "st-closed",
@@ -2255,30 +2270,17 @@
                 }
             ],
             [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "toStatus": "st-closed"
-                    }
-                }
-            ],
-            [
                 "dispatch",
                 {
                     "actions": [
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
                         "id": "case-1",
                         "version": 7,
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "status": "st-closed",
@@ -2457,13 +2459,18 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
                         "id": "case-1",
                         "status": "st-open",
-                        "version": "9",
-                        "reloaded": true
+                        "version": "9"
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -2477,7 +2484,6 @@
                         "id": "case-1",
                         "status": "st-open",
                         "version": "9",
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -2490,12 +2496,22 @@
                         "id": "case-1",
                         "status": "st-open",
                         "version": "9",
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 9
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "version": "9"
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -2534,24 +2550,11 @@
                         "id": "case-1",
                         "status": "st-open",
                         "version": "9",
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -2561,16 +2564,12 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
                         "id": "case-1",
                         "status": "st-open",
                         "version": "9",
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -2757,6 +2756,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -2765,8 +2770,7 @@
                         "version": 11,
                         "@self": {
                             "version": 5
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -2783,7 +2787,6 @@
                         "@self": {
                             "version": 5
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -2799,12 +2802,25 @@
                         "@self": {
                             "version": 5
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 5
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "version": 11,
+                        "@self": {
+                            "version": 5
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -2846,24 +2862,11 @@
                         "@self": {
                             "version": 5
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -2873,9 +2876,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -2885,7 +2885,6 @@
                         "@self": {
                             "version": 5
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -3069,6 +3068,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -3076,8 +3081,7 @@
                         "status": "st-open",
                         "@self": {
                             "version": 2
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -3093,7 +3097,6 @@
                         "@self": {
                             "version": 2
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -3108,12 +3111,24 @@
                         "@self": {
                             "version": 2
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 2
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "row-9",
+                        "status": "st-open",
+                        "@self": {
+                            "version": 2
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -3154,24 +3169,11 @@
                         "@self": {
                             "version": 2
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -3181,9 +3183,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -3192,7 +3191,6 @@
                         "@self": {
                             "version": 2
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -3474,6 +3472,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -3482,8 +3486,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -3634,6 +3637,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -3642,8 +3651,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -3660,7 +3668,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -3676,12 +3683,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -3723,24 +3743,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -3750,9 +3757,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -3762,7 +3766,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -3966,6 +3969,12 @@
                 }
             ],
             [
+                "load",
+                {
+                    "caseId": "case-1"
+                }
+            ],
+            [
                 "close",
                 {
                     "case": {
@@ -3974,8 +3983,7 @@
                         "caseType": "ct-1",
                         "@self": {
                             "version": 4
-                        },
-                        "reloaded": true
+                        }
                     },
                     "caseId": "case-1",
                     "toStatus": "st-closed",
@@ -3992,7 +4000,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1"
                     },
                     "toStatus": "st-closed"
@@ -4008,12 +4015,25 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed"
                     },
                     "toStatus": "st-closed",
                     "readVersion": 4
+                }
+            ],
+            [
+                "getTransitionForCase",
+                {
+                    "case": {
+                        "id": "case-1",
+                        "status": "st-open",
+                        "caseType": "ct-1",
+                        "@self": {
+                            "version": 4
+                        }
+                    },
+                    "transitionId": "t1"
                 }
             ],
             [
@@ -4055,24 +4075,11 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
                     },
                     "actor": "uid-anna"
-                }
-            ],
-            [
-                "extractActions",
-                {
-                    "transition": {
-                        "id": "t1",
-                        "label": "Besluiten",
-                        "fromStatus": "st-open",
-                        "toStatus": "st-closed",
-                        "guards": []
-                    }
                 }
             ],
             [
@@ -4082,9 +4089,6 @@
                         {
                             "type": "createTask",
                             "for": "uid-anna"
-                        },
-                        {
-                            "type": "notify"
                         }
                     ],
                     "case": {
@@ -4094,7 +4098,6 @@
                         "@self": {
                             "version": 4
                         },
-                        "reloaded": true,
                         "closedWith": "rt-1",
                         "stamped": "st-closed",
                         "saved": true
@@ -4144,7 +4147,7 @@
             [
                 "log",
                 "warning",
-                "StatusTransitionService: the status moved but {count} of its actions did not run",
+                "Dossiq status move: the status moved but {count} of its actions did not run",
                 {
                     "count": 2,
                     "case": "case-1",

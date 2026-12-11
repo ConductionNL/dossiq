@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Lifecycle\CaseJournal
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\Support\SessionUid
  */
 class DraftCaseTest extends TestCase {
 
@@ -102,7 +103,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftBindsNoTerm(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -144,7 +145,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftIsAssignedToItsAuthor(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -161,7 +162,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testADraftWithAHandlerKeepsThem(): void {
 		$this->case['assignee'] = 'fatima';
@@ -179,7 +180,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingBindsTheClockAndKeepsTheDraftMoment(): void {
 		$this->drafts->begin(caseId: 'case-1');
@@ -203,13 +204,13 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingLeavesTheDeadlineToTheRegister(): void {
 		$this->drafts->begin(caseId: 'case-1');
 		$this->drafts->promote(caseId: 'case-1');
 
-		$this->assertNull(actual: $this->case['deadline'], message: 'dossiq must not compute the deadline itself');
+		$this->assertNull(actual: ($this->case['deadline'] ?? null), message: 'dossiq must not compute the deadline itself');
 	}//end testPromotingLeavesTheDeadlineToTheRegister()
 
 	/**
@@ -217,7 +218,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testPromotingANonDraftIsRefused(): void {
 		$this->expectException(exception: RefusedException::class);
@@ -236,7 +237,7 @@ class DraftCaseTest extends TestCase {
 	 *
 	 * @dataProvider flags
 	 *
-	 * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheDraftFlagIsCoerced(mixed $value, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->drafts->isDraft(case: ['isDraft' => $value]));
@@ -259,4 +260,25 @@ class DraftCaseTest extends TestCase {
 			'null' => [null, false],
 		];
 	}//end flags()
+
+	/**
+	 * A draft is not begun again: the first draft moment stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testADraftIsNotBegunTwice(): void {
+		$first = $this->drafts->begin(caseId: 'case-1');
+
+		try {
+			$this->drafts->begin(caseId: 'case-1');
+			$this->fail(message: 'A second draft must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'case-already-draft', actual: $e->getRule());
+			$this->assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$this->assertSame(expected: $first['draftCreatedAt'], actual: $this->case['draftCreatedAt']);
+	}//end testADraftIsNotBegunTwice()
 }//end class

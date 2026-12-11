@@ -7,7 +7,7 @@
  * again, a failed one is retried on the next sync, and the state it keeps
  * after each outcome.
  *
- * @spec openspec/changes/live-updates-on-the-case-page/specs/realtime-updates-ui/spec.md
+ * @spec openspec/specs/realtime-updates-ui/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

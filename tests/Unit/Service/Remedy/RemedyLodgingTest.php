@@ -20,6 +20,7 @@ use OCA\Dossiq\Service\DecisionDocument\CaseRemedy;
 use OCA\Dossiq\Service\Remedy\RemedyLodging;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,6 +40,13 @@ class RemedyLodgingTest extends TestCase {
 	 * @var RoleLinkServiceInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private RoleLinkServiceInterface $links;
+
+	/**
+	 * The case remedy double of the last lodging built.
+	 *
+	 * @var CaseRemedy&MockObject
+	 */
+	private CaseRemedy $remedy;
 
 	/**
 	 * Build the service around a decided Woo case whose case type declares bezwaar, 42 days.
@@ -64,6 +72,7 @@ class RemedyLodgingTest extends TestCase {
 		]);
 
 		$remedy = $this->createMock(CaseRemedy::class);
+		$this->remedy = $remedy;
 		$remedy->method('declarationOf')->willReturn(['kind' => 'bezwaar', 'termDays' => 42, 'body' => 'het college', 'enabled' => true, 'caseType' => $remedyCaseType]);
 
 		$this->links = $this->createMock(originalClassName: RoleLinkServiceInterface::class);
@@ -103,6 +112,25 @@ class RemedyLodgingTest extends TestCase {
 		$this->assertArrayNotHasKey('relatedCases', $this->objects->saved[0][1]);
 		$this->assertSame('Bezwaar: Verlichting fietspad Lindelaan', $this->objects->saved[0][1]['title']);
 	}//end testAnObjectionOpensItsOwnCase()
+
+	/**
+	 * An objection in time completes the remedy term of that decision, so its expiry acts never run; a late one does not.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 *
+	 * @return void
+	 */
+	public function testATimelyObjectionCompletesTheRemedyTerm(): void {
+		$lodging = $this->lodging();
+		$this->remedy->expects($this->once())->method('completeTerm')->with('woo-1', 'decision-1')->willReturn(1);
+		$this->links->method('link')->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-1']]);
+		$lodging->lodge('woo-1', ['receivedDate' => '2026-12-01', 'receivedChannel' => 'brief', 'grounds' => 'Onevenredig']);
+
+		$lodging = $this->lodging();
+		$this->remedy->expects($this->never())->method('completeTerm');
+		$this->links->method('link')->willReturn(['linkedCase' => 'woo-1', 'record' => ['id' => 'objection-2']]);
+		$lodging->lodge('woo-1', ['receivedDate' => '2026-12-21', 'receivedChannel' => 'balie', 'grounds' => 'x']);
+	}//end testATimelyObjectionCompletesTheRemedyTerm()
 
 	/**
 	 * No decision answers 409 and creates nothing.

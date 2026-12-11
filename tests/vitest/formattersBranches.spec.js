@@ -136,6 +136,24 @@ describe('subCaseCount', () => {
 		await flush()
 		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledWith(['c-4'])
 	})
+
+	it('asks once for a case while its count is on its way, and again after a failure', async () => {
+		let answer
+		subCaseStore.fetchSubCaseCounts = vi.fn(() => new Promise((resolve, reject) => { answer = { resolve, reject } }))
+		formatters.subCaseCount('c-5', null)
+		await flush()
+		// The list re-renders before the answer lands (REQ-DZS-005-C).
+		formatters.subCaseCount('c-5', null)
+		formatters.subCaseCount('c-5', null)
+		await flush()
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(1)
+
+		answer.reject(new Error('offline'))
+		await flush()
+		formatters.subCaseCount('c-5', null)
+		await flush()
+		expect(subCaseStore.fetchSubCaseCounts).toHaveBeenCalledTimes(2)
+	})
 })
 
 describe('the own label lookup', () => {

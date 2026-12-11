@@ -83,6 +83,13 @@ interface WOODecisionObjectServiceStub {
  * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
+ * @uses \OCA\Dossiq\Service\AssembledDecision
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
+ * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
+ * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
+ * @uses \OCA\Dossiq\Service\DossierCompiler
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class DisclosureDecisionServiceTest extends TestCase {
 
@@ -128,6 +135,8 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$this->delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
+		// A case with a document under review, so the no-documents guard (#5389) lets the other guards speak.
+		$this->assessmentService->method('getDocumentsUnderReview')->willReturn([['id' => 'doc-under-review']]);
 
 		$this->service = new DisclosureDecisionService(
 			settingsService: $this->settingsService,
@@ -158,6 +167,31 @@ class DisclosureDecisionServiceTest extends TestCase {
 
 		$this->service->assembleDecision('case-uuid-001');
 	}//end testAssembleDecisionThrowsWhenDocumentsOutstanding()
+
+	/**
+	 * A case without documents that does not record "nothing found" is not decided (dossiq #5389).
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutDocumentsIsNotDecided(): void {
+		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
+		$assessments->method('getDocumentsUnderReview')->willReturn([]);
+		$this->settingsService->method('getObjectService')->willReturn(null);
+		$this->delegation->expects($this->never())->method('raiseDecision');
+		$service = new DisclosureDecisionService(
+			settingsService: $this->settingsService,
+			assessmentService: $assessments,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $this->delegation,
+		);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('This case has no documents yet. Gather documents first, or record in the search plan that nothing was found.');
+
+		$service->assembleDecision(caseId: 'case-without-documents');
+	}//end testACaseWithoutDocumentsIsNotDecided()
 
 	/**
 	 * The decision waits for the last page: page 7 of one in-scope document unseen answers 409 and writes nothing.

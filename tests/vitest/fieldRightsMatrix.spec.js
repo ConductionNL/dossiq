@@ -81,7 +81,7 @@ describe('the field rights matrix', () => {
 		const card = page.configAppend.widgets.find((widget) => widget.id === 'case-type-field-rules')
 		expect(card.type).toBe('CaseTypeFieldRightsWidget')
 		expect(card.title).toBe('Who sees and fills what, per role and status')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[card.title]).toBe('Wie wat ziet en invult, per rol en status')
 		expect(nl[card.subtitle]).toBe('Verborgen, verplicht of alleen lezen per rol en status')
 	})

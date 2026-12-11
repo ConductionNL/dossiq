@@ -63,6 +63,7 @@ use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * What a case type does about a case that already exists (REQ-FCF-10).
@@ -224,6 +225,7 @@ class DuplicatePolicy implements DuplicatePolicyInterface {
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
 	 */
+	#[Override]
 	public function declarationFor(array $caseType, ?IUser $user): array {
 		return [
 			'policy' => $this->policyFor(caseType: $caseType),
@@ -269,6 +271,7 @@ class DuplicatePolicy implements DuplicatePolicyInterface {
 	 *
 	 * @spec openspec/specs/friendly-case-create-form/spec.md
 	 */
+	#[Override]
 	public function assertCreatable(array $case, array $caseType, ?IUser $user): void {
 		if ($this->policyFor(caseType: $caseType) !== self::POLICY_BLOCK) {
 			return;

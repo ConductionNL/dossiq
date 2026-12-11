@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\CaseDocuments\CasePartyIndex
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CasePartyIndexTest extends TestCase {
 
@@ -52,7 +52,7 @@ class CasePartyIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAValueNamesThePartyHoldingIt(): void {
 		$index = $this->index();
@@ -70,7 +70,7 @@ class CasePartyIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testRecipientsAreMatchedEachOnce(): void {
 		$index = $this->index();

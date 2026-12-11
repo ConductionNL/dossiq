@@ -38,7 +38,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\CaseDocuments\InformatieobjectMetadataNormaliser
  * @uses   \OCA\Dossiq\Service\Custody\DossierRegister
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class DossierEditAndUploadRulesTest extends TestCase {
 
@@ -47,7 +47,7 @@ class DossierEditAndUploadRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAnUploadNamesItsCaseFileAndType(): void {
 		$this->assertSame(
@@ -75,7 +75,7 @@ class DossierEditAndUploadRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyAStoredDocumentThatIsNotDefinitiefIsEditable(): void {
 		$lifecycle = new InformatieobjectStatusLifecycle(
@@ -104,7 +104,7 @@ class DossierEditAndUploadRulesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testOnlyTheEditableFieldsAreKeptNormalised(): void {
 		$normaliser = new InformatieobjectMetadataNormaliser();

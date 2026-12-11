@@ -48,6 +48,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Archival;
 
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Resolves the zrc-021 base date for one afleidingswijze.
@@ -78,6 +79,7 @@ class ArchivalBaseDateResolver {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through the archival derivation that calls it
 	 */
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

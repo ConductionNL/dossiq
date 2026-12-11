@@ -281,6 +281,7 @@ class EngineTaskInbox {
      * @return array<string, mixed> The task, or [] when unusable.
      *
      * @spec openspec/specs/task-management/spec.md
+     * @spec openspec/changes/advice-onto-task/tasks.md
      */
     private function asArray(mixed $row): array {
         $get = static function (mixed $r, string $key, string $method): string {
@@ -308,6 +309,11 @@ class EngineTaskInbox {
             'dueDate' => $get($row, 'dueAt', 'getDueAt'),
             'case' => $get($row, 'objectUuid', 'getObjectUuid'),
             'assignee' => $get($row, 'assignee', 'getAssignee'),
+            // What kind of work the task is (`advice` for an advice request
+            // filed as a task). The personal queue groups advice tasks under
+            // "Advice asked of you" while `advice_store` is `task`
+            // (advice-onto-task 4.3), and needs the kind to tell them apart.
+            'kind' => $get($row, 'kind', 'getKind'),
             // Which status asked for this task. The engine spells it the
             // same way `caseTask` did, so there is nothing to translate,
             // but it was DROPPED here while the only reader of it still

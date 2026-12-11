@@ -31,7 +31,7 @@
  *
  * An icon outside `src/icons.js` renders a question mark rather than failing.
  *
- * @spec openspec/changes/data-model-link/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 // The REAL utilities, by source path. `vitest.config.js` aliases the package

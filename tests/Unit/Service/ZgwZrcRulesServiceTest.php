@@ -63,6 +63,7 @@ interface ObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseFieldRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseRelationRules
  * @uses \OCA\Dossiq\Service\Zgw\ZrcCaseTypeDefaults
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZrcRulesServiceTest extends TestCase {
 

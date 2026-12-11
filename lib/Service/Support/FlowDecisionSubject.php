@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Support;
 
 use OCA\Dossiq\Kernel\Contracts\FlowDecisionSubjectInterface;
+use Override;
 
 /**
  * Reads a concluded decision's subject as a dossiq case.
@@ -65,6 +66,7 @@ class FlowDecisionSubject implements FlowDecisionSubjectInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
 	 */
+	#[Override]
 	public function caseIdOf(object $event): string {
 		$caseId = trim($this->read(event: $event, getter: 'getSubjectId'));
 		if ($this->read(event: $event, getter: 'getSourceApp') !== self::SOURCE_APP || $caseId === '') {

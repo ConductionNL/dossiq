@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Tests\Support\ComposedCaseMoves;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Archival\ArchivalBaseDateResolver;
@@ -49,10 +49,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use OCA\Dossiq\Tests\Support\MakesTransitionDeclarations;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\LoggerInterface;
 use OCA\Dossiq\Service\Lifecycle\ProcessOwnedStatusRule;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff;
 
 /**
  * The OpenRegister ObjectService shape CaseStatusStore reads through.
@@ -71,7 +73,10 @@ interface RouteSeamObjectServiceStub {
 /**
  * The engine resolves the workflow through the case.
  *
- * @covers \OCA\Dossiq\Service\StatusTransitionService
+ * @covers \OCA\Dossiq\Service\Transitions\GuardedMove
+ * @covers \OCA\Dossiq\Service\Transitions\MoveOutcome
+ * @covers \OCA\Dossiq\Service\Transitions\FreeFormMove
+ * @covers \OCA\Dossiq\Service\Transitions\CaseStatusPanel
  * @uses \OCA\Dossiq\Service\Transitions\TransitionAsk
  * @uses \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses \OCA\Dossiq\Service\Transitions\CaseDeclarations
@@ -90,8 +95,19 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\TranslatedText
  * @uses \OCA\Dossiq\Service\Queue\QueueCaseFacts
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Lifecycle\CaseEdgeGuard
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveAftermath
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveNotes
+ * @uses \OCA\Dossiq\Lifecycle\CaseMoveStamp
+ * @uses \OCA\Dossiq\Lifecycle\EdgeJudgement
+ * @uses \OCA\Dossiq\Lifecycle\OpenRegisterMoveHandoff
+ * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
+ * @uses \OCA\Dossiq\Service\Transitions\ActingUser
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
  */
 class StatusTransitionServiceRouteSeamTest extends TestCase {
+
+	use \OCA\Dossiq\Tests\Support\MovesThroughFakeOpenRegister;
 	use MakesStatusDeclarations;
 	use MakesTransitionDeclarations;
 
@@ -109,9 +125,9 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var StatusTransitionService
+	 * @var ComposedCaseMoves
 	 */
-	private StatusTransitionService $service;
+	private ComposedCaseMoves $service;
 
 	/**
 	 * @var SideEffectDispatcher&MockObject
@@ -136,6 +152,13 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 	private IGroupManager $groupManager;
 
 	/**
+	 * Every payload the store was asked to save, in order.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $saved = [];
+
+	/**
 	 * Wire the engine onto a loader we can watch, and a store that answers with
 	 * one case.
 	 *
@@ -158,6 +181,21 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 					'status' => 'st-constatering',
 					'workflowTemplate' => 'spoed-1',
 				],
+				'case-closed' => [
+					'id' => 'case-closed',
+					'caseType' => 'ct-handhaving',
+					'status' => 'st-afgehandeld',
+					'endDate' => '2026-12-01',
+					'endingAct' => 'finish',
+					'archiveNomination' => 'vernietigen',
+					'archiveActionDate' => '2031-12-01',
+				],
+				'st-afgehandeld' => [
+					'id' => 'st-afgehandeld',
+					'name' => 'Afgehandeld',
+					'isFinal' => true,
+					'caseType' => 'ct-handhaving',
+				],
 				'ct-handhaving' => ['id' => 'ct-handhaving'],
 				// The status names its case type, which is the link the schema
 				// actually declares — see CaseStatusStoreOwnershipTest.
@@ -172,7 +210,10 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		);
 		$objectService->method('searchObjects')->willReturn([]);
 		$objectService->method('saveObject')->willReturnCallback(
-			static fn (array $object): array => array_merge(['id' => 'saved-1'], $object)
+			function (array $object): array {
+				$this->saved[] = $object;
+				return array_merge(['id' => 'saved-1'], $object);
+			}
 		);
 
 		$this->settingsService->method('getObjectService')->willReturn($objectService);
@@ -192,7 +233,7 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		$this->statusChecklist = $this->createMock(StatusChecklist::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$this->service = new StatusTransitionService(
+		$this->service = $this->fakeOpenRegister()->bindTo(new ComposedCaseMoves(
 			templateLoader: $this->templateLoader,
 			guardRegistry: $this->guardRegistry,
 			authorizer: new TransitionAuthorizer($this->groupManager, $logger),
@@ -217,7 +258,8 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 				dispatcher: $this->dispatcher,
 				logger: $logger,
 			),
-		);
+			openRegister: new OpenRegisterMoveHandoff(moves: $this->fakeOpenRegister(), notes: $this->fakeOpenRegister()->notes),
+		));
 	}//end setUp()
 
 	/**
@@ -395,4 +437,128 @@ class StatusTransitionServiceRouteSeamTest extends TestCase {
 		// silently, which is the same green as a status that had room.
 		self::assertSame('st-behandeling', $seen[1]['toStatus']);
 	}//end testEveryTransitionIsCheckedAgainstTheStatusChecklist()
+	/**
+	 * 🔴 A free-form move into a final status closes the case.
+	 *
+	 * The move off the edges runs no move stamp of its own, so before this
+	 * the case sat in its final status with no end date: reports and the act
+	 * menu still read it as open.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormIntoAFinalStatusSettlesTheEndDate(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-afgehandeld', comment: null, userId: 'alice');
+
+		$case = $this->savedCase(id: 'case-1');
+		self::assertSame(date('Y-m-d'), $case['endDate']);
+	}//end testFreeFormIntoAFinalStatusSettlesTheEndDate()
+
+	/**
+	 * 🔴 A free-form move out of a final status withdraws the ending.
+	 *
+	 * Before this the case was open again while it kept its end date, its
+	 * ending act and its archival claim: an archivist was handed a due date
+	 * for a case still being worked.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormOutOfAFinalStatusWithdrawsTheEnding(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-closed', toStatusId: 'st-behandeling', comment: null, userId: 'alice');
+
+		$case = $this->savedCase(id: 'case-closed');
+		self::assertSame('', $case['endDate']);
+		self::assertNull($case['endingAct']);
+		self::assertNull($case['archiveNomination']);
+		self::assertNull($case['archiveActionDate']);
+	}//end testFreeFormOutOfAFinalStatusWithdrawsTheEnding()
+
+	/**
+	 * 🔴 A free-form close OpenRegister refuses leaves the case as it was.
+	 *
+	 * The ending is saved before OpenRegister moves the status. When the
+	 * case type's lifecycle refused the move (409 lifecycle-off-edge-refused),
+	 * the case kept its end date on a status that never moved: reports read
+	 * an open case as closed.
+	 *
+	 * @return void
+	 */
+	public function testARefusedFreeFormCloseIsPutBack(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+		$this->fakeOpenRegister()->refusesOffEdgeMoves = new RuntimeException('lifecycle-off-edge-refused');
+
+		try {
+			$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-afgehandeld', comment: null, userId: 'alice');
+			self::fail('The refusal must reach the caller');
+		} catch (RuntimeException $e) {
+			self::assertSame('lifecycle-off-edge-refused', $e->getMessage());
+		}
+
+		$cases = array_values(array_filter($this->saved, static fn (array $object): bool => ($object['id'] ?? '') === 'case-1'));
+		self::assertCount(2, $cases, 'The ending is saved, then put back');
+		self::assertSame(date('Y-m-d'), $cases[0]['endDate']);
+		self::assertArrayNotHasKey('endDate', $cases[1]);
+		self::assertSame('st-constatering', $cases[1]['status']);
+	}//end testARefusedFreeFormCloseIsPutBack()
+
+	/**
+	 * A free-form move between open statuses leaves the ending fields alone.
+	 *
+	 * @return void
+	 */
+	public function testFreeFormBetweenOpenStatusesWritesNoEnding(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+
+		$this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-behandeling', comment: null, userId: 'alice');
+
+		self::assertArrayNotHasKey('endDate', $this->savedCase(id: 'case-1'));
+	}//end testFreeFormBetweenOpenStatusesWritesNoEnding()
+
+	/**
+	 * 🔴 A free-form move OpenRegister announces is recorded once, as free-form.
+	 *
+	 * A move off the edges that follows a declared transition is announced as
+	 * that transition and the listener records it; the free-form move recorded
+	 * it again, so the history held the move twice.
+	 *
+	 * @return void
+	 */
+	public function testAnAnnouncedFreeFormMoveIsRecordedOnce(): void {
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->dispatcher->method('dispatch')->willReturn([]);
+		$this->fakeOpenRegister()->announcesOffEdgeMoves = true;
+
+		$result = $this->service->executeFreeForm(caseId: 'case-1', toStatusId: 'st-behandeling', comment: 'Bij de hand', userId: 'alice');
+
+		// A record is created once (no id) and written back with its actions (with its id).
+		$records = array_values(array_filter($this->saved, static fn (array $object): bool => array_key_exists('transitionLabel', $object) && array_key_exists('id', $object) === false));
+		self::assertCount(1, $records);
+		self::assertSame('Free-form transition', $records[0]['transitionLabel']);
+		self::assertSame('Bij de hand', $records[0]['description']);
+		self::assertSame('ok', $result['status']);
+	}//end testAnAnnouncedFreeFormMoveIsRecordedOnce()
+
+	/**
+	 * The first case payload saved for a case id.
+	 *
+	 * @param string $id The case id
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function savedCase(string $id): array {
+		foreach ($this->saved as $object) {
+			if (($object['id'] ?? '') === $id) {
+				return $object;
+			}
+		}
+
+		self::fail('No case '.$id.' was saved');
+	}//end savedCase()
 }//end class

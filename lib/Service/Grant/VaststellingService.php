@@ -42,6 +42,7 @@ use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Settlement math and terugvordering trigger.
@@ -149,6 +150,7 @@ class VaststellingService implements VaststellingServiceInterface {
 	 *
 	 * @spec openspec/specs/subsidie-settlement-case-costs/spec.md#requirement-settling-a-grant-records-the-settled-amount-on-the-vaststelling-and-writes-nothing-to-the-linked-case-req-ssc-005
 	 */
+	#[Override]
 	public function finalize(
 		string $determinationId,
 		float $grantedAmount,
@@ -205,7 +207,7 @@ class VaststellingService implements VaststellingServiceInterface {
 	 *
 	 * @throws OCSBadRequestException When OpenRegister is unavailable/unconfigured, the vaststelling is unknown or the save fails.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#scenario-settling-lower-than-granted-starts-a-recovery
 	 */
 	private function writeDetermination(string $determinationId, array $patch): array {
 		[$objectService, $register, $schema] = $this->resolve();

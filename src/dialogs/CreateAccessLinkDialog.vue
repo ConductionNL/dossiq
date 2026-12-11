@@ -13,7 +13,8 @@
   @spec openspec/specs/case-share-via-shares-leaf/spec.md#requirement-a-case-share-mints-an-openregister-access-link-req-cal-01
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="open"
 		:name="t('dossiq', 'Share this case by link')"
 		size="normal"
@@ -110,14 +111,14 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcTextField,
 } from '@nextcloud/vue'
 import { caseShareDialog } from '../mixins/caseShareDialog.js'
@@ -133,7 +134,7 @@ const DEFAULT_DAYS = 14
 export default {
 	name: 'CreateAccessLinkDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcTextField,
 		NcCheckboxRadioSwitch,

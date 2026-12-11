@@ -11,7 +11,7 @@
  * The case's draft marker is the schema's own `isDraft`: a `draftField` the
  * schema does not declare would make Save as provisional inert.
  *
- * @spec openspec/changes/task-forms-keep-a-draft/specs/task-management/spec.md
+ * @spec openspec/specs/task-management/spec.md
  */
 import { describe, expect, it } from 'vitest'
 import register from '../../lib/Settings/dossiq_register.json'

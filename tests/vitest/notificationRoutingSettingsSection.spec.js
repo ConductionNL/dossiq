@@ -80,6 +80,26 @@ describe('the notification-routing section', () => {
 		expect(wrapper.vm.selectedDomain.id).toBe('')
 	})
 
+	it('keeps the table in place while a change reloads, with only a corner indicator (#5351)', async () => {
+		const wrapper = await mounted()
+		let finish
+		api.fetchPreferences.mockReturnValueOnce(new Promise((resolve) => { finish = resolve }))
+
+		const pending = wrapper.vm.chooseDomain({ id: 'zaken' })
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.loading).toBe(false)
+		expect(wrapper.vm.reloading).toBe(true)
+		expect(wrapper.findComponent({ name: 'CnNotificationMatrix' }).exists()).toBe(true)
+		expect(wrapper.find('[data-testid="notification-routing-reloading"]').exists()).toBe(true)
+
+		finish({ entries: [{ schema: 'case', notification: 'caseAssigned', channels: [] }], channels: ['email'] })
+		await pending
+		await flushPromises()
+		expect(wrapper.vm.reloading).toBe(false)
+		expect(wrapper.find('[data-testid="notification-routing-reloading"]').exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnNotificationMatrix' }).exists()).toBe(true)
+	})
+
 	it('labels a known event and channel, and falls back for the rest', async () => {
 		const wrapper = await mounted()
 		expect(wrapper.vm.labelFor({ notification: 'caseAssigned' })).toBe('A case is assigned to me')

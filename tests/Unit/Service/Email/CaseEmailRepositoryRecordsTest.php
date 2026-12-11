@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Email\CaseEmailRepository
  * @uses   \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseEmailRepositoryRecordsTest extends TestCase {
 
@@ -137,12 +138,12 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 	}//end testCaseVariablesAreLoadedFromTheRecord()
 
 	/**
-	 * A received email is recorded on the case as an inbound message with
-	 * its reply reference and a generated message id.
+	 * A received email gets a message id and nothing is copied into
+	 * OpenRegister: the mail lives in Nextcloud Mail (#3454).
 	 *
 	 * @return void
 	 */
-	public function testAReceivedEmailIsRecordedInbound(): void {
+	public function testAReceivedEmailIsGivenAnIdAndNotCopied(): void {
 		$objects = new RecordingObjectService();
 
 		$messageId = $this->repository(objects: $objects)->recordReceivedEmail(
@@ -155,26 +156,8 @@ class CaseEmailRepositoryRecordsTest extends TestCase {
 		);
 
 		$this->assertMatchesRegularExpression(pattern: '/^msg-[0-9a-f]{13}$/', string: $messageId);
-		$this->assertCount(expectedCount: 1, haystack: $objects->calls);
-		[$method, $arguments] = $objects->calls[0];
-		$this->assertSame(expected: 'save', actual: $method);
-		$this->assertSame(expected: ['dossiq', 'emailMessage'], actual: [$arguments['register'], $arguments['schema']]);
-		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/', string: $arguments['object']['receivedAt']);
-		unset($arguments['object']['receivedAt']);
-		$this->assertSame(
-			expected: [
-				'case' => 'c1',
-				'direction' => 'inbound',
-				'from' => 'jan@example.test',
-				'to' => 'zaken@gemeente.test',
-				'subject' => 'Re: Z-1',
-				'body' => 'Dank',
-				'messageId' => $messageId,
-				'inReplyTo' => 'msg-abc',
-			],
-			actual: $arguments['object']
-		);
-	}//end testAReceivedEmailIsRecordedInbound()
+		$this->assertSame(expected: [], actual: $objects->calls);
+	}//end testAReceivedEmailIsGivenAnIdAndNotCopied()
 
 	/**
 	 * Without OpenRegister or a message schema nothing is stored, but a

@@ -47,6 +47,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Project a case's requester in the save that sets it.
@@ -87,6 +88,7 @@ class CaseRequesterProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/initiator-display/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		(new PreSaveCheck(logger: $this->logger))->inspectWithPrevious(event: $event, inspect: $this->apply(...));
 	}//end handle()

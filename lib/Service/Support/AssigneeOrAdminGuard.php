@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * The body is the one DsoCaseService held; the group manager is still
  * resolved through the container, as it was there.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AssigneeOrAdminGuard {
 	/**
@@ -62,7 +62,7 @@ final class AssigneeOrAdminGuard {
 	 *
 	 * @throws \Exception When the user is not authorised to mutate the zaak
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function authorize(array $case, IUser $user): void {
 		$uid = $user->getUID();

@@ -30,7 +30,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\Dossiq\Service\Support\TranslatedText;
 /**
  * Lists the published case types a resident's conversation may be filed under.
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-the-conversational-intake-files-through-dossiqs-own-create-only-path-req-aic-05
  */
 class RequestCatalogue {
 	/**
@@ -68,7 +68,7 @@ class RequestCatalogue {
 	 *
 	 * @return list<array{type: string, title: string, description: string}> The request types.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	public function entries(): array {
 		$entries = [];
@@ -97,7 +97,7 @@ class RequestCatalogue {
 	 *
 	 * @return bool True when it belongs in the catalogue.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	private function isOnIntake(array $caseType): bool {
 		if (($caseType['isDraft'] ?? false) === true) {
@@ -114,7 +114,7 @@ class RequestCatalogue {
 	 *
 	 * @return string The request type, '' when it has neither.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	private function requestTypeOf(array $caseType): string {
 		$type = trim((string)($caseType['identifier'] ?? ''));
@@ -133,7 +133,7 @@ class RequestCatalogue {
 	 *
 	 * @return array{type: string, title: string, description: string} The entry.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	private function entryFor(array $caseType, string $type): array {
 		$title = $this->text->forReader(value: ($caseType['title'] ?? ($caseType['name'] ?? '')));
@@ -155,7 +155,7 @@ class RequestCatalogue {
 	 *
 	 * @return list<array{type: string, title: string, description: string}> The entries.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-request-catalogue-is-the-case-types-declared-for-intake
 	 */
 	private static function byTitle(array $entries): array {
 		$entries = array_values($entries);

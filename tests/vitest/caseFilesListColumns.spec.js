@@ -42,7 +42,7 @@ function findIn(node, test) {
 }
 
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const widget = findIn(
 	manifest,
 	(value) => value.id === 'case-files' && value.integrationId === 'files',

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Dossiq\Service\Mcp;
 
 use OCA\Dossiq\Kernel\Contracts\AppointmentToolsInterface;
 use OCA\Dossiq\Service\AppointmentService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Service\Support\ReadsLooseValues;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IUserSession;
@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Tools on appointments: book and cancel.
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+ * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
  */
 class AppointmentTools implements AppointmentToolsInterface {
 
@@ -51,12 +51,12 @@ class AppointmentTools implements AppointmentToolsInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession       $userSession  The caller's session.
-	 * @param CaseAccessGuard    $caseAccess   Answers whether the caller may change the case.
+	 * @param CaseAccessQuestionInterface    $caseAccess   Answers whether the caller may change the case.
 	 * @param AppointmentService $appointments Owns booking and cancelling.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuard $caseAccess,
+		private readonly CaseAccessQuestionInterface $caseAccess,
 		private readonly AppointmentService $appointments,
 	) {
 	}//end __construct()
@@ -76,7 +76,7 @@ class AppointmentTools implements AppointmentToolsInterface {
 	 *
 	 * @return array<string, mixed> The booked appointment, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'scheduleAppointment',
@@ -142,7 +142,7 @@ class AppointmentTools implements AppointmentToolsInterface {
 	 *
 	 * @return array<string, mixed>|null The error envelope, or null.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	private function bookingRefusal(string $caseId): ?array {
 		$user = $this->userSession->getUser();
@@ -152,7 +152,7 @@ class AppointmentTools implements AppointmentToolsInterface {
 
 		// AppointmentController::create() runs the same check: a booking
 		// writes onto the case and stores the resident's contact details.
-		if ($this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this case.');
 		}
 
@@ -166,7 +166,7 @@ class AppointmentTools implements AppointmentToolsInterface {
 	 *
 	 * @return array<string, mixed> The cancelled appointment, or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
+	 * @spec openspec/specs/mcp-integration/spec.md#requirement-req-mcp-204-guard-enforcing-write-tools-one-per-action-on-the-owning-service
 	 */
 	#[McpTool(
 		name: 'cancelAppointment',
@@ -187,7 +187,7 @@ class AppointmentTools implements AppointmentToolsInterface {
 		// AppointmentController::mayMutateAppointment(): an appointment that
 		// resolves to no case is refused, never treated as free to change.
 		$caseId = $this->appointments->getCaseIdForAppointment($appointmentId);
-		if ($caseId === null || $this->caseAccess->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($caseId === null || $this->caseAccess->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return $this->error(code: 'forbidden', message: 'You may not change this appointment.');
 		}
 

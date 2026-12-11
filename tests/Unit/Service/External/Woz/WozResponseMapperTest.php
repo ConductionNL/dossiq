@@ -16,7 +16,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 
 declare(strict_types=1);
@@ -59,6 +59,20 @@ class WozResponseMapperTest extends TestCase {
 		$this->assertSame(385000, $mapped['value'], 'must select the 2025 (most recent) value, not the first array entry');
 		$this->assertSame('2025-01-01', $mapped['waardepeildatum']);
 	}//end testFullRecordSelectsMostRecentValuation()
+
+	/**
+	 * The year built is read from `bouwjaar`, else the BAG's `oorspronkelijkBouwjaar`,
+	 * and is null when the record names none (dossiq#6055).
+	 *
+	 * @return void
+	 */
+	public function testYearBuiltIsReadWhenTheRecordNamesIt(): void {
+		$mapper = new WozResponseMapper();
+
+		$this->assertSame(expected: 1964, actual: $mapper->map(raw: ['bouwjaar' => '1964'])['bouwjaar']);
+		$this->assertSame(expected: 1931, actual: $mapper->map(raw: ['oorspronkelijkBouwjaar' => 1931])['bouwjaar']);
+		$this->assertNull(actual: $mapper->map(raw: ['wozobjectnummer' => '1'])['bouwjaar']);
+	}//end testYearBuiltIsReadWhenTheRecordNamesIt()
 
 	/**
 	 * A partial record maps missing numeric/valuation fields to null,

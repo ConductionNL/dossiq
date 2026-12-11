@@ -15,7 +15,7 @@
  * decidiq. These assertions are about shaping, and a derived verdict appearing
  * in this file later would be the second authority the whole design avoids.
  *
- * @spec openspec/changes/decision-outcomes-on-the-case/specs/besluitvorming-leaf/spec.md
+ * @spec openspec/specs/besluitvorming-leaf/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

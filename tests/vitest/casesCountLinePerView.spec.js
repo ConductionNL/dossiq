@@ -14,7 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')).pages.find((page) => page.id === 'Cases').config
@@ -25,6 +25,7 @@ describe('the cases count line per view', () => {
 		expect(config.countTextByView).toEqual({
 			board: '{shown} of {total} open cases in your teams · board view by status',
 			map: '{shown} of {total} open cases in your teams',
+			cards: '{shown} of {total} open cases in your teams · sorted by deadline, ascending',
 		})
 	})
 
@@ -32,6 +33,8 @@ describe('the cases count line per view', () => {
 		expect(nl.translations[config.countText]).toBe('{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn')
 		expect(nl.translations[config.countTextByView.board]).toBe('{shown} van {total} lopende zaken in uw teams · bordweergave per status')
 		expect(nl.translations[config.countTextByView.map]).toBe('{shown} van {total} lopende zaken in uw teams')
+		// DqCasesSort: the cards view says the direction too.
+		expect(nl.translations[config.countTextByView.cards]).toBe('{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn, oplopend')
 	})
 
 	it('names an applied saved view\'s conditions, as DqFilterInMenu draws them (nextcloud-vue savedViewCountText)', () => {

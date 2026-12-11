@@ -47,7 +47,7 @@ final class SerialisedResult {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function rowOf(mixed $value): ?array {
 		return $this->objectToArrayOrNull(value: $value);
@@ -62,7 +62,7 @@ final class SerialisedResult {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function arrayOf(mixed $value): array {
 		return ($this->rowOf(value: $value) ?? []);

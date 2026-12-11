@@ -48,10 +48,12 @@ use OCA\Dossiq\Kernel\Contracts\CaseTermsServiceInterface;
 use OCA\Dossiq\Service\Term\CaseTermSources;
 use OCA\Dossiq\Service\Term\DayCount;
 use OCA\Dossiq\Service\Term\TermsByKind;
-use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\Term\TermCaseCondition;
+use OCA\Dossiq\Service\Term\TermDefinitionReadings;
 use OCA\Dossiq\Service\Term\TermMoveHistory;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Binding, reading and reporting the four clocks on a case.
@@ -107,6 +109,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
+	#[Override]
 	public function bindForCase(
 		string $caseId,
 		string $caseTypeId,
@@ -139,9 +142,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The instance, or null when neither declares one.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `TermDefinitions::plannedClock()` is a pure function of the two values
-	 *  handed to it, on a class whose collaborators this service does not hold (narrowed from the class-level
-	 *  suppression in method-decomposition 8gw, where the TermKind readings became instance calls).
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function bindPlanned(CaseTermBinding $binding): ?array {
 		$plannedExtra = [];
@@ -149,8 +150,8 @@ class CaseTermsService implements CaseTermsServiceInterface {
 			$plannedExtra = ['plannedStartDate' => $binding->plannedStart];
 		}
 
-		// TermDefinitions::plannedClock() says which of the two wins.
-		$plannedClock = TermDefinitions::plannedClock(
+		// The definition readings say which of the two wins.
+		$plannedClock = (new TermDefinitionReadings())->plannedClock(
 			declaredDays: $binding->declared['plannedLeadTimeDays'],
 			definition: $binding->plannedDefinition
 		);
@@ -199,7 +200,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<string, mixed>|null The instance, or null when no fixed date is declared.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function bindStatutory(CaseTermBinding $binding): ?array {
 		$fixed = (string)$binding->declared['fixedEndDate'];
@@ -294,7 +295,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<string, mixed>|null The instance, or null when nothing is declared.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function bindLeadTime(
 		string $caseId,
@@ -359,7 +360,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 *               pauseReason: string, pauseWaitingOn: string, chasesSent: int}>
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function termsForCase(string $caseId, ?DateTimeImmutable $now = null): array {
 		$today = ($now ?? new DateTimeImmutable())->setTime(0, 0);
@@ -394,6 +395,9 @@ class CaseTermsService implements CaseTermsServiceInterface {
 				// the engine recorded travels with the term rather than
 				// waiting for somebody to go and look for it.
 				'moves' => ($this->moves?->movesFor(instance: $row) ?? []),
+				// The case condition that chose this term's definition, so the
+				// term card can say why this case runs this term.
+				'chosenBy' => (new TermCaseCondition())->recordedOn(instance: $row),
 			];
 		}//end foreach
 
@@ -448,7 +452,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 *               statutoryOverdue: bool}
 	 *
 	 * @spec openspec/specs/termijn-reporting/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function progressOf(array $terms, array $reading): array {
 		['phases' => $phases, 'statusTypeId' => $statusTypeId, 'today' => $today] = $reading;
@@ -482,7 +486,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	private function progressByPhases(array $phases, int $consumed): int {
 		$byPhases = $consumed;
 		if ($phases['total'] > 0) {
-			$byPhases = (int)round((($phases['done'] / $phases['total']) * 100));
+			$byPhases = (int)round((((float)$phases['done'] / (float)$phases['total']) * 100.0));
 		}
 
 		return $byPhases;
@@ -526,6 +530,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @spec openspec/specs/termijn-reporting/spec.md
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
+	#[Override]
 	public function overviewFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		$context = $this->sources->declarations->caseContext(caseId: $caseId);
 
@@ -551,8 +556,9 @@ class CaseTermsService implements CaseTermsServiceInterface {
 	 * @return array<int, array<string, mixed>> The statutory term, and nothing else.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
+	#[Override]
 	public function citizenTermsFor(string $caseId, ?DateTimeImmutable $now = null): array {
 		return (new TermKind())->citizenVisible($this->termsForCase(caseId: $caseId, now: $now));
 	}//end citizenTermsFor()
@@ -609,7 +615,7 @@ class CaseTermsService implements CaseTermsServiceInterface {
 			return 0;
 		}
 
-		return max(0, min(100, (int)round(((($gone / $span)) * 100))));
+		return max(0, min(100, (int)round(((((float)$gone / (float)$span)) * 100.0))));
 	}//end consumedPercent()
 
 	/**

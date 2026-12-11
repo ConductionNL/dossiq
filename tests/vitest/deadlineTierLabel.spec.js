@@ -17,7 +17,7 @@ vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({
 const { default: formatters } = await import('../../src/services/formatters.js')
 
 const nl = JSON.parse(
-	fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
 ).translations
 
 describe('deadlineTierLabel', () => {

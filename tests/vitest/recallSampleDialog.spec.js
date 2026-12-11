@@ -21,6 +21,7 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockUser() }))
 
 const STUBS = {
 	NcDialog: { template: '<div><slot /><slot name="actions" /></div>' },
+	CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
 	NcButton: { emits: ['click'], template: '<button v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 	NcTextField: { props: ['modelValue'], template: '<input :value="modelValue" />' },
 }
@@ -48,6 +49,12 @@ describe('RecallSampleDialog', () => {
 		expect(wrapper.vm.size).toBe('200')
 		expect(wrapper.vm.assignee).toBe('anna')
 		expect(wrapper.text()).toContain('The sample is drawn from the 900 documents')
+	})
+
+	it('says one document in the singular', () => {
+		expect(mountDialog({ caseId: 'c1', nullSetSize: 1 }).text()).toContain(
+			'The sample is drawn from the 1 document that is not relevant',
+		)
 	})
 
 	it('leaves the reviewer empty when nobody is logged in', () => {

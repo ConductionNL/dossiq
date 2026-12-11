@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Writes `sessionPlannedFor` and `sessionMinutesAt` onto a case.
  *
- * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+ * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
  */
 class CaseSessionMarks {
 
@@ -86,7 +86,7 @@ class CaseSessionMarks {
 	 *
 	 * @return bool True when the case was marked.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function planned(string $caseId, DateTimeInterface $scheduled): bool {
 		return $this->mark(caseId: $caseId, changes: [self::PLANNED => $scheduled->format(DateTimeInterface::ATOM)]);
@@ -99,7 +99,7 @@ class CaseSessionMarks {
 	 *
 	 * @return bool True when the case was marked.
 	 *
-	 * @spec openspec/changes/complaints-are-a-case-type/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
+	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-session-marks-its-case-req-cmp-ct-05
 	 */
 	public function minutesRecorded(string $caseId): bool {
 		return $this->mark(caseId: $caseId, changes: [self::MINUTES => $this->time->now()->format(DateTimeInterface::ATOM)]);

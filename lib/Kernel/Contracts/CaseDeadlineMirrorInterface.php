@@ -93,6 +93,18 @@ interface CaseDeadlineMirrorInterface {
 	public function followInstance(?array $instance): bool;
 
 	/**
+	 * Bring the case in line with an instance that is being saved, before it is stored.
+	 * For a save whose after-save event OpenRegister withholds (a system
+	 * operation, such as an example set install): the instance is counted with
+	 * the case's stored terms, so the case takes the deadline it decides now.
+	 * @param array<string, mixed> $instance The instance as it is being saved.
+	 * @param string               $uuid     Its uuid, '' when it has none yet.
+	 * @return bool True when the case was written.
+	 * @spec openspec/specs/termijn-binding/spec.md#requirement-the-case-deadline-is-the-statutory-terms-current-end-req-ote-01
+	 */
+	public function followIncoming(array $instance, string $uuid): bool;
+
+	/**
 	 * Whether an instance is the kind that decides a case's deadline.
 	 *
 	 * @param array<string, mixed> $instance The instance.

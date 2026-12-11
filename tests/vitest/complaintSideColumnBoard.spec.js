@@ -7,7 +7,7 @@
  * case type lists those three cards, and the Who and Related cards show on any
  * case whose type lists them, not only on social-domain cases.
  *
- * @spec openspec/changes/complaints-are-a-case-type/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md
  */
 
 import fs from 'fs'
@@ -74,7 +74,11 @@ describe('DqComplaints side column', () => {
 
 	it('writes the term rows of a complaint under the countdown, on a complaint only', () => {
 		const layout = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-		const facts = layout.configPatch.widgets['case-tile-deadline'].content.facts
+		const all = layout.configPatch.widgets['case-tile-deadline'].content.facts
+		// Every other case type gets the Extension row instead (CM-06f); a complaint keeps its own Deferral row.
+		const extension = all.find((row) => row.label === 'Extension')
+		expect(extension.visibleWhen).toEqual({ field: 'caseTypeIdentifier', op: 'neq', value: 'klacht-behandeling' })
+		const facts = all.filter((row) => row !== extension)
 		expect(facts.map((row) => row.label)).toEqual(['Statutory', 'Deferral', 'Acknowledgement of receipt'])
 		for (const row of facts) {
 			expect(row.visibleWhen).toEqual({ field: 'caseTypeIdentifier', value: 'klacht-behandeling' })

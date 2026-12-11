@@ -45,7 +45,7 @@ const APP_BASE = '/index.php/apps/dossiq'
  * @return The readiness items and the broken tour steps.
  */
 async function status(api: APIRequestContext): Promise<any> {
-	const res = await api.get(`${APP_BASE}/api/setup/status`, {
+	const res = await api.get(`${APP_BASE}/api/setup/status?include=firstRun`, {
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	expect(
@@ -73,6 +73,32 @@ function item(body: any, id: string): any {
 	return found
 }
 
+/** A readiness item's state as the First run card words it, in either catalogue. */
+const ITEM_STATE = { done: /^(Done|Klaar)$/, open: /^(Still open|Nog open)$/ }
+
+/**
+ * Open the First run card on the Advanced tab of dossiq's admin page.
+ *
+ * @param page The page.
+ */
+async function openFirstRunCard(page: any) {
+	await page.goto('/index.php/settings/admin/dossiq#advanced')
+	await page.locator('#section-first-run, [data-section="section-first-run"]').first().scrollIntoViewIfNeeded({ timeout: 30_000 })
+	const card = page.getByTestId('first-run-readiness')
+	await expect(card).toBeVisible({ timeout: 30_000 })
+	return card
+}
+
+/**
+ * One item's row on the card, found by its title.
+ *
+ * @param card  The readiness list.
+ * @param title The item's title.
+ */
+function itemRow(card: any, title: string) {
+	return card.locator('li').filter({ has: card.page().getByRole('link', { name: title, exact: true }) })
+}
+
 test.describe('the first run names the minimum', () => {
 	let token = ''
 
@@ -87,8 +113,10 @@ test.describe('the first run names the minimum', () => {
 	/**
 	 * @e2e Scenario: an administrator sees what is still missing
 	 */
+	// @e2e first-time-setup::an-administrator-sees-what-is-still-missing
 	test('every declared item is reported, with done and a screen', async ({
 		request,
+		page,
 	}) => {
 		const body = await status(request)
 
@@ -108,6 +136,37 @@ test.describe('the first run names the minimum', () => {
 			expect(entry.screen, `${entry.id} leads nowhere`).toBeTruthy()
 			expect(entry.title, `${entry.id} has no title`).toBeTruthy()
 		}
+
+		// The administrator reads it on the First run card: every item, and
+		// for each whether it is done or still missing, as the tree says.
+		const card = await openFirstRunCard(page)
+		await expect(card.locator('li')).toHaveCount(body.readiness.length)
+		const missing = body.readiness.filter((entry: any) => entry.done === false)
+		expect(missing.length, 'a seeded instance still misses something (a role holder, a mail account)').toBeGreaterThan(0)
+		for (const entry of body.readiness) {
+			const row = itemRow(card, entry.title)
+			await expect(row, `${entry.id} is on the card`).toHaveCount(1)
+			await expect(row.locator('.first-run-tab__state'), `${entry.id} reads ${entry.done ? 'done' : 'still open'}`)
+				.toHaveText(entry.done ? ITEM_STATE.done : ITEM_STATE.open)
+		}
+	})
+
+	/**
+	 * @e2e Scenario: the boot status carries only what the wizard reads
+	 */
+	// @e2e first-time-setup::the-boot-status-carries-only-what-the-wizard-reads
+	test('the boot status carries only the wizard\'s readiness items', async ({
+		request,
+	}) => {
+		const res = await request.get(`${APP_BASE}/api/setup/status`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(res.ok(), `the setup status is missing: ${res.status()}`).toBeTruthy()
+		const body = await res.json()
+
+		// The shipped wizard's closing step names one readiness item, its mail row.
+		expect(body.readiness.map((entry: any) => entry.id)).toEqual(['mail-account'])
+		expect(body.tourSteps, 'the boot status still carries the tour steps').toBeUndefined()
 	})
 
 	/**
@@ -163,6 +222,32 @@ test.describe('the first run names the minimum', () => {
 		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
 		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
 		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+	})
+
+	/**
+	 * @e2e Scenario: an item leads somewhere
+	 *
+	 * Followed from the card itself, the link changes only the fragment: the
+	 * page stays, the tab switches. The card sits low on the Advanced tab, so
+	 * the System tab must open from its top (its tab strip in view), not at
+	 * the offset the reader had scrolled to on Advanced.
+	 */
+	test('the mail account item followed from the card opens the System tab from its top', async ({
+		page,
+	}) => {
+		const card = await openFirstRunCard(page)
+		await card.getByRole('link', { name: 'A mail account', exact: true }).click()
+		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
+
+		const systemTab = page.getByRole('tab', { name: /^(System|Systeem)\b/ })
+		await expect(systemTab).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(systemTab).toBeInViewport({ timeout: 10_000 })
+
+		// The mailbox card mounts once it comes near the viewport; once mounted
+		// its wrapper draws no box of its own, so scroll to the card itself.
+		await page.locator('#section-mailbox, [data-section="section-mailbox"][data-near="false"]').first()
+			.scrollIntoViewIfNeeded({ timeout: 30_000 })
 		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
 	})
 

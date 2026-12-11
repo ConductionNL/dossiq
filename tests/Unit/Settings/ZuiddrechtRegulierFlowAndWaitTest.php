@@ -96,6 +96,23 @@ class ZuiddrechtRegulierFlowAndWaitTest extends TestCase {
 	}//end testTheDesignReviewStepReadsTheStoredTable()
 
 	/**
+	 * Every step but the end has a way out: OpenRegister refuses to publish a flow with a step a token cannot leave.
+	 *
+	 * @return void
+	 */
+	public function testNoStepIsADeadEnd(): void {
+		$data  = $this->part(name: '60-regulier-case-type-flow.json')['flows'][0]['data'];
+		$exits = array_column($data['edges'], 'from');
+		foreach ($data['nodes'] as $node) {
+			if ($node['type'] === 'openregister.end') {
+				continue;
+			}
+
+			$this->assertContains($node['id'], $exits, 'Step ' . $node['id'] . ' has no way out.');
+		}
+	}//end testNoStepIsADeadEnd()
+
+	/**
 	 * Parkeervergunningen binnenstad waits on an open request sent nine days ago, and the case says so from that moment.
 	 *
 	 * @return void

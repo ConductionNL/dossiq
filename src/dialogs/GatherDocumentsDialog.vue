@@ -17,10 +17,10 @@
 
   A source that cannot answer says why. It is never shown as an empty result.
 
-  @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+  @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'Gather documents')"
 		size="large"
 		data-testid="gather-documents-dialog"
@@ -182,17 +182,17 @@
 				{{ t('dossiq', 'Add selected') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { caseDialog } from '../mixins/caseDialog.js'
@@ -330,7 +330,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},
@@ -359,13 +359,13 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
+		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
 		targetCaseId() {
 			const given = this.caseId.startsWith('@') ? '' : this.caseId
 			return given || String(this.$route?.params?.id ?? '')
 		},
 
-		/** @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
+		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
 		canSearch() {
 			return (
 				!this.busy
@@ -376,7 +376,7 @@ export default {
 		},
 	},
 
-	/** @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
+	/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012 */
 	async mounted() {
 		await Promise.all([this.loadSources(), this.loadPlan()])
 	},
@@ -389,7 +389,7 @@ export default {
 		 * Read which sources there are, and tick every one that can answer.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		async loadSources() {
 			try {
@@ -475,7 +475,7 @@ export default {
 		 *
 		 * @param {string} tail What comes after `/woo/sources`.
 		 * @return {string} The url.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		endpoint(tail) {
 			return generateUrl(
@@ -488,7 +488,7 @@ export default {
 		 *
 		 * @param {string} reason The server's reason code.
 		 * @return {string} The sentence.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		reasonText(reason) {
 			if (reason === 'integriq-not-installed') {
@@ -508,7 +508,7 @@ export default {
 		 *
 		 * @param {string} notice The notice code.
 		 * @return {string} The sentence.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		noticeText(notice) {
 			if (notice === 'delegated-grant-missing') {
@@ -526,7 +526,7 @@ export default {
 		 * @param {string} id The source id.
 		 * @param {boolean} on Whether it is ticked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		toggle(id, on) {
 			this.chosen = on
@@ -538,7 +538,7 @@ export default {
 		 * Search every ticked source at once, each answering on its own.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		async search() {
 			if (!this.canSearch) {
@@ -563,7 +563,7 @@ export default {
 		 *
 		 * @param {object} source The source as GET /woo/sources answered it.
 		 * @return {Promise<object>} `{id, label, rows, remaining, notices, error}`.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		async searchOne(source) {
 			const group = emptyGroup(source)
@@ -588,7 +588,7 @@ export default {
 		 *
 		 * @param {object} source The source.
 		 * @return {Promise<{rows: Array<object>, remaining: number, notices: Array}>} What it answered.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		async searchIntegriq(source) {
 			const { data } = await axios.post(this.endpoint('/search'), {
@@ -605,7 +605,7 @@ export default {
 		 *
 		 * @param {object} source The source.
 		 * @return {Promise<Array<object>>} The rows it answered.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		async searchPlatform(source) {
 			const params = this.platformParams(source)
@@ -625,7 +625,7 @@ export default {
 		 *
 		 * @param {object} source The source.
 		 * @return {object} The parameters.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-handler-searches-the-organisations-sources-from-a-woo-case-req-woo-012
 		 */
 		platformParams(source) {
 			const params = {
@@ -648,7 +648,7 @@ export default {
 		 * @param {string} source The source id.
 		 * @param {string} key The row key.
 		 * @return {boolean} True when picked.
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 		 */
 		isPicked(source, key) {
 			return this.picks.some(
@@ -663,7 +663,7 @@ export default {
 		 * @param {object} row The row.
 		 * @param {boolean} on Whether it is picked.
 		 * @return {void}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 		 */
 		pick(source, row, on) {
 			this.picks = this.picks.filter(
@@ -684,7 +684,7 @@ export default {
 		 * Add the picks to the case; keep the dialog open on what was refused.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 		 */
 		async add() {
 			if (this.busy || this.picks.length === 0) {
@@ -766,7 +766,7 @@ export default {
 		 * @param {object} data The add answer.
 		 * @param {object} names Pick names by `source:key`.
 		 * @return {void}
-		 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
 		 */
 		readResults(data, names) {
 			const results = Array.isArray(data?.results) ? data.results : []

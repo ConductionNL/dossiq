@@ -30,6 +30,7 @@ vi.mock('../../src/views/admin/SubstitutionAdmin.vue', () => comp('A'))
 vi.mock('../../src/views/settings/components/AdviceSettingsFacts.vue', () => comp('B'))
 vi.mock('../../src/views/settings/components/DependencyAppsList.vue', () => comp('C'))
 vi.mock('../../src/views/settings/components/SearchIndexFacts.vue', () => comp('D'))
+vi.mock('../../src/views/settings/components/ResidentNoticeTexts.vue', () => comp('R'))
 vi.mock('../../src/views/settings/components/SettingsFactsList.vue', () => comp('E'))
 vi.mock('../../src/views/settings/ShippedConfiguration.vue', () => comp('F'))
 vi.mock('../../src/views/settings/StufAuditLog.vue', () => comp('G'))
@@ -38,6 +39,7 @@ vi.mock('../../src/views/settings/tabs/ChecklistTemplatesTab.vue', () => comp('I
 vi.mock('../../src/views/settings/tabs/DeadlineDefinitionsTab.vue', () => comp('J'))
 vi.mock('../../src/views/settings/tabs/DelegationMatrixTab.vue', () => comp('K'))
 vi.mock('../../src/views/settings/tabs/FirstRunTab.vue', () => comp('L'))
+vi.mock('../../src/views/settings/tabs/PlanCategoriesSettings.vue', () => comp('Q'))
 vi.mock('../../src/views/settings/tabs/PrerequisitesTab.vue', () => comp('M'))
 vi.mock('../../src/views/settings/tabs/SearchIndexTab.vue', () => comp('N'))
 vi.mock('../../src/views/settings/tabs/TenantOnboardingTab.vue', () => comp('O'))
@@ -56,7 +58,9 @@ const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in v
  * @return {object} The context.
  */
 function page() {
-	const ctx = { ...AdminRoot.data.call({}), t }
+	// onTabChange scrolls the new tab into view on the next tick (#8897);
+	// without a mounted element it does nothing, so the tick runs at once.
+	const ctx = { ...AdminRoot.data.call({}), t, $nextTick: (fn) => fn() }
 	// The VTH package is installed and declares its tab.
 	ctx.packageTabs = [{ id: 'vth', title: 'VTH', version: '1.4.0', lists: {} }]
 	for (const [name, def] of Object.entries(AdminRoot.computed)) {
@@ -135,15 +139,27 @@ describe('what the sections read', () => {
 	it('reads the connections of this app from integriq, newest order first, and links each one', () => {
 		const p = page()
 		expect(p.connectionsSource).toEqual({ register: 'integriq', schema: 'app_connection', filter: { app: 'dossiq' }, order: { order: 'asc' }, limit: 50 })
-		expect(p.connectionRowActions[0].href({ settingsUrl: '/x' })).toBe('/x')
+		// An app-relative settingsUrl goes through generateUrl's base (#5868).
+		expect(p.connectionRowActions[0].href({ settingsUrl: '/settings/admin/dossiq?tab=advanced#section-stuf' }))
+			.toBe('/index.php/settings/admin/dossiq?tab=advanced#section-stuf')
+		expect(p.connectionRowActions[0].href({ settingsUrl: '#section-kadaster' })).toBe('#section-kadaster')
 		const title = p.connectionColumns.find((c) => c.key === 'title')
+		expect(title.widgetProps.href).toBe('/index.php{settingsUrl}')
 		expect([title.secondary({ description: 'Mail' }), title.secondary({})]).toEqual(['Mail', ''])
+		// Why the row is in its state follows the description; integriq's
+		// generic lines add nothing and stay out (#5871).
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Switched off in dossiq\'s settings.' }))
+			.toBe('Mail. Switched off in dossiq\'s settings.')
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Not checked yet.' })).toBe('Mail.')
+		expect(title.secondary({ description: 'Mail.', statusMessage: 'Required settings are filled.' })).toBe('Mail.')
 		expect(p.connectionColumns.find((c) => c.key === 'status').enumLabels.unconfigured).toBe('Off')
 	})
 
 	it('points the links at their pages', () => {
 		const p = page()
 		expect(p.mailIntakeLogUrl).toBe('/index.php/apps/dossiq/mail-intake-log')
+		expect(p.breachRegisterUrl).toBe('/index.php/apps/dossiq/settings/avg-incidents')
+		expect(p.processingRegisterUrl).toBe('/index.php/apps/dossiq/settings/processing-register')
 		expect(p.integriqAdminUrl).toBe('/index.php/settings/admin/integriq')
 		expect(p.allTermDefinitionsUrl).toBe('/index.php/settings/admin/dossiq?tab=advanced#section-term-definitions-all')
 		expect([p.feeSchedulesUrl, p.mapLayersUrl, p.caseTypesUrl]).toEqual(['/index.php/apps/shillinq/overheid/fee-schedules', '/index.php/apps/dossiq/settings/wms-layers', '/index.php/apps/dossiq/settings/case-types'])
@@ -155,9 +171,25 @@ describe('what the sections read', () => {
 		expect(p.enforcementMatrixSource).toEqual({ register: 'dossiq', schema: 'lhsMatrix', limit: 10 })
 		expect(p.enforcementMatrixFacts.source).toEqual({ register: 'dossiq', schema: 'lhsMatrix', filter: { active: true } })
 		expect(p.enforcementMatrixColumns.map((c) => c.key)).toEqual(['name', 'version', 'active', '@self.updated'])
+		expect(p.enforcementMatrixFacts.fields.map((f) => f.label)).toEqual(['Matrix', 'Version', 'Last changed'])
 		expect(p.workingCalendarContent.calendar).toEqual({ register: 'flow-timers', schema: 'working-calendar', filter: { slug: 'nl-national' } })
 		expect(p.intakeActivitySource).toEqual({ url: '/apps/integriq/api/admin/dso-activities', responsePath: 'results' })
 		expect(p.intakeActivityColumns[0].pills[0]).toEqual({ field: 'isActive', equals: false, label: 'Inactive' })
+	})
+
+	it('names the decision table the recommendation reads and opens it in OpenRegister (dossiq#6027)', () => {
+		const facts = page().enforcementDecisionTableFacts
+		expect(facts.source).toEqual({ register: 'decision-tables', schema: 'decision-table', filter: { key: 'dossiq.lhs-intervention' } })
+		expect(facts.fields).toEqual([
+			{ label: 'Decision table', path: 'name' },
+			{ label: 'Table version', path: '@self.version' },
+		])
+		expect(facts.link).toEqual({
+			label: 'Open the decision table in OpenRegister',
+			href: 'objects/decision-tables/decision-table/{@self.id}',
+			hrefBase: '/apps/openregister',
+		})
+		expect(facts.emptyText).toBe('No decision table yet. The recommendation reads the matrix.')
 	})
 
 	it('builds every field section from the shared field lists', () => {

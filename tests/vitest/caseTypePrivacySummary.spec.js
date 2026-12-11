@@ -17,7 +17,7 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const page = read('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
 const tabs = page.configAppend.widgets.find((widget) => widget.id === 'case-type-panels').content.tabs
 const summary = page.configAppend.widgets.find((widget) => widget.id === 'case-type-privacy-summary')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('case type privacy summary (DqCaseTypeOverview)', () => {
 	it('stands on the Overview tab; the Privacy tab keeps the editable card', () => {

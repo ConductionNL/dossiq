@@ -15,8 +15,8 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const card = (id) => simple.configAppend.widgets.find((widget) => widget.id === id)
 
 function findTab (node) {
@@ -28,7 +28,7 @@ function findTab (node) {
 			}
 		}
 	} else if (node && typeof node === 'object') {
-		if (node.label === 'Parties' && Array.isArray(node.widgetIds)) {
+		if (node.label === 'Parties involved' && Array.isArray(node.widgetIds)) {
 			return node
 		}
 		for (const child of Object.values(node)) {

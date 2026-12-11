@@ -41,6 +41,7 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\StoredArray;
+use OCA\Dossiq\Service\Term\RemedyExpiryActs;
 use OCP\IL10N;
 
 /**
@@ -109,13 +110,15 @@ class RemedyClauseDeclaration {
 	 *
 	 * @param array<string, mixed> $caseType The effective case type row.
 	 *
-	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string, description: string}
+	 * @return array{kind: string, termDays: int, body: string, enabled: bool, caseType: string, id: string, label: string,
+	 *               description: string, onExpiry: array<int, string>}
 	 *         The declaration;
-	 *         `caseType` is the case type a lodged remedy opens, '' when none is named.
+	 *         `caseType` is the case type a lodged remedy opens, '' when none is named;
+	 *         `onExpiry` the acts the term core runs when the remedy term runs out, from the closed list.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md#requirement-the-remedy-clause-is-declared-on-the-case-type-and-printed-req-dec-03
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function declarationFor(array $caseType): array {
 		$declared = (new StoredArray())->from(value: ($caseType[self::DECLARATION] ?? null));
@@ -129,8 +132,33 @@ class RemedyClauseDeclaration {
 			'id' => trim((string)($declared['id'] ?? '')),
 			'label' => trim((string)($declared['label'] ?? '')),
 			'description' => trim((string)($declared['description'] ?? '')),
+			'onExpiry' => $this->expiryActs(declared: ($declared['onExpiry'] ?? null)),
 		];
 	}//end declarationFor()
+
+	/**
+	 * The declared expiry acts that are in the closed list, in declared order, once each.
+	 *
+	 * @param mixed $declared The declared `onExpiry`.
+	 *
+	 * @return array<int, string> The acts.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	private function expiryActs(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$acts = [];
+		foreach ($declared as $act) {
+			if (is_string($act) === true) {
+				$acts[] = trim($act);
+			}
+		}
+
+		return array_values(array_unique(array_intersect($acts, RemedyExpiryActs::ACTS)));
+	}//end expiryActs()
 
 	/**
 	 * How many days the remedy term runs, or 0 when none is declared.

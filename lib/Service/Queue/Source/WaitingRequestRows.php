@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Service\Queue\Source;
 /**
  * The open-row test and the case route the advice and consultation sources share.
  *
- * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+ * @spec openspec/specs/my-work/spec.md
  */
 final class WaitingRequestRows {
 	/**
@@ -48,7 +48,7 @@ final class WaitingRequestRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 */
 	public function isWaiting(string $id, array $row): bool {
 		$status = strtolower(trim((string)($row['status'] ?? '')));
@@ -64,9 +64,9 @@ final class WaitingRequestRows {
 	 *
 	 * @return array<string, mixed> The route.
 	 *
-	 * @spec openspec/changes/one-personal-queue/specs/my-work/spec.md
+	 * @spec openspec/specs/my-work/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function routeOf(string $case, array $caseRoute): array {
 		if ($case === '') {

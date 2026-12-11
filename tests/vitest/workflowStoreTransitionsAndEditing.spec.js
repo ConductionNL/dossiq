@@ -114,7 +114,7 @@ describe('guards', () => {
 			{ checklist: null },
 			{ checklist: JSON.stringify([{ label: 'A', checked: true }, { label: 'B' }, { label: 'C', checked: false }]) },
 		]
-		expect(store.evaluateChecklistGuard({}, tasks)).toEqual({ met: false, message: '2 checklist item(s) not completed: B, C' })
+		expect(store.evaluateChecklistGuard({}, tasks)).toEqual({ met: false, message: '2 checklist items not completed: B, C' })
 		expect(store.evaluateChecklistGuard({}, [{ checklist: [{ label: 'A', checked: true }] }])).toEqual({ met: true, message: '' })
 		expect(store.evaluateGuards([{ type: 'checklist' }], {}, [], [], [], 'open')).toEqual([{ met: true, message: '' }])
 	})
@@ -229,8 +229,26 @@ describe('export and import', () => {
 
 	it('refuses an import that names types this case type does not have', async () => {
 		const result = await store.importWorkflow({ manifest: { statusTypes: ['Open', 'Gone'], roleTypes: ['Boss'] } }, 'ct', statusTypes, roleTypes, docTypes)
-		expect(result).toEqual({ success: false, missingTypes: { statusTypes: ['Gone'], roleTypes: ['Boss'] }, template: null })
+		expect(result).toEqual({ success: false, missingTypes: { statusTypes: ['Gone'], roleTypes: ['Boss'], documentTypes: [] }, template: null })
 		expect(objectStore.saveObject).not.toHaveBeenCalled()
+	})
+
+	it('reports a missing document type too (dossiq#5835)', async () => {
+		const result = await store.importWorkflow({ manifest: { statusTypes: ['Open'], roleTypes: [], documentTypes: ['Zienswijze'] } }, 'ct', statusTypes, roleTypes, docTypes)
+		expect(result.success).toBe(false)
+		expect(result.missingTypes.documentTypes).toEqual(['Zienswijze'])
+	})
+
+	it('creates the missing types on the case type, statuses after the existing ones (dossiq#5835)', async () => {
+		objectStore.saveObject.mockImplementation(async (type, data) => ({ id: 'new', ...data }))
+		const created = await store.createMissingTypes('ct', { statusTypes: ['Gone', 'Later'], roleTypes: ['Boss'], documentTypes: ['Zienswijze'] }, 3)
+		expect(created).toBe(4)
+		expect(objectStore.saveObject.mock.calls).toEqual([
+			['statusType', { name: 'Gone', caseType: 'ct', order: 4 }],
+			['statusType', { name: 'Later', caseType: 'ct', order: 5 }],
+			['roleType', { name: 'Boss', caseType: 'ct' }],
+			['documentType', { name: 'Zienswijze', caseType: 'ct' }],
+		])
 	})
 
 	it('imports as a new draft with fresh ids and type names mapped back to ids', async () => {

@@ -9,7 +9,8 @@
   @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
 -->
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:name="rule ? t('dossiq', 'Edit rule') : t('dossiq', 'Add rule')"
 		:open="true"
 		size="normal"
@@ -43,6 +44,7 @@
 				v-model="form.conditions"
 				:fields="fields"
 				:label="t('dossiq', 'If')"
+				:emptyText="conditionsEmptyText"
 				data-testid="rule-conditions" />
 
 			<NcSelect
@@ -91,12 +93,12 @@
 				{{ t('dossiq', 'Save rule') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnConditionListEditor } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { CnConditionListEditor, CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { fromEditorCondition, toEditorCondition } from '../services/caseTypeRules.js'
 
 const TARGET_KEYS = { chooseVariant: 'variant', sendMessage: 'emailTemplate', requireDocument: 'documentType', setField: 'field' }
@@ -104,7 +106,7 @@ const TARGET_KEYS = { chooseVariant: 'variant', sendMessage: 'emailTemplate', re
 export default {
 	name: 'CaseTypeRuleDialog',
 
-	components: { CnConditionListEditor, NcButton, NcDialog, NcSelect, NcTextField },
+	components: { CnConditionListEditor, NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The rule being edited, or null to add one. */
@@ -144,6 +146,21 @@ export default {
 				{ id: 'created', label: t('dossiq', 'When the case is created') },
 				{ id: 'statusEntered', label: t('dossiq', 'When the case enters a status') },
 			]
+		},
+
+		/**
+		 * What the condition list says while it has no conditions. With no
+		 * field to name, Add condition is disabled, so it says why and where
+		 * to add one (#6421); otherwise the library's own line stands.
+		 *
+		 * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
+		 * @return {string|undefined}
+		 */
+		conditionsEmptyText() {
+			if (this.fields.length > 0) {
+				return undefined
+			}
+			return t('dossiq', 'This case type has no fields, statuses or document types yet, so a rule cannot test anything. Add them on the Fields and Statuses tabs.')
 		},
 
 		whenOption() {

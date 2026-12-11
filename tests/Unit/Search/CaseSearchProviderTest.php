@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for CaseSearchProvider.
  *
  * @covers \OCA\Dossiq\Search\CaseSearchProvider
+ * @uses \OCA\Dossiq\Search\SearchOutcome
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class CaseSearchProviderTest extends TestCase {
 
@@ -125,4 +127,20 @@ class CaseSearchProviderTest extends TestCase {
 		self::assertSame(expected: [], actual: $result['entries']);
 		self::assertSame(expected: [], actual: $this->queries);
 	}//end testAnEmptyTermAsksNothing()
+
+	/**
+	 * #6605: the first page ends with dossiq's own search page, the term carried.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstPageEndsWithAllResultsInDossiq(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$result = $this->provider()->search(user: $user, query: $this->query(term: 'lamp post'))->jsonSerialize();
+
+		self::assertCount(expectedCount: 2, haystack: $result['entries']);
+		$last = $result['entries'][1]->jsonSerialize();
+		self::assertSame(expected: 'Show all results in Dossiq', actual: $last['title']);
+		self::assertSame(expected: 'https://nc/index.php/apps/dossiq/search?q=lamp%20post', actual: $last['resourceUrl']);
+		self::assertSame(expected: 1, actual: $result['cursor']);
+	}//end testTheFirstPageEndsWithAllResultsInDossiq()
 }//end class

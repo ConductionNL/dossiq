@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const page = readJson('src', 'menu-layout.simple.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
 const facts = page.config.sideColumn.find((card) => card.id === 'side-case-type-facts').content.fields
-const nl = readJson('l10n', 'nl.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the case type Gegevens card', () => {
 	it('holds the running cases of this case type', () => {

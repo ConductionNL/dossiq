@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Flow;
 
 use OCA\Dossiq\Kernel\Contracts\RetiredNodeMapInterface;
+use Override;
 
 /**
  * Lookup over the retired-node table.
@@ -68,6 +69,15 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	public const DOCUMENT_MERGE = 'document-merge';
 	public const WEBHOOK_TRANSITION = 'webhook-transition';
 	public const WEBHOOK_ACTION = 'webhook-action';
+	public const ASK_PERSON = 'ask-person';
+
+	/**
+	 * Retired types that are still registered for one release: a step the
+	 * repair could not carry over keeps running until the type goes.
+	 *
+	 * @var array<int, string>
+	 */
+	public const STILL_RUNS = ['dossiq.askPerson'];
 
 	/**
 	 * Why the owned-elsewhere steps left, written into every log line.
@@ -146,6 +156,11 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 			'reason' => self::OWNED_BY_INTEGRIQ,
 			'translation' => self::WEBHOOK_ACTION,
 		],
+		'dossiq.askPerson' => [
+			'replacement' => RetiredAskSteps::USER_TASK,
+			'reason' => 'OpenRegister\'s user-task step now asks a person, with typed performers (change ask-person-onto-the-user-task-node)',
+			'translation' => self::ASK_PERSON,
+		],
 	];
 
 	/**
@@ -185,6 +200,7 @@ class RetiredNodeMap implements RetiredNodeMapInterface {
 	 *
 	 * @spec openspec/specs/automatic-actions/spec.md
 	 */
+	#[Override]
 	public function retiredActionTypes(): array {
 		$types = [];
 		foreach ($this->rows as $nodeType => $row) {

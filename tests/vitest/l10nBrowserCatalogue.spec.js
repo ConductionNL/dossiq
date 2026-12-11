@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The generated browser catalogue for the source locale (en) carries only the
- * entries that differ from their key; every other locale, and l10n/en.json
+ * entries that differ from their key; every other locale, and l10n/source/en.json
  * itself, stays complete.
  *
  * @spec PERF-HANDOFF.md (all apps: drop identity entries from the English catalogue at build time)
@@ -55,9 +55,9 @@ describe('browserEntries', () => {
 })
 
 describe('committed catalogues', () => {
-	it('l10n/en.js holds exactly the non-identity entries of l10n/en.json', () => {
+	it('l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
 		const json = JSON.parse(
-			fs.readFileSync(path.join(ROOT, 'l10n', 'en.json'), 'utf8'),
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'en.json'), 'utf8'),
 		)
 		const js = fs.readFileSync(path.join(ROOT, 'l10n', 'en.js'), 'utf8')
 		const body = js.match(

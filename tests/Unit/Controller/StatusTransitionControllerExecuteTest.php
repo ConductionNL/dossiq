@@ -29,8 +29,11 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 use LogicException;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\CaseAccessGuard;
-use OCA\Dossiq\Service\StatusTransitionService;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
+use OCA\Dossiq\Service\Transitions\CaseStatusMoves;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\FreeFormMove;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -47,6 +50,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
+ * @uses \OCA\Dossiq\Service\Transitions\CaseStatusMoves
  */
 class StatusTransitionControllerExecuteTest extends TestCase {
 
@@ -60,9 +64,16 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	/**
 	 * The engine.
 	 *
-	 * @var StatusTransitionService&MockObject
+	 * @var GuardedMove&MockObject
 	 */
-	private StatusTransitionService&MockObject $engine;
+	private GuardedMove&MockObject $engine;
+
+	/**
+	 * The free-form move double.
+	 *
+	 * @var FreeFormMove&MockObject
+	 */
+	private FreeFormMove&MockObject $freeForm;
 
 	/**
 	 * The session.
@@ -86,7 +97,8 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request = $this->createMock(IRequest::class);
-		$this->engine = $this->createMock(StatusTransitionService::class);
+		$this->engine = $this->createMock(GuardedMove::class);
+		$this->freeForm = $this->createMock(FreeFormMove::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
@@ -111,10 +123,10 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 		return new StatusTransitionController(
 			appName: 'dossiq',
 			request: $this->request,
-			transitionEngine: $this->engine,
+			moves: new CaseStatusMoves(panel: $this->createMock(CaseStatusPanel::class), guarded: $this->engine, freeForm: $this->freeForm),
 			userSession: $this->session,
 			logger: $this->logger,
-			caseAccessGuard: $this->createMock(CaseAccessGuard::class),
+			caseAccessGuard: $this->createMock(CaseAccessQuestion::class),
 		);
 	}//end controller()
 
@@ -270,7 +282,7 @@ class StatusTransitionControllerExecuteTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFreeFormFailures(): void {
-		$this->engine->method('executeFreeForm')->willReturnOnConsecutiveCalls(
+		$this->freeForm->method('execute')->willReturnOnConsecutiveCalls(
 			$this->throwException(new RefusedException('lifecycle-closed', 'The case is closed.')),
 			$this->throwException(new RuntimeException('case_type_not_found')),
 			$this->throwException(new LogicException('boom'))

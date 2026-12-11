@@ -15,7 +15,7 @@ Where case types, attributes, templates and object types sit in dossiq's navigat
 dossiq SHALL NOT offer a Catalogue menu entry or page. In both menu structures the Advanced foldout SHALL carry Case types, Attributes, Templates and Object types, in that order and before every other entry of the foldout. Case types, Attributes and Templates SHALL be shown to every user; Object types SHALL be admin-only, for the entry and for the page.
 
 #### Scenario: An administrator opens Advanced
-@e2e tests/e2e/app-chrome.spec.ts
+@e2e tests/e2e/settings-advanced-foldout.spec.ts
 
 - **GIVEN** an administrator, in either menu structure
 - **WHEN** they open the Advanced foldout

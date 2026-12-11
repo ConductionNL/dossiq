@@ -24,9 +24,11 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
+use OCA\Dossiq\Service\Onboarding\CarriedUserPreferences;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Provides the `walkthrough_seen` initial state when dossiq's own page renders.
@@ -35,6 +37,12 @@ use OCP\EventDispatcher\IEventListener;
  * CnAppRoot reads that before it asks `GET /api/preferences/{key}` for the two
  * walkthrough preferences, so those two requests leave every page's boot
  * burst (filinq#2644, learniq#3047).
+ *
+ * And, lazily, `user_preferences` (CarriedUserPreferences): the library
+ * answers its other preference reads from it (the menu's saved views, a
+ * list's columns and manual order, a page's chosen view), so those requests
+ * leave the burst too. Provided here rather than by a listener of its own,
+ * which would repeat this one line for line.
  *
  * The frontend (src/App.vue) reads it to hold the support note back until the welcome tour
  * is finished or skipped, so a new user meets the tour first (N-7). A
@@ -55,12 +63,14 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 	 *
 	 * @param IInitialState         $initialState The initial state of the page.
 	 * @param WalkthroughCompletionInterface $completion   Whether the caller has seen the tour.
+ * @param CarriedUserPreferences|null   $carriedPreferences The reader's stored preferences, as the library reads them.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
 		private readonly WalkthroughCompletionInterface $completion,
+		private readonly ?CarriedUserPreferences $carriedPreferences=null,
 	) {
 	}//end __construct()
 
@@ -73,6 +83,7 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/first-load-onboarding/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,
@@ -82,6 +93,12 @@ class WalkthroughSeenInitialStateListener implements IEventListener {
 					WalkthroughCompletionInterface::PREFERENCES_STATE_KEY,
 					fn (): ?array => $this->completion->preferences()
 				);
+				if ($this->carriedPreferences !== null) {
+					$this->initialState->provideLazyInitialState(
+						CarriedUserPreferences::STATE_KEY,
+						fn (): ?array => $this->carriedPreferences->carried()
+					);
+				}
 			}
 		);
 	}//end handle()

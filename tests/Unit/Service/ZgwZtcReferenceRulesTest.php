@@ -57,6 +57,7 @@ interface ZtcObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZtcReferenceRulesTest extends TestCase {
 

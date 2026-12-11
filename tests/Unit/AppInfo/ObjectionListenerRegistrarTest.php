@@ -11,7 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Listener\ObjectionDecisionListener;
-use OCA\Dossiq\Listener\ObjectionHearingScheduledListener;
+use OCA\Dossiq\Listener\ObjectionDecisionOutcomeListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
 use OCA\Dossiq\Service\InternalWriteMarker;
@@ -36,14 +36,21 @@ class ObjectionListenerRegistrarTest extends TestCase {
 	public function testTheStatusListenersAndTheGuardAreRegistered(): void {
 		(new ObjectionListenerRegistrar())->register(context: $this->recordingContext());
 
+		$expected = [
+			[ObjectUpdatedEvent::class, ObjectionAdviceRequestedListener::class, 0],
+			[ObjectUpdatedEvent::class, ObjectionDecisionListener::class, 0],
+			[ObjectCreatingEvent::class, DeliberationStartGuard::class, 0],
+			[ObjectUpdatingEvent::class, DeliberationStartGuard::class, 0],
+		];
+		// The decision app is optional: its conclusion is listened to under whichever namespace exists.
+		foreach (['OCA\Decidiq\Event\DecisionConcludedEvent', 'OCA\Decidesk\Event\DecisionConcludedEvent'] as $event) {
+			if (class_exists($event) === true) {
+				$expected[] = [$event, ObjectionDecisionOutcomeListener::class, 0];
+			}
+		}
+
 		self::assertSame(
-			[
-				[ObjectUpdatedEvent::class, ObjectionAdviceRequestedListener::class, 0],
-				[ObjectUpdatedEvent::class, ObjectionHearingScheduledListener::class, 0],
-				[ObjectUpdatedEvent::class, ObjectionDecisionListener::class, 0],
-				[ObjectCreatingEvent::class, DeliberationStartGuard::class, 0],
-				[ObjectUpdatingEvent::class, DeliberationStartGuard::class, 0],
-			],
+			$expected,
 			$this->listeners
 		);
 	}//end testTheStatusListenersAndTheGuardAreRegistered()

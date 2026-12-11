@@ -15,7 +15,7 @@
  * Both files are read from disk rather than imported, so the assertions cover
  * the on-disk config the importer and the manifest renderer actually read.
  *
- * @spec openspec/changes/contact-moments/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
+ * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
  */
 
 import fs from 'fs'

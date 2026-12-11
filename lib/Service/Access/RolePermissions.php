@@ -32,8 +32,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Access;
 
 use OCA\Dossiq\Kernel\Contracts\RolePermissionsInterface;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Maps group membership to the manifest's role permissions.
@@ -58,6 +60,31 @@ class RolePermissions implements RolePermissionsInterface {
 	public const SOCIAL_DOMAIN_GROUP = 'dossiq-sociaal-domein';
 
 	/**
+	 * The permission of the data protection officer (FG): the processing register page.
+	 *
+	 * @var string
+	 */
+	public const FG_PERMISSION = 'fg';
+
+	/**
+	 * OpenRegister's setting naming its FG group, and that setting's default.
+	 *
+	 * The FG role is OpenRegister's, not dossiq's: OpenRegister admits its FG group to the
+	 * processing register and the processing log, so dossiq reads the same group instead of
+	 * provisioning one of its own that OpenRegister would refuse.
+	 *
+	 * @var string
+	 */
+	public const FG_SETTING_KEY = 'processing_log_fg_group';
+
+	/**
+	 * The FG group OpenRegister uses when nothing is configured.
+	 *
+	 * @var string
+	 */
+	public const FG_GROUP_DEFAULT = 'privacy-officer';
+
+	/**
 	 * The groups that hold every role permission besides Nextcloud's admins.
 	 *
 	 * @var string
@@ -79,10 +106,12 @@ class RolePermissions implements RolePermissionsInterface {
 	 *
 	 * @param IUserSession  $userSession  The current session.
 	 * @param IGroupManager $groupManager Nextcloud's groups.
+	 * @param IAppConfig    $appConfig    App config, for OpenRegister's FG group.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
@@ -93,6 +122,7 @@ class RolePermissions implements RolePermissionsInterface {
 	 *
 	 * @spec openspec/specs/admin-data-access/spec.md
 	 */
+	#[Override]
 	public function forCurrentUser(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -112,6 +142,26 @@ class RolePermissions implements RolePermissionsInterface {
 			}
 		}
 
+		if ($all === true || $this->groupManager->isInGroup($uid, $this->fgGroup()) === true) {
+			$held[] = self::FG_PERMISSION;
+		}
+
 		return $held;
 	}//end forCurrentUser()
+
+	/**
+	 * The group OpenRegister treats as the data protection officers.
+	 *
+	 * @return string The group id.
+	 *
+	 * @spec openspec/specs/admin-data-access/spec.md
+	 */
+	private function fgGroup(): string {
+		$group = $this->appConfig->getValueString('openregister', self::FG_SETTING_KEY, self::FG_GROUP_DEFAULT);
+		if ($group === '') {
+			return self::FG_GROUP_DEFAULT;
+		}
+
+		return $group;
+	}//end fgGroup()
 }//end class

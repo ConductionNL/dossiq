@@ -147,6 +147,7 @@ class SerialisedObligation implements JsonSerializable {
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  *
  * @spec openspec/specs/consultation-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class ObligationServiceEdgesTest extends TestCase {
 

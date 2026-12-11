@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Transitions;
 
 use OCP\IL10N;
+use Override;
 
 /**
  * Guard: verifies a named case field is non-empty.
@@ -56,6 +57,7 @@ class RequiredFieldGuard implements GuardEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function evaluate(array $guardConfig, array $case, string $userId): GuardResult {
 		$field = (string)($guardConfig['field'] ?? '');
 		if ($field === '') {

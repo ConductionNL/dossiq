@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/tenant-quotas-enforced-and-billing-shown/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-the-quota-card-and-the-refusal-read-the-same-limits-req-tq-enf-02
  */
 
 declare(strict_types=1);
@@ -144,6 +144,20 @@ class MoveTenantQuotaLimitsOntoOrganisationTest extends TestCase {
 
 		$this->assertSame([], $this->saved);
 		$this->assertNull($this->done);
+	}
+
+	public function testTheTierTemplatesAreLeftAloneAndTheStepFinishes(): void {
+		$this->step(
+			rows: [
+				['id' => 'tpl-users', 'tenantRef' => '00000000-0000-0000-0000-000000000000', 'quotaType' => 'active_users', 'limit' => 5],
+				['id' => 'tpl-storage', 'tenantRef' => '00000000-0000-0000-0000-000000000002', 'quotaType' => 'storage_gb', 'limit' => 100],
+			],
+			orgWritable: false
+		)->run($this->createMock(IOutput::class));
+
+		$this->assertSame([], $this->organisationWrites);
+		$this->assertSame([], $this->saved);
+		$this->assertSame(MoveTenantQuotaLimitsOntoOrganisation::DONE, $this->done);
 	}
 
 	public function testRowsThatNeedNothingAreLeftAlone(): void {

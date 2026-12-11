@@ -7,7 +7,7 @@
  * (src/dialogs/CaseLifecycleMenuDialog.vue): the transition post, the act
  * post with its per-act fields, the refresh and close, and a refusal.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import axios from '@nextcloud/axios'

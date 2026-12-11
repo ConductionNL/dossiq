@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inbound-mail-filters/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Mail's services and accounts, by name, built and read by NextcloudMailGateway only.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class MailServices {
 
@@ -64,7 +64,7 @@ final class MailServices {
 	 * @return boolean True when intake can read messages.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -86,7 +86,7 @@ final class MailServices {
 	 * @return object|null The service, or null when Mail is absent or moved it.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function service(string $name): ?object {
 		if ($this->isAvailable() === false) {
@@ -118,7 +118,7 @@ final class MailServices {
 	 *
 	 * @return object|null The service, or null when Mail is absent or the method is gone.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function serviceWith(string $name, string $method): ?object {
 		$service = $this->service(name: $name);
@@ -137,7 +137,7 @@ final class MailServices {
 	 * @return object|null The account, or null when it cannot be resolved.
 	 *
 	 * @spec openspec/specs/inbound-mail-filters/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function account(int $accountId): ?object {
 		if ($accountId <= 0) {
@@ -161,7 +161,7 @@ final class MailServices {
 	 *
 	 * @return ThreadingLookup|null The account with the service, as one pair.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function accountWith(int $accountId, string $name, string $method): ?ThreadingLookup {
 		$account = $this->account(accountId: $accountId);
@@ -181,7 +181,7 @@ final class MailServices {
 	 *
 	 * @return object|null The account, or null when it cannot be read.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function findAccount(object $service, int $accountId): ?object {
 		try {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -25,10 +25,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Stores a validated create or update and answers it.
@@ -39,7 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * register and schema; a create without the keys that name a stored object.
  * The write is announced through the ZGW service and answered outbound.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwWriteStore {
 
@@ -49,6 +48,7 @@ class ZgwWriteStore {
 	 * @param ZgwServiceInterface $zgw           The ZGW service: the notification and the logger.
 	 * @param ZgwWriteMapping     $mapping       The inbound and outbound mapping of a write.
 	 * @param object              $objectService OpenRegister's ObjectService.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -56,6 +56,7 @@ class ZgwWriteStore {
 		private readonly ZgwServiceInterface $zgw,
 		private readonly ZgwWriteMapping $mapping,
 		private readonly object $objectService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -68,7 +69,7 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The created object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storeCreated(ResourceWrite $write, array $ruleResult, \Closure $decidiq): JSONResponse {
 		$englishData = $this->mapping->createdData(enrichedBody: $ruleResult['enrichedBody'], mappingConfig: $write->mapping);
@@ -78,12 +79,10 @@ class ZgwWriteStore {
 			return $this->storeInDecidiq(write: $write, store: $besluitStore, besluit: $englishData);
 		}
 
-		$object = $this->objectService->saveObject(
-			object: $englishData,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: $write->mapping['sourceRegister'],
-					schema: $write->mapping['sourceSchema']
-				))
+		$object = (new MappedObjectCalls())->save(
+			objectService: $this->objectService,
+			data: $englishData,
+			mapping: $write->mapping
 		);
 
 		return $this->createdAnswer(write: $write, object: $object);
@@ -103,13 +102,13 @@ class ZgwWriteStore {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-new-besluiten-are-written-to-decidiq-req-brc-022
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storeInDecidiq(ResourceWrite $write, DecidiqDecisionStore $store, array $besluit): JSONResponse {
 		try {
 			$object = $store->write(besluit: $besluit);
 		} catch (\RuntimeException $e) {
-			$this->zgw->getLogger()->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
+			$this->logger->error('ZgwService: decidiq did not store the besluit', ['exception' => $e->getMessage()]);
 			return new JSONResponse(
 				data: ['detail' => 'The besluit was not stored: the decision service did not accept it. '.$e->getMessage()],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
@@ -127,13 +126,13 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The created object, 201
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function createdAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
 		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
 		$objectUuid = $outbound['objectData']['id'] ?? ($outbound['objectData']['@self']['id'] ?? '');
-		$this->zgw->publishNotification(
+		$this->zgw->notifications()->publish(
 			zgwApi: $route->api,
 			resource: $route->resource,
 			resourceUrl: $outbound['baseUrl'] . '/' . $objectUuid,
@@ -153,7 +152,7 @@ class ZgwWriteStore {
 	 * @return JSONResponse The updated object
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function storeUpdated(ResourceWrite $write, array $data, ?DecidiqBesluitRecords $records): JSONResponse {
 		if ($records !== null && $records->find(uuid: $write->route->uuid) !== null) {
@@ -161,15 +160,11 @@ class ZgwWriteStore {
 			return $this->updatedAnswer(write: $write, object: $records->save(uuid: $write->route->uuid, besluit: $data));
 		}
 
-		$object = $this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-						register: $write->mapping['sourceRegister'],
-						schema: $write->mapping['sourceSchema']
-					),
-				uuid: $write->route->uuid
-			)
+		$object = (new MappedObjectCalls())->save(
+			objectService: $this->objectService,
+			data: $data,
+			mapping: $write->mapping,
+			uuid: $write->route->uuid
 		);
 
 		return $this->updatedAnswer(write: $write, object: $object);
@@ -183,12 +178,12 @@ class ZgwWriteStore {
 	 *
 	 * @return JSONResponse The updated object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function updatedAnswer(ResourceWrite $write, mixed $object): JSONResponse {
 		$route = $write->route;
 		$outbound = $this->mapping->outboundFor(write: $write, object: $object);
-		$this->zgw->publishNotification(
+		$this->zgw->notifications()->publish(
 			zgwApi: $route->api,
 			resource: $route->resource,
 			resourceUrl: $outbound['baseUrl'] . '/' . $route->uuid,

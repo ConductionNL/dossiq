@@ -38,6 +38,16 @@
         },
         {
             "error": "Dossiq: requestAdvice: decidesk advice Decision raise failed — failing closed: decidesk down"
+        },
+        {
+            "getConfigValue": "advies_aanvraag_schema"
+        },
+        {
+            "deleteObject": {
+                "uuid": "advice-7",
+                "register": "dossiq",
+                "schema": "adviesAanvraag"
+            }
         }
     ],
     "answer": {

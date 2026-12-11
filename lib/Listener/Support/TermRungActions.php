@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Maps a rung of a known term onto the AWB termijn domain actions.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class TermRungActions {
 
@@ -62,7 +62,7 @@ final class TermRungActions {
 	 * @param TermPauseFollowUp $followUp The optional collaborators of a suspended term: the
 	 *        request behind it, its reminders, its resume and the case it belongs to.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly TermServiceInterface $termService,
@@ -79,7 +79,7 @@ final class TermRungActions {
 	 *
 	 * @return array<string, mixed>|null The timer metadata.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function termMetadata(FlowTimerFiredEvent $event): ?array {
 		$timer = $event->getTimer();
@@ -103,13 +103,18 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function route(string $rungKey, array $instance, string $instanceId, array $metadata): void {
 		$fire = new TermRungFire(rungKey: $rungKey, instance: $instance, instanceId: $instanceId);
 		$kind = (string)($metadata['kind'] ?? '');
 		if ($kind === TermTimerServiceInterface::KIND_HERSTELTERMIJN) {
 			$this->handleHersteltermijnRung(fire: $fire);
+			return;
+		}
+
+		if ($kind === TermTimerServiceInterface::KIND_REMEDY) {
+			$this->handleRemedyRung(fire: $fire);
 			return;
 		}
 
@@ -123,7 +128,7 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handleHersteltermijnRung(TermRungFire $fire): void {
 		// Two kinds of rung live on the helper now. `slaBreached:0` is the
@@ -140,13 +145,40 @@ final class TermRungActions {
 	}//end handleHersteltermijnRung()
 
 	/**
+	 * A remedy term running out: marked exceeded, nobody told. What the case type
+	 * declares to happen then runs from TermExpiryActsListener.
+	 *
+	 * @param TermRungFire $fire The rung's key, the TermijnInstance row and its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-one-term-capability/specs/termijn-binding/spec.md#requirement-what-happens-when-a-remedy-term-expires-is-declared-req-term-one-02
+	 */
+	private function handleRemedyRung(TermRungFire $fire): void {
+		$status = (string)($fire->instance['status'] ?? '');
+		$ended = ($status === 'exceeded' || in_array($status, self::TERMINAL_STATUSES, true) === true);
+		if ($this->bucketFromRungKey(rungKey: $fire->rungKey) !== 0 || $ended === true) {
+			return;
+		}
+
+		$this->termService->updateTermijnInstance($fire->instanceId, ['status' => 'exceeded']);
+		$this->termService->recordEvent(
+			termInstanceId: $fire->instanceId,
+			type: 'exceeded',
+			basis: 'Awb 6:7',
+			rationale: 'Rechtsmiddeltermijn verstreken',
+			daysImpact: 0,
+		);
+	}//end handleRemedyRung()
+
+	/**
 	 * A beslistermijn rung: threshold bookkeeping, breach flip, accrual sync.
 	 *
 	 * @param TermRungFire $fire The rung's key, the TermijnInstance row and its id.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handleBeslistermijnRung(TermRungFire $fire): void {
 		$instance = $fire->instance;
@@ -186,7 +218,7 @@ final class TermRungActions {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function isChaseRung(string $rungKey): bool {
 		return (str_starts_with($rungKey, 'preBreach:') === true);
@@ -206,7 +238,7 @@ final class TermRungActions {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handleChase(array $instance): void {
 		$this->followUp->chases?->chaseIfDue(instance: $instance);
@@ -224,9 +256,9 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function handlePauseExpiry(array $instance, string $instanceId): void {
 		if ((string)($instance['status'] ?? '') !== 'paused') {
@@ -265,7 +297,7 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function expireRequest(string $caseId, string $instanceId): void {
 		if ($this->followUp->aanvullingen === null || $caseId === '') {
@@ -295,9 +327,9 @@ final class TermRungActions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function resumeExpired(string $caseId, string $instanceId): void {
 		if ($this->followUp->pauses === null) {
@@ -321,9 +353,9 @@ final class TermRungActions {
 	 *
 	 * @return array<string, string> `notify` and `caseTitle`, empty when the case cannot be read.
 	 *
-	 * @spec openspec/changes/expired-pause-resumes-the-term/tasks.md
+	 * @spec openspec/changes/archive/2026-11-16-expired-pause-resumes-the-term/tasks.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function noticeFor(string $caseId): array {
 		$case = null;
@@ -354,7 +386,7 @@ final class TermRungActions {
 	 *
 	 * @return int|null The bucket (14/7/2/0), or null.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function bucketFromRungKey(string $rungKey): ?int {
 		$parts = explode(':', $rungKey);

@@ -65,7 +65,7 @@ class ReaderTeamCases {
 			return $cases;
 		}
 
-		return self::inTeams(cases: $cases, teamGroupIds: PrimaryTeamService::queueGroupIdsOfTeams(teams: $this->teams->teamsOf(user: $user)));
+		return self::inTeams(cases: $cases, teamGroupIds: (new TeamQueueGroupIds())->groupIdsOf(teams: $this->teams->teamsOf(user: $user)));
 	}//end casesOf()
 
 	/**

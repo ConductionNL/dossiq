@@ -36,6 +36,9 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * The decision and notification endpoints' refusals and answers.
@@ -48,8 +51,13 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Zgw\BrcCrossRegisterSync
  * @uses \OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler
  * @uses \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
+ * @uses \OCA\Dossiq\Service\Zgw\BrcHelperFactory
  */
 class BrcNrcWriteGateGoldenTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	/**
 	 * The request every call carries.
 	 *
@@ -81,14 +89,14 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 */
 	public static function writes(): array {
 		return [
-			'brc create' => ['brc', 'create', 'besluiten.aanmaken', 'handleCreate'],
-			'brc update' => ['brc', 'update', 'besluiten.bijwerken', 'handleUpdate'],
-			'brc patch' => ['brc', 'patch', 'besluiten.bijwerken', 'handleUpdate'],
-			'brc destroy' => ['brc', 'destroy', 'besluiten.verwijderen', 'handleDestroy'],
-			'nrc create' => ['nrc', 'create', 'notificaties.publiceren', 'handleCreate'],
-			'nrc update' => ['nrc', 'update', 'notificaties.publiceren', 'handleUpdate'],
-			'nrc patch' => ['nrc', 'patch', 'notificaties.publiceren', 'handleUpdate'],
-			'nrc destroy' => ['nrc', 'destroy', 'notificaties.publiceren', 'handleDestroy'],
+			'brc create' => ['brc', 'create', 'besluiten.aanmaken', 'create'],
+			'brc update' => ['brc', 'update', 'besluiten.bijwerken', 'update'],
+			'brc patch' => ['brc', 'patch', 'besluiten.bijwerken', 'update'],
+			'brc destroy' => ['brc', 'destroy', 'besluiten.verwijderen', 'destroy'],
+			'nrc create' => ['nrc', 'create', 'notificaties.publiceren', 'create'],
+			'nrc update' => ['nrc', 'update', 'notificaties.publiceren', 'update'],
+			'nrc patch' => ['nrc', 'patch', 'notificaties.publiceren', 'update'],
+			'nrc destroy' => ['nrc', 'destroy', 'notificaties.publiceren', 'destroy'],
 		];
 	}//end writes()
 
@@ -106,9 +114,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 */
 	public function testAJwtRefusalIsAnsweredFirst(string $component, string $endpoint, string $scope, string $store): void {
 		$refusal = new JSONResponse(data: ['detail' => 'no token'], statusCode: 401);
-		$this->zgw->method('validateJwtAuth')->with($this->request)->willReturn($refusal);
-		$this->zgw->expects(self::never())->method('consumerHasScope');
-		$this->zgw->expects(self::never())->method($store);
+		$this->authOf($this->zgw)->method('refusal')->with($this->request)->willReturn($refusal);
+		$this->authOf($this->zgw)->expects(self::never())->method('hasScope');
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		self::assertSame(expected: $refusal, actual: $this->call(component: $component, endpoint: $endpoint));
 	}//end testAJwtRefusalIsAnsweredFirst()
@@ -126,9 +134,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConsumerWithoutTheScopeIsRefused(string $component, string $endpoint, string $scope, string $store): void {
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects(self::once())->method('consumerHasScope')->with($this->request, $component, $scope)->willReturn(false);
-		$this->zgw->expects(self::never())->method($store);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(false);
+		$this->resourcesOf($this->zgw)->expects(self::never())->method($store);
 
 		$response = $this->call(component: $component, endpoint: $endpoint);
 
@@ -168,9 +176,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 			'destroy' => [$this->request, $api, 'others', 'u-1'],
 		][$endpoint];
 		$answer = new JSONResponse(data: ['url' => 'x'], statusCode: 200);
-		$this->zgw->method('validateJwtAuth')->willReturn(null);
-		$this->zgw->expects(self::once())->method('consumerHasScope')->with($this->request, $component, $scope)->willReturn(true);
-		$this->zgw->expects(self::once())->method($store)->with(...$arguments)->willReturn($answer);
+		$this->authOf($this->zgw)->method('refusal')->willReturn(null);
+		$this->authOf($this->zgw)->expects(self::once())->method('hasScope')->with($this->request, $component, $scope)->willReturn(true);
+		$this->resourcesOf($this->zgw)->expects(self::once())->method($store)->with(...$arguments)->willReturn($answer);
 
 		self::assertSame(expected: $answer, actual: $this->call(component: $component, endpoint: $endpoint));
 	}//end testAnAllowedWriteReachesTheStore()
@@ -205,7 +213,9 @@ class BrcNrcWriteGateGoldenTest extends TestCase {
 				appName: 'dossiq',
 				request: $this->request,
 				zgwService: $this->zgw,
-				settingsService: $this->createMock(originalClassName: SettingsService::class)
+				settingsService: $this->createMock(originalClassName: SettingsService::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				openRegister: $this->bridgeOf($this->zgw)
 			);
 		}
 

@@ -44,6 +44,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Open the first holding of every case that has none.
@@ -87,6 +88,7 @@ class BackfillCaseCustody implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Open the first chain-of-custody holding for every existing case';
 	}//end getName()
@@ -104,6 +106,7 @@ class BackfillCaseCustody implements IRepairStep {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$objectService = $this->settingsService->getObjectService();
 		if ($objectService === null) {

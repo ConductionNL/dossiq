@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "dossiq demo data",
-    "version": "1.3.7",
+    "version": "1.3.9",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -1473,12 +1473,12 @@
               "mandateSchemeId": {
                 "type": "string",
                 "title": "Mandate Regulation ID",
-                "description": "Reference to the mandaatRegeling in effect at the time of approval"
+                "description": "The decidiq mandate allocation that authorised the approval"
               },
               "mandateLevel": {
                 "type": "string",
                 "title": "Mandate Level",
-                "description": "Authorization level used (e.g. consulent, afdelingsmanager)"
+                "description": "The mandate act decidiq checked, as the case type declares it for this kind of decision"
               },
               "approvedBy": {
                 "type": "string",
@@ -2036,70 +2036,6 @@
           }
         }
       },
-      "bezwaarTrigger": {
-        "slug": "bezwaarTrigger",
-        "icon": "Alarm",
-        "version": "1.0.0",
-        "x-schema-org": "schema:Schedule",
-        "title": "Bezwaar Trigger",
-        "description": "Scheduling record created when a beschikking is verzonden. Drives the daily BezwaarTermijnJob: when the bezwaartermijn lapses without a bezwaarschrift, archival is triggered.",
-        "type": "object",
-        "required": [
-          "decisionId",
-          "objectionTermEndDate"
-        ],
-        "properties": {
-          "decisionId": {
-            "type": "string",
-            "title": "Decision ID",
-            "description": "The beschikking this trigger belongs to",
-            "facetable": true
-          },
-          "announcementDate": {
-            "type": "string",
-            "title": "Announcement Date",
-            "description": "Date the beschikking was publicly announced",
-            "format": "date"
-          },
-          "objectionTermEndDate": {
-            "type": "string",
-            "title": "Objection Period End Date",
-            "description": "End date of the 6-week bezwaartermijn",
-            "format": "date"
-          },
-          "reminderDate": {
-            "type": "string",
-            "title": "Reminder Date",
-            "description": "Reminder date, one week before the bezwaarTermijnEindDatum",
-            "format": "date"
-          },
-          "objectionReceived": {
-            "type": "boolean",
-            "title": "Objection Received",
-            "default": false,
-            "description": "Whether a bezwaarschrift has been received",
-            "facetable": true
-          },
-          "objectionCaseId": {
-            "type": "string",
-            "title": "Objection Case ID",
-            "description": "Linked bezwaar case, if any"
-          },
-          "archiveTriggerActive": {
-            "type": "boolean",
-            "title": "Archive Trigger Active",
-            "default": true,
-            "description": "Whether the archival trigger is still active",
-            "facetable": true
-          },
-          "archiveDate": {
-            "type": "string",
-            "title": "Archive Date",
-            "format": "date",
-            "description": "Date on which archival becomes due"
-          }
-        }
-      },
       "bezwaaradviescommissie": {
         "slug": "bezwaaradviescommissie",
         "icon": "AccountGroupOutline",
@@ -2530,7 +2466,7 @@
           }
         },
         "icon": "FolderAccountOutline",
-        "version": "1.13.0",
+        "version": "1.13.3",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "Zaak",
         "x-openregister-archival": {
@@ -2624,7 +2560,47 @@
               "from": "caseType",
               "field": "initialStatus"
             },
-            "provider": "OCA\\Dossiq\\Lifecycle\\CaseActionProvider"
+            "edges": {
+              "schema": "workflowTemplate",
+              "pin": "workflowTemplate",
+              "match": {
+                "caseType": "caseType",
+                "variant": "variant"
+              },
+              "matchIfEmpty": {
+                "variant": "standaard"
+              },
+              "where": {
+                "isActive": true
+              },
+              "list": "transitions",
+              "keys": {
+                "id": "id",
+                "from": "fromStatus",
+                "to": "toStatus",
+                "label": "label"
+              },
+              "defaults": {
+                "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
+                "actions": [
+                  {
+                    "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "field": "resultType",
+                    "required": false,
+                    "offer": false
+                  },
+                  {
+                    "field": "moveComment",
+                    "required": false,
+                    "offer": false
+                  }
+                ]
+              }
+            }
           },
           "objectNameField": "title",
           "objectDescriptionField": "description",
@@ -3093,12 +3069,6 @@
             "description": "History of status changes (JSON-encoded array)",
             "visible": false,
             "title": "Status History"
-          },
-          "casePlanState": {
-            "type": "string",
-            "description": "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.",
-            "visible": false,
-            "title": "Case Plan State"
           },
           "activity": {
             "type": "string",
@@ -3692,7 +3662,7 @@
           "planItems": {
             "type": "array",
             "title": "Plan Items",
-            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime in case.casePlanState: the definition here is immutable data.",
+            "description": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.",
             "items": {
               "type": "object",
               "required": [
@@ -4085,7 +4055,7 @@
       "caseType": {
         "slug": "caseType",
         "icon": "FolderCogOutline",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "x-schema-org": "schema:Project",
         "x-zgw-equivalent": "ZaakType",
         "title": "Case Type",
@@ -4156,7 +4126,7 @@
             ],
             "default": "bpmn",
             "title": "Handling Model",
-            "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' uses the adaptive case model. A case type is driven by exactly one of the two."
+            "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' runs the case on OpenRegister's case layer: the published case model is projected onto plan-item rows when a case starts. A case type is driven by exactly one of the two."
           },
           "confidentiality": {
             "type": "string",
@@ -10404,7 +10374,7 @@
       "objectionProceeding": {
         "slug": "objectionProceeding",
         "icon": "Gavel",
-        "version": "1.0.0",
+        "version": "1.0.2",
         "x-schema-org": "schema:LegalCase",
         "x-zgw-equivalent": "Bezwaarzaak",
         "title": "Objection",
@@ -10751,7 +10721,7 @@
                   "In handling"
                 ],
                 "to": "Decision on objection",
-                "requires": "OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard",
+                "requires": "OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard",
                 "description": "Neem de beslissing op bezwaar (AWB 7:11). Geweigerd wanneer de beslistermijn is verstreken zonder verdaging/opschorting."
               },
               "afronden": {
@@ -11636,6 +11606,11 @@
             "type": "string",
             "description": "Human-readable case kenmerk (e.g. Z/2026/09128)."
           },
+          "caseTitle": {
+              "title": "Case title",
+              "type": "string",
+              "description": "The case's own title as the resident knows it (e.g. Verhuizing doorgeven, Lindelaan 12), so the portal inbox reads 'hoort bij <number>, <title>'. Written with caseReference; a later rename of the case does not rewrite it."
+          },
           "senderType": {
             "title": "Sender Type",
             "type": "string",
@@ -11784,126 +11759,6 @@
             "title": "Event Deadline Reminder",
             "type": "boolean",
             "description": "Notify on deadline reminders."
-          }
-        }
-      },
-      "portaalVerzoek": {
-        "slug": "portaalVerzoek",
-        "icon": "FileDocumentEditOutline",
-        "version": "1.1.0",
-        "x-schema-org": "schema:Action",
-        "title": "Portal request",
-        "description": "A citizen-initiated request submitted via the Mijn gemeente portal: a bezwaarschrift (objection), klachtschrift (complaint) or subsidie-aanvraag. Creates a new bezwaar/klacht/subsidie case in Dossiq.",
-        "type": "object",
-        "required": [
-          "kind",
-          "submitterRef"
-        ],
-        "properties": {
-          "kind": {
-            "title": "Kind",
-            "type": "string",
-            "enum": [
-              "bezwaarschrift",
-              "klachtschrift",
-              "subsidy-request"
-            ],
-            "description": "Type of request."
-          },
-          "againstCaseId": {
-            "title": "Contested Case ID",
-            "type": "string",
-            "description": "Source case id the request contests (for bezwaar)."
-          },
-          "againstDecisionId": {
-            "title": "Contested Decision ID",
-            "type": "string",
-            "description": "Decision id the objection is filed against."
-          },
-          "submitterType": {
-            "title": "Submitter Type",
-            "type": "string",
-            "enum": [
-              "burger",
-              "bedrijf",
-              "authorisedRepresentative"
-            ],
-            "description": "Type of the authenticated submitter."
-          },
-          "submitterRef": {
-            "title": "Submitter Reference",
-            "type": "string",
-            "description": "Pseudonymous subject reference of the submitter (never raw BSN). Used for IDOR scoping."
-          },
-          "submitterName": {
-            "title": "Submitter Name",
-            "type": "string",
-            "description": "Display name of the submitter."
-          },
-          "category": {
-            "title": "Category",
-            "type": "string",
-            "description": "Category of a klacht (Bejegening, Doorlooptijd, Communicatie, Medische/Zorgkwaliteit, Andere)."
-          },
-          "subject": {
-            "title": "Subject",
-            "type": "string",
-            "description": "Subject of the request."
-          },
-          "rationale": {
-            "title": "Motivation",
-            "type": "string",
-            "description": "Reasoning / description of the request."
-          },
-          "involvedEmployee": {
-            "title": "Involved Employee",
-            "type": "string",
-            "description": "Optional employee/department referenced in a complaint."
-          },
-          "attachments": {
-            "title": "Attachments",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "OpenRegister document ids attached to the request."
-          },
-          "submittedAt": {
-            "title": "Submitted On",
-            "type": "string",
-            "format": "date-time",
-            "description": "When the request was submitted."
-          },
-          "withinTerm": {
-            "title": "Within Deadline",
-            "type": "boolean",
-            "description": "Whether the request was filed within the statutory deadline."
-          },
-          "deadline": {
-            "title": "Deadline",
-            "type": "string",
-            "format": "date",
-            "description": "The applicable statutory deadline at the moment of filing."
-          },
-          "newCaseId": {
-            "title": "New Case ID",
-            "type": "string",
-            "description": "Id of the new Dossiq case created from this request."
-          },
-          "reference": {
-            "title": "Reference",
-            "type": "string",
-            "description": "Citizen-facing reference number (e.g. KL-2026-00001)."
-          },
-          "status": {
-            "title": "Status",
-            "type": "string",
-            "enum": [
-              "received",
-              "in-handling",
-              "handled"
-            ],
-            "description": "Processing status."
           }
         }
       },
@@ -15395,108 +15250,6 @@
             "title": "Status Type Reference"
           }
         }
-      },
-      "dossiqIntegration": {
-        "slug": "dossiqIntegration",
-        "icon": "PowerPlugOutline",
-        "version": "1.2.0",
-        "title": "Integration",
-        "description": "One connection between Dossiq and a system outside it: what it is called, whether it works, and where an admin configures it. The rows are seeded by the app; an admin reads them and does not write them by hand. Read is restricted to admins, matching the schema of the same name in the application register. The demo register seeds no rows here, and MockRegisterHasNoSeededCatalogueTest holds that line, so this block changes nothing that exists today. It is here so a demo instance that later grows a row does not reopen what the application register just closed.",
-        "type": "object",
-        "authorization": {
-          "read": [
-            "admin"
-          ],
-          "create": [
-            "admin"
-          ],
-          "update": [
-            "admin"
-          ],
-          "delete": [
-            "admin"
-          ]
-        },
-        "required": [
-          "key",
-          "title",
-          "status"
-        ],
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key",
-            "description": "Machine identifier for the connection. A probe and a save handler both find their row by this key.",
-            "enum": [
-              "zgw",
-              "stuf",
-              "kcc",
-              "dmn",
-              "mailbox",
-              "store",
-              "financial",
-              "brp",
-              "kvk",
-              "pdok",
-              "berichtenbox",
-              "templates"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "title": "Title",
-            "description": "The name of the connection as an admin knows it."
-          },
-          "description": {
-            "type": "string",
-            "title": "Description",
-            "description": "What Dossiq uses the connection for."
-          },
-          "status": {
-            "type": "string",
-            "title": "Status",
-            "description": "What the app can back about this connection right now.",
-            "default": "unconfigured",
-            "enum": [
-              "configured",
-              "unconfigured",
-              "unavailable",
-              "simulated",
-              "error"
-            ],
-            "x-enum-labels": {
-              "configured": "Configured",
-              "unconfigured": "Not configured",
-              "unavailable": "Not available",
-              "simulated": "Simulated",
-              "error": "Error"
-            },
-            "facetable": true
-          },
-          "statusMessage": {
-            "type": "string",
-            "title": "Status message",
-            "description": "What the last probe or save reported, in the words the reader needs."
-          },
-          "checkedAt": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last checked",
-            "description": "When the status was last written by a probe or a save."
-          },
-          "settingsUrl": {
-            "type": "string",
-            "title": "Settings",
-            "description": "Where the connection is configured. Empty when there is nothing to configure yet.",
-            "x-notes": "A same-origin path plus an anchor into the Nextcloud admin page, e.g. /settings/admin/dossiq#section-stuf. NOT format: uri, which rejects a relative path."
-          },
-          "order": {
-            "type": "integer",
-            "title": "Order",
-            "description": "Where the connection sits in the list.",
-            "default": 0
-          }
-        }
       }
     },
     "objects": [
@@ -16754,54 +16507,6 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-1-1",
-          "id": "b33726be-b57d-4017-8211-97a42ca313cd"
-        },
-        "decisionId": "Voorbeeld Decisionid 1",
-        "objectionTermEndDate": "2026-03-01",
-        "announcementDate": "2026-03-01",
-        "reminderDate": "2026-03-01",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 1",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-01"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-2-2",
-          "id": "e7498200-14b4-4d98-b56f-51e840956f92"
-        },
-        "decisionId": "Voorbeeld Decisionid 2",
-        "objectionTermEndDate": "2026-03-02",
-        "announcementDate": "2026-03-02",
-        "reminderDate": "2026-03-02",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 2",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-02"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "bezwaarTrigger",
-          "slug": "bezwaartrigger-bezwaartrigger-3-3",
-          "id": "f16779e0-9cd2-4fb4-83d7-d95391213edf"
-        },
-        "decisionId": "Voorbeeld Decisionid 3",
-        "objectionTermEndDate": "2026-03-03",
-        "announcementDate": "2026-03-03",
-        "reminderDate": "2026-03-03",
-        "objectionReceived": false,
-        "objectionCaseId": "Voorbeeld Objectioncaseid 3",
-        "archiveTriggerActive": true,
-        "archiveDate": "2026-03-03"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
           "schema": "bezwaaradviescommissie",
           "slug": "bezwaaradviescommissie-voorbeeld-name-1-1",
           "id": "c969a0a0-781e-48b1-82bf-fb272b8065ea"
@@ -17029,7 +16734,6 @@
         "relatedCases": "Voorbeeld Relatedcases 1",
         "geometry": "Voorbeeld Geometry 1",
         "statusHistory": "Voorbeeld Statushistory 1",
-        "casePlanState": "Voorbeeld Caseplanstate 1",
         "activity": "Voorbeeld Activity 1",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",
@@ -17061,7 +16765,6 @@
         "relatedCases": "Voorbeeld Relatedcases 2",
         "geometry": "Voorbeeld Geometry 2",
         "statusHistory": "Voorbeeld Statushistory 2",
-        "casePlanState": "Voorbeeld Caseplanstate 2",
         "activity": "Voorbeeld Activity 2",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",
@@ -17093,7 +16796,6 @@
         "relatedCases": "Voorbeeld Relatedcases 3",
         "geometry": "Voorbeeld Geometry 3",
         "statusHistory": "Voorbeeld Statushistory 3",
-        "casePlanState": "Voorbeeld Caseplanstate 3",
         "activity": "Voorbeeld Activity 3",
         "extensionCount": 0,
         "sourceOrganisation": "Voorbeeld",
@@ -22084,87 +21786,6 @@
       {
         "@self": {
           "register": "dossiq",
-          "schema": "portaalVerzoek",
-          "slug": "portaalverzoek-portaalverzoek-1-1",
-          "id": "64ecd12e-2612-4bc3-b65a-e29b8be5da31"
-        },
-        "kind": "bezwaarschrift",
-        "submitterRef": "Voorbeeld Submitterref 1",
-        "againstCaseId": "Voorbeeld Againstcaseid 1",
-        "againstDecisionId": "Voorbeeld Againstdecisionid 1",
-        "submitterType": "burger",
-        "submitterName": "Voorbeeld Submittername 1",
-        "category": "Voorbeeld Category 1",
-        "subject": "Voorbeeld Subject 1",
-        "rationale": "Voorbeeld Rationale 1",
-        "involvedEmployee": "Voorbeeld Involvedemployee 1",
-        "attachments": [
-          "Voorbeeld Attachments 1"
-        ],
-        "submittedAt": "2026-03-01T09:00:00+00:00",
-        "withinTerm": true,
-        "deadline": "2026-03-01",
-        "newCaseId": "Voorbeeld Newcaseid 1",
-        "reference": "Voorbeeld Reference 1",
-        "status": "received"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "portaalVerzoek",
-          "slug": "portaalverzoek-portaalverzoek-2-2",
-          "id": "26eb4dca-76bf-43bd-8d0f-e5216490f4f0"
-        },
-        "kind": "klachtschrift",
-        "submitterRef": "Voorbeeld Submitterref 2",
-        "againstCaseId": "Voorbeeld Againstcaseid 2",
-        "againstDecisionId": "Voorbeeld Againstdecisionid 2",
-        "submitterType": "bedrijf",
-        "submitterName": "Voorbeeld Submittername 2",
-        "category": "Voorbeeld Category 2",
-        "subject": "Voorbeeld Subject 2",
-        "rationale": "Voorbeeld Rationale 2",
-        "involvedEmployee": "Voorbeeld Involvedemployee 2",
-        "attachments": [
-          "Voorbeeld Attachments 2"
-        ],
-        "submittedAt": "2026-03-02T09:00:00+00:00",
-        "withinTerm": false,
-        "deadline": "2026-03-02",
-        "newCaseId": "Voorbeeld Newcaseid 2",
-        "reference": "Voorbeeld Reference 2",
-        "status": "in-handling"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
-          "schema": "portaalVerzoek",
-          "slug": "portaalverzoek-portaalverzoek-3-3",
-          "id": "dcfc4ee1-1bec-4189-a746-de0f0e919799"
-        },
-        "kind": "subsidy-request",
-        "submitterRef": "Voorbeeld Submitterref 3",
-        "againstCaseId": "Voorbeeld Againstcaseid 3",
-        "againstDecisionId": "Voorbeeld Againstdecisionid 3",
-        "submitterType": "authorisedRepresentative",
-        "submitterName": "Voorbeeld Submittername 3",
-        "category": "Voorbeeld Category 3",
-        "subject": "Voorbeeld Subject 3",
-        "rationale": "Voorbeeld Rationale 3",
-        "involvedEmployee": "Voorbeeld Involvedemployee 3",
-        "attachments": [
-          "Voorbeeld Attachments 3"
-        ],
-        "submittedAt": "2026-03-03T09:00:00+00:00",
-        "withinTerm": true,
-        "deadline": "2026-03-03",
-        "newCaseId": "Voorbeeld Newcaseid 3",
-        "reference": "Voorbeeld Reference 3",
-        "status": "handled"
-      },
-      {
-        "@self": {
-          "register": "dossiq",
           "schema": "propertyDefinition",
           "slug": "propertydefinition-voorbeeld-name-1-1",
           "id": "f0b0d14d-9e54-43f2-b26f-502454592555"
@@ -24780,6 +24401,10 @@
         },
         "syncQueueRef": "sync-op-zonnehof-ruwbouw",
         "conflictType": "concurrent_edit",
+        "conflictFields": [
+          "answer",
+          "notes"
+        ],
         "serverVersion": {
           "questionId": "bouwtoezicht-fase-2-ruwbouw-3",
           "answer": "ja",

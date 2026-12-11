@@ -35,6 +35,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Portal\PortalCaseMessages
+ * @uses \OCA\Dossiq\Portal\PortalCaseScope
  */
 class PortalCaseMessagesFailuresTest extends TestCase {
 	private const CASE_ID = '22222222-2222-4222-8222-222222222222';

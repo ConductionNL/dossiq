@@ -1,0 +1,231 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "retention-report",
+		"board": "DqRapportages",
+		"why": "The retention report behind the Archiving card on the reports page (dossiq#5279): the closed cases with an archive nomination and action date, per year their retention period ends, and for the chosen year what is destroyed, what is transferred and what passed its action date unarchived. Every figure reads GET /api/reports/retention, for the reporting audience. Reached from its card on Reports (ADR-112), not from a menu entry of its own."
+	},
+	"pages": [
+		{
+			"id": "RetentionReport",
+			"route": "/reports/retention",
+			"type": "dashboard",
+			"title": "Archiving",
+			"config": {
+				"description": "Closed cases per year their retention period ends, and what is destroyed or transferred in the chosen year",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"appId": "dossiq",
+				"pageId": "RetentionReport",
+				"documentationUrl": "https://dossiq.conduction.nl",
+				"pageFilters": [
+					{
+						"key": "year",
+						"label": "Year",
+						"type": "year",
+						"count": 5,
+						"placement": "description"
+					}
+				],
+				"widgets": [
+					{
+						"id": "retention-destroy",
+						"type": "stat",
+						"title": "To destroy",
+						"content": {
+							"label": "To destroy",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/reports/retention",
+								"params": {
+									"year": "@workspace.year?"
+								}
+							},
+							"valueField": "toDestroy",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "closed cases whose retention period ends this year"
+						}
+					},
+					{
+						"id": "retention-transfer",
+						"type": "stat",
+						"title": "To transfer",
+						"content": {
+							"label": "To transfer",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/reports/retention",
+								"params": {
+									"year": "@workspace.year?"
+								}
+							},
+							"valueField": "toTransfer",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "closed cases kept permanently, transferred this year"
+						}
+					},
+					{
+						"id": "retention-overdue",
+						"type": "stat",
+						"title": "Past their action date",
+						"content": {
+							"label": "Past their action date",
+							"layout": "stacked",
+							"endpointSource": {
+								"url": "/apps/dossiq/api/reports/retention",
+								"params": {
+									"year": "@workspace.year?"
+								}
+							},
+							"valueField": "overdue",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"caption": "still waiting to be archived",
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "error"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-by-year",
+						"type": "record-list",
+						"title": "Cases per retention year",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/reports/retention",
+								"params": {
+									"year": "@workspace.year?"
+								},
+								"responsePath": "byYear"
+							},
+							"presentation": "rows",
+							"chevron": false,
+							"title": "{year}",
+							"meta": {
+								"parts": [
+									"{toDestroy} to destroy",
+									"{toTransfer} to transfer"
+								]
+							},
+							"trailing": "{total}",
+							"bar": {
+								"valueField": "total",
+								"placement": "middle"
+							},
+							"emptyText": "No closed case has an archive action date"
+						}
+					},
+					{
+						"id": "retention-cases",
+						"type": "record-list",
+						"title": "Archive actions this year",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/reports/retention",
+								"params": {
+									"year": "@workspace.year?"
+								},
+								"responsePath": "cases"
+							},
+							"presentation": "rows",
+							"title": "{identifier} · {title}",
+							"meta": {
+								"parts": [
+									"{archiveActionDate|date}"
+								]
+							},
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "archiveNomination",
+											"op": "eq",
+											"value": "vernietigen"
+										},
+										"label": "Destroy",
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "archiveNomination",
+											"op": "eq",
+											"value": "blijvend_bewaren"
+										},
+										"label": "Transfer",
+										"variant": "info"
+									}
+								]
+							},
+							"rowRouteField": "routeName",
+							"rowIdField": "routeId",
+							"emptyText": "No archive action falls in this year"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "retention-destroy",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 2,
+						"widgetId": "retention-transfer",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 3,
+						"widgetId": "retention-overdue",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"sizeToContent": true
+					},
+					{
+						"id": 4,
+						"widgetId": "retention-by-year",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 5,
+						"gridHeight": 5,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": 5,
+						"widgetId": "retention-cases",
+						"gridX": 5,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 5,
+						"showTitle": true,
+						"sizeToContent": true
+					}
+				]
+			}
+		}
+	]
+}

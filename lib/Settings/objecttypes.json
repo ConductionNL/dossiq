@@ -1,0 +1,18 @@
+{
+  "_note": "The objecttypes dossiq publishes through integriq's Objecten API and Objecttypen API (competitor-parity-2026-09 task 27, row 12.3; integriq objecten-api-facade REQ-OAF-006). Integriq reads this file of every enabled app on each request; dossiq ships no Objecten or Objecttypen controller of its own. An objecttype is a case's object that another supplier reads or writes: a permit issued from a decided case, which enforcement reads by plate and address. The case-to-object link itself (caseObject, ZaakObject) is the Zaken API's zaakobjecten and is not an objecttype. Keep each uuid: counterparties register it. A declared objecttype answers nobody until an administrator gives an objecten_token a permission for it, and the token's user then reads through OpenRegister's own rights. Each entry declares its dataClassification (open, intern, confidential or strictly_confidential, the Objecttypen API's list) and namePlural; integriq serves an entry without one as open under its name, and refuses a classification outside the list.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "objecttypes": [
+    {
+      "uuid": "4a574bbd-521d-5c9c-92db-d19b52f3cfff",
+      "name": "Vergunning",
+      "namePlural": "Vergunningen",
+      "dataClassification": "confidential",
+      "register": "dossiq",
+      "schema": "permit",
+      "versions": []
+    }
+  ]
+}

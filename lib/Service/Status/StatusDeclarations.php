@@ -3,7 +3,7 @@
 /**
  * The one door the transition engine knocks on for what a status declares.
  *
- * `StatusTransitionService` already carries ten collaborators, and each of the
+ * The former `StatusTransitionService` carried ten collaborators, and each of the
  * three declarations this change adds would have been an eleventh, a twelfth
  * and a thirteenth. They arrive together on the same row and they are read at
  * the same two moments — when the engine lists what a handler may do, and when
@@ -38,6 +38,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\StatusDeclarationsInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use Override;
 
 /**
  * The declarations of the status a case is in, and the dwell bookkeeping.
@@ -151,6 +152,7 @@ class StatusDeclarations implements StatusDeclarationsInterface {
 	 *
 	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
+	#[Override]
 	public function applyStatusChange(array $case, string $toStatus, ?DateTimeImmutable $now = null): array {
 		return $this->dwell->applyStatusChange(case: $case, toStatus: $toStatus, now: $now);
 	}//end applyStatusChange()

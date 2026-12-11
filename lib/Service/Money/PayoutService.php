@@ -98,7 +98,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @param PayoutRequester|null $payouts Hands the payout to the finance app.
 	 * @param IURLGenerator|null $urls Builds the callback address the finance app posts to.
 	 * @param OwningCaseResolver|null $owningCase Finds the case a calculation belongs to, so the payout names it.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
@@ -152,7 +152,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the calculation is missing, the IBAN is invalid, or finance refuses.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function prepare(PayoutRequest $request, ?DateTimeImmutable $receiptDate): array {
 		$request->assertPayable();
@@ -174,7 +174,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the row cannot be saved.
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function storedUnlessInFinance(array $row): array {
 		if ((string)($row['payableId'] ?? '') !== '') {
@@ -379,7 +379,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @throws RuntimeException When the referentie is unknown.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-07-financial-integration/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function handleCallback(
 		string $reference,
@@ -424,7 +424,7 @@ class PayoutService implements PayoutServiceInterface {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-07-financial-integration/tasks.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isValidIban(string $iban): bool {
 		$request = new PayoutRequest();

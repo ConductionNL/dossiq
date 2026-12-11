@@ -57,6 +57,7 @@ import {
 	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /**
@@ -118,6 +119,8 @@ const LATER_DUE = '2026-09-24T09:00:00+00:00'
 
 let api: APIRequestContext
 let token: string
+/** The structure profile the instance had before this spec pinned `full`. */
+let menuBefore: 'full' | 'simple' = 'full'
 let caseTypeId = ''
 let currentUser = ''
 
@@ -249,6 +252,10 @@ test.describe('Case detail — the task pane', () => {
 		})
 		await context.close()
 		token = await getRequestToken(api)
+		// The pane this spec proves is the full profile's (`case-tasks`,
+		// variant focus), the suite's baseline; the simple profile draws the
+		// task table of board DqCaseTasks in its place.
+		menuBefore = await pinMenuStructure(api, token, 'full')
 
 		// `OCS-APIRequest` is not optional: without it Nextcloud's CSRF guard
 		// answers a plain OCS GET with 412, which reads as "no session" rather
@@ -342,6 +349,7 @@ test.describe('Case detail — the task pane', () => {
 
 	test.afterAll(async () => {
 		if (!api) return
+		await saveMenuStructure(api, token, menuBefore)
 		// The tasks, one verb at a time. An engine task is NOT an OpenRegister
 		// object, so `cleanupRunObjects` cannot see it however the prefix is
 		// spelled, and the engine publishes no delete: `cancel` is the only
@@ -402,6 +410,7 @@ test.describe('Case detail — the task pane', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#completing-the-task-confirms-and-shows-the-next-one
 	// @e2e task-management::completing-the-task-confirms-and-shows-the-next-one
+	// @e2e case-dashboard-view::cdv-02c-task-completion-updates-progress
 	test('completing the task confirms it by name, stays on the case and shows the next task', async ({
 		page,
 	}) => {

@@ -26,6 +26,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * @covers \OCA\Dossiq\Service\Flow\CaseFlowActions
@@ -96,7 +97,7 @@ class CaseFlowActionsLookupTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$document = new PlannedFollowUpDocument();
+		$document = $this->clockedDocument();
 
 		return new CaseFlowActions(
 			$container,
@@ -179,4 +180,15 @@ class CaseFlowActionsLookupTest extends TestCase {
 
 		self::assertSame(['results' => [], 'total' => 0], $result);
 	}//end testACaseWhoseTypeIsMissingHasNoStartableFlows()
+
+	/**
+	 * A plan document whose clock reads 1 October 2026, so the fixtures' follow-up dates stay upcoming.
+	 *
+	 * @return PlannedFollowUpDocument The document.
+	 */
+	private function clockedDocument(): PlannedFollowUpDocument {
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('now')->willReturn(new \DateTimeImmutable('2026-10-01T09:00:00Z'));
+		return new PlannedFollowUpDocument(timeFactory: $clock);
+	}//end clockedDocument()
 }//end class

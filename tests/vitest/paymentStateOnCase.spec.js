@@ -23,7 +23,7 @@
  * financial fact any handler could guess at. Both are schema declarations, so
  * both are asserted against the schema rather than remembered.
  *
- * @spec openspec/changes/fees-and-payments-on-the-case/specs/financial-integration/spec.md
+ * @spec openspec/specs/financial-integration/spec.md
  */
 
 import fs from 'fs'

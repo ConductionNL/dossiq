@@ -1,0 +1,493 @@
+{
+  "caseType": [
+    {
+      "id": "92c894f7-4abd-5b77-b9ca-1976d9788166",
+      "identifier": "verhuizing-doorgeven",
+      "title": {
+        "nl": "Verhuizing doorgeven",
+        "en": "Report a move"
+      },
+      "shortName": "Verhuizing",
+      "category": "Burgerzaken",
+      "colour": "blue",
+      "icon": "TruckOutline",
+      "description": "Een inwoner geeft een verhuizing door, voor zichzelf en wie met hem of haar meeverhuist; het team schrijft hen in op het nieuwe adres zodra er een bewijs van het adres is.",
+      "purpose": "De bewoners staan ingeschreven op hun nieuwe adres.",
+      "trigger": "Een verhuisbericht van een inwoner.",
+      "subject": "Inschrijving op een nieuw adres",
+      "processingDeadline": "P5D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "7a9e5bc2-5482-5d5e-928e-fab119c2bb79",
+      "portalIntake": {
+        "answersAt": "intakeAnswers",
+        "origin": "portal",
+        "party": true
+      },
+      "legalBasis": "legal_obligation",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw",
+        "bsn"
+      ],
+      "stepProgress": true,
+      "portalIdentityKind": [
+        "account"
+      ],
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "921b5149-3c46-5fa0-ad54-8f267243be3d",
+      "identifier": "paspoort-aanvragen",
+      "title": {
+        "nl": "Paspoort aanvragen",
+        "en": "Apply for a passport"
+      },
+      "shortName": "Paspoort",
+      "category": "Burgerzaken",
+      "colour": "teal",
+      "icon": "PassportBiometric",
+      "description": "Een aanvraag voor een paspoort, voor uzelf of namens een kind onder uw gezag; na het besluit haalt de aanvrager het paspoort op aan het loket.",
+      "purpose": "De aanvrager heeft een geldig paspoort.",
+      "trigger": "Een paspoortaanvraag van een inwoner.",
+      "subject": "Verstrekking van een paspoort",
+      "processingDeadline": "P6D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "06bea5a8-2eb0-5983-a8c4-f1ed34e2b883",
+      "legalBasis": "legal_obligation",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw",
+        "bsn"
+      ],
+      "stepProgress": true,
+      "portalIdentityKind": [
+        "account"
+      ],
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    },
+    {
+      "id": "cf5e3dc2-9ad7-5881-b958-70dd228cd78b",
+      "identifier": "uittreksel-bevolkingsregister",
+      "title": {
+        "nl": "Uittreksel bevolkingsregister",
+        "en": "Extract from the population register"
+      },
+      "shortName": "Uittreksel",
+      "category": "Burgerzaken",
+      "colour": "green",
+      "icon": "FileCertificateOutline",
+      "description": "Een gewaarmerkt uittreksel uit het bevolkingsregister, digitaal verstrekt in het portaal.",
+      "purpose": "De inwoner heeft een gewaarmerkt uittreksel.",
+      "trigger": "Een aanvraag voor een uittreksel.",
+      "subject": "Verstrekking van een uittreksel",
+      "processingDeadline": "P1D",
+      "extensionAllowed": false,
+      "suspensionAllowed": true,
+      "internalOrExternal": "extern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "zaakvertrouwelijk",
+      "initialStatus": "600c8b98-5511-5c95-9185-c6b0c06deb00",
+      "portalStart": {
+        "label": "Uittreksel bevolkingsregister",
+        "summary": "Een gewaarmerkt uittreksel van uw gegevens of die van uw kind, digitaal of per post.",
+        "form": {
+          "fields": [
+            "voorWie",
+            "soortUittreksel",
+            "doel",
+            "ontvangst"
+          ],
+          "requiredFields": [
+            "voorWie",
+            "soortUittreksel",
+            "ontvangst"
+          ],
+          "fieldConfigs": {
+            "voorWie": {
+              "label": "Voor wie vraagt u het uittreksel aan?",
+              "widget": "choices"
+            },
+            "soortUittreksel": {
+              "label": "Welk uittreksel heeft u nodig?",
+              "widget": "choices"
+            },
+            "doel": {
+              "label": "Waarvoor heeft u het uittreksel nodig?",
+              "size": "large"
+            },
+            "ontvangst": {
+              "label": "Hoe wilt u het uittreksel ontvangen?",
+              "widget": "choices"
+            }
+          },
+          "optionsProviders": {
+            "voorWie": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "zelf",
+                  "label": "Voor mijzelf"
+                },
+                {
+                  "value": "kind",
+                  "label": "Voor mijn kind"
+                }
+              ]
+            },
+            "soortUittreksel": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "huidig",
+                  "label": "Met mijn huidige gegevens"
+                },
+                {
+                  "value": "adreshistorie",
+                  "label": "Met mijn adressen van vroeger"
+                },
+                {
+                  "value": "internationaal",
+                  "label": "Internationaal, in meer talen"
+                }
+              ]
+            },
+            "ontvangst": {
+              "type": "static",
+              "options": [
+                {
+                  "value": "portaal",
+                  "label": "Digitaal, bij mijn documenten in het portaal"
+                },
+                {
+                  "value": "post",
+                  "label": "Per post, op mijn adres"
+                }
+              ]
+            }
+          },
+          "fieldMap": {
+            "voorWie": "intakeAnswers.voorWie",
+            "soortUittreksel": "intakeAnswers.soortUittreksel",
+            "doel": "description",
+            "ontvangst": "intakeAnswers.ontvangst"
+          },
+          "steps": [
+            {
+              "id": "voor-wie",
+              "title": "Voor wie",
+              "fields": [
+                "voorWie"
+              ]
+            },
+            {
+              "id": "soort",
+              "title": "Soort uittreksel",
+              "fields": [
+                "soortUittreksel"
+              ]
+            },
+            {
+              "id": "waarvoor",
+              "title": "Waarvoor",
+              "fields": [
+                "doel"
+              ]
+            },
+            {
+              "id": "ontvangst",
+              "title": "Ontvangst",
+              "fields": [
+                "ontvangst"
+              ]
+            },
+            {
+              "id": "controleren",
+              "title": "Controleren en versturen",
+              "review": true
+            }
+          ],
+          "draft": {
+            "retentionDays": 30
+          },
+          "defaults": {
+            "title": "Uittreksel bevolkingsregister"
+          },
+          "submitLabel": "Aanvraag versturen",
+          "successMessage": "Wij hebben uw aanvraag ontvangen. U vindt hem onder Mijn zaken."
+        }
+      },
+      "legalBasis": "legal_obligation",
+      "processesPersonalData": true,
+      "personalDataCategories": [
+        "naw",
+        "bsn"
+      ],
+      "stepProgress": true,
+      "portalIdentityKind": [
+        "account"
+      ],
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    }
+  ],
+  "propertyDefinitions": [],
+  "statusTypes": [
+    {
+      "id": "7a9e5bc2-5482-5d5e-928e-fab119c2bb79",
+      "phase": "Aanvraag",
+      "name": "Ontvangen",
+      "description": "Uw verhuisbericht is binnen; u kreeg een ontvangstbewijs met zaaknummer.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "92c894f7-4abd-5b77-b9ca-1976d9788166",
+      "colour": "blue",
+      "role": "intake",
+      "publicLabel": {
+        "nl": "Ingediend",
+        "en": "Submitted"
+      },
+      "publicDescription": {
+        "nl": "Uw verhuisbericht is binnen; u kreeg een ontvangstbewijs met zaaknummer."
+      }
+    },
+    {
+      "id": "e55a9ffa-7ff2-52dd-b2f0-83f773d13d7c",
+      "phase": "Beoordeling",
+      "name": "In behandeling",
+      "description": "Het team verwerkt uw verhuizing.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "92c894f7-4abd-5b77-b9ca-1976d9788166",
+      "colour": "purple",
+      "role": "in-progress",
+      "publicLabel": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "publicDescription": {
+        "nl": "Het team verwerkt uw verhuizing."
+      }
+    },
+    {
+      "id": "6233be4d-8f03-5b19-ba18-a3b07227c568",
+      "phase": "Afronding",
+      "name": "Ingeschreven",
+      "description": "U staat ingeschreven op uw nieuwe adres; de bevestiging staat bij uw documenten.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "92c894f7-4abd-5b77-b9ca-1976d9788166",
+      "colour": "green",
+      "role": "closed",
+      "publicLabel": {
+        "nl": "Besloten",
+        "en": "Decided"
+      },
+      "publicDescription": {
+        "nl": "U staat ingeschreven op uw nieuwe adres; de bevestiging staat bij uw documenten."
+      }
+    },
+    {
+      "id": "06bea5a8-2eb0-5983-a8c4-f1ed34e2b883",
+      "phase": "Aanvraag",
+      "name": "Ontvangen",
+      "description": "Uw aanvraag is binnen; u kreeg een ontvangstbewijs.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d",
+      "colour": "blue",
+      "role": "intake",
+      "publicLabel": {
+        "nl": "Ingediend",
+        "en": "Submitted"
+      },
+      "publicDescription": {
+        "nl": "Uw aanvraag is binnen; u kreeg een ontvangstbewijs."
+      }
+    },
+    {
+      "id": "73223735-7108-5e64-9b03-197c05dc2a87",
+      "phase": "Beoordeling",
+      "name": "In behandeling",
+      "description": "Het team beoordeelt de aanvraag en laat het paspoort maken.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d",
+      "colour": "purple",
+      "role": "in-progress",
+      "publicLabel": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "publicDescription": {
+        "nl": "Het team beoordeelt de aanvraag en laat het paspoort maken."
+      }
+    },
+    {
+      "id": "e5a81b93-4f9e-50e6-98b1-16d712368c6a",
+      "phase": "Besluit",
+      "name": "Besluit genomen",
+      "description": "Het paspoort ligt klaar. Haal het binnen drie maanden op aan het loket.",
+      "order": 3,
+      "isFinal": false,
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d",
+      "colour": "teal",
+      "role": "review",
+      "publicLabel": {
+        "nl": "Besloten",
+        "en": "Decided"
+      },
+      "publicDescription": {
+        "nl": "Het paspoort ligt klaar. Haal het binnen drie maanden op aan het loket."
+      }
+    },
+    {
+      "id": "926163e4-f892-50bc-b937-0c9ace07f387",
+      "phase": "Afronding",
+      "name": "Afgerond",
+      "description": "Het paspoort is opgehaald.",
+      "order": 4,
+      "isFinal": true,
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d",
+      "colour": "green",
+      "role": "closed",
+      "publicLabel": {
+        "nl": "Afgerond",
+        "en": "Completed"
+      },
+      "publicDescription": {
+        "nl": "Het paspoort is opgehaald."
+      }
+    },
+    {
+      "id": "600c8b98-5511-5c95-9185-c6b0c06deb00",
+      "phase": "Aanvraag",
+      "name": "Ontvangen",
+      "description": "Uw aanvraag is binnen.",
+      "order": 1,
+      "isFinal": false,
+      "caseType": "cf5e3dc2-9ad7-5881-b958-70dd228cd78b",
+      "colour": "blue",
+      "role": "intake",
+      "publicLabel": {
+        "nl": "Ingediend",
+        "en": "Submitted"
+      },
+      "publicDescription": {
+        "nl": "Uw aanvraag is binnen."
+      }
+    },
+    {
+      "id": "8a54d7bf-de90-5e1d-ac79-8f886e57d401",
+      "phase": "Beoordeling",
+      "name": "In behandeling",
+      "description": "Het team maakt het uittreksel op.",
+      "order": 2,
+      "isFinal": false,
+      "caseType": "cf5e3dc2-9ad7-5881-b958-70dd228cd78b",
+      "colour": "purple",
+      "role": "in-progress",
+      "publicLabel": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "publicDescription": {
+        "nl": "Het team maakt het uittreksel op."
+      }
+    },
+    {
+      "id": "5adb2dbf-958e-53fc-9aa1-28e0f01897b4",
+      "phase": "Afronding",
+      "name": "Afgerond",
+      "description": "Uw uittreksel staat bij uw documenten.",
+      "order": 3,
+      "isFinal": true,
+      "caseType": "cf5e3dc2-9ad7-5881-b958-70dd228cd78b",
+      "colour": "green",
+      "role": "closed",
+      "publicLabel": {
+        "nl": "Afgerond",
+        "en": "Completed"
+      },
+      "publicDescription": {
+        "nl": "Uw uittreksel staat bij uw documenten."
+      }
+    }
+  ],
+  "roleTypes": [],
+  "resultTypes": [
+    {
+      "id": "79cd3e13-8a5c-5dd0-9080-39ad7f4b2793",
+      "name": "Ingeschreven",
+      "description": "De bewoners staan ingeschreven op het nieuwe adres.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "92c894f7-4abd-5b77-b9ca-1976d9788166"
+    },
+    {
+      "id": "00536561-364e-56ef-9d8d-b3c7e513e9f2",
+      "name": "Ingetrokken",
+      "description": "De inwoner trok het verhuisbericht in.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "92c894f7-4abd-5b77-b9ca-1976d9788166"
+    },
+    {
+      "id": "decd89bf-d62f-5a1d-af81-179b7085cd9f",
+      "name": "Verstrekt",
+      "description": "Het paspoort is gemaakt en verstrekt.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d"
+    },
+    {
+      "id": "4ebd831a-fb31-5675-8c25-b0865ef63d16",
+      "name": "Geweigerd",
+      "description": "De aanvraag is afgewezen; de reden staat in het besluit.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "921b5149-3c46-5fa0-ad54-8f267243be3d"
+    },
+    {
+      "id": "f7222dd9-633a-59eb-8126-9d67035d0a7b",
+      "name": "Verstrekt",
+      "description": "Het uittreksel is verstrekt.",
+      "archivalPeriod": "P7Y",
+      "archivalAction": "vernietigen",
+      "caseType": "cf5e3dc2-9ad7-5881-b958-70dd228cd78b"
+    }
+  ]
+}

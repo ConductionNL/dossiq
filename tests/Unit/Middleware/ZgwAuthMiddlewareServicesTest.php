@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Middleware\ZgwAuthMiddleware
  * @covers \OCA\Dossiq\Middleware\ZgwAuthException
  * @uses   \OCA\Dossiq\Service\Zgw\ApiCredentialResolver
+ * @uses \OCA\Dossiq\Service\Zgw\CredentialRefusal
  */
 class ZgwAuthMiddlewareServicesTest extends TestCase {
 

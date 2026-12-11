@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\BulkAction\BulkActionOutcomeInterface;
+
 /**
  * One object's place in a bulk job.
  */
@@ -36,26 +38,26 @@ class BulkJobMember {
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_APPLIED = 'applied';
+	public const OUTCOME_APPLIED = BulkActionOutcomeInterface::OUTCOME_APPLIED;
 
 	/**
 	 * The action does not apply to this object.
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_SKIPPED = 'skipped';
+	public const OUTCOME_SKIPPED = BulkActionOutcomeInterface::OUTCOME_SKIPPED;
 
 	/**
 	 * The actor may not write this object.
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_REFUSED = 'refused';
+	public const OUTCOME_REFUSED = BulkActionOutcomeInterface::OUTCOME_REFUSED;
 
 	/**
 	 * The write threw.
 	 *
 	 * @var string
 	 */
-	public const OUTCOME_FAILED = 'failed';
+	public const OUTCOME_FAILED = BulkActionOutcomeInterface::OUTCOME_FAILED;
 }//end class

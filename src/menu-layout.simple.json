@@ -2,6 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
+		"menuWorkGroupActiveWhen": "dossiq#5303, board DqAanMijToegewezen: Assigned to me is a view of the Cases page (default:my-work) that belongs under My work, and the simple menu has no entry of its own for it (MyWork is in removals), so this entry is marked there and All cases steps back (nextcloud-vue CnAppNav activeWhen, schema 2.245.0). The full menu keeps its own Assigned to me entry, so it carries no activeWhen.",
 		"description": "The SIMPLE structure profile, and the default one (openspec/changes/archive/2026-10-10-simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE FOUR STANDARD KEYS (`relocations`, `removals`, `settingsSection`, `integrationsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is absent because nothing moves: the simple menu is flat, eight entries, the first group without a caption and the others under one each, as DqSidebar draws them, plus the case types each user chose under My case types. The library's relocation step keeps a caption unless the relocations emptied it, so adding the key would not cost the captions. THE TWO PROFILE KEYS are read by src/utils/structureProfile.js, because buildManifest's layout has no word for either. `menu` is merged BEFORE the manifest's own menu. buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` takes its label, icon and route from the manifest and keeps the order written here, and an entry the manifest does not know (the three captions) is simply added. `pages` holds page overlays: `configAppend` appends items to a list in the page's config, by key. It is how My work and the dashboard gain the links that replace the three entries this profile takes out of the menu. A link, not a waiver: tests/vitest/structureProfile.spec.js fails when an entry is removed here and no reachable page links to its route.",
 		"removalsNote": "The first three are the full profile's own removals, repeated because buildManifest takes ONE list; the spec fails when the two drift. The last three are this profile's: `PersonalQueueMenu` (Your queue) and `MyWork` (Assigned to me) are reached from the My work page, and `EndOfDayMenu` (Close out your day) from My work and from the dashboard. `SettingsGroup` is an empty shell in the manifest (a label and no route). The full profile loses it to the relocation step's clean-up; this profile has no relocation step, so it is removed by name. Assigned to me and the team queue are views of the Cases page now (`my-work`, `team-queue`); their menu entries keep their ids and open the views.",
 		"settingsNote": "The first two are the full profile's. `MailIntakeLogMenu` and `DocumentReviewReportsMenu` join them here: an intake log and the Woo review reports are set-up and inspection, not daily work. There is no recycle bin: cases are archival and never deleted (cases-are-archival-no-delete). `DocumentReviewReportsMenu` shows only to the throughput reader group.",
@@ -37,6 +38,7 @@
 		{
 			"id": "WorkGroup",
 			"order": 12,
+			"activeWhen": [{ "route": "Cases", "query": { "savedView": "default:my-work" } }],
 			"counterVariant": "attention",
 			"count": {
 				"register": "dossiq",
@@ -125,8 +127,11 @@
 				"label": "New case",
 				"icon": "Plus",
 				"type": "open-form",
+				"formEyebrow": "All cases",
 				"formTitle": "New case",
+				"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 				"formConfirmLabel": "Create case",
+				"allowDraft": true,
 				"size": "large",
 				"columns": 2,
 				"includeFields": [
@@ -143,6 +148,12 @@
 					"urgency"
 				],
 				"fieldOverrides": {
+					"caseType": {
+						"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+						"_defaultNote": "REQ-CT-13a: the case type marked as the default (isDefault) is pre-selected. CaseTypeDefaultKeeper records its id under the app config key default_case_type and the page reads it from initial state; unset, the sentinel resolves to null and nothing is pre-selected.",
+						"default": "@resolve:default_case_type",
+						"width": "full"
+					},
 					"gdprClassification": {
 						"_note": "social-domain-consent-and-safeguards 3.1: the special categories of personal data the case processes; see the Dashboard new-case form.",
 						"enumLabels": {
@@ -157,7 +168,7 @@
 						"widget": "textarea"
 					},
 					"requester": {
-						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+						"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 						"label": "Requester"
 					},
 					"confidentiality": {
@@ -177,6 +188,7 @@
 				"schema": "case",
 				"createOverride": "caseCreateWithDuplicateCheck",
 				"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+				"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
@@ -300,9 +312,9 @@
 							{
 								"id": "kpi-overdue",
 								"type": "stat",
-								"title": "Overdue",
+								"title": "Late",
 								"content": {
-									"label": "Overdue",
+									"label": "Late",
 									"caption": "action needed",
 									"route": {
 										"name": "Cases",
@@ -333,6 +345,7 @@
 								"content": {
 									"label": "Completed this month",
 									"caption": "{avgProcessingDays} days on average",
+									"captionEmptyText": "",
 									"route": {
 										"name": "Cases",
 										"query": {
@@ -976,7 +989,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s4",
@@ -987,7 +1001,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s5",
@@ -998,7 +1013,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s6",
@@ -1009,7 +1025,8 @@
 								"gridHeight": 2,
 								"sizeToContent": true,
 								"showTitle": false,
-								"dateChip": false
+								"dateChip": false,
+								"sameHeight": true
 							},
 							{
 								"id": "s7",
@@ -1152,6 +1169,11 @@
 						"target": "CaseLifecycleMenuDialog",
 						"label": "Next step",
 						"id": "stage-next-step",
+						"props": {
+							"dialogLinks": [
+								{ "action": "assessment-decide", "label": "Record the decision" }
+							]
+						},
 						"notTabs": [
 							"ai-oversight"
 						]
@@ -1310,6 +1332,7 @@
 					"showHelpLinks": false,
 					"label": "More"
 				},
+				"_headerFieldsNote": "DqCase: the status shows once, as the status pill above the title (statusPill). The full profile has no pills and shows it as the header chip `status`; here that chip would repeat it after the case number, so it goes. The step chip of a type with stepProgress stays.",
 				"_pillsNote": "DqCase: the pills above the title in their records' own tones and without an icon. The type pill takes the case type's colour (the icon stays on the case type's menu entry and the list tags); the status pill names the status the case sits in and takes that status type's colour (In behandeling purple, Ontvangen blue, Afgehandeld green).",
 				"statusPill": {
 					"field": "status",
@@ -1685,7 +1708,8 @@
 								"field": "principal.id",
 								"op": "in",
 								"value": [
-									"dossiq-background-service"
+									"dossiq-background-service",
+									"__system__"
 								]
 							},
 							"emptyText": "Nobody else has access to this case",
@@ -1995,6 +2019,58 @@
 									}
 								}
 							}
+						}
+					},
+					{
+						"id": "side-case-tasks",
+						"type": "tasks",
+						"title": "Tasks",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-tasks"
+						},
+						"_note": "DqNota Taken: the tasks on this case as a short checkbox list, open first and finished struck through, each with who holds it under its title. Shown on a case whose type lists it in its sideCards (the policy note does); the full task table stays on the Tasks tab.",
+						"content": {
+							"variant": "list",
+							"objectUuid": "@objectId",
+							"includeDone": true,
+							"limit": 6,
+							"rowRoute": "TaskDetail",
+							"completeUrl": "/apps/dossiq/api/case-tasks/{id}/complete",
+							"emptyText": "No tasks on this case yet"
+						}
+					},
+					{
+						"id": "side-case-course",
+						"type": "record-list",
+						"title": "Course of the case",
+						"visibleWhen": {
+							"field": "@context.caseType.sideCards",
+							"op": "contains",
+							"value": "side-case-course"
+						},
+						"_note": "DqNota Verloop: the latest entries of the case's timeline as one line each, when, what and who, newest first. Reads the same OpenRegister timeline as the History tab. Shown on a case whose type lists it in its sideCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
+								"responsePath": "results"
+							},
+							"presentation": "rows",
+							"density": "compact",
+							"sort": {
+								"field": "created",
+								"dir": "desc"
+							},
+							"limit": 7,
+							"title": "{message}",
+							"meta": {
+								"parts": [
+									"{created|date}",
+									"{author|user}"
+								]
+							},
+							"emptyText": "Nothing has happened on this case yet"
 						}
 					},
 					{
@@ -2466,6 +2542,9 @@
 				}
 			},
 			"configPatch": {
+				"headerFields": {
+					"status": null
+				},
 				"headerActions": {
 					"case-claim": {
 						"group": "Case"
@@ -2495,6 +2574,15 @@
 						"group": "Case"
 					},
 					"request-information": {
+						"group": "Case"
+					},
+					"route-sign": {
+						"group": "Case"
+					},
+					"route-sign-with-remark": {
+						"group": "Case"
+					},
+					"route-return": {
 						"group": "Case"
 					},
 					"link-object": {
@@ -2681,6 +2769,15 @@
 										"Not sent yet"
 									],
 									"visibleWhen": { "field": "caseTypeIdentifier", "value": "klacht-behandeling" }
+								},
+								{
+									"label": "Extension",
+									"cases": [
+										{ "when": { "all": [{ "field": "extensionAllowed", "value": true }, { "field": "extensionPeriod", "op": "notEmpty" }] }, "text": "Allowed (+{extensionPeriod|isoDuration})" },
+										{ "when": { "field": "extensionAllowed", "value": true }, "text": "Allowed" }
+									],
+									"text": "Not allowed",
+									"visibleWhen": { "field": "caseTypeIdentifier", "op": "neq", "value": "klacht-behandeling" }
 								}
 							],
 							"action": {
@@ -2701,7 +2798,8 @@
 										"caseId": "@objectId",
 										"act": "extend"
 									},
-									"hiddenIn": ["settled"]
+									"hiddenIn": ["settled"],
+									"visibleWhen": { "field": "extensionAllowed", "value": true }
 								},
 								{
 									"label": "Suspend deadline",
@@ -2755,7 +2853,8 @@
 						"content": {
 							"ariaLabel": "Case details",
 							"maxVisibleTabs": 7,
-							"moreLabel": "More",
+							"moreLabel": "More tabs",
+							"overflowMenu": "separate",
 							"badgeSource": "readState",
 							"tabs": [
 								{
@@ -2773,6 +2872,8 @@
 										"case-tender-material-change",
 										"case-tender-notices",
 										"case-overview-sections",
+										"case-approval-route",
+										"case-documents-list",
 										"case-type-terms-at-risk",
 										"case-grant-decisions-card",
 										"case-payment-schedule",
@@ -2944,7 +3045,8 @@
 										"register": "dossiq",
 										"schema": "case",
 										"filter": {
-											"parentCase": "@objectId"
+											"parentCase": "@objectId",
+											"caseType": "@object.caseType"
 										}
 									}
 								},
@@ -3024,6 +3126,7 @@
 								{
 									"widgetId": "case-grant-advances",
 									"label": "Advances",
+									"icon": "CashFast",
 									"overflow": true,
 									"_overflowNote": "DqGrant draws Overzicht, Documenten, Rapportages, Besluiten, Historie and Meer; the advances stand on the overview as the payment schedule, so their list goes under More.",
 									"visibleWhen": {
@@ -3111,9 +3214,10 @@
 									"label": "History",
 									"widgetIds": [
 										"case-timeline-panel",
-										"case-note-card"
+										"case-note-card",
+										"case-failed-actions"
 									],
-									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it. The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
+									"_note": "DqCaseHistory: the history card, then \"Notitie toevoegen\" as a card of its own under it, then the failed automatic actions (DqZaakHistorie, dossiq#5378). The list keeps its Add note button, which brings the note card into view; a note saved there reloads the list.",
 									"countFrom": {
 										"endpoint": "/apps/openregister/api/objects/dossiq/case/@objectId/timeline",
 										"field": "total"
@@ -3148,6 +3252,18 @@
 									"_note": "integriq/IqSynchronisedFrom: a case a synchronization wrote says where it came from. After Case history and Proposals: the board draws it after Documents, but the five every case shows keep their places, so on a synchronized case it follows them and goes under More while the strip holds five. Absent without integriq and for a case made in dossiq."
 								},
 								{
+									"widgetId": "case-calls-panel",
+									"label": "Calls",
+									"visibleWhen": {
+										"appInstalled": "integriq",
+										"endpoint": "/apps/openregister/api/objects/integriq/call_log?traceId=@objectId&_limit=1",
+										"field": "total",
+										"op": "gt",
+										"value": 0
+									},
+									"_note": "dossiq#3186: integriq's calls for the case (deliveries, retries, outcome), read from its call_log by the case uuid as traceId. After Synced from, so the five every case shows keep their places; absent without integriq and for a case no call carries."
+								},
+								{
 									"id": "ai-oversight",
 									"widgetIds": [
 										"case-ai-activity",
@@ -3166,7 +3282,7 @@
 								},
 								{
 									"id": "case-parties-card",
-									"label": "Parties",
+									"label": "Parties involved",
 									"icon": "AccountMultipleOutline",
 									"overflow": true,
 									"widgetIds": [
@@ -3198,6 +3314,7 @@
 									"overflow": true,
 									"widgetIds": [
 										"case-related-cases-card",
+										"case-split-reference",
 										"case-related-card",
 										"case-sub-cases-card",
 										"case-projects-card",
@@ -3656,7 +3773,7 @@
 					"presence-strip": null,
 					"5": {
 						"gridX": 0,
-						"gridY": 1,
+						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 20,
 						"sizeToContent": true
@@ -3694,6 +3811,98 @@
 						"type": "case-overview-sections",
 						"visibleWhen": { "field": "@context.caseType.overviewSections", "op": "notEmpty" },
 						"_note": "The cards a case type declares itself: a complaint, a tender and a grant are configuration, so their cards live on the case type and this one widget draws them."
+					},
+					{
+						"id": "case-approval-route",
+						"type": "record-list",
+						"title": "Sign-offs",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-approval-route"
+						},
+						"_note": "DqNota Parafen: the route the case travels for sign-off, one row per step in order: the signer's initials, name and role, when they signed or since when the step waits, the state as a toned word, and the signer's remark under it. dossiq reads, decidiq decides: the rows come from decidiq's route for the case (GET /api/cases/{id}/approval-route), nothing is stored on the case. Without decidiq, or for a case nobody routed, the card says so. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/approval-route",
+								"responsePath": "steps"
+							},
+							"presentation": "rows",
+							"limit": 20,
+							"avatar": "{name}",
+							"title": ["{name}"],
+							"meta": {
+								"parts": [
+									"{role}",
+									"{at|relative}",
+									"{waitingSince|relative}"
+								]
+							},
+							"text": "{comment}",
+							"pill": {
+								"field": "state",
+								"labels": {
+									"submitted": "Submitted",
+									"approved": "Agreed",
+									"approvedWithRemark": "Agreed with a remark",
+									"returned": "Sent back",
+									"skipped": "Skipped",
+									"yours": "Your turn",
+									"active": "Waiting for sign-off",
+									"pending": "Not yet"
+								},
+								"colorMap": {
+									"submitted": "success",
+									"approved": "success",
+									"approvedWithRemark": "success",
+									"returned": "warning",
+									"yours": "primary",
+									"active": "primary"
+								},
+								"variant": "default"
+							},
+							"headerNote": "{count:signed=yes} of {total} signed",
+							"emptyText": "This case is not on a sign-off route",
+							"errorText": "The sign-off route of this case could not be read"
+						}
+					},
+					{
+						"id": "case-documents-list",
+						"type": "record-list",
+						"title": "Documents",
+						"visibleWhen": {
+							"field": "@context.caseType.overviewCards",
+							"op": "contains",
+							"value": "case-documents-list"
+						},
+						"_note": "DqNota Documenten: the case's documents as a short list in the body, each with its file name, when it was made, by whom and a note (bijlage 1, 6 pagina's), and its document type as a chip. Reads the same dossier listing as the Files tab (GET /api/cases/{id}/dossier, the documents the reader may see), so it shows nothing the tab would hide. Add document opens the Files tab, where a document is uploaded with its metadata. Generic: shown on a case whose type lists it in its overviewCards (the policy note does).",
+						"headerActions": [
+							{ "label": "Add document", "icon": "Plus", "variant": "secondary", "action": { "type": "open-tab", "tab": "case-files" } }
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/cases/@objectId/dossier",
+								"responsePath": "informatieobjecten"
+							},
+							"presentation": "rows",
+							"iconTile": true,
+							"icon": "FileDocumentOutline",
+							"limit": 10,
+							"title": ["{fileName}", "{title}"],
+							"meta": {
+								"parts": [
+									"{creatiedatum|relative}",
+									"{sender}",
+									"{description}"
+								]
+							},
+							"pill": {
+								"field": "informatieobjecttype",
+								"variant": "default"
+							},
+							"emptyText": "No documents on this case yet",
+							"errorText": "The documents of this case could not be read"
+						}
 					},
 					{
 						"id": "case-type-terms-at-risk",
@@ -3767,6 +3976,13 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "case-failed-actions",
+						"type": "case-failed-actions",
+						"title": "Failed automatic actions",
+						"subtitle": "What the app tried to do on its own and could not",
+						"_note": "DqZaakHistorie Mislukte automatische acties op de tijdlijn: the case's failed flow runs with their reason and Try again, and an unmet Awb 4:3a acknowledgement duty (registry widget case-failed-actions, dossiq#5378)."
 					},
 					{
 						"id": "case-note-card",
@@ -3868,7 +4084,7 @@
 									"editable": false
 								},
 								"requester": {
-									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
+									"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }],
 									"label": "Requester",
 									"formatter": "requesterName",
 									"order": 4
@@ -5206,7 +5422,7 @@
 									"expected": "Expected",
 									"submitted": "Received",
 									"in_assessment": "Being assessed",
-									"approved": "Approved",
+									"approved": "Agreed",
 									"rejected": "Rejected",
 									"gedeeltelijk_approved": "Partly approved"
 								}
@@ -5794,7 +6010,8 @@
 							"register": "dossiq",
 							"schema": "case",
 							"filter": {
-								"parentCase": "@objectId"
+								"parentCase": "@objectId",
+								"caseType": "@object.caseType"
 							},
 							"sort": {
 								"field": "title",
@@ -5887,55 +6104,14 @@
 					},
 					{
 						"id": "case-tender-ranking",
-						"type": "object-list",
-						"title": "Evaluation",
-						"subtitle": "Every bid with the total its scoring formula gives, highest first",
+						"type": "tender-evaluation-matrix",
+						"title": "Evaluation matrix",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
 							"value": true
 						},
-						"_note": "tenders-run-on-the-tender-case-type 3.1, REQ-EVA-001 and REQ-EVA-003, board DqTender Beoordeling: the evaluation records of this tender (evaluation.tender) ranked by weightedTotal, the total the configured scoring formula gives, highest first, so the first row is the bid the award goes to. A domain card on its own condition; the case type lists it in its overviewCards so the generic Overview cards step aside.",
-						"content": {
-							"register": "dossiq",
-							"schema": "evaluation",
-							"allowCreate": false,
-							"filter": {
-								"tender": "@objectId"
-							},
-							"sort": {
-								"field": "weightedTotal",
-								"dir": "desc"
-							},
-							"limit": 50,
-							"columns": [
-								{
-									"key": "bid",
-									"label": "Bid",
-									"widget": "fkResolve",
-									"widgetProps": {
-										"register": "dossiq",
-										"schema": "bid",
-										"labelField": "submissionRef"
-									}
-								},
-								{
-									"key": "evaluator",
-									"label": "Evaluated by"
-								},
-								{
-									"key": "weightedTotal",
-									"label": "Total"
-								},
-								{
-									"key": "state",
-									"label": "Status",
-									"widget": "badge"
-								}
-							],
-							"footnote": "The total is what the tender's scoring formula gives for the criterion scores.",
-							"emptyText": "No bid has been evaluated yet"
-						}
+						"_note": "tenders-run-on-the-tender-case-type 4.2, board DqTender Beoordelingsmatrix (REQ-EVA-001, REQ-EVA-003): per admissible bid the average of the handed-in scores per award criterion (the tender's awardCriterion records, one column each with its weight), the average total and the rank, the price under the bidder's name, Enter my scores (the Score bid dialog) and the formula under it. Rendered by TYPE (tender-evaluation-matrix in registry.js) over GET /api/cases/{caseId}/scoring/matrix, which averages and ranks; an object-list has fixed columns and lists one row per evaluation, and the board's columns are the tender's own criteria."
 					},
 					{
 						"id": "case-tender-award",
@@ -5983,7 +6159,7 @@
 						"id": "case-tender-material-change",
 						"type": "banner",
 						"title": "Material change after publication",
-						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
+						"_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Wezenlijke wijziging na publicatie': while a field the materialChangeRule register watches holds another value on the tender than its confirmed contract notice or corrigendum published (publicationNotice.isMaterialChange, a materialised calculation), the Overview names what changed and recommends a corrigendum (Aw 2012 art. 2.163). Create corrigendum opens a draft corrigendum for this tender; Proceed without corrigendum records the required reason and the change it is for on the notice (materialChangeWaiverReason, materialChangeWaivedSummary), and the notice shows while the newest flagging notice's materialChangeOpen is true, so it stays quiet for the waived change and comes back on a further one. With nothing changed the notice draws nothing. A domain card on its own condition; the case type lists it in its overviewCards, before the TED notices.",
 						"visibleWhen": {
 							"field": "@context.caseType.tenderChain",
 							"op": "eq",
@@ -5992,8 +6168,10 @@
 						"content": {
 							"variant": "warning",
 							"icon": "AlertOutline",
-							"lead": "Material change: {subject.materialChangeSummary}",
-							"text": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
+							"layout": "attention",
+							"stacked": true,
+							"title": "Material change: {subject.materialChangeSummary}",
+							"reason": "dossiq recommends a corrigendum (Aw 2012 art. 2.163). After the award this is called a contract modification. A typo in the description is no material change; then nothing appears. What is material is in the register, not in code.",
 							"visibleWhen": {
 								"source": {
 									"register": "dossiq",
@@ -6007,9 +6185,9 @@
 										"publishedAt": "desc"
 									}
 								},
-								"field": "@total",
-								"op": "gt",
-								"value": 0
+								"field": "materialChangeOpen",
+								"op": "eq",
+								"value": true
 							},
 							"actions": [
 								{
@@ -6029,6 +6207,38 @@
 											"noticeType": "rectificatie",
 											"targetPlatform": "@subject.targetPlatform",
 											"state": "draft"
+										}
+									}
+								},
+								{
+									"label": "Proceed without corrigendum (reason required)",
+									"type": "open-modal",
+									"target": "CnActionDialog",
+									"props": {
+										"objectId": "@subject.id",
+										"config": {
+											"title": "Proceed without a corrigendum",
+											"subtitle": "Record why this change needs no corrigendum. The notice stays quiet for this change; a further change raises it again.",
+											"source": {
+												"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId"
+											},
+											"reason": {
+												"label": "Reason",
+												"required": true,
+												"field": "materialChangeWaiverReason",
+												"rows": 3
+											},
+											"confirm": {
+												"label": "Proceed without corrigendum",
+												"request": {
+													"method": "PATCH",
+													"url": "/apps/openregister/api/objects/dossiq/publicationNotice/@objectId",
+													"body": {
+														"materialChangeWaivedSummary": "{materialChangeSummary}"
+													}
+												}
+											},
+											"doneText": "Recorded: this change goes ahead without a corrigendum."
 										}
 									}
 								}
@@ -6305,8 +6515,7 @@
 							},
 							"channelIcons": { "phone": "Phone", "email": "EmailOutline", "webformulier": "Earth", "chat": "MessageTextOutline", "social_media": "ShareVariant", "balie": "OfficeBuildingOutline", "brief": "EmailOpenOutline" },
 							"senderField": "callerIdentification",
-							"usAuthorField": "kccEmployeeId",
-							"usAuthorFormat": "user",
+							"usAuthorField": "authorName",
 							"themAuthorField": "@object.initiatorDisplayName",
 							"timestampField": "startTime",
 							"bodyField": ["message", "summary"],
@@ -6563,6 +6772,7 @@
 													"id": "company",
 													"register": "dossiq",
 													"schema": "kvkCompany",
+													"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 													"label": "Organisation",
 													"title": "{tradeName}",
 													"secondary": "CoC {kvkNumber}"
@@ -6598,6 +6808,7 @@
 													"id": "company",
 													"register": "dossiq",
 													"schema": "kvkCompany",
+													"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 													"label": "Organisation",
 													"title": "{tradeName}",
 													"secondary": "CoC {kvkNumber}"
@@ -6644,7 +6855,7 @@
 						"content": {
 							"manage": {
 								"add": {
-									"label": "Add party",
+									"label": "Add party involved",
 									"dialogTitle": "Add party",
 									"confirmLabel": "Add",
 									"placement": "title",
@@ -6665,6 +6876,7 @@
 											"id": "company",
 											"register": "dossiq",
 											"schema": "kvkCompany",
+											"lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" },
 											"label": "Organisation",
 											"title": "{tradeName}",
 											"secondary": "CoC {kvkNumber}"
@@ -6699,6 +6911,9 @@
 							"representationUntil": "Authorisation until {date}",
 							"roleLabels": {
 								"aanvrager": "Requester",
+								"behandelaar": "Handler",
+								"adviseur": "Advisor",
+								"initiator": "Initiator",
 								"gemachtigde": "Authorised representative",
 								"belanghebbende": "Interested party",
 								"afzender": "Sender",
@@ -6812,7 +7027,7 @@
 						"type": "record-list",
 						"title": "Access",
 						"subtitle": "Who may open this case, and why",
-						"_note": "DqCaseParties Toegang: the case's access links as rows, each with the holder's initials, \"Link for {label}\", what the holder may do and when the link ends. The rows come from dossiq's own link list (the one the sidebar Sharing tab reads), which answers only for a reader the case is assigned to; anyone else reads the error text. A live or paused link ends in an icon button that revokes it (nextcloud-vue rowAction.iconOnly); the server refuses a colleague who did not create it, and that refusal shows in its words. Share opens the sidebar Sharing tab, which keeps the whole flow: links, partner shares, transfers and federated shares (nextcloud-vue header action open-sidebar-tab; on an older library the button is absent). Above the links, in the same card (nextcloud-vue record-list sections), the users and groups that can open the case, as DqCaseParties draws them first: OpenRegister's grants list for the case (openregister an-object-lists-its-grants-with-their-origin), one row per principal and origin, with a group icon or the initials, the name, and where the access came from written from origin, matchedOn, role and sharedBy (meta.cases). The background service is hidden by id. OpenRegister answers only for a caller the case's readGrants rule admits (register.d/99-case-grants-read.json: the assignee), the owner, an administrator or a grant_manage holder; anyone else reads the refusal text. Board rows \"Team Woo en informatie · via het zaaktype\" and \"Juridische zaken · gedeeld door Pieter Jansen\"; dossiq change case-access-card-lists-team-and-group-grants. On a library without sections the card shows neither list.",
+						"_note": "DqCaseParties Toegang: the case's access links as rows, each with the holder's initials, \"Link for {label}\", what the holder may do and when the link ends. The rows come from dossiq's own link list (the one the sidebar Sharing tab reads), which answers only for a reader the case is assigned to; anyone else reads the error text. A live or paused link ends in an icon button that revokes it (nextcloud-vue rowAction.iconOnly); the server refuses a colleague who did not create it, and that refusal shows in its words. Share opens the sidebar Sharing tab, which keeps the whole flow: links, partner shares, transfers and federated shares (nextcloud-vue header action open-sidebar-tab; on an older library the button is absent). Above the links, in the same card (nextcloud-vue record-list sections), the users and groups that can open the case, as DqCaseParties draws them first: OpenRegister's grants list for the case (openregister an-object-lists-its-grants-with-their-origin), one row per principal and origin, with the initials (a group's on the info tone, as the board draws WI and JZ), the name, and where the access came from written from origin, matchedOn, role and sharedBy (meta.cases). The background service is hidden by id. OpenRegister answers only for a caller the case's readGrants rule admits (register.d/99-case-grants-read.json: the assignee), the owner, an administrator or a grant_manage holder; anyone else reads the refusal text. Board rows \"Team Woo en informatie · via het zaaktype\" and \"Juridische zaken · gedeeld door Pieter Jansen\"; dossiq change case-access-card-lists-team-and-group-grants. On a library without sections the card shows neither list.",
 						"headerActions": [
 							{
 								"label": "Share",
@@ -6838,10 +7053,10 @@
 									"avatar": {
 										"text": "{principal.displayName}",
 										"size": 32,
-										"icon": {
+										"tone": {
 											"field": "principal.type",
 											"map": {
-												"group": "AccountGroup"
+												"group": "info"
 											}
 										}
 									},
@@ -7145,7 +7360,8 @@
 										"field": "principal.id",
 										"op": "in",
 										"value": [
-											"dossiq-background-service"
+											"dossiq-background-service",
+											"__system__"
 										]
 									},
 									"emptyText": "Nobody else has access to this case",
@@ -7222,7 +7438,7 @@
 									"errorText": "Only the people this case is assigned to can see its links"
 								}
 							],
-							"footnote": "Whoever reads the BSN or another sensitive field is recorded in the processing log."
+							"footnote": "Whoever reads the BSN or another sensitive field is recorded in the processing log. A refused change comes from OpenRegister: Dossiq has no access rules of its own, not on a sub-case either."
 						}
 					},
 					{
@@ -7258,6 +7474,33 @@
 							"revokeLabel": "Revoke",
 							"listLabel": "Shares of this case",
 							"emptyText": "Nothing of this case is shared outside the organisation."
+						}
+					},
+					{
+						"id": "case-split-reference",
+						"type": "banner",
+						"title": "Split",
+						"_note": "case-management REQ-CM-50 'the original SHALL show a reference to what moved': on a case that was split, the Related tab opens on the one line the split wrote (splitNote, CaseSplitPlan::noteFor) and a link to the new case (splitInto). Decided on the record alone, so the record is the banner's subject; a case never split draws nothing.",
+						"content": {
+							"variant": "info",
+							"icon": "CallSplit",
+							"lead": "Part of this case moved.",
+							"text": "{subject.splitNote}",
+							"visibleWhen": {
+								"field": "splitNote",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open the new case",
+									"route": {
+										"name": "CaseDetail",
+										"params": {
+											"id": "@subject.splitInto"
+										}
+									}
+								}
+							]
 						}
 					},
 					{
@@ -7651,7 +7894,14 @@
 									},
 									"objectType": {
 										"description": "",
-										"order": 1
+										"order": 1,
+										"optionsFrom": {
+											"url": "/apps/dossiq/api/case-objects/types",
+											"responsePath": "results",
+											"valueField": "value",
+											"labelField": "label",
+											"emptyText": "No object types yet. Type the object type."
+										}
 									},
 									"objectIdentification": {
 										"description": "",
@@ -8285,7 +8535,7 @@
 							"title": "Advice on the case",
 							"subtitle": "Internal and external advice on this case",
 							"icon": "CommentQuestionOutline",
-							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
+							"_note": "DqCaseDecisions Adviezen: the internal and external advice requested on this case as rows: the advisor's initials, the subject and advisor, when it was asked and when the answer is due or came in, and the status pill in tone. Herinneren posts to dossiq's remind route on an open request only (record-list rowAction endpoint; on an older nextcloud-vue the button goes through the page dispatcher and does nothing). The rows come from dossiq's case advice route, which answers from the store advice_store names (advice-onto-task 4.3), newest request first. Advies vragen in the title row opens the request form with the case filled in; the line under the list says an open request holds the case back, which the side notice says too.",
 							"headerActions": [
 								{
 									"label": "Ask for advice",
@@ -8318,14 +8568,8 @@
 								}
 							],
 							"content": {
-								"register": "dossiq",
-								"schema": "adviesAanvraag",
-								"filter": {
-									"case": "@objectId"
-								},
-								"sort": {
-									"field": "requestedAt",
-									"dir": "desc"
+								"endpointSource": {
+									"url": "/apps/dossiq/api/cases/@objectId/advice-requests"
 								},
 								"limit": 25,
 								"presentation": "rows",
@@ -8355,12 +8599,14 @@
 									"labels": {
 										"requested": "Waiting for answer",
 										"received": "Received",
-										"expired": "Expired"
+										"expired": "Expired",
+										"withdrawn": "Withdrawn"
 									},
 									"colorMap": {
 										"requested": "warning",
 										"received": "success",
-										"expired": "error"
+										"expired": "error",
+										"withdrawn": "default"
 									}
 								},
 								"rowAction": {
@@ -8373,7 +8619,8 @@
 										"field": "status",
 										"map": {
 											"received": "",
-											"expired": ""
+											"expired": "",
+											"withdrawn": ""
 										}
 									},
 									"errorText": "The reminder could not be sent"
@@ -8658,6 +8905,9 @@
 					"dso-forward",
 					"dso-collaborate",
 					"request-information",
+					"route-sign",
+					"route-sign-with-remark",
+					"route-return",
 					"remedy-lodge",
 					"start-enforcement",
 					"advice-from-decision-table",
@@ -8829,10 +9079,89 @@
 						"sizeToContent": true
 					},
 					{
+						"id": "22",
+						"widgetId": "my-complaints",
+						"gridX": 0,
+						"gridY": 28,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"clear": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "23",
+						"widgetId": "milestone-figures",
+						"gridX": 6,
+						"gridY": 28,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Milestone analysis",
+							"route": "ProcessMiningDashboard",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "24",
+						"widgetId": "milestone-progress",
+						"gridX": 6,
+						"gridY": 30,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "25",
+						"widgetId": "advice-figures",
+						"gridX": 0,
+						"gridY": 34,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": true,
+						"headerLink": {
+							"label": "To the advice inbox",
+							"route": "AdviceInbox",
+							"placement": "title"
+						}
+					},
+					{
+						"id": "26",
+						"widgetId": "advice-nearest",
+						"gridX": 0,
+						"gridY": 36,
+						"gridWidth": 6,
+						"gridHeight": 4,
+						"showTitle": false,
+						"sizeToContent": true
+					},
+					{
+						"id": "27",
+						"widgetId": "advice-bodies",
+						"gridX": 6,
+						"gridY": 34,
+						"gridWidth": 6,
+						"gridHeight": 6,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
+						"id": "28",
+						"widgetId": "advice-bottleneck",
+						"gridX": 0,
+						"gridY": 40,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"showTitle": true,
+						"sizeToContent": true
+					},
+					{
 						"id": "16",
 						"widgetId": "layout-note",
 						"gridX": 0,
-						"gridY": 28,
+						"gridY": 42,
 						"gridWidth": 12,
 						"gridHeight": 1,
 						"showTitle": false,
@@ -8933,9 +9262,9 @@
 						}
 					},
 					"kpi-overdue": {
-						"title": "Overdue",
+						"title": "Late",
 						"content": {
-							"label": "Overdue",
+							"label": "Late",
 							"caption": "action needed",
 							"route": {
 								"name": "Cases",
@@ -8977,7 +9306,27 @@
 							"endpointSource": {
 								"url": "/apps/dossiq/api/dashboard/kpis"
 							},
-							"valueField": "slaCompliance"
+							"valueField": "slaCompliance",
+							"_emptyTextNote": "DASH-012c: with no closed case that had a deadline the figure is null; the tile says No data, never 0%.",
+							"emptyText": "No data",
+							"_variantWhenNote": "DASH-012a: green from 80%, yellow from 60%, red below; first match wins. A null figure (No data) matches no rule and stays untinted.",
+							"variantWhen": [
+								{
+									"op": "gte",
+									"value": 80,
+									"variant": "success"
+								},
+								{
+									"op": "gte",
+									"value": 60,
+									"variant": "warning"
+								},
+								{
+									"op": "lt",
+									"value": 60,
+									"variant": "error"
+								}
+							]
 						}
 					},
 					"cases-by-status": {
@@ -9495,7 +9844,19 @@
 				"_realtimeNote": "DqWorkBoard: while the board view is open, a change someone else made to a case shows \"Zojuist bijgewerkt door Anouk Bakker\" with what changed, and the board reads again (nextcloud-vue CnRealtimeToast). It polls dossiq's GET /api/cases/changes every 15 seconds, which names only cases the reader may open and never the reader's own changes.",
 				"quickFilterMaxVisible": 3,
 				"_quickFilterMaxVisibleNote": "Ruben, 23 Oct: the board's first three views stand on the row (Alles, Mijn zaken, Termijn deze week); the others, with their counts, sit behind the More chip (DqCases, DqWorkBoard, DqCasesMap, DqCasesSort).",
-				"folderSidebar": null,
+				"folderSidebar": {
+					"source": "register",
+					"register": "dossiq",
+					"schema": "caseType",
+					"idField": "@self.id",
+					"nameField": "title",
+					"filterField": "caseType",
+					"pane": false,
+					"fieldColumns": {
+						"element": "properties"
+					}
+				},
+				"_folderSidebarNote": "DqZaken (dossiq#5321): the boards draw no folder pane, so the pane is off (`pane: false`), but the case type scope stays. Choosing one case type under Filter, Case type switches the list to that type's own x-index columns and title and shows the field filters of its filterable fields; removing the Case type chip brings the standard columns back and hides the field filters. Needs nextcloud-vue with a pane-less scope that follows the list's filter (nextcloud-vue#3377).",
 				"_mapConfigNote": "DqCasesMap: the map with a numbered list beside it, the rows without a place counted under the list with a way to the table (mapConfig.list). The rest of the map declaration is the full profile's; an overlay replaces a config key whole, so it is restated here. The line under each title is the case's address and number (`caseAddress` reads the case's first case-location; a case without one shows its number only), and the pills name the case type and the status, the status pill in its status type's colour (`resolve.colorField`). Markers take their status type's colour as in the full profile. The header counts the cases with an address (\"· 5 met een adres op de kaart\"), so no count line sits under the map as well (`count` is left out). `plotAll` is left out on purpose: the map shows the current page, so the numbered list stays a page long.",
 				"mapConfig": {
 					"geoField": "geometry",
@@ -9583,10 +9944,11 @@
 						}
 					}
 				},
+				"_columnWidthsNote": "DqCases at 1440px (pixel pass 7 Dec 2026): the board's widths, with two shifts measured on live. Status is 145 so 'In behandeling' reads whole (at 133 the pill was cut to 'In behandeling' minus 24px) and Case handler is 161 so the header and 'Pieter Jansen' are not cut (4px short at 157). Case gives the 16px (248 -> 232): its title wraps anyway. Type keeps 172 so 'Omgevingsvergunning' does not break. The six still add up to the board's 992px.",
 				"columns": [
 					{
 						"key": "title",
-						"width": "248px",
+						"width": "232px",
 						"label": "Case",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
 						"secondary": "{identifier} · {initiatorDisplayName}"
@@ -9600,7 +9962,7 @@
 					},
 					{
 						"key": "status",
-						"width": "133px",
+						"width": "145px",
 						"label": "Status",
 						"formatter": "statusTypeName",
 						"widget": "badge",
@@ -9614,7 +9976,7 @@
 					},
 					{
 						"key": "assignee",
-						"width": "157px",
+						"width": "161px",
 						"label": "Case handler",
 						"widget": "avatar",
 						"widgetProps": {
@@ -9666,7 +10028,8 @@
 				"_countTextByViewNote": "DqWorkBoard, DqCasesMap: the line under the title says what the open view shows. The board view is not sorted by deadline but grouped by status; the map gives only the count, and nextcloud-vue adds how many of them have an address on the map. Other views keep countText (nextcloud-vue countTextByView).",
 				"countTextByView": {
 					"board": "{shown} of {total} open cases in your teams · board view by status",
-					"map": "{shown} of {total} open cases in your teams"
+					"map": "{shown} of {total} open cases in your teams",
+					"cards": "{shown} of {total} open cases in your teams · sorted by deadline, ascending"
 				},
 				"footerNote": "click a column header to sort · 20 per page",
 				"footerNoteByView": {
@@ -9678,7 +10041,19 @@
 					{
 						"action": "export",
 						"label": "Download",
-						"icon": "TrayArrowDown"
+						"icon": "TrayArrowDown",
+						"menu": [
+							{
+								"format": "csv",
+								"label": "CSV",
+								"description": "The cases as filtered, for any spreadsheet or import"
+							},
+							{
+								"format": "excel",
+								"label": "Excel",
+								"description": "The cases as filtered, as a workbook"
+							}
+						]
 					},
 					{
 						"action": "actions-menu",
@@ -9757,8 +10132,9 @@
 						"icon": "Plus",
 						"formEyebrow": "All cases",
 						"formTitle": "New case",
-						"formSubtitle": "Fields marked * are required. The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
+						"formSubtitle": "Fields are required unless marked (optional). The case starts in the first status of its case type. The system fills in the receipt date and the start date itself, from the moment the request came in.",
 						"formConfirmLabel": "Create case",
+						"allowDraft": true,
 						"size": "large",
 						"columns": 2,
 						"includeFields": [
@@ -9792,7 +10168,7 @@
 							},
 							"requester": {
 								"description": "",
-								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
+								"widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "kindSwitch": { "label": "Kind of requester" }, "choiceKey": "requesterChoice", "sources": [{ "id": "person", "kind": "Person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "BRP", "title": "{displayName}", "secondary": "born {birth.date|date} · BSN {citizenServiceNumber|masked}" }, { "id": "company", "kind": "Organisation", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "CoC", "title": "{tradeName}", "secondary": "trade name {tradeName} · CoC number {kvkNumber}" }, { "id": "contact", "type": "contacts", "kind": "Contact", "label": "Contact" }],
 								"label": "Requester",
 								"order": 3
 							},
@@ -9811,7 +10187,10 @@
 								"order": 8
 							},
 							"caseType": {
+								"_note": "dossiq#5331: Case type has the first row to itself; Title and Requester share the second.",
+								"default": "@resolve:default_case_type",
 								"description": "Determines the statuses, the term and the documents",
+								"width": "full",
 								"order": 1
 							},
 							"title": {
@@ -9843,6 +10222,7 @@
 						"schema": "case",
 						"createOverride": "caseCreateWithDuplicateCheck",
 						"layoutFrom": { "key": "caseType", "handler": "caseTypeServedLayout" },
+						"draftFrom": { "key": "caseType", "handler": "caseTypeServedDraft" },
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
@@ -9925,9 +10305,9 @@
 				"columns": [
 					{
 						"key": "title",
-						"width": "150px",
 						"label": "Task",
-						"cellClass": "cn-cell--strong cn-cell--wrap"
+						"cellClass": "cn-cell--strong cn-cell--wrap",
+						"_widthNote": "dossiq#5395: Task has no width, so it is the one column that takes the table's spare width (nextcloud-vue titleTakesRest). At 1440 it comes out at the board's 150px; on a wider screen the titles get the room instead of the handler, so they stop breaking inside a word."
 					},
 					{
 						"key": "subjectLabel",
@@ -9989,7 +10369,8 @@
 					},
 					{
 						"key": "dueAt",
-						"width": "133px",
+						"width": "153px",
+						"_widthNote": "DqTasks draws Deadline at 133px with 'Vrijdag 9 okt' as its longest value; a Dutch deadline this week can read 'Donderdag 10 dec' or 'Woensdag 16 dec', 20px more, and was cut at 133 (pixel pass 7 Dec 2026). The handler column, which took the rest, gave the 20px; Prioriteit stays where the board puts it.",
 						"label": "Task deadline",
 						"sortable": true,
 						"widget": "date",
@@ -10010,6 +10391,8 @@
 					},
 					{
 						"key": "assignee",
+						"width": "191px",
+						"_widthNote": "dossiq#5395: the handler keeps the width it has on the board at 1440 (the 1118px table less the other columns) and no longer takes every spare pixel on a wide screen.",
 						"label": "Case handler",
 						"widget": "avatar",
 						"widgetProps": {
@@ -10031,12 +10414,15 @@
 						"showCount": true
 					},
 					"Unclaimed": {
+						"label": "Not claimed",
 						"showCount": true
 					},
 					"Closed": {
+						"label": "Finished",
 						"showCount": true
 					},
 					"Overdue": {
+						"label": "Late",
 						"showCount": true
 					},
 					"Deadline this week": {
@@ -10168,8 +10554,7 @@
 				"folderSidebar": null,
 				"showTitle": true,
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "{total} case types · {count:shipped} shipped, {count:own} own",
 				"_headerMetaCountsNote": "DqCaseTypes: \"14 zaaktypen · 9 meegeleverd, 5 eigen\". Shipped are the case types dossiq delivered (owner __system__, as the Shipped lens), own the rest; current versions only, as every lens.",
@@ -10259,9 +10644,9 @@
 					{
 						"key": "title",
 						"label": "Case type",
-						"width": "439px",
+						"width": "415px",
 						"cellClass": "cn-cell--strong cn-cell--wrap",
-						"_cellClassNote": "DqCaseTypes draws this column 439px wide and prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
+						"_cellClassNote": "DqCaseTypes draws this column 439px wide; live takes 423px, because the live table is 1102px against the board's 1119 and the other columns carry the board's widths, so at 439 the table ran 15px past its card and the row menu touched the edge. It prints the whole name and its subline, wrapping only where they are still too long. Without a width the board look's fixed table gave it 18% and spread the rest over the sized columns, so names and sublines were cut ('Omgevingsvergunning bouwactivi...', 'Meegeleverd · Omgevi...'; vth-cases-run-end-to-end 4.3).",
 						"secondary": "{@self.owner} · {subject} · {own.openCases}",
 						"_secondaryNote": "DqCaseTypes: \"Meegeleverd · Omgevingsvergunning · 19 lopende zaken\" under a case type dossiq shipped (owner __system__, as the Shipped lens), \"Eigen zaaktype · ...\" under one an organisation made. The open cases are counted over the rows in one request (nextcloud-vue secondaryRefs `self: true`); a count that cannot be read leaves the line without it.",
 						"secondaryLabels": {
@@ -10340,7 +10725,8 @@
 					{
 						"key": "isDraft",
 						"label": "Status",
-						"width": "130px",
+						"width": "138px",
+						"_widthNote": "DqCaseTypes draws Status at 131px: its Fira Sans fits the 'Gepubliceerd' pill with nothing to spare, and a wider body font (Inter, the default without a house style) cut it by 6px (pixel pass 7 Dec 2026). 138, the 8px from the name column.",
 						"formatter": "draftState",
 						"widget": "badge",
 						"widgetProps": {
@@ -10394,6 +10780,12 @@
 							}
 						},
 						"showCount": true
+					},
+					{
+						"label": "All versions",
+						"_note": "Every version, replaced ones too (their status reads Replaced), as the full profile and board DqCaseTypes offer it: the older versions are what an auditor asking which rules governed a case last March needs (dossiq #5833).",
+						"filter": {},
+						"showCount": true
 					}
 				]
 			}
@@ -10405,8 +10797,7 @@
 				"showTypeEyebrow": false,
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Case types",
@@ -10430,11 +10821,22 @@
 					}
 				},
 				"headerMeta": "last changed {_lastChange.created|date} by {_lastChange.userName}",
+				"_headerMetaWhenNote": "DqCaseTypeOverview, DqCaseTypeFields, DqCaseTypeStatuses, DqCaseTypeRules and DqCaseTypePriority: a case type derived from a parent says so where the others say who changed them last ('erft van Omgevingsvergunning (moedertype)'). caseTypeName is this app's reactive formatter (src/services/formatters.js), handed to the header line by nextcloud-vue's cnFormatters; the line is empty until the parent's name has loaded.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "parentCaseType",
+							"op": "notEmpty"
+						},
+						"text": "inherits from {parentCaseType|caseTypeName} (parent type)"
+					}
+				],
 				"headerMetaLastChange": true,
 				"quickActions": [
 					"case-type-export"
 				],
 				"actionsMenu": {
+					"showMarkUnread": false,
 					"showRefresh": false,
 					"showHelpLinks": false,
 					"label": "More"
@@ -10445,7 +10847,7 @@
 						"id": "side-case-type-versions",
 						"type": "record-list",
 						"title": "Versions",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"register": "dossiq",
 							"schema": "caseType",
@@ -10459,12 +10861,13 @@
 							"limit": 5,
 							"presentation": "rows",
 							"title": "Version {version}",
-							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version.",
+							"_metaNote": "A draft has no running cases (cases start on a published version), so its line is only when it changed, as DqCaseTypeOverview draws it; a published version reads its date and its running cases. A template with an empty token empties itself, so the first alternative only fills for a published version with a valid-from date. The shipped case types are stored published without validFrom, so the last alternative keeps their running cases on the line (dossiq #5841); the count is always filled, so it comes after the draft line, and a draft (which has no running cases) reads its change date first.",
 							"meta": {
 								"parts": [
 									[
 										"{validFrom|date} · {runningCases}",
-										"Draft, changed {versionDate|date}"
+										"Draft, changed {versionDate|date}",
+										"{runningCases}"
 									]
 								]
 							},
@@ -10546,7 +10949,7 @@
 						"type": "facts",
 						"title": "Data",
 						"titleTone": "side",
-						"tabs": ["overview", "statuses", "phases", "rules", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
+						"tabs": ["overview", "statuses", "phases", "rules", "priority", "rights", "privacy", "translations", "versions", "portal", "properties", "history"],
 						"content": {
 							"fields": [
 								{
@@ -10638,6 +11041,7 @@
 									"as": "pill",
 									"path": "colour",
 									"template": "{title}",
+									"iconPath": "icon",
 									"variantMap": {
 										"red": "error",
 										"red-light": "error",
@@ -10691,22 +11095,29 @@
 						"id": "side-case-type-choice-list",
 						"type": "field-list",
 						"title": "Pick list: {name|fieldTitle}",
-						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
+						"_note": "DqCaseTypeFields Keuzelijst: the options of the field selected in the Fields table, or of its first field with a choice list (nextcloud-vue side-card-follows-row). It follows a field with its own options or one whose options come from an OpenRegister concept scheme (Bron van de opties: Begrippenlijst), any of the two (nextcloud-vue follows-when-any-of). The options live on that field's own propertyDefinition record, so the card follows the table's selected row and saves to it.",
 						"tabs": ["fields"],
 						"follows": {
 							"widget": "case-type-fields-editor",
 							"register": "dossiq",
 							"schema": "propertyDefinition",
-							"when": {
-								"field": "enumValues",
-								"op": "notEmpty"
-							}
+							"when": [
+								{
+									"field": "enumValues",
+									"op": "notEmpty"
+								},
+								{
+									"field": "conceptScheme",
+									"op": "notEmpty"
+								}
+							]
 						},
 						"content": {
 							"field": "enumValues",
 							"variant": "options",
 							"code": {
-								"field": "enumCodes"
+								"field": "enumCodes",
+								"editable": true
 							},
 							"add": {
 								"label": "Add option",
@@ -10725,7 +11136,27 @@
 							"remove": {
 								"label": "Remove"
 							},
-							"emptyText": "This field has no options yet"
+							"emptyText": "This field has no options yet",
+							"source": {
+								"field": "conceptScheme",
+								"label": "Source of the options",
+								"ownLabel": "Own list",
+								"schemeOptionLabel": "Concept list",
+								"schemeLabel": "Concept scheme",
+								"hint": "With Concept list the options come from a concept scheme in OpenRegister; the pick list on the case form then offers its concepts.",
+								"winsText": "This field names a concept scheme and carries its own list. The scheme wins and the typed choices are ignored.",
+								"schemes": {
+									"url": "/apps/openregister/api/objects/vocabulary/conceptScheme?_limit=200",
+									"path": "results",
+									"valuePath": "uri",
+									"labelPath": "title"
+								},
+								"concepts": {
+									"url": "/apps/openregister/api/vocabulary/options?scheme={value}",
+									"path": "results",
+									"codePath": "notation"
+								}
+							}
 						}
 					},
 					{
@@ -10837,6 +11268,8 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 24,
+						"sizeToContent": true,
+						"_sizeNote": "dossiq#6399: the tabs take the open tab's height. With gridHeight alone the block was 24 rows (1920px) on every tab, so at 1024px, where the side cards go under the tabs, about 560px of blank page sat above them on Fields, and a tab taller than 1920px was cut off. gridHeight stays as the first paint's guess.",
 						"showTitle": false
 					}
 				]
@@ -10849,6 +11282,11 @@
 						"title": "Case type parts",
 						"icon": "ViewDashboard",
 						"content": {
+							"_actionsNote": "dossiq#6339: the strip's Actions menu holds the overflow tabs and the open panel's own items, without Refresh and the help links, the same choice as the page's More menu (actionsMenu.showHelpLinks false). showReportBug needs nextcloud-vue with CnTabsWidget showReportBug; before that it is ignored and Report a bug stays.",
+							"showRefresh": false,
+							"showRequestFeature": false,
+							"showDocumentation": false,
+							"showReportBug": false,
 							"ariaLabel": "Case type parts",
 							"tabs": [
 								{
@@ -10891,6 +11329,7 @@
 										"case-type-fields-editor",
 										"case-type-field-rules",
 										"case-type-forms-receipt",
+										"case-type-bound-forms",
 										"case-type-package"
 									],
 									"countFrom": {
@@ -10928,6 +11367,10 @@
 										"case-type-variants",
 										"case-type-terms-written",
 										"case-type-messages",
+										"case-type-advice-types",
+										"case-type-handling",
+										"case-type-portal-reach",
+										"case-type-reusable-steps",
 										"case-type-milestones"
 									],
 									"countFrom": {
@@ -10947,10 +11390,20 @@
 									"id": "rules",
 									"label": "Rules",
 									"widgetIds": [
-										"case-type-rule-rows",
-										"case-type-rules"
+										"case-type-rules",
+										"case-type-close-after-silence"
 									],
 									"countField": "rules"
+								},
+								{
+									"id": "priority",
+									"label": "Priority",
+									"widgetIds": [
+										"case-type-priority-matrix",
+										"case-type-priority-defaults",
+										"case-type-priority-raise",
+										"case-type-priority-levels"
+									]
 								},
 								{
 									"id": "rights",
@@ -11024,6 +11477,175 @@
 						}
 					},
 					{
+						"id": "case-type-priority-matrix",
+						"type": "field-list",
+						"title": "Priority from impact and urgency",
+						"subtitle": "A handler records how much a case matters and how soon. The priority follows from this matrix; nobody types it in.",
+						"_note": "DqCaseTypePriority Eigen matrix: caseType.priorityMatrix, the cells this case type declares on top of the instance matrix (CasePriorityService::matrixFor). A cell not listed answers from the instance default. Urgency keeps the model's three levels (low/medium/high); the board's fourth column 'Direct' is not in the model (DECISION dossiq-5 7 Dec).",
+						"content": {
+							"field": "priorityMatrix",
+							"variant": "table",
+							"lead": "Declare only the cells that differ from the instance matrix. A cell you leave out takes the instance value.",
+							"columns": [
+								{
+									"header": "Impact",
+									"path": "impact",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Urgency",
+									"path": "urgency",
+									"map": {
+										"low": "Low",
+										"medium": "Medium",
+										"high": "High"
+									}
+								},
+								{
+									"header": "Priority",
+									"path": "priority",
+									"pill": true,
+									"map": {
+										"low": "Low",
+										"normal": "Normal",
+										"high": "High",
+										"urgent": "Urgent"
+									},
+									"variantMap": {
+										"low": "default",
+										"normal": "info",
+										"high": "warning",
+										"urgent": "error"
+									}
+								}
+							],
+							"add": {
+								"label": "Add a cell",
+								"trigger": "button",
+								"placement": "title",
+								"fields": [
+									{
+										"key": "impact",
+										"label": "Impact",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "urgency",
+										"label": "Urgency",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "medium", "label": "Medium" },
+											{ "value": "high", "label": "High" }
+										]
+									},
+									{
+										"key": "priority",
+										"label": "Priority",
+										"type": "select",
+										"required": true,
+										"options": [
+											{ "value": "low", "label": "Low" },
+											{ "value": "normal", "label": "Normal" },
+											{ "value": "high", "label": "High" },
+											{ "value": "urgent", "label": "Urgent" }
+										]
+									}
+								]
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"emptyText": "This case type uses the instance matrix."
+						}
+					},
+					{
+						"id": "case-type-close-after-silence",
+						"type": "data",
+						"title": "Close after silence",
+						"_note": "DqZaaktypeRegels, bottom of the Rules tab (#6418): caseType.autoCloseOnSilence, autoCloseAfterSilenceDays and autoCloseWarningDays, read by LifecycleCaseTypeRules and the nightly AutoCloseOnSilenceJob. REQ-LIFE-04: off by default, and a period on its own does not switch it on. Read only on a published version through the schema's x-openregister-readonly-when on isDraft, like the rules above it.",
+						"content": {
+							"title": "Close after silence",
+							"columns": 1,
+							"include": [
+								"autoCloseOnSilence",
+								"autoCloseAfterSilenceDays",
+								"autoCloseWarningDays"
+							],
+							"overrides": {
+								"autoCloseOnSilence": {
+									"label": "Close after silence"
+								},
+								"autoCloseAfterSilenceDays": {
+									"label": "Period without activity, in days"
+								},
+								"autoCloseWarningDays": {
+									"label": "Warning to the applicant, days before closing"
+								}
+							},
+							"hideEmpty": false,
+							"footnote": "Only while the switch is on: a period without the switch closes nothing. The background service closes the case, and the history records the case type as having done it."
+						}
+					},
+					{
+						"id": "case-type-priority-defaults",
+						"type": "data",
+						"title": "Default at creation",
+						"subtitle": "A case without impact and urgency, for example from an intake channel, gets these values.",
+						"_note": "DqCaseTypePriority Standaard bij aanmaken: caseType.defaultImpact and defaultUrgency (CasePriorityService::defaultsFor; empty means medium).",
+						"content": {
+							"title": "Default at creation",
+							"columns": 2,
+							"include": [
+								"defaultImpact",
+								"defaultUrgency"
+							],
+							"hideEmpty": false
+						}
+					},
+					{
+						"id": "case-type-priority-raise",
+						"type": "facts",
+						"title": "Raise as the term nears",
+						"_note": "DqCaseTypePriority Verhogen als de termijn nadert: the declared term-raise rule (lib/Settings/priority_raise_rule.json, run by OpenRegister) in words from GET /api/priority/raise-rule. Instance-wide and read only: the rule is a declaration, not per case type.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "rows",
+							"emptyWhen": "empty",
+							"footnote": "A rule only raises the priority, never lowers it. An extended term leaves a raised case where it is. OpenRegister runs the rule on every save and every night.",
+							"emptyText": "No rule raises the priority."
+						}
+					},
+					{
+						"id": "case-type-priority-levels",
+						"type": "facts",
+						"title": "Priorities, order and colour",
+						"_note": "DqCaseTypePriority Prioriteiten, volgorde en kleur: the instance's priorities in queue order with their palette colour (CasePriorityService::PRIORITY_ORDER / PRIORITY_COLOURS), from the same GET /api/priority/raise-rule. Read only: it holds for the whole instance.",
+						"content": {
+							"source": {
+								"url": "/apps/dossiq/api/priority/raise-rule"
+							},
+							"fields": [],
+							"rowsPath": "levels",
+							"footnote": "Holds for the whole instance. The order sorts the work queue; the colour is a theme token, never a hex value."
+						}
+					},
+					{
 						"id": "case-type-milestones",
 						"type": "record-list",
 						"title": "Milestones of this case type",
@@ -11066,10 +11688,45 @@
 						}
 					},
 					{
+						"id": "case-type-bound-forms",
+						"type": "record-list",
+						"title": "Forms that open this case type",
+						"subtitle": "Forms of other apps that make a case of this type, and whether their mapping still fits",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst (case-type-bound-forms): the bound forms with their mapping state, from GET /api/case-types/{id}/bound-forms over BoundFormsCheck::boundForms, the same forms publishing re-checks. A form whose mapping fits reads how many fields it maps; a broken one reads its first finding and carries the finding's code as its pill, as the board draws required-unmapped.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/bound-forms",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{title}",
+							"meta": "{summary}",
+							"pill": {
+								"cases": [
+									{
+										"when": {
+											"field": "fits",
+											"op": "eq",
+											"value": true
+										},
+										"label": "Mapping fits",
+										"variant": "success"
+									}
+								],
+								"label": "{problem}",
+								"variant": "error"
+							},
+							"limit": 50,
+							"footnote": "Publishing is refused for a form whose owning app says refuse; otherwise the case type is saved, the form is unpublished and its author is told.",
+							"emptyText": "No form of another app opens this case type"
+						}
+					},
+					{
 						"id": "case-type-forms-receipt",
 						"type": "facts",
 						"title": "Forms and receipt",
-						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The list of bound forms with their mapping state waits for an endpoint over IntakeFormBindingCheck.",
+						"_note": "DqCaseTypeFields Formulieren en ontvangst: what the case type already declares (intakeFormRef, acknowledgement). The bound forms with their mapping state are the next card, case-type-bound-forms.",
 						"content": {
 							"headerPill": { "text": "Checked on publishing", "variant": "info" },
 							"hideEmpty": false,
@@ -11123,8 +11780,8 @@
 								"label": "Add rule",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rules"
+									"type": "open-tab",
+									"tab": "rules"
 								}
 							}
 						],
@@ -11142,8 +11799,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#statuses"
+									"type": "open-tab",
+									"tab": "statuses"
 								}
 							}
 						],
@@ -11204,8 +11861,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#rights"
+									"type": "open-tab",
+									"tab": "rights"
 								}
 							}
 						],
@@ -11548,8 +12205,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#translations"
+									"type": "open-tab",
+									"tab": "translations"
 								}
 							}
 						],
@@ -11622,6 +12279,26 @@
 									"label": "Edit in the flow",
 									"icon": "Pencil",
 									"target": "/settings/case-types/@objectId/flow"
+								},
+								{
+									"id": "case-type-task-save-as-reusable",
+									"type": "api-call",
+									"label": "Save as reusable",
+									"icon": "ShapeOutline",
+									"method": "POST",
+									"url": "/apps/dossiq/api/starter/case-types/@objectId/steps",
+									"payload": {
+										"name": "@item.title",
+										"description": "@item.description",
+										"leadTimeDays": "@item.leadTimeDays",
+										"assigneeRole": "@item.roleName"
+									},
+									"adminOnly": true,
+									"confirm": true,
+									"confirmTitle": "Save as reusable",
+									"confirmMessage": "The step is saved once and this case type refers to it. Other case types can use it too; a change to it reaches all of them.",
+									"successMessage": "The step is saved as reusable.",
+									"errorMessage": "The step was not saved as reusable."
 								}
 							],
 							"itemActionsMenu": true,
@@ -11646,12 +12323,330 @@
 						}
 					},
 					{
+						"id": "case-type-advice-types",
+						"type": "field-list",
+						"title": "Advice on this case type",
+						"subtitle": "Which advice requests a case of this type knows. A mandatory advice is requested by dossiq as soon as the case is received.",
+						"_note": "DqCaseType Fasen en taken, Adviezen bij dit zaaktype (case-type-advice-types): caseType.adviceTypes, declared in lib/Settings/register.d/93-case-type-advice-types.json. A mandatory entry is placed on every received case of the type by MandatoryAdviceOnReceiptListener and MandatoryAdviceJob, and as a mandatory consultation it holds the step to the decision until its advice is in (consultation-management).",
+						"content": {
+							"field": "adviceTypes",
+							"key": "name",
+							"variant": "table",
+							"columns": [
+								{
+									"header": "Advice type",
+									"path": "name",
+									"strong": true
+								},
+								{
+									"header": "Mandatory",
+									"path": "mandatory",
+									"pill": true,
+									"map": {
+										"true": "Mandatory",
+										"false": "Optional"
+									},
+									"variantMap": {
+										"true": "warning",
+										"false": "default"
+									}
+								},
+								{
+									"header": "Default advisor",
+									"path": "advisoryBody",
+									"labelsFrom": "advisoryBody"
+								},
+								{
+									"header": "Default term",
+									"path": "defaultTerm",
+									"labelsFrom": "defaultTerm"
+								}
+							],
+							"add": {
+								"label": "Add an advice type",
+								"trigger": "button",
+								"placement": "title",
+								"unique": true,
+								"fields": [
+									{
+										"key": "name",
+										"label": "Advice type",
+										"required": true
+									},
+									{
+										"key": "mandatory",
+										"label": "Mandatory",
+										"type": "checkbox"
+									},
+									{
+										"key": "advisoryBody",
+										"label": "Default advisor",
+										"type": "select",
+										"optionsSource": {
+											"url": "/apps/openregister/api/objects/dossiq/advisoryBody?_limit=500",
+											"path": "results"
+										}
+									},
+									{
+										"key": "defaultTerm",
+										"label": "Default term",
+										"type": "select",
+										"options": [
+											{
+												"value": "P1W",
+												"label": "1 week"
+											},
+											{
+												"value": "P2W",
+												"label": "2 weeks"
+											},
+											{
+												"value": "P3W",
+												"label": "3 weeks"
+											},
+											{
+												"value": "P4W",
+												"label": "4 weeks"
+											},
+											{
+												"value": "P5W",
+												"label": "5 weeks"
+											},
+											{
+												"value": "P6W",
+												"label": "6 weeks"
+											},
+											{
+												"value": "P8W",
+												"label": "8 weeks"
+											},
+											{
+												"value": "P10W",
+												"label": "10 weeks"
+											},
+											{
+												"value": "P12W",
+												"label": "12 weeks"
+											}
+										]
+									}
+								],
+								"defaults": {
+									"mandatory": false
+								}
+							},
+							"edit": true,
+							"remove": {
+								"label": "Remove"
+							},
+							"hint": "While a mandatory advice is open, the step to the decision is refused. An optional advice that was never requested holds nothing up.",
+							"emptyText": "This case type knows no advice requests yet"
+						}
+					},
+					{
+						"id": "case-type-handling",
+						"type": "facts",
+						"title": "How a case is handled",
+						"subtitle": "The case type carries its own switches. Whoever acts on them reads them here; nobody keeps a copy of their own.",
+						"_note": "DqCaseType Fasen en taken, Afhandeling (case-type-phases-tab-cards): the handling block from GET /api/case-types/{id}/handling, read through CaseTypeHandling, the one reader, so a case type that still keeps the legacy defaultAssignee shows that handler, not an empty row. Edit opens the page's Edit dialog, which carries the five handling fields (#5839). A switch nothing reads is listed with the publish refusal it causes (unreadSwitches, hidden while empty).",
+						"headerActions": [
+							{
+								"label": "Edit",
+								"icon": "Pencil",
+								"action": {
+									"type": "edit-record"
+								}
+							}
+						],
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/handling"
+							},
+							"fields": [
+								{
+									"label": "Handling group",
+									"path": "defaultGroup",
+									"format": "group",
+									"emptyValue": "No group named"
+								},
+								{
+									"label": "Falls to",
+									"path": "defaultHandler",
+									"format": "user",
+									"emptyValue": "Nobody: the group picks it up from the queue"
+								},
+								{
+									"label": "Automatic messages",
+									"path": "automaticMessages",
+									"format": "list",
+									"map": {
+										"ontvangstbevestiging": "Case received",
+										"extension": "Term extended",
+										"ingebrekestelling-receipt": "Notice of default received",
+										"dwangsom-payment": "Penalty payment",
+										"hersteltermijn-request": "Additional information needed",
+										"hersteltermijn-reminder": "Reminder of additional information",
+										"doorzending": "Forwarded",
+										"niet-ontvankelijk": "Not admissible",
+										"status-changed": "Status changed",
+										"decision-made": "Decision made"
+									},
+									"emptyValue": "None"
+								},
+								{
+									"label": "Intake screen",
+									"path": "intakeScreen",
+									"emptyValue": "The standard intake screen",
+									"note": {
+										"parts": [
+											{
+												"text": "A new case of this type opens this screen"
+											}
+										]
+									}
+								},
+								{
+									"label": "Switches nothing reads",
+									"path": "unreadSwitches",
+									"format": "list"
+								}
+							],
+							"notice": {
+								"text": "Publishing is refused: nothing reads the switches named above. Remove them in Edit, or add the step that reads them.",
+								"variant": "error",
+								"visibleWhen": {
+									"field": "unreadSwitches",
+									"op": "notEmpty"
+								}
+							},
+							"emptyText": "This case type names no handling yet"
+						}
+					},
+					{
+						"id": "case-type-portal-reach",
+						"type": "facts",
+						"title": "Reachable in the portal",
+						"subtitle": "Who sees cases of this type in the portal; the portal reads this from the case type",
+						"_note": "DqCaseType Fasen en taken, Bereikbaar in het portaal (case-type-phases-tab-cards): read from the case type's portalIdentityKind (75-portal-case-declarations). An account (DigiD for a resident, eHerkenning for an organisation) always reaches the case; a case number with an e-mail address only once the type allows reference, which no shipped type does because portaliq does not check the address yet. The three when-rows say 'reference allowed', 'not set' and 'account only': visibleWhen has no negation.",
+						"content": {
+							"fields": [
+								{
+									"label": "With DigiD",
+									"parts": [
+										{
+											"text": "The applicant with the BSN on the case"
+										}
+									]
+								},
+								{
+									"label": "With eHerkenning",
+									"parts": [
+										{
+											"text": "The organisation with the KvK number on the case"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "contains",
+										"value": "reference"
+									},
+									"parts": [
+										{
+											"text": "Allowed"
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "empty"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								},
+								{
+									"label": "With a case number and an e-mail address",
+									"when": {
+										"field": "portalIdentityKind",
+										"op": "eq",
+										"value": "account"
+									},
+									"parts": [
+										{
+											"text": "Available once the portal checks the address against the case."
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "case-type-reusable-steps",
+						"type": "record-list",
+						"title": "Reusable steps",
+						"subtitle": "A step that runs in several case types; a change reaches all of them",
+						"_note": "DqCaseType Fasen en taken, Herbruikbare stappen (case-type-phases-tab-cards): the steps the case type references (caseType.reusableSteps) from GET /api/case-types/{id}/reusable-steps, each with a line naming who else uses it and the count as a pill. The users are read from every case type, which no declared list can join.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/dossiq/api/case-types/@objectId/reusable-steps",
+								"responsePath": "items"
+							},
+							"presentation": "rows",
+							"strongTitle": true,
+							"title": "{name}",
+							"meta": "{summary}",
+							"pill": {
+								"field": "usage",
+								"variant": "default"
+							},
+							"limit": 50,
+							"footnote": "Save as reusable sits in every task's menu under Phases and tasks. Edit or delete a reusable step under Settings, Reusable steps; a step still in use is not deleted.",
+							"emptyText": "This case type uses no reusable steps"
+						}
+					},
+					{
 						"id": "case-type-results",
 						"type": "object-list",
 						"title": "Results",
 						"subtitle": "How a case ends, and what happens to the file afterwards",
 						"content": {
 							"addLabel": "Add result",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"archivalAction",
+								"archivalPeriod"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"archivalAction": {
+									"order": 30,
+									"label": "Archival action",
+									"enumLabels": {
+										"bewaren": "Retain",
+										"vernietigen": "Destroy",
+										"blijvend_bewaren": "Retain permanently"
+									}
+								},
+								"archivalPeriod": {
+									"order": 40,
+									"label": "Archival period",
+									"widget": "duration"
+								}
+							},
 							"register": "dossiq",
 							"schema": "resultType",
 							"filter": {
@@ -11692,16 +12687,8 @@
 							],
 							"emptyText": "This case type has no results yet",
 							"rowRoute": "ResultTypeDetail",
-							"rowActions": [
-								{
-									"id": "case-type-results-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"_deletableNote": "Delete through the list's own `deletable` (as on the Statuses card), not an `object-op` row action: the object-op path reads a refusal as a bare false and toasts 'The delete failed', so a result type cases use was refused without saying why. `deletable` toasts the server's sentence ('Cannot delete result type ...: referenced by N cases', CT-07d) and offers Undo after a delete that went through.",
+							"deletable": true
 						}
 					},
 					{
@@ -11710,7 +12697,43 @@
 						"title": "Role types",
 						"subtitle": "Which roles a party on a case of this type can have. Each role type points to exactly one generic role.",
 						"content": {
-							"addLabel": "Add Role Type",
+							"addLabel": "Add role type",
+							"formIncludeFields": [
+								"name",
+								"genericRole",
+								"description",
+								"ncGroupId"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"genericRole": {
+									"order": 20,
+									"label": "Generic role",
+									"required": true,
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
+								},
+								"description": {
+									"order": 30,
+									"widget": "textarea"
+								},
+								"ncGroupId": {
+									"order": 40,
+									"label": "Nextcloud group",
+									"widget": "group"
+								}
+							},
 							"register": "dossiq",
 							"schema": "roleType",
 							"filter": {
@@ -11721,6 +12744,8 @@
 								"dir": "asc"
 							},
 							"limit": 50,
+							"_rowTitleNote": "Board DqCaseTypeStatuses draws a role type's name in bold text and its generic role as a plain word, not a link and a pill; the row still opens RoleTypeDetail.",
+							"rowTitle": "strong",
 							"columns": [
 								{
 									"key": "name",
@@ -11732,21 +12757,44 @@
 								},
 								{
 									"key": "genericRole",
-									"label": "Generic role"
+									"label": "Generic role",
+									"widget": "label",
+									"enumLabels": {
+										"initiator": "Initiator",
+										"co_initiator": "Co-initiator",
+										"handler": "Handler",
+										"advisor": "Advisor",
+										"decision_maker": "Decision maker",
+										"coordinator": "Coordinator",
+										"stakeholder": "Stakeholder",
+										"contact": "Contact",
+										"gemachtigde": "Authorised representative"
+									}
+								},
+								{
+									"key": "inUse",
+									"label": "In use",
+									"_note": "Board DqCaseTypeStatuses 'In gebruik': how many case roles name this role type, one batch per page (nextcloud-vue object-list-row-counts).",
+									"countFrom": {
+										"register": "dossiq",
+										"schema": "role",
+										"filter": {
+											"roleType": "@row.id"
+										}
+									}
+								},
+								{
+									"key": "ncGroupId",
+									"label": "Nextcloud group",
+									"widget": "group",
+									"emptyLabel": "Not linked",
+									"_note": "Board DqCaseTypeStatuses side state 'De Nextcloud-groep op een roltype' (Ruben 8 Dec 2026, #6411): the group that holds the role, shown by its display name, and 'Niet gekoppeld' when none is set (an empty group is open to everyone who is signed in). The role type editor already asks for it (formIncludeFields ncGroupId)."
 								}
 							],
 							"emptyText": "This case type has no roles yet",
 							"rowRoute": "RoleTypeDetail",
-							"rowActions": [
-								{
-									"id": "case-type-roles-delete",
-									"label": "Delete",
-									"icon": "Delete",
-									"type": "object-op",
-									"op": "delete",
-									"destructive": true
-								}
-							]
+							"_deletableNote": "Delete through the list's own `deletable`, as on the Results card: a role type cases use is refused by the server, and only this path shows its sentence instead of 'The delete failed'.",
+							"deletable": true
 						}
 					},
 					{
@@ -11755,6 +12803,43 @@
 						"title": "Document types",
 						"content": {
 							"addLabel": "Add document type",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"category",
+								"confidentiality",
+								"isRequired"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"category": {
+									"order": 30
+								},
+								"confidentiality": {
+									"order": 40,
+									"enumLabels": {
+										"openbaar": "Public",
+										"beperkt_openbaar": "Restricted public",
+										"intern": "Internal",
+										"zaakvertrouwelijk": "Case confidential",
+										"vertrouwelijk": "Confidential",
+										"confidentieel": "Classified confidential",
+										"geheim": "Secret",
+										"zeer_geheim": "Top secret"
+									}
+								},
+								"isRequired": {
+									"order": 50,
+									"label": "Required on the case",
+									"widget": "switch"
+								}
+							},
 							"register": "dossiq",
 							"schema": "documentType",
 							"filter": {
@@ -11803,6 +12888,24 @@
 						"title": "Decision types",
 						"content": {
 							"addLabel": "Add decision type",
+							"formIncludeFields": [
+								"name",
+								"description",
+								"publicationRequired"
+							],
+							"formFieldOverrides": {
+								"name": {
+									"order": 10
+								},
+								"description": {
+									"order": 20,
+									"widget": "textarea"
+								},
+								"publicationRequired": {
+									"order": 30,
+									"widget": "switch"
+								}
+							},
 							"register": "dossiq",
 							"schema": "decisionType",
 							"filter": {
@@ -11896,8 +12999,8 @@
 								"label": "Add a message",
 								"icon": "Plus",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#messages"
+									"type": "open-tab",
+									"tab": "messages"
 								}
 							}
 						],
@@ -11945,46 +13048,9 @@
 							"tableLook": "data",
 							"sortable": true,
 							"filterable": true,
-							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link.",
+							"footnote": "Anyone who opted out of messages only receives what the law requires. Every e-mail carries an unsubscribe link. If sending fails, the case is still created and the message goes again. Until it succeeds, or until someone records on the case that it happened another way (by letter, for example), the obligation stands on the case as not met, not only in the log.",
 							"footnoteVariant": "info",
 							"emptyText": "This case type sends no messages yet"
-						}
-					},
-					{
-						"id": "case-type-rule-rows",
-						"type": "record-list",
-						"title": "Rules of this case type",
-						"subtitle": "What happens when a case of this type meets a condition, in order",
-						"_note": "case-type-conditional-rules Task 3, board DqCaseTypeRules: the case type's own rules (caseType.rules) as 'If ... / then ...' rows with an On or Off pill, written by GET /api/case-types/{id}/rules because a rule is stored as kinds and operands and a status as a uuid. Above the OpenRegister rules of the case schema (case-type-rules). Adding, editing, turning off and deleting a rule happen in the form and row menu of case-type-rules (CaseTypeRuleDialog).",
-						"content": {
-							"endpointSource": {
-								"url": "/apps/dossiq/api/case-types/@objectId/rules",
-								"responsePath": "rules"
-							},
-							"presentation": "rows",
-							"limit": 100,
-							"title": [
-								"{title}"
-							],
-							"meta": "{moment}",
-							"text": "{line}",
-							"pill": {
-								"cases": [
-									{
-										"when": {
-											"field": "enabled",
-											"op": "eq",
-											"value": false
-										},
-										"label": "Off",
-										"variant": "default"
-									}
-								],
-								"label": "On",
-								"variant": "success"
-							},
-							"emptyText": "This case type has no rules yet",
-							"errorText": "The rules of this case type could not be read"
 						}
 					},
 					{
@@ -11996,8 +13062,8 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "navigate",
-									"target": "/settings/case-types/@objectId#properties"
+									"type": "open-tab",
+									"tab": "properties"
 								}
 							}
 						],

@@ -1,0 +1,108 @@
+{
+  "_note": "tenders-run-on-the-tender-case-type 4.2, REQ-PPP-004, board DqTender 'Toch zonder rectificatie (motivering verplicht)'. A handler may decide a flagged change needs no corrigendum. The notice keeps the reason and the change it was given for (materialChangeWaivedSummary, the materialChangeSummary at that moment); materialChangeOpen, a materialised calculation, is true while the notice flags a change that differs from the one waived, and the Overview's notice reads it, so a waived change stays quiet and a further change raises the notice again. Who waived it and when is in the notice's audit trail. publicationNotice 1.2.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "publicationNotice": {
+        "version": "1.2.0",
+        "properties": {
+          "materialChangeWaiverReason": {
+            "type": "string",
+            "title": "Reason to proceed without a corrigendum",
+            "description": "Why the handler decided the flagged change needs no corrigendum (Aw 2012 art. 2.163). Required when the change is waived.",
+            "facetable": false
+          },
+          "materialChangeWaivedSummary": {
+            "type": "string",
+            "title": "Change waived",
+            "description": "The material change the reason was given for, as materialChangeSummary read when it was waived. A different change raises the notice again.",
+            "facetable": false,
+            "visible": false
+          },
+          "materialChangeOpen": {
+            "type": "boolean",
+            "readOnly": true,
+            "title": "Material change open",
+            "description": "True while the notice flags a material change that is not the one a handler waived. The Overview's notice shows while it is true.",
+            "facetable": true,
+            "visible": false
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "materialChangeOpen": {
+              "type": "boolean",
+              "materialise": true,
+              "description": "isMaterialChange, unless a handler waived exactly this change (materialChangeWaivedSummary equals materialChangeSummary; OpenRegister trims the stored text, so the summary's closing space is allowed for). Recomputed with the notice's other calculations.",
+              "expression": {
+                "and": [
+                  {
+                    "eq": [
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "isMaterialChange"
+                          },
+                          false
+                        ]
+                      },
+                      true
+                    ]
+                  },
+                  {
+                    "ne": [
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "materialChangeWaivedSummary"
+                          },
+                          ""
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "materialChangeSummary"
+                          },
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "ne": [
+                      {
+                        "concat": [
+                          {
+                            "coalesce": [
+                              {
+                                "prop": "materialChangeWaivedSummary"
+                              },
+                              ""
+                            ]
+                          },
+                          " "
+                        ]
+                      },
+                      {
+                        "coalesce": [
+                          {
+                            "prop": "materialChangeSummary"
+                          },
+                          ""
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

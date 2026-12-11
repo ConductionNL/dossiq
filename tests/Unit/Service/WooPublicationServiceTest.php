@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-publication-via-opencatalogi/specs/woo-publication-via-opencatalogi/spec.md
+ * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  */
 
 declare(strict_types=1);
@@ -107,6 +107,8 @@ interface WooPublicationObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses \OCA\Dossiq\Service\Assessment\NothingToDisclose
  * @uses \OCA\Dossiq\Service\CaseDocuments\AccessExceptionValue
+ * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooPublicationServiceTest extends TestCase {
 
@@ -412,7 +414,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return array{result: array<string, mixed>, saves: array<int, array<int, mixed>>, created: int, attached: int}
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	private function publishRecording(array $case, array $assessments, array $underReview, int $outstanding): array {
 		$this->appManager->method('isInstalled')->willReturn(true);
@@ -492,7 +494,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testEverythingWithheldPublishesTheDecisionAlone(): void {
 		$run = $this->publishRecording(
@@ -517,7 +519,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testARecordedNothingFoundPublishesTheDecisionAlone(): void {
 		$run = $this->publishRecording(
@@ -537,7 +539,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testNothingFoundWithoutANoteIsRefused(): void {
 		$run = $this->publishRecording(case: ['documentSearchOutcome' => 'nothing_found'], assessments: [], underReview: [], outstanding: 0);
@@ -554,7 +556,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testAPartlyPublicDocumentWithoutItsRedactionIsRefused(): void {
 		$run = $this->publishRecording(
@@ -576,7 +578,7 @@ class WooPublicationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/woo-stages-are-guarded-by-their-flow/specs/woo-publication-via-opencatalogi/spec.md
+	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testAnOutstandingAssessmentIsRefused(): void {
 		$run = $this->publishRecording(

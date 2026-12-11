@@ -156,14 +156,14 @@ export function buildSelection({ scope, selectedIds, filters }) {
  */
 export function caseJobLabels() {
 	return {
-		statePreviewed: t('dossiq', 'Nothing has been written yet. This is what would happen to {total} cases.'),
-		stateRunning: t('dossiq', 'Running. {processed} of {total} cases done.'),
+		statePreviewed: t('dossiq', 'Nothing has been written yet. This is what would happen to {total} {total|case|cases}.'),
+		stateRunning: t('dossiq', 'Running. {processed} of {total} {total|case|cases} done.'),
 		stateCancelling: t('dossiq', 'Stopping after the case it is on.'),
-		stateCancelled: t('dossiq', 'Stopped. {processed} of {total} cases were done first.'),
-		stateFailed: t('dossiq', 'The act stopped on an error after {processed} of {total} cases.'),
-		stateCompleted: t('dossiq', 'Finished. {processed} of {total} cases done.'),
+		stateCancelled: t('dossiq', 'Stopped. {processed} of {total} {total|case|cases} {processed|was|were} done first.'),
+		stateFailed: t('dossiq', 'The act stopped on an error after {processed} of {total} {total|case|cases}.'),
+		stateCompleted: t('dossiq', 'Finished. {processed} of {total} {total|case|cases} done.'),
 		empty: t('dossiq', 'No cases with this outcome.'),
-		commit: t('dossiq', 'Apply to {total} cases'),
+		commit: t('dossiq', 'Apply to {total} {total|case|cases}'),
 		retry: t('dossiq', 'Run the cases it did not reach'),
 		rowsFailed: t('dossiq', 'The cases with this outcome could not be read.'),
 		retryFailed: t('dossiq', 'The rest of the cases could not be run.'),
@@ -178,7 +178,7 @@ export function caseJobLabels() {
  */
 export function caseScopeLabels() {
 	return {
-		page: t('dossiq', '{count} cases on this page are selected.'),
+		page: t('dossiq', '{count} {count|case|cases} on this page {count|is|are} selected.'),
 		result: t('dossiq', 'All {total} cases matching this search are selected.'),
 		widen: t('dossiq', 'Select all {total} cases matching this search'),
 		narrow: t('dossiq', 'Go back to the {count} on this page'),

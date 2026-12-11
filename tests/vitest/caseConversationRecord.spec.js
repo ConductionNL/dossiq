@@ -12,7 +12,7 @@
  * glyph, and a summary line that drops the participants looks exactly like a
  * conversation nobody joined.
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import fs from 'fs'

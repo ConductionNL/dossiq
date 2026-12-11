@@ -385,8 +385,8 @@ watch(() => editedManifest.value?.menu, retitlePage)
 // screen". See src/services/caseLiveUpdates.js for what an event does, and for
 // the one thing it deliberately does not cover.
 installCaseLiveUpdates(router, () => useObjectStore())
-// The files browser's actions load on an object's page only. See `services/filesSurfaces.js`.
-installFilesSurfaces(router)
+// The files browser's actions load when a files browser is on the page. See `services/filesSurfaces.js`.
+installFilesSurfaces()
 // The case list's type and status labels load beside the list. See `services/relatedLabelPrime.js`.
 installRelatedLabelPrime(router, storesReady)
 // The team the team queue opens on (@myTeam). Read through the namespace so

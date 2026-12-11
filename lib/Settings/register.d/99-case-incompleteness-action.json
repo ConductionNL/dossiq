@@ -1,0 +1,44 @@
+{
+  "_note": "Record incompleteness as a declared action on the case (openregister object-actions-declared-and-run 5.3, design D-9: case acts become declared actions). It runs the app node `dossiq.case-incompleteness`, which calls CaseIncompleteness whole, so `isIncomplete`, `missingFields` and the journal entry are written exactly as /api/case/{caseId}/incompleteness writes them. An empty list clears the mark, as the route does. Granted like `handle`. The route stays one release with a Deprecation header. case 1.88.0 so an existing instance re-imports it.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.88.0",
+        "configuration": {
+          "x-openregister-action": {
+            "record-incompleteness": {
+              "name": "Record what the case is missing",
+              "description": "Record which required fields were knowingly left empty. An empty list clears the mark.",
+              "label": { "nl": "Onvolledigheid vastleggen", "en": "Record missing fields" },
+              "icon": "FormTextboxLock",
+              "surfaces": ["detail-menu"],
+              "inputs": {
+                "type": "object",
+                "properties": {
+                  "fields": { "type": "array", "items": { "type": "string" }, "title": "Fields left empty" }
+                }
+              },
+              "steps": [
+                { "id": "record-incompleteness", "type": "dossiq.case-incompleteness", "config": {} }
+              ]
+            }
+          }
+        },
+        "authorization": {
+          "record-incompleteness": [
+            {
+              "group": "authenticated",
+              "match": {
+                "assignee": "$userId"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

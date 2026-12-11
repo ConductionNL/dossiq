@@ -2,7 +2,7 @@
   "id": "handelsregister-mutaties",
   "title": "Handelsregister: wijzigen en uitschrijven",
   "summary": "Ten case types for changes, deregistration, UBO filings and annual accounts.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "requires": [],
   "parts": [
     "case-type",

@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Turns picks into documents on a case, one answer per pick.
  *
- * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+ * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
  */
 class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 
@@ -72,7 +72,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 * @param DisclosureCollection             $collection  Records a duplicate or unreadable pick as an exclusion.
 	 * @param ReviewWritesInterface|null $reviews    Opens an unmarked review for each added document.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly CallerReadable $readable,
@@ -99,8 +99,8 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 * @return array<int, array<string, mixed>> One `{key, source, status, documentId, reason, message}` per pick;
 	 *         `status` is added, excluded (recorded as an exclusion, such as a duplicate) or refused.
 	 *
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
-	 * @spec openspec/changes/woo-requests-gather-documents-from-sources/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-picked-results-become-documents-on-the-case-req-woo-013
+	 * @spec openspec/specs/woo-case-type/spec.md#requirement-every-gathered-document-records-where-it-was-found-req-woo-014
 	 */
 	public function addPicks(string $caseId, array $picks, string $terms, IUser $user, array $custodians): array {
 		$results = [];
@@ -242,7 +242,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 *
 	 * @throws DisclosurePickRefused When the caller cannot read the file.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function addFile(DisclosurePickRun $run): string {
 		$fileId = (int)$run->key();
@@ -318,7 +318,7 @@ class DisclosureGatherAdd implements DisclosureGatherAddInterface {
 	 *
 	 * @throws DisclosurePickRefused `already-on-case` or `not-readable`.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function assertLinkable(DisclosurePickRun $run, string $documentId): void {
 		$readable = false;

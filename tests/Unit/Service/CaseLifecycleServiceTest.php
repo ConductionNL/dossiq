@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\CaseLifecycleService;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\DeadlinePauseService;
@@ -39,6 +40,8 @@ use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
  * @covers \OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
+ * @uses \OCA\Dossiq\Service\CaseReopening
+ * @uses \OCA\Dossiq\Service\TermExtension
  */
 class CaseLifecycleServiceTest extends TestCase {
 
@@ -286,7 +289,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-case-list/specs/case-bulk-status-transition/spec.md
+	 * @spec openspec/specs/case-bulk-status-transition/spec.md
 	 */
 	public function testExtendHonoursAnExplicitNewEndDate(): void {
 		$state = $this->service->extend(
@@ -306,7 +309,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/one-case-list/specs/case-bulk-status-transition/spec.md
+	 * @spec openspec/specs/case-bulk-status-transition/spec.md
 	 */
 	public function testExtendRefusesADateThatIsNotLater(): void {
 		$this->expectException(RuntimeException::class);
@@ -401,6 +404,46 @@ class CaseLifecycleServiceTest extends TestCase {
 	}//end testReopenReturnsTheCaseToItsInitialStatus()
 
 	/**
+	 * Under the edges lifecycle the status goes back through OpenRegister's move off the edges, not the journal save.
+	 *
+	 * @return void
+	 */
+	public function testReopenMovesTheStatusOffTheEdgesWhenOpenRegisterMovesCases(): void {
+		$this->case['status'] = 'st-done';
+		$this->store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
+		$saved = [];
+		$this->store->method('saveCase')->willReturnCallback(function (array $case) use (&$saved): array {
+			$saved[] = $case['status'];
+			return $case;
+		});
+		$moves = $this->createMock(OpenRegisterCaseMovesInterface::class);
+		$moves->expects($this->once())->method('moveOffTheEdges')
+			->with('case-1', 'st-received', 'Reopened: Nieuw feit')
+			->willReturnCallback(function (): array {
+				$this->case['status'] = 'st-received';
+				return $this->case;
+			});
+
+		$service = new CaseLifecycleService(
+			store: $this->store,
+			caseTypes: $this->caseTypes,
+			deadlines: new CaseDeadlineServices(
+				termService: $this->termService,
+				pauseService: $this->pauseService,
+				extensionService: $this->extensionService,
+			),
+			logger: $this->createMock(LoggerInterface::class),
+			endings: $this->createMock(originalClassName: CaseEndingActs::class),
+			moves: $moves,
+		);
+
+		$service->reopen(caseId: 'case-1', reason: 'Nieuw feit');
+
+		$this->assertSame(['st-done'], $saved, 'the journal is saved with the status unchanged');
+		$this->assertSame('st-received', $this->case['status']);
+	}//end testReopenMovesTheStatusOffTheEdgesWhenOpenRegisterMovesCases()
+
+	/**
 	 * Reopening withdraws the archival claim, not just the end date.
 	 *
 	 * Closing now derives a nomination and a destruction date (zrc-021), so
@@ -415,11 +458,14 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->case['endDate'] = '2026-09-08';
 		$this->case['archiveNomination'] = 'vernietigen';
 		$this->case['archiveActionDate'] = '2031-09-08';
+		$this->case['endingAct'] = 'finish';
 		$this->store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
 
 		$this->service->reopen(caseId: 'case-1', reason: 'Nieuw feit');
 
 		$this->assertSame('', $this->case['endDate']);
+		// The ending lives on in the reopen entry; the case itself is no longer ended.
+		$this->assertNull($this->case['endingAct']);
 		$this->assertNull($this->case['archiveNomination']);
 		$this->assertNull($this->case['archiveActionDate']);
 	}//end testReopenWithdrawsTheArchivalClaim()
@@ -445,7 +491,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-close-form-keeps-its-template/specs/template-library/spec.md
+	 * @spec openspec/specs/template-library/spec.md
 	 */
 	public function testTheStateNamesTheCaseType(): void {
 		$state = $this->service->state(caseId: 'case-1');
@@ -568,7 +614,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testExtendIsRefusedOnceTheCaseTypesLimitIsReached(): void {
 		$service = $this->serviceLimitedTo(maxExtensions: 1);
@@ -592,7 +638,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-a-case-type-states-how-often-its-term-may-be-extended-req-tel-001
 	 */
 	public function testACaseTypeWithoutALimitAnswersNone(): void {
 		$state = $this->service->state(caseId: 'case-1');
@@ -607,7 +653,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 	 */
 	public function testExtendAnswersWhetherTheRequesterWasTold(): void {
 		$service = $this->serviceWithTheDeadlineMirror(
@@ -638,7 +684,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
+	 * @spec openspec/specs/term-extension-limit/spec.md#requirement-an-extension-answers-whether-the-requester-was-told-req-tel-002
 	 */
 	public function testExtendWithoutATermSaysNoNoticeWasSent(): void {
 		$state = $this->service->extend(caseId: 'case-1', reason: 'Meer onderzoek nodig');

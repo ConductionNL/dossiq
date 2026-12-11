@@ -23,7 +23,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\BulkAction;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Kernel\Contracts\StatusTransitionServiceInterface;
+use OCA\Dossiq\Service\Transitions\CaseStatusPanel;
+use OCA\Dossiq\Service\Transitions\GuardedMove;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
@@ -36,7 +37,7 @@ use Throwable;
  *
  * Dossiq declares what happens to ONE case and writes no loop: the job record,
  * the rehearsal, the progress, the per-row outcome, the cancel and the retry
- * belong to OpenRegister (ADR-022, D-1). `StatusTransitionService` stays the
+ * belong to OpenRegister (ADR-022, D-1). `GuardedMove` stays the
  * only write path for `case.status`, here as everywhere else.
  *
  * The rehearsal and the commit are the same method with `$commit` flipped,
@@ -62,16 +63,18 @@ class TransitionCasesAction implements StepBulkActionInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param StatusTransitionServiceInterface $engine The only write path for case.status.
+	 * @param GuardedMove     $engine The guarded move along the case's edges.
 	 * @param IL10N                   $l10n   Localisation, for the label an operator reads.
+	 * @param CaseStatusPanel         $panel  The moves a case offers, read without writing.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function __construct(
-		private readonly StatusTransitionServiceInterface $engine,
+		private readonly GuardedMove $engine,
 		private readonly IL10N $l10n,
+		private readonly CaseStatusPanel $panel,
 	) {
 	}//end __construct()
 
@@ -155,7 +158,7 @@ class TransitionCasesAction implements StepBulkActionInterface {
 	 * @return BulkActionResult What happened, or what would.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
 		return $this->forCase(step: $step, work: fn (string $caseId): BulkActionResult => $this->moveCase(step: $step, caseId: $caseId));
@@ -275,7 +278,7 @@ class TransitionCasesAction implements StepBulkActionInterface {
 	 */
 	private function rehearse(string $caseId, string $transitionId): BulkActionResult {
 		try {
-			$available = $this->engine->getAvailableTransitions(caseId: $caseId);
+			$available = $this->panel->getAvailableTransitions(caseId: $caseId);
 		} catch (Throwable $e) {
 			return $this->outcome()->failed(message: $e->getMessage());
 		}

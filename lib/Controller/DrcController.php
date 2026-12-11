@@ -31,13 +31,16 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\GuardsZgwRequests;
+use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
+use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
 
 /**
  * DRC (Documenten) API Controller
@@ -81,15 +84,28 @@ class DrcController extends ZgwController {
 	 * @param IRequest $request The incoming request.
 	 * @param ZgwServiceInterface $zgwService The shared ZGW service.
 	 * @param IL10N $l10n The localization service.
+	 * @param ZgwDocumentServiceInterface $documents Stores and reads the document files.
+	 * @param LoggerInterface $logger Where a failure is written.
+	 * @param OpenRegisterBridge $openRegister Reaches OpenRegister's object store (null without OpenRegister).
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ZgwServiceInterface $zgwService,
 		private readonly IL10N $l10n,
+		ZgwDocumentServiceInterface $documents,
+		private readonly LoggerInterface $logger,
+		private readonly OpenRegisterBridge $openRegister,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->acts = new DrcDocumentActs(zgwService: $zgwService, request: $request, l10n: $l10n);
+		$this->acts = new DrcDocumentActs(
+			zgwService: $zgwService,
+			request: $request,
+			l10n: $l10n,
+			documents: $documents,
+			logger: $logger,
+			openRegister: $openRegister
+		);
 	}//end __construct()
 
 	/**
@@ -123,7 +139,7 @@ class DrcController extends ZgwController {
 			return $this->indexFlatArray(resource: $resource);
 		}
 
-		return $this->zgwService->handleIndex($this->request, self::ZGW_API, $resource);
+		return $this->zgwService->resources()->index($this->request, self::ZGW_API, $resource);
 	}//end listOf()
 
 	/**
@@ -137,14 +153,14 @@ class DrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function indexFlatArray(string $resource): JSONResponse {
-		$objectService = $this->zgwService->getObjectService();
+		$objectService = $this->openRegister->objectService();
 		if ($objectService === null) {
-			return $this->zgwService->unavailableResponse();
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -166,7 +182,7 @@ class DrcController extends ZgwController {
 	private function listFlatArray(object $objectService, string $resource, array $mappingConfig): array {
 		$rows = $this->filteredRows(objectService: $objectService, mappingConfig: $mappingConfig, params: $this->request->getParams());
 
-		$baseUrl = $this->zgwService->buildBaseUrl($this->request, self::ZGW_API, $resource);
+		$baseUrl = $this->zgwService->requestParts()->baseUrl($this->request, self::ZGW_API, $resource);
 
 		return $this->outboundRows(rows: $rows, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 	}//end listFlatArray()
@@ -197,7 +213,7 @@ class DrcController extends ZgwController {
 
 		// Drc-006 (VNG): Gebruiksrechten create — set indicatieGebruiksrecht to true on EIO.
 		if ($resource === 'gebruiksrechten') {
-			$response = $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource, null, true);
+			$response = $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
 			if ($response->getStatus() === Http::STATUS_CREATED) {
 				$this->acts->referenceRules()->markFromCreated(response: $response);
 			}
@@ -207,7 +223,7 @@ class DrcController extends ZgwController {
 
 		// For non-EIO resources, use generic create.
 		if ($resource !== self::EIO_RESOURCE) {
-			return $this->zgwService->handleCreate($this->request, self::ZGW_API, $resource, null, true);
+			return $this->zgwService->resources()->create($this->request, self::ZGW_API, $resource, null, true);
 		}
 
 		return $this->createEio(resource: $resource);
@@ -223,13 +239,13 @@ class DrcController extends ZgwController {
 	 */
 	private function createEio(string $resource): JSONResponse {
 		// EIO-specific: handle inhoud (base64 file content).
-		if ($this->zgwService->getObjectService() === null) {
-			return $this->zgwService->unavailableResponse();
+		if ($this->openRegister->objectService() === null) {
+			return $this->zgwService->errorAnswers()->unavailable();
 		}
 
 		$mappingConfig = $this->zgwService->loadMappingConfig(self::ZGW_API, $resource);
 		if ($mappingConfig === null) {
-			return $this->zgwService->mappingNotFoundResponse(self::ZGW_API, $resource);
+			return $this->zgwService->errorAnswers()->mappingNotFound(self::ZGW_API, $resource);
 		}
 
 		try {
@@ -267,12 +283,12 @@ class DrcController extends ZgwController {
 	 * @return JSONResponse
 	 */
 	private function shownResource(string $resource, string $uuid): JSONResponse {
-		$response = $this->zgwService->handleShow($this->request, self::ZGW_API, $resource, $uuid);
+		$response = $this->zgwService->resources()->show($this->request, self::ZGW_API, $resource, $uuid);
 
 		// Add bestandsdelen for EIO resources with pending chunked uploads.
 		if ($resource === self::EIO_RESOURCE
 			&& $response->getStatus() === Http::STATUS_OK
-			&& $this->zgwService->getObjectService() !== null
+			&& $this->openRegister->objectService() !== null
 		) {
 			$this->acts->chunkedUpload()->enrichWithBestandsdelen(response: $response, uuid: $uuid);
 		}
@@ -308,7 +324,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: false);
 		}
 
-		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
+		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, false, null, null, true);
 	}//end update()
 
 	/**
@@ -339,7 +355,7 @@ class DrcController extends ZgwController {
 			return $this->acts->update()->update(resource: $resource, uuid: $uuid, partial: true);
 		}
 
-		return $this->zgwService->handleUpdate($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
+		return $this->zgwService->resources()->update($this->request, self::ZGW_API, $resource, $uuid, true, null, null, true);
 	}//end patch()
 
 	/**
@@ -375,7 +391,7 @@ class DrcController extends ZgwController {
 			return $this->acts->removal()->destroyEio(uuid: $uuid);
 		}
 
-		return $this->zgwService->handleDestroy($this->request, self::ZGW_API, $resource, $uuid, null, null, true);
+		return $this->zgwService->resources()->destroy($this->request, self::ZGW_API, $resource, $uuid, null, null, true);
 	}//end destroy()
 
 	/**
@@ -396,8 +412,13 @@ class DrcController extends ZgwController {
 	public function audittrailIndex(string $resource, string $uuid): JSONResponse {
 		// Drc-008c (VNG): Return 404 if the parent resource no longer exists.
 		return $this->requireValidJwt()
-			?? $this->missingResourceRefusal(resource: $resource, uuid: $uuid, detail: $this->l10n->t('Not found.'))
-			?? $this->zgwService->handleAudittrailIndex($this->request, self::ZGW_API, $resource, $uuid);
+			?? $this->missingResourceRefusal(
+				objectService: $this->openRegister->objectService(),
+				resource: $resource,
+				uuid: $uuid,
+				detail: $this->l10n->t('Not found.')
+			)
+			?? $this->zgwService->auditTrail()->listAnswer($this->request, self::ZGW_API, $resource, $uuid);
 	}//end audittrailIndex()
 
 	/**

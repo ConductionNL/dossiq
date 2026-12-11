@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 
 declare(strict_types=1);
@@ -40,11 +40,12 @@ use OCA\Dossiq\Kernel\Contracts\PackageInstallerInterface;
 use OCA\Dossiq\Service\Starter\ShippedConfigurationService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Installs shipped case definition packages.
  *
- * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+ * @spec openspec/specs/case-types/spec.md
  */
 class PackageInstaller implements PackageInstallerInterface {
 	use StampsPackageRows;
@@ -62,6 +63,13 @@ class PackageInstaller implements PackageInstallerInterface {
 		'documentTypes' => 'document_type_schema',
 		'resultTypes' => 'result_type_schema',
 	];
+
+	/**
+	 * Shipped packages read and validated this request, by id.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $shippedValidations = [];
 
 	/**
 	 * Constructor.
@@ -94,8 +102,9 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return self The installer.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function fromRoot(string $root): self {
 		return new self(
 			packages: $this->packages->withRoot(root: $root),
@@ -115,13 +124,13 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<int, array{id: string, title: string, version: string, summary: string, install: string, installed: string, valid: bool}>
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function catalogue(): array {
 		$catalogue = [];
 		foreach ($this->packages->ids() as $id) {
-			$package = (array)$this->packages->read(id: $id);
-			$validation = $this->validator->validateShipped(package: $package);
+			$validation = $this->shippedValidation(id: $id);
 			$manifest = (array)($validation['manifest'] ?? []);
 
 			$catalogue[] = [
@@ -139,11 +148,33 @@ class PackageInstaller implements PackageInstallerInterface {
 	}//end catalogue()
 
 	/**
+	 * A shipped package read and validated, once per request.
+	 *
+	 * The files under the package root do not change while a request runs, and
+	 * one setup status read asks for the catalogue twice (the step's options and
+	 * whether the step is decided): each package is read and validated once.
+	 * The installed version is not part of it; the catalogue reads that live.
+	 *
+	 * @param string $id The package id.
+	 *
+	 * @return array<string, mixed> What PackageValidator::validateShipped() answered.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function shippedValidation(string $id): array {
+		if (array_key_exists($id, $this->shippedValidations) === false) {
+			$this->shippedValidations[$id] = $this->validator->validateShipped(package: (array)$this->packages->read(id: $id));
+		}
+
+		return $this->shippedValidations[$id];
+	}//end shippedValidation()
+
+	/**
 	 * Install every package whose manifest says it installs on every instance.
 	 *
 	 * @return array<int, array<string, mixed>> One outcome per package, in id order.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function installAutomatic(): array {
 		return $this->installEach(wanted: static fn (array $entry): bool => $entry['install'] === 'auto');
@@ -160,6 +191,7 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @spec openspec/specs/case-types/spec.md#requirement-an-administrator-reloads-the-shipped-templates
 	 */
+	#[Override]
 	public function reloadInstalled(): array {
 		return $this->installEach(wanted: static fn (array $entry): bool => $entry['install'] === 'auto' || $entry['installed'] !== '');
 	}//end reloadInstalled()
@@ -189,8 +221,9 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *         written, skipped and refreshed counts and the ids of the kept rows
 	 *         when installed.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function install(string $id): array {
 		return $this->installPackage(id: $id, overLocalChanges: false);
 	}//end install()
@@ -208,8 +241,9 @@ class PackageInstaller implements PackageInstallerInterface {
 	 *
 	 * @return array<string, mixed> As install().
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function installOverLocalChanges(string $id): array {
 		return $this->installPackage(id: $id, overLocalChanges: true);
 	}//end installOverLocalChanges()

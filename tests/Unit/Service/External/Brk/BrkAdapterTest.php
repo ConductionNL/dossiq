@@ -15,7 +15,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/brk-woz-register-adapters/proposal.md
+ * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
  */
 
 declare(strict_types=1);
@@ -125,8 +125,6 @@ class BrkAdapterTest extends TestCase {
 	public function testLogAdapterDefersAndIsDormant(): void {
 		$adapter = new LogBrkAdapter(logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertTrue($adapter->isDormant());
-
 		$searchResult = $adapter->lookupByKadastraleAanduiding(municipalityCode: 'VBSTD', section: 'A', perceelnummer: '1234');
 		$this->assertSame('LOOKUP_DEFERRED', $searchResult->lookupStatus);
 		$this->assertTrue($searchResult->dormant);
@@ -136,23 +134,6 @@ class BrkAdapterTest extends TestCase {
 		$this->assertSame('LOOKUP_DEFERRED', $objectResult->lookupStatus);
 		$this->assertTrue($objectResult->dormant);
 	}//end testLogAdapterDefersAndIsDormant()
-
-	/**
-	 * A live adapter is never dormant.
-	 *
-	 * @return void
-	 */
-	public function testApiAdapterIsNeverDormant(): void {
-		$captured = [];
-		$adapter = new BrkApiAdapter(
-			clientService: $this->clientCapturing(200, json_encode(['_embedded' => ['kadastraalOnroerendeZaken' => []]]), $captured),
-			mode: $this->mode(['integration.brk.mode' => 'test']),
-			mapper: new BrkResponseMapper(),
-			logger: $this->createMock(LoggerInterface::class),
-		);
-
-		$this->assertFalse($adapter->isDormant());
-	}//end testApiAdapterIsNeverDormant()
 
 	/**
 	 * Kadastrale-aanduiding search builds the request against the correct

@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The dossiq half of a merge: the rows move, the old case points at the
  * survivor, and the clock the applicant is owed runs on exactly one of them.
  *
- * @spec openspec/changes/case-merge/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseMergeServiceTest extends TestCase {
 	/**
@@ -216,6 +216,28 @@ class CaseMergeServiceTest extends TestCase {
 	}//end testTheSurvivorIsFoundThroughAChainOfMerges()
 
 	/**
+	 * The chain is walked as the system: an applicant on the public status
+	 * page and the mail intake follow it without a session (REQ-CM-38).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-the-old-number-still-finds-the-case-req-cm-38
+	 */
+	public function testTheChainIsWalkedAsTheSystem(): void {
+		$this->objects->store('2', 'case-a', ['id' => 'case-a']);
+		$this->objects->store('2', 'case-b', ['id' => 'case-b', 'mergedInto' => 'case-a']);
+
+		$this->assertSame(expected: 'case-a', actual: $this->service()->resolveSurvivor(caseId: 'case-b'));
+		$this->assertSame(
+			expected: [
+				['id' => 'case-b', 'rbac' => false, 'multitenancy' => false],
+				['id' => 'case-a', 'rbac' => false, 'multitenancy' => false],
+			],
+			actual: $this->objects->finds
+		);
+	}//end testTheChainIsWalkedAsTheSystem()
+
+	/**
 	 * A chain that points back at itself answers the id it was given rather
 	 * than running for ever.
 	 *
@@ -358,6 +380,13 @@ final class FakeMergeObjectService {
 	private array $rows = [];
 
 	/**
+	 * Every find, with the scope it asked for.
+	 *
+	 * @var list<array{id: string, rbac: bool, multitenancy: bool}>
+	 */
+	public array $finds = [];
+
+	/**
 	 * Put a row in the store.
 	 *
 	 * @param string               $schema  The schema id.
@@ -403,6 +432,7 @@ final class FakeMergeObjectService {
 		$files = $options?->files ?? false;
 		$register = $options?->register;
 		$schema = $options?->schema;
+		$this->finds[] = ['id' => (string)$id, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 		return ($this->rows[(string)$schema][(string)$id] ?? null);
 	}//end find()
 

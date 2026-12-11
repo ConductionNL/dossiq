@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Starter;
 use OCA\Dossiq\Kernel\Contracts\ShippedConfigurationServiceInterface;
 use OCA\Dossiq\Service\Support\TranslatedText;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Reads and writes the provenance of everything dossiq seeded.
@@ -146,7 +147,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return boolean True when the stamp was written.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function stamp(
 		string $set,
@@ -235,7 +236,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return bool True when the stamp was written.
 	 *
-	 * @spec openspec/changes/archive/2026-11-29-setup-status-remembers-set-versions/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	private function writeStamp(LedgerStamp $stamp): bool {
 		$this->sets->installed()->forget();
@@ -284,8 +285,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return boolean True when the record was written.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function recordPackage(string $set, string $version, string $digest): bool {
 		return $this->stamp(
@@ -309,7 +310,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return boolean True when nothing about the package changed since it was recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function isPackageCurrent(string $set, string $version, string $digest): bool {
 		$row = $this->ledgerRow(targetSchema: self::PACKAGE_RECORD, targetObject: $set);
@@ -331,7 +332,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return boolean True when the ledger schema is configured and reachable.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function ledgerAvailable(): bool {
 		return $this->store->available(configKey: self::LEDGER);
@@ -344,8 +345,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return string The version, or '' when nothing from the set is recorded.
 	 *
-	 * @spec openspec/changes/case-definition-packages/specs/case-types/spec.md
-	 * @spec openspec/changes/archive/2026-11-29-setup-status-reads-the-ledger-once/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function installedVersion(string $set): string {
 		// The package catalogue asks once per package, and a page's setup status
@@ -396,6 +397,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function overview(string $targetSchema, string $objectsKey): ?array {
 		$ledger = $this->targets()->rows(ledgerKey: self::LEDGER, targetSchema: $targetSchema);
 		if ($ledger === null) {
@@ -492,8 +494,9 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 * @return array{adopted: bool, reason: string} What happened, and why not when it did not.
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function adopt(
 		string $targetSchema,
 		string $objectsKey,
@@ -524,8 +527,8 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @return array{refreshed: array<int, string>, kept: array<int, string>} The ids of each.
 	 *
-	 * @spec openspec/changes/package-upgrade-refreshes-untouched-rows/specs/case-types/spec.md
-	 * @spec openspec/changes/archive/2026-11-25-package-reinstall-applies-changed-content/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function refreshRows(string $set, string $version, array $rows, bool $overLocalChanges): array {
@@ -597,6 +600,7 @@ class ShippedConfigurationService implements ShippedConfigurationServiceInterfac
 	 *
 	 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 	 */
+	#[Override]
 	public function adoptOverLocalChange(
 		string $targetSchema,
 		string $objectsKey,

@@ -7,7 +7,7 @@
  * engine where a case may go. The manifest names both, and the registry
  * exposes both, so the board cannot fall back to a PATCH of `status`.
  *
- * @spec openspec/changes/kanban-board-keyboard-status-transition/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
+ * @spec openspec/specs/dashboard/spec.md#requirement-req-dash-v1-006-workflow-board-view-v1
  */
 
 import fs from 'fs'

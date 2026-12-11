@@ -40,9 +40,11 @@ import { expect, test } from '@playwright/test'
 import {
 	cleanupRunObjects,
 	createObject,
+	ensureCaseType,
 	getRequestToken,
 	objectId,
 	RUN_PREFIX,
+	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
 import { navToRoute } from './helpers/nav.ts'
@@ -105,8 +107,17 @@ test.describe('A message from a channel', () => {
 		}
 
 		await seed('refused', { outcome: 'refused', reason: REASON })
+		// The case the opened message became, real so the link has a page to
+		// land on.
+		entries.case = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Lantaarnpaal kapot`,
+				caseType: objectId(await ensureCaseType(api, token)),
+			}),
+		)
 		await seed('opened', {
 			outcome: 'case',
+			case: entries.case,
 			reason: 'Opened by routing rule "Meldingen via Teams".',
 		})
 
@@ -116,11 +127,11 @@ test.describe('A message from a channel', () => {
 	test.afterAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
-		await cleanupRunObjects(api, token, [ENTRY_SCHEMA])
+		await cleanupRunObjects(api, token, [ENTRY_SCHEMA, 'case'])
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/intake-from-a-channel/spec.md#a-triage-refusal-holds-the-message-with-its-reason
+	// @e2e intake-from-a-channel::the-refusal-is-on-the-page-with-its-reason
 	test('a refused channel message is on the log with its reason', async ({
 		page,
 	}) => {
@@ -134,9 +145,13 @@ test.describe('A message from a channel', () => {
 		// The reason is the whole point. A row that shows only "refused" sends
 		// the reader back to nextcloud.log, which is where this started.
 		await expect(row).toContainText('names no case type')
+		// A refusal opened nothing, so it links to nothing.
+		await expect(
+			page.locator(`[data-testid="intake-log-case-${entries.refused}"]`),
+		).toHaveCount(0)
 	})
 
-	// @e2e openspec/specs/intake-from-a-channel/spec.md#a-form-submission-becomes-a-case-with-its-clock-running
+	// @e2e intake-from-a-channel::an-opened-case-is-recorded-too
 	test('a channel message that opened a case says which one', async ({ page }) => {
 		await navToRoute(page, LOG_ROUTE)
 
@@ -156,9 +171,19 @@ test.describe('A message from a channel', () => {
 		await expect(opened).toContainText('Meldingen via Teams')
 		await expect(opened).not.toContainText('names no case type')
 		await expect(refused).not.toContainText('Opened by routing rule')
+
+		// "Which one": the entry links to the case it opened, and the link
+		// lands on that case's page.
+		const link = page.locator(`[data-testid="intake-log-case-${entries.opened}"]`)
+		await expect(link).toBeVisible()
+		await expect(link).toHaveAttribute('href', new RegExp(`/cases/${entries.case}$`))
+		await link.click()
+		await expect(page).toHaveURL(new RegExp(`/cases/${entries.case}$`))
 	})
 
-	// @e2e openspec/specs/intake-from-a-channel/spec.md#the-message-is-marked-routed-not-held
+	// No scenario anchor: this reads the stored entry through the API, so it
+	// proves the object, not a screen. The routed/held state it used to cite
+	// lives in integriq; IntakeMessageRoutedListenerTest asserts dossiq's half.
 	test('the stored entry names the channel and the message', async ({
 		playwright,
 		baseURL,

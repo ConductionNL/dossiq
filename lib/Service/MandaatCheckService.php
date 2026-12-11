@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\Mandate\MandateConditions;
 use OCA\Dossiq\Service\Mandate\MandateRows;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Mandate authorization engine.
@@ -103,8 +104,9 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-02-authorization-engine/tasks.md
 	 * @spec openspec/specs/quality-gates/spec.md
-	 * @spec openspec/changes/brp-client-retired/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
+	 * @spec openspec/specs/mandaat-matrix/spec.md#requirement-conflict-of-interest-detection
 	 */
+	#[Override]
 	public function isAuthorized(
 		string $userId,
 		string $decisionType,
@@ -286,7 +288,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 *
 	 * @throws RefusedException When the mandate register could not be read at all.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md
+	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function activeRows(DateTimeImmutable $date, array $context): array {
 		$dateStr = $date->format('Y-m-d');
@@ -316,7 +318,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 *
 	 * @return bool True when the organisation has an active mandate.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
 	 */
 	public function hasActiveMandateFor(string $organisation, DateTimeImmutable $date): bool {
 		if (trim($organisation) === '') {
@@ -346,7 +348,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|false The rows, or false when the register could not be read.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
 	 */
 	private function activeMandateRows(array $store, string $organisation): array|false {
 		[$objectService, $register, $schema] = $store;
@@ -441,6 +443,7 @@ class MandaatCheckService implements MandaatCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-08-user-ui/tasks.md
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
+	#[Override]
 	public function getApplicableForUser(string $userId, string $caseType = '', string $decisionType = ''): array {
 		$date = new DateTimeImmutable();
 		$roleId = $this->roleIdOf(userId: $userId, date: $date);

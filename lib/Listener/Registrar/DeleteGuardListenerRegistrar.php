@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseDeleteGuardListener;
 use OCA\Dossiq\Listener\CaseTypeDeleteGuard;
+use OCA\Dossiq\Listener\CaseTypePartDeleteGuard;
 use OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
@@ -38,7 +39,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the guards that refuse a delete.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class DeleteGuardListenerRegistrar {
 	/**
@@ -48,12 +49,13 @@ final class DeleteGuardListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerCaseDeleteGuard(context: $context);
 		$this->registerWooRefusalGroundDeleteGuard(context: $context);
 		$this->registerCaseTypeDeleteGuard(context: $context);
+		$this->registerCaseTypePartDeleteGuard(context: $context);
 	}//end register()
 
 	/**
@@ -73,7 +75,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCaseDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -94,7 +96,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerWooRefusalGroundDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -115,7 +117,7 @@ final class DeleteGuardListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function registerCaseTypeDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
@@ -127,4 +129,24 @@ final class DeleteGuardListenerRegistrar {
 			listener: CaseTypeDeleteGuard::class
 		);
 	}//end registerCaseTypeDeleteGuard()
+
+	/**
+	 * Register the guard on status, result and role types that cases use.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function registerCaseTypePartDeleteGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(
+			event: ObjectDeletingEvent::class,
+			listener: CaseTypePartDeleteGuard::class
+		);
+		$context->registerEventListener(
+			event: ObjectLeavingEvent::class,
+			listener: CaseTypePartDeleteGuard::class
+		);
+	}//end registerCaseTypePartDeleteGuard()
 }//end class

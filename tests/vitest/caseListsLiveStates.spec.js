@@ -36,7 +36,7 @@ describe('the board follows changes others make (DqWorkBoard)', () => {
 	})
 
 	it('names who changed it, in Dutch as the board writes it', () => {
-		const nl = read('l10n/nl.json').translations
+		const nl = read('l10n/source/nl.json').translations
 		expect(nl[realtime.titleTemplate]).toBe('Zojuist bijgewerkt door {actor}')
 	})
 })

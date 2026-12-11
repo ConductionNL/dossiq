@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Service\Support\ReferenceId
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class CaseTypePortalWithdrawalListenerTest extends TestCase {
 
@@ -72,14 +73,19 @@ class CaseTypePortalWithdrawalListenerTest extends TestCase {
 	 * @param bool                             $asString    Store the moves as the authoring page does, as JSON.
 	 * @param array<int, array<string, mixed>> $statuses    The stored statuses.
 	 * @param array<string, array<string, mixed>> $named    Templates readable by id, as a payload names them.
+	 * @param mixed                            $raw         When not null, the stored `transitions` value as is.
 	 *
 	 * @return CaseTypePortalWithdrawalListener The listener.
 	 */
-	private function listener(array $transitions, bool $asString = false, array $statuses = self::STATUSES, array $named = []): CaseTypePortalWithdrawalListener {
+	private function listener(array $transitions, bool $asString = false, array $statuses = self::STATUSES, array $named = [], mixed $raw = null): CaseTypePortalWithdrawalListener {
 		$template = ['id' => 'tpl', 'caseType' => 'melding', 'isActive' => true];
 		$template['transitions'] = $transitions;
 		if ($asString === true) {
 			$template['transitions'] = json_encode($transitions);
+		}
+
+		if ($raw !== null) {
+			$template['transitions'] = $raw;
 		}
 
 		$rows = [
@@ -240,6 +246,45 @@ class CaseTypePortalWithdrawalListenerTest extends TestCase {
 		$this->assertStringContainsString('Ontvangen', $event->getErrors()['message']);
 		$this->assertSame([CaseTypePortalWithdrawalListener::ERROR_CODE], $event->getErrors()['codes']);
 	}//end testAnUnreachableWithdrawalStatusIsRefusedNamingIt()
+
+	/**
+	 * A status without an id is left out, and one without a name is named by its id.
+	 *
+	 * @return void
+	 */
+	public function testAStatusWithoutANameIsNamedByItsId(): void {
+		$statuses = [
+			['id' => self::ONTVANGEN, 'name' => 'Ontvangen', 'caseType' => 'melding', 'order' => 1],
+			['name' => 'Spook', 'caseType' => 'melding', 'order' => 2],
+			['id' => self::INGETROKKEN, 'caseType' => 'melding', 'order' => 3, 'isFinal' => true],
+		];
+		$listener = $this->listener(
+			[['id' => 'pick-up', 'fromStatus' => self::ONTVANGEN, 'toStatus' => self::IN_BEHANDELING]],
+			statuses: $statuses
+		);
+
+		$event = $this->save($listener, $this->withdrawal());
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertStringContainsString(self::INGETROKKEN, $event->getErrors()['message']);
+		$this->assertStringNotContainsString('Spook', $event->getErrors()['message']);
+	}//end testAStatusWithoutANameIsNamedByItsId()
+
+	/**
+	 * Moves stored as something that is not a list read as no moves, which judges nothing.
+	 *
+	 * @return void
+	 */
+	public function testMovesThatAreNotAListJudgeNothing(): void {
+		$listener = $this->listener(
+			[['id' => 'pick-up', 'fromStatus' => self::ONTVANGEN, 'toStatus' => self::IN_BEHANDELING]],
+			raw: '"not a list"'
+		);
+
+		$event = $this->save($listener, $this->withdrawal());
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testMovesThatAreNotAListJudgeNothing()
 
 	/**
 	 * Status names stored as language maps name the statuses, not "Array".

@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller\Support;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
@@ -44,11 +44,11 @@ final class CaseCaller {
 	 * Constructor.
 	 *
 	 * @param IUserSession    $userSession The session.
-	 * @param CaseAccessGuardInterface $accessGuard The per-case guard.
+	 * @param CaseAccessQuestionInterface $accessGuard The per-case guard.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 	) {
 	}//end __construct()
 
@@ -67,7 +67,7 @@ final class CaseCaller {
 			return null;
 		}
 
-		if ($this->accessGuard->hasCaseReadAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->accessGuard->allowsRead(caseId: $caseId, user: $user) === false) {
 			return null;
 		}
 
@@ -89,7 +89,7 @@ final class CaseCaller {
 			return null;
 		}
 
-		if ($this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user) === false) {
+		if ($this->accessGuard->allowsHandle(caseId: $caseId, user: $user) === false) {
 			return null;
 		}
 

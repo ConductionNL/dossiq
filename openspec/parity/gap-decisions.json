@@ -179,7 +179,7 @@
     "row": "4.1",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: register.d/70-documents-of-the-case.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -203,7 +203,7 @@
     "row": "4.9",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: 70-document-zaakdossier.json#informatieobject.keywords. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: 70-documents-of-the-case.json#informatieobject.keywords. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },
@@ -699,7 +699,7 @@
     "row": "3.5",
     "matrix": "dossiq",
     "decision": "decided-no",
-    "reason": "Recorded no in openspec/changes/competitor-parity-2026-09/proposal.md, section Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet. The gap scan (pack a) reads it the same way.",
+    "reason": "Recorded no in openspec/changes/archive/2026-12-07-competitor-parity-2026-09/proposal.md, section Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet. The gap scan (pack a) reads it the same way.",
     "change": null,
     "decidedOn": "2026-09-27"
   },

@@ -20,7 +20,7 @@
  * what ADR-080 D2/D3 forbids and hydra gate-62 names; it also cost a full
  * request cycle per object and needed a stored service account with a real app
  * password. See
- * `openspec/changes/woo-publication-in-process-object-writes/proposal.md`,
+ * `openspec/changes/archive/2026-09-09-woo-publication-in-process-object-writes/proposal.md`,
  * including the two things measured while writing it:
  *
  *   - `ObjectServiceInterface::updateObject()` is documented as a partial
@@ -431,7 +431,7 @@ class OpenCatalogiApiClient {
 	 * @throws RuntimeException 'opencatalogi_api_error' when the object cannot be read.
 	 *
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readObjectData(PublicationTarget $target, string $id): array {
 		$objectService = $this->requireObjectService();
@@ -488,7 +488,7 @@ class OpenCatalogiApiClient {
 	 *
 	 * @throws RuntimeException 'opencatalogi_api_error' on any write failure.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveOrFail(PublicationTarget $target, array $object, ?string $uuid): mixed {
 		$objectService = $this->requireObjectService();

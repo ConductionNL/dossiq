@@ -20,7 +20,7 @@ import { expect, test } from '@playwright/test'
 import { navToRoute, trackDossiqErrors } from '../helpers/nav.ts'
 
 test.describe('Bezwaaradviescommissies (advisory committees) page', () => {
-	// @spec openspec/changes/page-topology-cleanup/specs/decision-making-surface/spec.md
+	// @spec openspec/specs/decision-making-surface/spec.md
 	test('is retired: no committee list and no create control', async ({
 		page,
 	}) => {

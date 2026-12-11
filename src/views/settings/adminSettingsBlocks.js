@@ -9,6 +9,8 @@
  * @spec openspec/specs/admin-settings/spec.md
  */
 
+import { translatePlural as n } from '@nextcloud/l10n'
+
 /** Where the full list of Woo refusal grounds is kept and a ground is added. */
 export const WOO_REFUSAL_GROUNDS_PATH = '/apps/dossiq/settings/woo-refusal-grounds'
 
@@ -61,8 +63,8 @@ export function wooRefusalGroundColumns(t) {
  */
 function termText(t, days) {
 	return days > 0 && days % 7 === 0
-		? t('dossiq', '{weeks} weeks', { weeks: days / 7 })
-		: t('dossiq', '{days} days', { days })
+		? n('dossiq', '{weeks} week', '{weeks} weeks', days / 7, { weeks: days / 7 })
+		: n('dossiq', '{days} day', '{days} days', days, { days })
 }
 
 /**

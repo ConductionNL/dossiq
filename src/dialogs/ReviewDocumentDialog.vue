@@ -16,7 +16,7 @@
   @spec openspec/specs/document-review/spec.md#requirement-relevance-is-marked-apart-from-the-verdict-and-reported-req-wrt-001
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title || t('dossiq', 'Document without a title')"
 		size="large"
 		data-testid="review-document-dialog"
@@ -32,6 +32,7 @@
 			}}
 		</p>
 		<PagedDocumentViewer
+			ref="viewer"
 			:caseId="caseId"
 			:documentRef="documentRef"
 			:title="title" />
@@ -61,13 +62,13 @@
 				{{ t('dossiq', 'Relevant') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
 import { markRelevance } from '../services/reviewDocuments.js'
 
@@ -76,7 +77,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		PagedDocumentViewer,
 	},
 
@@ -129,6 +130,8 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
+				// The pages seen are recorded first: sent side by side, that report saved its older copy of the review over this marking.
+				await this.$refs?.viewer?.settle?.()
 				const review = await markRelevance(this.caseId, this.documentRef, relevance)
 				this.$emit('marked', review)
 			} catch (failure) {

@@ -1,5 +1,6 @@
 <template>
-	<NcDialog
+	<CnDialog
+		width="form"
 		:open="open"
 		:name="t('dossiq', 'Federated activity')"
 		size="normal"
@@ -75,17 +76,18 @@
 				{{ posting ? t('dossiq', 'Posting...') : t('dossiq', 'Post') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcLoadingIcon } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { openable } from '../mixins/openable.js'
 
 export default {
 	name: 'FederatedActivityPanel',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 	},

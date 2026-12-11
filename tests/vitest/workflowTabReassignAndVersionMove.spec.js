@@ -272,9 +272,9 @@ describe('BulkReassignModal', () => {
 		await w.vm.loadPreview()
 		expect(substitution.previewReassignment).toHaveBeenCalledWith('ann', 'ct1')
 		expect(w.vm.previewRows).toEqual([
-			{ type: 'case', id: 'c1', title: 'Case', caseTypeName: 'Permit', status: 'open', deadline: '2026-06-01' },
+			{ type: 'case', id: 'c1', title: 'Case', caseTypeName: 'Permit', status: 'open', deadline: 'Jun 1' },
 			{ type: 'case', id: 'c2', title: '—', caseTypeName: '', status: '', deadline: '' },
-			{ type: 'task', id: 't1', title: 'Task', caseTypeName: '', status: 'active', deadline: '2026-06-02' },
+			{ type: 'task', id: 't1', title: 'Task', caseTypeName: '', status: 'In execution', deadline: 'Jun 2' },
 		])
 		expect(w.vm.canExecute).toBe(false)
 		w.vm.toUser = 'bob'

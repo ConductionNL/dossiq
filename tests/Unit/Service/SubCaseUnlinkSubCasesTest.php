@@ -65,6 +65,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\SubCase\SubCaseStore
  * @uses   \OCA\Dossiq\Service\SubCase\SubCaseLink
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
+ * @uses \OCA\Dossiq\Service\SubCaseUnlinkTarget
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SubCaseUnlinkSubCasesTest extends TestCase {
 

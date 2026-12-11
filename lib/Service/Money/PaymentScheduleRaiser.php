@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Raise the due instalments of every decision's payment schedule, once each.
  *
- * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+ * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
  */
 class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	/**
@@ -79,7 +79,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @return int How many instalments were raised.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	#[Override]
 	public function raiseDue(DateTimeImmutable $today): int {
@@ -221,7 +221,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @return int How many instalments were raised.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	public function raiseForDecision(object $objectService, array $decision, DateTimeImmutable $today): int {
 		[$schedule, $raised] = $this->raiseInstalments(decision: $decision, today: $today);
@@ -242,7 +242,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: int} The schedule and how many instalments were raised.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	private function raiseInstalments(array $decision, DateTimeImmutable $today): array {
 		$schedule = (array)$decision['paymentSchedule'];
@@ -271,7 +271,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @return array<string, mixed>|null The payable, or null.
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	private function duePayable(array $decision, array $schedule, int|string $index, DateTimeImmutable $today): ?array {
 		$instalment = (array)$schedule['instalments'][$index];
@@ -313,7 +313,7 @@ class PaymentScheduleRaiser implements PaymentScheduleRaiserInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
+	 * @spec openspec/specs/subsidieverlening-keten/spec.md#requirement-advances-are-a-payment-schedule-raised-with-finance-when-due-req-sub-case-02
 	 */
 	private function saveSchedule(object $objectService, array $decision): void {
 		$objectService->saveObject(

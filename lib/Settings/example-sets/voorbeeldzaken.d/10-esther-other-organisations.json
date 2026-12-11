@@ -1,0 +1,222 @@
+{
+	"$comment": "Esther van Dam's other cases on MijnOverheid (voorbeeld), as board rijkshuisstijl/PtOverview draws her overview: besides her Woo request at the ministry (MVZ-2026-1187), a subsidy application at the Dienst Voorbeeldregelingen, a fictitious executive agency of the ministry, that waits on her (DVR-2026-33019, Subsidie verduurzaming eigen woning: an open aanvullingsverzoek for the invoice of the insulation and the case's waiting flag, so the portal says 'Wacht op u'; and her portal task to send that invoice before 10 December, which fills 'Wat u nog moet doen'), and a resident's parking permit at Gemeente Zuiddrecht, decided and closed (Z-2026-04412, Verleend; the change at the end links the case to its result, so resultPublicLabel says Verleend and the portal row reads 'Verleend op <day>' as the board does). Case types: subsidie (dossiq:package:install subsidie, as the main fragment needs) and parkeervergunning-bewoners (register.d/85-permits.json, on every install). The agency and the municipality are named in the case description and in organisationPublicName (the portal puts it in front of each case row, as the board does), and assignedGroup stays the ministry's own team, because the demo runs one organisation; Gemeente Zuiddrecht is the set's unregisteredOrganisation 05. Dates are offsets from the install day; today+7 is the invoice's due date. Everything is fictional.",
+	"objects": [
+		{
+			"key": "dvr-sub-esther-woning",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "subsidie"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				}
+			},
+			"data": {
+				"identifier": "DVR-2026-33019",
+				"title": "Subsidie verduurzaming eigen woning",
+				"description": "Aanvraag bij de Dienst Voorbeeldregelingen voor isolatie van het dak en de spouwmuur van de woning van mevrouw Van Dam. Aangevraagd: EUR 3.240.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-in-behandeling}}",
+				"initiatorType": "person",
+				"requester": "{{object:mvz-persoon-esther.id}}",
+				"initiatorDisplayName": "{{cast:esther.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"confidentiality": "zaakvertrouwelijk",
+				"assignee": "{{cast:lieke.uid}}",
+				"assignedGroup": "{{cast:subsidies.gid}}",
+				"startDate": "{{date:-19}}",
+				"receivedAt": "{{datetime:-19 20:41}}",
+				"currentStatusEnteredAt": "{{datetime:-15 11:10}}",
+				"lastActivityAt": "{{datetime:-3 09:20}}",
+				"waitingOnApplicant": true,
+				"waitingOnApplicantSince": "{{datetime:-3 09:20}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-19 20:41}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-15 11:10}}"
+					}
+				],
+				"tags": [
+					"verduurzaming"
+				],
+				"organisationPublicName": "Dienst Voorbeeldregelingen",
+				"portalSubject": "{{cast:esther.uid}}",
+				"portalParty": "subject:{{cast:esther.uid}}"
+			}
+		},
+		{
+			"key": "dvr-sub-esther-woning-aanvulling",
+			"register": "dossiq",
+			"schema": "aanvullingsverzoek",
+			"data": {
+				"case": "{{object:dvr-sub-esther-woning.id}}",
+				"caseTitle": "Subsidie verduurzaming eigen woning",
+				"summary": "Stuur de factuur van de isolatie",
+				"missingItems": [
+					{
+						"item": "Factuur van het isolatiebedrijf, met datum en bedrag per maatregel",
+						"received": false
+					}
+				],
+				"requestedBy": "{{cast:lieke.uid}}",
+				"requestedAt": "{{datetime:-3 09:20}}",
+				"hersteltermijn": "{{date:7}}",
+				"pauseDays": 10,
+				"state": "open"
+			}
+		},
+		{
+			"key": "zdr-parkeren-esther",
+			"jsonFields": [
+				"statusHistory"
+			],
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "parkeervergunning-bewoners"
+					}
+				},
+				"status-ontvangen": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Ontvangen"
+					}
+				},
+				"status-in-behandeling": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "In behandeling"
+					}
+				},
+				"status-afgehandeld": {
+					"schema": "statusType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Afgehandeld"
+					}
+				}
+			},
+			"data": {
+				"identifier": "Z-2026-04412",
+				"title": "Parkeervergunning voor bewoners",
+				"description": "Bewonersvergunning van Gemeente Zuiddrecht voor de auto van mevrouw Van Dam bij haar huis.",
+				"caseType": "{{lookup:caseType}}",
+				"status": "{{lookup:status-afgehandeld}}",
+				"initiatorType": "person",
+				"requester": "{{object:mvz-persoon-esther.id}}",
+				"initiatorDisplayName": "{{cast:esther.displayName}}",
+				"intakeChannel": "website",
+				"communicationChannel": "portal",
+				"startDate": "{{date:-34}}",
+				"endDate": "{{date:-26}}",
+				"receivedAt": "{{datetime:-34 08:55}}",
+				"currentStatusEnteredAt": "{{datetime:-26 14:30}}",
+				"lastActivityAt": "{{datetime:-26 14:30}}",
+				"statusHistory": [
+					{
+						"status": "{{lookup:status-ontvangen}}",
+						"enteredAt": "{{datetime:-34 08:55}}"
+					},
+					{
+						"status": "{{lookup:status-in-behandeling}}",
+						"enteredAt": "{{datetime:-33 10:00}}"
+					},
+					{
+						"status": "{{lookup:status-afgehandeld}}",
+						"enteredAt": "{{datetime:-26 14:30}}"
+					}
+				],
+				"organisationPublicName": "Gemeente Zuiddrecht",
+				"portalSubject": "{{cast:esther.uid}}",
+				"portalParty": "subject:{{cast:esther.uid}}"
+			}
+		},
+		{
+			"key": "zdr-parkeren-esther-resultaat",
+			"register": "dossiq",
+			"schema": "result",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "parkeervergunning-bewoners"
+					}
+				},
+				"resultType": {
+					"schema": "resultType",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "Verleend"
+					}
+				}
+			},
+			"data": {
+				"name": "Verleend",
+				"case": "{{object:zdr-parkeren-esther.id}}",
+				"resultType": "{{lookup:resultType}}",
+				"description": "Bewonersvergunning verleend voor een jaar.",
+				"publicExplanation": "Uw bewonersvergunning is verleend. Hij geldt een jaar."
+			}
+		}
+	],
+	"tasks": [
+		{
+			"key": "dvr-sub-esther-factuur",
+			"data": {
+				"title": "Stuur de factuur van de isolatie",
+				"description": "Om uw subsidie voor de verduurzaming van uw woning te kunnen berekenen, heeft de Dienst Voorbeeldregelingen de factuur van het isolatiebedrijf nodig, met de datum en het bedrag per maatregel.",
+				"objectUuid": "{{object:dvr-sub-esther-woning.id}}",
+				"state": "active",
+				"performerType": "external",
+				"assignee": "party:{{cast:esther.uid}}",
+				"requester": "{{cast:lieke.uid}}",
+				"dueAt": "{{date:7}}",
+				"createdAt": "{{datetime:-3 09:20}}",
+				"uploadRules": {
+					"required": true,
+					"maxFiles": 3
+				}
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "zdr-parkeren-esther-uitkomst",
+			"register": "dossiq",
+			"schema": "case",
+			"object": "zdr-parkeren-esther",
+			"set": {
+				"result": "{{object:zdr-parkeren-esther-resultaat.id}}"
+			}
+		}
+	]
+}

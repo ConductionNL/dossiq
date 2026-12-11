@@ -7,7 +7,7 @@
  * does, the refusal names every rule that holds rather than the first one it
  * hit. Two guards existed before this one and both were narrow:
  * {@see ObjectionLegalHoldListener} places an OpenRegister legal hold while an
- * Awb bezwaar or beroep runs, and {@see DecisionDocumentImmutabilityListener}
+ * Awb bezwaar or beroep runs, and the beschikking schema (`refusesDelete` on its signed states)
  * refuses a delete on a signed beschikking. Neither looked at the case itself,
  * so a case with a running beslistermijn, with sub-cases hanging off it, or
  * inside its Archiefwet retention period could be deleted and nothing said so.
@@ -53,6 +53,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Refuse the delete of a case that a term, a sub-case, a hold or retention keeps.
@@ -125,6 +126,7 @@ class CaseDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false) {
 			return;

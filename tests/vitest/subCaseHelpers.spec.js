@@ -14,14 +14,14 @@
  * NOTE: these assertions used to read "N deelzaken". Commit cf3ee93b9
  * ("i18n(l10n): author Dutch-source UI literals in English + NL l10n")
  * correctly re-authored the source literal as `'{count} sub-cases'` and put
- * the Dutch in `l10n/nl.json` — but this spec was never updated, because
+ * the Dutch in `l10n/source/nl.json` — but this spec was never updated, because
  * the whole Vitest suite had been un-runnable (and un-run in CI) since the
  * Vue 3 migration. The English source is what the stub returns and what
  * these tests are documented to assert, so the expectations are corrected
  * here rather than the (correct) production literal being reverted.
  *
  * @spec openspec/changes/deelzaak-support/tasks.md#T10
- * @spec openspec/changes/case-delete-guard/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 import { describe, expect, it } from 'vitest'
@@ -32,9 +32,9 @@ import {
 } from '../../src/utils/subCaseHelpers.js'
 
 describe('subCaseCountBadge', () => {
-	it('renders "N sub-cases" for a positive count', () => {
+	it('renders "N sub-cases" for a positive count, "1 sub-case" for one', () => {
 		expect(subCaseCountBadge(2)).toBe('2 sub-cases')
-		expect(subCaseCountBadge(1)).toBe('1 sub-cases')
+		expect(subCaseCountBadge(1)).toBe('1 sub-case')
 		expect(subCaseCountBadge(25)).toBe('25 sub-cases')
 	})
 

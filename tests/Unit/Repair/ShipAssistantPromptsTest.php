@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
+ * @spec openspec/specs/ai-features-on-the-case/spec.md#requirement-dossiq-ships-an-initial-prompt-library-and-stops-owning-it-req-aic-06
  */
 
 declare(strict_types=1);
@@ -148,4 +148,31 @@ class ShipAssistantPromptsTest extends TestCase {
 		self::assertSame([], $this->step(true, $library, $file)->shippedPrompts());
 		unlink($file);
 	}//end testAnUnreadableLibraryShipsNothing()
+	public function testAFailingSeedIsAWarningNotAFailedUpgrade(): void {
+		$library = new class {
+			public function seed(string $appId, array $prompts): array {
+				throw new RuntimeException('hermiq store locked');
+			}
+		};
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::once())->method('warning')->with('Could not ship the assistant prompts: hermiq store locked');
+		$output->expects(self::never())->method('info');
+
+		$step = $this->step(true, $library);
+		$step->run($output);
+
+		self::assertSame('Ship the initial assistant prompt library into hermiq', $step->getName());
+	}//end testAFailingSeedIsAWarningNotAFailedUpgrade()
+
+	public function testALibraryFileThatIsNotJsonShipsNothing(): void {
+		$file = tempnam(sys_get_temp_dir(), 'prompts');
+		file_put_contents($file, '{not json');
+		try {
+			self::assertSame([], $this->step(true, $this->library(), $file)->shippedPrompts());
+			file_put_contents($file, json_encode(['prompts' => 'none']));
+			self::assertSame([], $this->step(true, $this->library(), $file)->shippedPrompts());
+		} finally {
+			unlink($file);
+		}
+	}//end testALibraryFileThatIsNotJsonShipsNothing()
 }//end class

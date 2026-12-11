@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTypeDetail')
 const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const FIELDS = ['forfeitRaisesInvoice', 'forfeitPayerRoleType', 'forfeitAdministration', 'forfeitRequestType']
 
 describe('the case type collection settings', () => {

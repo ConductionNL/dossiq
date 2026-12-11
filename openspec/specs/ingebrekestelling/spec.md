@@ -1,4 +1,8 @@
+## Purpose
 
+A handler registers a notice of default (ingebrekestelling) on a case whose decision is late, the penalty accrues from it, and a definitive penalty is prepared for payout.
+
+## Requirements
 
 ### Requirement: A handler registers a notice of default on the case (REQ-ING-CASE-01)
 

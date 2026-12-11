@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Dossiq\Service\Term\TermEndRoll
  * @uses   \OCA\Dossiq\Service\Term\TermEndAsk
+ * @uses \OCA\Dossiq\Service\Term\CalendarDay
  */
 class TermEndRollForTest extends TestCase {
 

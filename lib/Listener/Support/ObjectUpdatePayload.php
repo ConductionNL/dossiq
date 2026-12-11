@@ -155,7 +155,7 @@ trait ObjectUpdatePayload {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function payloadArray(mixed $value): ?array {
 		return (new SerialisedObject())->fromValue(value: $value);

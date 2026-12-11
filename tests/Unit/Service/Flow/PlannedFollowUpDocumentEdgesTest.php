@@ -27,9 +27,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck;
 use OCA\Dossiq\Service\Flow\PlannedFollowUpDocument;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
 
 /**
  * Planned follow-up documents at their edges.
@@ -223,4 +225,48 @@ class PlannedFollowUpDocumentEdgesTest extends TestCase {
 
 		$this->assertFalse(condition: $this->document->isSpent(document: $document, firedCount: 99, today: new DateTimeImmutable(datetime: '2040-01-01')));
 	}//end testAnOpenSeriesIsNeverSpent()
+
+	/**
+	 * A planned case type that names no case type is refused; one that exists passes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workflow-definition-engine/spec.md
+	 */
+	public function testAPlannedCaseTypeMustExist(): void {
+		$reader = $this->createMock(CaseTypeReaderInterface::class);
+		$reader->method('read')->willReturnCallback(
+			static fn (string $caseTypeId): array => [
+				'suspensionAllowed' => false,
+				'extensionAllowed' => false,
+				'extensionPeriod' => '',
+				'maxExtensions' => null,
+				'initialStatus' => ($caseTypeId === 'type-1' ? 'status-1' : ''),
+				'title' => ($caseTypeId === 'type-1' ? 'Controle' : ''),
+				'entryRequirements' => [],
+			]
+		);
+		$document = new PlannedFollowUpDocument(caseTypeCheck: new PlannedCaseTypeCheck(caseTypes: $reader));
+
+		$document->knownCaseType(caseTypeId: 'type-1');
+
+		try {
+			$document->knownCaseType(caseTypeId: 'no-such-type');
+			$this->fail('An unknown case type must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('invalid_case_type', $e->getMessage());
+		}
+	}//end testAPlannedCaseTypeMustExist()
+
+	/**
+	 * An empty case type is refused, with or without a reader.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPlannedCaseTypeIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('invalid_case_type');
+
+		(new PlannedFollowUpDocument())->knownCaseType(caseTypeId: ' ');
+	}//end testAnEmptyPlannedCaseTypeIsRefused()
 }//end class

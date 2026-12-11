@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCP\IRequest;
 /**
  * GET /api/cases/{id}/decision-letters.
  *
- * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+ * @spec openspec/specs/beschikking-generatie/spec.md
  */
 class CaseDecisionLetterChainController extends Controller {
 	/**
@@ -64,7 +64,7 @@ class CaseDecisionLetterChainController extends Controller {
 	 *
 	 * @return JSONResponse `{results}`; the refusal's sentence with 401 or 403.
 	 *
-	 * @spec openspec/changes/beschikking-chain-on-the-case/specs/beschikking-generatie/spec.md
+	 * @spec openspec/specs/beschikking-generatie/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {

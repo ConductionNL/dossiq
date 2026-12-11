@@ -37,7 +37,7 @@ use OCA\Dossiq\Exception\RefusedException;
  * The successor BeschikkingService::issueSuccessor() issues.
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class SuccessorRequest {
 
@@ -74,7 +74,7 @@ final class SuccessorRequest {
 	 * @throws RefusedException 422 for an unknown kind.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assertKnownKind(): void {
 		if (in_array($this->kind, self::KINDS, true) === false) {
@@ -97,7 +97,7 @@ final class SuccessorRequest {
 	 * @return array<string, mixed> The compose overrides.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function fieldsFrom(array $original): array {
 		$fields = [
@@ -123,7 +123,7 @@ final class SuccessorRequest {
 	 * @return string The case id.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function caseIdFrom(array $original): string {
 		return (string)($original['caseId'] ?? '');
@@ -138,7 +138,7 @@ final class SuccessorRequest {
 	 * @return string|null The template id.
 	 *
 	 * @spec openspec/specs/beschikking-generatie/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function templateFrom(array $original): ?string {
 		if ($this->templateId !== null) {

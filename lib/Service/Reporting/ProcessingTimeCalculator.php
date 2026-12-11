@@ -400,7 +400,7 @@ class ProcessingTimeCalculator {
 	 * @return array<int, array{weekLabel: string, week: string, count: int}> Oldest week first, or [] without completions.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function weeklyThroughput(array $completed, int $weeks = 12): array {
 		return (new WeeklyThroughput())->rows(completed: $completed, weeks: $weeks);
@@ -438,6 +438,6 @@ class ProcessingTimeCalculator {
 			return null;
 		}
 
-		return (int)round(($part / $whole) * 100);
+		return (int)round(((float)$part / (float)$whole) * 100.0);
 	}//end percent()
 }//end class

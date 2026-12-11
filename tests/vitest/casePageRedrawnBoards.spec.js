@@ -95,6 +95,11 @@ describe('the case overview (DqCase)', () => {
 		expect(onTab(access, 'overview')).toBe(true)
 		expect(onTab(access, 'ai-oversight')).toBe(false)
 	})
+
+	it('leaves the system owner of a case written without a user out of Toegang, as it leaves out the background service', () => {
+		const access = page.config.sideColumn.find((entry) => typeof entry === 'object' && entry.id === 'side-access')
+		expect(access.content.hideWhen).toEqual({ field: 'principal.id', op: 'in', value: ['dossiq-background-service', '__system__'] })
+	})
 })
 
 describe('the case tabs', () => {

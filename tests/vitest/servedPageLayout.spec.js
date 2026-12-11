@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md#15
+ * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
 import { readFileSync } from 'node:fs'
@@ -26,7 +26,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	useAppStatus: (app) => ({ enabled: { value: enabledApps.has(app) } }),
 }))
 
-const { PAGE_LAYOUT_LEAF, applyServedHeader, applyServedLayout, applyServedTabs, applyTaskPanel, fetchCaseUploadFields, fetchServedPageLayout, isPageLayoutServed, taskPanelOf, uploadFieldsOf } = await import('../../src/services/servedPageLayout.js')
+const { PAGE_LAYOUT_LEAF, applyServedHeader, applyServedLayout, applyServedTabs, applyServedWidgets, applyTaskPanel, fetchCaseUploadFields, fetchServedPageLayout, isPageLayoutServed, taskPanelOf, uploadFieldsOf } = await import('../../src/services/servedPageLayout.js')
 const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 const TARGET = Object.freeze({ tabsWidget: 'case-panels', host: 'case-work-panel', widget: 'case-tasks' })
@@ -176,6 +176,71 @@ describe('applyServedTabs (15.1)', () => {
 		expect(applyServedTabs(config, { tabs: [{ id: 'gone' }] }, 'case-panels')).toBe(config)
 		expect(applyServedTabs(config, { tabs: [{ id: 'overview' }] }, 'no-such-widget')).toBe(config)
 		expect(applyServedTabs(config, null, 'case-panels')).toBe(config)
+	})
+})
+
+describe('applyServedWidgets (15.1b)', () => {
+	const mapTemplate = { id: 'case-location-map', type: 'map', title: 'Location', content: { register: 'dossiq', schema: 'caseLocation' } }
+	/**
+	 * The case config with a location map on the Tasks panel, as a template.
+	 *
+	 * @return {object} The config.
+	 */
+	function withMap() {
+		const config = caseConfig()
+		config.widgets.find((w) => w.id === 'case-work-panel').content.sections.push({ label: 'Location', widget: mapTemplate })
+		config.widgets.push({ id: 'case-data-panel', type: 'sections', content: { sections: [{ label: 'Core', widget: { id: 'case-core', type: 'data', content: {} } }] } })
+		config.widgets.push({ id: 'case-files', type: 'integration', content: {} })
+		return config
+	}
+	const dataSections = (config) => config.widgets.find((w) => w.id === 'case-data-panel').content.sections
+
+	it('places the served component in the tab it names, as the case page widget of its kind', () => {
+		const config = withMap()
+		const next = applyServedWidgets(config, { widgets: [{ id: 'permit-map', component: 'CnMapWidget', tab: 'overview' }] }, 'case-panels')
+		const sections = dataSections(next)
+		expect(sections.map((s) => s.widget.id)).toEqual(['case-core', 'served-widget-permit-map'])
+		expect(sections[1]).toEqual({ label: 'Location', widget: { id: 'served-widget-permit-map', type: 'map', title: 'Location', content: mapTemplate.content } })
+		// The manifest config is never changed.
+		expect(dataSections(config).map((s) => s.widget.id)).toEqual(['case-core'])
+	})
+
+	it('reads the id as a kind or a page widget without a known component, in the served order', () => {
+		const next = applyServedWidgets(withMap(), {
+			widgets: [
+				{ id: 'map', tab: 'Overview', config: { title: 'Kaart' } },
+				{ id: 'case-incidents', component: 'SomethingElse', tab: 'case-data-panel' },
+			],
+		}, 'case-panels')
+		const sections = dataSections(next)
+		expect(sections.map((s) => [s.label, s.widget.id, s.widget.type])).toEqual([
+			['Core', 'case-core', 'data'],
+			['Kaart', 'served-widget-map', 'map'],
+			['', 'served-widget-case-incidents', 'object-list'],
+		])
+	})
+
+	it('leaves out what it cannot place and then changes nothing', () => {
+		const config = withMap()
+		expect(applyServedWidgets(config, { widgets: [
+			{ id: 'x', component: 'CnUnknownWidget', tab: 'overview' },
+			{ id: 'permit-map', component: 'CnMapWidget', tab: 'gone' },
+			{ id: 'permit-map', component: 'CnMapWidget', tab: 'files' },
+			{ id: 'permit-map', component: 'CnMapWidget' },
+			null,
+		] }, 'case-panels')).toBe(config)
+		expect(applyServedWidgets(config, { widgets: [] }, 'case-panels')).toBe(config)
+		expect(applyServedWidgets(config, {}, 'case-panels')).toBe(config)
+		expect(applyServedWidgets(config, { widgets: [{ id: 'map', tab: 'overview' }] }, 'no-such-widget')).toBe(config)
+	})
+
+	it('is laid over the page by applyServedLayout, matched on the manifest tab before the served labels', () => {
+		const next = applyServedLayout(withMap(), {
+			tabs: [{ id: 'overview', label: 'Overzicht' }],
+			widgets: [{ id: 'permit-map', component: 'CnMapWidget', tab: 'overview' }],
+		}, { tabsWidget: 'case-panels' })
+		expect(tabsOf(next)[0]).toEqual({ widgetId: 'case-data-panel', label: 'Overzicht' })
+		expect(dataSections(next).map((s) => s.widget.id)).toEqual(['case-core', 'served-widget-permit-map'])
 	})
 })
 

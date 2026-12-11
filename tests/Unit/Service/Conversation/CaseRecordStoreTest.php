@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @covers \OCA\Dossiq\Service\Conversation\CaseRecordStore
  *
  * @spec openspec/specs/case-management/spec.md
+ * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  */
 class CaseRecordStoreTest extends TestCase {
 

@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The promise that you hear from us within so many days, kept or not, and by
  * how much it was not.
  *
- * @spec openspec/changes/term-configuration-beyond-the-case-type/specs/termijnbewaking-schemas/spec.md
+ * @spec openspec/specs/termijnbewaking-schemas/spec.md
  */
 class FirstResponseOutcomeTest extends TestCase {
 	/**

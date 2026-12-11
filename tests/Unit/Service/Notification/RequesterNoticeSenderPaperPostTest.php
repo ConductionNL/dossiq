@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Service\Notification\PortalInboxChannel
  * @uses \OCA\Dossiq\Service\Notification\NoticeDelivery
  * @uses \OCA\Dossiq\Service\Email\CaseContactDirectory
+ * @uses \OCA\Dossiq\Service\Notification\EmailNoticeChannel
  */
 final class RequesterNoticeSenderPaperPostTest extends TestCase {
 

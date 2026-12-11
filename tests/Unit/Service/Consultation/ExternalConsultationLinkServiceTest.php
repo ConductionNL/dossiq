@@ -65,6 +65,7 @@ final class EclFakeNoteService {
  *
  * @uses \OCA\Dossiq\Service\Sharing\OpenRegisterSharingGateway
  * @uses \OCA\Dossiq\Service\Consultation\ConsultationTerms
+ * @uses \OCA\Dossiq\Service\Consultation\LinkCommentCursor
  */
 class ExternalConsultationLinkServiceTest extends TestCase {
 	/**
@@ -233,6 +234,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 				[
 					'advice' => 'positive',
 					'notes' => 'Brandweer Midden-Nederland: Geen bezwaar tegen de vergunning.',
+					'answeredOutside' => true,
 				]
 			)
 			->willReturn(['id' => 'cn-1', 'advice' => 'positive']);
@@ -264,7 +266,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 	}//end testCommentBecomesTheResponse()
 
 	/**
-	 * A colleague's note on the same case is not advice, and neither is a
+	 * A colleague's note on the same case is not advice, nor a row that is not a comment, nor is a
 	 * comment written through a different link.
 	 *
 	 * @return void
@@ -283,6 +285,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 
 		$service = $this->makeService(
 			[
+				'a row that is not a comment',
 				[
 					'id' => 40,
 					'message' => 'Even gebeld met de aanvrager.',

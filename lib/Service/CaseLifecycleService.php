@@ -44,6 +44,7 @@ namespace OCA\Dossiq\Service;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Kernel\Contracts\CaseLifecycleServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\OpenRegisterCaseMovesInterface;
 use OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\Dossiq\Service\Lifecycle\ExtensionEndDate;
@@ -53,6 +54,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\Transitions\CaseTypeReader;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Override;
 
 /**
  * The case lifecycle gestures the Actions menu offers.
@@ -83,10 +85,11 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @param CaseDeadlineServices $deadlines The term, pause and extension services and the engine calendar bridge.
 	 * @param LoggerInterface $logger Logger
 	 * @param CaseEndingActs $endings Reads which act ended the case, so a reopen keeps it
+	 * @param OpenRegisterCaseMovesInterface|null $moves Moves the status off the case's edges; without it the reopen saves the status
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly CaseStatusStore $store,
@@ -94,6 +97,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		private readonly CaseDeadlineServices $deadlines,
 		private readonly LoggerInterface $logger,
 		private readonly CaseEndingActs $endings,
+		private readonly ?OpenRegisterCaseMovesInterface $moves = null,
 	) {
 		$this->endDates = new ExtensionEndDate(timer: $deadlines->timerService);
 	}//end __construct()
@@ -116,6 +120,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/template-library/spec.md
 	 */
+	#[Override]
 	public function state(string $caseId): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$caseType = $this->caseTypes->read(caseTypeId: (string)($case['caseType'] ?? ''));
@@ -125,9 +130,9 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 
 		return [
 			'suspended' => $suspended,
-			'canSuspend' => ($caseType['suspensionAllowed'] === true && $suspended === false && $isFinal === false),
+			'canSuspend' => (($caseType['suspensionAllowed'] ?? false) === true && $suspended === false && $isFinal === false),
 			'canResume' => $suspended,
-			'canExtend' => ($caseType['extensionAllowed'] === true && $isFinal === false
+			'canExtend' => (($caseType['extensionAllowed'] ?? false) === true && $isFinal === false
 				&& $this->extensionsUsedUp(case: $case, caseType: $caseType) === false),
 			'canReopen' => $isFinal,
 			'isFinalStatus' => $isFinal,
@@ -160,6 +165,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
+	#[Override]
 	public function suspend(string $caseId, string $reason, int $days, string $pauseReason = ''): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$key = trim($pauseReason);
@@ -279,6 +285,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function resume(string $caseId, string $reason): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);
@@ -293,6 +300,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 				'gesture' => 'resume',
 				'apply' => fn (string $instanceId): array => $this->deadlines->pauseService->resumeAfterPauze(
 					termInstanceId: $instanceId,
+					reason: $reason,
 				),
 			]
 		);
@@ -327,8 +335,9 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 * @spec openspec/specs/case-bulk-status-transition/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
+	#[Override]
 	public function extend(string $caseId, string $reason, string $newEndDate = ''): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);
@@ -376,7 +385,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 */
 	private function extendableCaseType(array $case): array {
 		$caseType = $this->caseTypes->read(caseTypeId: (string)($case['caseType'] ?? ''));
-		if ($caseType['extensionAllowed'] !== true) {
+		if (($caseType['extensionAllowed'] ?? false) !== true) {
 			throw new RuntimeException('extension_not_allowed');
 		}
 
@@ -449,6 +458,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
+	#[Override]
 	public function reopen(string $caseId, string $reason): array {
 		$case = $this->requireCase(caseId: $caseId);
 		$this->requireReason(reason: $reason);
@@ -470,11 +480,32 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		$ending = $this->endings->endingOf(case: $case);
 
 		$this->journalReopen(reopening: $reopening, ending: $ending);
+		$this->moveBackToTheStart(reopening: $reopening);
 
 		$this->writeReopenRecord(reopening: $reopening);
 
 		return $this->state(caseId: $caseId);
 	}//end reopen()
+
+	/**
+	 * Move the case back to its initial status through OpenRegister's audited move off the edges.
+	 *
+	 * Under the edges lifecycle a save may only follow an edge, and no edge
+	 * leads out of a final status, so the journal is saved with the status
+	 * unchanged and the status moves here (design D-6 of
+	 * case-status-on-the-openregister-edges-lifecycle).
+	 *
+	 * @param CaseReopening $reopening The case, the status it goes back to and why
+	 *
+	 * @return void
+	 */
+	private function moveBackToTheStart(CaseReopening $reopening): void {
+		if ($this->moves === null) {
+			return;
+		}
+
+		$this->moves->moveOffTheEdges(caseId: $reopening->caseId, toStatus: $reopening->initial, reason: 'Reopened: '.$reopening->reason);
+	}//end moveBackToTheStart()
 
 	/**
 	 * Write the status record of the reopening.
@@ -538,21 +569,23 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function journalReopen(CaseReopening $reopening, array $ending): void {
+		// Zrc-008: reopening withdraws the archival claim as well as the end
+		// date. A case that is open again is not nominated for anything and has
+		// no destruction date; leaving either standing would hand an archivist a
+		// due date for a case still being worked, which is the shape of mistake
+		// that gets a record destroyed early.
+		// The act that ended it goes too: the ending lives on in the reopen
+		// entry, and a case that still carried it would read as ended.
+		$changes = ['endDate' => '', CaseEndingActs::ENDING_FIELD => null, 'archiveNomination' => null, 'archiveActionDate' => null];
+		if ($this->moves === null) {
+			$changes['status'] = $reopening->initial;
+		}
+
 		// The ending is kept as a nested record rather than flattened, so a
 		// reader cannot mistake the reopening's own actor for the ending's.
 		$this->journal(
 			caseId: $reopening->caseId,
-			// Zrc-008: reopening withdraws the archival claim as well as the end
-			// date. A case that is open again is not nominated for anything and has
-			// no destruction date; leaving either standing would hand an archivist a
-			// due date for a case still being worked, which is the shape of mistake
-			// that gets a record destroyed early.
-			changes: [
-				'status' => $reopening->initial,
-				'endDate' => '',
-				'archiveNomination' => null,
-				'archiveActionDate' => null,
-			],
+			changes: $changes,
 			entry: ['type' => 'reopen', 'reason' => $reopening->reason, 'reopenedFrom' => $ending]
 		);
 	}//end journalReopen()
@@ -595,7 +628,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function readJournal(array $case): array {
 		$raw = ($case[self::JOURNAL_FIELD] ?? '');

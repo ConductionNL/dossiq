@@ -5,7 +5,7 @@
  *
  * The endpoint hands out every document of a case as one archive. Its own
  * `#[NoAdminRequired]` posture is correct — caseworkers, not admins, download
- * dossiers — so the refusal has to come from `CaseAccessGuard`, and these two
+ * dossiers — so the refusal has to come from `CaseAccessQuestion`, and these two
  * arms are what prove it does.
  *
  * The clearance filter inside `buildZipData()` is deliberately NOT what is
@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-zaakdossier/tasks.md#T05
+ * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseDocumentsDownloadController;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
 use OCA\Dossiq\Service\CaseDocuments\InformatieobjectReader;
 use OCP\AppFramework\Http;
@@ -56,7 +56,7 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	private $zipExporter;
 
 	/**
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
 	private $caseAccessGuard;
 
@@ -72,7 +72,7 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->zipExporter = $this->createMock(DossierZipExporter::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('outsider');
@@ -112,7 +112,7 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCallerWithoutCaseAccessIsRefusedBeforeAnyDocumentIsRead(): void {
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(false);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(false);
 		$this->zipExporter->expects($this->never())->method('collectDocuments');
 		$this->zipExporter->expects($this->never())->method('buildZipData');
 
@@ -129,7 +129,7 @@ class CaseDocumentsDownloadControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testCallerWithCaseAccessStillGetsTheArchive(): void {
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->zipExporter->method('collectDocuments')->willReturn([]);
 		$this->zipExporter->expects($this->once())
 			->method('buildZipData')

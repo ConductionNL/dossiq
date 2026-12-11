@@ -6,7 +6,7 @@
  * wil de verzoeker dat er verandert?" and "Doel toevoegen", the prompt from the
  * case type, the row only for a case type that sets one.
  *
- * @spec openspec/changes/case-goals/specs/case-goals/spec.md#requirement-the-case-type-words-the-empty-goals-row
+ * @spec openspec/specs/case-goals/spec.md#requirement-the-case-type-words-the-empty-goals-row
  */
 
 import fs from 'fs'
@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const widgets = simple.pages.find((entry) => entry.id === 'CaseDetail').configAppend.widgets
 const plan = widgets.find((entry) => entry.id === 'case-plan-card')
 const goals = widgets.find((entry) => entry.id === 'case-goals')

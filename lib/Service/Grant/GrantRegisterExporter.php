@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Grant;
 
 use OCA\Dossiq\Kernel\Contracts\GrantRegisterExporterInterface;
+use Override;
 
 /**
  * Wet open overheid subsidieregister feed builder.
@@ -76,6 +77,7 @@ class GrantRegisterExporter implements GrantRegisterExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
+	#[Override]
 	public function toFeedEntry(array $request, array $regeling, array $decision): array {
 		return $this->decidedEntry(decision: $decision, parties: ['regeling' => $regeling, 'ontvanger' => $this->publicOntvanger(request: $request)]);
 	}//end toFeedEntry()
@@ -122,6 +124,7 @@ class GrantRegisterExporter implements GrantRegisterExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
 	 */
+	#[Override]
 	public function buildFeed(array $entries, int $limit = 100, int $offset = 0): array {
 		$limit = max(1, $limit);
 		$offset = max(0, $offset);

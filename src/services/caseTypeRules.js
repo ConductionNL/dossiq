@@ -17,6 +17,15 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { resolveTranslatable } from '../utils/i18nResolver.js'
 
+/**
+ * Options for `t()` on sentences that are only ever shown as text: Vue and
+ * NcSelect escape them already, so `t()` must not escape the filled-in names
+ * a second time ("Foto&amp;#39;s", #6417), nor strip what looks like HTML.
+ *
+ * @spec openspec/specs/status-transition-engine/spec.md
+ */
+const NO_ESCAPE = { escape: false, sanitize: false }
+
 /** The editor field that stands for the case's status. */
 export const STATUS_FIELD = 'status'
 
@@ -100,7 +109,8 @@ function propertyField(p) {
  */
 function addOptions(field, p) {
 	if (Array.isArray(p.enumValues) && p.enumValues.length > 0) {
-		field.options = p.enumValues.map((v) => ({ id: v, label: String(v) }))
+		const labels = p.enumLabels && typeof p.enumLabels === 'object' ? p.enumLabels : {}
+		field.options = p.enumValues.map((v) => ({ id: v, label: String(labels[v] ?? v) }))
 	}
 }
 
@@ -124,7 +134,7 @@ function addCurrencyFormat(field, p) {
  * @return {object} The field.
  */
 function statusField(statusTypes) {
-	return { id: STATUS_FIELD, label: t('dossiq', 'status'), type: 'enum', options: statusTypes.map((s) => ({ id: s.id, label: resolveTranslatable(s.name || s.title || s.id).text })) }
+	return { id: STATUS_FIELD, label: t('dossiq', 'Status'), type: 'enum', options: statusTypes.map((s) => ({ id: s.id, label: resolveTranslatable(s.name || s.title || s.id).text })) }
 }
 
 /**
@@ -134,7 +144,7 @@ function statusField(statusTypes) {
  * @return {object} The field.
  */
 function documentField(d) {
-	return { id: DOCUMENT_FIELD_PREFIX + d.id, label: t('dossiq', 'Document {name}', { name: resolveTranslatable(d.name || d.title || d.id).text }), type: 'presence' }
+	return { id: DOCUMENT_FIELD_PREFIX + d.id, label: t('dossiq', 'Document {name}', { name: resolveTranslatable(d.name || d.title || d.id).text }, NO_ESCAPE), type: 'presence' }
 }
 
 /**
@@ -291,15 +301,16 @@ function fieldCompareCondition(field, row) {
  * @param {object} action The action.
  * @param {object} names `{ templates, variants, documentTypes, fields }` id => name maps.
  * @return {string}
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
  */
 export function actionSentence(action, names = {}) {
 	const name = (map, id) => (map && map[id]) || id || ''
 	switch (action?.action) {
-	case 'addTask': return t('dossiq', 'task {title} is added', { title: action.title || name(names.tasks, action.taskType) })
-	case 'chooseVariant': return t('dossiq', 'variant {variant} is chosen', { variant: name(names.variants, action.variant) })
-	case 'sendMessage': return t('dossiq', 'message {template} is sent', { template: name(names.templates, action.emailTemplate) })
-	case 'requireDocument': return t('dossiq', 'document {document} is required', { document: name(names.documentTypes, action.documentType) })
-	case 'setField': return t('dossiq', '{field} becomes {value}', { field: name(names.fields, action.field), value: String(action.value ?? '') })
+	case 'addTask': return t('dossiq', 'task {title} is added', { title: action.title || name(names.tasks, action.taskType) }, NO_ESCAPE)
+	case 'chooseVariant': return t('dossiq', 'variant {variant} is chosen', { variant: name(names.variants, action.variant) }, NO_ESCAPE)
+	case 'sendMessage': return t('dossiq', 'message {template} is sent', { template: name(names.templates, action.emailTemplate) }, NO_ESCAPE)
+	case 'requireDocument': return t('dossiq', 'document {document} is required', { document: name(names.documentTypes, action.documentType) }, NO_ESCAPE)
+	case 'setField': return t('dossiq', '{field} becomes {value}', { field: name(names.fields, action.field), value: String(action.value ?? '') }, NO_ESCAPE)
 	default: return String(action?.action || '')
 	}
 }
@@ -314,11 +325,12 @@ export function actionSentence(action, names = {}) {
  * @param {Array<object>} fields The fields from `ruleFields`.
  * @param {object} names Name maps for `actionSentence` and statuses (`statuses`).
  * @return {{id: string, title: string, line: string, pill: string}}
+ * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
  */
 export function caseTypeRuleRow(rule, fields, names = {}) {
 	const clauses = []
 	if (rule?.when?.event === 'statusEntered') {
-		clauses.push(t('dossiq', 'status {status} is entered', { status: (names.statuses && names.statuses[rule.when.status]) || rule.when.status || '' }))
+		clauses.push(t('dossiq', 'status {status} is entered', { status: (names.statuses && names.statuses[rule.when.status]) || rule.when.status || '' }, NO_ESCAPE))
 	} else if (rule?.when?.event === 'created') {
 		clauses.push(t('dossiq', 'a case is created'))
 	}
@@ -329,9 +341,9 @@ export function caseTypeRuleRow(rule, fields, names = {}) {
 	return {
 		id: String(rule?.id ?? ''),
 		title: clauses.length > 0
-			? t('dossiq', 'If {conditions}', { conditions: clauses.join(t('dossiq', ' and ')) })
+			? t('dossiq', 'If {conditions}', { conditions: clauses.join(t('dossiq', ' and ')) }, NO_ESCAPE)
 			: t('dossiq', 'Always'),
-		line: t('dossiq', 'then {actions}', { actions: actions.join(t('dossiq', ' and ')) }),
+		line: t('dossiq', 'then {actions}', { actions: actions.join(t('dossiq', ' and ')) }, NO_ESCAPE),
 		pill: rule?.enabled === false ? 'off' : 'on',
 	}
 }

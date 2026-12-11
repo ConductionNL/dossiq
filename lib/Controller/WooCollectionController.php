@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureCollectionQueriesInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureSearchPlansInterface;
@@ -58,7 +58,7 @@ class WooCollectionController extends Controller {
 	 * @param DisclosureSearchPlansInterface       $plans       The search plan.
 	 * @param DisclosureCollectionInterface        $collection  The report and the exclusions.
 	 * @param DisclosureCollectionQueriesInterface $queries     The stored queries.
-	 * @param CaseAccessGuardInterface      $accessGuard Per-case read and change access, failing closed.
+	 * @param CaseAccessQuestionInterface      $accessGuard Per-case read and change access, failing closed.
 	 * @param IUserSession         $userSession The caller.
 	 * @param IL10N                $l10n        Refusal sentences.
 	 */
@@ -68,7 +68,7 @@ class WooCollectionController extends Controller {
 		private readonly DisclosureSearchPlansInterface $plans,
 		private readonly DisclosureCollectionInterface $collection,
 		private readonly DisclosureCollectionQueriesInterface $queries,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {
@@ -255,9 +255,9 @@ class WooCollectionController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$allowed = $this->accessGuard->hasCaseReadAccess(caseId: $caseId, user: $user);
+		$allowed = $this->accessGuard->allowsRead(caseId: $caseId, user: $user);
 		if ($change === true) {
-			$allowed = $this->accessGuard->hasCaseMutationAccess(caseId: $caseId, user: $user);
+			$allowed = $this->accessGuard->allowsHandle(caseId: $caseId, user: $user);
 		}
 
 		if ($allowed === false) {

@@ -45,7 +45,7 @@ use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\CaseChangeGate;
 use OCA\Dossiq\Controller\Support\AssessmentActs;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Tests\Support\DeclaredCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
@@ -91,7 +91,7 @@ interface WooCaseObjectServiceStub {
  * @uses \OCA\Dossiq\Controller\Support\PublicationActs
  * @uses \OCA\Dossiq\Controller\Support\RedactionAssistActs
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
- * @covers \OCA\Dossiq\Service\CaseAccessGuard
+ * @uses \OCA\Dossiq\Tests\Support\DeclaredCaseAccess
  * @covers \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
@@ -186,11 +186,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);
 
-		$guard = new CaseAccessGuard(
-			settingsService: $this->settingsService,
-			groupManager: $this->groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-		);
+		$guard = new DeclaredCaseAccess(settingsService: $this->settingsService, groupManager: $this->groupManager);
 
 		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn(['id' => 'case-1', 'assignee' => 'alice', 'wooPublicationStatus' => $publicationStatus]);
@@ -416,101 +412,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAbsentAuthorizationGroupDoesNotGrantAccess()
 
-	/**
-	 * OpenRegister unavailable must DENY, not skip the check.
-	 *
-	 * @return void
-	 */
-	public function testOpenRegisterUnavailableDeniesRatherThanSkips(): void {
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn(null);
 
-		$guard = new CaseAccessGuard(
-			settingsService: $settings,
-			groupManager: $this->groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-		);
 
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('mallory');
-		$this->groupManager->method('isAdmin')->willReturn(false);
 
-		$this->expectException(OCSForbiddenException::class);
-
-		$guard->assertCaseMutationAccess('case-1', $user);
-	}//end testOpenRegisterUnavailableDeniesRatherThanSkips()
-
-	/**
-	 * An unresolvable case denies (and does not leak existence).
-	 *
-	 * @return void
-	 */
-	public function testUnresolvableCaseDenies(): void {
-		$objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$objectService->method('find')->willReturn(null);
-
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($objectService);
-		$settings->method('getConfigValue')->willReturnCallback(
-			static function (string $key): string {
-				return ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '';
-			}
-		);
-
-		$guard = new CaseAccessGuard(
-			settingsService: $settings,
-			groupManager: $this->groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-		);
-
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('alice');
-		$this->groupManager->method('isAdmin')->willReturn(false);
-
-		$this->expectException(OCSForbiddenException::class);
-
-		$guard->assertCaseMutationAccess('case-does-not-exist', $user);
-	}//end testUnresolvableCaseDenies()
-
-	/**
-	 * No functional regression: the case assignee is allowed through the guard.
-	 *
-	 * @return void
-	 */
-	public function testCaseAssigneeIsAuthorized(): void {
-		$guard = new CaseAccessGuard(
-			settingsService: $this->settingsService,
-			groupManager: $this->groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-		);
-
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('alice');
-		$this->groupManager->method('isAdmin')->willReturn(false);
-
-		$guard->assertCaseMutationAccess('case-1', $user);
-
-		$this->assertTrue($guard->hasCaseMutationAccess('case-1', $user));
-	}//end testCaseAssigneeIsAuthorized()
-
-	/**
-	 * No functional regression: admins are allowed.
-	 *
-	 * @return void
-	 */
-	public function testAdminIsAuthorized(): void {
-		$guard = new CaseAccessGuard(
-			settingsService: $this->settingsService,
-			groupManager: $this->groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-		);
-
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('root');
-		$this->groupManager->method('isAdmin')->willReturn(true);
-
-		$this->assertTrue($guard->hasCaseMutationAccess('case-1', $user));
-	}//end testAdminIsAuthorized()
 
 	/**
 	 * The controller over the old collaborators, its helpers built from them.

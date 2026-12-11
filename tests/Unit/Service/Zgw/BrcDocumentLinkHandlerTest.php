@@ -27,12 +27,14 @@ use OCA\Dossiq\Service\Zgw\BrcDocumentLinkHandler;
 use OCA\Dossiq\Service\Zgw\StoreFailureAnswer;
 use OCA\Dossiq\Service\ZgwBusinessRulesService;
 use OCA\Dossiq\Service\ZgwService;
+use OCA\Dossiq\Tests\Support\StubsObjectStoreBridge;
 use OCA\Dossiq\Tests\Unit\Support\ZgwWriteCheckArguments;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
 
 /**
  * The besluitinformatieobject routes, with the cross-register sync as a double.
@@ -41,9 +43,19 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Zgw\StoreFailureAnswer
  * @uses \OCA\Dossiq\Support\NormalisesObjectRows
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\BioRequest
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjectCalls
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwFieldMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwInboundMapping
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwOutboundMapping
  */
 final class BrcDocumentLinkHandlerTest extends TestCase {
+
+	use StubsObjectStoreBridge;
+
+	use StubsZgwServiceParts;
 	private const BIO = '33333333-3333-4333-8333-333333333333';
 
 	private const BASE = 'https://nc.example.com/besluiten/v1/';
@@ -133,33 +145,32 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 		);
 
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getObjectService')->willReturnCallback(fn (): ?object => $this->store);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('getLogger')->willReturn($logger);
+		$this->bridgeOf($zgw)->method('objectService')->willReturnCallback(fn (): ?object => $this->store);
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
 		$zgw->method('loadMappingConfig')->willReturnCallback(fn (): ?array => $this->mapping);
-		$zgw->method('unavailableResponse')->willReturn(new JSONResponse(data: [], statusCode: 503));
-		$zgw->method('mappingNotFoundResponse')->willReturn(new JSONResponse(data: [], statusCode: 404));
-		$zgw->method('translateQueryParams')->willReturnCallback(static fn (array $params): array => ['decision' => $params['besluit']]);
-		$zgw->method('buildBaseUrl')->willReturnCallback(
+		$this->answersOf($zgw)->method('unavailable')->willReturn(new JSONResponse(data: [], statusCode: 503));
+		$this->answersOf($zgw)->method('mappingNotFound')->willReturn(new JSONResponse(data: [], statusCode: 404));
+		$this->mappingOf($zgw)->method('queryFilters')->willReturnCallback(static fn (array $params): array => ['decision' => $params['besluit']]);
+		$this->partsOf($zgw)->method('baseUrl')->willReturnCallback(
 			static fn (IRequest $request, string $zgwApi, string $resource): string => 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource
 		);
-		$zgw->method('createOutboundMapping')->willReturn(new \stdClass());
-		$zgw->method('createInboundMapping')->willReturn(new \stdClass());
-		$zgw->method('applyOutboundMapping')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
-		$zgw->method('applyInboundMapping')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
-		$zgw->method('getRequestBody')->willReturnCallback(fn (): array => $this->body);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
-		$zgw->method('publishNotification')->willReturnCallback(
+		$this->mappingOf($zgw)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('inboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($zgw)->method('outbound')->willReturnCallback(static fn (array $objectData): array => ['out' => $objectData]);
+		$this->mappingOf($zgw)->method('inbound')->willReturnCallback(static fn (array $body): array => ['in' => $body]);
+		$this->partsOf($zgw)->method('body')->willReturnCallback(fn (): array => $this->body);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $ruleResult): array => ['invalid' => $ruleResult['detail']]);
+		$this->notificationsOf($zgw)->method('publish')->willReturnCallback(
 			function (string $zgwApi, string $resource, string $resourceUrl, string $action): void {
 				$this->notifications[] = [$resource, $resourceUrl, $action];
 			}
 		);
 		$answers = new StoreFailureAnswer(logger: $logger);
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => $answers->respond(error: $error, operation: $operation, object: $object)
 		);
-		$zgw->method('notFoundResponse')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
-		$zgw->method('notifyDeleted')->willReturnCallback(
+		$this->answersOf($zgw)->method('notFound')->willReturnCallback(static fn (): JSONResponse => $answers->notFound());
+		$this->notificationsOf($zgw)->method('deleted')->willReturnCallback(
 			function (IRequest $request, string $zgwApi, string $resource, string $uuid): void {
 				$this->notifications[] = [$resource, 'https://nc.example.com/' . $zgwApi . '/v1/' . $resource . '/' . $uuid, 'destroy'];
 			}
@@ -174,7 +185,7 @@ final class BrcDocumentLinkHandlerTest extends TestCase {
 			);
 		}
 
-		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync);
+		return new BrcDocumentLinkHandler(zgwService: $zgw, sync: $sync, logger: $logger, openRegister: $this->bridgeOf($zgw));
 	}//end handler()
 
 	/**

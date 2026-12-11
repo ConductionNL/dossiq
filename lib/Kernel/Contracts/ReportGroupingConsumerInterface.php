@@ -45,7 +45,7 @@ interface ReportGroupingConsumerInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null when the case cannot be read.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-the-near-duplicates-are-visible-beside-the-group
 	 */
 	public function currentGroup(string $caseId): ?array;
 
@@ -61,7 +61,7 @@ interface ReportGroupingConsumerInterface {
 	 *
 	 * @return array<string, mixed>|null The answer, or null when the case cannot be read.
 	 *
-	 * @spec openspec/changes/ai-features-on-the-case-consume-hermiq/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
+	 * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-two-hundred-reports-read-as-one-item-with-a-count
 	 */
 	public function placeCase(string $caseId): ?array;
 }//end interface

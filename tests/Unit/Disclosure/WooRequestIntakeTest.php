@@ -63,6 +63,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Dossiq\Service\Support\ReadableDay
  * @uses   \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses   \OCA\Dossiq\Service\Intake\CollectionLinkQueue
+ * @uses \OCA\Dossiq\Disclosure\IntakeRegister
+ * @uses \OCA\Dossiq\Service\Intake\CaseTypeProperties
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class WooRequestIntakeTest extends TestCase {
 
@@ -539,7 +543,7 @@ class WooRequestIntakeTest extends TestCase {
 		}
 
 		self::assertSame(
-			'https://gemeente.test/index.php/apps/opencatalogi/publication/' . self::PUB_A,
+			'https://gemeente.test/index.php/apps/opencatalogi/publications/publication/' . self::PUB_A,
 			$objects[0]['objectUrl']
 		);
 		self::assertSame(['publication' => self::PUB_A, 'attachment' => null], json_decode($objects[0]['objectIdentification'], true));

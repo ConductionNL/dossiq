@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/beschikking-generatie/spec.md
- * @spec openspec/changes/flow-nodes-to-their-owners/specs/flow-nodes-to-their-owners/spec.md
+ * @spec openspec/specs/flow-nodes-to-their-owners/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TemplateLibraryService;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\CaseDocuments\GeneratedDocumentFiler;
+use OCA\Dossiq\Service\Notification\PaperLetter;
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -224,6 +225,74 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 		self::assertSame('case-1', $this->filed['caseId']);
 		self::assertSame('Ontvangstbevestiging', $this->filed['title']);
 	}//end testTheDocumentIsRequestedFromFilinqAndFiledOnTheCase()
+
+	/**
+	 * A template an administrator keeps in Filinq is asked for by its id, never
+	 * read from the library, and filed on the case as a letter named after the
+	 * file Filinq made.
+	 *
+	 * @return void
+	 */
+	public function testAFilinqTemplateIsAskedByIdAndFiledAsALetter(): void {
+		$result = $this->service(null, ['id' => 'case-1', 'title' => 'Dakkapel'])->generate('case-1', 'filinq:tpl-9');
+
+		self::assertTrue($result->succeeded, (string)$result->error);
+		$metadata = [GeneratedDocumentFiler::TYPE => PaperLetter::DOCUMENT_TYPE, 'direction' => 'outgoing', 'addressees' => 'case', GeneratedDocumentFiler::FILED_BY_CALLER => true];
+		self::assertSame(
+			[
+				'templateId' => 'tpl-9',
+				'format' => 'pdf',
+				'storeFile' => true,
+				'data' => ['id' => 'case-1', 'title' => 'Dakkapel'],
+				'object' => ['register' => '12', 'schema' => '34', 'id' => 'case-1'],
+				'metadata' => $metadata,
+			],
+			$this->request->getRequest()
+		);
+		self::assertSame(['caseId' => 'case-1', 'fileId' => 77, 'title' => 'Ontvangstbevestiging', 'mime' => 'application/pdf', 'metadata' => $metadata], $this->filed);
+	}//end testAFilinqTemplateIsAskedByIdAndFiledAsALetter()
+
+	/**
+	 * A Filinq template named by slug and namespace is asked for with the
+	 * data the caller built, not the case, and filed on the case as a letter.
+	 *
+	 * @return void
+	 */
+	public function testAFilinqTemplateBySlugRendersTheCallersData(): void {
+		$result = $this->service(null, ['id' => 'case-1', 'title' => 'Klacht'])->generateFromFilinqSlug(
+			'case-1',
+			['slug' => 'antwoord-op-klacht', 'namespace' => 'dossiq'],
+			['complaint' => ['number' => 'KL-2026-0042']]
+		);
+
+		self::assertTrue($result->succeeded, (string)$result->error);
+		$metadata = [GeneratedDocumentFiler::TYPE => PaperLetter::DOCUMENT_TYPE, 'direction' => 'outgoing', 'addressees' => 'case', GeneratedDocumentFiler::FILED_BY_CALLER => true];
+		self::assertSame(
+			[
+				'templateSlug' => 'antwoord-op-klacht',
+				'templateNamespace' => 'dossiq',
+				'format' => 'pdf',
+				'storeFile' => true,
+				'data' => ['complaint' => ['number' => 'KL-2026-0042']],
+				'object' => ['register' => '12', 'schema' => '34', 'id' => 'case-1'],
+				'metadata' => $metadata,
+			],
+			$this->request->getRequest()
+		);
+		self::assertSame('case-1', $this->filed['caseId']);
+		self::assertSame('template_not_found', $this->service(null, ['id' => 'case-1'])->generateFromFilinqSlug('case-1', ['slug' => ' '], [])->error);
+	}//end testAFilinqTemplateBySlugRendersTheCallersData()
+
+	/**
+	 * A Filinq template without an id, or on a case that is not there, asks nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFilinqTemplateWithoutAnIdOrCaseAsksNothing(): void {
+		self::assertSame('template_not_found', $this->service(null, ['id' => 'case-1'])->generate('case-1', 'filinq:')->error);
+		self::assertSame('case_not_found', $this->service(null, null)->generate('case-1', 'filinq:tpl-9')->error);
+		self::assertNull($this->request);
+	}//end testAFilinqTemplateWithoutAnIdOrCaseAsksNothing()
 
 	/**
 	 * Nobody answers the event: the refusal names Filinq, and nothing is filed.

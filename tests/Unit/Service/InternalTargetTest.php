@@ -35,12 +35,14 @@ use Psr\Log\NullLogger;
  * REQ-TERM-063: an internal target is clocked apart and never shown to the citizen.
  *
  * @covers \OCA\Dossiq\Service\CaseTermsService
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @covers \OCA\Dossiq\Service\TermKind
  * @covers \OCA\Dossiq\Service\Term\CaseTermSources
  * @uses \OCA\Dossiq\Service\Term\TermsByKind
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\CaseTermBinding
+ * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
  */
 class InternalTargetTest extends TestCase {
 	use BindsTermFixtures;

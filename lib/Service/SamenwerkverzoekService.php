@@ -67,7 +67,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @param LoggerInterface $logger The logger
 	 * @param ObjectServiceInterface $objectService The OpenRegister object service (ADR-084)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -95,7 +95,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @throws \RuntimeException When the zaak cannot be found
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
+	 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings/spec.md#requirement-a-case-that-came-in-through-dso-can-be-forwarded-or-shared-from-the-case-req-vas-dso-01
 	 */
 	public function initiateSamenwerking(
 		string $caseId,
@@ -133,7 +133,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 *
 	 * @return array<string,mixed> The created samenwerkverzoek object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveAndAnnounce(array $store, array $samenwerkverzoek): array {
 		// The saveObject() call returns an ObjectEntityInterface (which extends
@@ -198,7 +198,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 *
 	 * @return array<string,mixed> The updated samenwerkverzoek object
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function saveResponse(array $store, array $request): array {
 		// See initiateSamenwerking() — saveObject() returns an entity, not an
@@ -365,7 +365,7 @@ class SamenwerkverzoekService implements SamenwerkverzoekServiceInterface {
 	 * @throws \Exception When the user is not an administrator
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function authorizeSamenwerkMutation(IUser $user): void {
 		try {

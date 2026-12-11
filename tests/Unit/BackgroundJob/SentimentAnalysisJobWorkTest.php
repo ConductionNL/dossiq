@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount
  * @uses \OCA\Dossiq\Service\ServiceAccount\ServiceAccount
  * @uses \OCA\Dossiq\Service\Support\CastArray
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class SentimentAnalysisJobWorkTest extends TestCase {
 	use MakesBackgroundServiceAccount;
@@ -279,4 +280,41 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 
 		$this->assertSame([], $this->register->writes);
 	}//end testAFailingReadIsLogged()
+
+	/**
+	 * A contactmoment whose transcript the account may not read is skipped and counted once (#3458).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	public function testContactsWithoutAReadableTranscriptAreSkippedAndCountedOnce(): void {
+		$this->register->seed(schema: self::CONTACT, id: 'cm-hidden-1', row: ['relatedCases' => ['case-5']]);
+		$this->register->seed(schema: self::CONTACT, id: 'cm-hidden-2', row: ['transcript' => null]);
+		$this->contactMoments->method('recordActivity')->willReturn(true);
+		$this->logger->expects($this->never())->method('error');
+		$this->logger->expects($this->once())->method('info')->with(
+			'Dossiq: sentiment job skipped 2 contactmoment(en) without a transcript the background account may read'
+			. ' (transcripts are readable only by dossiq-sensitive, which the account does not join)',
+			['app' => 'dossiq']
+		);
+
+		$this->runJob();
+
+		$this->assertSame(expected: ['cm-angry', 'cm-calm'], actual: array_keys($this->newSentiments()));
+	}//end testContactsWithoutAReadableTranscriptAreSkippedAndCountedOnce()
+
+	/**
+	 * A run in which every transcript is readable says nothing about skipping.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#requirement-realtime-sentiment-detectie-en-escalatie-aanbeveling
+	 */
+	public function testARunWithEveryTranscriptReadableLogsNoSkip(): void {
+		$this->contactMoments->method('recordActivity')->willReturn(true);
+		$this->logger->expects($this->never())->method('info');
+
+		$this->runJob();
+	}//end testARunWithEveryTranscriptReadableLogsNoSkip()
 }//end class

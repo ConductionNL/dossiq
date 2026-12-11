@@ -70,7 +70,7 @@ class AcknowledgementRecordStore {
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Support\RefusesWhenIndeterminate
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class AcknowledgementCaseRecordTest extends TestCase {
 
@@ -79,7 +79,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testTheCaseIsReadOnlyFromAConfiguredRegister(): void {
 		$record = $this->record(store: new AcknowledgementRecordStore(cases: ['c-1' => ['id' => 'c-1', 'title' => 'Aanvraag']]));
@@ -104,7 +104,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAReadThatThrowsIsRefusedNotEmpty(): void {
 		$record = $this->record(store: new AcknowledgementRecordStore(throws: true));
@@ -123,7 +123,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAWriteGoesThroughThePartialWriter(): void {
 		$store = new AcknowledgementRecordStore();
@@ -144,7 +144,7 @@ class AcknowledgementCaseRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function testAWriteThatCannotLandIsLogged(): void {
 		$writer = $this->createMock(originalClassName: CaseFieldWriter::class);

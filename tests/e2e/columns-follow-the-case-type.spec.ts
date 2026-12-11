@@ -109,6 +109,7 @@ test.describe('a case type carries its own columns', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#scenario-a-permit-shows-its-expiry-date
 	// @e2e case-search-and-lists::picking-a-case-type-changes-the-header
+	// @e2e case-management::all-types-returns-to-the-page-columns
 	test('picking the permit changes the header, and All types changes it back', async ({
 		page,
 	}) => {
@@ -150,6 +151,9 @@ test.describe('a case type carries its own columns', () => {
 				message: 'All cases did not return to the page columns',
 			})
 			.not.toContain('Decision date')
+		// And the page column the scope had dropped is back.
+		expect(await headerLabels(page)).toContain('Payment')
+		expect(await headerLabels(page)).toContain('Status')
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#scenario-a-handhavingszaak-orders-by-its-decision-date

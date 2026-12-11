@@ -99,6 +99,7 @@ class LocalDecisionAuthoringTest extends TestCase {
 			.' Woo assessments and decision records onto the settled list; maps codes, decides nothing.',
 		'lib/Service/BesluitMigrationService.php' => 'Operator-invoked, idempotent MOVE of besluit records this app already holds onto decidiq\'s Decision (dossiq#1837): it names the decision slug to read the source rows and writes each one back through decidiq, deliberating nothing.',
 		'lib/Service/Mandaat/MandaatRepository.php' => 'Mandateringsbesluit rows are mandate CONFIGURATION (who may sign), imported and maintained, not deliberated.',
+		'lib/Service/Mandate/MandateCopyToDecidiq.php' => 'Operator-invoked, idempotent COPY of mandate configuration onto decidiq\'s authority-delegation (mandate-matrix-asks-decidiq 2.1): it writes who may sign, never a Decision; the `decision` field it fills is the reference to the mandaterings-besluit that already exists.',
 		'lib/Service/MandaatImportService.php' => 'Imports the mandateringsbesluit; same configuration reasoning as MandaatRepository.',
 		'lib/Service/DecisionDocument/LocalDecisionRecord.php' => 'Called only by DisclosureDecisionService::assembleDecision(), after'
 			.' DecisionRaiser has raised the woo-decision in decidiq through ContractDecisionDelegationService and failed closed otherwise; it'

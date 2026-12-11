@@ -97,7 +97,7 @@ final class MandateRows {
 	 *
 	 * @return bool True when one is.
 	 *
-	 * @spec openspec/changes/case-type-rights-enforced/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
+	 * @spec openspec/specs/case-types/spec.md#requirement-the-overview-reads-decisions-from-the-mandate-register
 	 */
 	public function anyActiveFor(array $rows, array $scope): bool {
 		[$organisation, $dateStr] = [$scope['organisation'], $scope['dateStr']];

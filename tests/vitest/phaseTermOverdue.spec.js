@@ -26,7 +26,7 @@
  *    a registry key renders an empty panel and logs nothing, and an icon that
  *    is not in src/icons.js renders no glyph at all.
  *
- * @spec openspec/changes/phase-terms-and-the-internal-target/specs/termijn-binding/spec.md
+ * @spec openspec/specs/termijn-binding/spec.md
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'

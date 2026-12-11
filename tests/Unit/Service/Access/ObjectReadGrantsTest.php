@@ -128,7 +128,20 @@ class ObjectReadGrantsTest extends TestCase {
 		};
 
 		$mapper = new class {
-			public function find(string $slug): object {
+			/**
+			 * Register and schema metadata; a read scoped to the runner's organisation finds
+			 * nothing, as OpenRegister answers the background service account.
+			 *
+			 * @param string $slug  The register or schema.
+			 * @param mixed  $scope The remaining arguments; the last is the multi-tenancy flag.
+			 *
+			 * @return object
+			 */
+			public function find(string $slug, mixed ...$scope): object {
+				if ($scope === [] || end($scope) !== false) {
+					throw new RuntimeException('Did expect one result but found none');
+				}
+
 				return new \stdClass();
 			}
 		};

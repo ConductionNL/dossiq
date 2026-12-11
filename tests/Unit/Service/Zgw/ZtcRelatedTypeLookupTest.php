@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @covers \OCA\Dossiq\Service\Zgw\ZtcRelatedTypeLookup
  * @uses   \OCA\Dossiq\Service\Support\LanguageMapText
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Service\Zgw\MappedObjects
  */
 class ZtcRelatedTypeLookupTest extends TestCase {
 
@@ -81,12 +82,11 @@ class ZtcRelatedTypeLookupTest extends TestCase {
 	 */
 	private function lookup(): ZtcRelatedTypeLookup {
 		$zgw = $this->createMock(ZgwService::class);
-		$zgw->method('getLogger')->willReturn($this->logger);
 		$zgw->method('loadMappingConfig')->willReturnCallback(
 			fn (string $api, string $resource): ?array => $this->mappings[$resource] ?? null
 		);
 
-		return new ZtcRelatedTypeLookup(zgwService: $zgw);
+		return new ZtcRelatedTypeLookup(zgwService: $zgw, logger: $this->logger);
 	}
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Mandate\MandateUseRecorder;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
 use OCA\Dossiq\Service\Transitions\CaseResultWriter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -37,7 +38,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Transitions\CaseMoveLedger
  * @uses \OCA\Dossiq\Exception\RefusedException
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class CaseMoveLedgerTest extends TestCase {
 	private const MOVE = [
@@ -74,7 +75,7 @@ class CaseMoveLedgerTest extends TestCase {
 	 *
 	 * @return CaseMoveLedger
 	 */
-	private function ledger(?array $stored = null, bool $final = false, ?string $result = 'result-1', ?\Throwable $updateFails = null): CaseMoveLedger {
+	private function ledger(?array $stored = null, bool $final = false, ?string $result = 'result-1', ?\Throwable $updateFails = null, ?MandateUseRecorder $mandateUses = null): CaseMoveLedger {
 		$store = $this->createMock(CaseStatusStore::class);
 		$store->method('loadCase')->willReturn($stored);
 		$store->method('saveCase')->willReturnCallback(
@@ -132,7 +133,7 @@ class CaseMoveLedgerTest extends TestCase {
 			}
 		);
 
-		return new CaseMoveLedger(store: $store, resultWriter: $results, dispatcher: $dispatcher, logger: $logger);
+		return new CaseMoveLedger(store: $store, resultWriter: $results, dispatcher: $dispatcher, logger: $logger, mandateUses: $mandateUses);
 	}//end ledger()
 
 	/**
@@ -218,6 +219,33 @@ class CaseMoveLedgerTest extends TestCase {
 	}//end testClosingSettlesThePayload()
 
 	/**
+	 * A status set by hand into a final status closes; out of one it withdraws the ending; otherwise the payload stays.
+	 *
+	 * @return void
+	 */
+	public function testSettlingAHandSetStatusClosesOrWithdrawsTheEnding(): void {
+		$open = ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '  '];
+		$ended = ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '2026-10-01', 'endingAct' => 'act-1', 'archiveNomination' => 'vernietigen', 'archiveActionDate' => '2036-10-01'];
+
+		$this->assertSame($open, $this->ledger()->settleEnding(case: $open, caseId: 'case-1', toStatus: 'st-open', resultTypeId: null));
+		$this->assertSame(
+			['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '', 'endingAct' => null, 'archiveNomination' => null, 'archiveActionDate' => null],
+			$this->ledger()->settleEnding(case: $ended, caseId: 'case-1', toStatus: 'st-open', resultTypeId: null)
+		);
+		$this->assertSame(
+			[
+				'id'                => 'case-1',
+				'caseType'          => 'ct-1',
+				'endDate'           => '2026-10-01',
+				'result'            => 'result-1',
+				'archiveNomination' => 'vernietigen',
+				'archivedFor'       => 'rt-1 2026-10-01',
+			],
+			$this->ledger(final: true)->settleEnding(case: ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => '2026-10-01'], caseId: 'case-1', toStatus: 'st-closed', resultTypeId: 'rt-1')
+		);
+	}//end testSettlingAHandSetStatusClosesOrWithdrawsTheEnding()
+
+	/**
 	 * One save: the status entered, and with a read version that version as `@self.version`.
 	 *
 	 * @return void
@@ -242,7 +270,7 @@ class CaseMoveLedgerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	public function testAMoveThroughTheAssistantIsWrittenWhole(): void {
 		$record = $this->ledger()->record(caseId: 'case-1', move: (self::MOVE + ['via' => 'assistant']));
@@ -252,6 +280,29 @@ class CaseMoveLedgerTest extends TestCase {
 		$this->assertSame(expected: 'jan', actual: $this->seen[0][1]['actor']);
 		$this->assertSame(expected: 'assistant', actual: $this->seen[0][1]['via']);
 	}//end testAMoveThroughTheAssistantIsWrittenWhole()
+
+	/**
+	 * Recording the committed move hands its guard snapshots to the mandate use recorder, before the record is written.
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 *
+	 * @return void
+	 */
+	public function testRecordingTheMoveRecordsItsMandateUses(): void {
+		$guards   = [['type' => 'delegatedAuthority', 'passed' => true, 'details' => ['authority' => 'confirmed', 'use' => ['actor' => 'jan', 'act' => 'sign', 'amountCents' => null]]]];
+		$recorder = $this->createMock(MandateUseRecorder::class);
+		$recorder->method('recordConfirmed')->willReturnCallback(
+			function (string $caseId, array $evaluatedGuards): int {
+				$this->seen[] = ['recordConfirmed', $caseId, $evaluatedGuards];
+				return 1;
+			}
+		);
+
+		$this->ledger(mandateUses: $recorder)->record(caseId: 'case-1', move: (['evaluatedGuards' => $guards] + self::MOVE));
+
+		$this->assertSame(expected: ['recordConfirmed', 'case-1', $guards], actual: $this->seen[0]);
+		$this->assertSame(expected: 'writeStatusRecord', actual: $this->seen[1][0]);
+	}//end testRecordingTheMoveRecordsItsMandateUses()
 
 	/**
 	 * The record is written from the move, and the actions run with the move and the record as context.

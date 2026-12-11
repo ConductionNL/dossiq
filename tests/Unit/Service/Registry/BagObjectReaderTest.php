@@ -233,4 +233,25 @@ class BagObjectReaderTest extends TestCase {
 
 		$this->assertTrue($result['simulated']);
 	}//end testAnAnswerWithoutTheSimulatedFlagIsTreatedAsSimulated()
+	/**
+	 * Readiness names why integriq cannot read the BAG, without asking the BAG anything.
+	 *
+	 * @return void
+	 */
+	public function testReadinessNamesWhyTheReadCannotRun(): void {
+		$this->assertSame(BagObjectReader::REASON_NO_INTEGRIQ, $this->reader(false, null)->readiness());
+		$this->assertSame(BagObjectReader::REASON_NO_READER, $this->reader(true, null)->readiness());
+	}//end testReadinessNamesWhyTheReadCannotRun()
+
+	/**
+	 * Readiness is empty when integriq holds the read, and the read itself is not called.
+	 *
+	 * @return void
+	 */
+	public function testReadinessIsEmptyWhenIntegriqCanRead(): void {
+		$integriq = self::integriq(new RuntimeException('must not be read'));
+
+		$this->assertSame('', $this->reader(true, $integriq)->readiness());
+		$this->assertSame([], $integriq->asked);
+	}//end testReadinessIsEmptyWhenIntegriqCanRead()
 }//end class

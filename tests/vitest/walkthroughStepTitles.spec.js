@@ -22,8 +22,8 @@ function readJson(...parts) {
 }
 
 const manifest = readJson('src', 'manifest.json')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 // Titles that are the same word in Dutch, so an identical entry is a translation.
 const SAME_IN_DUTCH = ['Dashboard']

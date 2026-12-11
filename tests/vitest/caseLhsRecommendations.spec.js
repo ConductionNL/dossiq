@@ -6,7 +6,7 @@
  * case, on the Decisions tab, rather than through a settings list with no
  * menu entry (enforcement-intervention-from-the-case 3.4).
  *
- * @spec openspec/changes/enforcement-intervention-from-the-case/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-enforcement-intervention-from-the-case/tasks.md
  */
 import fs from 'fs'
 import path from 'path'
@@ -54,7 +54,7 @@ describe('enforcement recommendations on the case page', () => {
 	})
 
 	it('has a Dutch value for every label it shows', () => {
-		const nl = readJson('l10n/nl.json').translations
+		const nl = readJson('l10n/source/nl.json').translations
 		for (const label of [section.label, section.widget.content.emptyText, ...section.widget.content.columns.map((c) => c.label)]) {
 			expect(nl[label], label).toBeTruthy()
 		}

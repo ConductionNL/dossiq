@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,14 +38,20 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\StubsZgwServiceParts;
+use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for BrcDecisionDeletion.
  *
  * @covers \OCA\Dossiq\Service\Zgw\BrcDecisionDeletion
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Service\ZgwWriteCheck
+ * @uses \OCA\Dossiq\Service\Zgw\ZgwSearchScopes
  */
 final class BrcDecisionDeletionTest extends TestCase {
+
+	use StubsZgwServiceParts;
 
 	/**
 	 * The besluiten mapping.
@@ -127,11 +133,11 @@ final class BrcDecisionDeletionTest extends TestCase {
 		));
 
 		$zgw = $this->createMock(originalClassName: ZgwServiceInterface::class);
-		$zgw->method('getBusinessRulesService')->willReturn($rules);
-		$zgw->method('buildValidationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
-		$zgw->method('buildBaseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
-		$zgw->method('notFoundResponse')->willReturn(new JSONResponse(['detail' => 'not found'], 404));
-		$zgw->method('storeFailureResponse')->willReturnCallback(
+		$this->resourcesOf($zgw)->method('rules')->willReturn($rules);
+		$this->answersOf($zgw)->method('validationError')->willReturnCallback(static fn (array $result): array => ['invalid' => $result['detail']]);
+		$this->partsOf($zgw)->method('baseUrl')->willReturn('https://nc.example/zgw/besluiten/v1/besluiten');
+		$this->answersOf($zgw)->method('notFound')->willReturn(new JSONResponse(['detail' => 'not found'], 404));
+		$this->answersOf($zgw)->method('storeFailure')->willReturnCallback(
 			static fn (\Throwable $error, string $operation, string $object): JSONResponse => new JSONResponse(
 				[$operation, $object, $error->getMessage()],
 				503
@@ -150,7 +156,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 		$store = $this->store(found: ['id' => 'b-1', 'title' => 'B-1']);
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->once())->method('deleteOiosForDecision')->with('https://nc.example/zgw/besluiten/v1/besluiten/b-1');
-		$deletion = new BrcDecisionDeletion(zgwService: $this->zgw(ruleResult: ['valid' => true], validated: $validated), sync: $sync);
+		$deletion = new BrcDecisionDeletion(zgwService: $this->zgw(ruleResult: ['valid' => true], validated: $validated), sync: $sync, logger: $this->createMock(LoggerInterface::class));
 
 		$request = $this->createMock(originalClassName: IRequest::class);
 
@@ -175,7 +181,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
 		$sync->expects($this->never())->method('deleteOiosForDecision');
 		$zgw = $this->zgw(ruleResult: ['valid' => false, 'status' => 400, 'detail' => 'nee'], validated: $validated);
-		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync);
+		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync, logger: $this->createMock(LoggerInterface::class));
 		$request = $this->createMock(originalClassName: IRequest::class);
 
 		$refusal = $deletion->delete(objectService: $store, mappingConfig: self::MAPPING, uuid: 'b-1', request: $request);
@@ -193,7 +199,7 @@ final class BrcDecisionDeletionTest extends TestCase {
 		$validated = [];
 		$zgw = $this->zgw(ruleResult: ['valid' => true], validated: $validated);
 		$sync = $this->createMock(originalClassName: BrcCrossRegisterSyncInterface::class);
-		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync);
+		$deletion = new BrcDecisionDeletion(zgwService: $zgw, sync: $sync, logger: $this->createMock(LoggerInterface::class));
 		$request = $this->createMock(originalClassName: IRequest::class);
 
 		$missing = $deletion->delete(objectService: $this->store(found: null), mappingConfig: self::MAPPING, uuid: 'b-1', request: $request);

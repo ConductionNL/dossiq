@@ -49,6 +49,7 @@ interface WorkflowTemplateObjectServiceStub {
  *
  * @covers \OCA\Dossiq\Service\WorkflowTemplateLoader
  * @uses \OCA\Dossiq\Service\Workflow\WorkflowLifecycleGuard
+ * @uses \OCA\Dossiq\Service\Workflow\DefaultRoute
  */
 class WorkflowTemplateLoaderRegressionTest extends TestCase {
 

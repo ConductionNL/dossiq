@@ -43,6 +43,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * A new case starts its chain of custody where it was registered.
@@ -85,6 +86,7 @@ class CustodyCaseCreatedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$payload = $this->newCase(event: $event);
 		if ($payload === null) {
@@ -194,7 +196,7 @@ class CustodyCaseCreatedListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The payload.
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function extractObject(Event $event): ?array {
 		return (new EventObjectPayload())->payloadOf(event: $event);

@@ -24,7 +24,7 @@
  * the same reading on the dashboard. Asserting their absence is what stops
  * somebody later adding the filter there in the belief it was an oversight.
  *
- * @spec openspec/changes/lifecycle-acts-on-the-case/specs/case-status-machinery/spec.md
+ * @spec openspec/specs/case-status-machinery/spec.md
  */
 
 import fs from 'fs'

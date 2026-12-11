@@ -43,6 +43,10 @@ use Throwable;
  * It runs as the background service account, because cron has no user and
  * OpenRegister refuses a write from nobody.
  *
+ * Decided 8 Dec 2026 (#3458): on a multi-tenant instance the reset covers the
+ * quota rows of EVERY organisation, not only those of the account's own
+ * organisation. The read leaves multitenancy off; the write already did.
+ *
  * @spec openspec/changes/archive/2026-06-13-tenant-zaaksysteem-saas-09-quotas-enforcement/tasks.md
  */
 class ResetMonthlyQuotasJob extends TimedJob {
@@ -144,7 +148,10 @@ class ResetMonthlyQuotasJob extends TimedJob {
 		}
 
 		try {
-			$rows = $objectService->findAll(self::QUOTA_QUERY);
+			// Every organisation's rows, not only the account's own (#3458): on a
+			// multi-tenant instance each tenant has its own quota rows, and the
+			// reset is a system sweep that no organisation runs for itself.
+			$rows = $objectService->findAll(self::QUOTA_QUERY, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->error('Dossiq: ResetMonthlyQuotasJob fetch failed', ['exception' => $e->getMessage()]);
 			return null;

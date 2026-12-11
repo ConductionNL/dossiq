@@ -77,6 +77,17 @@ final class CustodyMove {
 	public string $movedAt = '';
 
 	/**
+	 * Whether the chain is written past the caller's write rules.
+	 *
+	 * Only for a move the case access guard already let the caller make on
+	 * this case, such as a holder accepting a takeover: caseCustody declares
+	 * no authorization, so a non-admin holder could not write the next holding.
+	 *
+	 * @var bool
+	 */
+	public bool $pastWriteRules = false;
+
+	/**
 	 * The open holding this move writes, every text value trimmed.
 	 *
 	 * @param string $from     The moment the holding begins, in ISO 8601.

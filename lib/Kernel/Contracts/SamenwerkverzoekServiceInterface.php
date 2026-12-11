@@ -50,7 +50,7 @@ interface SamenwerkverzoekServiceInterface {
 	 * @throws \Exception When the user is not an administrator
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T05
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function authorizeSamenwerkMutation(IUser $user): void;
 

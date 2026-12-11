@@ -46,6 +46,7 @@ use OCA\Dossiq\Kernel\Contracts\DashboardWidgetScopeInterface;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Narrows a dashboard payload to what the reader's widgets may show.
@@ -95,6 +96,7 @@ class DashboardWidgetScope implements DashboardWidgetScopeInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
+	#[Override]
 	public function narrowFor(array $payload, string $userId): array {
 		$manifest = $this->manifest();
 		if ($manifest === []) {
@@ -141,6 +143,7 @@ class DashboardWidgetScope implements DashboardWidgetScopeInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-widget-answers-nothing-to-a-reader-who-may-not-see-it-req-wrd-02
 	 */
+	#[Override]
 	public function visibilityFor(string $userId): array {
 		$manifest = $this->manifest();
 		if ($manifest === []) {

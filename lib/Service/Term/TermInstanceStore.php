@@ -54,6 +54,11 @@ class TermInstanceStore {
 	use ResolvesSchemaStore;
 
 	/**
+	 * The status of a term another term took over from.
+	 */
+	private const WITHDRAWN = 'withdrawn';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settingsService Register and schema ids, and the object service.
@@ -94,11 +99,18 @@ class TermInstanceStore {
 	/**
 	 * Fetch the active TermijnInstance bound to a zaak (latest by start).
 	 *
+	 * A withdrawn term is not the active one. A statutory term written for a
+	 * case withdraws the one the engine started when the case was filed
+	 * (OneStatutoryTermPerCaseListener), and that engine term starts the day
+	 * after receipt, so by start date alone it can sort above the term that
+	 * took it over. A withdrawn row is answered only when every row is.
+	 *
 	 * @param string $caseId Case id.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-02-termijn-binding-lifecycle/tasks.md
+	 * @spec openspec/specs/related-case-linking/spec.md#requirement-a-moved-term-is-offered-to-its-dependents-req-rcl-11
 	 */
 	public function latestForCase(string $caseId): ?array {
 		$store = $this->schemaStore(schemaKey: 'termijn_instance_schema');
@@ -116,7 +128,14 @@ class TermInstanceStore {
 			return null;
 		}
 
-		return self::newestFirst(rows: $rows)[0];
+		$rows = self::newestFirst(rows: $rows);
+		foreach ($rows as $row) {
+			if ((string)($row['status'] ?? '') !== self::WITHDRAWN) {
+				return $row;
+			}
+		}
+
+		return $rows[0];
 	}//end latestForCase()
 
 	/**
@@ -281,6 +300,28 @@ class TermInstanceStore {
 
 		return $rows;
 	}//end newestFirst()
+
+	/**
+	 * Who a term event is recorded for: the signed-in user in place of the default 'system'.
+	 *
+	 * A pause, an extension or a completion a handler asks for is theirs. Only a
+	 * run without a session (a background job, the engine's timer) stays 'system',
+	 * and a role a caller names on purpose ('supervisor') is kept.
+	 *
+	 * @param string $actor The actor the caller passed.
+	 *
+	 * @return string The actor to record.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function actorFor(string $actor): string {
+		$user = $this->userSession?->getUser();
+		if ($actor !== 'system' || $user === null) {
+			return $actor;
+		}
+
+		return $user->getUID();
+	}//end actorFor()
 
 	/**
 	 * The refusal for a case whose terms could not be read, logged.

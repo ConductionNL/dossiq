@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A capture lands as a case document, and only a capture does.
  *
- * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+ * @spec openspec/specs/case-management/spec.md
  */
 class CaseCaptureTest extends TestCase {
 
@@ -80,7 +80,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testTheLinkIsTheStoredDocumentsUri(): void {
 		$register = new class extends InMemoryRegister {
@@ -134,7 +134,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAVoiceNoteBecomesACaseDocument(): void {
 		$result = $this->service->attachCapture(
@@ -208,7 +208,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testACaptureOnATaskFollowsTheTaskOntoTheCase(): void {
 		$result = $this->service->attachCapture(
@@ -230,7 +230,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAPdfIsNotACapture(): void {
 		$result = $this->service->attachCapture(
@@ -250,7 +250,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testAnEmptyCaptureIsRefused(): void {
 		$result = $this->service->attachCapture(
@@ -269,7 +269,7 @@ class CaseCaptureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/live-conversation-on-the-case/specs/case-management/spec.md
+	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function testOnlyRecorderOutputCountsAsACapture(): void {
 		$this->assertTrue($this->service->isCapture(mimeType: 'audio/ogg'));

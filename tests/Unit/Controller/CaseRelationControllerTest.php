@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseRelationController;
 use OCA\Dossiq\Kernel\Contracts\RelatedCaseStarterInterface;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseRelationService;
 use OCA\Dossiq\Service\Flow\CaseFlowActions;
 use OCA\Dossiq\Service\Relation\CaseRelationDetails;
@@ -64,9 +64,9 @@ class CaseRelationControllerTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
-	 * @var CaseAccessGuard|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseAccessQuestion|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The case's planned follow-ups.
@@ -103,12 +103,12 @@ class CaseRelationControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->service = $this->createMock(CaseRelationService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 		$this->flowActions = $this->createMock(originalClassName: CaseFlowActions::class);
 
 		// Default: the caller works on both cases. The authorization tests at
 		// the bottom of this class override it.
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 
 		$this->controller = new CaseRelationController(
 			request: $this->request,
@@ -129,8 +129,8 @@ class CaseRelationControllerTest extends TestCase {
 	 * @return CaseRelationController The controller under test.
 	 */
 	private function controllerWithReadableCases(array $readable): CaseRelationController {
-		$guard = $this->createMock(CaseAccessGuard::class);
-		$guard->method('hasCaseReadAccess')->willReturnCallback(
+		$guard = $this->createMock(CaseAccessQuestion::class);
+		$guard->method('allowsRead')->willReturnCallback(
 			static function (string $caseId) use ($readable): bool {
 				return ($readable[$caseId] ?? false);
 			}

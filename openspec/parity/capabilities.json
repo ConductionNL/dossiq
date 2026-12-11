@@ -8,7 +8,7 @@
 	},
 	"comparedOn": "2026-09-26",
 	"rowsAddedOn": "2026-11-12",
-	"reratedOn": "2026-11-12",
+	"reratedOn": "2026-12-07",
 	"dossiqRevision": "024e93d0a",
 	"_rerated": [
 		{
@@ -954,6 +954,62 @@
 			"to": "yes",
 			"cause": "built",
 			"reason": "The supplier reads its own tenders, contracts, invoices and messages through dossiq's portal collections on portaliq and replies to a message (PortalContributionProvider, live pass dossiq#7282); the buyer reads the replies on the supplier's detail page (SupplierDetail Messages card, dossiq#7313)."
+		},
+		{
+			"id": "Q8.23",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar)."
+		},
+		{
+			"id": "2.34",
+			"on": "2026-12-03",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board)."
+		},
+		{
+			"id": "7.8",
+			"on": "2026-12-03",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012)."
+		},
+		{
+			"id": "Q3.22",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A status type carries a capacity, and a transition into a full status is refused with a sentence naming the status, the limit and the count, on the single path and the bulk path alike, while the board colours a full column (archived change status-capacity-limit: statusType.capacity, Transitions/CapacityGuard appended by both guard assemblers, src/utils/statusCapacity.js)."
+		},
+		{
+			"id": "Q13.23",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A read right on a parent case reaches its deelzaken without a second grant: the case schema declares x-openregister-hierarchy over parentCase only, read-only, with a depth limit (archived change deelzaken-inherit-the-parent-grants), and OpenRegister resolves it inside the query since rbac-inherits-to-children (archived 2026-10-30; MagicSearchHandler reads the annotation). A write right does not travel down."
+		},
+		{
+			"id": "Q8.21",
+			"on": "2026-12-07",
+			"from": "no",
+			"to": "yes",
+			"cause": "built",
+			"reason": "At intake the case records receivedAt and termStartsAt from the engine calendar, and both the on-screen confirmation and the ontvangstbevestiging tell the requester when the term starts, naming the next working moment when the request arrived outside working hours (archived change intake-says-when-the-term-starts)."
+		},
+		{
+			"id": "Q2.33",
+			"on": "2026-12-07",
+			"from": "partial",
+			"to": "yes",
+			"cause": "built",
+			"reason": "A closed case can be archived and restored without being deleted: archiving sets OpenRegister's own archive marker (object-archive-state), every working lens, count and search leaves archived cases out, the Archived chip is the one lens that shows them, and an archived case renders read-only with a strip naming who archived it and when; Restore sits in the Lifecycle menu (archived change archived-cases-leave-the-lenses)."
 		}
 	],
 	"_competitorRerated": [
@@ -12062,7 +12118,7 @@
 				"plan": [
 					"openspec/changes/a-portal-filed-case-opens-like-a-staff-created-one",
 					"openspec/changes/archive/2026-11-28-a-portal-request-names-its-requester",
-					"openspec/changes/a-request-form-opens-the-case-at-once",
+					"openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once",
 					"openspec/changes/archive/2026-11-28-portal-submission-is-made-once",
 					"openspec/changes/resident-start-points-have-a-page",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi"
@@ -12146,7 +12202,7 @@
 					]
 				},
 				"requirement": [
-					"openspec/changes/contacts-domain/specs/initiator-selection :: New case from a contact opens the case form with the requester filled in (REQ-IS-5)"
+					"openspec/specs/initiator-selection :: New case from a contact opens the case form with the requester filled in (REQ-IS-5)"
 				]
 			},
 			"evidence": {
@@ -12198,7 +12254,7 @@
 				"requirement": [
 					"filinq:openspec/changes/document-intake-inbox/specs/document-intake-inbox :: Assign or reject with server-side checks (REQ-DII-03)",
 					"filinq:openspec/changes/document-intake-inbox/specs/document-intake-inbox :: The intake inbox page (REQ-DII-04)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel :: A document in the intake queue can be rejected with a reason (REQ-CRS-01)"
+					"openspec/specs/intake-from-a-channel :: A document in the intake queue can be rejected with a reason (REQ-CRS-01)"
 				],
 				"note": "Closing round 12 Nov: the missing part is filinq's (the intake inbox reject act (filinq lib/Service/IntakeService.php); dossiq has no reject route); specified in change capability-rows-say-the-whole-capability."
 			},
@@ -12409,7 +12465,7 @@
 				"requirement": [
 					"integriq:openspec/changes/messaging-intake-routing-rules/specs/intake-channels :: An Outlook user sends the open message to intake from a task pane (REQ-IRE-004)",
 					"integriq:openspec/changes/messaging-intake-routing-rules/specs/intake-channels :: An administrator writes a routing rule on the intake routing page (REQ-IRE-001)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel :: A case can be started from a Word or Excel document (REQ-CRS-25)"
+					"openspec/specs/intake-from-a-channel :: A case can be started from a Word or Excel document (REQ-CRS-25)"
 				]
 			},
 			"evidence": {
@@ -13225,7 +13281,7 @@
 				},
 				"requirement": [
 					"openspec/specs/case-management :: The case page lists its objects (REQ-CM-28)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-management :: A handler links an object to a case from its page (REQ-CRS-26)"
+					"openspec/specs/case-management :: A handler links an object to a case from its page (REQ-CRS-26)"
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-24-catalogue-object-types",
@@ -13554,9 +13610,9 @@
 				},
 				"requirement": [
 					"openspec/specs/case-management :: An admin inspects a case from its page (REQ-CM-36)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-management :: An admin reads a case's flow variables and run log (REQ-CRS-27)"
+					"openspec/specs/case-management :: An admin reads a case's flow variables and run log (REQ-CRS-27)"
 				],
-				"plan": "openspec/changes/capability-rows-say-the-whole-capability"
+				"plan": "openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 no admin view of a case's raw record; the admin Transaktionslog (lib/Controller/TransactionLogController.php) lists API and admin actions, not case data | round 2 drive: procest/opencase/round2/code-census.md:69 \"Admin settings (Nextcloud admin > OpenCase, `lib/Settings/AdminSettings.php`, `src/AdminSettings.vue`) sections: Serviceplatformen, Datafordeler\"",
@@ -13829,12 +13885,12 @@
 				"note": "Rated no rather than the partial the reader proposed: the backend is complete and nothing a user can open reaches it, which is the rule this file applied to fourteen rows on 2026-09-25. Missing: a complaint page or case-type entry that starts and works a complaint.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/complaints-are-a-case-type",
-					"openspec/changes/case-session-with-parties-and-minutes"
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type",
+					"openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes"
 				],
 				"requirement": [
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
-					"openspec/changes/complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: A complaint is a case of the shipped complaint case type (REQ-CMP-CT-01)",
+					"openspec/changes/archive/2026-12-03-complaints-are-a-case-type/specs/complaint-management :: Existing complaint records move onto cases once (REQ-CMP-CT-02)"
 				],
 				"change": "complaints-are-a-case-type"
 			},
@@ -13889,12 +13945,12 @@
 				"note": "Built per tenders-run-on-the-tender-case-type 4.3 (groups 1 to 3 live). The competitor rating stays as audited on 7 Oct; re-rating moves the audit tallies with it. Still open on the board (4.2): the material change after publication (REQ-PPP-004), SLA and complaints in Prestaties.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/tenders-run-on-the-tender-case-type",
+					"openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type",
 					"openspec/changes/archive/2026-11-24-screens-round12-domain-lists"
 				],
 				"requirement": [
 					"openspec/specs/dossiq-procurement-tender-management :: REQ-TND-001 — Tenders SHALL be modelled as dossiq cases (`schema:Project`), not as a parallel domain object",
-					"openspec/changes/tenders-run-on-the-tender-case-type/specs/dossiq-procurement-tender-management :: A tender is worked end to end on its case page (REQ-TND-CASE-01)"
+					"openspec/specs/dossiq-procurement-tender-management/spec.md :: A tender is worked end to end on its case page (REQ-TND-CASE-01)"
 				]
 			},
 			"evidence": {
@@ -13947,7 +14003,7 @@
 				],
 				"evidence": "dossiq lib/Service/Cmmn (CaseModelEngine.php) removed in 96a5cc44c; openregister#3944 878de2cd; openregister#3948 de4079be; openregister lib/Service/Flow/Bpmn/FlowBpmnImporter.php:120 and appinfo/routes.php:825-826: BPMN is import and export only, run as a native flow on lib/Service/Flow/FlowEngine.php (openregister#4040)",
 				"owner": "ConductionNL/openregister",
-				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/flow-bpmn-interchange (openregister lane). Decision 393: BPMN processes are imported into OpenRegister and run on its flow engine; dossiq has no engine of its own. Decision 400 (12 Nov 2026): reworded to \"BPMN is imported into OpenRegister as a native flow\" (openregister flow-bpmn-interchange); the task to remove dossiq's CaseModelEngine.php is group 7 of openspec/changes/retire-cmmn-caseplanstate.",
+				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/flow-bpmn-interchange (openregister lane). Decision 393: BPMN processes are imported into OpenRegister and run on its flow engine; dossiq has no engine of its own. Decision 400 (12 Nov 2026): reworded to \"BPMN is imported into OpenRegister as a native flow\" (openregister flow-bpmn-interchange); the task to remove dossiq's CaseModelEngine.php is group 7 of openspec/changes/archive/2026-12-07-retire-cmmn-caseplanstate.",
 				"screen": {
 					"board": null,
 					"reason": "backend: process engine in OpenRegister"
@@ -13957,7 +14013,7 @@
 					"openregister:openspec/specs/flow-bpmn-interchange :: BPMN import accepts a documented subset and reports every loss"
 				],
 				"plan": [
-					"openspec/changes/retire-cmmn-caseplanstate"
+					"openspec/changes/archive/2026-12-07-retire-cmmn-caseplanstate"
 				]
 			},
 			"evidence": {
@@ -14095,7 +14151,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/specs/flow-task-forms :: A task form is a declaration of existing fields, not a new form definition",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-flow-human-steps :: A person fills in and submits a task's form, and an invalid answer is refused (REQ-CRS-29)"
+					"openspec/specs/case-flow-human-steps :: A person fills in and submits a task's form, and an invalid answer is refused (REQ-CRS-29)"
 				],
 				"plan": [
 					"openspec/changes/archive/2026-11-25-task-case-card-handler-name",
@@ -14133,7 +14189,7 @@
 				"state": "decided-no",
 				"change": "one-case-list",
 				"evidence": "src/manifest.json#Tasks; #Dashboard/my-tasks",
-				"note": "OpenSpec pass 2026-09-27: decided no for the missing half. openspec/changes/competitor-parity-2026-09/proposal.md, Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet.",
+				"note": "OpenSpec pass 2026-09-27: decided no for the missing half. openspec/changes/archive/2026-12-07-competitor-parity-2026-09/proposal.md, Deliberate no's: the lenses shipped and what is left is one Team chip whose value nextcloud-vue cannot resolve yet.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/add-work-queue",
@@ -14234,7 +14290,7 @@
 					"openspec/specs/task-management :: A task reaches a team before it reaches a person (REQ-TASK-042)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/task-list-pooled-handler"
 				]
 			},
@@ -14317,9 +14373,9 @@
 				},
 				"requirement": [
 					"openspec/specs/automatic-actions :: Automatic Action Framework",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/automatic-actions :: A transition can generate a document from a template and open a related case (REQ-CRS-03)"
+					"openspec/specs/automatic-actions :: A transition can generate a document from a template and open a related case (REQ-CRS-03)"
 				],
-				"plan": "openspec/changes/case-type-messages-moment-channel"
+				"plan": "openspec/changes/message-template-sent-on-its-moment"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 changeStatus from src/views/CaseDetailView.vue:76-87 only writes the status; grep over lib/Service for a status listener or automatic action returns none | round 2 drive: procest/opencase/round2/case-detail-anatomy.md:51 \"No phase, progress bar, milestone or \"next step\" anywhere.\"",
@@ -14398,7 +14454,7 @@
 				"requirement": [
 					"openspec/specs/dmn-decision-tables :: UNIQUE hit policy guarantees exactly one answer",
 					"openspec/specs/dmn-decision-tables :: FIRST hit policy returns the first matching rule in order",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/dmn-decision-tables :: A decision table's answer is written to the case (REQ-CRS-16)"
+					"openspec/specs/dmn-decision-tables :: A decision table's answer is written to the case (REQ-CRS-16)"
 				],
 				"plan": "openspec/changes/archive/2026-11-25-case-type-conditional-rules"
 			},
@@ -14437,7 +14493,7 @@
 				"requirement": [
 					"buildiq:openspec/changes/registration-form-builder/specs/registration-form-builder :: The form builder groups questions per phase with rules and steps (REQ-OBRF-002)",
 					"buildiq:openspec/specs/form-editor-logic :: Steps manager authors multi-step wizards over the existing field list (REQ-OBFEL-001)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/friendly-case-create-form :: A multi-step form shows or skips a step by a condition (REQ-CRS-30)"
+					"openspec/specs/friendly-case-create-form :: A multi-step form shows or skips a step by a condition (REQ-CRS-30)"
 				],
 				"evidence": "buildiq src/components/runtime/BuildiqFormPage.vue over nextcloud-vue src/components/CnFormPage/CnFormPage.vue isStepHidden() (REQ-MFL-6); steps authored by buildiq FormStepsManager (REQ-OBFEL-001), the condition per field by VisibleWhenBuilder (REQ-OBFEL-002)"
 			},
@@ -14686,9 +14742,9 @@
 				"requirement": [
 					"buildiq:openspec/changes/pages-task-panel-beside-case-tabs/specs/page-layout-task-panel :: A layout declares where the task panel sits (REQ-BQTP-001)",
 					"buildiq:openspec/changes/pages-task-panel-beside-case-tabs/specs/page-layout-task-panel :: The leaf serves the panel with the task list (REQ-BQTP-003)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-page :: The case page shows its task panel beside the tabs (REQ-CRS-17)"
+					"openspec/specs/case-page :: The case page shows its task panel beside the tabs (REQ-CRS-17)"
 				],
-				"plan": "openspec/changes/capability-rows-say-the-whole-capability"
+				"plan": "openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/CaseDetailView.vue tabs only, no side panel; the case shows only a reminder banner (lines 24-32) | round 2 drive: procest/opencase/round2/case-detail-anatomy.md:54 \"No tasks tab: work items are workflow steps on documents and reminders on the case.\"",
@@ -14831,7 +14887,7 @@
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/advice-and-consultation-on-the-case",
-					"openspec/changes/admin-dead-settings-cards-removed",
+					"openspec/changes/archive/2026-12-04-admin-dead-settings-cards-removed",
 					"openspec/changes/creating-into-deliberation-runs-the-panel-check",
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check"
 				],
@@ -14913,7 +14969,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "register.d/70-document-zaakdossier.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
+				"evidence": "register.d/70-documents-of-the-case.json#informatieobject; dossiq_register.json#document; lib/Service/CaseDocumentsService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -15230,7 +15286,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/70-document-zaakdossier.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
+				"evidence": "lib/Settings/register.d/70-documents-of-the-case.json informatieobject.keywords (facetable, max 64 characters); edited in src/modals/DocumentMetadataDialog.vue:114-121 from the Files tab row action Document properties and stored by lib/Controller/CaseDocumentsController.php:282; shown as the Keywords column and the keywords facet of the case Files widget (src/manifest.json:4153-4161)",
 				"readOn": "2026-10-07",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/document-zaakdossier",
@@ -15355,7 +15411,7 @@
 				},
 				"requirement": [
 					"openspec/specs/libresign-besluit-signing :: REQ-LBS-001 — Signature Request Creation",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/libresign-besluit-signing :: The signed document comes back onto the case (REQ-CRS-31)"
+					"openspec/specs/libresign-besluit-signing :: The signed document comes back onto the case (REQ-CRS-31)"
 				]
 			},
 			"evidence": {
@@ -15711,7 +15767,8 @@
 					"openspec/specs/woo-publication-via-opencatalogi :: Publish a WOO decision to OpenCatalogi"
 				],
 				"plan": [
-					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/archive/2026-12-04-a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/woo-publish-from-the-case-opens-opencatalogi",
 					"openspec/changes/woo-decision-records-what-was-withheld"
 				]
 			},
@@ -15882,7 +15939,7 @@
 					]
 				},
 				"requirement": [
-					"openspec/changes/contacts-domain/specs/initiator-display :: The Contacts index lists the people dossiq knows (REQ-ID-4)",
+					"openspec/specs/initiator-display :: The Contacts index lists the people dossiq knows (REQ-ID-4)",
 					"openspec/specs/initiator-display :: The Organisations index lists the organisations dossiq knows (REQ-ID-6)"
 				],
 				"plan": [
@@ -15985,10 +16042,10 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts :: The contacts leaf offers a detail surface with a cases panel",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages :: The contact page lists the contact's documents and communication (REQ-CRS-04)"
+					"openspec/specs/party-pages :: The contact page lists the contact's documents and communication (REQ-CRS-04)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/contact-birth-longdate-social-history-stacked",
 					"openspec/changes/archive/2026-11-25-contact-persons-tab-in-actions",
 					"openspec/changes/archive/2026-11-29-contact-reachability",
@@ -16188,7 +16245,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation"
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation"
 				]
 			},
 			"evidence": {
@@ -16270,7 +16327,7 @@
 				"requirement": [
 					"openspec/specs/case-management :: The case page lists its objects (REQ-CM-28)",
 					"openspec/specs/case-management :: You find every case on an object (REQ-CM-30)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-management :: A handler looks up an address object and links it to the case (REQ-CRS-32)"
+					"openspec/specs/case-management :: A handler looks up an address object and links it to the case (REQ-CRS-32)"
 				]
 			},
 			"evidence": {
@@ -16309,7 +16366,7 @@
 				"readOn": "2026-10-07",
 				"requirement": [
 					"openregister:openspec/changes/registry-subscriptions/specs/registry-subscriptions :: An object carries a subscription state a user can request or end",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register :: A person or company is taken over from its registry and keeps following it (REQ-CRS-05)"
+					"openspec/specs/brp-register :: A person or company is taken over from its registry and keeps following it (REQ-CRS-05)"
 				]
 			},
 			"evidence": {
@@ -16539,7 +16596,7 @@
 				},
 				"requirement": [
 					"openspec/changes/parties-and-contact-moments-consume-pipelinq/specs/pipelinq-consumption :: A contact moment logged on a case is appended to pipelinq's record (REQ-PLQ-02)",
-					"openspec/changes/contacts-domain/specs/kcc-klantcontact-integratie :: A contact moment names its contact and you log one from the contact page (REQ-KCC-011)",
+					"openspec/specs/kcc-klantcontact-integratie :: A contact moment names its contact and you log one from the contact page (REQ-KCC-011)",
 					"openspec/specs/kcc-werkplek-zaaksysteem-bridge :: You log a contact from the case (REQ-KWZ-13)"
 				],
 				"plan": [
@@ -16584,10 +16641,10 @@
 				"requirement": [
 					"openspec/specs/case-email-integration :: The system SHALL provide per-zaaktype email templates as a leaf extension",
 					"openspec/specs/case-email-integration :: The system SHALL prefill an NC Mail draft from a template — it SHALL NOT send mail itself",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration :: A handler attaches case documents to a mail from the case (REQ-CRS-33)"
+					"openspec/specs/case-email-integration :: A handler attaches case documents to a mail from the case (REQ-CRS-33)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/case-mail-through-the-mail-account-with-rfc-8058"
 				]
 			},
@@ -16688,10 +16745,10 @@
 				"requirement": [
 					"integriq:openspec/specs/mail-intake :: A mailbox is a source and a message is an object (REQ-MAIL-001)",
 					"integriq:openspec/specs/mail-intake :: A received message is offered to the owning app as a typed event (REQ-MAIL-003)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/intake-from-a-channel :: The organisation's mailbox lists every unfiled message and files one on a case (REQ-CRS-18)"
+					"openspec/specs/intake-from-a-channel :: The organisation's mailbox lists every unfiled message and files one on a case (REQ-CRS-18)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability"
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 				]
 			},
 			"evidence": {
@@ -17356,7 +17413,7 @@
 				"requirement": [
 					"openspec/specs/vth-beschikking-generation :: Template-based beschikking generation",
 					"openspec/specs/beschikking-generatie :: Conceptbeschikking vanuit zaakgegevens samenstellen (REQ-BES-001)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/vth-beschikking-generation :: A decision letter can be generated as a step of the case's flow (REQ-CRS-06)"
+					"openspec/specs/vth-beschikking-generation :: A decision letter can be generated as a step of the case's flow (REQ-CRS-06)"
 				]
 			},
 			"evidence": {
@@ -17402,7 +17459,7 @@
 					"openspec/specs/woo-case-type :: Redaction via Docudesk integration"
 				],
 				"plan": [
-					"openspec/changes/a-delivered-set-is-written-by-publishing-only",
+					"openspec/changes/archive/2026-12-04-a-delivered-set-is-written-by-publishing-only",
 					"openspec/changes/a-verdict-marks-its-document-in-scope",
 					"openspec/changes/resident-start-points-have-a-page",
 					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections",
@@ -17467,10 +17524,10 @@
 					"openspec/specs/bezwaar-lifecycle :: Bezwaar Objection Object Schema"
 				],
 				"plan": [
-					"openspec/changes/case-session-with-parties-and-minutes",
+					"openspec/changes/archive/2026-12-04-case-session-with-parties-and-minutes",
 					"openspec/changes/creating-into-deliberation-runs-the-panel-check",
 					"openspec/changes/every-move-into-deliberation-runs-the-panel-check",
-					"openspec/changes/migrate-committees-to-decidiq",
+					"openspec/changes/archive/2026-12-10-migrate-committees-to-decidiq",
 					"openspec/changes/only-the-advice-transition-sets-the-outcome",
 					"openspec/changes/archive/2026-11-30-woo-case-screens-and-objections"
 				]
@@ -17602,10 +17659,10 @@
 				"requirement": [
 					"openspec/specs/termijn-binding :: A case type's term is a lead time or a fixed date (REQ-TERM-064)",
 					"openspec/specs/termijn-binding :: An internal target is clocked apart and never shown to the citizen (REQ-TERM-063)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/termijn-binding :: A lead time in days yields the case's target date (REQ-CRS-19)"
+					"openspec/specs/termijn-binding :: A lead time in days yields the case's target date (REQ-CRS-19)"
 				],
 				"plan": [
-					"openspec/changes/a-request-form-opens-the-case-at-once",
+					"openspec/changes/archive/2026-12-07-a-request-form-opens-the-case-at-once",
 					"openspec/changes/archive/2026-11-24-intake-says-when-the-term-starts",
 					"openspec/changes/archive/2026-11-24-omgevingsvergunning-starts-its-term",
 					"openspec/changes/woo-request-takes-over-from-opencatalogi",
@@ -17655,7 +17712,7 @@
 				"requirement": [
 					"openspec/specs/my-work :: One front-end helper decides days left and overdue (REQ-OTE-07)",
 					"openspec/specs/signalering-widgets :: One deadlines table replaces the overdue and deadline alert tiles (REQ-SIG-004)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/my-work :: An overdue case is marked on its page and in the case list (REQ-CRS-34)"
+					"openspec/specs/my-work :: An overdue case is marked on its page and in the case list (REQ-CRS-34)"
 				],
 				"plan": "openspec/changes/task-list-deadline-tones"
 			},
@@ -18070,7 +18127,7 @@
 				},
 				"requirement": [
 					"openspec/specs/termijnbewaking-schemas :: Every working-day answer reads the administered calendar (REQ-TERM-026)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/termijnbewaking-schemas :: An administrator maintains the working calendar in one place (REQ-CRS-20)"
+					"openspec/specs/termijnbewaking-schemas :: An administrator maintains the working calendar in one place (REQ-CRS-20)"
 				],
 				"note": "Closing round 12 Nov: the missing part is openregister's (the working calendar is OpenRegister's WorkingCalendarService (lib/Service/TermTimerService.php CALENDAR_SERVICE_CLASS); dossiq has no settings entry for it); specified in change capability-rows-say-the-whole-capability.",
 				"plan": "openspec/changes/woo-term-is-computed-and-reported-right"
@@ -18390,7 +18447,7 @@
 				},
 				"requirement": [
 					"openspec/specs/case-search-and-lists :: A saved list of cases is a lens, not a place (REQ-CSL-05)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-search-and-lists :: A handler saves a search as a view of their own (REQ-CRS-08)"
+					"openspec/specs/case-search-and-lists :: A handler saves a search as a view of their own (REQ-CRS-08)"
 				],
 				"plan": [
 					"openspec/changes/case-type-pins-are-views",
@@ -18646,7 +18703,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts :: The contacts leaf offers a name search",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/initiator-selection :: A handler searches persons by BSN (REQ-CRS-21)"
+					"openspec/specs/initiator-selection :: A handler searches persons by BSN (REQ-CRS-21)"
 				],
 				"plan": "openspec/changes/archive/2026-11-28-bsn-exact-lookup"
 			},
@@ -18950,9 +19007,9 @@
 				"requirement": [
 					"openspec/specs/dashboard :: REQ-DASH-001: KPI Cards Row [MVP]",
 					"openspec/specs/dashboard :: REQ-DASH-002: Cases by Status Chart [MVP]",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard :: A dashboard can show a KPI as a gauge (REQ-CRS-35)"
+					"openspec/specs/dashboard :: A dashboard can show a KPI as a gauge (REQ-CRS-35)"
 				],
-				"plan": "openspec/changes/capability-rows-say-the-whole-capability"
+				"plan": "openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/AppInfo/Application.php:107-110 four dashboard widgets (my cases, inbound documents, favorites, recent), all lists; no count, gauge or chart component in src/components | round 2 drive: procest/opencase/round2/home-anatomy.md:5 \"There are no KPI numbers, no charts and no list of cases on the page.\"",
@@ -19074,10 +19131,10 @@
 				"requirement": [
 					"openspec/specs/process-mining-bottlenecks :: Per-status dwell-time statistics",
 					"openspec/specs/process-mining-bottlenecks :: Bottleneck ranking",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks :: Process analytics shows dwell time as a heatmap (REQ-CRS-36)"
+					"openspec/specs/process-mining-bottlenecks :: Process analytics shows dwell time as a heatmap (REQ-CRS-36)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/archive/2026-11-29-status-type-phase"
 				]
 			},
@@ -19116,7 +19173,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/audit-log-page/specs/audit-trail-immutable :: An instance-wide audit list with filters",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings :: An administrator exports the filtered audit log (REQ-CRS-09)"
+					"openspec/specs/admin-settings :: An administrator exports the filtered audit log (REQ-CRS-09)"
 				]
 			},
 			"evidence": {
@@ -19193,7 +19250,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export :: An exports area lists the runs",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-list-export-via-or-export-leaf :: The exports area shows how often each export was downloaded (REQ-CRS-37)"
+					"openspec/specs/case-list-export-via-or-export-leaf :: The exports area shows how often each export was downloaded (REQ-CRS-37)"
 				]
 			},
 			"evidence": {
@@ -19648,7 +19705,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/visual-flow-builder/specs/flow-builder :: Visual flow authoring on a schema",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/workflow-import-export :: A BPMN process file can be imported as a flow (REQ-CRS-10)"
+					"openspec/specs/workflow-import-export :: A BPMN process file can be imported as a flow (REQ-CRS-10)"
 				]
 			},
 			"evidence": {
@@ -19720,10 +19777,10 @@
 				},
 				"requirement": [
 					"buildiq:openspec/changes/case-page-layout-per-case-type/specs/page-layout-per-type :: A widget tab holds a grid, each widget with a width and an order (REQ-OBPL-005)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-page :: A case type's page offers every widget kind the matrix names (REQ-CRS-46)"
+					"openspec/specs/case-page :: A case type's page offers every widget kind the matrix names (REQ-CRS-46)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/archive/2026-11-24-overview-cards-per-case-type"
 				]
 			},
@@ -19884,7 +19941,7 @@
 				},
 				"requirement": [
 					"openspec/specs/generate-fills-per-template :: A template names what it fills in",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template :: An administrator lists, adds and edits document templates (REQ-CRS-11)"
+					"openspec/specs/generate-fills-per-template :: An administrator lists, adds and edits document templates (REQ-CRS-11)"
 				],
 				"note": "Closing round 12 Nov: the missing part is filinq's (document templates are filinq's (lib/Service/Flow/RetiredDocumentSteps.php, \"Filinq owns document generation\"); lib/Controller/TemplateController.php only lists and activates case type templates); specified in change capability-rows-say-the-whole-capability.",
 				"plan": "openspec/changes/starter-content-and-templates"
@@ -19926,7 +19983,7 @@
 					"openspec/specs/case-email-integration :: The system SHALL provide `EmailTemplateAdmin.vue` for per-case-type template CRUD",
 					"openspec/specs/case-email-integration :: The system SHALL version email templates on edit — old versions are retained, not overwritten"
 				],
-				"plan": "openspec/changes/case-type-messages-moment-channel"
+				"plan": "openspec/changes/message-template-sent-on-its-moment"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 lib/Controller/EmailController.php sends a free-text mail from the user's Mail app account; grep -ri 'mailtemplate|emailtemplate' over lib and src returns nothing | round 2 drive: procest/_round2/compare/M1-functionality.md:240 \"| 11.12 | E-mail template library | no |\"",
@@ -20137,7 +20194,7 @@
 				},
 				"requirement": [
 					"openspec/specs/admin-settings :: Manage object types is one click from the objects (REQ-ADMIN-023)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings :: An administrator creates and edits an object type (REQ-CRS-12)"
+					"openspec/specs/admin-settings :: An administrator creates and edits an object type (REQ-CRS-12)"
 				],
 				"note": "Closing round 12 Nov: the missing part is openregister's (New object type opens OpenRegister's schema editor (src/manifest.d/64-catalogue.json)); specified in change capability-rows-say-the-whole-capability."
 			},
@@ -20222,7 +20279,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: An admin edits the matrix as a grid with a per-user preview",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings :: An administrator manages departments and assigns users to roles in the app (REQ-CRS-22)"
+					"openspec/specs/admin-settings :: An administrator manages departments and assigns users to roles in the app (REQ-CRS-22)"
 				]
 			},
 			"evidence": {
@@ -20260,7 +20317,7 @@
 				},
 				"requirement": [
 					"openspec/specs/status-transition-engine :: The rules of a case type are listed and tried in the editor (REQ-SDC-05)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/status-transition-engine :: An administrator writes a rule's conditions and actions (REQ-CRS-38)"
+					"openspec/specs/status-transition-engine :: An administrator writes a rule's conditions and actions (REQ-CRS-38)"
 				],
 				"plan": "openspec/changes/archive/2026-11-25-case-type-conditional-rules"
 			},
@@ -20383,10 +20440,10 @@
 				},
 				"requirement": [
 					"openspec/specs/property-definition-management :: You group case types in folders (REQ-PDM-01)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/property-definition-management :: You group templates in folders (REQ-CRS-39)"
+					"openspec/specs/property-definition-management :: You group templates in folders (REQ-CRS-39)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/advanced-holds-the-catalogue-folders",
 					"openspec/changes/archive/2026-11-24-catalogue-object-types"
 				]
@@ -20426,9 +20483,9 @@
 				},
 				"requirement": [
 					"openspec/changes/admin-message-and-portal-texts/specs/admin-settings :: An administrator SHALL set the message and portal texts in the admin settings",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings :: An administrator edits the text of each notification (REQ-CRS-13)"
+					"openspec/specs/admin-settings :: An administrator edits the text of each notification (REQ-CRS-13)"
 				],
-				"plan": "openspec/changes/capability-rows-say-the-whole-capability"
+				"plan": "openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/views/ConfigurationView.vue:204 settings tab edits four keys (case number mask, search limits, history count) through lib/Controller/ConfigController.php:74,89; src/AdminSettings.vue holds integration settings; no notification or portal texts, CORS is Nextcloud's | round 2 drive: procest/opencase/round2/pages/Configuration-Settings.md:5 \"In-app configuration; the Settings section holds one value.\"",
@@ -20575,12 +20632,12 @@
 				"note": "Missing: the VTH admin page (workflows, leges, beschikking templates, DSO), placing the VTH panels on the case, and callers for the VTH template and DSO intake.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
-					"openspec/changes/vth-cases-run-end-to-end",
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end",
 					"openspec/changes/case-definition-packages"
 				],
 				"requirement": [
-					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
-					"openspec/changes/vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings :: A package shows its configuration on its own admin tab (REQ-VAS-PKG-01)",
+					"openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end/specs/vth-admin-settings :: A case that came in through DSO can be forwarded or shared from the case (REQ-VAS-DSO-01)"
 				],
 				"change": "vth-cases-run-end-to-end"
 			},
@@ -20867,7 +20924,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Settings/register.d/25-brp-kvk.json x-openregister-registry brp and kvk; lib/Service/Registry/RequesterRegistrySubscription.php; integriq lib/PropertySource/Provider/BrpPropertySource.php and KvkPropertySource.php",
+				"evidence": "lib/Settings/register.d/25-brp-kvk.json x-openregister-registry brp and kvk; lib/Service/Registry/RequesterRegistrySubscription.php; live lookup: lib/Service/People/CompanyNumberLookup.php (POST /api/companies/lookup) and lib/Service/People/PersonRegistryLookup.php (behind POST /api/people/lookup) over OpenRegister KvkLookupInterface and BrpPersonProviderInterface, taking a found company or person over into the register, a notice when no registry is connected (nextcloud-vue#2861); integriq lib/PropertySource/Provider/BrpPropertySource.php and KvkPropertySource.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
@@ -20881,9 +20938,9 @@
 				"requirement": [
 					"openspec/specs/brp-register :: BRP person register schema exists in OpenRegister",
 					"openspec/specs/kvk-register :: KvK company register schema exists in OpenRegister",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register :: A person or company is looked up in the live registry when one is connected (REQ-CRS-23)"
+					"openspec/specs/brp-register :: A person or company is looked up in the live registry when one is connected (REQ-CRS-23)"
 				],
-				"note": "Closing round 12 Nov: the missing part is integriq's (live registry lookups run through the registry providers; lib/Service/People/PersonNumberLookup.php searches the local brpPerson schema only); specified in change capability-rows-say-the-whole-capability.",
+				"note": "Closing round 12 Nov: the missing part was the live lookup; built 5 Dec 2026 (dossiq-3): the party picker's exact BSN and KvK lookups ask the registry OpenRegister connects when the register knows nobody, and say when none is connected; specified in change capability-rows-say-the-whole-capability.",
 				"plan": "openspec/changes/brp-client-retired"
 			},
 			"evidence": {
@@ -20952,7 +21009,7 @@
 				"requirement": [
 					"integriq:openspec/changes/portal-idp-broker-config/specs/idp-broker-configuration :: An identity provider adapter is one of two vendor-neutral kinds (REQ-IDPC-001)",
 					"integriq:openspec/changes/portal-idp-broker-config/specs/idp-broker-configuration :: Substantial is the assurance floor (REQ-IDPC-006)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/zaakportaal-mijngemeente :: A resident from another EU country logs in with eIDAS (REQ-CRS-40)"
+					"openspec/specs/zaakportaal-mijngemeente :: A resident from another EU country logs in with eIDAS (REQ-CRS-40)"
 				]
 			},
 			"evidence": {
@@ -21298,10 +21355,10 @@
 				"requirement": [
 					"openspec/specs/pdok-integration :: PdokLocatieserverService SHALL expose suggest/free/lookup/reverse/health for PDOK address search",
 					"openspec/specs/gis-integration :: Cases-on-map endpoint MUST be clustered and access-guarded",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration :: The map can show layers from an ArcGIS service (REQ-CRS-41)"
+					"openspec/specs/gis-integration :: The map can show layers from an ArcGIS service (REQ-CRS-41)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/location-dialog-map-layers"
 				]
 			},
@@ -21562,14 +21619,14 @@
 				"requirement": [
 					"openspec/specs/ai-assistance :: REQ-001: AI REST surface for classify / extract / ask / summarize / suggestRouting / suggestNext",
 					"openspec/specs/ai-assistance :: REQ-002: Human-in-the-loop action recording and audit-trail listing",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance :: The assistant carries out a case action after the handler confirms it (REQ-CRS-24)"
+					"openspec/specs/ai-assistance :: The assistant carries out a case action after the handler confirms it (REQ-CRS-24)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/archive/2026-11-29-ai-activity-rows-and-download",
 					"openspec/changes/ai-features-on-the-case-consume-hermiq",
 					"openspec/changes/archive/2026-11-29-assistant-card-board",
-					"openspec/changes/hermiq-ai-tooling"
+					"openspec/changes/archive/2026-12-06-hermiq-ai-tooling"
 				]
 			},
 			"evidence": {
@@ -21609,10 +21666,10 @@
 				"requirement": [
 					"openspec/specs/federated-case-collaboration :: The Case-Detail Sharing Surface Is Wired, Not Orphaned",
 					"openspec/specs/federated-case-collaboration :: Federated Case Share Is A Redacted Snapshot, Never The Live Case",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration :: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)"
+					"openspec/specs/federated-case-collaboration :: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability"
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability"
 				]
 			},
 			"evidence": {
@@ -21654,12 +21711,12 @@
 				"requirement": [
 					"openspec/specs/case-access-control :: Nobody loses dossiq on the upgrade that closes it (REQ-ACC-12)",
 					"openspec/specs/case-access-control :: A team is a Nextcloud group, a case type's handling team reads its cases, and the handler acts after claiming (REQ-ACC-10)",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control :: Each application role states what its members may do (REQ-CRS-14)"
+					"openspec/specs/case-access-control :: Each application role states what its members may do (REQ-CRS-14)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
 					"openspec/changes/archive/2026-11-30-admin-data-access",
-					"openspec/changes/case-type-rights-by-role"
+					"openspec/changes/archive/2026-12-04-case-type-rights-by-role"
 				]
 			},
 			"evidence": {
@@ -21740,11 +21797,11 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing :: Access can be granted on a single object",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control :: A handler grants and withdraws access to one case from its page (REQ-CRS-43)"
+					"openspec/specs/case-access-control :: A handler grants and withdraws access to one case from its page (REQ-CRS-43)"
 				],
 				"plan": [
-					"openspec/changes/capability-rows-say-the-whole-capability",
-					"openspec/changes/case-access-card-lists-team-and-group-grants",
+					"openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability",
+					"openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants",
 					"openspec/changes/people-tab-access-card",
 					"openspec/changes/archive/2026-12-02-woo-request-scoped-access"
 				]
@@ -21878,7 +21935,7 @@
 				"requirement": "openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: A schema declares a department by role matrix keyed on an object field",
 				"plan": [
 					"openspec/changes/a-handling-team-opens-its-unclaimed-cases",
-					"openspec/changes/case-access-card-lists-team-and-group-grants"
+					"openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants"
 				]
 			},
 			"evidence": {
@@ -22046,7 +22103,7 @@
 				},
 				"requirement": [
 					"openregister:openspec/specs/retention-management :: The system MUST generate destruction lists via a background job",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/case-management :: An approved destruction list destroys its cases (REQ-CRS-44)"
+					"openspec/specs/case-management :: An approved destruction list destroys its cases (REQ-CRS-44)"
 				]
 			},
 			"evidence": {
@@ -22132,7 +22189,7 @@
 					"openspec/specs/mandaat-matrix :: Real-Time Authorization Verdict"
 				],
 				"plan": [
-					"openspec/changes/admin-dead-settings-cards-removed",
+					"openspec/changes/archive/2026-12-04-admin-dead-settings-cards-removed",
 					"openspec/changes/case-type-rights-enforced",
 					"openspec/changes/delegated-authority-guard"
 				]
@@ -22181,7 +22238,7 @@
 				],
 				"plan": [
 					"openspec/changes/mandated-case-steps-read-unscoped",
-					"openspec/changes/site-business-and-authorisation",
+					"openspec/changes/archive/2026-12-04-site-business-and-authorisation",
 					"openspec/changes/archive/2026-11-24-woo-dossier-shared-with-the-requester"
 				]
 			},
@@ -22285,9 +22342,9 @@
 				},
 				"requirement": [
 					"openregister:openspec/changes/rbac-department-role-matrix/specs/rbac-scopes :: An admin edits the matrix as a grid with a per-user preview",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/role-routing-via-or-rbac :: An administrator edits the role matrix as a grid (REQ-CRS-15)"
+					"openspec/specs/role-routing-via-or-rbac :: An administrator edits the role matrix as a grid (REQ-CRS-15)"
 				],
-				"plan": "openspec/changes/case-type-rights-by-role"
+				"plan": "openspec/changes/archive/2026-12-04-case-type-rights-by-role"
 			},
 			"evidence": {
 				"opencase": "opencase@1.1.0 src/AdminSettings.vue:1034,1188,1258 Lokale brugere section adds a privilege by type, sensitivity, KLE and organisation unit; appinfo/routes.php:104 delete privilege; lib/Controller/AdminController.php:222,239 revoke and bulk grant profiles | round 2 drive: procest/opencase/round2/code-census.md:177 \"Users and privileges: `/settings/local-users/{userId}/privileges`.\"",
@@ -22479,11 +22536,11 @@
 				"reachedOn": "a case of the subsidie case type, its case page (simple layout)",
 				"note": "Rated no rather than the partial the reader proposed: nothing a user opens reaches the subsidy backend (same rule as the 2026-09-25 rows). Decision 258 (30 Oct): ADR-081 wins, settlement appends no case costs (subsidie-settlement-appends-no-case-costs).",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
-				"plan": "openspec/changes/grant-cases-from-application-to-settlement",
+				"plan": "openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement",
 				"requirement": [
 					"openspec/specs/subsidieverlening-keten :: REQ-SUB-001 Multi-year beschikking with voorschot-schema",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
-					"openspec/changes/grant-cases-from-application-to-settlement/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
+					"openspec/specs/subsidieverlening-keten :: A handler runs a grant from its case page (REQ-SUB-CASE-01)",
+					"openspec/specs/subsidieverlening-keten :: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)",
 					"openspec/specs/subsidie-settlement-case-costs :: Settling a grant records the settled amount on the vaststelling and writes nothing to the linked case (REQ-SSC-005)"
 				],
 				"change": "grant-cases-from-application-to-settlement",
@@ -22523,8 +22580,8 @@
 			"provider": "dossiq",
 			"providerHow": "note-cites-dossiq-code",
 			"built": {
-				"state": "built",
-				"evidence": "The Field inspection page (src/manifest.d/72-field-inspection.json, board DqInspection) runs the inspector's checklist with photos through nextcloud-vue's checklist-run widget; with keepOffline (nextcloud-vue#2705, #2706; dossiq#7928, locked by #7934 at 2.302.0) answers and photos given without a connection are kept on the device and sent when it returns. A finished run is a completed inspection task (inspection-checklists-onto-task 4.2).",
+				"state": "partial",
+				"evidence": "The inspector works in Portaliq (Ruben's decision on dossiq#6071, 8 Dec 2026): dossiq contributes the inspector audience with its assigned inspection tasks and the checklist action (lib/Portal/InspectorPortalContribution.php, lib/Portal/ChecklistTaskAction.php, lib/Portal/ChecklistTaskItems.php). The in-app Field inspection page that kept answers and photos on the device without a connection (keepOffline, nextcloud-vue#2705, #2706) was removed by field-inspection-only-in-portaliq; the offline half is not yet shown on the portal.",
 				"owner": "ConductionNL/dossiq",
 				"spec": [
 					"openspec/specs/inspection-checklists",
@@ -22537,18 +22594,19 @@
 					"board": "DqInspection"
 				},
 				"readOn": "2026-12-03",
-				"reachedOn": "Field inspection page: the checklist frame, also with the connection cut",
-				"note": "Built per capability-rows-say-the-whole-capability 1.24 (REQ-CRS-45), live 3 Dec on NC 34 + PostgreSQL 16: an answer given offline was kept, the inspector moved on, and the run's response was written on reconnect. The competitor rating stays as audited on 7 Oct.",
+				"reachedOn": "Portaliq, inspector audience: the inspection task's checklist action",
+				"note": "Built in-app per capability-rows-say-the-whole-capability 1.24 (REQ-CRS-45) and live 3 Dec on NC 34 + PostgreSQL 16; that page was removed on 8 Dec (field-inspection-only-in-portaliq), so the offline half waits on the portal. The competitor rating stays as audited on 7 Oct.",
 				"source": "spec round 2026-10-07, decision 79; rated from code in dossiq/spec-round/r2/groups-11-15-ratings.md",
 				"plan": [
 					"openspec/changes/inspection-checklists-onto-task",
 					"openspec/changes/archive/2026-11-24-inspection-conflict-card",
-					"openspec/changes/outbox-cards-with-summary"
+					"openspec/changes/outbox-cards-with-summary",
+					"openspec/changes/archive/2026-12-08-field-inspection-only-in-portaliq"
 				],
 				"requirement": [
 					"openspec/specs/inspection-forms-via-forms-leaf :: Inspection Photos Are Stored Through The OR Photos Leaf",
 					"openspec/specs/inspection-checklists :: Inspection checklist schema",
-					"openspec/changes/capability-rows-say-the-whole-capability/specs/inspection-checklists :: An inspector carries out an inspection without a connection (REQ-CRS-45)"
+					"openspec/specs/inspection-checklists :: An inspector carries out an inspection without a connection (REQ-CRS-45)"
 				]
 			},
 			"evidence": {
@@ -22599,7 +22657,7 @@
 				"plan": [
 					"openspec/changes/tenant-quotas-enforced-and-billing-shown",
 					"openspec/changes/case-type-rights-enforced",
-					"openspec/changes/tenancy-onto-openregister-organisation"
+					"openspec/changes/archive/2026-12-07-tenancy-onto-openregister-organisation"
 				],
 				"requirement": [
 					"openspec/specs/tenant-crud-lifecycle :: Tenant lifecycle state machine (REQ-001-A-LIFECYCLE)",
@@ -23328,8 +23386,8 @@
 			"name": "Can a stage hold a limit, and does the product refuse work past it.",
 			"status": "pending",
 			"source": "round 4 batch 7",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: `wip|task_limit|column.?limit|maxCards|bucketLimit` over `lib/` returns 4 hits, every one a query limit in `StatusChecklist.php`; no stage carries a capacity. Vikunja refused the N+1th card with 412 code 10004 and a sentence, measured; Kanboard colours the column header and let two cards into a column with a limit of 1, measured.",
+			"dossiq": "yes",
+			"dossiqNote": "A status type carries a capacity, and a transition into a full status is refused with a sentence naming the status, the limit and the count, on the single path and the bulk path alike, while the board colours a full column (archived change status-capacity-limit: statusType.capacity, Transitions/CapacityGuard appended by both guard assemblers, src/utils/statusCapacity.js). Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: `wip|task_limit|column.?limit|maxCards|bucketLimit` over `lib/` returns 4 hits, every one a query limit in `StatusChecklist.php`; no stage carries a capacity. Vikunja refused the N+1th card with 412 code 10004 and a sentence, measured; Kanboard colours the column header and let two cards into a column with a limit of 1, measured.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23345,6 +23403,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 grep -riE 'wip.?limit|kanban|column.?limit' over frontend-mono/apps/main/src returns nothing; phases carry a term, not a capacity (versioned_casetype.py:2598)",
 				"zac": "zac@1.0.316 grep -riE 'wip.?limit|kanban|column.?limit' over src/main/app/src returns nothing",
 				"openzaak": "openzaak@1.30.0 statustype has no capacity field (src/openzaak/components/catalogi/models/statustype.py:16-115)"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-status-capacity-limit",
+				"evidence": "CapacityGuardTest, CapacityGuardWiringTest, CapacityGuardGoldenTest; tests/e2e/status-capacity-limit.spec.ts."
 			}
 		},
 		{
@@ -23403,8 +23467,8 @@
 			"name": "Does a right granted on a parent apply to its descendants without a second grant.",
 			"status": "pending",
 			"source": "round 4 batch 7",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: row 2.10 records sub-cases and 13.3 records partner shares per case, and `deelzaak|parentCase|subCase` over `lib/Service/CaseAccessGuard.php` returns 0, so nothing in the guard reads the parent. Vikunja resolves access through a recursive query over the parent chain, measured: read on the root reached the child and the grandchild, write refused on both. Kanboard's projects do not nest.",
+			"dossiq": "yes",
+			"dossiqNote": "A read right on a parent case reaches its deelzaken without a second grant: the case schema declares x-openregister-hierarchy over parentCase only, read-only, with a depth limit (archived change deelzaken-inherit-the-parent-grants), and OpenRegister resolves it inside the query since rbac-inherits-to-children (archived 2026-10-30; MagicSearchHandler reads the annotation). A write right does not travel down. Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: row 2.10 records sub-cases and 13.3 records partner shares per case, and `deelzaak|parentCase|subCase` over `lib/Service/CaseAccessGuard.php` returns 0, so nothing in the guard reads the parent. Vikunja resolves access through a recursive query over the parent chain, measured: read on the root reached the child and the grandchild, write refused on both. Kanboard's projects do not nest.",
 			"opencase": "partial",
 			"gzac": "no",
 			"zaaksysteem": "partial",
@@ -23420,6 +23484,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 frontend-mono/packages/common/src/components/dialogs/CaseActionDialog/CaseActionDialog.locale.ts:241,245 Geldt ook voor Deelzaken applies a case right to sub-cases in the same action | open for the lab: Does a sub-case created after the grant inherit the parent's case rights, and does a right for a parent department reach its child departments?",
 				"zac": "settled from source by the lane on 2026-09-26, so the ZAC lab was not booted: PABC v1.1.1 (commit 519b8c9e, the pabc-api image ZAC's docker-compose.yaml pins) PABC.Server/Features/GetApplicationRolesPerEntityType/GetApplicationRolesPerEntityTypeController.cs:26-45 resolves a domain mapping over m.Domain.EntityTypes at request time and an IsAllEntityTypes mapping over every entity type, so a zaaktype added to the domain later is covered without a second grant | source: zac@1.0.316 ZAC reads a flat map of application roles per zaaktype (src/main/resources/policies/zaak-rechten.rego:52,55); PABC groups zaaktypen in domeinen but its code is not in this tree",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/autorisaties/models.py:23,29 CatalogusAutorisatie grants rights on a catalogus; models.py:72,76 sync extends it to every zaaktype, informatieobjecttype and besluittype created in that catalogus later"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-deelzaken-inherit-the-parent-grants",
+				"evidence": "tests/e2e/deelzaken-inherit-the-parent-grants.spec.ts, tests/vitest/caseAccessProvenance.spec.js; OpenRegister HierarchyAnnotationValidator and the hierarchy branch of MagicSearchHandler."
 			}
 		},
 		{
@@ -23628,8 +23698,8 @@
 			"name": "At intake, does the product tell the requester when the clock starts, from the calendar.",
 			"status": "pending",
 			"source": "round 4 batch 9",
-			"dossiq": "no",
-			"dossiqNote": "From a grep: `WorkingDayCalculator` computes the term and the movable holidays and nothing at intake tells the citizen when it starts; `outside.?(working|business).?hours|buiten kantoor` over `lib src` returns 0, and the nearest is the confirmation with the case number. Helpdesk stamps `raised_outside_working_hours` on create and the portal banner returned *Thanks for reaching out. This ticket was created outside our working hours. You can expect the next response by Tuesday, 15 Sep.*, which is `response_by` as a day, the deadline rather than the first working minute. RT is `partial`: the engine sets `Starts` to the first business minute and the shipped autoreply template carries no date. Numbered 8.21 because batch 8 was publishing 8.20 while this was drafted.",
+			"dossiq": "yes",
+			"dossiqNote": "At intake the case records receivedAt and termStartsAt from the engine calendar, and both the on-screen confirmation and the ontvangstbevestiging tell the requester when the term starts, naming the next working moment when the request arrived outside working hours (archived change intake-says-when-the-term-starts). Re-rated no -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: From a grep: `WorkingDayCalculator` computes the term and the movable holidays and nothing at intake tells the citizen when it starts; `outside.?(working|business).?hours|buiten kantoor` over `lib src` returns 0, and the nearest is the confirmation with the case number. Helpdesk stamps `raised_outside_working_hours` on create and the portal banner returned *Thanks for reaching out. This ticket was created outside our working hours. You can expect the next response by Tuesday, 15 Sep.*, which is `response_by` as a day, the deadline rather than the first working minute. RT is `partial`: the engine sets `Starts` to the first business minute and the shipped autoreply template carries no date. Numbered 8.21 because batch 8 was publishing 8.20 while this was drafted.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23645,6 +23715,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 backend/perl-api/lib/Zaaksysteem/Controller/Form.pm web form ends with a confirmation text and PDF; the target date is available as a magic string (entities/case.py:1776-1780) but nothing computes when the clock starts from the calendar | open for the lab: Can a case type's web form confirmation show the streefafhandeldatum, and does it account for a submission outside working days?",
 				"zac": "zac@1.0.316 src/main/kotlin/nl/info/zac/productaanvraag/ProductaanvraagEmailService.kt sends a receipt confirmation mail; no clock start date from a calendar (no calendar in src/main)",
 				"openzaak": "openzaak@1.30.0 no requester surface"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-11-24-intake-says-when-the-term-starts",
+				"evidence": "IntakeTermStartTest, Intake/IntakeTermStartReceiptTest, Intake/CaseReceiptDatesTest; tests/e2e/intake-says-when-the-term-starts.spec.ts."
 			}
 		},
 		{
@@ -23679,8 +23755,8 @@
 			"name": "Can a closed case be archived, hidden from working views and search, read-only, and restored, without being deleted.",
 			"status": "pending",
 			"source": "round 4 batch 10",
-			"dossiq": "partial",
-			"dossiqNote": "Rated from the source: `archiefstatus` is ZGW data on the zaak, defaulting to `nog_te_archiveren` (`lib/Service/ZgwZrcRulesService.php:121`) and guarded on delete (`lib/Controller/ZrcController.php:1265`, *Archived zaken cannot be deleted without the zaken.geforceerd-verwijderen scope.*). Nothing hides an archived zaak from a list or makes it read-only: the status is a fact about the archive, not a state of the working view. OTOBO and Znuny drove `ticket.archive_flag` in batch 5 and Odoo `action_archive` in batch 6; Jira DC documents \"hide it in Jira, but preserve the data it contains\", Data Center only, with archive and restore as automation triggers. Easy Redmine is `partial`: a project is archived and \"almost completely hidden\", a single ticket is closed or deleted. Not 4.20, an export in an archival format, and not 8.7, a destruction date.",
+			"dossiq": "yes",
+			"dossiqNote": "A closed case can be archived and restored without being deleted: archiving sets OpenRegister's own archive marker (object-archive-state), every working lens, count and search leaves archived cases out, the Archived chip is the one lens that shows them, and an archived case renders read-only with a strip naming who archived it and when; Restore sits in the Lifecycle menu (archived change archived-cases-leave-the-lenses). Re-rated partial -> yes on 2026-12-07 from the archived change (competitor-parity-2026-09 item 14, the re-read of batch 7 and 9 rows). Earlier reading: Rated from the source: `archiefstatus` is ZGW data on the zaak, defaulting to `nog_te_archiveren` (`lib/Service/ZgwZrcRulesService.php:121`) and guarded on delete (`lib/Controller/ZrcController.php:1265`, *Archived zaken cannot be deleted without the zaken.geforceerd-verwijderen scope.*). Nothing hides an archived zaak from a list or makes it read-only: the status is a fact about the archive, not a state of the working view. OTOBO and Znuny drove `ticket.archive_flag` in batch 5 and Odoo `action_archive` in batch 6; Jira DC documents \"hide it in Jira, but preserve the data it contains\", Data Center only, with archive and restore as automation triggers. Easy Redmine is `partial`: a project is archived and \"almost completely hidden\", a single ticket is closed or deleted. Not 4.20, an export in an archival format, and not 8.7, a destruction date.",
 			"opencase": "partial",
 			"gzac": "partial",
 			"zaaksysteem": "partial",
@@ -23696,6 +23772,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 a resolved case drops out of the open work views and is edited only after reopening (Zaken/Roles/Acties.pm:290-291 set_heropen via admin setStatus); archive states are transfer or destroy with a destruction date (actions.requests.ts:227-231), and search still returns it",
 				"zac": "zac@1.0.316 closed cases leave the werkvoorraad for zaken/afgehandeld (zaken-routing.module.ts:50), are read-only for handlers (policies/zaak-rechten.rego:80-90 wijzigen needs zaak.open unless recordmanager) and come back with heropenen; they stay in search, and archiefstatus is Open Zaak data",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/zaken/api/mixins.py:11-34 a closed zaak can only be changed with zaken.geforceerd-bijwerken (scopes.py:68-72); archiefstatus gearchiveerd needs archived documents (api/validators.py:167-201); restore is heropenen. Nothing hides it from list queries"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-archived-cases-leave-the-lenses",
+				"evidence": "CaseArchiveStateTest, CaseEndingActsTest; tests/vitest/caseListLenses.spec.js, caseActionsMenu.spec.js; tests/e2e/archived-cases-leave-the-lenses.spec.ts."
 			}
 		},
 		{
@@ -23804,8 +23886,8 @@
 			"name": "Is the calendar the deadline engine reads the same calendar the organisation administers.",
 			"status": "pending",
 			"source": "round 4 batch 12",
-			"dossiq": "partial",
-			"dossiqNote": "Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
+			"dossiq": "yes",
+			"dossiqNote": "The engine reads the administered calendar on every statutory path: the bezwaar term, the ingebrekestelling grace and the pause credit roll through the same calendar TermijnService uses, every date-arithmetic file carries an audited verdict, and tests/Unit/Architecture/EveryTermOnTheCalendarTest.php fails a file that computes a statutory date without the calendar unless its reason-bearing allowlist names it (archived change every-term-on-the-engine-calendar). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: Measured read-only over `procest/lib` rather than assumed. We have the calendar and it is the best in the corpus: `lib/Service/WorkingDayCalculator.php` administers the Dutch general holidays and **computes Easter itself** rather than calling PHP's `easter_date()`, with a comment explaining why, and nothing in twenty-six driven columns comes close. The row does not ask whether the calendar exists, it asks whether the engine reads it. **37 files do date arithmetic** and **5 reference `WorkingDayCalculator`**: `BackgroundJob/DsoDeadlineJob.php`, `Service/ComplaintService.php`, `Service/DsoCaseService.php`, `Service/Kcc/SlaCalculator.php` and the calculator itself. Thirty-two do not, and three of those are term paths by name: `Service/DecisionDocument/ObjectionTermScheduler.php:76` computes the bezwaar term as `->add(new DateInterval('P6W'))` from the bekendmaking date, `Service/NoticeOfDefaultService.php:171` computes the ingebrekestelling grace as `->modify('+N days')`, and `Service/DeadlinePauseService.php:93` credits a suspension back the same way. Six weeks from bekendmaking is the right term; extending it off a Saturday, a Sunday or a general holiday is what the Algemene termijnenwet requires and what the calculator is for, and these three do not call it. **This is an audit instruction and not a proven defect**: a file doing date arithmetic is not necessarily computing a statutory term, some of the thirty-two are report windows and seed data, and three of the thirty-two were read. What the count establishes is that the calendar is not on the critical path by construction. Huly is `no` and is the first system that could have passed: `PublicHoliday` is a real class with a date and a department and its own screen, and nothing outside HR reads it. Tuleap is `no` for the simpler reason that `opening_days` is a weekday mask with no holiday object at all. Promoted row 8.12 cannot distinguish \"no calendar\" from \"a calendar the engine cannot see\", which is a different and worse failure.",
 			"opencase": "no",
 			"gzac": "no",
 			"zaaksysteem": "no",
@@ -23821,6 +23903,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 the Perl engine reads Date::Holidays::NL (WorkingDays.pm:17,131) and the Python engine reads the holidays package (minty/date_calculation.py:82-84); neither is a calendar the organisation administers, and the two need not agree",
 				"zac": "zac@1.0.316 no calendar in src/main",
 				"openzaak": "openzaak@1.30.0 no calendar model; src/openzaak/components/besluiten/models.py:172 leaves weekend and holiday handling as a TODO"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-07-every-term-on-the-engine-calendar",
+				"evidence": "BezwaarTermijnSchedulerTest (Koningsdag, Sunday), NoticeOfDefaultServiceTest, DeadlinePauseServiceTest; EveryTermOnTheCalendarTest with every-term-on-the-calendar.allowlist.json."
 			}
 		},
 		{
@@ -23881,8 +23969,8 @@
 			"name": "Priority levels administered per case type, derived from impact and urgency",
 			"status": "pending",
 			"source": "dossiq#2314, published as 2.28",
-			"dossiq": "no",
-			"dossiqNote": "case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
+			"dossiq": "yes",
+			"dossiqNote": "A case type administers its priority: a case stores impact and urgency, priority is derived through the matrix an administrator keeps per case type, ordered and coloured for the list, overridable with who and why recorded, and raised (never lowered) as the term approaches; case.priority is the derived value (archived change case-priority-impact-urgency; the priority card of priority-card-reads-like-the-board). Re-rated no -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: case.priority is a fixed four-value enum and the queue weights are a private constant in WorkQueueService. The LHS matrix is a genuine two-axis administered scheme, and it derives an intervention rather than a priority.",
 			"name_nl": "Prioriteiten per zaaktype ingericht, afgeleid uit impact en urgentie",
 			"opencase": "no",
 			"gzac": "no",
@@ -24988,8 +25076,8 @@
 			"name": "Issued decision frozen, with a correction as a numbered successor",
 			"status": "pending",
 			"source": "dossiq#2314, published as 7.8",
-			"dossiq": "partial",
-			"dossiqNote": "30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
+			"dossiq": "yes",
+			"dossiqNote": "A signed beschikking is frozen at every door, pre-persist listeners on OpenRegister's own object API as well as BeschikkingService, and a correction is issued as a numbered successor: compose numbers every beschikking (reference) and a successor carries supersedes pointing at the one it replaces (BeschikkingService::issueSuccessor, archived change frozen-beschikking-and-numbered-successor, REQ-BES-012). Re-rated partial -> yes on 2026-12-03 from the archived change (competitor-parity-2026-09 item 24). Earlier reading: 30-beschikking.json declares the beschikking immutable once signed, StateMachineService pins four immutable statuses, BeschikkingService::updateFields throws on a content field at or after signed, and the controller answers 409. decisionType already carries amendment. What is missing is the pointer at the record it replaces and the derived successor number.",
 			"name_nl": "Genomen besluit bevroren, met een correctie als genummerde opvolger",
 			"opencase": "no",
 			"gzac": "no",
@@ -25006,6 +25094,12 @@
 				"zaaksysteem": "zaaksysteem@b7354824 there is no decision record to freeze (grep besluit over zsnl_domains hits only a document type label)",
 				"zac": "zac@1.0.316 src/main/kotlin/nl/info/zac/besluit/BesluitService.kt:112 updateBesluit edits an issued besluit and :159-167 withdraw sets a vervalreden; nothing links a correction to the besluit it replaces",
 				"openzaak": "openzaak@1.30.0 src/openzaak/components/besluiten/openapi.yaml:1036,1217 besluit_update and besluit_partial_update stay open after issue; vervalreden (models.py:148) records withdrawal, no successor pointer"
+			},
+			"built": {
+				"state": "built",
+				"owner": "ConductionNL/dossiq",
+				"change": "openspec/changes/archive/2026-10-10-frozen-beschikking-and-numbered-successor",
+				"evidence": "BeschikkingService::compose() writes reference and, for a successor, supersedes; issueSuccessor refuses a non-frozen original; the frozen guard sits on the persistence path (lib/Service/FrozenRecord, lib/Service/DecisionDocument/SuccessorRequest.php)."
 			}
 		},
 		{

@@ -26,7 +26,7 @@ function readJson(file) {
 }
 
 const page = readJson('src/manifest.json').pages.find((entry) => entry.id === 'LhsRecommendationDetail')
-const nl = readJson('l10n/nl.json').translations
+const nl = readJson('l10n/source/nl.json').translations
 
 describe('enforcement advice page (DqEnforcement)', () => {
 	it('draws no Follow control', () => {

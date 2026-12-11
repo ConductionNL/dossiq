@@ -6,7 +6,7 @@
  * (REQ-CRS-14). The roles and their acts come from the `roleActs` initial
  * state (lib/Service/Access/RoleActs.php); this file words them.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 
 /**
@@ -15,7 +15,7 @@
  *
  * @param {(app: string, text: string) => string} t The app's translate.
  * @return {Record<string, string>} Act => its description.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 export function roleActLabels(t) {
 	return {
@@ -24,6 +24,7 @@ export function roleActLabels(t) {
 		'make-any-transition': t('dossiq', 'Make any status transition, whichever group it is authorised for'),
 		'handle-data-breaches': t('dossiq', 'Read and handle data breaches'),
 		'handle-social-domain-records': t('dossiq', 'Read and write indications and case meetings'),
+		'read-processing-register': t('dossiq', 'Read the processing register as the data protection officer'),
 		'export-ai-audit-log': t('dossiq', 'Read and export the AI audit log'),
 		'read-process-analytics': t('dossiq', 'Read process analytics'),
 		'look-up-citizens': t('dossiq', 'Look up citizens in the base registry'),
@@ -48,7 +49,7 @@ export function roleActLabels(t) {
  * @param {(app: string, text: string) => string} t The app's translate.
  * @param {Array<{group: string, acts: Array<string>}>} table The `roleActs` initial state.
  * @return {Array<{group: string, acts: Array<string>}>} The rows; an unknown act shows its key.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
+ * @spec openspec/specs/case-access-control/spec.md#requirement-each-application-role-states-what-its-members-may-do-req-crs-14
  */
 export function roleActRows(t, table) {
 	const labels = roleActLabels(t)

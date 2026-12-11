@@ -32,6 +32,7 @@ edge and surfaced as a pseudonymous subject reference; the host app never
 accepts or returns a raw BSN/KvK.
 
 ## Requirements
+
 ### Requirement: DigiD and eHerkenning authentication with Wdo-mandated trust levels
 
 REQ-POR-001: The system SHALL authenticate citizens via DigiD and businesses via eHerkenning, enforcing minimum trust level "substantieel", and SHALL reject lower trust levels and non-supported authentication methods.
@@ -227,7 +228,7 @@ REQ-POR-007: Citizens SHALL be able to send messages to their case handler, with
 
 ### Requirement: Bezwaar (objection) filing within legal deadline
 
-REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a formal objection (bezwaarschrift) if the deadline (typically 6 weeks after decision) has not passed. The system SHALL validate timeliness, collect the objection grounds, and create a new bezwaar case in Dossiq.
+REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a formal objection (bezwaarschrift) if the deadline (typically 6 weeks after decision) has not passed. The submit SHALL create a bezwaar case in dossiq in the same request, with the contested case and decision as cross-references. No intermediate object SHALL be written.
 
 #### Scenario: Bezwaar form appears when deadline is open
 - **GIVEN** case Z/2026/09128 has a decision "Beschikking omgevingsvergunning" issued on 2026-04-02
@@ -236,40 +237,27 @@ REQ-POR-008: When a decision is issued, the citizen SHALL be able to file a form
 - **WHEN** the citizen opens the case detail
 - **THEN** the "Mogelijke acties" section shows a button: "Bezwaar indienen"
 - **AND** when clicked, a BezwaarForm opens with:
-  - Pre-filled: `tegenZaakId`, decision title, decision date
+  - Pre-filled: `contestedCase`, decision title, decision date
   - Fields: Motiveringveld (text area), file upload area for supporting documents
   - A checkbox: "Ik ben het ermee eens dat mijn gegevens voor deze procedure worden gebruikt"
 
 #### Scenario: Bezwaar is submitted within deadline
-- **GIVEN** the form is filled with:
-  - `motivering = "Ik ben het niet eens met voorwaarde 3 omdat de dakhellingshoek onredelijk is..."`
-  - 1 attachment (architect brief)
-- **WHEN** the citizen clicks "Dien bezwaar in"
-- **THEN** the system validates:
-  - Deadline has not passed: current date < 2026-05-14 ✓
-  - Motivering field is not empty ✓
-  - Files are not malware-infected ✓
-- **AND** a PortaalVerzoek is created with:
-  - `soort = "bezwaarschrift"`
-  - `tegenZaakId = "zaak-2026-vth-09128"`
-  - `tegenBeschikkingId = [decision ID]`
-  - `motivering = [text]`
-  - `ingediendOp = now`
-  - `binnenTermijn = true`
-- **AND** Dossiq creates a new bezwaarzaak: `zaak-2026-bezw-04711`
-- **AND** the citizen receives an email: "Uw bezwaarschrift is ontvangen op [date]" with reference number
-- **AND** the case detail shows: "✓ Bezwaar ingediend op [date] (zaak Z/2026-bezw-04711)"
+- **GIVEN** case Z/2026/09128 has a decision issued on 2026-04-02 with a bezwaar term until 2026-05-14
+- **AND** the citizen fills in the motivering and attaches one document on 2026-04-12
+- **WHEN** the citizen sends the bezwaar
+- **THEN** a bezwaar case exists before the response returns, with `contestedCase` Z/2026/09128 and the attachment as a case document
+- **AND** the confirmation names the bezwaar case number, the received moment, the term start and the deadline
+- **AND** the case detail shows "Bezwaar ingediend op 12 april 2026" with the bezwaar case number
 
 #### Scenario: Bezwaar deadline has expired
 - **GIVEN** current date is 2026-05-20 (6 days after the 2026-05-14 deadline)
 - **WHEN** the citizen opens the case detail
-- **THEN** the "Bezwaar indienen" button is disabled or hidden
-- **AND** a message appears: "De termijn voor bezwaar (tot 14 mei) is verlopen. Neem contact op met de gemeente voor meer informatie."
-- **AND** a link to "Vraag om uitleg" (messaging) is provided
+- **THEN** the "Bezwaar indienen" button is hidden
+- **AND** a message says the bezwaar term ended on 14 May, with a link to "Vraag om uitleg"
 
 ### Requirement: Klacht (complaint) filing and optional subsidie aanvragen
 
-REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) and subsidie-aanvragen independently of any case. Klacht intake SHALL route to the complaint management workflow; subsidie-aanvragen SHALL be directed to the appropriate application system.
+REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) independently of any case. The submit SHALL create a case of case type `klacht` in the same request and return its number. Subsidie-aanvragen SHALL be directed to the appropriate application system.
 
 #### Scenario: Klacht intake form
 - **GIVEN** a citizen navigates to a standalone "Klacht indienen" form (accessible from the main menu or homepage)
@@ -281,14 +269,11 @@ REQ-POR-009: Citizens SHALL be able to file formal complaints (klacht) and subsi
   - `aanvullingenVerzenden`: optional checkbox to allow handler to request more info
 
 #### Scenario: Klacht is submitted
-- **GIVEN** the form is filled with:
-  - `categorie = "Bejegening"`
-  - `omschrijving = "De medewerker was onbeleefd toen ik naar het raam ging..."`
-- **WHEN** the citizen clicks "Dien klacht in"
-- **THEN** a PortaalVerzoek is created with `soort = "klachtschrift"`
-- **AND** Dossiq creates a complaint case (zaaktype = "klacht") with status "ontvangen"
-- **AND** the citizen receives an email receipt: "Uw klacht is ontvangen. Referentie: KL-2026-XXXXX"
-- **AND** the complaint is routed to the klachtencoördinator
+- **GIVEN** the klacht form is filled with categorie "Bejegening" and an omschrijving
+- **WHEN** the citizen sends it
+- **THEN** a klacht case with status "ontvangen" exists before the response returns
+- **AND** the confirmation and the receipt mail name that case number
+- **AND** the case is routed to the klachtencoördinator
 
 #### Scenario: Subsidie-aanvraag selection
 - **GIVEN** a citizen navigates to "Subsidie aanvragen"
@@ -387,3 +372,14 @@ REQ-POR-012: The portal SHALL use NL Design System components (Button, Link, Tex
   - Focus state: blue border + outline
   - Error state: red border + error message
 
+### Requirement: A resident from another EU country logs in with eIDAS (REQ-CRS-40)
+
+The portal SHALL offer login with eIDAS next to DigiD and eHerkenning when a broker offers it. A login below the substantial assurance level SHALL be refused.
+
+Rows: `12.8` (dossiq matrix).
+
+#### Scenario: A low assurance login
+@e2e exclude the refusal is integriq's broker page (no eIDAS broker in a test instance); covered by integriq tests/Unit/Controller/IdpBrokerControllerFloorTest.php
+- **GIVEN** a resident logging in with an eIDAS means at assurance level low
+- **WHEN** the broker returns the login
+- **THEN** the portal refuses it and says a higher level is needed

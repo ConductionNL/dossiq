@@ -3,7 +3,7 @@
     "info": {
         "title": "Dossiq Case Management Register",
         "description": "Register containing all schemas for the Dossiq case management application. Defines case types, status types, role types, result types, decision types, document types, property definitions, automaticAction, and their instance counterparts. v0.19.2 marks `caseType` shareable (`configuration.x-openregister-shareable`), so OpenRegister's federated configuration sharing offers case types as a shareable type with no dossiq code. The number moves on purpose: OpenRegister's ImportHandler skips an app import when `version_compare(new, existing, '<=')` holds, so a schema change with this number left alone reaches a fresh CI install and no existing instance at all.",
-        "version": "0.20.121"
+        "version": "0.20.139"
     },
     "x-openregister": {
         "type": "application",
@@ -17,7 +17,7 @@
             "caseType": {
                 "slug": "caseType",
                 "icon": "FolderCogOutline",
-                "version": "1.46.0",
+                "version": "1.48.0",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "ZaakType",
                 "title": "Case Type",
@@ -58,7 +58,7 @@
                     "versionDate": {
                         "type": "string",
                         "format": "date",
-                        "title": "Versiedatum",
+                        "title": "Version date",
                         "description": "Date this version of the case type took effect. ZGW sends it as versiedatum on every zaaktype write."
                     },
                     "title": {
@@ -185,7 +185,7 @@
                         ],
                         "default": "bpmn",
                         "title": "Handling Model",
-                        "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' uses the adaptive case model. A case type is driven by exactly one of the two."
+                        "description": "Which process-handling engine drives cases of this type. 'bpmn' (default) uses the structured workflow template. 'cmmn' runs the case on OpenRegister's case layer: the published case model is projected onto plan-item rows when a case starts. A case type is driven by exactly one of the two."
                     },
                     "defaultImpact": {
                         "type": "string",
@@ -265,6 +265,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality"
                     },
@@ -273,6 +283,13 @@
                         "default": true,
                         "description": "Whether this case type is a draft (not yet published)",
                         "title": "Is Draft"
+                    },
+                    "isDefault": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "The case type New case pre-selects. One case type at a time, and only a published one: marking another as the default clears this one, and a draft is refused.",
+                        "title": "Default case type",
+                        "facetable": true
                     },
                     "shipped": {
                         "type": "boolean",
@@ -397,7 +414,7 @@
                                 "fields": {
                                     "title": "Fields",
                                     "type": "array",
-                                    "description": "Each {to, from | value, as, maxLength, values, default, required}. from @id reads the record's uuid; as is text, date, dateTime or integer.",
+                                    "description": "Each {to, from | value, as, maxLength, values, default, required, property, lookup}. from @id reads the record's uuid; as is text, date, dateTime or integer. property {definition?, name} adds the value to the answers at to (without a definition the answer is kept by name alone); lookup {schema, field, register?} reads from as a reference and takes that object's field (register defaults to the source register).",
                                     "items": {
                                         "type": "object",
                                         "required": [
@@ -475,19 +492,31 @@
                         "type": "boolean",
                         "default": false,
                         "description": "Whether cases of this type close themselves after the silence period below. Off is the default, and a period on its own does not switch it on: an upgrade must not start closing cases nobody decided to close. When it is on, the background service account aborts the silent case, and that account may abort only cases of a case type where this is on.",
-                        "title": "Close silent cases automatically"
+                        "title": "Close silent cases automatically",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseAfterSilenceDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days of no activity close a case of this type automatically, once closing silent cases is switched on. Empty is off, and off is the default: a case that closes itself in a gemeente without anybody deciding is a besluit nobody took. The applicant is told before it happens and the close records that the product did it.",
-                        "title": "Close after silence, in days"
+                        "title": "Close after silence, in days",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "autoCloseWarningDays": {
                         "type": "integer",
                         "minimum": 1,
                         "description": "How many days before an automatic close the applicant is warned, through the declared automatic moments. A case type that declares a silence period and no warning gets the default of seven days, because closing without notice is the part that would be indefensible.",
-                        "title": "Warn this many days first"
+                        "title": "Warn this many days first",
+                        "x-openregister-readonly-when": {
+                            "field": "isDraft",
+                            "equals": false
+                        }
                     },
                     "recoveryWindowDays": {
                         "type": "integer",
@@ -600,6 +629,14 @@
                         },
                         "description": "References to decision types (besluittypen) linked to this case type",
                         "title": "Decision Types"
+                    },
+                    "decisionActs": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "title": "Mandate acts per kind of decision",
+                        "description": "The act key decidiq's mandate register checks when a decision of this kind (toekenning, rejection, amendment, withdrawal) is approved under mandate. A kind of decision without an act cannot be approved under mandate."
                     },
                     "defaultAssignee": {
                         "type": "string",
@@ -843,7 +880,17 @@
                                         "confidentieel",
                                         "geheim",
                                         "zeer_geheim"
-                                    ]
+                                    ],
+                                    "x-enum-labels": {
+                                        "openbaar": "Public",
+                                        "beperkt_openbaar": "Restricted public",
+                                        "intern": "Internal",
+                                        "zaakvertrouwelijk": "Case confidential",
+                                        "vertrouwelijk": "Confidential",
+                                        "confidentieel": "Highly confidential",
+                                        "geheim": "Secret",
+                                        "zeer_geheim": "Top secret"
+                                    }
                                 },
                                 "actions": {
                                     "type": "array",
@@ -1455,7 +1502,7 @@
             "propertyDefinition": {
                 "slug": "propertyDefinition",
                 "icon": "FormatListBulletedType",
-                "version": "1.6.0",
+                "version": "1.6.1",
                 "searchable": false,
                 "x-schema-org": "schema:PropertyValueSpecification",
                 "x-zgw-equivalent": "Eigenschap",
@@ -1580,12 +1627,12 @@
                     "conceptScheme": {
                         "type": "string",
                         "title": "Concept scheme",
-                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case form does not read it yet: the key x-openregister-concept-scheme is not in OpenRegister's published vocabulary, and a form may only forward a key the vocabulary holds."
+                        "description": "The SKOS concept scheme in OpenRegister whose concepts are this field's options, such as a municipality-wide list of wijken or afhandelkanalen. Set it and the scheme rules: the case form offers the scheme's concepts and stores the chosen concept's URI, and the inline list under Limit answers to a list is ignored. Leave it empty and enumValues rules. OpenRegister owns the scheme and the picker; dossiq stores which scheme a field is bound to. The case type's form forwards it to the case as OpenRegister's conceptScheme key, so OpenRegister refuses a value outside the scheme and the case form offers the scheme's concepts."
                     },
                     "propertySource": {
                         "type": "string",
                         "title": "Values from a register",
-                        "description": "The register this field's values come from, such as bag. integriq resolves it. dossiq stores the answer and ships no resolver. The case form does not read it yet: OpenRegister owns the key x-openregister-property-source and has not published it, and a form may only forward a key the vocabulary holds."
+                        "description": "The register this field's values come from, such as bag. The case form offers a type-ahead over that register through integriq and stores the identifier picked. Without integriq the field is a plain input. dossiq ships no resolver of its own."
                     },
                     "isRequired": {
                         "type": "boolean",
@@ -1689,6 +1736,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality"
                     },
@@ -1944,7 +2001,7 @@
                     }
                 },
                 "icon": "FolderAccountOutline",
-                "version": "1.54.4",
+                "version": "1.56.1",
                 "x-schema-org": "schema:Project",
                 "x-zgw-equivalent": "Zaak",
                 "x-openregister-archival": {
@@ -2113,7 +2170,47 @@
                             "from": "caseType",
                             "field": "initialStatus"
                         },
-                        "provider": "OCA\\Dossiq\\Lifecycle\\CaseActionProvider"
+                        "edges": {
+                            "schema": "workflowTemplate",
+                            "pin": "workflowTemplate",
+                            "match": {
+                                "caseType": "caseType",
+                                "variant": "variant"
+                            },
+                            "matchIfEmpty": {
+                                "variant": "standaard"
+                            },
+                            "where": {
+                                "isActive": true
+                            },
+                            "list": "transitions",
+                            "keys": {
+                                "id": "id",
+                                "from": "fromStatus",
+                                "to": "toStatus",
+                                "label": "label"
+                            },
+                            "defaults": {
+                                "requires": "OCA\\Dossiq\\Lifecycle\\CaseEdgeGuard",
+                                "actions": [
+                                    {
+                                        "action": "OCA\\Dossiq\\Lifecycle\\CaseMoveStamp"
+                                    }
+                                ],
+                                "inputs": [
+                                    {
+                                        "field": "resultType",
+                                        "required": false,
+                                        "offer": false
+                                    },
+                                    {
+                                        "field": "moveComment",
+                                        "required": false,
+                                        "offer": false
+                                    }
+                                ]
+                            }
+                        }
                     },
                     "_archiveNote": "archived-cases-leave-the-lenses D-1. This one key is what lets a case be archived at all: OpenRegister's ArchiveHandler refuses archive, restore, freeze and unfreeze on a schema that does not declare it, and Schema::isArchivingEnabled() is the single place that reads it. The marker it writes is @self.archived, and THAT is the state: it is what the object list, the aggregation endpoint and every search provider exclude by default, which is why no working lens on any dossiq page carries a filter of its own for this. case.archiveStatus keeps its ZGW meaning beside it and is written by the same act, never read as the state (ADR-022).",
                     "x-openregister-archive": {
@@ -2297,7 +2394,12 @@
                             "materialise": true,
                             "description": "What the applicant is told the current status means, from the linked statusType's publicDescription. Empty when the status declares none, and it never falls back to the internal description: that one is written for a colleague. Materialised and rematerialised like statusPublicLabel.",
                             "expression": {
-                                "prop": "@ref.statusType.publicDescription"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.publicDescription"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "resultPublicLabel": {
@@ -2314,6 +2416,19 @@
                             "description": "The organisation's explanation of the outcome for the applicant, from the linked result record's publicExplanation. Empty when none was written, and it never falls back to the result's description: that one is written for a colleague, the way statusPublicDescription never falls back to a status type's internal description. Materialised and rematerialised like resultPublicLabel.",
                             "expression": {
                                 "prop": "@ref.result.publicExplanation"
+                            }
+                        },
+                        "waitingOn": {
+                            "type": "string",
+                            "materialise": true,
+                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
+                            "expression": {
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.waitingOn"
+                                    },
+                                    "us"
+                                ]
                             }
                         },
                         "portalTurn": {
@@ -2416,16 +2531,59 @@
                                 ]
                             }
                         },
-                        "waitingOn": {
-                            "type": "string",
+                        "assignedGroupPublishesHandlerName": {
+                            "type": "boolean",
                             "materialise": true,
-                            "description": "Who the case waits on, taken from the status it sits in (statusType.waitingOn). Materialised for the reason statusHiddenInLists is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and a team count has to narrow on it server-side. A status that declares nothing coalesces to `us`, so a case type nobody has annotated counts as ours to move rather than as an empty fourth bucket. After editing a statusType's waitingOn, run occ openregister:rematerialise-calculations.",
+                            "description": "Whether the handling team lets a resident read the name of the colleague who handles the case (`organisatieRol.publishesHandlerName`). Found the way assignedGroupPublicName finds the team, by its `ncGroupId`. False when no role is bound to the group or the role does not opt in; dossiq then writes no assigneePublicName.",
                             "expression": {
-                                "coalesce": [
+                                "if": [
                                     {
-                                        "prop": "@ref.statusType.waitingOn"
+                                        "eq": [
+                                            {
+                                                "coalesce": [
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    },
+                                                    ""
+                                                ]
+                                            },
+                                            ""
+                                        ]
                                     },
-                                    "us"
+                                    false,
+                                    {
+                                        "if": [
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.ncGroupId"
+                                                            },
+                                                            "-none-"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "prop": "assignedGroup"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "eq": [
+                                                    {
+                                                        "coalesce": [
+                                                            {
+                                                                "prop": "@ref.team.publishesHandlerName"
+                                                            },
+                                                            false
+                                                        ]
+                                                    },
+                                                    true
+                                                ]
+                                            },
+                                            false
+                                        ]
+                                    }
                                 ]
                             }
                         },
@@ -2440,9 +2598,14 @@
                         "statusRole": {
                             "type": "string",
                             "materialise": true,
-                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. NOT coalesced, on purpose. A status that declares no role leaves this empty, and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
+                            "description": "What the status this case sits in MEANS in a process (statusType.role): intake, pending-info, in-progress, review, closed or stranded. Materialised for the reason waitingOn is: a cross-object @ref lookup resolves only in OpenRegister's save-time listener, and the case page reads the stage off the case it already holds. Never coalesced to another role, on purpose: a status that declares no role leaves this empty (the empty string, so a move off a status that had one clears it; a bare null would keep the old role, because OpenRegister keeps the stored value when an operand is absent), and the case page then shows no what-now card and keeps the Lifecycle button, which is the honest answer for a case type nobody has annotated. After editing a statusType's role, run occ openregister:rematerialise-calculations.",
                             "expression": {
-                                "prop": "@ref.statusType.role"
+                                "coalesce": [
+                                    {
+                                        "prop": "@ref.statusType.role"
+                                    },
+                                    ""
+                                ]
                             }
                         },
                         "daysUntilDeadline": {
@@ -2649,15 +2812,22 @@
                                 },
                                 {
                                     "id": "ask-aanvulling",
-                                    "type": "dossiq.askPerson",
-                                    "_note": "THIS STEP ADDRESSES THE BEHANDELAAR, NOT THE INDIENER, AND IT USED TO BE NAMED AND WORDED AS THOUGH IT DID THE OPPOSITE. An indiener has no Nextcloud identity in this app at all: the case carries them as `initiatorSourceId` (a BSN, a KvK number or a contact URI) or as the pseudonymous `portalSubject`, while a task's `assignee` is a Nextcloud uid or group id and the completion gate resolves it as one. So the ask cannot go to the applicant. It goes to the handler, who asks the applicant and records the supplement on the case, which is also the only way `description` gets filled and the loop back to `check-complete` ever takes the `compleet` exit.\n\nAND IT MUST NAME SOMEBODY WHEN THE CASE NAMES NOBODY. `assignee` is not in the case schema's `required`, so a case filed from the New case dialog with only a title and a case type has none, `{{ case.assignee }}` resolved to nothing, and the run DIED here: reproduced twice on clean installs. `assigneeFallback` is the declared second choice, the same `behandelaars` group `task-behandelaar` already uses and ProvisionAssignedGroups already creates. Unassigned work goes to the group's queue rather than killing the case.",
+                                    "type": "openregister.user-task",
+                                    "_note": "THIS STEP ADDRESSES THE BEHANDELAAR, NOT THE INDIENER, AND IT USED TO BE NAMED AND WORDED AS THOUGH IT DID THE OPPOSITE. An indiener has no Nextcloud identity in this app at all: the case carries them as `initiatorSourceId` (a BSN, a KvK number or a contact URI) or as the pseudonymous `portalSubject`, while a task's `assignee` is a Nextcloud uid or group id and the completion gate resolves it as one. So the ask cannot go to the applicant. It goes to the handler, who asks the applicant and records the supplement on the case, which is also the only way `description` gets filled and the loop back to `check-complete` ever takes the `compleet` exit.\n\nAND IT MUST NAME SOMEBODY WHEN THE CASE NAMES NOBODY. `assignee` is not in the case schema's `required`, so a case filed from the New case dialog with only a title and a case type has none, `{{ case.assignee }}` resolved to nothing, and the run DIED here: reproduced twice on clean installs. `routingFallback` is the declared second choice (the user-task node takes it as the assignee when `{{ assignee }}` names nobody), the same `behandelaars` group `task-behandelaar` already uses and ProvisionAssignedGroups already creates. Unassigned work goes to the group's queue rather than killing the case.",
                                     "config": {
-                                        "question": "Vraag de indiener om aanvulling",
-                                        "details": "Deze aanvraag is niet compleet. Vraag de indiener om de ontbrekende gegevens en vul ze aan in de zaak.",
-                                        "assignee": "{{ case.assignee }}",
-                                        "assigneeFallback": "behandelaars",
-                                        "dueInDays": "14",
-                                        "signalKey": "aanvulling"
+                                        "title": "Vraag de indiener om aanvulling",
+                                        "description": "Deze aanvraag is niet compleet. Vraag de indiener om de ontbrekende gegevens en vul ze aan in de zaak.",
+                                        "assignee": {
+                                            "type": "user",
+                                            "id": "{{ assignee }}"
+                                        },
+                                        "routingFallback": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+14 days",
+                                        "outcomeKey": "aanvulling",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2702,13 +2872,17 @@
                                 },
                                 {
                                     "id": "task-behandelaar",
-                                    "type": "dossiq.askPerson",
+                                    "type": "openregister.user-task",
                                     "config": {
-                                        "question": "Rond de inhoudelijke voorbereiding af",
-                                        "details": "Controleer het dossier en maak het gereed voor de planningscommissie.",
-                                        "assignee": "behandelaars",
-                                        "dueInDays": "7",
-                                        "signalKey": "voorbereiding"
+                                        "title": "Rond de inhoudelijke voorbereiding af",
+                                        "description": "Controleer het dossier en maak het gereed voor de planningscommissie.",
+                                        "assignee": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+7 days",
+                                        "outcomeKey": "voorbereiding",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -2947,15 +3121,22 @@
                                 },
                                 {
                                     "id": "ask-message",
-                                    "type": "dossiq.askPerson",
+                                    "type": "openregister.user-task",
                                     "label": "bericht Aanvullende gegevens klaargezet",
                                     "config": {
-                                        "question": "Verstuur het bericht Aanvullende gegevens",
-                                        "details": "De termijn is opgeschort voor aanvulling. Vraag de indiener via Mijn Zuiddrecht om de ontbrekende gegevens.",
-                                        "assignee": "{{ case.assignee }}",
-                                        "assigneeFallback": "behandelaars",
-                                        "dueInDays": "2",
-                                        "signalKey": "aanvullingBericht"
+                                        "title": "Verstuur het bericht Aanvullende gegevens",
+                                        "description": "De termijn is opgeschort voor aanvulling. Vraag de indiener via Mijn Zuiddrecht om de ontbrekende gegevens.",
+                                        "assignee": {
+                                            "type": "user",
+                                            "id": "{{ assignee }}"
+                                        },
+                                        "routingFallback": {
+                                            "type": "group",
+                                            "id": "behandelaars"
+                                        },
+                                        "dueAt": "+2 days",
+                                        "outcomeKey": "aanvullingBericht",
+                                        "failOnWithdraw": true
                                     }
                                 },
                                 {
@@ -3143,6 +3324,7 @@
                 "properties": {
                     "title": {
                         "type": "string",
+                        "minLength": 1,
                         "maxLength": 255,
                         "description": "Title of this case",
                         "title": "Title",
@@ -3212,13 +3394,25 @@
                         "facetable": true,
                         "x-relation-filter": {
                             "isDraft": false,
-                            "supersededBy": "IS NULL"
+                            "supersededBy": "IS NULL",
+                            "validFrom": {
+                                "lte": "@today",
+                                "orNull": true
+                            },
+                            "validUntil": {
+                                "gte": "@today",
+                                "orNull": true
+                            }
                         },
                         "x-openregister-prefill": {
                             "fields": {
                                 "title": "title",
                                 "status": "initialStatus",
-                                "assignee": "defaultAssignee"
+                                "assignee": "defaultAssignee",
+                                "plannedEndDate": {
+                                    "from": "processingDeadline",
+                                    "as": "dateAfter"
+                                }
                             }
                         },
                         "x-openregister-extends-form": {
@@ -3227,6 +3421,11 @@
                                 "filter": {
                                     "caseType": "$value"
                                 }
+                            },
+                            "section": {
+                                "heading": "Details of the {label}",
+                                "fallback": "Details of the case type",
+                                "note": "These fields come from the case type. Another case type asks other fields."
                             },
                             "map": {
                                 "title": "name",
@@ -3297,6 +3496,12 @@
                         "facetable": true,
                         "order": 4
                     },
+                    "milestoneProgress": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Milestones",
+                        "description": "Milestones reached, as the case list shows them: reached/total and the last one reached, only the check mark once all are reached."
+                    },
                     "portalTurn": {
                         "type": "string",
                         "readOnly": true,
@@ -3310,6 +3515,21 @@
                         "visible": false,
                         "title": "Team the resident reads",
                         "description": "The handling team's public name, kept on the case so the portal can show it. It is empty while the team has no public name, and it never falls back to the team's internal name. It is calculated, so after you rename a team run occ openregister:rematerialise-calculations."
+                    },
+                    "assignedGroupPublishesHandlerName": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "visible": false,
+                        "default": false,
+                        "title": "Team names its handler to the resident",
+                        "description": "Whether the handling team lets a resident read who handles the case. Calculated from the team's publishesHandlerName."
+                    },
+                    "assigneePublicName": {
+                        "type": "string",
+                        "readOnly": true,
+                        "visible": false,
+                        "title": "Handler the resident reads",
+                        "description": "The display name of the colleague who handles the case, written by dossiq on every save, and only when the handling team opts in (publishesHandlerName). Empty otherwise: the default keeps the handler internal."
                     },
                     "isFinalStatus": {
                         "type": "boolean",
@@ -3632,6 +3852,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality",
                         "facetable": true,
@@ -3929,6 +4159,11 @@
                             "met",
                             "missed"
                         ],
+                        "x-enum-labels": {
+                            "pending": "Pending",
+                            "met": "Met",
+                            "missed": "Missed"
+                        },
                         "readOnly": true,
                         "facetable": true,
                         "title": "First response",
@@ -4058,12 +4293,6 @@
                         "visible": false,
                         "title": "Status history"
                     },
-                    "casePlanState": {
-                        "type": "string",
-                        "description": "CMMN runtime plan-item state, holding planItemStates, milestones, caseFile and eventLog. Only the case model engine writes it. It is present when the case type's handlingModel is 'cmmn', and empty for cases handled by BPMN.",
-                        "visible": false,
-                        "title": "Case Plan State"
-                    },
                     "activity": {
                         "type": "string",
                         "description": "Activity log entries (JSON-encoded array)",
@@ -4114,6 +4343,10 @@
                             "blijvend_bewaren",
                             "vernietigen"
                         ],
+                        "x-enum-labels": {
+                            "blijvend_bewaren": "Keep permanently",
+                            "vernietigen": "Destroy"
+                        },
                         "description": "Whether the case should be permanently archived or destroyed",
                         "title": "Archive nomination"
                     },
@@ -4143,6 +4376,12 @@
                             "archived_retention_period_unknown",
                             "overgedragen"
                         ],
+                        "x-enum-labels": {
+                            "nog_te_archiveren": "Not yet archived",
+                            "archived": "Archived",
+                            "archived_retention_period_unknown": "Archived, retention period unknown",
+                            "overgedragen": "Transferred"
+                        },
                         "description": "Current archive status of the case",
                         "title": "Archive status"
                     },
@@ -4154,6 +4393,12 @@
                             "gedeeltelijk",
                             "geheel"
                         ],
+                        "x-enum-labels": {
+                            "nvt": "Not applicable",
+                            "not_yet": "Not yet paid",
+                            "gedeeltelijk": "Partly paid",
+                            "geheel": "Paid in full"
+                        },
                         "description": "Payment status indicator",
                         "title": "Payment indication"
                     },
@@ -4206,6 +4451,10 @@
                             "reguliere",
                             "uitgebreide"
                         ],
+                        "x-enum-labels": {
+                            "reguliere": "Regular",
+                            "uitgebreide": "Extended"
+                        },
                         "description": "DSO procedure type: reguliere (8 wk) or uitgebreide (26 wk)",
                         "title": "Procedure type",
                         "facetable": true
@@ -4247,6 +4496,11 @@
                             "fair",
                             "poor"
                         ],
+                        "x-enum-labels": {
+                            "good": "Good",
+                            "fair": "Fair",
+                            "poor": "Poor"
+                        },
                         "facetable": true,
                         "visible": false
                     },
@@ -5260,6 +5514,16 @@
                             "geheim",
                             "zeer_geheim"
                         ],
+                        "x-enum-labels": {
+                            "openbaar": "Public",
+                            "beperkt_openbaar": "Restricted public",
+                            "intern": "Internal",
+                            "zaakvertrouwelijk": "Case confidential",
+                            "vertrouwelijk": "Confidential",
+                            "confidentieel": "Highly confidential",
+                            "geheim": "Secret",
+                            "zeer_geheim": "Top secret"
+                        },
                         "description": "Confidentiality level",
                         "title": "Confidentiality"
                     },
@@ -6171,7 +6435,7 @@
             "objectionProceeding": {
                 "slug": "objectionProceeding",
                 "icon": "Gavel",
-                "version": "1.0.1",
+                "version": "1.0.3",
                 "x-schema-org": "schema:LegalCase",
                 "x-zgw-equivalent": "Bezwaarzaak",
                 "title": "Objection",
@@ -6538,7 +6802,7 @@
                                     "In handling"
                                 ],
                                 "to": "Decision on objection",
-                                "requires": "OCA\\Dossiq\\Lifecycle\\BezwaarDeadlineGuard",
+                                "requires": "OCA\\Dossiq\\Lifecycle\\TermNotExceededGuard",
                                 "description": "Neem de beslissing op bezwaar (AWB 7:11). Geweigerd wanneer de beslistermijn is verstreken zonder verdaging/opschorting."
                             },
                             "afronden": {
@@ -7078,7 +7342,7 @@
             "bezwaarDecision": {
                 "slug": "bezwaarDecision",
                 "icon": "Gavel",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "x-schema-org": "schema:Action",
                 "x-zgw-equivalent": "BeslissingOpBezwaar",
                 "title": "Objection Decision",
@@ -7289,11 +7553,54 @@
                         "type": "string",
                         "enum": [
                             "draft",
+                            "awaiting-decidesk",
                             "published"
                         ],
                         "default": "draft",
-                        "description": "Draft until publish() validates required fields and sets publishedAt",
+                        "description": "Draft until publish() validates it; publish() raises the decision in the decision app (decidesk) and stores awaiting-decidesk with its decisionRef until that app concludes it; published once it is published. Kept in step with currentStatus.",
                         "title": "Status"
+                    },
+                    "currentStatus": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "awaiting-decidesk",
+                            "signed",
+                            "published",
+                            "archived"
+                        ],
+                        "default": "draft",
+                        "description": "The status on the decision-document lifecycle: approved is stored as awaiting-decidesk (raised in the decision app), sent as published (that app adopted it); rejected or withdrawn there moves it back to draft.",
+                        "title": "Current status"
+                    },
+                    "decisionRef": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "description": "The decision app's decision this decision was raised as; cleared when that app rejects or withdraws it.",
+                        "title": "Decision reference"
+                    },
+                    "approvedBy": {
+                        "type": "string",
+                        "description": "Who raised it in the decision app.",
+                        "title": "Raised by"
+                    },
+                    "approvedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When it was raised in the decision app.",
+                        "title": "Raised at"
+                    },
+                    "signedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the decision app concluded it as adopted.",
+                        "title": "Signed at"
+                    },
+                    "sentAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When it was published.",
+                        "title": "Sent at"
                     }
                 }
             },
@@ -7670,7 +7977,7 @@
             "case-location": {
                 "slug": "case-location",
                 "icon": "MapMarker",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "x-schema-org": "schema:Place",
                 "title": "Case Location",
                 "description": "A geographic location attached to a case (BAG nummeraanduiding, parcel, or free address): 0..N locations per case via back-reference on `case`.",
@@ -7714,6 +8021,12 @@
                         "maxLength": 255,
                         "description": "Short human label shown in the case header (e.g. 'Inspectielocatie 1')",
                         "title": "Label"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "What is at this location, in the handler's words (e.g. 'Tree in the back garden'). Optional.",
+                        "title": "Description"
                     },
                     "formattedAddress": {
                         "type": "string",
@@ -8313,7 +8626,7 @@
             "adviesAanvraag": {
                 "slug": "adviesAanvraag",
                 "icon": "CommentQuestionOutline",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "x-schema-org": "schema:AskAction",
                 "title": "Advice request",
                 "description": "A request for internal or external advice on a case, with deadline tracking",
@@ -8395,16 +8708,16 @@
                         "field": "status",
                         "initial": "requested",
                         "final": [
-                            "received",
-                            "expired"
+                            "received"
                         ],
                         "transitions": {
                             "receive": {
                                 "from": [
-                                    "requested"
+                                    "requested",
+                                    "expired"
                                 ],
                                 "to": "received",
-                                "description": "Mark the advice as received."
+                                "description": "Mark the advice as received; a late answer also receives an expired request."
                             },
                             "expire": {
                                 "from": [
@@ -10527,7 +10840,7 @@
             "bacAdviceRequest": {
                 "slug": "bacAdviceRequest",
                 "icon": "CommentTextOutline",
-                "version": "1.0.1",
+                "version": "1.0.3",
                 "x-schema-org": "schema:AskAction",
                 "x-zgw-equivalent": "Adviesdocument",
                 "title": "BAC Advice Request",
@@ -10827,6 +11140,12 @@
                             "high",
                             "urgent"
                         ],
+                        "x-enum-labels": {
+                            "low": "Low",
+                            "normal": "Normal",
+                            "high": "High",
+                            "urgent": "Urgent"
+                        },
                         "default": "normal",
                         "description": "Priority level of the complaint",
                         "title": "Priority"
@@ -12642,126 +12961,15 @@
                     }
                 }
             },
-            "dossiqIntegration": {
-                "_meta": {
-                    "status": "deprecated",
-                    "change": "openspec/changes/adopt-connection-registry",
-                    "note": "Kept for one release so a revert brings the old Integrations page back. Nothing seeds or writes these rows any more: the page reads integriq's app_connection schema, dossiq declares its connections in lib/Settings/connections.json, and IntegrationStatusService reports to integriq by event. Removal is a follow-up issue, tracked in the PR body of adopt-connection-registry."
-                },
-                "slug": "dossiqIntegration",
-                "icon": "PowerPlugOutline",
-                "version": "1.3.1",
-                "searchable": false,
-                "title": "Integration",
-                "x-openregister-catalogue": true,
-                "x-openregister-demo-data": "The rows are a catalogue that register.d seeds, and ImportHandler upserts on register, schema and slug, so a generated demo row ships a second BRP and a second ZGW entry beside the real ones. MockRegisterHasNoSeededCatalogueTest refuses them for that reason. The schema is deprecated as well: nothing writes these rows any more, because the Integrations page reads integriq's app_connection.",
-                "description": "One connection between Dossiq and a system outside it: what it is called, whether it works, and where an admin configures it. The rows are seeded by the app; an admin reads them and does not write them by hand. Read is restricted to admins, and the authorization block is load-bearing rather than decorative. OpenRegister treats an ABSENT block as open. Without one, GET /apps/openregister/api/objects/dossiq/dossiqIntegration answered every row to every authenticated account, measured at ten rows to an account in no groups. The Integrations page is admin-only and #2307 added a router guard, but a router guard stops the page and not the data. All four actions are named on purpose. Once the block is non-empty, OpenRegister fails an unlisted action closed, so naming only read would have moved the write posture too. Every writer is already admin-gated behind AuthorizedAdminSetting, so naming admins on create, update and delete matches what the code does today.",
-                "authorization": {
-                    "read": [
-                        "admin"
-                    ],
-                    "create": [
-                        "admin"
-                    ],
-                    "update": [
-                        "admin"
-                    ],
-                    "delete": [
-                        "admin"
-                    ]
-                },
-                "type": "object",
-                "required": [
-                    "key",
-                    "title",
-                    "status"
-                ],
-                "properties": {
-                    "key": {
-                        "type": "string",
-                        "title": "Key",
-                        "description": "Machine identifier for the connection. A probe and a save handler both find their row by this key.",
-                        "enum": [
-                            "zgw",
-                            "stuf",
-                            "kcc",
-                            "dmn",
-                            "mailbox",
-                            "store",
-                            "financial",
-                            "brp",
-                            "kvk",
-                            "pdok",
-                            "berichtenbox",
-                            "templates"
-                        ]
-                    },
-                    "title": {
-                        "type": "string",
-                        "title": "Title",
-                        "description": "The name of the connection as an admin knows it."
-                    },
-                    "description": {
-                        "type": "string",
-                        "title": "Description",
-                        "description": "What Dossiq uses the connection for."
-                    },
-                    "status": {
-                        "type": "string",
-                        "title": "Status",
-                        "description": "What the app can back about this connection right now.",
-                        "default": "unconfigured",
-                        "enum": [
-                            "configured",
-                            "unconfigured",
-                            "unavailable",
-                            "simulated",
-                            "error"
-                        ],
-                        "x-enum-labels": {
-                            "configured": "Configured",
-                            "unconfigured": "Not configured",
-                            "unavailable": "Not available",
-                            "simulated": "Simulated",
-                            "error": "Error"
-                        },
-                        "facetable": true
-                    },
-                    "statusMessage": {
-                        "type": "string",
-                        "title": "Status message",
-                        "description": "What the last probe or save reported, in the words the reader needs."
-                    },
-                    "checkedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "title": "Last checked",
-                        "description": "When the status was last written by a probe or a save."
-                    },
-                    "settingsUrl": {
-                        "type": "string",
-                        "title": "Settings",
-                        "description": "Where the connection is configured. Empty when there is nothing to configure yet.",
-                        "x-notes": "A same-origin path plus an anchor into the Nextcloud admin page, e.g. /settings/admin/dossiq#section-stuf. NOT format: uri, which rejects a relative path."
-                    },
-                    "order": {
-                        "type": "integer",
-                        "title": "Order",
-                        "description": "Where the connection sits in the list.",
-                        "default": 0
-                    }
-                }
-            },
             "caseCustody": {
                 "slug": "caseCustody",
                 "icon": "AccountSwitchOutline",
-                "version": "1.0.0",
+                "version": "1.0.1",
                 "title": "Case custody",
                 "description": "One period a case was held by one organisation unit. The chain of these records answers who held a case on a given day, which the audit trail cannot: the audit says what changed, and reading a sequence of diffs back into a holding is a reconstruction, not a record. Exactly one holding per case is open at a time, and a move closes the open one and opens the next in the same act, so the chain has no gap by construction.",
                 "type": "object",
                 "required": [
                     "caseId",
-                    "organisationUnit",
                     "from"
                 ],
                 "properties": {
@@ -12773,7 +12981,7 @@
                     "organisationUnit": {
                         "type": "string",
                         "title": "Organisation unit",
-                        "description": "The unit that held the case for this period. A team inside the organisation or a partner organisation, whichever the move named."
+                        "description": "The unit that held the case for this period. A team inside the organisation or a partner organisation, whichever the move named. Empty when the case had no team, for example a case registered with only a handler."
                     },
                     "handler": {
                         "type": "string",
@@ -12990,7 +13198,6 @@
                     "checklistItem",
                     "consultation",
                     "obligation",
-                    "dossiqIntegration",
                     "inspectionChecklist",
                     "inspectionResult",
                     "lhsMatrixCell",
@@ -13132,7 +13339,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.12.0",
+                    "version": "1.16.0",
                     "slug": "klacht-behandeling"
                 },
                 "title": {"nl": "Klacht behandeling", "en": "Complaint handling"},
@@ -13201,6 +13408,7 @@
                     "id": "oordeel",
                     "title": {"nl": "Oordeel", "en": "Verdict"},
                     "record": "finding",
+                    "choice": {"from": "findingVerdicts"},
                     "intro": {"nl": "Na het hoorgesprek kies je een oordeel. Het gaat eerst ter goedkeuring naar de klachtencoördinator, de termijn loopt intussen door. Daarna maak je de antwoordbrief voor de klager.", "en": "After the hearing you choose a verdict. It first goes to the complaints coordinator for approval; the deadline keeps running meanwhile. Then you write the reply letter to the complainant."},
                     "rows": [
                       {
@@ -13214,6 +13422,34 @@
                       {
                         "label": {"nl": "Vastgelegd", "en": "Recorded"},
                         "field": "recordedAt"
+                      },
+                      {
+                        "label": {"nl": "Goedgekeurd door", "en": "Approved by"},
+                        "field": "approvedByName"
+                      },
+                      {
+                        "label": {"nl": "Brief gemaakt", "en": "Letter made"},
+                        "field": "letterAt"
+                      },
+                      {
+                        "label": {"nl": "Antwoordbrief", "en": "Reply letter"},
+                        "value": {"nl": "Wordt gemaakt uit de sjabloon Antwoord op klacht (filinq) zodra het oordeel is goedgekeurd: klachtnummer, onderwerp, oordeel en toelichting", "en": "Made from the template Reply to a complaint (filinq) once the verdict is approved: complaint number, subject, verdict and explanation"},
+                        "muted": true
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "id": "approve-verdict",
+                        "label": {"nl": "Oordeel goedkeuren", "en": "Approve verdict"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/approve",
+                        "showWhen": {"set": "recordedAt", "unset": "approvedAt"}
+                      },
+                      {
+                        "id": "reply-letter",
+                        "label": {"nl": "Antwoordbrief maken", "en": "Write reply letter"},
+                        "path": "/api/cases/{caseId}/findings/{recordId}/letter",
+                        "showWhen": {"unset": "letterAt"},
+                        "enabledWhen": {"set": "approvedAt"}
                       }
                     ]
                   }
@@ -13319,10 +13555,22 @@
                 ],
                 "headerActions": ["session-schedule", "record-finding"],
                 "primaryAction": "record-finding",
+                "findingApproval": {"genericRole": "coordinator"},
+                "findingLetter": {
+                  "template": {"slug": "antwoord-op-klacht", "namespace": "dossiq"},
+                  "block": "complaint",
+                  "fields": {
+                    "number": ["identifier"],
+                    "subject": ["klachtOnderwerp", "title"],
+                    "receivedAt": ["receivedAt", "startDate"],
+                    "complainantName": ["initiatorDisplayName", "klager"]
+                  }
+                },
                 "findingVerdicts": [
-                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}},
-                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}},
-                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}}
+                  {"key": "upheld", "label": {"nl": "Gegrond", "en": "Upheld"}, "hint": {"nl": "De klacht klopt. De afdeling krijgt een verbeterpunt.", "en": "The complaint is right. The department gets a point to improve."}},
+                  {"key": "partly-upheld", "label": {"nl": "Deels gegrond", "en": "Partly upheld"}, "hint": {"nl": "Een deel van de klacht klopt.", "en": "Part of the complaint is right."}},
+                  {"key": "dismissed", "label": {"nl": "Ongegrond", "en": "Dismissed"}, "hint": {"nl": "De klacht klopt niet. Leg uit waarom.", "en": "The complaint is not right. Explain why."}},
+                  {"key": "inadmissible", "label": {"nl": "Niet-ontvankelijk", "en": "Inadmissible"}, "hint": {"nl": "De klacht valt niet onder hoofdstuk 9 van de Awb.", "en": "The complaint does not fall under chapter 9 of the Awb."}}
                 ],
                 "colour": "orange",
                 "icon": "MessageAlertOutline",
@@ -13525,6 +13773,24 @@
                             {
                                 "to": "externalReference",
                                 "from": "@id"
+                            },
+                            {
+                                "to": "properties",
+                                "from": "involvedDepartment",
+                                "property": {
+                                    "name": "afdeling"
+                                }
+                            },
+                            {
+                                "to": "properties",
+                                "from": "category",
+                                "lookup": {
+                                    "schema": "complaintCategory",
+                                    "field": "name"
+                                },
+                                "property": {
+                                    "name": "klachtCategorie"
+                                }
                             }
                         ],
                         "matchField": "externalReference",
@@ -13546,7 +13812,7 @@
                 "@self": {
                     "register": "dossiq",
                     "schema": "caseType",
-                    "version": "1.1.1",
+                    "version": "1.2.0",
                     "slug": "melding-openbare-ruimte"
                 },
                 "title": "Melding openbare ruimte",
@@ -13565,7 +13831,14 @@
                 "internalOrExternal": "intern",
                 "publicationRequired": false,
                 "isDraft": false,
-                "confidentiality": "openbaar"
+                "confidentiality": "openbaar",
+                "portalStart": {
+                    "label": "Melding doen",
+                    "summary": "Een kapotte lantaarnpaal, zwerfafval of een losse stoeptegel? Meld het, dan pakken wij het op.",
+                    "titleLabel": "Wat wilt u melden?",
+                    "descriptionLabel": "Waar is het, en wat ziet u?",
+                    "iconPath": "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"
+                }
             },
             {
                 "@self": {
@@ -13632,7 +13905,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13700,7 +13973,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw aanvraag is afgehandeld."
             },
             {
@@ -13814,7 +14087,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": {"nl": "Afgehandeld", "en": "Completed"},
+                "publicLabel": {"nl": "Afgerond", "en": "Completed"},
                 "publicDescription": "Uw klacht is afgehandeld. U heeft ons antwoord ontvangen."
             },
             {
@@ -13865,7 +14138,7 @@
                 "role": "closed",
                 "colour": "green",
                 "hiddenInLists": true,
-                "publicLabel": "Afgehandeld",
+                "publicLabel": "Afgerond",
                 "publicDescription": "Uw melding is afgehandeld."
             },
             {

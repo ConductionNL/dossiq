@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 /**
  * Binds a case to the workflow template of the case type it lands on.
  *
- * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md
+ * @spec openspec/specs/zaaktype-versioning/spec.md
  */
 final class WorkflowTemplateBinding {
 	/**
@@ -55,7 +55,7 @@ final class WorkflowTemplateBinding {
 	 *
 	 * @return array<string, mixed> The case with workflowTemplate and workflowVersion set.
 	 *
-	 * @spec openspec/changes/case-type-rebind/specs/zaaktype-versioning/spec.md
+	 * @spec openspec/specs/zaaktype-versioning/spec.md
 	 */
 	public function bind(array $case, string $targetCaseTypeId): array {
 		$chosen = $this->chosen(

@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Timeline\TimelineKinds;
  * Writes the acknowledgement's sent and not-sent lines on the case timeline.
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AcknowledgementTimelineLines {
 
@@ -67,7 +67,7 @@ final class AcknowledgementTimelineLines {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function sent(string $caseId, array $met): void {
 		$this->timeline->record(
@@ -97,7 +97,7 @@ final class AcknowledgementTimelineLines {
 	 * @return void
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-the-acknowledgement-duty-is-met-only-when-the-acknowledgement-went-out-req-wrn-003
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function notSent(string $caseId, NoticeNotSentException $notice): void {
 		$delivery = $notice->getDelivery();

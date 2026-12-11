@@ -38,8 +38,8 @@ namespace OCA\Dossiq\Service\CaseDocuments;
 use OCA\Dossiq\Kernel\Contracts\DossierZipExporterInterface;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Builds clearance-filtered dossier ZIP exports.
@@ -75,6 +75,7 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
+	#[Override]
 	public function collectDocuments(string $caseId, array $selectedIds): array {
 		$file = $this->fileService->getDossierForCase(caseId: $caseId);
 
@@ -107,7 +108,6 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	/**
 	 * Build the ZIP archive and return its bytes.
 	 *
-	 * @param IUser $user The requesting user (clearance filtering).
 	 * @param array<int, array<string, mixed>> $documents The documents to include.
 	 * @param bool $flatLayout True for a flat archive, false for per-type subfolders.
 	 *
@@ -117,12 +117,12 @@ class DossierZipExporter implements DossierZipExporterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-document-zaakdossier/tasks.md#T05
 	 */
-	public function buildZipData(IUser $user, array $documents, bool $flatLayout): string {
+	#[Override]
+	public function buildZipData(array $documents, bool $flatLayout): string {
 		$tmpPath = (string)tempnam(sys_get_temp_dir(), 'dossiq-dossier-');
 		try {
 			$this->zipBuilder->buildZip(
 				targetPath: $tmpPath,
-				user: $user,
 				documents: $documents,
 				layout: $this->layoutOf(flatLayout: $flatLayout),
 			);

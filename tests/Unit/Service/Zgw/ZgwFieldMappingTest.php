@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -176,4 +176,129 @@ class ZgwFieldMappingTest extends TestCase {
 		$this->assertSame(expected: ['endDate' => '', 'communicationChannel' => 'slug'], actual: $mapped);
 		$this->assertSame(expected: ['inbound'], actual: $this->channelCalls);
 	}//end testAnInboundZaakUsesItsOwnNullablesAndTheChannel()
+	public function testTheEntitiesMapOnlyWhatTheirDirectionNames(): void {
+		$mapper = new ZgwFieldMapping(mappingService: null);
+		$config = [
+			'zgwResource' => 'zaken',
+			'propertyMapping' => ['identificatie' => '{{ identifier }}'],
+			'reverseMapping' => ['identifier' => '{{ identificatie }}'],
+			'reverseUnset' => ['url'],
+			'cast' => ['vertrouwelijk' => 'bool'],
+		];
+
+		$this->assertSame(
+			expected: [
+				'name' => 'zgw-outbound-zaken',
+				'mapping' => ['identificatie' => '{{ identifier }}'],
+				'unset' => [],
+				'cast' => ['vertrouwelijk' => 'bool'],
+				'passThrough' => false,
+			],
+			actual: $mapper->outboundEntity(mappingConfig: $config)->fields
+		);
+		$this->assertSame(
+			expected: [
+				'name' => 'zgw-inbound-unknown',
+				'mapping' => [],
+				'unset' => [],
+				'cast' => [],
+				'passThrough' => false,
+			],
+			actual: $mapper->inboundEntity(mappingConfig: [])->fields
+		);
+		$this->assertSame(
+			expected: ['url'],
+			actual: $mapper->inboundEntity(mappingConfig: $config)->fields['unset']
+		);
+	}//end testTheEntitiesMapOnlyWhatTheirDirectionNames()
+
+	/**
+	 * `outboundFor` and `inboundFor` run with the entity of the configuration they are given.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
+	 */
+	public function testTheForRunsUseTheEntityOfTheirOwnConfiguration(): void {
+		$mapper = new class extends ZgwFieldMapping {
+			/**
+			 * The runs seen, in order.
+			 *
+			 * @var array<int, array<int, mixed>>
+			 */
+			public array $runs = [];
+
+			/**
+			 * Constructor.
+			 */
+			public function __construct() {
+				parent::__construct(mappingService: null);
+			}
+
+			/**
+			 * @param array $mappingConfig The configuration.
+			 *
+			 * @return object
+			 */
+			public function outboundEntity(array $mappingConfig): object {
+				return (object)['for' => 'out ' . $mappingConfig['zgwResource']];
+			}
+
+			/**
+			 * @param array $mappingConfig The configuration.
+			 *
+			 * @return object
+			 */
+			public function inboundEntity(array $mappingConfig): object {
+				return (object)['for' => 'in ' . $mappingConfig['zgwResource']];
+			}
+
+			/**
+			 * @param array              $objectData The object.
+			 * @param ZgwOutboundMapping $outbound   The run.
+			 *
+			 * @return array
+			 */
+			public function outbound(array $objectData, ZgwOutboundMapping $outbound): array {
+				$this->runs[] = [$outbound->mapping->for, $outbound->mappingConfig, $outbound->baseUrl];
+				return ['out' => $objectData];
+			}
+
+			/**
+			 * @param array             $body    The body.
+			 * @param ZgwInboundMapping $inbound The run.
+			 *
+			 * @return array
+			 */
+			public function inbound(array $body, ZgwInboundMapping $inbound): array {
+				$this->runs[] = [$inbound->mapping->for, $inbound->mappingConfig];
+				return ['in' => $body];
+			}
+		};
+
+		$this->assertSame(expected: ['out' => ['id' => 'z-1']], actual: $mapper->outboundFor(objectData: ['id' => 'z-1'], mappingConfig: ['zgwResource' => 'zaak'], baseUrl: 'https://zgw.test/zaken'));
+		$this->assertSame(expected: ['in' => ['titel' => 't']], actual: $mapper->inboundFor(body: ['titel' => 't'], mappingConfig: ['zgwResource' => 'status']));
+		$this->assertSame(
+			expected: [
+				['out zaak', ['zgwResource' => 'zaak'], 'https://zgw.test/zaken'],
+				['in status', ['zgwResource' => 'status']],
+			],
+			actual: $mapper->runs
+		);
+	}//end testTheForRunsUseTheEntityOfTheirOwnConfiguration()
+	/**
+	 * `queryFilters()` translates mapped ZGW query parameters and drops the reserved ones.
+	 *
+	 * @return void
+	 */
+	public function testQueryFiltersTranslateMappedParameters(): void {
+		$mapper = new ZgwFieldMapping(mappingService: null);
+
+		$filters = $mapper->queryFilters(
+			params: ['identificatie' => 'Z-1', 'page' => 2, 'onbekend' => 'x'],
+			mappingConfig: ['queryParameterMapping' => ['identificatie' => ['field' => 'identifier']]]
+		);
+
+		self::assertSame(expected: ['identifier' => 'Z-1'], actual: $filters);
+	}//end testQueryFiltersTranslateMappedParameters()
 }//end class

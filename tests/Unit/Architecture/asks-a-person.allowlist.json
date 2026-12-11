@@ -64,6 +64,26 @@
 		{
 			"mechanism": "flow:DossiqTxWriteObjectNode",
 			"reason": "Writes an object in a register from the case through OpenRegister's object-write node (a transition's writeObject action). It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqCaseApprovalNode",
+			"reason": "The body of the case's declared action request-approval: it runs ApprovalRequest::raise(), which hands the gated act to the decision app as a delegated decision. Dossiq asks nobody itself: the decision app's request puts it on the approver's queue, and Decidiq's request-decision step carries that mechanism."
+		},
+		{
+			"mechanism": "flow:DossiqCaseHoldNode",
+			"reason": "The body of the case's declared actions hold and release-hold: it writes the wake date, the reason and the journal entry through CaseHoldActs. It changes the case's state and addresses nobody; the case stays on its handler's queue through the assigned-cases source."
+		},
+		{
+			"mechanism": "flow:DossiqCaseIncompletenessNode",
+			"reason": "The body of the case's declared action record-incompleteness: it writes the incompleteness flag, the field list and the journal entry through CaseIncompleteness. It changes data and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqCaseEndingNode",
+			"reason": "The body of the case's declared actions finish, abort and archive: it runs CaseEndingActs, which writes the result, the terminal status, the retention nomination and the journal entry. It changes the case's state and addresses nobody."
+		},
+		{
+			"mechanism": "flow:DossiqCasePublicationNode",
+			"reason": "The body of the case's declared actions publish and withdraw-publication: it runs PublicationActs, which writes the Woo decision into OpenCatalogi as the system and records wooPublicationStatus on the case. It publishes data and addresses nobody."
 		}
 	]
 }

@@ -10,8 +10,8 @@
  * @spec openspec/specs/case-types/spec.md
  */
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
-import { ruleRows } from '../../src/services/schemaRules.js'
+import nl from '../../l10n/source/nl.json'
+import { ruleRows, translatedFirstSentence } from '../../src/services/schemaRules.js'
 
 const KINDS = {
 	calculation: { description: 'Derives a value from the object and writes it before the object is stored.' },
@@ -33,5 +33,22 @@ describe('the Rules tab rows in Dutch', () => {
 		expect(missing).toEqual([])
 		expect(nl.translations[rows[0].title]).toBe('Dagen te laat')
 		expect(nl.translations[rows[0].line]).toBe('Berekend uit de zaak, bij elk opslaan.')
+	})
+
+	it('translates a two-sentence description whole and then cuts it, so its line reads in Dutch', () => {
+		const translate = (text) => nl.translations[text] ?? text
+		const description = 'The case type\'s acknowledgement term, as an ISO 8601 duration. Copied from caseType.acknowledgementTerm by x-openregister-calculations.acknowledgementTerm.'
+		const line = translatedFirstSentence(description, translate)
+		expect(nl.translations[description]).toBeDefined()
+		expect(line).toBe(nl.translations[description].slice(0, line.length))
+		expect(line).not.toContain('acknowledgement')
+		expect(line).toMatch(/\.$/)
+	})
+
+	it('falls back to the first sentence\'s own entry when the whole description has none', () => {
+		const translate = (text) => ({ 'Processing deadline.': 'Behandeltermijn.' })[text] ?? text
+		expect(translatedFirstSentence('Processing deadline. Calculated from the start date.', translate)).toBe('Behandeltermijn.')
+		expect(translatedFirstSentence('', translate)).toBe('')
+		expect(translatedFirstSentence('No entry anywhere. Second.', translate)).toBe('No entry anywhere.')
 	})
 })

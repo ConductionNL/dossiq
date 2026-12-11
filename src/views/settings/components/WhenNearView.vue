@@ -8,7 +8,7 @@
   placeholder of `placeholderHeight`, so the page below does not jump much.
   Without IntersectionObserver the content mounts at once.
 
-  @spec openspec/changes/admin-settings-tabs/tasks.md
+  @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 -->
 <template>
 	<div
@@ -44,7 +44,7 @@ export default {
 	/**
 	 * Watch the anchor; without an observer, mount the content at once.
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/tasks.md
+	 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 	 */
 	mounted() {
 		const Observer = globalThis.window?.IntersectionObserver
@@ -69,7 +69,7 @@ export default {
 		/**
 		 * Stop watching; the content stays mounted.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/tasks.md
+		 * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/tasks.md
 		 * @return {void}
 		 */
 		stop() {

@@ -36,11 +36,13 @@ final class ShippedRoleSources {
 	 * @param StarterStore                $store   The OpenRegister seam.
 	 * @param ShippedConfigurationService $shipped The provenance ledger.
 	 * @param ShippedSets                 $sets    The sets dossiq ships, and their versions.
+	 * @param RoleSetOfferFacts           $facts   Grant counts and the adopter's name for the role set card.
 	 */
 	public function __construct(
 		public readonly StarterStore $store,
 		public readonly ShippedConfigurationService $shipped,
 		public readonly ShippedSets $sets,
+		public readonly RoleSetOfferFacts $facts = new RoleSetOfferFacts(),
 	) {
 	}//end __construct()
 }//end class

@@ -33,6 +33,9 @@ use ReflectionMethod;
  * Golden test for PortalPages::residentOverviewBlocks.
  *
  * @covers \OCA\Dossiq\Portal\PortalPages
+ * @uses \OCA\Dossiq\Portal\DeclaredRows
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\ResidentPortal
  */
 class ResidentOverviewBlocksGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

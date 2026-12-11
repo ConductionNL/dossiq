@@ -97,7 +97,13 @@ export const CASE_PANELS = {
 	besluiten: { tab: /^(Decisions|Besluiten)\b/, section: null },
 	relatedCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-related' },
 	subCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-sub-cases' },
-	objects: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-objects' },
+	// The full profile draws the objects as a section of the related panel;
+	// the simple profile, the default on a fresh instance, as the stacked card
+	// `case-objects-card` (src/menu-layout.simple.json, board DqCaseRelated).
+	objects: {
+		tab: /^(Related|Gerelateerd)\b/,
+		section: ['cn-section-case-objects', 'cn-tabs-widget-stack-case-objects-card'],
+	},
 } as const
 
 export type CasePanel = keyof typeof CASE_PANELS
@@ -121,21 +127,74 @@ export async function openCaseTab(page: Page, name: RegExp): Promise<void> {
 	// strip, and the helper then looks for it in the overflow menu, where it
 	// never is.
 	await expect(strip.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
-	const tab = strip.getByRole('tab', { name })
-	if ((await tab.count()) > 0) {
-		await tab.first().click()
-		return
+	// The strip measures itself after it draws and then folds the tabs that
+	// do not fit under its last tab, so a tab seen on screen can be gone a
+	// moment later. Try each way in again until one lands rather than trusting
+	// one look.
+	for (let attempt = 0; attempt < 5; attempt++) {
+		if (await clickTabOnStrip(page, strip, name)) {
+			return
+		}
+		await page.waitForTimeout(1_000)
 	}
-	// The folded tabs sit in the strip's overflow menu. It used to be a
-	// `.cn-tabs__more` button labelled More; the strip now draws it as an
-	// NcActions toggle labelled Actions, which lists the folded tabs (Notes,
-	// Parties, Email, Decisions, Related, ...) beside the page actions. Both
-	// shapes are accepted, so the helper does not depend on the library build.
-	await strip
-		.locator('.cn-tabs__more button, .action-item__menutoggle')
-		.first()
-		.click()
-	await page.getByRole('menuitem', { name }).first().click()
+	throw new Error(`no tab or menu entry ${name} on the case strip`)
+}
+
+/**
+ * One try at opening a tab: on the strip, under its "More" tab, or in the
+ * older overflow menu.
+ *
+ * @param page The page.
+ * @param strip The case strip.
+ * @param name The tab's name.
+ * @return Whether a tab was opened.
+ */
+async function clickTabOnStrip(page: Page, strip: Locator, name: RegExp): Promise<boolean> {
+	// Only a tab on screen counts: the strip keeps the tabs that do not fit
+	// in the DOM, hidden, to measure them.
+	const tab = strip.getByRole('tab', { name }).filter({ visible: true })
+	if ((await tab.count()) > 0) {
+		try {
+			await tab.first().click({ timeout: 3_000 })
+			return true
+		} catch {
+			return false
+		}
+	}
+	// The tabs that do not fit the strip's width sit under its last tab,
+	// "More" (nextcloud-vue CnTabs, the tabs redesign of design-system#1344).
+	// That tab is a real tab whose chevron opens the menu of hidden sections;
+	// clicking the tab itself opens the section it last carried instead, so
+	// the chevron is what is pressed. Which tabs fold depends on the viewport.
+	const fitMore = strip.getByTestId('cn-tabs-fit-more-chevron').filter({ visible: true })
+	if ((await fitMore.count()) > 0) {
+		await fitMore.first().click()
+		const menu = page.getByTestId('cn-tabs-fit-menu')
+		await expect(menu).toBeVisible({ timeout: 10_000 })
+		const hidden = menu.getByRole('menuitem', { name })
+		if ((await hidden.count()) > 0) {
+			await hidden.first().click()
+			return true
+		}
+		await page.keyboard.press('Escape')
+	}
+	// The older overflow shapes: a `.cn-tabs__more` button labelled More, or
+	// an NcActions toggle labelled Actions listing the folded tabs beside the
+	// page actions. Both are accepted, so the helper does not depend on the
+	// library build.
+	const toggle = strip.locator('.cn-tabs__more button, .action-item__menutoggle').filter({ visible: true })
+	if ((await toggle.count()) === 0) {
+		return false
+	}
+	await toggle.first().click()
+	const entry = page.getByRole('menuitem', { name }).filter({ visible: true })
+	await entry.first().waitFor({ timeout: 3_000 }).catch(() => undefined)
+	if ((await entry.count()) > 0) {
+		await entry.first().click()
+		return true
+	}
+	await page.keyboard.press('Escape')
+	return false
 }
 
 /**

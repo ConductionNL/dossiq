@@ -35,6 +35,7 @@ namespace OCA\Dossiq\Service\Transitions;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Service\PublicationService;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * Auto-action handler that dispatches a besluit to DROP/LVBB.
@@ -67,6 +68,7 @@ class BesluitvormingPublishHandler implements ActionHandlerInterface, Besluitvor
 	 *
 	 * @spec openspec/specs/besluitvorming-workflow/spec.md
 	 */
+	#[Override]
 	public function handle(array $actionConfig, array $case, array $transitionContext): ActionResult {
 		return $this->published(case: $case, transitionContext: $transitionContext);
 	}//end handle()

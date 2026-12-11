@@ -200,7 +200,7 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 			return 100;
 		}
 
-		return (int)round(($counts['onTime'] / $total) * 100);
+		return (int)round(((float)$counts['onTime'] / (float)$total) * 100.0);
 	}//end percentOnTime()
 
 	/**
@@ -382,7 +382,7 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 	 *
 	 * @return array<string, mixed> `avgDays`, `avgDaysDecimal`, `closedThisYear`, `granularity` and `monthlyAvgDays` (`labels`, `values`).
 	 *
-	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	private function summaryOf(ClosedCaseTally $tally): array {
 		$buckets = $tally->buckets();
@@ -421,7 +421,7 @@ class DeadlineComplianceCalculator implements DeadlineComplianceCalculatorInterf
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/lead-time-summary-decimal/specs/doorlooptijd-dashboard/spec.md
+	 * @spec openspec/specs/doorlooptijd-dashboard/spec.md
 	 */
 	private function decimalAverage(array $values): ?float {
 		if ($values === []) {

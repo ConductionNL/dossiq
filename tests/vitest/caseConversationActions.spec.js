@@ -66,7 +66,7 @@ describe('the live conversation buttons in the card header', () => {
 		expect(card.content.actionsInHeader).toBe(true)
 		expect(card.headerActions.map((entry) => entry.action.handler)).toEqual(['declareCaseMajor', 'startCaseConversation'])
 		expect(card.headerActions[1].variant).toBe('primary')
-		const nl = read('l10n/nl.json').translations
+		const nl = read('l10n/source/nl.json').translations
 		expect(card.headerActions.map((entry) => nl[entry.label])).toEqual(['Groot incident melden', 'Gesprek starten'])
 	})
 

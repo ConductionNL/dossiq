@@ -335,6 +335,16 @@ vocabulary also holds, and SHALL NOT evaluate an expression itself.
 - **WHEN** the case type is published
 - **THEN** the expression SHALL NOT be forwarded to the case schema
 
+#### Scenario: the expression is built from the operator catalogue and tried before it is saved
+@e2e exclude {needs OpenRegister's calculation endpoints; the builder is asserted in tests/vitest/calculationField.spec.js}
+
+- **GIVEN** the Fields editor of a case type
+- **WHEN** an administrator edits a field's calculation
+- **THEN** the operators offered SHALL be the ones `GET /apps/openregister/api/schemas/calculation-operators` returns, each with its sentence, and the result types SHALL be the ones those operators produce
+- **AND** picking an operator SHALL start the expression with it, or wrap the current expression in it as its first operand
+- **AND** a Try button SHALL send the unsaved declaration with sample answers to `POST /apps/openregister/api/schemas/calculation-evaluate` and show the value with the fields it reads, or the refusal and the node that refused it; nothing SHALL be written
+- **AND** when the catalogue cannot be read the expression SHALL still be editable as JSON
+
 ### Requirement: A field may declare a registry source without dossiq resolving it (REQ-PDM-14)
 
 `propertyDefinition` SHALL carry the declared source, and the extends-form
@@ -397,3 +407,15 @@ OpenRegister keeps it.
 - **GIVEN** a definition that does not set `hideOnCreate`
 - **WHEN** a handler creates a case of that type
 - **THEN** the create form SHALL ask for it
+
+### Requirement: You group templates in folders (REQ-CRS-39)
+
+The Templates page SHALL show a folder sidebar over the categories its templates carry, with All templates on top. Picking a folder SHALL narrow the list to its templates.
+
+Rows: `11.23` (dossiq matrix).
+
+#### Scenario: A folder narrows the templates
+@e2e exclude covered by tests/vitest/templateFolders.spec.js
+- **GIVEN** two templates in the category Permits and three in others
+- **WHEN** you pick Permits
+- **THEN** the list shows the two only

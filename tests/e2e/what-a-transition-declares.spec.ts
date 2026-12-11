@@ -40,6 +40,7 @@ import {
 	getAvailableTransitions,
 	getRequestToken,
 	objectId,
+	patchObject,
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
@@ -96,6 +97,12 @@ test.describe('A transition declares what it demands', () => {
 			transitions: JSON.stringify(transitions),
 		})
 		expect(objectId(wf)).toBeTruthy()
+
+		// Publishing a version retires the one before it, so a case type has
+		// one active definition per route. OpenRegister's edges refuse a move
+		// while two match (lifecycle-edges-ambiguous-definition), so the
+		// machine's own version 1 is retired here the same way.
+		await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, { isActive: false })
 
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} ${kind} dependency`,

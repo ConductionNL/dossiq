@@ -37,11 +37,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Transitions\SideEffectDispatcher
  *
  * @uses \OCA\Dossiq\Service\Transitions\ActionResult
+ * @uses \OCA\Dossiq\Service\Transitions\TransitionedCase
  */
 class SideEffectDispatcherFallbackTest extends TestCase {
 
@@ -167,4 +169,37 @@ class SideEffectDispatcherFallbackTest extends TestCase {
 			$dispatcher->dispatch([['type' => 'createTask']], ['id' => 'case-1'], [])
 		);
 	}//end testANodeThrowingWithoutAMessageReportsActionFailed()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without OpenRegister's node catalogue class the container is not asked and the local handlers run.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheCatalogueClassTheLocalHandlersRun(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === FlowNodeRegistry::class ? false : \class_exists($class, $autoload)));
+		$handler = $this->createMock(ActionHandlerInterface::class);
+		$handler->expects($this->once())->method('handle')->willReturn(new ActionResult(true));
+		$registry = $this->createMock(ActionHandlerRegistry::class);
+		$registry->method('getHandler')->with('createTask')->willReturn($handler);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$results = (new SideEffectDispatcher($registry, $container, $this->createMock(LoggerInterface::class)))->dispatch(
+			[['type' => 'createTask']],
+			['id' => 'case-1'],
+			[]
+		);
+
+		$this->assertSame([['type' => 'createTask', 'ok' => true]], $results);
+	}//end testWithoutTheCatalogueClassTheLocalHandlersRun()
 }//end class

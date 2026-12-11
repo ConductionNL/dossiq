@@ -40,9 +40,8 @@ export function caseIdOfDispatch(row) {
  * case page for a uuid no case has. That failure looks exactly like a deleted
  * case, which is why it is worth a function.
  *
- * `window.location.assign` rather than a router push, the same way
- * `openIntegriqConnections` leaves the app: a bare handler is called outside a
- * component and has no `$router` to push onto.
+ * `window.location.assign` rather than a router push: a bare handler is
+ * called outside a component and has no `$router` to push onto.
  *
  * @param {...object} args The dispatch arguments. CnIndexPage calls a handler with
  *   `{ actionId, item }`; CnObjectListWidget appends the row as the last
@@ -85,7 +84,7 @@ export function openCaseOfDocument(...args) {
  *
  * @param {object} row One `dispatch` row.
  * @return {string} The address, or the empty string.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 export function documentUrlOfDispatch(row) {
 	const doc = row && row.document
@@ -113,7 +112,7 @@ export function documentUrlOfDispatch(row) {
  * @param {...object} args The dispatch arguments, read as `openCaseOfDocument`
  *   reads them.
  * @return {void}
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+ * @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
  */
 export function openDocumentOfDispatch(...args) {
 	let row = null

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/the-social-domain-plan-and-its-grounds/specs/dossiq-sociaal-domein-avg-consent/spec.md
+ * @spec openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\HouseholdCasesController;
 use OCA\Dossiq\Controller\Support\HouseholdReaderGate;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CitizenLookupGuard;
 use OCA\Dossiq\Service\SociaalDomein\HouseholdCases;
 use OCP\AppFramework\Http;
@@ -73,8 +73,8 @@ class HouseholdCasesControllerTest extends TestCase {
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->sessionData[$key] = $value;
 		});
-		$caseAccess = $this->createMock(originalClassName: CaseAccessGuard::class);
-		$caseAccess->method('hasCaseReadAccess')->willReturn($readable);
+		$caseAccess = $this->createMock(originalClassName: CaseAccessQuestion::class);
+		$caseAccess->method('allowsRead')->willReturn($readable);
 		if ($guard === null) {
 			$guard = $this->createMock(originalClassName: CitizenLookupGuard::class);
 			$guard->method('maySeeSensitiveFields')->willReturn($sensitive);

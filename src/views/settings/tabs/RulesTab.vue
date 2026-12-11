@@ -50,13 +50,13 @@
 						:class="row.pill === 'on' ? 'cn-status-badge--success' : 'cn-status-badge--default'"
 						data-testid="case-rule-pill">{{ pillLabel(row.pill) }}</span>
 					<NcActions v-if="editable && !summary" :aria-label="t('dossiq', 'Actions for {rule}', { rule: row.title })">
-						<NcActionButton data-testid="case-rule-edit" @click="dialog = { rule: caseRules[i] }">
+						<NcActionButton data-testid="case-rule-edit" :closeAfterClick="true" @click="dialog = { rule: caseRules[i] }">
 							{{ t('dossiq', 'Edit') }}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-toggle" @click="toggleRule(i)">
+						<NcActionButton data-testid="case-rule-toggle" :closeAfterClick="true" @click="toggleRule(i)">
 							{{ row.pill === 'on' ? t('dossiq', 'Turn off') : t('dossiq', 'Turn on') }}
 						</NcActionButton>
-						<NcActionButton data-testid="case-rule-delete" @click="deleteRule(i)">
+						<NcActionButton data-testid="case-rule-delete" :closeAfterClick="true" @click="deleteRule(i)">
 							{{ t('dossiq', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
@@ -162,6 +162,7 @@ import {
 	kindsByName,
 	ruleRows,
 	traceOf,
+	translatedFirstSentence,
 } from '../../../services/schemaRules.js'
 import { useObjectStore } from '../../../store/modules/object.js'
 import { useSettingsStore } from '../../../store/modules/settings.js'
@@ -294,11 +295,16 @@ export default {
 		rows() {
 			// A flow scoped to this case type is one of its own rules, projected; the rule row stands for it.
 			const inventory = this.rules.filter((r) => !(r?.kind === 'flow' && r?.scope?.property === 'caseType'))
-			return ruleRows(inventory, this.properties, this.kinds).map((row) => ({
-				...row,
-				title: row.title ? t('dossiq', row.title) : row.id,
-				line: row.line ? t('dossiq', row.line) : '',
-			}))
+			const translate = (text) => t('dossiq', text)
+			return ruleRows(inventory, this.properties, this.kinds).map((row, index) => {
+				// A field's line is the first sentence of its description, translated whole and then cut.
+				const description = this.properties?.[String(inventory[index]?.key ?? '')]?.description
+				return {
+					...row,
+					title: row.title ? t('dossiq', row.title) : row.id,
+					line: description ? translatedFirstSentence(description, translate) : (row.line ? translate(row.line) : ''),
+				}
+			})
 		},
 
 		/**

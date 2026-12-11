@@ -66,6 +66,7 @@ use OCA\Dossiq\Service\Zgw\BrcImmutabilityRules;
 use OCA\Dossiq\Service\Zgw\DecidiqBesluitRecords;
 use OCA\Dossiq\Service\Zgw\ReadsLinkedObjects;
 use Psr\Log\LoggerInterface;
+use Override;
 
 /**
  * BRC (Besluiten API) business rule validation and enrichment.
@@ -128,6 +129,7 @@ class ZgwBrcRulesService extends ZgwRulesBase {
 	 *
 	 * @spec openspec/specs/zgw-business-rules-compliance/spec.md
 	 */
+	#[Override]
 	public function setContext(?object $objectService, ?array $mappingConfig): void {
 		parent::setContext(objectService: $objectService, mappingConfig: $mappingConfig);
 		$this->immutability->setContext(objectService: $objectService, mappingConfig: $mappingConfig);

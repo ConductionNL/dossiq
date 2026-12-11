@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,9 @@ namespace OCA\Dossiq\Service\Zgw;
 
 use OCA\Dossiq\Service\ZgwPaginationHelper;
 use OCA\Dossiq\Service\ZgwService;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists one page of a ZGW resource over OpenRegister's object store.
@@ -40,7 +42,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * asked of the ZGW service, so a service that overrides them lists with
  * its own.
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class ZgwResourceList {
 
@@ -50,6 +52,7 @@ class ZgwResourceList {
 	 * @param ZgwService          $zgw           The ZGW service: query translation, base URL and outbound mapping.
 	 * @param ZgwPaginationHelper $pagination    Wraps a page in the ZGW envelope.
 	 * @param object              $objectService OpenRegister's ObjectService.
+	 * @param LoggerInterface $logger Where a failure is written.
 	 *
 	 * @return void
 	 */
@@ -57,8 +60,41 @@ class ZgwResourceList {
 		private readonly ZgwService $zgw,
 		private readonly ZgwPaginationHelper $pagination,
 		private readonly object $objectService,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The answer to a list request: 404 for a disabled mapping, the page, or a 500 that names nothing of a failure.
+	 *
+	 * @param ResourceRoute $route         The request, API group and resource
+	 * @param array         $mappingConfig The mapping configuration
+	 * @param \Closure      $records       Gives decidiq's besluiten when this route reads both stores, else null
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
+	 */
+	public function answer(ResourceRoute $route, array $mappingConfig, \Closure $records): JSONResponse {
+		if (($mappingConfig['enabled'] ?? true) === false) {
+			return new JSONResponse(
+				data: ['detail' => "ZGW mapping for {$route->api}/{$route->resource} is disabled"],
+				statusCode: Http::STATUS_NOT_FOUND
+			);
+		}
+
+		try {
+			return $this->page(route: $route, mappingConfig: $mappingConfig, records: $records());
+		} catch (\Throwable $e) {
+			$this->logger->error('ZGW list error: ' . $e->getMessage(), ['exception' => $e]);
+
+			return new JSONResponse(
+				data: ['detail' => 'Internal server error'],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}//end try
+	}//end answer()
 
 	/**
 	 * Search one page of a resource and map it outbound.
@@ -69,12 +105,12 @@ class ZgwResourceList {
 	 *
 	 * @return JSONResponse The paginated list
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 * @spec openspec/changes/archive/2026-11-30-brc-writes-new-besluiten-to-decidiq/specs/zgw-brc/spec.md#requirement-the-brc-reads-both-stores-decidiq-first-req-brc-023
 	 */
 	public function page(ResourceRoute $route, array $mappingConfig, ?DecidiqBesluitRecords $records): JSONResponse {
 		$params  = $route->request->getParams();
-		$filters = $this->zgw->translateQueryParams(params: $params, mappingConfig: $mappingConfig);
+		$filters = $this->zgw->fieldMapping()->queryFilters(params: $params, mappingConfig: $mappingConfig);
 
 		[$page, $pageSize] = $this->pageWindow(params: $params);
 
@@ -82,7 +118,7 @@ class ZgwResourceList {
 		$result = $this->listedPage(filters: $filters, window: $window, mappingConfig: $mappingConfig, records: $records);
 
 		$objects = $result['results'] ?? [];
-		$baseUrl = $this->zgw->buildBaseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
+		$baseUrl = $this->zgw->requestParts()->baseUrl(request: $route->request, zgwApi: $route->api, resource: $route->resource);
 		$mapped  = $this->mapListObjects(objects: $objects, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 
 		return $this->pageResponse(mapped: $mapped, totalCount: $result['total'] ?? count($objects), params: $params, baseUrl: $baseUrl);
@@ -123,7 +159,7 @@ class ZgwResourceList {
 	 *
 	 * @return array{0: int, 1: int} The page (>= 1) and the page size (1..100)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pageWindow(array $params): array {
 		$page     = max(1, (int)($params['page'] ?? 1));
@@ -142,7 +178,7 @@ class ZgwResourceList {
 	 *
 	 * @return JSONResponse The paginated list
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function pageResponse(array $mapped, int $totalCount, array $params, string $baseUrl): JSONResponse {
 		[$page, $pageSize] = $this->pageWindow(params: $params);
@@ -167,7 +203,7 @@ class ZgwResourceList {
 	 *
 	 * @return array The paginated search result (`results`, `total`)
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function searchPage(array $searchParams, array $mappingConfig): array {
 		$query = $this->objectService->buildSearchQuery(
@@ -189,10 +225,11 @@ class ZgwResourceList {
 	 *
 	 * @return array The mapped objects
 	 *
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	private function mapListObjects(array $objects, array $mappingConfig, string $baseUrl): array {
-		$outboundMapping = $this->zgw->createOutboundMapping(mappingConfig: $mappingConfig);
+		$outboundMapping = $this->zgw->fieldMapping()->outboundEntity(mappingConfig: $mappingConfig);
+		$outbound = new ZgwOutboundMapping(mapping: $outboundMapping, mappingConfig: $mappingConfig, baseUrl: $baseUrl);
 		$mapped = [];
 		foreach ($objects as $object) {
 			$objectData = $object;
@@ -200,11 +237,9 @@ class ZgwResourceList {
 				$objectData = $object->jsonSerialize();
 			}
 
-			$mapped[] = $this->zgw->applyOutboundMapping(
+			$mapped[] = $this->zgw->fieldMapping()->outbound(
 				objectData: $objectData,
-				mapping: $outboundMapping,
-				mappingConfig: $mappingConfig,
-				baseUrl: $baseUrl
+				outbound: $outbound
 			);
 		}
 

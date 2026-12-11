@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T01
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\SettingsService;
 /**
  * Searches one configured schema of the dossier register, or answers an empty list.
  *
- * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T01
+ * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
  */
 final class ConfiguredSchemaRows {
 
@@ -58,7 +58,7 @@ final class ConfiguredSchemaRows {
 	 * @return array<int, array<string, mixed>> The rows, or an empty list when
 	 *                                          OpenRegister, the register or the schema is missing.
 	 *
-	 * @spec openspec/changes/process-mining-bottlenecks/tasks.md#T01
+	 * @spec openspec/changes/archive/2026-07-14-process-mining-bottlenecks/tasks.md#T01
 	 */
 	public function search(string $schemaKey, array $filters): array {
 		$target = $this->target(schemaKey: $schemaKey);

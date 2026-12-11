@@ -35,8 +35,8 @@ describe('organisation side history (DqTenant)', () => {
 	it('names the creation of the organisation, as the board\'s "Organisatie aangemaakt"', () => {
 		expect(tab.content.endpointSource.url).toContain('action=organisation.status_changed,organisation.updated,create&')
 		expect(tab.content.valueLabels.action.create).toBe('Organisation created')
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
-		const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/en.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
+		const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8')).translations
 		expect(nl['Organisation created']).toBe('Organisatie aangemaakt')
 		expect(en['Organisation created']).toBe('Organisation created')
 	})

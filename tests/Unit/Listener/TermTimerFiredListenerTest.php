@@ -57,12 +57,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\TermService
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\Term\TermDefinitions
+ * @uses \OCA\Dossiq\Service\Term\TermDefinitionReadings
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
  * @uses \OCA\Dossiq\Listener\Support\TimerFire
  * @uses \OCA\Dossiq\Listener\Support\TermRungActions
  * @uses \OCA\Dossiq\Listener\Support\TermPauseFollowUp
  * @uses \OCA\Dossiq\Service\DeadlinePauseService
  * @uses \OCA\Dossiq\Service\Term\DayCount
+ * @uses \OCA\Dossiq\Listener\TermRungFire
+ * @uses \OCA\Dossiq\Service\Term\TermStarts
  */
 class TermTimerFiredListenerTest extends TestCase {
 	use MakesCaseDateNormaliser;

@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BerichtenboxController;
 use OCA\Dossiq\Service\BerichtenboxService;
-use OCA\Dossiq\Service\CaseAccessGuard;
+use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -74,9 +74,9 @@ class BerichtenboxControllerContractTest extends TestCase {
 	/**
 	 * The per-case authorization guard mock.
 	 *
-	 * @var CaseAccessGuard|MockObject
+	 * @var CaseAccessQuestion|MockObject
 	 */
-	private CaseAccessGuard $caseAccessGuard;
+	private CaseAccessQuestion $caseAccessGuard;
 
 	/**
 	 * The controller under test.
@@ -96,7 +96,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->berichtenboxService = $this->createMock(BerichtenboxService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->caseAccessGuard = $this->createMock(CaseAccessGuard::class);
+		$this->caseAccessGuard = $this->createMock(CaseAccessQuestion::class);
 
 		$this->controller = new BerichtenboxController(
 			request: $this->request,
@@ -163,7 +163,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	public function testSendRejectsAMissingCaseIdWith400BeforeGuarding(): void {
 		$this->signIn();
 		$this->withParams([]);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseMutationAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsHandle');
 		$this->berichtenboxService->expects($this->never())->method('sendMessage');
 
 		$response = $this->controller->send();
@@ -185,10 +185,10 @@ class BerichtenboxControllerContractTest extends TestCase {
 		$this->withParams(['caseId' => 'case-1', 'subject' => 'Besluit', 'body' => 'Tekst']);
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseMutationAccess')
+			->method('allowsHandle')
 			->with('case-1', $user)
 			->willReturn(false);
-		$this->caseAccessGuard->expects($this->never())->method('hasCaseReadAccess');
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
 		$this->berichtenboxService->expects($this->never())->method('sendMessage');
 
 		$response = $this->controller->send();
@@ -209,7 +209,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	public function testSendReportsAServiceFailureAs400WithSuccessFalse(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->method('sendMessage')
 			->willReturn(['error' => 'Berichtenbox endpoint not configured']);
 
@@ -226,12 +226,12 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dialogs-answer-what-the-boards-draw/specs/berichtenbox-integration/spec.md#requirement-a-send-without-a-provider-says-so-by-code
+	 * @spec openspec/specs/berichtenbox-integration/spec.md#requirement-a-send-without-a-provider-says-so-by-code
 	 */
 	public function testSendWithoutAProviderAnswersProviderNotConfigured(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->method('sendMessage')
 			->willReturn(['refused' => true, 'code' => 'digital-post-source-unset', 'error' => 'No source. Nothing was sent.']);
 
@@ -251,7 +251,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	public function testSendReturns200WithTheDispatchedMessageRecord(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->method('sendMessage')
 			->willReturn(['id' => 'msg-1', 'status' => 'sent']);
 
@@ -306,7 +306,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 		$this->withParams(['caseId' => 'case-7']);
 
 		$this->caseAccessGuard->expects($this->once())
-			->method('hasCaseReadAccess')
+			->method('allowsRead')
 			->with('case-7', $user)
 			->willReturn(false);
 		$this->berichtenboxService->expects($this->never())->method('getMessagesForCase');
@@ -326,7 +326,7 @@ class BerichtenboxControllerContractTest extends TestCase {
 	public function testMessagesReturnsTheCorrespondenceForTheNamedCase(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-7']);
-		$this->caseAccessGuard->method('hasCaseReadAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsRead')->willReturn(true);
 		$this->berichtenboxService->expects($this->once())
 			->method('getMessagesForCase')
 			->with('case-7')
@@ -346,12 +346,12 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testSendRejectsAnUnknownCategoryWith400(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782', 'category' => 'marketing']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->expects($this->never())->method('sendMessage');
 
 		$response = $this->controller->send();
@@ -365,12 +365,12 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testSendPassesTheCategoryOn(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782', 'category' => 'besluit']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->expects($this->once())->method('sendMessage')
 			->with('case-1', '123456782', '', '', '', null, 'besluit')
 			->willReturn(['id' => 'msg-1', 'status' => 'sent']);
@@ -383,12 +383,12 @@ class BerichtenboxControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
+	 * @spec openspec/specs/case-message-opt-out/spec.md#requirement-digital-post-carries-a-category-to-integriq-req-coo-004
 	 */
 	public function testARefusalCarriesItsCode(): void {
 		$this->signIn();
 		$this->withParams(['caseId' => 'case-1', 'bsn' => '123456782']);
-		$this->caseAccessGuard->method('hasCaseMutationAccess')->willReturn(true);
+		$this->caseAccessGuard->method('allowsHandle')->willReturn(true);
 		$this->berichtenboxService->method('sendMessage')
 			->willReturn(['refused' => true, 'code' => 'opted-out', 'error' => 'Nothing was sent.']);
 

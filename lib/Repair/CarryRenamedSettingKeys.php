@@ -45,6 +45,7 @@ use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Writes each renamed setting's stored value under its current key.
@@ -72,6 +73,7 @@ class CarryRenamedSettingKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Carry renamed settings onto their current keys';
 	}//end getName()
@@ -85,6 +87,7 @@ class CarryRenamedSettingKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/ui-facing-names-are-generic/specs/ui-facing-names/spec.md
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$carried = 0;
 		foreach (array_merge(DisclosureReportSwitches::LEGACY_KEYS, MoneyConfigKeys::LEGACY_KEYS) as $current => $legacy) {

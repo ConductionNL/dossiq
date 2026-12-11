@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
+ * @spec openspec/changes/archive/2026-07-14-ncvue-w2-leaves-adoption/specs/ncvue-w2-leaves-adoption/spec.md#REQ-W2L-003
  */
 
 declare(strict_types=1);
@@ -80,6 +80,11 @@ class NotifierTest extends TestCase {
 		$this->l10n->method('t')->willReturnCallback(
 			static function (string $text, array $params = []): string {
 				return $params === [] ? $text : vsprintf(str_replace('%s', '%s', $text), $params);
+			}
+		);
+		$this->l10n->method('n')->willReturnCallback(
+			static function (string $one, string $many, int $count, array $params = []): string {
+				return vsprintf(str_replace('%n', (string)$count, ($count === 1 ? $one : $many)), $params);
 			}
 		);
 
@@ -335,13 +340,16 @@ class NotifierTest extends TestCase {
 		$dispatched = $this->dispatchedSubjectKeys();
 
 		// A scanner that finds nothing would pass this test silently, which is
-		// the failure mode it exists to catch. Twelve literal keys are in the
+		// the failure mode it exists to catch. Seven literal keys are in the
 		// tree today (the three stuf_* keys left with the outbound adapter,
 		// decision 193; StufZdsCaseConcludedListener names them by Notifier
-		// constant); a scan that comes back short has stopped reading the
-		// senders, and that is a broken test rather than a clean repo.
+		// constant; the two Woo warning keys left with the uncalled warning
+		// sender, one-term-capability 2.5; the three DSO deadline keys left
+		// with the DSO timer, 2.4); a scan that comes back short has stopped
+		// reading the senders, and that is a broken test rather than a clean
+		// repo.
 		self::assertGreaterThanOrEqual(
-			12,
+			7,
 			count($dispatched),
 			'The sender scan found fewer subject keys than the tree holds, so it is no longer reading them.',
 		);
@@ -482,6 +490,12 @@ class NotifierTest extends TestCase {
 				[],
 				'A case is stuck on a milestone',
 				'Open the case and move it on.',
+			],
+			'advice piling up at an advisory body' => [
+				Notifier::SUBJECT_ADVICE_BOTTLENECK,
+				['adviceAuthority' => 'Welstandscommissie', 'overdue' => 8, 'averageDays' => '25', 'previousAverageDays' => '10'],
+				'Advice is piling up at Welstandscommissie',
+				'Overdue advice requests: 8. Average response time in days: 25, the 30 days before: 10.',
 			],
 			'reassignment digest' => [
 				Notifier::SUBJECT_CASES_REASSIGNED,

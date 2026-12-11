@@ -10,7 +10,7 @@
  *
  * 🔴 EVERY ENDPOINT CHECKS THE CASE, NOT THE ROLE. Who held a case is the
  * history of who could read it, so it is guarded exactly as the case is
- * ({@see CaseAccessGuard}, ADR-005 Rule 3). The unit endpoint is the one
+ * ({@see CaseAccessQuestion}, ADR-005 Rule 3). The unit endpoint is the one
  * exception in shape and not in principle: it answers over a unit rather than a
  * case, so it is filtered to the units the caller belongs to.
  *
@@ -36,9 +36,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Kernel\Contracts\CaseAccessGuardInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyQueryInterface;
+use OCA\Dossiq\Service\Custody\CustodyNames;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -60,9 +61,10 @@ class CaseCustodyController extends Controller {
 	 * @param IRequest         $request     The request.
 	 * @param CaseCustodyChainInterface $chain       The chain of holdings.
 	 * @param CaseCustodyQueryInterface $query       The two questions the chain exists for.
-	 * @param CaseAccessGuardInterface  $accessGuard Per-case authorization, failing closed.
+	 * @param CaseAccessQuestionInterface  $accessGuard Per-case authorization, failing closed.
 	 * @param IGroupManager    $groups      The units a caller belongs to.
 	 * @param IUserSession     $userSession The session.
+	 * @param CustodyNames     $names       Display names of the units and people a row names.
 	 *
 	 * @return void
 	 *
@@ -72,9 +74,10 @@ class CaseCustodyController extends Controller {
 		IRequest $request,
 		private readonly CaseCustodyChainInterface $chain,
 		private readonly CaseCustodyQueryInterface $query,
-		private readonly CaseAccessGuardInterface $accessGuard,
+		private readonly CaseAccessQuestionInterface $accessGuard,
 		private readonly IGroupManager $groups,
 		private readonly IUserSession $userSession,
+		private readonly CustodyNames $names,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -94,13 +97,13 @@ class CaseCustodyController extends Controller {
 			return $this->notYours();
 		}
 
-		$holdings = $this->chain->holdings(caseId: $caseId);
+		$holdings = $this->names->withNames(rows: $this->chain->holdings(caseId: $caseId));
 
 		return new JSONResponse(
 			[
 				'caseId' => $caseId,
 				'holdings' => $holdings,
-				'open' => $this->chain->openHoldingFor(caseId: $caseId),
+				'open' => $this->names->rowWithNames(row: $this->chain->openHoldingFor(caseId: $caseId)),
 				'total' => count($holdings),
 			]
 		);
@@ -133,7 +136,7 @@ class CaseCustodyController extends Controller {
 			[
 				'caseId' => $caseId,
 				'on' => $asOf,
-				'holding' => $this->query->holderOn(caseId: $caseId, asOf: $asOf),
+				'holding' => $this->names->rowWithNames(row: $this->query->holderOn(caseId: $caseId, asOf: $asOf)),
 			]
 		);
 	}//end holder()
@@ -162,7 +165,7 @@ class CaseCustodyController extends Controller {
 			);
 		}
 
-		$holdings = $this->query->heldBy(organisationUnit: $unit, from: $from, to: $to);
+		$holdings = $this->names->withNames(rows: $this->query->heldBy(organisationUnit: $unit, from: $from, to: $to));
 
 		return new JSONResponse(
 			[
@@ -197,7 +200,7 @@ class CaseCustodyController extends Controller {
 	/**
 	 * Whether the caller may read this case at all.
 	 *
-	 * It ASKS `CaseAccessGuard` and decides nothing itself. Named for what it
+	 * It ASKS `CaseAccessQuestion` and decides nothing itself. Named for what it
 	 * does rather than `mayRead`, because a method with an evaluator's name
 	 * reads as a second answer to "who may open this case", and a second
 	 * answer is a disclosure the first time the two disagree.
@@ -212,7 +215,7 @@ class CaseCustodyController extends Controller {
 			return false;
 		}
 
-		return $this->accessGuard->hasCaseReadAccess(caseId: $caseId, user: $user);
+		return $this->accessGuard->allowsRead(caseId: $caseId, user: $user);
 	}//end readerHoldsTheCase()
 
 	/**

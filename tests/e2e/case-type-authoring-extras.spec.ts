@@ -250,6 +250,21 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 			legalBasis: 'public_task',
 			verwerkingsactiviteit: 'behandelen-bezwaarschrift',
 		})
+		// A case's status moves on OpenRegister's edges (dossiq#8543): a type
+		// with no active workflow template has no moves, and the seeded cases
+		// below could never reach In behandeling or Afgehandeld.
+		await createObject(api, token, 'workflowTemplate', {
+			title: `${RUN_PREFIX} Bezwaar flow`,
+			caseType: parent.caseType,
+			isActive: true,
+			isDraft: false,
+			version: 1,
+			transitions: JSON.stringify([
+				{ id: 't1', label: 'In behandeling nemen', fromStatus: parent.intake, toStatus: parent.progress, guards: [] },
+				{ id: 't2', label: 'Naar besluitvorming', fromStatus: parent.progress, toStatus: parent.decision, guards: [] },
+				{ id: 't3', label: 'Afhandelen', fromStatus: parent.decision, toStatus: parent.closed, guards: [] },
+			]),
+		})
 
 		// ── the child: names the parent and declares NOTHING ────────────────
 		child.caseType = objectId(

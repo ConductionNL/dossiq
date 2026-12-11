@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use DateTimeImmutable;
  * Reads the acknowledgement facts off a case row.
  *
  * @spec openspec/specs/burger-notifications/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class AcknowledgementOnCase {
 
@@ -46,7 +46,7 @@ final class AcknowledgementOnCase {
 	 * @return bool True for a draft.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function isDraft(array $case): bool {
 		$self = ($case['@self'] ?? null);
@@ -62,7 +62,7 @@ final class AcknowledgementOnCase {
 	 * @return array<string, mixed> The duty, empty when the case carries none.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function duty(array $case): array {
 		$duty = ($case['acknowledgementDuty'] ?? null);
@@ -85,7 +85,7 @@ final class AcknowledgementOnCase {
 	 * @return array<string, mixed> `{required, status, metBy, metAt, metHow}`, `metAt` now in ISO 8601.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function metByHand(string $recordedBy, string $how, string $status): array {
 		$metAt = (new DateTimeImmutable())->format('c');

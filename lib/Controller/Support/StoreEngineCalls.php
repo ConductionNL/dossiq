@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Throwable;
  * Search, resolve and publish through the engine's store service, with dossiq's descriptor.
  *
  * @spec openspec/specs/dossiq-store-surface/spec.md
- * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
 class StoreEngineCalls {
 
@@ -51,7 +51,7 @@ class StoreEngineCalls {
 	 * @param LoggerInterface            $logger           PSR logger.
 	 * @param StoreActionAuthorizer|null $actionAuthorizer Decides who may publish (OpenRegister); absent, nobody may.
 	 *
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		private readonly GenericStoreService $storeService,
@@ -66,7 +66,7 @@ class StoreEngineCalls {
 	 * @return StoreDescriptor
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function descriptor(): StoreDescriptor {
 		return new StoreDescriptor(
@@ -96,7 +96,7 @@ class StoreEngineCalls {
 	 * @return JSONResponse 200 with `{outcome, cards}`, also when the registry is unreachable.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function search(?string $query, ?string $kind): JSONResponse {
 		try {
@@ -141,7 +141,7 @@ class StoreEngineCalls {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function resolve(string $slug): ?array {
 		try {
@@ -161,7 +161,7 @@ class StoreEngineCalls {
 	 * @return JSONResponse `{outcome, slug}`; 403 not admitted, 400 without an item.
 	 *
 	 * @spec openspec/specs/dossiq-store-surface/spec.md
-	 * @spec openspec/changes/method-decomposition/specs/method-decomposition/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function publish(IUser $user, mixed $item): JSONResponse {
 		$descriptor = $this->descriptor();

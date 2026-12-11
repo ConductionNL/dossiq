@@ -47,6 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[CoversClass(FederatedCaseShareService::class)]
 #[UsesClass(OpenRegisterSharingGateway::class)]
 #[UsesClass(FederatedShareSnapshot::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Sharing\FederatedShareStore::class)]
 final class FederatedCaseShareServiceTest extends TestCase {
 	private const CONFIG = [
 		'register' => '5',
@@ -240,7 +242,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	 */
 	public function testCreateRecordsMintsAndActivates(): void {
 		$this->audit->expects($this->once())->method('emit')->with(
-			['action' => 'federated_case_share_created', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
+			['action' => 'federated_case_share_created', 'anchor' => 'case', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
 		);
 
 		$result = $this->service(objects: $this->objects(found: ['case-1' => $this->caseRow()]), federation: $this->federation())->createFederatedShare(
@@ -265,7 +267,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 		$saves = $this->callsOf(kind: 'saveObject');
 		$this->assertSame(['saveObject', $pending, 5, 11], $saves[0]);
 		$this->assertSame(
-			[['createOutgoingShare', ['scope' => 'object', 'register' => '5', 'schema' => '11', 'objectUri' => 'fshare-1', 'sharedWith' => 'bob@partner.example', 'permissions' => 'read']]],
+			[['createOutgoingShare', ['scope' => 'object', 'register' => '5', 'schema' => '11', 'objectUri' => 'fshare-1', 'sharedWith' => 'bob@partner.example', 'permissions' => 'read', 'crosses' => ['data']]]],
 			$this->callsOf(kind: 'createOutgoingShare')
 		);
 		$this->assertSame(['status' => 'active', 'federationShareId' => 77], array_intersect_key($saves[1][1], ['status' => 1, 'federationShareId' => 1]));
@@ -375,9 +377,13 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	}
 
 	/**
-	 * When the token cannot be minted the share stays pending and the failure is named, without an audit event.
+	 * When the token cannot be minted the failure is named, without an audit event, and the
+	 * snapshot is closed as revoked by nobody, as OpenRegister closes its own share (dossiq#1296:
+	 * between two live instances every failed delivery left a pending snapshot behind).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
 	 */
 	public function testCreateNamesAFailedMint(): void {
 		$this->audit->expects($this->never())->method('emit');
@@ -399,7 +405,14 @@ final class FederatedCaseShareServiceTest extends TestCase {
 		);
 
 		$this->assertSame(['error' => 'Could not mint the federated share token'], $result);
-		$this->assertCount(1, $this->callsOf(kind: 'saveObject'));
+		$saves = $this->callsOf(kind: 'saveObject');
+		$this->assertCount(expectedCount: 2, haystack: $saves);
+		$this->assertSame(expected: 'pending', actual: $saves[0][1]['status']);
+		$this->assertSame(expected: [5, 11], actual: [$saves[1][2], $saves[1][3]]);
+		$this->assertSame(expected: 'fshare-1', actual: $saves[1][1]['id']);
+		$this->assertSame(expected: 'revoked', actual: $saves[1][1]['status']);
+		$this->assertNotEmpty(actual: $saves[1][1]['revokedAt']);
+		$this->assertArrayNotHasKey(key: 'revokedBy', array: $saves[1][1]);
 	}
 
 	/**
@@ -409,7 +422,7 @@ final class FederatedCaseShareServiceTest extends TestCase {
 	 */
 	public function testRevokeWithdrawsTheTokenAndMarksTheRecord(): void {
 		$this->audit->expects($this->once())->method('emit')->with(
-			['action' => 'federated_case_share_revoked', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
+			['action' => 'federated_case_share_revoked', 'anchor' => 'case', 'actor' => 'ann', 'resource' => 'case-1', 'tenantId' => 'bob@partner.example']
 		);
 
 		$result = $this->service(

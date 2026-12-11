@@ -24,7 +24,7 @@
 	@spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-handler-assesses-several-documents-in-one-dialog-req-das-002
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('dossiq', 'Assess documents')"
 		size="large"
 		data-testid="document-assess-dialog"
@@ -49,6 +49,12 @@
 				role="status"
 				data-testid="document-assess-loading">
 				{{ t('dossiq', 'Loading…') }}
+			</p>
+			<p
+				v-else-if="documents.length === 0 && caseHasDocuments === false"
+				role="status"
+				data-testid="document-assess-none">
+				{{ t('dossiq', 'This case has no documents yet. Add them on the Files tab, or choose Gather documents in More.') }}
 			</p>
 			<p
 				v-else-if="documents.length === 0"
@@ -136,6 +142,7 @@
 
 			<PagedDocumentViewer
 				v-if="viewedDocument"
+				ref="viewer"
 				:key="viewedDocument.id"
 				:caseId="targetCaseId"
 				:documentRef="viewedDocument.id"
@@ -191,6 +198,7 @@
 				{{ t('dossiq', 'Close') }}
 			</NcButton>
 			<NcButton
+				v-if="documents.length > 0"
 				variant="primary"
 				data-testid="document-assess-save"
 				:disabled="!canSave"
@@ -198,16 +206,16 @@
 				{{ busy ? t('dossiq', 'Saving…') : t('dossiq', 'Save assessment') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import PagedDocumentViewer from '../components/review/PagedDocumentViewer.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
@@ -253,7 +261,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		PagedDocumentViewer,
 	},
@@ -266,6 +274,15 @@ export default {
 			type: String,
 			default:
 				'/apps/dossiq/api/cases/{caseId}/document-assessments/outstanding',
+		},
+
+		/**
+		 * Every document under review with its assessment, read only to tell
+		 * "no documents" from "all assessed". '' skips the read.
+		 */
+		assessedUrl: {
+			type: String,
+			default: '/apps/dossiq/api/cases/{caseId}/document-assessments',
 		},
 
 		/** Where the assessments are posted; `{caseId}` is filled in. Empty disables saving. */
@@ -324,6 +341,9 @@ export default {
 			loading: true,
 			loadError: '',
 			documents: [],
+			// False when the case holds no document under review at all, so
+			// an empty outstanding list is not read as "all assessed" (#5383).
+			caseHasDocuments: true,
 			selected: [],
 			classification: null,
 			pickedGrounds: [],
@@ -493,6 +513,7 @@ export default {
 					)
 				const still = this.documents.map((document) => document.id)
 				this.selected = this.selected.filter((id) => still.includes(id))
+				this.caseHasDocuments = this.documents.length > 0 || (await this.anyDocument())
 			} catch (failure) {
 				this.documents = []
 				this.loadError = sentenceOf(
@@ -501,6 +522,25 @@ export default {
 				)
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Whether the case holds any document under review, assessed or not.
+		 * A failed read answers true, so the dialog keeps its old sentence.
+		 *
+		 * @return {Promise<boolean>} True when the case has a document.
+		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/document-assessment/spec.md#requirement-a-case-answers-every-document-with-its-assessment-req-das-004
+		 */
+		async anyDocument() {
+			if (this.assessedUrl === '') {
+				return true
+			}
+			try {
+				const { data } = await axios.get(this.urlOf(this.assessedUrl))
+				return Number(data?.count ?? (data?.documents || []).length) > 0
+			} catch {
+				return true
 			}
 		},
 
@@ -638,6 +678,8 @@ export default {
 			this.error = ''
 			this.notice = ''
 			this.refusals = {}
+			// The pages seen are recorded first, so the server's pages-seen check reads them.
+			await this.$refs?.viewer?.settle?.()
 			const answer = await this.postAssessments(assessments)
 			this.keepStored(answer, names.document)
 

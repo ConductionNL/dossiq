@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Dossiq\Exception;
  * build it with `new` where they ask.
  *
  * @spec openspec/specs/case-management/spec.md
- * @spec openspec/changes/method-decomposition/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 final class HeldCaseErrors {
 	/**
@@ -48,7 +48,7 @@ final class HeldCaseErrors {
 	 * @return CaseHeldException|null The refusal, or null when the stop was something else.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
-	 * @spec openspec/changes/method-decomposition/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function heldCase(array $errors): ?CaseHeldException {
 		if (($errors['error'] ?? '') !== CaseHeldException::ERROR_CODE) {
