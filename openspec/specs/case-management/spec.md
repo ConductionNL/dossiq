@@ -496,10 +496,12 @@ The case detail view MUST display assigned participants with their roles. See wi
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -4685,10 +4687,12 @@ The case detail view MUST display assigned participants with their roles.
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 

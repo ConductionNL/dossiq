@@ -169,6 +169,15 @@ The dashboard SHALL display a bar chart showing the distribution of open cases b
 
 ### REQ-DASH-004: Overdue Cases Panel [MVP]
 
+**Superseded (dashboard-tiles; reconciled 10 Dec 2026, cov-unit-7 NOTE):** the
+Dashboard carries no overdue panel. Overdue work is reached through the Overdue
+KPI card (`kpi-overdue`, DASH-001b), whose click opens the Cases list filtered
+on `deadline[lt]=@today` (REQ-DASH-020 keeps that filter), the saved views
+"Mine, overdue" and "Unclaimed, overdue", and in the simple profile the
+deadline signals tile (REQ-DASH-V1-001, overdue above at-risk). The scenarios
+below describe the retired panel and are retained for history, not as the
+current contract.
+
 The dashboard MUST display a panel listing cases that have exceeded their processing deadline.
 
 #### Scenario DASH-004a: Overdue cases list with details
@@ -249,6 +258,13 @@ The dashboard MUST display a preview of the current user's personal workload, sh
 
 ### REQ-DASH-006: Recent Activity Feed [MVP]
 
+**Superseded (dashboard-tiles; reconciled 10 Dec 2026, cov-unit-7 NOTE):** the
+Dashboard carries no activity feed and dossiq keeps no feed of its own. The
+simple profile's My work shows Recent activity (`simple-recent-activity`),
+Nextcloud's own Activity dashboard widget read through its items API; a case's
+own events are its History tab. The scenarios below describe the retired feed
+and are retained for history, not as the current contract.
+
 The dashboard MUST display a feed of the last 10 case management events.
 
 #### Scenario DASH-006a: Activity feed shows recent events
@@ -309,84 +325,87 @@ The dashboard MUST provide quick action buttons for common case management tasks
 
 The dashboard MUST aggregate data across all cases visible to the current user, respecting RBAC.
 
+Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE; NC 34, PostgreSQL 16, OpenRegister main, dossiq development, `occ dossiq:demo:seed`): `GET /apps/dossiq/api/dashboard/kpis` counts through OpenRegister's object reads, so it answers what the rights matrix lets the reader read and nothing more, and its cache is keyed per reader (`KpiController`). There is no team scope toggle: a team-only view is the Queue's "Your team's queue" (REQ-DASH-029).
+
 #### Scenario DASH-008a: Dashboard respects user permissions
-- GIVEN user "Jan" has access to 20 cases via RBAC
-- AND user "Maria" has access to 15 cases (some overlapping with Jan's)
+- GIVEN 19 seeded cases, 14 of them open, and a handler "Jan" who may read none of them
 - WHEN Jan views the dashboard
-- THEN all counts, charts, and panels MUST reflect only the 20 cases Jan can access
+- THEN Open cases, Late, Completed this month and My tasks MUST read 0, and Cases by status and Cases by type MUST show no bar
+- AND once one open, overdue case is assigned to Jan, Open cases and Late MUST read 1 on the next load, the same count OpenRegister's case list answers Jan
 - AND the system MUST NOT expose data from cases Jan cannot access
 
 #### Scenario DASH-008b: Admin sees all cases
-- GIVEN an admin user has access to all 50 cases in the system
+- GIVEN an admin user has access to all cases in the system
 - WHEN the admin views the dashboard
-- THEN all dashboard metrics MUST reflect all 50 cases
+- THEN all dashboard metrics MUST reflect all of them (measured: 14 open, 5 late, 4 completed this month, the 14 open cases OpenRegister's list answers the admin)
 
-#### Scenario DASH-008c: User group scoping
-- GIVEN a user belongs to group "team-subsidies" with 12 assigned cases
-- AND the dashboard filters by the user's team when group-scoped view is active
-- WHEN the user views the dashboard
-- THEN KPI cards MUST reflect only the 12 team cases
-- AND a scope toggle (personal/team/all) MAY be provided
+#### Scenario DASH-008c: Team scope
+- GIVEN a handler whose teams hold cases through the case type's rights (`assignedGroup`)
+- WHEN the handler views the dashboard
+- THEN the KPI cards MUST count every case the handler may read, their teams' cases included, and the page subtitle MUST say so ("How the team is doing · <month>, all teams you are in")
+- AND the dashboard MUST NOT offer a personal/team/all toggle; the unclaimed work of the handler's own teams is the Queue's "Your team's queue" (REQ-DASH-029) and the Dashboard's "Your teams' queue" card
 
 ### REQ-DASH-009: Empty State [MVP]
 
-The dashboard MUST display a helpful setup message when no cases exist.
+The dashboard MUST stay usable and explain itself when no cases exist.
+
+Amended 11 Dec 2026 to the product, checked live on a fresh install (reconciliation after the cov-unit-7 NOTE): the welcome and the setup guidance are the first-time setup wizard (`openspec/specs/first-time-setup`) for an administrator and the getting-started tour (REQ-SETUP-012) for everyone else, not an empty-state panel on the Dashboard. The Dashboard itself shows its cards with zeros and each card's own empty text.
 
 #### Scenario DASH-009a: Fresh installation with no data
-- GIVEN Dossiq was just installed and no cases or case types exist
-- WHEN the user views the dashboard
-- THEN the system MUST display an empty state with:
-  - A friendly message explaining what Dossiq does (e.g., "Welcome to Dossiq - Case Management for Nextcloud")
-  - A call-to-action to create the first case type (for admins) or inform non-admins that the app needs configuration
-  - Helpful guidance or a link to documentation
-- AND all KPI cards MUST show "0" without errors
-- AND charts MUST either be hidden or show an empty state
+- GIVEN Dossiq was just installed and no cases exist
+- WHEN an administrator opens Dossiq
+- THEN the setup wizard MUST open on "Welcome" ("Set up Dossiq, step 1 of 5": Welcome, Example data, Organisation, Case types, Done), explaining what Dossiq does
+- AND every KPI card MUST show "0" without errors, and Cases by status and Cases by type MUST show no bar, only their footnote
+- AND the list cards MUST show their empty texts ("All cases active", "Follow a case to find it here", "Cases you open show up here")
 
 #### Scenario DASH-009b: Cases exist but user has no access
 - GIVEN cases exist but the current user has no RBAC access to any of them
 - WHEN the user views the dashboard
-- THEN the dashboard MUST show zero values and empty panels
-- AND the system SHOULD display a message such as "You have no cases assigned yet"
+- THEN the dashboard MUST show zero values and empty cards
+- AND the cards MUST say what is empty in their own words ("No open cases on your name", "You have no open tasks", "Nothing is waiting for your teams"); there is no separate page-level message
+- AND a first visit MUST offer the getting-started tour ("Welcome to Dossiq", step 1 of 6)
 
 #### Scenario DASH-009c: Admin empty state shows setup guidance
 - GIVEN Dossiq is freshly installed and the user is an admin
-- WHEN the admin views the dashboard
-- THEN the empty state MUST include a "Configure Case Types" button linking to admin settings
-- AND the guidance MUST explain the setup flow: create case type, add statuses, then create cases
+- WHEN the admin opens Dossiq
+- THEN the setup wizard MUST lead through example data, the organisation and the case types to switch on
+- AND after the wizard the case types MUST stay reachable under Advanced, Case types in the menu
 
-### REQ-DASH-010: Dashboard Refresh Behavior [MVP]
+### REQ-DASH-032: Dashboard Refresh Behavior [MVP]
+
+Renumbered 10 Dec 2026 from a second REQ-DASH-010, whose scenario ids clashed with REQ-DASH-010 Doorlooptijd Navigation Link (scenarios DASH-010a..e became DASH-032a..e).
 
 The dashboard MUST load data on mount and support manual refresh.
 
-#### Scenario DASH-010a: Dashboard loads data on mount
+#### Scenario DASH-032a: Dashboard loads data on mount
 - GIVEN the user navigates to the dashboard
 - WHEN the dashboard component mounts
 - THEN the system MUST fetch all dashboard data (KPI metrics, chart data, overdue list, my work items, activity feed) from the API using `Promise.allSettled` for resilient parallel fetching
 - AND the system MUST show loading skeletons or spinners while data is being fetched
 - AND the system MUST NOT display stale data from a previous session
 
-#### Scenario DASH-010b: Manual refresh button
+#### Scenario DASH-032b: Manual refresh button
 - GIVEN the user is viewing the dashboard
 - WHEN they click the refresh button
 - THEN the system MUST re-fetch all dashboard data from the API
 - AND the refresh button MUST show a spinning animation during the refresh
 - AND the data displayed MUST reflect the current state after refresh completes
 
-#### Scenario DASH-010c: API error during dashboard load
+#### Scenario DASH-032c: API error during dashboard load
 - GIVEN the OpenRegister API is temporarily unavailable
 - WHEN the user navigates to the dashboard
 - THEN the system MUST display an error message (e.g., "Unable to load dashboard data")
 - AND the system MUST provide a retry option
 - AND the system MUST NOT display partial or misleading data
 
-#### Scenario DASH-010d: Auto-refresh interval
+#### Scenario DASH-032d: Auto-refresh interval
 - GIVEN the user is viewing the dashboard
 - WHEN 5 minutes have elapsed since the last data load
 - THEN the system MUST automatically re-fetch dashboard data
 - AND the auto-refresh MUST NOT interrupt user interaction (no full-page reload)
 - AND the interval timer MUST be cleared when the component unmounts
 
-#### Scenario DASH-010e: Partial data load failure resilience
+#### Scenario DASH-032e: Partial data load failure resilience
 - GIVEN the cases API returns data but the activity API fails
 - WHEN the user views the dashboard
 - THEN the system MUST display the available data (KPI cards, charts)
@@ -400,44 +419,50 @@ The dashboard SHALL display the average processing time across completed cases.
 #### Scenario DASH-011a: Average processing time calculation
 - GIVEN 12 cases were completed this month with durations: 14, 16, 18, 20, 22, 15, 17, 19, 21, 13, 19, 22 days
 - WHEN the user views the dashboard
-- THEN the "Completed this month" KPI card MUST show the average duration as "avg 18 days"
+- THEN the "Completed this month" KPI card MUST show the average duration as "18 days on average", with one decimal where the mean has one (measured live 11 Dec 2026: "45.8 days on average")
 - AND the average MUST be calculated as the arithmetic mean of `endDate - startDate` for all cases completed in the current calendar month
 
 #### Scenario DASH-011b: No completed cases this month
 - GIVEN no cases have reached a final status in the current calendar month
 - WHEN the user views the dashboard
 - THEN the "Completed this month" KPI card MUST show "0"
-- AND the average sub-label MUST show "no data" or be omitted
+- AND the average sub-label MUST be omitted (DASH-001g)
 
 #### Scenario DASH-011c: Average processing time trend
 - GIVEN last month's average was 22 days and this month's is 18 days
 - WHEN the user views the KPI card
 - THEN the system MAY show a trend indicator (e.g., green down arrow indicating improvement)
+- Not built (11 Dec 2026): the card shows no trend; the month-by-month line is the Lead time page's "Average processing time per month"
 
 ### REQ-DASH-012: SLA Compliance Widget [V1]
 
 The dashboard SHALL display an SLA compliance metric showing the percentage of cases completed within their processing deadline.
 
+Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the tile is "Within deadline" / "met their deadline" in the simple profile and "SLA Compliance" in the full one, shown only to controllers, beheerders and admin (REQ-WRD-01). It counts this month's closed cases that carry a deadline, the same window as Completed this month, not the last 30 days. The per-case-type rates are on the Lead time page ("Within the norm per case type", "Compliance by case type"). The threshold colours of DASH-012a are the tile's `variantWhen` rules in both profiles (11 Dec 2026, live: 50% reads red). Still open: the warning on a case type below target (DASH-012b); the Lead time rows are drawn in one colour today.
+
 #### Scenario DASH-012a: SLA compliance percentage
-- GIVEN 50 cases were completed in the last 30 days
-- AND 42 of those were completed before their deadline
+- GIVEN 50 cases with a deadline were closed this month
+- AND 42 of those were closed on or before their deadline
 - WHEN the user views the dashboard
 - THEN the SLA widget MUST show "84% on time" (42/50)
 - AND the widget MUST use a green indicator for >= 80%, yellow for 60-79%, red for < 60%
+- AND a figure that is not there (No data) MUST carry no colour
 
 #### Scenario DASH-012b: SLA compliance by case type
 - GIVEN SLA compliance rates: Omgevingsvergunning 90%, Subsidieaanvraag 75%, Klacht 60%
-- WHEN the user views the SLA widget detail
+- WHEN the user opens the Lead time page from the tile
 - THEN the system SHOULD show per-case-type compliance rates
 - AND case types below target MUST be highlighted with a warning indicator
 
 #### Scenario DASH-012c: No completed cases for SLA
-- GIVEN no cases were completed in the last 30 days
+- GIVEN no case with a deadline was closed this month
 - WHEN the user views the SLA widget
-- THEN the system MUST show "No data" or "N/A"
+- THEN the system MUST show "No data" (`emptyText` on the tile, `slaCompliance` null)
 - AND the widget MUST NOT show 0% (which would be misleading)
 
 ### REQ-DASH-013: Workload Distribution [V1]
+
+**Relocated (reconciled 10 Dec 2026 after the cov-unit-7 NOTE):** the Dashboard carries no workload widget. The team's workload is the "Team today" side panel of the team queue view (`queue-team-today`, library `team-workload` over `GET /apps/dossiq/api/work-queue/workload`): open cases per handler against a capacity of 12, and My work's team chips. What that panel does not do yet stays open here: the overdue split per handler (DASH-013b) and an "Unassigned" bar (DASH-013a); the scenarios below remain the contract for those parts.
 
 The dashboard SHALL display how cases are distributed across team members to enable workload balancing.
 
@@ -465,48 +490,62 @@ The dashboard MUST follow a configurable grid layout using `CnDashboardPage` fro
 
 #### Scenario DASH-014a: Default layout structure
 - GIVEN the user views the dashboard for the first time
-- THEN the page MUST display the following sections in the default layout:
-  1. Header with quick action buttons (New Case, New Task, Refresh)
-  2. KPI cards row (4 cards: Open cases, Overdue, Completed this month, My tasks) each spanning 3 grid columns
-  3. Two-column layout below the KPI row:
-     - Left column (6 cols): Cases by Status chart, My Work preview
-     - Right column (6 cols): Overdue Cases panel, Recent Activity feed
-  4. Signalering row (3 equal columns, 4 cols each): Deadline Alerts, Task Due Reminders, Stalled Cases
+- THEN the page MUST display, in this order in the default layout:
+  1. A header with the New case action and the page Actions menu (Refresh, documentation)
+  2. A KPI row of five cards: Open cases and Overdue (3 columns each), Completed this month, My tasks and SLA compliance (2 columns each)
+  3. Cases by status and Cases by type, side by side (6 columns each)
+  4. Stalled cases, Cases you follow and Recently opened (4 columns each)
+  5. The domain rows below them (my complaints, milestone progress, advice figures and bottlenecks), each shown only where it has something to say
 - AND the layout MUST be responsive, collapsing to a single column on narrow viewports
+
+Amended 10 Dec 2026 to the shipped `Dashboard` page (`src/manifest.json`, reconciliation after the cov-unit-7 NOTE): the My Work preview, the Overdue Cases panel and the Recent Activity feed this scenario listed are superseded (REQ-DASH-005, -004, -006), and the Signalering row lives on as the Nextcloud dashboard widgets of REQ-DASH-015 and the simple profile's tiles (REQ-DASH-V1-001/002).
 
 #### Scenario DASH-014b: Navigation header
 - GIVEN the user is on the dashboard
-- THEN the navigation MUST include tabs or links for: Dashboard, Cases, Tasks, Decisions, My Work, and Settings (admin only)
-- AND the Dashboard tab MUST be visually marked as active
+- THEN the menu MUST hold Dashboard, My work and Queue; under Cases: All cases, Work board, Tasks and Objects; under Relations: Contacts and Organisations; and Help and guidance and Advanced at its foot, Advanced holding Personal settings, Case types, Attributes, Templates and the other settings, with Admin settings for an administrator only
+- AND there is no Decisions entry: a decision is reached from its case
+- AND the Dashboard entry MUST be marked as the current page (`aria-current="page"`)
 
-#### Scenario DASH-014c: Layout persistence
-- GIVEN the user rearranges widgets using the grid layout
-- WHEN the user returns to the dashboard later
-- THEN the system SHOULD persist the custom layout
-- AND the system MUST provide a "Reset layout" option to return to defaults
+Amended 11 Dec 2026 to the shipped simple profile (`src/menu-layout.simple.json`), checked live for an administrator and a handler.
+
+#### Scenario DASH-014c: One layout, the administrator's
+- GIVEN an administrator arranges the Dashboard's cards through buildiq
+- WHEN any reader opens the dashboard later
+- THEN they MUST see that arrangement
+- AND readers MUST NOT get an in-page Edit layout button, a personal arrangement or a "Reset layout" option
+
+Amended 11 Dec 2026 to the product: a page's layout is the administrator's and the same for every reader (Ruben, 18 Oct 2026; `_layoutNote` on the Dashboard page in `src/manifest.json`, `allowEdit` false, no `userLayout`). Arrangements readers saved before are no longer read.
 
 ### REQ-DASH-015: Nextcloud Dashboard Widgets [MVP]
 
-The system MUST register three Nextcloud-native dashboard widgets for display on the main Nextcloud dashboard.
+The system MUST register Nextcloud-native dashboard widgets for display on the main Nextcloud dashboard. Six ship (`lib/Dashboard/DashboardWidgetList.php`): Cases overview, My work, Deadline signals, Task reminders, Stalled cases and Start case.
+
+Amended 10 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the "My Tasks" widget is My work (the reader's open tasks and cases), and overdue cases are listed by Deadline signals (overdue above at-risk, REQ-DASH-V1-001), not by a widget of their own.
 
 #### Scenario DASH-015a: Cases Overview widget
 - GIVEN the user has Dossiq installed
 - WHEN the user views the main Nextcloud dashboard
-- THEN a "Cases Overview" widget MUST be available for selection
-- AND the widget MUST show open cases count and overdue count
-- AND clicking the widget MUST navigate to the Dossiq dashboard
+- THEN a "Cases overview" widget MUST be available for selection
+- AND the widget MUST list the reader's open cases, the nearest deadline first, each with its title and "#<case number>"
+- AND clicking a case MUST open that case in Dossiq, and "View all" MUST open All cases
 
-#### Scenario DASH-015b: My Tasks widget
-- GIVEN the user has tasks assigned in Dossiq
-- WHEN the My Tasks widget is displayed on the Nextcloud dashboard
-- THEN it MUST show the top 5 tasks with title, due date, and parent case reference
-- AND clicking a task MUST navigate to the task detail in Dossiq
+Amended 11 Dec 2026 to the product, checked live on Nextcloud 34 (`src/dashboardWidgetsApp.js`): the widget lists cases instead of showing counts; the counts are the in-app Dashboard's KPI cards.
 
-#### Scenario DASH-015c: Overdue Cases widget
-- GIVEN there are 3 overdue cases
-- WHEN the Overdue Cases widget is displayed on the Nextcloud dashboard
-- THEN it MUST list overdue cases with title, days overdue, and handler
+#### Scenario DASH-015b: My work widget
+- GIVEN the user has cases and tasks assigned in Dossiq
+- WHEN the My work widget is displayed on the Nextcloud dashboard
+- THEN it MUST summarise them as REQ-DASH-023 says: one row counting the open cases on their name and one counting their open tasks with how many are late and due today
+- AND each row and the "Go to My work" button MUST open the My work page
+
+Amended 11 Dec 2026: the widget is a summary, not a top-5 task list (REQ-DASH-023 is the contract, `tests/e2e/my-open-work-widget.spec.ts`); the tasks due within three days are listed by the Task reminders widget.
+
+#### Scenario DASH-015c: Overdue cases in the Deadline signals widget
+- GIVEN there are 5 overdue cases and 4 more due within three days
+- WHEN the Deadline signals widget is displayed on the Nextcloud dashboard
+- THEN it MUST list the overdue cases first, each with its title and "<n> days overdue", then the ones due today ("Due today") and within three days ("<n> days remaining"), at most ten
 - AND clicking a case MUST navigate to the case detail in Dossiq
+
+Checked live 11 Dec 2026. The handler is not shown on the row; that part of the earlier text is not built.
 
 ### Requirement: REQ-DASH-003 Cases by Type Chart [V1]
 

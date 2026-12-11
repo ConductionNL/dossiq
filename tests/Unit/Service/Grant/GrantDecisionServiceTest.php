@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
@@ -59,7 +61,7 @@ class GrantDecisionServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$core = new GrantService(settingsService: $settings, logger: $logger);
-		$this->service = new GrantDecisionService(settingsService: $settings, subsidyService: $core, userSession: $session, logger: $logger);
+		$this->service = new GrantDecisionService(settingsService: $settings, subsidyService: $core, userSession: $session, logger: $logger, moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()));
 	}//end setUp()
 
 	/**

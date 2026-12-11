@@ -258,7 +258,8 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 				settingsService: $this->settings,
 				subsidyService: new GrantService(settingsService: $this->settings, logger: $logger),
 				userSession: $users,
-				logger: $logger
+				logger: $logger,
+				moves: new \OCA\Dossiq\Service\Grant\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())
 			))->createDraft(requestId: 'request-1', payload: self::FORGED + ['grantedAmount' => 1000], sequence: 1),
 			'aanvraag' => (new GrantService(settingsService: $this->settings, logger: $logger))
 				->createAanvraag(payload: self::FORGED + ['subsidyScheme' => 'regeling-1']),

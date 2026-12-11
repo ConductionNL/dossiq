@@ -732,6 +732,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
                  non-fatal. Post-migration only: a fresh install has no Woo
                  cases. -->
             <step>OCA\Dossiq\Repair\BackfillDisclosurePublicationState</step>
+            <!-- procedures-are-configuration-dossiq T08 path 2: a grant decision
+                 stored before it carried its decision-document lifecycle status
+                 gets currentStatus (a signed draft is signed). Idempotent (app
+                 config key grant_decision_current_status_moved), non-fatal.
+                 Post-migration only: a fresh install has no grant decisions. -->
+            <step>OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus</step>
             <!-- R8 G3 (decision 182, Q-R8-1): a decision type the app ships
                  names its publication category in its register fragment; a
                  stored row from before the property existed gets it, so the
@@ -1004,6 +1010,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
               CreateDocumentReviews          marks existing assessed Woo documents in scope; a fresh install has none
               ReconcileCaseRecordGrants      grants the people on existing cases their private records; a fresh install has none
               BackfillDisclosurePublicationState shows the publication state on existing Woo cases; a fresh install has none
+              MoveDecisionStatusOntoCurrentStatus gives stored grant decisions their currentStatus; a fresh install has none
               CopyShippedPublicationCategories  copies a shipped category onto a stored decision type; a fresh install imports it with the row
               CopyShippedStatusPhases           copies a shipped phase onto a stored status type; a fresh install imports it with the row
               MigrateCaseTeamsToGroups          moves existing cases from a role to its group; a fresh install has none

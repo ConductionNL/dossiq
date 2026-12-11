@@ -109,9 +109,11 @@ describe('the stage', () => {
 		const calculation =
 			caseSchema.configuration['x-openregister-calculations'].statusRole
 		expect(calculation.materialise).toBe(true)
-		// No coalesce: a status without a role must leave the stage EMPTY, so
-		// the page degrades instead of pretending the case is in handling.
-		expect(calculation.expression).toEqual({ prop: '@ref.statusType.role' })
+		// Never another role: a status without a role must leave the stage
+		// EMPTY, so the page degrades instead of pretending the case is in
+		// handling. The empty-string fallback (#9446) clears the role a
+		// previous status left; a bare null would keep it.
+		expect(calculation.expression).toEqual({ coalesce: [{ prop: '@ref.statusType.role' }, ''] })
 		expect(caseSchema.properties.statusRole).toMatchObject({
 			type: 'string',
 			readOnly: true,
@@ -437,7 +439,7 @@ describe('the tabs', () => {
 		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference')
 		expect(sectionCards.map((id) => id.replace(/-card$/, ''))).toEqual(['case-related', 'case-sub-cases', 'case-objects', 'case-programme'])
 		// The object-type link is a link under the objects, as the board draws it.
-		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
+		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
 		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).

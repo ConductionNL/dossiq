@@ -112,6 +112,7 @@ class RepairStepRegistrationTest extends TestCase {
 		'CreateDocumentReviews' => 'marks existing assessed Woo documents in scope; a fresh install has no assessments',
 		'ReconcileCaseRecordGrants' => 'grants the people on existing cases their private records; a fresh install has none',
 		'BackfillDisclosurePublicationState' => 'shows the publication state on existing Woo cases; a fresh install has none',
+		'MoveDecisionStatusOntoCurrentStatus' => 'gives stored grant decisions their currentStatus; a fresh install has none',
 		'CopyShippedPublicationCategories' => 'copies a shipped category onto a stored decision type; a fresh install imports it with the row',
 		'CopyShippedStatusPhases' => 'copies a shipped phase onto a stored status type; a fresh install imports it with the row',
 		'MigrateCaseTeamsToGroups' => 'moves existing cases from an organisation role to its group; a fresh install has none',
