@@ -130,34 +130,76 @@ test.describe('a restricted tile is absent, and so is its figure', () => {
 			expect(payload).not.toHaveProperty('slaCompliance')
 		}
 	})
+})
 
+/**
+ * A group the SLA Compliance tile declares (`roles` in src/manifest.json). The
+ * server resolves a declared role against the groups that exist, so removing
+ * this one makes the declaration name a group nobody answers to, which is the
+ * state a renamed group leaves behind.
+ */
+const DECLARED_ROLE = 'beheerders'
+
+test.describe('a role that resolves to nothing hides the widget from everyone', () => {
+	// The admin: entitled to the tile through `admin` and `controllers`, so a
+	// hidden tile here is the unresolvable role at work, not a missing grant.
+	let members: string[] = []
+	let existed = false
+
+	test.beforeAll(async ({ playwright, baseURL }) => {
+		const admin = await provisioningContext(playwright, String(baseURL))
+		const res = await admin.get(`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}/users?format=json`)
+		existed = res.ok()
+		if (existed) {
+			members = (await res.json())?.ocs?.data?.users ?? []
+			const del = await admin.delete(`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}?format=json`)
+			expect(del.ok(), `delete group ${DECLARED_ROLE} -> ${del.status()}`).toBe(true)
+		}
+		await admin.dispose()
+	})
+
+	test.afterAll(async ({ playwright, baseURL }) => {
+		if (!existed) {
+			return
+		}
+		const admin = await provisioningContext(playwright, String(baseURL))
+		// Put the group back as it was, so the rest of the suite reads the
+		// instance it expects.
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: DECLARED_ROLE } })
+		for (const uid of members) {
+			await admin.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`, { form: { groupid: DECLARED_ROLE } })
+		}
+		await admin.dispose()
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
 	test('a renamed role hides the widget from everyone rather than showing it to everyone', async ({
 		page,
 	}) => {
 		trackDossiqErrors(page)
 		// The failure this closes is a configuration mistake becoming a
-		// disclosure: a group renamed under a declaration that still names the
-		// old one must NOT fall open. Driven here by serving the page a
-		// manifest whose declaration names a group nobody holds.
-		await page.route('**/manifest.json', async (route) => {
-			const response = await route.fetch()
-			const body = JSON.parse(await response.text())
-			for (const pageDef of body.pages ?? []) {
-				for (const widget of [
-					...(pageDef.config?.widgets ?? []),
-					...(pageDef.widgets ?? []),
-				]) {
-					if (Array.isArray(widget?.roles)) {
-						widget.roles = ['dossiq-teamleiders-renamed']
-					}
-				}
+		// disclosure: a declaration that names a group which no longer exists
+		// must NOT fall open. Driven on the server, by removing the group, so
+		// the payload is what is asserted and not a page fed a doctored manifest.
+		const payloads: Array<Record<string, unknown>> = []
+		page.on('response', async (response) => {
+			if (response.url().includes('/api/dashboard/kpis')) {
+				payloads.push(await response.json().catch(() => ({})))
 			}
-			await route.fulfill({ response, body: JSON.stringify(body) })
 		})
 
 		await page.goto(DASHBOARD_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
+		await expect
+			.poll(() => payloads.length, { timeout: 15_000 })
+			.toBeGreaterThan(0)
 
-		await expect(page.getByText(/SLA Compliance/i)).toHaveCount(0)
+		expect(payloads[0]).not.toHaveProperty('slaCompliance')
+		// The tile, in either menu profile: a grid item in the full one, a card
+		// of the KPI row in the simple one. (The simple page's info line names
+		// "Within deadline" in prose, so the text alone is not the tile.)
+		await expect(page.locator('.grid-stack-item[aria-label="kpi-sla-compliance"], [widgetid="kpi-sla-compliance"]')).toHaveCount(0)
+		// The rest of the KPI row stays.
+		await expect(page.getByText(/Open Cases/i).first()).toBeVisible()
 	})
 })
