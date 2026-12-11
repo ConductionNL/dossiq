@@ -386,4 +386,32 @@ test.describe('party pages as the board draws them', () => {
 		await expect(link).toHaveText(/^\s*(Cases on the map|Zaken op de kaart)\s*$/)
 		await expect(link.locator('> .material-design-icon').first()).toHaveClass(/map-marker/)
 	})
+
+	// @e2e party-pages::dqcontact-cards-rule-above-their-first-row
+	test('the Cases and latest contact moments cards draw a hairline above their first row', async ({ page }) => {
+		await openParty(page, 'contacts', ids.sanne)
+		for (const widget of ['contact-open-cases', 'contact-latest-moments']) {
+			const first = overviewCard(page, widget).getByTestId('cn-record-list-item').first()
+			await expect(first).toBeVisible()
+			const rule = await first.evaluate((el) => {
+				const s = getComputedStyle(el)
+				return { width: s.borderTopWidth, style: s.borderTopStyle }
+			})
+			expect(rule, `${widget}: a hairline above the first row`).toEqual({ width: '1px', style: 'solid' })
+		}
+	})
+
+	// @e2e party-pages::dqorganisation-lopende-zaken
+	test('the organisation\'s open case side card starts its case 10px under the title, with no rule', async ({ page }) => {
+		await openParty(page, 'organisations', ids.oneCaseOrg)
+		const side = page.getByTestId('cn-detail-page-side-side-open-case')
+		await expect(side.locator('.cn-widget-wrapper__title')).toHaveText(/^(Ongoing cases|Lopende zaken)$/)
+		const item = side.getByTestId('cn-record-list-item').filter({ hasText: cases.org.title })
+		await expect(item).toHaveCount(1)
+		await expect(side.locator('.cn-record-list')).toHaveClass(/cn-record-list--stacked/)
+		const title = (await side.locator('.cn-widget-wrapper__title').boundingBox())!
+		const row = (await item.boundingBox())!
+		expect(Math.abs(row.y - (title.y + title.height) - 10), 'the case starts 10px under the title').toBeLessThan(1)
+		expect(await item.evaluate((el) => getComputedStyle(el).borderTopWidth), 'no hairline above the row').toBe('0px')
+	})
 })
