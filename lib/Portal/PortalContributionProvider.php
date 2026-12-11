@@ -223,6 +223,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
 		// Written by a person, never an OIN; empty leaves the part out.
 		'organisationPublicName',
+		// WHICH KIND OF CASE, as the head line over the open case ends it
+		// (board rijkshuisstijl/PtCase: "... · zaaknummer MVZ-2026-1187 ·
+		// Woo-verzoek"). The case type's title, copied onto the case at save.
+		'caseTypeName',
 		// THE CASE'S OWN FACTS its case type shows the resident (property
 		// definitions with portalVisible), as {label, labels, value, render}
 		// (board rijkshuisstijl/PtCase 'Uw verzoek': Onderwerp, Periode).

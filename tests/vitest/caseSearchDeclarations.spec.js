@@ -121,6 +121,9 @@ const SILENT = [
 	// dossiq on every save when the team opts in, `visible: false`, a portal
 	// line and never a desk filter, like the team's public name above.
 	'assigneePublicName',
+	// The case type's title copied onto the case for the portal's head line
+	// (case-type-name): a desk filters by caseType itself, never by this copy.
+	'caseTypeName',
 	// The earlier Woo request this one started from: a reference the draft search
 	// plan is copied from, `visible: false`, never a filter (woo-request-corpus-collection).
 	'wooStartFrom',

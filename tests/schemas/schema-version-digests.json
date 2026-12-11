@@ -2051,6 +2051,10 @@
         "version": "1.49.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-type-name.json::case": {
+        "version": "1.96.0",
+        "digest": "b50e0a4a871954465cd5920ccd1d3bfc5277b38c2b48f307d16487e656133751"
+    },
     "lib/Settings/register.d/99-case-type-next-step.json::caseType": {
         "version": "1.31.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
