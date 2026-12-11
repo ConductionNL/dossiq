@@ -958,6 +958,8 @@ to visible.
 - **WHEN** any reader opens the page
 - **THEN** the widget SHALL NOT be rendered
 
+Proven on the server since 11 Dec 2026: the e2e removes the `beheerders` group the SLA Compliance tile declares and, as the administrator (who holds its other roles), finds `slaCompliance` absent from the kpis payload and the tile gone in both menu profiles, then restores the group and its members. It used to feed the page a doctored manifest as a case handler, who never sees the tile, so it could not fail.
+
 #### Scenario: an administrator is told
 
 - **GIVEN** a widget with an unresolvable role
