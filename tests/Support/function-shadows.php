@@ -84,6 +84,17 @@ namespace OCA\Dossiq\Service {
 	function is_file(...$args): bool {
 		return FunctionShadow::call('is_file', $args);
 	}//end is_file()
+
+	/**
+	 * Shadow of tempnam().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function tempnam(...$args): string|false {
+		return FunctionShadow::call('tempnam', $args);
+	}//end tempnam()
 }
 
 namespace OCA\Dossiq\Service\CaseDocuments {
@@ -152,6 +163,22 @@ namespace OCA\Dossiq\Service\DecisionDocument {
 }
 
 namespace OCA\Dossiq\Service\Flow {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
+namespace OCA\Dossiq\Service\Inspection {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
 
