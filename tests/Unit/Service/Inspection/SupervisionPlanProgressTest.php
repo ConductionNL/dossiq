@@ -150,6 +150,22 @@ class SupervisionPlanProgressTest extends TestCase {
 	}//end testTheQuartersFollowTheScheduledDate()
 
 	/**
+	 * A scheduled date whose month is not a month (00, 13) places the inspection in no quarter.
+	 *
+	 * @return void
+	 */
+	public function testAMonthOutOfRangeIsInNoQuarter(): void {
+		$inspections = [
+			['planCategory' => 'hos', 'scheduledAt' => '2026-13-01', 'status' => 'planned'],
+			['planCategory' => 'hos', 'scheduledAt' => '2026-00-10', 'status' => 'planned'],
+		];
+
+		$quarters = $this->measure(inspections: $inspections)['quarters'];
+
+		$this->assertSame(expected: [0, 0, 0, 0], actual: array_column($quarters, 'scheduled'));
+	}//end testAMonthOutOfRangeIsInNoQuarter()
+
+	/**
 	 * Demand is objects times visits rounded up per profile, in hours by the category's hours per inspection.
 	 *
 	 * @return void
