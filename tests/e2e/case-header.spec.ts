@@ -34,6 +34,7 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
+import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /**
@@ -110,9 +111,19 @@ test.describe('Case header — identity, trail and tab order', () => {
 	/** The case with neither a status record nor a deadline. */
 	let bareCaseId = ''
 
+	/** The structure profile the instance had before this spec pinned it. */
+	let menuBefore: 'full' | 'simple' = 'simple'
+
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
+
+		// The identity tiles and the five-tab strip are what the FULL profile
+		// draws (the suite's baseline, `ci-seed.sh`). A fresh instance gets the
+		// simple one, which puts the number in the trail and the type in a chip
+		// and has no tile row, so without the pin this spec reads a layout it
+		// was not written for and goes red on a correct page.
+		menuBefore = await pinMenuStructure(api, token, 'full')
 
 		// A throwaway state machine gives this spec a status type it OWNS, so
 		// the badge assertion reads a name this spec wrote rather than whatever
@@ -175,7 +186,13 @@ test.describe('Case header — identity, trail and tab order', () => {
 		await api.dispose()
 	})
 
-	// No afterAll. The `case` schema is archival, so a user-driven DELETE is
+	test.afterAll(async ({ playwright, baseURL }) => {
+		const api = await playwright.request.newContext({ baseURL })
+		await saveMenuStructure(api, await getRequestToken(api), menuBefore)
+		await api.dispose()
+	})
+
+	// No case cleanup. The `case` schema is archival, so a user-driven DELETE is
 	// refused with 403 by design, and deleting the case TYPE out from under an
 	// undeletable case leaves every reader of it resolving a dangling
 	// reference. A fixture that cannot clean up after itself breaks its
@@ -363,11 +380,12 @@ test.describe('Case header — identity, trail and tab order', () => {
 
 		expect(labels).toHaveLength(WORK_TABS.length)
 		labels.forEach((label, index) => expect(label).toMatch(WORK_TABS[index]))
-		// The other panels wait under the strip's Actions menu: a board strip
-		// lists its overflow tabs there (DqCaseMore), not under a More button.
-		const actions = strip.getByRole('button', { name: /^(Actions|Acties)$/ })
-		await expect(actions).toBeVisible()
-		await actions.click()
+		// The other panels wait under the strip's own "More tabs" control
+		// beside the Actions menu (DqCaseMore; the manifest sets
+		// `overflowMenu: "separate"`), so the Actions menu holds only acts.
+		const more = strip.getByRole('button', { name: /^(More tabs|Meer tabbladen)$/ })
+		await expect(more).toBeVisible()
+		await more.click()
 		await expect(
 			page.getByRole('menuitem', { name: /^(Notes|Notities)\b/ }),
 		).toBeVisible({ timeout: 10_000 })
