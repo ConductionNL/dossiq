@@ -34,10 +34,10 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
 import {
+	cleanupFlowTasks,
 	cleanupRunObjects,
 	createObject,
 	FIXTURE_SCHEMAS,
-	FLOW_TASKS_BASE,
 	getRequestToken,
 	objectId,
 	RUN_PREFIX,
@@ -52,7 +52,9 @@ const LAYOUT_API = '/ocs/v2.php/apps/dashboard/api/v3/layout?format=json'
 const DEADLINES = 'procest_deadline_alerts_widget'
 const REMINDERS = 'procest_task_reminders_widget'
 
-const HANDLER = 'e2e-signals-handler'
+// A fresh account per run: tasks are cancelled, not erased, so a fixed
+// account would carry an earlier run's tasks into this one's list.
+const HANDLER = `e2e-signals-${RUN_PREFIX.toLowerCase().replace(/[^a-z0-9]/g, '')}`
 const PASSWORD = 'e2e-Signals-handler-2026!'
 
 const CASE_TYPE = `${RUN_PREFIX} Signaalvolgorde`
@@ -84,7 +86,6 @@ const TASKS: SeededTask[] = [
 
 let api: APIRequestContext
 let token: string
-const seededTasks: string[] = []
 
 /**
  * A day `offset` days from today, in UTC.
@@ -112,11 +113,23 @@ function panel(page: Page, title: string): Locator {
 /**
  * The titles a widget's list draws, top to bottom.
  *
- * @param list The widget's list.
- * @return The row titles.
+ * @param list   The widget's list.
+ * @param titles Every title this spec seeded, to name each row by.
+ * @return The row titles, a row nothing seeded by its whole text.
  */
-async function rowTitles(list: Locator): Promise<string[]> {
-	return (await list.getByRole('row').locator('.cn-cell--strong').allInnerTexts()).map((text) => text.trim())
+async function rowTitles(list: Locator, titles: string[]): Promise<string[]> {
+	const rows = await bodyRows(list).allInnerTexts()
+	return rows.map((text) => titles.find((title) => text.includes(title)) ?? text.trim())
+}
+
+/**
+ * A widget list's drawn rows, without its header row.
+ *
+ * @param list The widget's list.
+ * @return The rows.
+ */
+function bodyRows(list: Locator): Locator {
+	return list.locator('tbody').getByRole('row')
 }
 
 /**
@@ -174,13 +187,13 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		// Every task hangs off the handler's nearest late case.
 		const parent = CASES.find((seeded) => seeded.offset === -1) as SeededCase
 		for (const task of TASKS) {
-			seededTasks.push(await seedFlowTask(api, token, {
+			await seedFlowTask(api, token, {
 				title: task.title,
 				objectUuid: parent.id,
 				assignee: HANDLER,
 				priority: task.priority,
 				dueAt: `${day(task.offset)}T12:00:00Z`,
-			}))
+			})
 		}
 
 		// The handler's own Dashboard layout, written as the handler. Basic auth
@@ -206,9 +219,7 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 
 	test.afterAll(async () => {
 		await handlerPage?.context().close()
-		for (const uuid of seededTasks) {
-			await api.delete(`${FLOW_TASKS_BASE}/${uuid}`, { headers: { requesttoken: token, 'OCS-APIRequest': 'true' } })
-		}
+		await cleanupFlowTasks(api, token)
 		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
 		await api.dispose()
 	})
@@ -218,17 +229,20 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		const page = handlerPage
 		const deadlines = panel(page, 'Deadline signals')
 		const list = deadlines.getByTestId('cn-nc-dashboard-list')
-		await expect(list.getByRole('row').first()).toBeVisible({ timeout: 60_000 })
+		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 
 		const expected = CASES.filter((seeded) => seeded.due !== '').sort((a, b) => a.offset - b.offset)
-		await expect.poll(() => rowTitles(list), { timeout: 30_000 }).toEqual(expected.map((seeded) => seeded.title))
+		await expect.poll(() => rowTitles(list, CASES.map((seeded) => seeded.title)), { timeout: 30_000 }).toEqual(expected.map((seeded) => seeded.title))
 
 		const red = await errorColour(page)
 		for (const seeded of expected) {
-			const row = list.getByRole('row').filter({ hasText: seeded.title })
+			const row = bodyRows(list).filter({ hasText: seeded.title })
 			// Board DqNextcloudDashboard: "#number · case type" under the title,
-			// how late or near in words at the end.
-			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(`#${seeded.identifier} · ${CASE_TYPE}`)
+			// how late or near in words at the end. The handler is in no dossiq
+			// group and so reads no case type: the line holds the number alone.
+			// The case type beside it is asserted for the administrator in
+			// nc-dashboard-signal-widgets.spec.ts.
+			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(new RegExp(`^#${seeded.identifier}(\\s·\\s${CASE_TYPE})?$`))
 			await expect(row).toContainText(seeded.due)
 			const words = row.getByText(seeded.due, { exact: true })
 			if (seeded.offset < 0) {
@@ -247,15 +261,15 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		const page = handlerPage
 		const reminders = panel(page, 'Task reminders')
 		const list = reminders.getByTestId('cn-nc-dashboard-list')
-		await expect(list.getByRole('row').first()).toBeVisible({ timeout: 60_000 })
+		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 
 		const parent = CASES.find((seeded) => seeded.offset === -1) as SeededCase
 		const expected = TASKS.filter((task) => task.due !== '').sort((a, b) => a.offset - b.offset)
-		await expect.poll(() => rowTitles(list), { timeout: 30_000 }).toEqual(expected.map((task) => task.title))
+		await expect.poll(() => rowTitles(list, TASKS.map((task) => task.title)), { timeout: 30_000 }).toEqual(expected.map((task) => task.title))
 
 		const red = await errorColour(page)
 		for (const task of expected) {
-			const row = list.getByRole('row').filter({ hasText: task.title })
+			const row = bodyRows(list).filter({ hasText: task.title })
 			// Board DqNextcloudDashboard: "Case number · priority" under the title.
 			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(`Case ${parent.identifier} · ${task.label}`)
 			const words = row.getByText(task.due, { exact: true })
