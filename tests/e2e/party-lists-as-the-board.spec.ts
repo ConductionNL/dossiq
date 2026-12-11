@@ -35,14 +35,18 @@ import {
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 /** An organisation with one open case: its count is a pill. */
-const WITH_CASE = `${RUN_PREFIX} Buurtvereniging Oost`
+const WITH_CASE = `Buurtvereniging Oost ${RUN_PREFIX}`
 /** An organisation without cases: its count is the muted zero label. */
-const WITHOUT_CASE = `${RUN_PREFIX} Sportclub Zuiddrecht`
+const WITHOUT_CASE = `Sportclub Zuiddrecht ${RUN_PREFIX}`
 /** A trade name longer than the name column, which must wrap, not clip. */
-const LONG_NAME = `${RUN_PREFIX} Aannemersbedrijf Van Wijk en Zonen Bouw- en Renovatiewerken B.V.`
-/** Fillers, so the prefix search alone holds more than one page. */
-const FILLERS = ['Bakkerij Noord', 'Kapsalon West', 'Garage Zuid', 'Drukkerij Centrum', 'Bloemist Plein', 'Slagerij Markt']
-	.map((name) => `${RUN_PREFIX} ${name}`)
+const LONG_NAME = `Aannemersbedrijf Van Wijk en Zonen Bouw- en Renovatiewerken B.V. ${RUN_PREFIX}`
+/**
+ * Fillers, so the prefix search alone holds more than one page. They sort
+ * after the three rows above (the list sorts on the name), so those three are
+ * on page one and the last filler alone is on page two.
+ */
+const FILLERS = ['Tandarts Noord', 'Uitvaart West', 'Vishandel Zuid', 'Wasserette Centrum', 'Zadelmakerij Plein', 'Zonwering Markt']
+	.map((name) => `${name} ${RUN_PREFIX}`)
 
 /** A resident whose data is protected (indicatieGeheim). */
 const PROTECTED = { name: `Bram Smit ${RUN_PREFIX}`, bsn: '999982011' }
@@ -50,9 +54,9 @@ const PROTECTED = { name: `Bram Smit ${RUN_PREFIX}`, bsn: '999982011' }
 const PLAIN = { name: `Henk Bakker ${RUN_PREFIX}`, bsn: '999982023' }
 
 /** The board's zero label, in either language. */
-const ZERO_LABEL = /^(None|Geen)$/
+const ZERO_LABEL = /^\s*(None|Geen)\s*$/
 /** The board's protection pill, in either language. */
-const PROTECTED_LABEL = /^(Data protection|Geheimhouding)$/
+const PROTECTED_LABEL = /^\s*(Data protection|Geheimhouding)\s*$/
 
 let api: APIRequestContext
 let token = ''
@@ -109,7 +113,9 @@ async function openList(page: Page, path: string, expectRows: number): Promise<v
 	await dismissSupportDialog(page)
 	const rows = page.getByTestId('cn-object-row')
 	await expect(rows.first()).toBeVisible({ timeout: 30_000 })
-	await page.getByRole('searchbox').or(page.locator('input[type="search"]')).first().fill(RUN_PREFIX)
+	// The list's own search box (the header's contacts menu has a hidden one).
+	await page.locator('#app-content-vue, #app-content, main').first()
+		.getByPlaceholder(/^(Search by|Zoek op)/).first().fill(RUN_PREFIX)
 	await expect(rows.filter({ hasNotText: RUN_PREFIX })).toHaveCount(0, { timeout: 20_000 })
 	await expect(rows).toHaveCount(expectRows, { timeout: 20_000 })
 }
@@ -143,7 +149,9 @@ async function cell(page: Page, r: Locator, label: RegExp): Promise<Locator> {
 }
 
 test.describe('party lists as the board draws them', () => {
-	test.setTimeout(180_000)
+	test.setTimeout(120_000)
+	// The boards are drawn at 1440 wide.
+	test.use({ viewport: { width: 1440, height: 1000 } })
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
@@ -201,7 +209,10 @@ test.describe('party lists as the board draws them', () => {
 		// Nine seeded rows match the search: the ninth is on page two.
 		await expect(page.getByText(/^8 (of|van) 9$/)).toBeVisible()
 		await page.getByRole('button', { name: /^(Next|Volgende)$/ }).click()
-		await expect(page.getByTestId('cn-object-row')).toHaveCount(1, { timeout: 20_000 })
+		// Page two is the search's ninth row, not the unfiltered list's page two.
+		const rows = page.getByTestId('cn-object-row')
+		await expect(rows).toHaveCount(1, { timeout: 20_000 })
+		await expect(rows).toContainText(FILLERS[FILLERS.length - 1])
 	})
 
 	// @e2e party-pages::dqorganisations-long-name-and-no-cases
@@ -227,7 +238,7 @@ test.describe('party lists as the board draws them', () => {
 		const counted = await cell(page, row(page, WITH_CASE), /^(Ongoing cases|Lopende zaken)$/)
 		await expect(counted).toHaveText('1', { timeout: 20_000 })
 		await expect(counted.getByTestId('cn-cell-zero')).toHaveCount(0)
-		const pill = counted.locator('span').filter({ hasText: /^1$/ }).last()
+		const pill = counted.locator('*').filter({ hasText: /^\s*1\s*$/ }).last()
 		const pillStyle = await pill.evaluate((el) => {
 			// The painted pill is the nearest ancestor with a background.
 			let n: HTMLElement | null = el as HTMLElement
@@ -313,13 +324,16 @@ test.describe('party lists as the board draws them', () => {
 		const bsnHead = /^BSN$/
 		const prot = await cell(page, row(page, PROTECTED.name), bsnHead)
 		await expect(prot).toContainText(`*****${PROTECTED.bsn.slice(-4)}`)
-		await expect(prot.getByText(PROTECTED_LABEL)).toBeVisible()
+		await expect(prot.getByTestId('cn-cell-pill')).toHaveText(PROTECTED_LABEL)
+		const pillBox = await prot.getByTestId('cn-cell-pill').boundingBox()
+		const bsnBox = await prot.getByText(`*****${PROTECTED.bsn.slice(-4)}`).boundingBox()
+		expect(pillBox!.x, 'the pill follows the BSN').toBeGreaterThan(bsnBox!.x)
 		// In full: the cell wraps rather than cutting the pill off.
 		expect(await prot.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 
 		const plain = await cell(page, row(page, PLAIN.name), bsnHead)
 		await expect(plain).toContainText(`*****${PLAIN.bsn.slice(-4)}`)
-		await expect(plain.getByText(PROTECTED_LABEL)).toHaveCount(0)
+		await expect(plain.getByTestId('cn-cell-pill')).toHaveCount(0)
 	})
 
 	// @e2e party-pages::dqcontacts-address-under-the-name
