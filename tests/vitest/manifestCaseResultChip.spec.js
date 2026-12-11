@@ -30,7 +30,11 @@ describe('the case result chip', () => {
 	})
 
 	it('shows only on a case at a final status', () => {
-		expect(chip.visibleWhen).toEqual({ field: 'isFinalStatus', op: 'eq', value: true })
+		expect(chip.visibleWhen).toEqual({
+			field: 'isFinalStatus',
+			op: 'eq',
+			value: true,
+		})
 	})
 
 	it('is not dropped by the simple profile', () => {
