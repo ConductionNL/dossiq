@@ -19480,10 +19480,9 @@
 						"type": "tabs",
 						"title": "Panels",
 						"icon": "ViewDashboard",
-						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn.",
+						"_note": "The board's tab strip (DqContact, DqOrganisation): Overview, Cases, Contact moments, Files. Overview is a stack (`widgetIds`): the record's card, its cases and its latest contact moments, as the canonical relation page (nextcloud-vue screens-relation-pages). The history is the sidebar's own tab, which the board draws as a fifth tab; the board's Tickets tab has no data behind it in dossiq (no ticket schema), so it is not drawn. On the organisation page the strip is the board's six tabs whatever their counts (party-pages: an organisation's contact persons have their own tab), so there is no hideEmpty; the register tabs (Establishments, Officers, Beneficial owners) are not on the board and show only when the register holds rows, after Files, so a narrow strip moves them under More first.",
 						"content": {
 							"ariaLabel": "Details",
-							"hideEmpty": true,
 							"tabs": [
 								{
 									"widgetIds": [
@@ -19498,21 +19497,6 @@
 										"org-beneficial-owners"
 									],
 									"label": "Overview"
-								},
-								{
-									"widgetId": "org-establishments",
-									"label": "Establishments",
-									"countField": "establishments"
-								},
-								{
-									"widgetId": "org-officers",
-									"label": "Officers",
-									"countField": "officers"
-								},
-								{
-									"widgetId": "org-beneficial-owners",
-									"label": "Beneficial owners",
-									"countField": "beneficialOwners"
 								},
 								{
 									"widgetId": "contact-cases",
@@ -19547,6 +19531,24 @@
 								{
 									"widgetId": "contact-documents",
 									"label": "Files"
+								},
+								{
+									"widgetId": "org-establishments",
+									"label": "Establishments",
+									"countField": "establishments",
+									"visibleWhen": { "field": "establishments", "op": "notEmpty" }
+								},
+								{
+									"widgetId": "org-officers",
+									"label": "Officers",
+									"countField": "officers",
+									"visibleWhen": { "field": "officers", "op": "notEmpty" }
+								},
+								{
+									"widgetId": "org-beneficial-owners",
+									"label": "Beneficial owners",
+									"countField": "beneficialOwners",
+									"visibleWhen": { "field": "beneficialOwners", "op": "notEmpty" }
 								},
 								{
 									"widgetId": "contact-history",
