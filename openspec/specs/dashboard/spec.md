@@ -438,7 +438,7 @@ The dashboard SHALL display the average processing time across completed cases.
 
 The dashboard SHALL display an SLA compliance metric showing the percentage of cases completed within their processing deadline.
 
-Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the tile is "Within deadline" / "met their deadline" in the simple profile and "SLA Compliance" in the full one, shown only to controllers, beheerders and admin (REQ-WRD-01). It counts this month's closed cases that carry a deadline, the same window as Completed this month, not the last 30 days. The per-case-type rates are on the Lead time page ("Within the norm per case type", "Compliance by case type"). Still open: the green/yellow/red threshold colours (DASH-012a) and the warning on a case type below target (DASH-012b); the tile and the rows are drawn in one colour today.
+Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the tile is "Within deadline" / "met their deadline" in the simple profile and "SLA Compliance" in the full one, shown only to controllers, beheerders and admin (REQ-WRD-01). It counts this month's closed cases that carry a deadline, the same window as Completed this month, not the last 30 days. The per-case-type rates are on the Lead time page ("Within the norm per case type", "Compliance by case type"). The threshold colours of DASH-012a are the tile's `variantWhen` rules in both profiles (11 Dec 2026, live: 50% reads red). Still open: the warning on a case type below target (DASH-012b); the Lead time rows are drawn in one colour today.
 
 #### Scenario DASH-012a: SLA compliance percentage
 - GIVEN 50 cases with a deadline were closed this month
@@ -446,6 +446,7 @@ Checked live 11 Dec 2026 (reconciliation after the cov-unit-7 NOTE): the tile is
 - WHEN the user views the dashboard
 - THEN the SLA widget MUST show "84% on time" (42/50)
 - AND the widget MUST use a green indicator for >= 80%, yellow for 60-79%, red for < 60%
+- AND a figure that is not there (No data) MUST carry no colour
 
 #### Scenario DASH-012b: SLA compliance by case type
 - GIVEN SLA compliance rates: Omgevingsvergunning 90%, Subsidieaanvraag 75%, Klacht 60%
