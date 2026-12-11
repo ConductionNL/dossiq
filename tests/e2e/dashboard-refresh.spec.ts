@@ -70,7 +70,7 @@ test.describe('Refresh on the Dashboard', () => {
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-032b-manual-refresh-button
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-032b-manual-refresh
 	test('a case opened after the page loaded is counted once the reader presses Refresh, in place', async ({ page }) => {
 		await page.goto(DASHBOARD_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
