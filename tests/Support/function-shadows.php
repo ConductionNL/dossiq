@@ -97,6 +97,22 @@ namespace OCA\Dossiq\Service {
 	}//end tempnam()
 }
 
+namespace OCA\Dossiq\Service\Access {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+}
+
 namespace OCA\Dossiq\Service\CaseDocuments {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
@@ -289,6 +305,17 @@ namespace OCA\Dossiq\Service\Settings {
 	function function_exists(...$args): bool {
 		return FunctionShadow::call('function_exists', $args);
 	}//end function_exists()
+
+	/**
+	 * Shadow of glob().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return array<int, string>|false
+	 */
+	function glob(...$args): array|false {
+		return FunctionShadow::call('glob', $args);
+	}//end glob()
 }
 
 namespace OCA\Dossiq\Service\Task {
