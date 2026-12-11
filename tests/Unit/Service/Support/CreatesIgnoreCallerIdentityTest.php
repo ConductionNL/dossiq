@@ -252,7 +252,7 @@ class CreatesIgnoreCallerIdentityTest extends TestCase {
 		match ($path) {
 			'appointment' => $this->appointments()->bookAppointment(caseId: 'case-1', data: self::FORGED + ['start' => '2026-11-10T10:00:00+01:00']),
 			'consultation' => $this->consultations()->createConsultation(data: self::FORGED + ['parentCase' => 'case-1', 'adviceAuthority' => 'milieu', 'questionFormulation' => 'Q']),
-			'decision' => (new DecisionService($this->settings, $users, $this->createMock(GuardedMove::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator()))
+			'decision' => (new DecisionService($this->settings, $users, $this->createMock(GuardedMove::class), $logger, $this->createMock(BezwaarDecisionDelegationService::class), new DecisionValidator(), new \OCA\Dossiq\Service\Objection\DecisionStatusMoves(lifecycle: \OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle::make())))
 				->draft(objectionId: 'objection-1', payload: self::FORGED + ['dispositionType' => 'dismissed', 'reasoning' => 'R', 'legalBasis' => 'Awb 7:11']),
 			'beschikking' => (new GrantDecisionService(
 				settingsService: $this->settings,
