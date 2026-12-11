@@ -383,5 +383,6 @@ class PublicationServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'refused', actual: $result['delivery']['status']);
 		$this->assertSame(expected: 'integriq_not_installed', actual: $result['delivery']['reason']);
+		$this->assertSame(expected: ['status', 'reason', 'requestedAt'], actual: array_keys($result['delivery']));
 	}//end testPublishRecordsRefusalWhenIntegriqIsAbsent()
 }//end class
