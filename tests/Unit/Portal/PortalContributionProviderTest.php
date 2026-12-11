@@ -1528,6 +1528,12 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		foreach ($cases['detail']['fields'] as $field) {
+			// A field of facts carries a label on every fact (the case type's
+			// property titles), so the field itself has none.
+			if (($cases['fieldConfigs'][$field]['format'] ?? '') === 'facts') {
+				continue;
+			}
+
 			$this->assertArrayHasKey(key: $field, array: $labels, message: $field . ' would read under its key as words');
 			$this->assertNotSame(expected: '', actual: trim($labels[$field]), message: $field . ' has an empty label');
 		}

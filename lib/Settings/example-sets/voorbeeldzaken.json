@@ -358,6 +358,20 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "verzoekerEmail"
 					}
+				},
+				"veld-periodeVan": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "periodeVan"
+					}
+				},
+				"veld-periodeTot": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "periodeTot"
+					}
 				}
 			},
 			"data": {
@@ -403,6 +417,16 @@
 						"propertyDefinition": "{{lookup:veld-verzoekerEmail}}",
 						"name": "verzoekerEmail",
 						"value": "{{cast:esther.email}}"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-periodeVan}}",
+						"name": "periodeVan",
+						"value": "2025-01-01"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-periodeTot}}",
+						"name": "periodeTot",
+						"value": "2026-11-01"
 					}
 				],
 				"tags": [
