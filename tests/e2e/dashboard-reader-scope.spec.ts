@@ -40,6 +40,12 @@ const CASE_LIST = '/index.php/apps/openregister/api/objects/dossiq/case?_limit=5
 const HANDLER = 'e2e-scope-jan'
 const PASSWORD = 'e2e-Scope-jan-2026!'
 
+// A controller: the SLA Compliance tile's role (kpi-sla-compliance `roles`),
+// who may read no case either.
+const CONTROLLER = 'e2e-scope-carla'
+const CONTROLLER_PASSWORD = 'e2e-Scope-carla-2026!'
+const CONTROLLERS = 'controllers'
+
 const ADMINS_CASE = `${RUN_PREFIX} Zaak van een ander`
 const JANS_CASE = `${RUN_PREFIX} Te late zaak voor Jan`
 
@@ -86,6 +92,19 @@ test.describe('the Dashboard counts what its reader may read', () => {
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', HANDLER, PASSWORD)
+		await ensureUser(provisioning, '', CONTROLLER, CONTROLLER_PASSWORD)
+		// 102 (the group exists) is as good as 100 (created).
+		const group = await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
+			headers: { 'OCS-APIRequest': 'true' },
+			form: { groupid: CONTROLLERS },
+		})
+		const groupStatus = Number((await group.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		expect([100, 200, 102], `creating group ${CONTROLLERS}: OCS ${groupStatus}`).toContain(groupStatus)
+		const member = await provisioning.post(`/ocs/v2.php/cloud/users/${CONTROLLER}/groups?format=json`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			form: { groupid: CONTROLLERS },
+		})
+		expect(member.ok(), `adding ${CONTROLLER} to ${CONTROLLERS}: ${member.status()}`).toBeTruthy()
 		await provisioning.dispose()
 
 		api = await playwright.request.newContext({ baseURL })
@@ -152,6 +171,24 @@ test.describe('the Dashboard counts what its reader may read', () => {
 		const body = await listed.json()
 		const titles = (body.results ?? []).map((item: Record<string, unknown>) => item.title)
 		expect(titles).toEqual([JANS_CASE])
+		await context.close()
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-012c-no-completed-cases-for-sla
+	test('a controller with no case closed this month reads No data on SLA Compliance, never 0%', async ({ browser, baseURL }) => {
+		const statePath = storageStatePath(CONTROLLER)
+		await captureStorageState(browser, { baseURL: String(baseURL), user: CONTROLLER, password: CONTROLLER_PASSWORD, statePath })
+		const context = await browser.newContext({ baseURL, storageState: statePath, viewport: { width: 1440, height: 1000 } })
+		const page = await context.newPage()
+
+		await openDashboard(page)
+		// The tile is the controller's (it is not drawn for a plain handler) ...
+		const sla = widget(page, 'kpi-sla-compliance')
+		await expect(sla).toBeVisible({ timeout: 30_000 })
+		// ... and with nothing closed this month it says so rather than 0%.
+		await expect(sla).toContainText('No data')
+		await expect(sla).not.toContainText(/\d\s*%/)
+		await expect(sla.locator('.cn-kpi-card__value')).not.toHaveText(/\d/)
 		await context.close()
 	})
 
