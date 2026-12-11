@@ -90,6 +90,13 @@ class StartingDocumentsTest extends TestCase {
 	 */
 	private ?array $house = null;
 
+	/**
+	 * The case row the lookup answers.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $case = ['id' => self::CASE_ID, 'caseType' => self::CASE_TYPE, 'identifier' => '2026-0042'];
+
 	protected function setUp(): void {
 		$this->documents = $this->createMock(CaseDocumentsService::class);
 		$this->documents->method('getDossierForCase')->willReturnCallback(
@@ -118,7 +125,7 @@ class StartingDocumentsTest extends TestCase {
 	 */
 	private function service(array $types): StartingDocuments {
 		$cases = $this->createMock(CaseRecordLookup::class);
-		$cases->method('caseRow')->willReturn(['id' => self::CASE_ID, 'caseType' => self::CASE_TYPE, 'identifier' => '2026-0042']);
+		$cases->method('caseRow')->willReturnCallback(fn (): array => $this->case);
 
 		$caseTypes = $this->createMock(CaseTypeStore::class);
 		$caseTypes->method('referenceId')->willReturnCallback(fn (mixed $value): string => (string)$value);
@@ -236,6 +243,36 @@ class StartingDocumentsTest extends TestCase {
 		self::assertSame(0, $service->file(caseId: self::CASE_ID, documentTypeId: ''));
 		self::assertSame([], $this->uploads);
 	}//end testATypeTheCaseTypeDoesNotOfferIsNotFiled()
+
+	/**
+	 * A case without a case type offers no starting document and files none.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutACaseTypeOffersNothing(): void {
+		$this->case = ['id' => self::CASE_ID, 'identifier' => '2026-0042'];
+		$service = $this->service(types: [self::advice()]);
+
+		self::assertSame(expected: [], actual: $service->forCase(caseId: self::CASE_ID));
+		self::assertSame(expected: 0, actual: $service->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE));
+		self::assertSame(expected: [], actual: $this->uploads);
+	}//end testACaseWithoutACaseTypeOffersNothing()
+
+	/**
+	 * A name of only forbidden characters on a case without a number takes the starting file's own name.
+	 *
+	 * @return void
+	 */
+	public function testANameLeftEmptyFallsBackToTheStartingFileName(): void {
+		$this->case = ['id' => self::CASE_ID, 'caseType' => self::CASE_TYPE];
+		$type = self::advice();
+		$type['name'] = '<*>';
+
+		$this->service(types: [$type])->file(caseId: self::CASE_ID, documentTypeId: self::ADVICE);
+
+		self::assertSame(expected: pathinfo(self::SHIPPED, PATHINFO_FILENAME) . '.docx', actual: $this->uploads[0]['fileName']);
+		self::assertSame(expected: '<*>', actual: $this->uploads[0]['metadata']['title']);
+	}//end testANameLeftEmptyFallsBackToTheStartingFileName()
 
 	public function testTheBesluitvormingPackageOffersTheCollegeadviesOnCollegeBesluit(): void {
 		$package = json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/packages/besluitvorming/case-type.json'), true);

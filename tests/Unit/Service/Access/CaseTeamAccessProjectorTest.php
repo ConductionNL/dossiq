@@ -882,4 +882,23 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		);
 		$this->assertNotEmpty(actual: $declareWarnings);
 	}//end testAThrowingRuntimeStoreKeepsTheSchemaWrite()
+
+	/**
+	 * A runtime store without `declare()` is passed over: the schema is written, nothing is warned.
+	 *
+	 * @return void
+	 */
+	public function testARuntimeStoreThatCannotDeclareIsPassedOver(): void {
+		$this->runtime = new \stdClass();
+
+		$this->assertTrue(condition: $this->projector(rows: [['id' => 'ct-woo', 'handling' => ['teams' => ['behandelaars']]]])->reapply());
+		$this->assertSame(expected: 1, actual: $this->mapper->writes);
+		$this->assertSame(
+			expected: [],
+			actual: array_values(array_filter(
+				array: $this->warnings,
+				callback: static fn (string $w): bool => str_contains(haystack: $w, needle: 'could not declare')
+			))
+		);
+	}//end testARuntimeStoreThatCannotDeclareIsPassedOver()
 }//end class
