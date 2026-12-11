@@ -29,6 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseTypeViews;
 use OCA\Dossiq\Service\MenuCaseTypesService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -167,6 +168,25 @@ class CaseTypeViewsEdgesTest extends TestCase {
 			actual: $result
 		);
 	}//end testInstanceViewsResolveIdentifiersTheInstanceHas()
+
+	/**
+	 * A declared view without a description of its own borrows the case type's.
+	 *
+	 * @return void
+	 */
+	public function testAnUndescribedDeclaredViewBorrowsTheCaseTypeDescription(): void {
+		$declared = json_encode(['views' => [['slug' => 'complaints', 'caseTypeIdentifier' => 'klacht-behandeling']]]);
+		$result = FunctionShadow::with(
+			function: 'file_get_contents',
+			impl: static fn (string $path): string|false => str_ends_with($path, 'case-type-views.json') === true ? $declared : \file_get_contents($path),
+			body: fn (): array => $this->views->instanceViews(
+				byIdentifier: ['klacht-behandeling' => ['id' => 'ct-klacht', 'title' => 'Klachtbehandeling', 'description' => '  Own text  ']]
+			)
+		);
+
+		$this->assertSame(expected: 'complaints', actual: $result[0]['name']);
+		$this->assertSame(expected: 'Own text', actual: $result[0]['description']);
+	}//end testAnUndescribedDeclaredViewBorrowsTheCaseTypeDescription()
 
 	/**
 	 * Menu entries keep the order, re-index, and carry an icon only when named.

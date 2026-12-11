@@ -603,4 +603,18 @@ class IntakeObligationsTest extends TestCase {
 		self::assertSame(['status' => 503, 'body' => ['error' => 'try_again_later']], $result);
 		self::assertSame([], $this->patches);
 	}//end testAnUnmetSettlementIsRetried()
+
+	/**
+	 * A case without a case type declares no obligation kinds and never asks for its type.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutACaseTypeHasNoKinds(): void {
+		$caseTypes = $this->createMock(CaseTypeResolver::class);
+		$caseTypes->expects($this->never())->method('effectiveCaseType');
+		$kinds = new IntakeObligationKinds(declaration: new ObligationDeclaration(), caseTypes: $caseTypes);
+
+		self::assertSame([], $kinds->kindsOf(case: ['id' => 'c-1', 'caseType' => '  ']));
+		self::assertSame([], $kinds->kindsOf(case: ['id' => 'c-1']));
+	}//end testACaseWithoutACaseTypeHasNoKinds()
 }//end class
