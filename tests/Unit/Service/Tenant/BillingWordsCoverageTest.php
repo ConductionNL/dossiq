@@ -72,4 +72,15 @@ class BillingWordsCoverageTest extends TestCase {
 		$this->assertSame(expected: 'not-a-month', actual: $words->monthName(month: 'not-a-month'));
 		$this->assertSame(expected: 'maart 2026', actual: $words->monthAndYear(month: '2026-03'));
 	}//end testUnreadableMonthIsAnsweredAsGiven()
+
+	/**
+	 * A currency the formatter cannot write is written as code and amount, a refund still with its minus.
+	 *
+	 * @return void
+	 */
+	public function testAnUnwritableCurrencyIsWrittenPlainly(): void {
+		$words = $this->words(language: 'nl', locale: 'nl_NL');
+
+		$this->assertSame(expected: "\u{2212}\u{20ac}\u{20ac} 1.20", actual: $words->money(amount: -1.2, currency: "\u{20ac}\u{20ac}"));
+	}//end testAnUnwritableCurrencyIsWrittenPlainly()
 }//end class

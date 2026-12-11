@@ -109,4 +109,26 @@ class HouseholdCasesCoverageTest extends TestCase {
 			actual: $this->cases->sameDomain(case: ['id' => 'c-1'], bsns: ['123456782'], canRead: static fn (): bool => true)
 		);
 	}//end testNoCaseTypeNoSameDomainCases()
+
+	/**
+	 * A person found by BSN without an id brings in no cases, and no case search is made for them.
+	 *
+	 * @return void
+	 */
+	public function testAPersonWithoutAnIdBringsNoCases(): void {
+		$this->store->method('read')->with('caseType', 'ct-1')->willReturn(['category' => 'jeugd']);
+		$searched = [];
+		$this->store->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters) use (&$searched): array {
+				$searched[] = $schema;
+				return $schema === 'brpPerson' ? [['citizenServiceNumber' => '123456782']] : [['id' => 'c-2', 'caseType' => 'ct-1']];
+			}
+		);
+
+		$this->assertSame(
+			expected: [],
+			actual: $this->cases->sameDomain(case: ['id' => 'c-1', 'caseType' => 'ct-1'], bsns: ['123456782'], canRead: static fn (): bool => true)
+		);
+		$this->assertSame(expected: ['brpPerson'], actual: $searched);
+	}//end testAPersonWithoutAnIdBringsNoCases()
 }//end class
