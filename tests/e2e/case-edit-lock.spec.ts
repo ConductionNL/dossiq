@@ -114,6 +114,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
+	// @e2e case-dashboard-view::cdv-10c-concurrent-edits-are-kept-apart-by-the-edit-lock
 	test('the lock the first handler takes names them on the object', async ({
 		playwright,
 		baseURL,

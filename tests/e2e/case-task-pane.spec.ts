@@ -410,6 +410,7 @@ test.describe('Case detail — the task pane', () => {
 
 	// @e2e openspec/specs/task-management/spec.md#completing-the-task-confirms-and-shows-the-next-one
 	// @e2e task-management::completing-the-task-confirms-and-shows-the-next-one
+	// @e2e case-dashboard-view::cdv-02c-task-completion-updates-progress
 	test('completing the task confirms it by name, stays on the case and shows the next task', async ({
 		page,
 	}) => {

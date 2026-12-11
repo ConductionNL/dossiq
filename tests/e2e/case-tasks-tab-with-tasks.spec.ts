@@ -114,6 +114,7 @@ test.describe('REQ-CM-11: the Tasks tab of a case with tasks', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-11a-display-tasks-with-completion-count
+	// @e2e case-dashboard-view::cdv-03c-quick-task-creation
 	test('shows how many are open and done, each task with its state, due date and handler, and New task', async ({ page }) => {
 		const card = await openTasksCard(page)
 
