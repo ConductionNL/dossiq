@@ -230,4 +230,16 @@ class TransferredCaseActListenerTest extends TestCase {
 
 		return $event;
 	}//end task()
+
+	/**
+	 * An event that is neither a task, a comment nor a saved record is no act.
+	 *
+	 * @return void
+	 */
+	public function testAForeignEventIsNoAct(): void {
+		$listener = $this->listener();
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		$this->assertSame([], $this->recorded);
+	}//end testAForeignEventIsNoAct()
 }//end class

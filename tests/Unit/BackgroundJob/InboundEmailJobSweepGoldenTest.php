@@ -152,4 +152,32 @@ class InboundEmailJobSweepGoldenTest extends TestCase {
 			$this->createMock(BackgroundServiceAccount::class)
 		);
 	}//end job()
+
+	/**
+	 * A configured interval of a minute or more is kept; anything shorter falls back to five minutes.
+	 *
+	 * @return void
+	 */
+	public function testAnIntervalUnderAMinuteFallsBackToTheDefault(): void {
+		foreach (['120' => 120, '60' => 60, '59' => 300, '0' => 300, 'often' => 300] as $configured => $interval) {
+			$config = $this->createMock(IAppConfig::class);
+			$config->method('getValueString')->willReturnCallback(
+				static fn (string $app, string $key, string $default = ''): string => ($key === 'email_poll_interval') ? (string)$configured : $default
+			);
+			$job = new InboundEmailJob(
+				$this->createMock(ITimeFactory::class),
+				$config,
+				$this->createMock(IAppManager::class),
+				new MailIntakeSource(
+					gateway: $this->createMock(MailGatewayInterface::class),
+					account: $this->createMock(IntakeAccount::class),
+					intake: $this->createMock(InboundMailIntake::class)
+				),
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(BackgroundServiceAccount::class)
+			);
+
+			$this->assertSame($interval, $job->getInterval(), (string)$configured);
+		}
+	}//end testAnIntervalUnderAMinuteFallsBackToTheDefault()
 }//end class
