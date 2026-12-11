@@ -207,7 +207,7 @@ The latest contact moments card of a contact page and of an organisation page SH
 line with the moment, the channel, the direction and the case number, and SHALL show the count at the right of the
 card title.
 
-#### Scenario: DqContact
+#### Scenario: DqContact latest contact moments
 
 - **GIVEN** Sanne de Vries wrote in through e-mail about case 2026-0082
 - **THEN** the row's meta line reads "4 okt, 10:52 · e-mail · inkomend · zaak 2026-0082"
@@ -301,7 +301,7 @@ grey initials chip.
 The Historie, Identiteit and Bereikbaar via cards of a contact or organisation page SHALL write dates as day and full
 month, with the year only outside the current year.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Historie last changed
 
 - **GIVEN** Sanne's record was last changed on 3 October of this year
 - **THEN** Historie reads "Laatst gewijzigd op 3 oktober"
@@ -311,7 +311,7 @@ month, with the year only outside the current year.
 The side "Historie" card on a contact page and on an organisation page SHALL end with "Historie bekijken", which
 opens the page's sidebar on its History tab.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Historie bekijken
 
 - **GIVEN** the contact page of Sanne de Vries
 - **WHEN** the reader presses "Historie bekijken" in the side Historie card
@@ -322,7 +322,7 @@ opens the page's sidebar on its History tab.
 The organisation page SHALL name the number of open cases the organisation requested in its header line, "1 lopende
 zaak" or "2 lopende zaken", and SHALL show no such line when there are none.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation header open case count
 
 - **GIVEN** Buurtvereniging Oost with one open case
 - **THEN** the header line reads "Organisaties / Buurtvereniging Oost · 1 lopende zaak"
@@ -343,7 +343,7 @@ pill together (228px in Dutch), the pill reads in full under the BSN instead of 
 The contact page's Contact card SHALL write the date of birth with the month in full. The case page's social side
 history SHALL draw stacked rows: the action, then the moment and who under it.
 
-#### Scenario: DqContact
+#### Scenario: DqContact date of birth written out
 
 - **GIVEN** Sanne de Vries, born 14 March 1988
 - **THEN** the Contact card reads "14 maart 1988"
@@ -353,7 +353,7 @@ history SHALL draw stacked rows: the action, then the moment and who under it.
 The contact page's Identity card SHALL draw the BSN row as one line across the card: the label, the masked number and
 "Tonen".
 
-#### Scenario: DqContact
+#### Scenario: DqContact BSN and Tonen on one line
 
 - **GIVEN** Sanne de Vries
 - **THEN** "BSN", "*****4001" and "Tonen" are on one line
@@ -472,7 +472,7 @@ The Identity side card of a contact page SHALL say how the person was last ident
 which date, and the Reachable via card SHALL say when and through which channel the last contact was. The entries
 about the person SHALL show whether or not the person has contact moments.
 
-#### Scenario: DqContact
+#### Scenario: DqContact identity from the newest moment
 
 - **GIVEN** Sanne de Vries reacted through Mijn Zuiddrecht, logged in with DigiD, on 4 October
 - **THEN** Identiteit opens with "Ingelogd met DigiD" and "bij het contactmoment van 4 oktober"
