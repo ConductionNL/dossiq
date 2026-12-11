@@ -62,6 +62,7 @@ let api: APIRequestContext
 let token: string
 let previousLayout: string[] = []
 let lateCaseId = ''
+let lateCaseIdentifier = ''
 const seededTasks: string[] = []
 
 /**
@@ -114,6 +115,23 @@ async function openWidget(page: Page, title: string): Promise<Locator> {
 	return found
 }
 
+/**
+ * What the theme's error text token resolves to on this page.
+ *
+ * @param page The page.
+ * @return The computed colour.
+ */
+async function errorColour(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const probe = document.createElement('span')
+		probe.style.color = 'var(--color-text-error, var(--color-error-text))'
+		document.body.appendChild(probe)
+		const colour = getComputedStyle(probe).color
+		probe.remove()
+		return colour
+	})
+}
+
 test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 	test.setTimeout(180_000)
 
@@ -142,7 +160,9 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		})
 		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
 		// The earliest deadline on the instance: the first row of Deadline signals.
-		lateCaseId = objectId(await seedCase(api, token, { title: LATE_CASE, caseType: caseTypeId, deadline: '1999-12-31' }))
+		const lateCase = await seedCase(api, token, { title: LATE_CASE, caseType: caseTypeId, deadline: '1999-12-31' })
+		lateCaseId = objectId(lateCase)
+		lateCaseIdentifier = String((lateCase as { identifier?: string }).identifier ?? '')
 
 		// The earliest due date on the instance: the first row of Task reminders.
 		seededTasks.push(await seedFlowTask(api, token, {
@@ -175,6 +195,11 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		const row = deadlines.getByRole('row').filter({ hasText: LATE_CASE })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText(/\d+ days overdue/)
+		// Board DqNextcloudDashboard: "number · case type" under the title, and
+		// a late case's "N days overdue" in the error colour.
+		expect(lateCaseIdentifier, 'the seeded case has an identifier').not.toBe('')
+		await expect(row.getByTestId('cn-cell-secondary')).toHaveText(`#${lateCaseIdentifier} · ${RUN_PREFIX} Signalen`)
+		await expect(row.getByText(/\d+ days overdue/)).toHaveCSS('color', await errorColour(page))
 
 		await row.click()
 		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${lateCaseId}`), { timeout: 30_000 })
@@ -191,6 +216,9 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		const dated = reminders.getByRole('row').filter({ hasText: DUE_TASK })
 		await expect(dated).toHaveCount(1, { timeout: 30_000 })
 		await expect(dated).toContainText(/\d+ days overdue/)
+		// Board DqNextcloudDashboard: the task's case under its title, and late in red.
+		await expect(dated.getByTestId('cn-cell-secondary')).toContainText(`Case ${lateCaseIdentifier}`)
+		await expect(dated.getByText(/\d+ days overdue/)).toHaveCSS('color', await errorColour(page))
 
 		// Only meaningful while the list is not cut off at its limit.
 		const shown = await reminders.getByRole('row').count()

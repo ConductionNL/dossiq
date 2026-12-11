@@ -59,6 +59,15 @@ describe('dashboardWidgets module', () => {
 		expect(stalled.subtitle).toBe('{daysSinceActivity} days idle')
 	})
 
+	it('puts the case number and type, and the task\'s case and priority, under the title', () => {
+		const deadlines = byId('procest_deadline_alerts_widget').config
+		expect(deadlines.source.params._extend).toEqual(['caseType'])
+		expect(deadlines.meta).toEqual(['#{identifier}', '{caseType.title}'])
+		const reminders = byId('procest_task_reminders_widget').config
+		expect(reminders.meta).toEqual(['Case {subject.identifier}', '{priority}'])
+		expect(reminders.valueLabels.priority).toEqual({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })
+	})
+
 	it('registers no widget the server no longer offers, so core finds a panel for every callback', () => {
 		const ids = registered.widgets.map((widget) => widget.id)
 
