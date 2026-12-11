@@ -5,6 +5,7 @@
 const { withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const fs = require('fs')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const path = require('path')
 const { VueLoaderPlugin } = require('vue-loader')
 const webpack = require('webpack')
@@ -135,12 +136,12 @@ webpackConfig.module = {
 		},
 		{
 			test: /\.css$/,
-			use: ['style-loader', 'css-loader'],
+			use: [MiniCssExtractPlugin.loader, 'css-loader'],
 		},
 		{
 			// SCSS used by @conduction/nextcloud-vue components (e.g. CnCard, CnDataTable)
 			test: /\.scss$/,
-			use: ['style-loader', 'css-loader', 'sass-loader'],
+			use: [MiniCssExtractPlugin.loader, 'css-loader', 'sass-loader'],
 		},
 		{
 			// Leaflet marker icons and other image assets
@@ -292,11 +293,27 @@ class LibraryStylesheetCopy {
 }
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
 
+// Component styles go to stylesheets instead of ~66 <style> tags that
+// dossiq-main and the shared chunk inserted on every page load: a linked sheet
+// stays parsed between loads. The initial chunks' sheets land in css/ as
+// dossiq-main.css, dossiq-adminSettings.css and dossiq-shared-nc-vue.css, which
+// templates/index.php and templates/settings/admin.php link; an on-demand
+// chunk's sheet (the Dashboard widgets, the Mail dialog) loads with the chunk.
+// The order warnings are between independent, scoped component sheets that
+// two on-demand chunks share.
+webpackConfig.plugins.push(new MiniCssExtractPlugin({
+	filename: ({ chunk }) => '../css/' + (chunk.name.startsWith(appId + '-') ? chunk.name : appId + '-' + chunk.name) + '.css',
+	chunkFilename: appId + '-[name].css?v=[contenthash]',
+	ignoreOrder: true,
+}))
+
 // templates/index.php and templates/settings/admin.php load both shared
 // chunks by name. With minChunks: 2 the library chunk exists only while both
 // entries use the library, so a build that would leave a page loading a
 // missing file fails here instead.
 const SHARED_CHUNKS = [appId + '-shared-vendor.js', appId + '-shared-nc-vue.js']
+// The extracted stylesheets those templates link.
+const LINKED_STYLES = ['main', 'adminSettings', 'shared-nc-vue'].map((name) => '../css/' + appId + '-' + name + '.css')
 class SharedChunksEmitted {
 
 	apply(compiler) {
@@ -304,6 +321,11 @@ class SharedChunksEmitted {
 			for (const file of SHARED_CHUNKS) {
 				if (!compilation.getAsset(file)) {
 					compilation.errors.push(new Error(file + ' was not emitted, but the page templates load it.'))
+				}
+			}
+			for (const file of LINKED_STYLES) {
+				if (!compilation.getAsset(file)) {
+					compilation.errors.push(new Error(file + ' was not emitted, but the page templates link it.'))
 				}
 			}
 		})
