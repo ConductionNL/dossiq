@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
-use OCA\Dossiq\Flow\OrganisationRolePrincipalResolver;
+use OCA\Dossiq\Flow\OrganisationRoleMembers;
 use OCA\Dossiq\Service\Flow\RetiredAskSteps;
 use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
@@ -48,7 +48,7 @@ class RetiredAskStepsTest extends TestCase {
 		$groups->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => in_array($gid, ['behandelaars', 'vergunningen-team'], true)
 		);
-		$roles = $this->createMock(OrganisationRolePrincipalResolver::class);
+		$roles = $this->createMock(OrganisationRoleMembers::class);
 		$roles->method('resolve')->willReturnCallback(
 			static fn (string $id): array => ($id === 'Afdelingshoofd' ? ['marieke'] : [])
 		);
