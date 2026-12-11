@@ -7,16 +7,16 @@
  * (ADR-040). The Prometheus metric set is declared in `src/manifest.json`
  * (`observability.metrics`) and rendered by the engine through OpenRegister's
  * portable object/table aggregation — no PHP-side JSON aggregation. This
- * subclass exists only because Nextcloud resolves the `metrics#index` route
+ * class exists only because Nextcloud resolves the `metrics#index` route
  * to this app-namespaced class by name.
  *
  * Auth posture is the engine's: there is intentionally NO `#[NoAdminRequired]`
  * / `#[PublicPage]`, so NC requires an admin session (ADR-006). Only
  * `#[NoCSRFRequired]` is set (machine clients carry no CSRF token).
  *
- * The parent class is only autoloaded when NC instantiates this controller on
- * a request to `/api/metrics`, so a disabled / absent OpenRegister does not
- * fatal Nextcloud bootstrap.
+ * The engine is held, not inherited: Nextcloud reflects every
+ * `*Controller.php` in lib/Controller on each route load, so an OpenRegister
+ * parent class made every page answer 500 while OpenRegister was disabled.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -44,6 +44,7 @@ use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TextPlainResponse;
 use OCP\IRequest;
@@ -53,7 +54,14 @@ use OCP\IRequest;
  *
  * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
  */
-class MetricsController extends GenericMetricsController {
+class MetricsController extends Controller {
+
+	/**
+	 * OpenRegister's engine, built for dossiq (held, not inherited; see the file header).
+	 *
+	 * @var GenericMetricsController
+	 */
+	private GenericMetricsController $engine;
 
 	/**
 	 * Constructor.
@@ -75,7 +83,8 @@ class MetricsController extends GenericMetricsController {
 		MetricsEngine $engine,
 		MetricsAccessGuard $accessGuard
 	) {
-		parent::__construct(
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->engine = new GenericMetricsController(
 			appName: AppIdentity::APP_ID,
 			request: $request,
 			manifestLoader: $manifestLoader,
@@ -95,6 +104,6 @@ class MetricsController extends GenericMetricsController {
 	 */
 	#[NoCSRFRequired]
 	public function index(): TextPlainResponse {
-		return parent::index();
+		return $this->engine->index();
 	}//end index()
 }//end class
