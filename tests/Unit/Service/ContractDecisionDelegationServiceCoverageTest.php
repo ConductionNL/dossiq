@@ -25,16 +25,20 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 use OCA\Decidiq\Event\DecisionRequestedEvent;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DelegatedDecisionRequest;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * raiseRecordedDecision dispatches the caller's request unchanged and fails closed like the other raises.
  *
  * @covers \OCA\Dossiq\Service\ContractDecisionDelegationService
  * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
+ * @uses \OCA\Dossiq\Service\DecisionStateRead
  */
 class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 
@@ -108,4 +112,56 @@ class ContractDecisionDelegationServiceCoverageTest extends TestCase {
 		$this->expectExceptionMessage('Decision service unavailable: decidesk did not handle the decision request. Decision cannot proceed.');
 		$this->service(handled: false, decisionId: null, seen: $seen)->raiseRecordedDecision($this->request());
 	}//end testAnUnhandledRecordedDecisionFailsClosed()
+
+	/**
+	 * Without the decision app no request event exists: the raise fails closed, logs what it tried, and dispatches nothing.
+	 *
+	 * @return void
+	 */
+	public function testARaiseWithoutTheDecisionAppFailsClosedAndDispatchesNothing(): void {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			$this->stringContains('the decision app is not installed'),
+			[
+				'externalReference' => 'case-7',
+				'decisionType' => 'zgw-besluit',
+				'tried' => ['\\OCA\\Decidiq\\Event\\DecisionRequestedEvent', '\\OCA\\Decidesk\\Event\\DecisionRequestedEvent'],
+			]
+		);
+		$service = new ContractDecisionDelegationService($dispatcher, $logger);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Decision service unavailable: the decision app is not installed. Decision cannot proceed.');
+		FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => str_contains($class, 'DecisionRequestedEvent') === false && \class_exists($class),
+			fn (): string => $service->raiseRecordedDecision($this->request())
+		);
+	}//end testARaiseWithoutTheDecisionAppFailsClosedAndDispatchesNothing()
+
+	/**
+	 * Without the read seam a decision state is answered unreadable, and the log names the missing seam.
+	 *
+	 * @return void
+	 */
+	public function testAReadWithoutTheReadSeamIsUnreadable(): void {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'ContractDecisionDelegationService: cannot read a decision state',
+			['decisionRef' => 'd-42', 'hasActor' => true, 'reason' => 'the read seam is not installed']
+		);
+		$service = new ContractDecisionDelegationService($dispatcher, $logger);
+
+		$answer = FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => str_contains($class, 'DecisionStateRequestedEvent') === false && \class_exists($class),
+			static fn (): array => $service->readDecisionState(' d-42 ', 'alice')
+		);
+
+		self::assertSame(['state' => 'unreadable', 'status' => '', 'envelope' => []], $answer);
+	}//end testAReadWithoutTheReadSeamIsUnreadable()
 }//end class

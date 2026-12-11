@@ -27,8 +27,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Reading and deep-merging register fragments.
@@ -186,5 +189,47 @@ final class RegisterFragmentMergerTest extends TestCase {
 		$this->write('a.json', '{"info": {"title": "Two"}}');
 		[, $third] = $merger->merge([], $this->dir);
 		$this->assertNotSame($first, $third);
+	}
+
+	/**
+	 * A fragment that cannot be read is skipped, and leaves no trace in the hash.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFragmentIsSkipped(): void {
+		$this->write('a.json', '{"info": {"title": "Unreadable"}}');
+		$this->write('b.json', '{"info": {"description": "Read"}}');
+		$merger = new RegisterFragmentMerger();
+
+		[$merged, $hash] = FunctionShadow::with(
+			'file_get_contents',
+			static fn (string $file): string|false => str_ends_with($file, '/a.json') === true ? false : \file_get_contents($file),
+			fn (): array => $merger->merge(['info' => ['version' => '1.0.0']], $this->dir)
+		);
+
+		$this->assertSame(['info' => ['version' => '1.0.0', 'description' => 'Read']], $merged);
+		unlink($this->dir . '/a.json');
+		$this->assertSame($merger->merge([], $this->dir)[1], $hash);
+		$this->assertNotSame('', $hash);
+	}
+
+	/**
+	 * Without array_is_list() the backport tells lists from maps the same way.
+	 *
+	 * @return void
+	 */
+	public function testListsAreToldFromMapsWithoutArrayIsList(): void {
+		$this->write('a.json', '{"tags": ["c"], "paths": {"1": "one"}, "gaps": {"0": "x", "2": "y"}}');
+		$base = ['tags' => ['a', 'b'], 'paths' => ['0' => 'zero'], 'gaps' => ['z']];
+
+		[$merged] = FunctionShadow::with(
+			'function_exists',
+			static fn (string $name): bool => $name !== 'array_is_list' && \function_exists($name),
+			fn (): array => (new RegisterFragmentMerger())->merge($base, $this->dir)
+		);
+
+		$this->assertSame(['a', 'b', 'c'], $merged['tags']);
+		$this->assertSame([0 => 'zero', 1 => 'one'], $merged['paths']);
+		$this->assertSame([0 => 'x', 2 => 'y'], $merged['gaps']);
 	}
 }

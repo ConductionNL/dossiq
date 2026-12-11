@@ -1,0 +1,81 @@
+<?php
+
+/**
+ * Pass-through shadows of global functions, in the namespaces of the lib/ code that calls them.
+ *
+ * Loaded with require_once from the top of a test file, so the shadows exist
+ * before any test runs: PHP caches which function an unqualified call
+ * resolved to, so a shadow defined after the first call would never be seen.
+ * Each shadow answers through {@see \OCA\Dossiq\Tests\Support\FunctionShadow},
+ * which calls the real global function unless a test overrides it.
+ *
+ * @category Tests
+ * @package  OCA\Dossiq\Tests\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/case-management/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Dossiq\Service {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
+namespace OCA\Dossiq\Service\Settings {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function file_exists(...$args): bool {
+		return FunctionShadow::call('file_exists', $args);
+	}//end file_exists()
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+
+	/**
+	 * Shadow of function_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function function_exists(...$args): bool {
+		return FunctionShadow::call('function_exists', $args);
+	}//end function_exists()
+}
