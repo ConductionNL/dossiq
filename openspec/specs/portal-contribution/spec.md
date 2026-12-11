@@ -1533,6 +1533,18 @@ it is received, in four parts and a review, and keeps a draft 30 days.
 - THEN her answers are a draft of an Uittreksel bevolkingsregister case she owns, two of its four parts answered, and her overview lists it under Vraagt uw actie (board frankendesk/PtOverview)
 - @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testACaseTypeStartsWithAFormOfItsOwn` and `LindenmarkResidentCasesTest::testTheUnsentUittrekselIsNoorsDraft`
 
+### Requirement: A case shows the resident the properties its case type names (REQ-PORTAL-036)
+
+A property definition MAY say `portalVisible: true`. A case MUST then carry `portalFacts`: for each of its properties whose definition says so and whose value is a plain, non-empty value, one fact `{label, labels?, value, render}`, in the definitions' `order`. `label` MUST be the definition's Dutch title (`title.nl`), else its first title, else its `definition`, else its name; `labels` the other languages' titles; `value` the value as the case holds it, an enum value in its `enumLabels` word; `render` `date` for a date property, `number` for a number, else `text`. Dossiq MUST write the field on every save of a case from its properties, MUST leave a save whose facts did not change alone, and MUST leave the field as it was when the definitions cannot be read. The citizen case collections MUST project `portalFacts`, list it on the detail after the case number and declare `fieldConfigs.portalFacts: {format: facts}`, so portaliq draws one fact each. Version 2 of woo-verzoek shows `onderwerp`, `periodeVan` and `periodeTot`.
+
+#### Scenario: Esther reads what her Woo request is about
+- GIVEN Esther van Dam's Woo request MVZ-2026-1187 (woo-verzoek version 2) holds onderwerp 'Adviezen en nota's over het wetsvoorstel digitale toegang (Wdto)', periodeVan 2025-01-01, periodeTot 2026-11-01 and her e-mail address
+- WHEN the case is saved
+- THEN it carries portalFacts Onderwerp, Periode van (date) and Periode tot (date), with the English titles in labels
+- AND not her e-mail address, whose definition does not say portalVisible
+- AND MijnOverheid (voorbeeld) shows them under 'Uw verzoek' on her case page, as board rijkshuisstijl/PtCase draws it
+- @e2e exclude PHPUnit tests/Unit/Portal/CasePortalFactsTest.php and tests/Unit/Listener/CasePortalFactsListenerTest.php; checked live on Nextcloud 34 + PostgreSQL 16 on MijnOverheid (voorbeeld)
+
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
 The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), the field that holds that case's own title (`aboutTitleField: caseTitle`, written with the number by every message dossiq sends), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.

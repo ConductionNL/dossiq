@@ -1,0 +1,43 @@
+{
+  "_note": "case-portal-facts (demo-portals, board rijkshuisstijl/PtCase 'Uw verzoek'): a case type says which of its properties the resident reads on their case page (propertyDefinition.portalVisible), and the case carries those as portalFacts, [{label, labels, value, render}], in the definitions' order, under the definition's title in each language. Written by CasePortalFactsListener on every save from the case's properties; the citizen case collection projects it with fieldConfigs format facts, so portaliq draws one fact each (Onderwerp, Periode van, Periode tot). case 1.95.0 and propertyDefinition 1.14.0 so an existing instance re-imports the schemas.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.95.0",
+        "properties": {
+          "portalFacts": {
+            "type": "array",
+            "maxItems": 20,
+            "title": "Facts the resident reads",
+            "description": "The properties of this case its case type shows the resident on the portal, each as {label, labels, value, render}. Written by Dossiq from the case's properties when the case is saved; not edited by hand.",
+            "visible": false,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string", "maxLength": 255 },
+                "labels": { "type": "object" },
+                "value": { "type": "string", "maxLength": 2000 },
+                "render": { "type": "string", "enum": ["text", "number", "date"] }
+              }
+            }
+          }
+        }
+      },
+      "propertyDefinition": {
+        "version": "1.14.0",
+        "properties": {
+          "portalVisible": {
+            "type": "boolean",
+            "default": false,
+            "title": "Shown to the resident",
+            "description": "Whether the resident reads this property, under its title, on their own case page in the portal. Leave it off for what is internal to the handling."
+          }
+        }
+      }
+    }
+  }
+}

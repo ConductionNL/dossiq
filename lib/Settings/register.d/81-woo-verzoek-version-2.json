@@ -753,7 +753,8 @@
         "definition": "Onderwerp van het verzoek",
         "description": "Waarover de verzoeker informatie vraagt",
         "propertyType": "string",
-        "isRequired": true
+        "isRequired": true,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -768,7 +769,8 @@
         "definition": "Periode van",
         "description": "Begindatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -783,7 +785,8 @@
         "definition": "Periode tot",
         "description": "Einddatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
       },
       {
         "@self": {

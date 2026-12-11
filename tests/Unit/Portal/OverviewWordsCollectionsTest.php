@@ -85,6 +85,7 @@ class OverviewWordsCollectionsTest extends TestCase {
 				'plannedDecisionDate'     => 'Decision expected on',
 				'receivedAt'              => 'Received on',
 				'wooPublicationUrl'       => 'Published decision',
+				'portalFacts'             => null,
 				'eigenVeld'               => 'Eigen veld',
 				'zonder'                  => null,
 			],
