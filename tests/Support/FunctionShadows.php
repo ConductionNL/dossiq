@@ -60,3 +60,17 @@ namespace OCA\Dossiq\Controller {
 		return FunctionShadow::call('is_readable', $args);
 	}
 }
+
+namespace OCA\Dossiq\Controller\Support {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * @param mixed ...$args The arguments.
+	 *
+	 * @return mixed
+	 */
+	function is_readable(mixed ...$args): mixed {
+		return FunctionShadow::call('is_readable', $args);
+	}
+}
