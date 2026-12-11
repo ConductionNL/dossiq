@@ -282,7 +282,12 @@ test.describe('handing a case over', () => {
 		// openregister, decidiq and integriq only). The seat itself is
 		// asserted over the API above; the name on screen only where the
 		// section can draw it.
-		const parties = page.getByTestId('cn-section-case-parties')
+		// The full profile draws Parties as a section (cn-section-case-parties);
+		// the shipped simple layout as its own card, a region named Parties.
+		const parties = page
+			.getByTestId('cn-section-case-parties')
+			.or(page.getByRole('region', { name: 'Parties', exact: true }))
+			.first()
 		const needsContacts = parties.getByText(/needs the Contacts app/)
 		await expect(parties).toBeVisible()
 		if (await needsContacts.isVisible()) {
@@ -333,12 +338,23 @@ test.describe('handing a case over', () => {
 			const cells = (
 				await page.getByRole('row', { name: new RegExp(title, 'i') }).first().getByRole('cell').allInnerTexts()
 			).map((c) => c.trim())
-			for (const column of ['Case type', 'Status', 'Deadline']) {
-				const at = headers.indexOf(column)
+			// The case type column is 'Type' in the shipped simple layout
+			// (menu-layout.simple.json, board DqZaken) and 'Case type' in the
+			// full profile; the claim is the column, not its wording.
+			const labels: Record<string, string[]> = {
+				'Case type': ['Case type', 'Type'],
+				Status: ['Status'],
+				Deadline: ['Deadline'],
+			}
+			for (const [column, names] of Object.entries(labels)) {
+				const at = headers.findIndex((h) => names.includes(h))
 				expect(at, `the list has a ${column} column`).toBeGreaterThan(-1)
 				expect(cells[at], `${title}: ${column}`).not.toMatch(/^(—|)$/)
 			}
-			expect(cells[headers.indexOf('Deadline')]).toMatch(/day/)
+			// The full profile states the term in days, the simple layout as
+			// the due date (widget date); either way it names the term.
+			const deadline = headers.indexOf('Deadline')
+			expect(cells[deadline]).toMatch(/day|\d{4}/)
 		}
 
 		await page.goto(`${APP_URL}cases/${cases.elsewhere}`, PAGE_LOAD)

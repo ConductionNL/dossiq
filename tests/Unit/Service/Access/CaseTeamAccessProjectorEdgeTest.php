@@ -28,10 +28,13 @@ use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * No mapper object or no case schema answers false quietly; a write that
@@ -159,4 +162,29 @@ class CaseTeamAccessProjectorEdgeTest extends TestCase {
 			$this->logged
 		);
 	}//end testWithoutOpenRegisterItIsInformation()
+
+	/**
+	 * A shipped register that does not decode, or whose case block is not a map, ships no block.
+	 *
+	 * The register.d fragments are left out, so the base file alone decides the block.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableShippedBlockIsNone(): void {
+		$projector = $this->projector(mapper: false, resolves: false);
+		$shipped = static fn (string $content): array => FunctionShadow::with(
+			'glob',
+			static fn (string $pattern): array => [],
+			static fn (): array => FunctionShadow::with(
+				'file_get_contents',
+				static fn (string $path): string|false => str_ends_with($path, 'dossiq_register.json') === true ? $content : \file_get_contents($path),
+				static fn (): array => $projector->shippedBlock()
+			)
+		);
+
+		$this->assertSame([], $shipped('not json'));
+		$this->assertSame([], $shipped('{"components": {"schemas": {"case": {"authorization": "everyone"}}}}'));
+		$this->assertSame(['read' => ['team-a']], $shipped('{"components": {"schemas": {"case": {"authorization": {"read": ["team-a"]}}}}}'));
+		$this->assertNotSame([], $projector->shippedBlock());
+	}//end testAnUnreadableShippedBlockIsNone()
 }//end class

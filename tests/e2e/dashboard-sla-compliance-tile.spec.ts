@@ -65,7 +65,9 @@ function day(offsetDays = 0): string {
  * @return The tile.
  */
 function tile(page: Page): Locator {
-	return page.locator('.grid-stack-item[aria-label="kpi-sla-compliance"]')
+	// The widget wrapper, in either menu profile: a grid item in the full one,
+	// a card of the KPI row in the simple (default) one.
+	return page.locator('#cn-widget-wrapper-content-kpi-sla-compliance')
 }
 
 /**

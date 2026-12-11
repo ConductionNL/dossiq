@@ -25,8 +25,12 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\AssigneeResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
+use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * The team a case is handled by: its own, else its case type's default group.
@@ -75,4 +79,26 @@ class AssigneeResolverCoverageTest extends TestCase {
 		);
 		$this->assertSame(expected: '', actual: $resolver->resolveTeam(case: [], caseType: []));
 	}//end testCaseTypeDefaultGroupIsTheFallback()
+
+	/**
+	 * Without OpenRegister's template renderer a literal still resolves, and a template names nobody rather than itself.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRendererOnlyLiteralsResolve(): void {
+		$resolver = $this->resolver();
+		$case = ['id' => 'case-1', 'assignee' => 'handler-1', 'owner' => 'jan'];
+
+		$resolved = FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => $class !== FlowValueTemplate::class && \class_exists($class),
+			static fn (): array => [
+				$resolver->resolve(primary: ' marie ', fallback: '', case: $case),
+				$resolver->resolve(primary: '{{ case.owner }}', fallback: ' team-x ', case: $case),
+				$resolver->resolve(primary: '{{ case.owner }}', fallback: '{{ case.owner }}', case: $case),
+			]
+		);
+
+		$this->assertSame(expected: ['marie', 'team-x', 'handler-1'], actual: $resolved);
+	}//end testWithoutTheRendererOnlyLiteralsResolve()
 }//end class

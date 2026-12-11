@@ -29,9 +29,12 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\DeadlineMonitoringSeedDataService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\DeadlineMonitoringSeedDataService
@@ -261,6 +264,30 @@ class DeadlineMonitoringSeedDataServiceTest extends TestCase {
 		);
 		$service = new DeadlineMonitoringSeedDataService($settings, $this->createMock(LoggerInterface::class));
 		self::assertSame(['success' => false, 'message' => 'Termijn schemas not configured'], $service->seed());
+	}
+
+	/**
+	 * A missing or malformed seed file fails the seed with its reason, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableSeedFileSaysWhy(): void {
+		$isSeed = static fn (string $path): bool => str_ends_with($path, 'termijnbewaking_seed_data.json');
+
+		$missing = FunctionShadow::with(
+			'file_exists',
+			static fn (string $path): bool => $isSeed($path) === false && \file_exists($path),
+			$this->service->seed(...)
+		);
+		$malformed = FunctionShadow::with(
+			'file_get_contents',
+			static fn (string $path): string|false => $isSeed($path) === true ? 'not json' : \file_get_contents($path),
+			$this->service->seed(...)
+		);
+
+		self::assertSame(['success' => false, 'message' => 'Seed file not found'], $missing);
+		self::assertSame(['success' => false, 'message' => 'Invalid seed JSON'], $malformed);
+		self::assertSame([], $this->objects->store);
 	}
 
 	/**

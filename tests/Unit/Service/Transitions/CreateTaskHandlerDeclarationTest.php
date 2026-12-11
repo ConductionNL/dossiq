@@ -172,6 +172,37 @@ class CreateTaskHandlerDeclarationTest extends TestCase {
 	}//end testAnEmptyDeclarationAddsNothing()
 
 	/**
+	 * A completion action is kept beside the effects under dossiq's own metadata, trimmed.
+	 *
+	 * @return void
+	 */
+	public function testACompletionActionJoinsTheEffects(): void {
+		$handler = new CreateTaskHandler(new AssigneeResolver(new NullLogger()), $this->gateway(), new NullLogger());
+
+		$handler->handle(
+			actionConfig: [
+				'title' => 'Advies',
+				'declaration' => ['effects' => [['type' => 'setField', 'field' => 'advies']], 'completionAction' => ' approve '],
+			],
+			case: ['id' => 'case-1'],
+			transitionContext: ['userId' => 'jan'],
+		);
+		$withEffects = $this->recorded['metadata'];
+
+		$handler->handle(
+			actionConfig: ['title' => 'Advies', 'declaration' => ['completionAction' => 'close']],
+			case: ['id' => 'case-1'],
+			transitionContext: ['userId' => 'jan'],
+		);
+
+		self::assertSame(
+			['dossiq' => ['effects' => [['type' => 'setField', 'field' => 'advies']], 'completionAction' => 'approve']],
+			$withEffects
+		);
+		self::assertSame(['dossiq' => ['completionAction' => 'close']], $this->recorded['metadata']);
+	}//end testACompletionActionJoinsTheEffects()
+
+	/**
 	 * A lead time without a calendar gives no due date, and a form alone is metadata.
 	 *
 	 * @return void
