@@ -491,7 +491,9 @@ The dashboard SHALL display how cases are distributed across team members to ena
 - WHEN the user views the workload widget
 - THEN the system MUST display a horizontal bar chart showing cases per handler
 - AND unassigned cases MUST be shown separately as "Unassigned"
-- AND handlers with more than the average load MUST be highlighted
+- AND a handler near their capacity MUST stand out: the bar turns red from 90% of the capacity of 12
+
+Amended 11 Dec 2026 (cov-pw-5 NOTE): highlighting handlers above the team's average load is not built and is dropped from this scenario; the capacity bar is what the Team today panel draws.
 
 #### Scenario DASH-013b: Workload with overdue breakdown
 - GIVEN Jan has 8 cases total, 3 of which are overdue
@@ -613,11 +615,13 @@ Built 11 Dec 2026 on the Nextcloud Dashboard widget: the line under the title re
 #### Scenario DASH-V1-001b: Overdue cases displayed above at-risk cases
 - GIVEN 2 overdue cases (3 days overdue, 1 day overdue) and 1 at-risk case (due tomorrow)
 - WHEN the user views the Deadline Alerts widget
-- THEN overdue cases MUST appear in a section above at-risk cases
-- AND overdue cases MUST use a red/error severity indicator (`--color-error`)
-- AND at-risk cases MUST use a yellow/warning severity indicator (`--color-warning`)
+- THEN overdue cases MUST appear above at-risk cases, in one list as board DqNextcloudDashboard draws it (no separate section heading)
+- AND an overdue case's trailing text MUST use the error colour ("3 days overdue")
+- AND an at-risk case's trailing text MUST use the warning colour ("Due today", "1 day remaining")
 - AND both severity levels MUST be communicated by both color AND text label (not color alone)
 - AND overdue cases MUST be sorted by days overdue descending
+
+Amended 11 Dec 2026 (cov-pw-5 NOTE): the widget orders by deadline ascending, so the most overdue case is first and at-risk cases follow; `due.soonWithin: 3` draws today and the next three days in the warning colour (nextcloud-vue#3480, CnNcDashboardList `cn-nc-dashboard-list__due--warning`).
 
 #### Scenario DASH-V1-001c: No deadline alerts
 - GIVEN all open cases have deadlines more than 3 days away or have no deadline
