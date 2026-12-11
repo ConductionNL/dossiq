@@ -59,6 +59,15 @@ namespace OCA\Dossiq\Controller {
 	function is_readable(mixed ...$args): mixed {
 		return FunctionShadow::call('is_readable', $args);
 	}
+
+	/**
+	 * @param mixed ...$args The arguments.
+	 *
+	 * @return mixed
+	 */
+	function is_file(mixed ...$args): mixed {
+		return FunctionShadow::call('is_file', $args);
+	}
 }
 
 namespace OCA\Dossiq\Controller\Support {
