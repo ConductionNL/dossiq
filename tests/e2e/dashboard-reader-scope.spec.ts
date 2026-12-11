@@ -116,6 +116,7 @@ test.describe('the Dashboard counts what its reader may read', () => {
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-008a-dashboard-respects-user-permissions
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001f-zero-values-in-kpi-cards
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001g-no-average-when-nothing-closed-this-month
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-011b-no-completed-cases-this-month
 	test('a handler who reads no case sees zeros, and 1 open and 1 late once a late case is theirs', async ({ browser, baseURL }) => {
 		const statePath = storageStatePath(HANDLER)
 		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: PASSWORD, statePath })
