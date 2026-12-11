@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * Covers the demo import's decision table.
@@ -58,6 +59,7 @@ class DemoDataServiceTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$file = $this->appDir . '/lib/Settings/dossiq_mock_register.json';
 		if (is_file($file) === true) {
 			unlink($file);
@@ -556,4 +558,22 @@ class DemoDataServiceTest extends TestCase {
 		$this->assertCount(2, $choices);
 		$this->assertSame([0, 0], array_values($choices));
 	}
+
+	/**
+	 * A descriptor that ships but cannot be read is not offered, and an install refuses by name.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDescriptorIsNotOfferedAndRefusesTheInstall(): void {
+		$this->shipDescriptor(objects: 3);
+		$path = $this->appDir . '/lib/Settings/dossiq_mock_register.json';
+		FunctionShadow::override('file_get_contents', static fn (string $file): string|false => ($file === $path ? false : \file_get_contents($file)));
+		$this->container->expects($this->never())->method('get');
+
+		$this->assertSame(['none'], array_column($this->service->listChoices(), 'id'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The demo dataset could not be read: ' . $path);
+		$this->service->install();
+	}//end testAnUnreadableDescriptorIsNotOfferedAndRefusesTheInstall()
 }

@@ -49,7 +49,7 @@ describe('dashboardWidgets module', () => {
 
 	it('selects nearly due and stalled cases by their own windows', () => {
 		expect(byId('procest_deadline_alerts_widget').config.source.params.deadline).toEqual({ lte: '@today+3d' })
-		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
+		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', soonWithin: 3, todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
 		// Idle by the case's own lastActivityAt, as the in-app card: OpenRegister's
 		// @self.lastUserActivity is empty on every imported case (DqNextcloudDashboard).
 		const stalled = byId('procest_stalled_cases_widget').config

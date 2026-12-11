@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\DeclaredClassificationLevels;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The classification levels, read from the shipped informatieobject declaration.
@@ -75,4 +76,32 @@ class DeclaredClassificationLevelsCoverageTest extends TestCase {
 		$this->assertFalse(condition: $levels->has(level: 'GEHEIM'));
 		$this->assertFalse(condition: $levels->has(level: 'top'));
 	}//end testHasKnowsOnlyTheDeclaredLevels()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * An unreadable declaration is refused, and no levels are kept.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeclarationIsRefused(): void {
+		FunctionShadow::override('file_get_contents', static fn (): bool => false);
+
+		try {
+			(new DeclaredClassificationLevels())->ordered();
+			$this->fail('an unreadable declaration was not refused');
+		} catch (\RuntimeException $e) {
+			$this->assertSame(expected: 'The informatieobject schema declares no classification levels', actual: $e->getMessage());
+		}
+
+		$this->assertNull((new ReflectionProperty(DeclaredClassificationLevels::class, 'levels'))->getValue());
+	}//end testAnUnreadableDeclarationIsRefused()
 }//end class
