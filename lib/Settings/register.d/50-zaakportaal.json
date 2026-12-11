@@ -26,6 +26,11 @@
                         "type": "string",
                         "description": "Human-readable case kenmerk (e.g. Z/2026/09128)."
                     },
+                    "caseTitle": {
+                        "title": "Case title",
+                        "type": "string",
+                        "description": "The case's own title as the resident knows it (e.g. Verhuizing doorgeven, Lindelaan 12), so the portal inbox reads 'hoort bij <number>, <title>'. Written with caseReference; a later rename of the case does not rewrite it."
+                    },
                     "senderType": {
                         "title": "Sender Type",
                         "type": "string",

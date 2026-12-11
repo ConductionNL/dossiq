@@ -31,6 +31,7 @@ use OCA\Dossiq\Controller\CaseDefinitionController;
 use OCA\Dossiq\Service\CaseDefinitionExportService;
 use OCA\Dossiq\Service\CaseDefinitionImportService;
 use OCA\Dossiq\Service\CaseTypeCopyService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
@@ -151,6 +152,30 @@ class CaseDefinitionTransferTest extends TestCase {
 		$this->assertStringContainsString('vergunning.zip', $response->getHeaders()['Content-Disposition']);
 		$this->assertFileDoesNotExist($path);
 	}//end testAnExportDownloadsTheArchiveAndRemovesTheFile()
+
+	/**
+	 * An archive that cannot be read back is a 500, and its file is still removed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableArchiveIsAServerError(): void {
+		$path = tempnam(sys_get_temp_dir(), 'cdexport');
+		file_put_contents($path, 'PK-zip-bytes');
+		FunctionShadow::override('file_get_contents', static fn (string $file): bool => false);
+		$this->params(['caseTypeId' => 'ct-1']);
+		$this->exportService->method('exportCaseDefinition')->willReturn(['path' => $path, 'filename' => 'vergunning.zip']);
+
+		try {
+			$response = $this->controller()->export();
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertNotInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to read export file'], $response->getData());
+		$this->assertFileDoesNotExist($path);
+	}//end testAnUnreadableArchiveIsAServerError()
 
 	/**
 	 * Components that are not JSON become an empty list.

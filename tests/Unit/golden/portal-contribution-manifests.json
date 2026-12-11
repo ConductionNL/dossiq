@@ -637,6 +637,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -656,6 +657,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -2203,6 +2205,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -2222,6 +2225,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -3769,6 +3773,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -3788,6 +3793,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {

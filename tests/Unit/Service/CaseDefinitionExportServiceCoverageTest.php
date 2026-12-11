@@ -26,10 +26,14 @@ namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\CaseDefinitionExportService;
 use OCA\Dossiq\Service\CaseTypeStore;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 use ZipArchive;
+
+require_once __DIR__ . '/../../Support/function-shadows.php';
 
 /**
  * The slug a package is named after, and the manifest of a first export.
@@ -162,4 +166,26 @@ class CaseDefinitionExportServiceCoverageTest extends TestCase {
 		$this->assertSame(expected: '0.1', actual: $manifest['version']);
 		$this->assertNull(actual: $manifest['previousVersion']);
 	}//end testFirstExportHasNoPreviousVersion()
+
+	/**
+	 * No temporary file, or one the archive cannot be written to, fails the export by name.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveThatCannotBeWrittenFailsTheExport(): void {
+		$caseType = ['slug' => 'bezwaar'];
+		$failures = [];
+		foreach ([static fn (string $dir, string $prefix): false => false, static fn (string $dir, string $prefix): string => $dir] as $tempnam) {
+			try {
+				FunctionShadow::with('tempnam', $tempnam, fn (): array => $this->export(caseType: $caseType));
+				$failures[] = 'exported';
+			} catch (RuntimeException $e) {
+				$failures[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame('Failed to create temporary file for export', $failures[0]);
+		$this->assertStringStartsWith('Failed to create ZIP archive: error code ', $failures[1]);
+		$this->assertSame([], $this->paths);
+	}//end testAnArchiveThatCannotBeWrittenFailsTheExport()
 }//end class
