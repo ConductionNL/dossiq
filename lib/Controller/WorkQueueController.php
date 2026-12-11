@@ -182,10 +182,11 @@ class WorkQueueController extends Controller {
 		}
 
 		try {
+			$workload = $this->workQueueService->computeTeamWorkload();
 			$handlers = $this->scope->withDisplayNames(
-				handlers: $this->scope->ofTeams(teamGroupIds: $teamGroupIds, handlers: $this->workQueueService->computeWorkload())
+				handlers: $this->scope->ofTeams(teamGroupIds: $teamGroupIds, handlers: $workload['handlers'])
 			);
-			return new JSONResponse(['handlers' => $handlers]);
+			return new JSONResponse(['handlers' => $handlers, 'unassigned' => $workload['unassigned']]);
 		} catch (\Throwable $e) {
 			$this->logger->error('WorkQueue: workload failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'Failed to compute workload'], Http::STATUS_INTERNAL_SERVER_ERROR);

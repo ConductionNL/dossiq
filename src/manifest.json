@@ -2818,13 +2818,20 @@
 											"url": "/apps/dossiq/api/work-queue/workload",
 											"responsePath": "handlers",
 											"userField": "handler",
-											"countField": "openCaseCount"
+											"countField": "openCaseCount",
+											"overdueField": "overdueCount",
+											"unassignedPath": "unassigned"
 										},
 										"capacity": 12,
 										"countLabel": {
 											"one": "{count} case",
 											"other": "{count} cases"
-										}
+										},
+										"overdueLabel": {
+											"one": "{count} overdue",
+											"other": "{count} overdue"
+										},
+										"unassignedLabel": "Unassigned"
 									}
 								},
 								{
