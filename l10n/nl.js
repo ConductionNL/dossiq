@@ -4858,6 +4858,7 @@ OC.L10N.register(
         "History": "Historie",
         "History of status changes (JSON-encoded array)": "Historie van de statuswijzigingen (array in JSON)",
         "History of the case": "Historie van de zaak",
+        "hit in the content": "treffer in de inhoud",
         "Hit policy": "Hit policy",
         "Hold": "In de wacht zetten",
         "Hold reason": "Reden van aanhouden",
