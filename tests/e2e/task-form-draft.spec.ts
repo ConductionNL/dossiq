@@ -179,6 +179,38 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 		await page.context().close()
 	})
 
+	// @e2e task-management::input-survives-a-closed-dialog
+	test('input survives a closed dialog and is offered back when the same form opens again', async ({
+		browser,
+		baseURL,
+	}) => {
+		const page = await handlerPage(browser, String(baseURL))
+		await page.goto(`/index.php/apps/dossiq/tasks/${taskId}`, PAGE_LOAD)
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible(PAGE_LOAD)
+
+		await openTaskEdit(page)
+		const typed = `${RUN_PREFIX} dicht en weer open`
+		const title = formDialog(page).locator('[data-cn-field="title"] input, [data-cn-field="title"] textarea').first()
+		await title.fill(typed)
+		await expect.poll(() => draftKeys(page), { timeout: 10_000 }).not.toHaveLength(0)
+
+		// The handler closes the dialog without saving; no reload.
+		await page.keyboard.press('Escape')
+		await expect(formDialog(page), 'the dialog closed').toHaveCount(0, { timeout: 15_000 })
+
+		await openTaskEdit(page)
+		const offer = formDialog(page).getByTestId('cn-form-dialog-draft-offer')
+		await expect(offer, 'the form says unsaved input was kept').toBeVisible({ timeout: 10_000 })
+		await expect(title, 'offered, not applied yet').not.toHaveValue(typed)
+
+		await offer.getByTestId('cn-form-dialog-draft-restore').click()
+		await expect(title, 'the typed value is back after Restore').toHaveValue(typed)
+
+		// Nothing was written to the task by closing the dialog.
+		await page.keyboard.press('Escape')
+		await page.context().close()
+	})
+
 	/**
 	 * @spec openspec/specs/task-management/spec.md#requirement-a-task-form-keeps-what-you-typed-req-tm-draft-01
 	 */
