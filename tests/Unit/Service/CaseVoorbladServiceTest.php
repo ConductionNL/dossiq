@@ -82,6 +82,21 @@ class CaseVoorbladServiceTest extends TestCase {
 	}//end testOpenCasesAreSummarisedSortedCappedAndTopical()
 
 	/**
+	 * A newest case without a title names its case type in the topic.
+	 *
+	 * @return void
+	 */
+	public function testAnUntitledCaseSuggestsItsCaseType(): void {
+		$rows = [
+			['id' => 'c6', 'caseType' => 'woo', 'status' => 'open', 'lastActionDate' => '2026-08-01'],
+		];
+		$sheet = $this->service(rows: $rows, settings: [])->getCaseVoorblad(burgerId: 'b-1');
+
+		self::assertSame('', $sheet['openZaken'][0]['title']);
+		self::assertSame('Waarschijnlijk statusvraag over woo', $sheet['suggestedTopic']);
+	}//end testAnUntitledCaseSuggestsItsCaseType()
+
+	/**
 	 * Every way the sheet reads no cases, and the one that logs.
 	 *
 	 * @return void
