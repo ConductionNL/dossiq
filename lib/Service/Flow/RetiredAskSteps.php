@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Flow;
 
-use OCA\Dossiq\Flow\OrganisationRolePrincipalResolver;
+use OCA\Dossiq\Flow\OrganisationRoleMembers;
 use OCP\IGroupManager;
 
 /**
@@ -77,11 +77,11 @@ class RetiredAskSteps {
 	 * Constructor.
 	 *
 	 * @param IGroupManager                         $groups Tells whether a literal name is a group.
-	 * @param OrganisationRolePrincipalResolver|null $roles  Tells whether a literal name is a role.
+	 * @param OrganisationRoleMembers|null           $roles  Tells whether a literal name is a role.
 	 */
 	public function __construct(
 		private readonly IGroupManager $groups,
-		private readonly ?OrganisationRolePrincipalResolver $roles = null,
+		private readonly ?OrganisationRoleMembers $roles = null,
 	) {
 	}//end __construct()
 
@@ -195,7 +195,7 @@ class RetiredAskSteps {
 		}
 
 		if ($this->roles !== null && $this->roles->resolve(id: $name) !== []) {
-			return ['type' => OrganisationRolePrincipalResolver::TYPE, 'id' => $name];
+			return ['type' => OrganisationRoleMembers::PRINCIPAL_TYPE, 'id' => $name];
 		}
 
 		throw new UnmappableStep(message: 'its ' . $what . ' "' . $name . '" is neither a group nor a role with members');
