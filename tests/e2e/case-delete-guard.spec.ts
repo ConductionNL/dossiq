@@ -142,6 +142,7 @@ test.describe('A case is never deleted, held or not, and it is still there after
 	})
 
 	// @e2e case-management::a-handler-tries-to-delete-a-case
+	// @e2e case-dashboard-view::cdv-12a-a-case-is-not-deleted
 	test("dossiq's own delete gesture is refused and the case is unchanged", async () => {
 		const open = await seedCase(api, token, {
 			title: `${RUN_PREFIX} open, asked to delete`,

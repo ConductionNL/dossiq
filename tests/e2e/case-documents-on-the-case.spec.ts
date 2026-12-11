@@ -356,6 +356,7 @@ test.describe('Documents live on the case', () => {
 
 	// @e2e openspec/specs/case-dashboard-view/spec.md#add-files-is-a-button
 	// @e2e openspec/specs/case-dashboard-view/spec.md#dragging-files-over-the-list-shows-the-drop-state
+	// @e2e case-dashboard-view::cdv-03e-quick-document-upload
 	test('Add files is a button, and a drag shows the drop state on the list', async ({
 		page,
 	}) => {
