@@ -372,6 +372,27 @@
 						"caseType": "{{lookup:caseType}}",
 						"name": "periodeTot"
 					}
+				},
+				"veld-soortDocumenten": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "soortDocumenten"
+					}
+				},
+				"veld-ontvangenVia": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "ontvangenVia"
+					}
+				},
+				"veld-contactpersoon": {
+					"schema": "propertyDefinition",
+					"where": {
+						"caseType": "{{lookup:caseType}}",
+						"name": "contactpersoon"
+					}
 				}
 			},
 			"data": {
@@ -427,6 +448,21 @@
 						"propertyDefinition": "{{lookup:veld-periodeTot}}",
 						"name": "periodeTot",
 						"value": "2026-11-01"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-soortDocumenten}}",
+						"name": "soortDocumenten",
+						"value": "Nota's, adviezen, verslagen van overleg met koepels"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-ontvangenVia}}",
+						"name": "ontvangenVia",
+						"value": "MijnOverheid (voorbeeld), met DigiD (demo)"
+					},
+					{
+						"propertyDefinition": "{{lookup:veld-contactpersoon}}",
+						"name": "contactpersoon",
+						"value": "{{cast:femke.displayName}}, Woo-coördinator"
 					}
 				],
 				"tags": [
