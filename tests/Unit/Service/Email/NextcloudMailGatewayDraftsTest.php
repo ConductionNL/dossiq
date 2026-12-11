@@ -49,11 +49,11 @@ require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
  * @covers \OCA\Dossiq\Service\Email\NextcloudMailGateway
  * @uses \OCA\Dossiq\Service\Email\MailServices
  * @uses \OCA\Dossiq\Service\Email\MailEntityValues
- * @uses \OCA\Dossiq\Service\Email\MailMessageCalls
+ * @covers \OCA\Dossiq\Service\Email\MailMessageCalls
  * @uses \OCA\Dossiq\Service\Email\MailSenderChecks
  * @uses \OCA\Dossiq\Service\Email\MailOutboxDelivery
  * @uses \OCA\Dossiq\Service\Email\ThreadingLookup
- * @uses \OCA\Dossiq\Service\Email\MailDraftHandoff
+ * @covers \OCA\Dossiq\Service\Email\MailDraftHandoff
  * @uses \OCA\Dossiq\Service\Email\ConnectedMessageReader
  */
 class NextcloudMailGatewayDraftsTest extends TestCase {
