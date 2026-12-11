@@ -1,0 +1,35 @@
+{
+  "_note": "case-type-name (demo-portals NOTE 11 Dec 04:31Z item 4, board rijkshuisstijl/PtCase): the resident reads which kind of case they are looking at over the open case ('Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187 · Woo-verzoek'). caseTypeName is the case type's title copied onto the case, on the citizen case fields, so portaliq can end the head line with '· {caseTypeName}' without following a reference the resident may not read. Materialised: a cross-object @ref resolves in OpenRegister's save-time listener only. case 1.96.0 so an existing instance re-imports the schema.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.96.0",
+        "properties": {
+          "caseTypeName": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Case type name",
+            "description": "The title of this case's case type, copied onto the case when it is saved, so the portal names the kind of case to the resident (Woo-verzoek, Omgevingsvergunning). Not edited by hand. A case type renamed later needs occ openregister:rematerialise-calculations.",
+            "visible": false
+          }
+        },
+        "configuration": {
+          "x-openregister-calculations": {
+            "caseTypeName": {
+              "type": "string",
+              "materialise": true,
+              "description": "The case type's title, copied onto the case for the portal (board rijkshuisstijl/PtCase head line). Materialised for the reason statutoryTerm is: cross-object @ref lookups resolve in OpenRegister's save-time listener and nowhere else. A case type renamed later needs occ openregister:rematerialise-calculations.",
+              "expression": {
+                "prop": "@ref.caseType.title"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
