@@ -11358,6 +11358,7 @@
         "The case was not moved.": "The case was not moved.",
         "The case was not rebound.": "The case was not rebound.",
         "The case's fields. You change the status and the term through Next step.": "The case's fields. You change the status and the term through Next step.",
+        "The case's own title as the resident knows it (e.g. Verhuizing doorgeven, Lindelaan 12), so the portal inbox reads 'hoort bij <number>, <title>'. Written with caseReference; a later rename of the case does not rewrite it.": "The case's own title as the resident knows it (e.g. Verhuizing doorgeven, Lindelaan 12), so the portal inbox reads 'hoort bij <number>, <title>'. Written with caseReference; a later rename of the case does not rewrite it.",
         "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.": "The case-plan tree: stages (nestable via parentId), human tasks, and milestones. Each item's lifecycle is tracked at runtime as a plan-item row in OpenRegister's case layer: the definition here is immutable data.",
         "The cases as filtered, as a workbook": "The cases as filtered, as a workbook",
         "The cases as filtered, for any spreadsheet or import": "The cases as filtered, for any spreadsheet or import",

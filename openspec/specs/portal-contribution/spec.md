@@ -1535,13 +1535,19 @@ it is received, in four parts and a review, and keeps a draft 30 days.
 
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
-The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.
+The citizen inbox collection `berichten` MUST name the field that holds who wrote a message (`senderRoleField: senderName`), the field that holds the case number it is about (`aboutField: caseReference`), the field that holds that case's own title (`aboutTitleField: caseTitle`, written with the number by every message dossiq sends), and the case it is about (`recordField: caseId`, `recordCollection: mijnZaken`). Each named field MUST be one the collection projects.
 
 #### Scenario: Sanne opens the Woo decision message
 - GIVEN a message from Gemeente Zuiddrecht about case 2026-0082 in Sanne's inbox
 - WHEN portaliq draws the message page
 - THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
 - @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase
+
+#### Scenario: Noor's message names her case by number and title
+- GIVEN a message from Team Bevolkingsregister about case LM-2026-00871, titled Verhuizing doorgeven, Lindelaan 12
+- WHEN portaliq draws the open message
+- THEN it reads "hoort bij LM-2026-00871, Verhuizing doorgeven, Lindelaan 12" from `caseReference` and `caseTitle`
+- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase and PortalInboxChannelTest
 
 ### Requirement: A case type declares that it takes reports filed without an account (REQ-RWA-CT-001)
 
