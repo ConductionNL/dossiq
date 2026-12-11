@@ -1955,6 +1955,14 @@
         "version": "1.80.0",
         "digest": "c6016db057d6235f956d0ceee2f1dba6cd7ea2a14e8485518da0c1c77edf167b"
     },
+    "lib/Settings/register.d/99-case-portal-facts.json::case": {
+        "version": "1.95.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "lib/Settings/register.d/99-case-portal-facts.json::propertyDefinition": {
+        "version": "1.14.0",
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
     "lib/Settings/register.d/99-case-publication-actions.json::case": {
         "version": "1.91.0",
         "digest": "f2e3f411a1a9cc91ac6e1e890af949fbc384e14d73df2bfa7f6abc91de4df2ec"

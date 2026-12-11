@@ -1535,7 +1535,7 @@ it is received, in four parts and a review, and keeps a draft 30 days.
 
 ### Requirement: A case shows the resident the properties its case type names (REQ-PORTAL-036)
 
-A property definition MAY say `portalVisible: true`. A case MUST then carry `portalFacts`: for each of its properties whose definition says so and whose value is a plain, non-empty value, one fact `{label, labels?, value, render}`, in the definitions' `order`. `label` MUST be the definition's Dutch title (`title.nl`), else its first title, else its `definition`, else its name; `labels` the other languages' titles; `value` the value as the case holds it, an enum value in its `enumLabels` word; `render` `date` for a date property, `number` for a number, else `text`. Dossiq MUST write the field on every save of a case from its properties, MUST leave a save whose facts did not change alone, and MUST leave the field as it was when the definitions cannot be read. The citizen case collections MUST project `portalFacts`, list it on the detail after the case number and declare `fieldConfigs.portalFacts: {format: facts}`, so portaliq draws one fact each. Version 2 of woo-verzoek shows `onderwerp`, `periodeVan` and `periodeTot`.
+A property definition MAY say `portalVisible: true`. A case MUST then carry `portalFacts`: for each of its properties whose definition says so and whose value is a plain, non-empty value, one fact `{label, labels?, value, render}`, in the definitions' `order`. `label` MUST be the definition's Dutch title (`title.nl`), else its first title, else its `definition`, else its name; `labels` the other languages' titles; `value` the value as the case holds it, an enum value in its `enumLabels` word; `render` `date` for a date property, `number` for a number, else `text`. Dossiq MUST write the field on every save of a case from its properties, MUST leave a save whose facts did not change alone, and MUST leave the field as it was when the definitions cannot be read. The citizen case collections MUST project `portalFacts`, list it on the detail after the case number and declare `fieldConfigs.portalFacts: {format: facts}`, so portaliq draws one fact each. Version 2 of woo-verzoek shows `onderwerp`, `periodeVan`, `periodeTot`, `soortDocumenten`, `ontvangenVia` and `contactpersoon` (titled Contact); the last two are the handler's to fill and are not asked when a case is created (`hideOnCreate`). Version 1 carries the same three definitions, so the two versions keep one list of property names.
 
 #### Scenario: Esther reads what her Woo request is about
 - GIVEN Esther van Dam's Woo request MVZ-2026-1187 (woo-verzoek version 2) holds onderwerp 'Adviezen en nota's over het wetsvoorstel digitale toegang (Wdto)', periodeVan 2025-01-01, periodeTot 2026-11-01 and her e-mail address
@@ -1544,6 +1544,13 @@ A property definition MAY say `portalVisible: true`. A case MUST then carry `por
 - AND not her e-mail address, whose definition does not say portalVisible
 - AND MijnOverheid (voorbeeld) shows them under 'Uw verzoek' on her case page, as board rijkshuisstijl/PtCase draws it
 - @e2e exclude PHPUnit tests/Unit/Portal/CasePortalFactsTest.php and tests/Unit/Listener/CasePortalFactsListenerTest.php; checked live on Nextcloud 34 + PostgreSQL 16 on MijnOverheid (voorbeeld)
+
+#### Scenario: Esther reads what she asked for, how it came in and whom to ask
+- GIVEN the voorbeeldzaken set's MVZ-2026-1187 also holds soortDocumenten 'Nota's, adviezen, verslagen van overleg met koepels', ontvangenVia 'MijnOverheid (voorbeeld), met DigiD (demo)' and contactpersoon 'Femke de Wit, Woo-coördinator'
+- WHEN the case is saved
+- THEN its portalFacts read Onderwerp, Periode van, Periode tot, Soort documenten, Ontvangen via and Contact, in that order, with English titles Subject, Period from, Period to, Type of documents, Received through and Contact
+- AND the staff create form for a Woo request does not ask for Ontvangen via or Contact
+- @e2e exclude PHPUnit tests/Unit/Settings/WooRequestPortalFactsTest.php and vitest tests/vitest/wooReceiptDateOffCreateForm.spec.js (configuration read from the shipped register and set)
 
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
