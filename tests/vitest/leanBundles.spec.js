@@ -71,14 +71,23 @@ describe('webpack.config.js lean bundles', () => {
 			expect(guard).toBeTruthy()
 		})
 
-		it('passes when both shared chunks are emitted', () => {
-			expect(run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js'])).toEqual([])
+		// The stylesheets templates/index.php and templates/settings/admin.php link.
+		const styles = ['../css/dossiq-main.css', '../css/dossiq-adminSettings.css', '../css/dossiq-shared-nc-vue.css']
+
+		it('passes when both shared chunks and the linked stylesheets are emitted', () => {
+			expect(run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js', ...styles])).toEqual([])
 		})
 
 		it('fails the build when a shared chunk the templates load is missing', () => {
-			const errors = run(['dossiq-shared-vendor.js'])
+			const errors = run(['dossiq-shared-vendor.js', ...styles])
 			expect(errors).toHaveLength(1)
 			expect(errors[0].message).toContain('dossiq-shared-nc-vue.js')
+		})
+
+		it('fails the build when a stylesheet the templates link is missing', () => {
+			const errors = run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js', ...styles.slice(1)])
+			expect(errors).toHaveLength(1)
+			expect(errors[0].message).toContain('dossiq-main.css')
 		})
 	})
 })
