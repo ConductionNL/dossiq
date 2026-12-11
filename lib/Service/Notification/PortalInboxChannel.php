@@ -97,6 +97,7 @@ final class PortalInboxChannel {
 		return [
 			'caseId' => (string)($case['id'] ?? ''),
 			'caseReference' => (string)($case['identifier'] ?? ''),
+			'caseTitle' => (string)($case['title'] ?? ''),
 			'recipientRef' => trim((string)($case['portalSubject'] ?? '')),
 			'senderRef' => 'dossiq',
 			'senderType' => 'medewerker',

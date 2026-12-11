@@ -195,4 +195,21 @@ class DeclaredObligationBlocksTest extends TestCase {
 
 		return $placed;
 	}//end placedFor()
+	/**
+	 * A blank case or kind blocks nothing, and the case type is never read.
+	 *
+	 * @return void
+	 */
+	public function testABlankCaseOrKindBlocksNothing(): void {
+		$caseTypes = $this->createMock(originalClassName: PauseReasonReaderInterface::class);
+		$caseTypes->expects($this->never())->method('caseTypeForCase');
+		$blocks = new DeclaredObligationBlocks(
+			caseTypes: $caseTypes,
+			declaration: new ObligationDeclaration(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		self::assertSame(expected: [], actual: $blocks->forCase(caseId: ' ', kind: 'advice'));
+		self::assertSame(expected: [], actual: $blocks->forCase(caseId: 'case-1', kind: ''));
+	}//end testABlankCaseOrKindBlocksNothing()
 }//end class

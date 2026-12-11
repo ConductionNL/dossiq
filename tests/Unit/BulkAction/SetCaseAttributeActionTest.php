@@ -260,4 +260,22 @@ class SetCaseAttributeActionTest extends TestCase {
 			}
 		}
 	}//end testTheParametersNeedAPropertyAndAValue()
+
+	/**
+	 * The description names the one-field write and the version refusal, through l10n.
+	 *
+	 * @return void
+	 */
+	public function testTheDescriptionIsTranslated(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->expects($this->once())->method('t')
+			->with('Writes one value into one field on every selected case, refusing a selection that spans two case type versions.')
+			->willReturn('Schrijft een waarde');
+		$action = new SetCaseAttributeAction(
+			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			l10n: $l10n
+		);
+
+		$this->assertSame(expected: 'Schrijft een waarde', actual: $action->getDescription());
+	}//end testTheDescriptionIsTranslated()
 }//end class

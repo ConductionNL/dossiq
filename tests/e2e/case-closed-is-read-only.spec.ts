@@ -122,9 +122,8 @@ test.describe('a closed case is read-only', () => {
 		await api?.dispose()
 	})
 
-	// No @e2e anchor: CDV-11a also wants the result 'displayed prominently',
-	// and the closed case's page names its result nowhere (NOTE cov-unit-7,
-	// 11 Dec). What this test holds is the read-only half.
+	// CDV-11a: this test holds the read-only half. The result named in the
+	// header (dossiq#9504) is pinned by tests/vitest/manifestCaseResultChip.spec.js.
 	test('a case at its final status offers no editor; an open case of the same type does', async ({ page }) => {
 		// The control: an open case of the same type has the editors.
 		await openCase(page, ids.open)

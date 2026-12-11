@@ -128,6 +128,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const CITIZEN_INBOX = [
 		'fields' => [
 			'caseReference',
+			'caseTitle',
 			'senderType',
 			'senderName',
 			'subject',
@@ -154,6 +155,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// a-resident-opens-one-message T11).
 		'senderRoleField' => 'senderName',
 		'aboutField' => 'caseReference',
+		// The case's own title after its number: 'hoort bij LM-2026-00871,
+		// Verhuizing doorgeven' (board frankendesk/PtMessages; portaliq
+		// inbox-row-names-its-record-title).
+		'aboutTitleField' => 'caseTitle',
 		// The case a message is about, so its case card and "Naar uw zaak"
 		// open the case page in Mijn zaken.
 		'recordField' => 'caseId',
