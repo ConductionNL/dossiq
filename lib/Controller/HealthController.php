@@ -6,15 +6,15 @@
  * Thin adopter of the OpenRegister AppHost engine's GenericHealthController
  * (ADR-040). The health checks + the `{status, app, version, checks}` shape
  * are declared in `src/manifest.json` (`observability.health`) and executed
- * by the engine; this subclass exists only because Nextcloud resolves the
+ * by the engine; this class exists only because Nextcloud resolves the
  * `health#index` route to this app-namespaced class by name. The auth posture
  * (`#[PublicPage]`) is re-declared here so it is visible to NC's middleware
  * and to the route-auth gate, then delegates to the engine.
  *
- * The parent class is only autoloaded when NC instantiates this controller on
- * a request to `/api/health` — never at `Application::register()` — so a
- * disabled or absent OpenRegister does not fatal Nextcloud bootstrap; the
- * first health request degrades to a 5xx instead.
+ * The engine is held, not inherited, and built in the constructor: Nextcloud
+ * reflects every `*Controller.php` in lib/Controller on each route load, so
+ * an OpenRegister parent class made every page answer 500 while OpenRegister
+ * was disabled. Now only a request to `/api/health` needs OpenRegister.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -41,6 +41,7 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
+use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -52,7 +53,19 @@ use OCP\IRequest;
  *
  * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md#task-2.3
  */
-class HealthController extends GenericHealthController {
+class HealthController extends Controller {
+
+	/**
+	 * OpenRegister's engine, built for dossiq.
+	 *
+	 * Held, not inherited: Nextcloud reflects every `*Controller.php` in
+	 * lib/Controller on each route load (Router::getAttributeRoutes), so a
+	 * parent class from OpenRegister made every page answer 500 while
+	 * OpenRegister was disabled. A `new` autoloads only when it runs.
+	 *
+	 * @var GenericHealthController
+	 */
+	private GenericHealthController $engine;
 
 	/**
 	 * Constructor.
@@ -69,7 +82,8 @@ class HealthController extends GenericHealthController {
 		ManifestLoader $manifestLoader,
 		HealthCheckExecutor $executor
 	) {
-		parent::__construct(
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->engine = new GenericHealthController(
 			appName: AppIdentity::APP_ID,
 			request: $request,
 			manifestLoader: $manifestLoader,
@@ -88,6 +102,6 @@ class HealthController extends GenericHealthController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 240, period: 60)]
 	public function index(): JSONResponse {
-		return parent::index();
+		return $this->engine->index();
 	}//end index()
 }//end class
