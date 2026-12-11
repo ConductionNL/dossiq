@@ -1984,6 +1984,7 @@ OC.L10N.register(
         "Case {identifier}": "Zaak {identifier}",
         "case {identifier}": "zaak {identifier}",
         "Case {identifier} · {caseTypeTitle}": "Zaak {identifier} · {caseTypeTitle}",
+        "Case {subject.identifier}": "Zaak {subject.identifier}",
         "Case, scheme & handler": "Zaak, regeling en behandelaar",
         "Case-confidential": "Zaakvertrouwelijk",
         "caseId is required": "caseId is verplicht",

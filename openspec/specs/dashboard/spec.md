@@ -588,6 +588,8 @@ The widget is titled "Termijnsignalen" in Dutch, as board DqNextcloudDashboard d
 - AND cases MUST be sorted by days remaining ascending (most urgent first)
 - AND the case with 5 days remaining MUST NOT appear in the widget
 
+Built 11 Dec 2026 on the Nextcloud Dashboard widget: the line under the title reads "#<identifier> · <case type>" and the trailing text the days remaining or overdue (board DqNextcloudDashboard).
+
 #### Scenario DASH-V1-001b: Overdue cases displayed above at-risk cases
 - GIVEN 2 overdue cases (3 days overdue, 1 day overdue) and 1 at-risk case (due tomorrow)
 - WHEN the user views the Deadline Alerts widget
@@ -620,6 +622,8 @@ The widget is titled "Taakherinneringen" in Dutch, as board DqNextcloudDashboard
 - THEN the widget MUST display the 3 urgent tasks
 - AND each task row MUST show: title, parent case reference, days remaining or "Due today", priority badge
 - AND tasks MUST be sorted by due date ascending
+
+Built 11 Dec 2026 on the Nextcloud Dashboard widget: the line under the title reads "Case <identifier> · <priority>", the priority as text rather than a badge, as board DqNextcloudDashboard draws it.
 
 #### Scenario DASH-V1-002b: Overdue tasks shown with error indicator
 - GIVEN the current user has 2 tasks past their due date (2 days overdue, 1 day overdue)

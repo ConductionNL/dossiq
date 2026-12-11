@@ -2349,6 +2349,7 @@
         "Case {identifier}": "Case {identifier}",
         "case {identifier}": "case {identifier}",
         "Case {identifier} · {caseTypeTitle}": "Case {identifier} · {caseTypeTitle}",
+        "Case {subject.identifier}": "Case {subject.identifier}",
         "Case, scheme & handler": "Case, scheme & handler",
         "Case-confidential": "Case-confidential",
         "caseId is required": "caseId is required",

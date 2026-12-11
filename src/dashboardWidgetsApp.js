@@ -57,8 +57,11 @@ registerNcDashboardWidgets([
 	{
 		id: 'procest_deadline_alerts_widget',
 		config: {
-			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _order: { deadline: 'asc' } } },
+			// Board DqNextcloudDashboard: "number · case type" under the title; the
+			// case type is extended so its title reads, not its uuid.
+			source: { register: 'dossiq', schema: 'case', params: { ...OPEN, deadline: { lte: '@today+3d' }, _extend: ['caseType'], _order: { deadline: 'asc' } } },
 			limit: 10,
+			meta: ['#{identifier}', '{caseType.title}'],
 			due: { field: 'deadline', ...DUE },
 			href: CASE_HREF,
 			viewAll: CASES,
@@ -87,6 +90,9 @@ registerNcDashboardWidgets([
 		config: {
 			source: { ...MY_TASKS, params: { scope: 'assigned', isTerminal: 'false', dueBefore: '@today+3d', sort: 'due' } },
 			limit: 10,
+			// Board DqNextcloudDashboard: "zaak N · priority" under the title.
+			meta: ['Case {subject.identifier}', '{priority}'],
+			valueLabels: { priority: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' } },
 			due: { field: 'dueAt', ...DUE },
 			href: TASK_HREF,
 			viewAll: TASKS,
