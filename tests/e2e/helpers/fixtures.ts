@@ -217,6 +217,12 @@ export const FIXTURE_SCHEMAS = [
 	// A running statutory term holds its case: CaseDeleteGuardListener refuses
 	// the delete, the CLI purge included, while a term instance is open.
 	'deadlineInstance',
+	// The result a case was closed with. CaseResultWriter writes it on the
+	// move into a final status, carrying the case uuid and none of our text,
+	// and it names its resultType: left behind, it makes CaseTypePartDelete
+	// Guard refuse the resultType delete ("referenced by 1 case"), so every
+	// spec that closes a case with a result left its result type behind.
+	'result',
 	'case',
 	'roleType',
 	// The team a case names. After `case` for the same reason `caseType` is:
