@@ -127,4 +127,28 @@ class RecallEstimatorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$estimator->estimate(found: 0, nullSetSize: 0, k: 0, n: 10, confidence: 0.95);
 	}//end testImpossibleInputsAreRefused()
+
+	/**
+	 * At the edge of the float range the bisection probes p = 1, where the CDF is 0, and still stays below 1.
+	 *
+	 * @return void
+	 */
+	public function testABoundAtTheFloatEdgeStaysBelowCertainty(): void {
+		$upper = (new RecallEstimator())->upperBound(k: 0, n: 1, confidence: 0.9999999999999999);
+
+		$this->assertLessThan(expected: 1.0, actual: $upper);
+		$this->assertGreaterThan(expected: 0.99999999999999, actual: $upper);
+	}//end testABoundAtTheFloatEdgeStaysBelowCertainty()
+
+	/**
+	 * The CDF is 1 at p = 0, a value bisection over 100 steps never probes.
+	 *
+	 * @return void
+	 */
+	public function testTheCdfIsOneAtZeroProbability(): void {
+		$cdf = new \ReflectionMethod(objectOrMethod: RecallEstimator::class, method: 'binomialCdf');
+
+		$this->assertSame(expected: 1.0, actual: $cdf->invoke(new RecallEstimator(), 0, 10, 0.0));
+		$this->assertSame(expected: 0.0, actual: $cdf->invoke(new RecallEstimator(), 0, 10, 1.0));
+	}//end testTheCdfIsOneAtZeroProbability()
 }//end class
