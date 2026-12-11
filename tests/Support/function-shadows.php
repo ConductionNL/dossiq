@@ -53,31 +53,128 @@ namespace OCA\Dossiq\Service {
 	}//end is_readable()
 }
 
-namespace OCA\Dossiq\Service\Outbound {
+namespace OCA\Dossiq\Service\CaseDocuments {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 	/**
-	 * Shadow of gethostbynamel().
+	 * Shadow of is_file().
 	 *
 	 * @param mixed ...$args The call's arguments.
 	 *
-	 * @return array<int, string>|false
+	 * @return bool
 	 */
-	function gethostbynamel(...$args): array|false {
-		return FunctionShadow::call('gethostbynamel', $args);
-	}//end gethostbynamel()
+	function is_file(...$args): bool {
+		return FunctionShadow::call('is_file', $args);
+	}//end is_file()
+
+	/**
+	 * Shadow of unlink().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function unlink(...$args): bool {
+		return FunctionShadow::call('unlink', $args);
+	}//end unlink()
+}
+
+namespace OCA\Dossiq\Service\DecisionDocument {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+
+	/**
+	 * Shadow of tempnam().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function tempnam(...$args): string|false {
+		return FunctionShadow::call('tempnam', $args);
+	}//end tempnam()
+}
+
+namespace OCA\Dossiq\Service\Kcc {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
+namespace OCA\Dossiq\Service\Objection {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
+namespace OCA\Dossiq\Service\Outbound {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 	/**
 	 * Shadow of dns_get_record().
 	 *
 	 * @param mixed ...$args The call's arguments.
 	 *
-	 * @return array<int, array<string, mixed>>|false
+	 * @return array<int, mixed>|false
 	 */
 	function dns_get_record(...$args): array|false {
 		return FunctionShadow::call('dns_get_record', $args);
 	}//end dns_get_record()
+
+	/**
+	 * Shadow of gethostbynamel().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return array<int, mixed>|false
+	 */
+	function gethostbynamel(...$args): array|false {
+		return FunctionShadow::call('gethostbynamel', $args);
+	}//end gethostbynamel()
 }
 
 namespace OCA\Dossiq\Service\Settings {
@@ -116,4 +213,31 @@ namespace OCA\Dossiq\Service\Settings {
 	function function_exists(...$args): bool {
 		return FunctionShadow::call('function_exists', $args);
 	}//end function_exists()
+}
+
+namespace OCA\Dossiq\Support {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+
+	/**
+	 * Shadow of interface_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function interface_exists(...$args): bool {
+		return FunctionShadow::call('interface_exists', $args);
+	}//end interface_exists()
 }
