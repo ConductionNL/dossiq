@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
 use OCA\Dossiq\Service\Support\DeclaredLifecycleMoves;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -97,4 +98,47 @@ class DeclaredLifecycleMovesTest extends TestCase {
 
 		$this->assertTrue($moves->allows(objectId: 'b-1', to: 'sent'));
 	}//end testTheRealProbeFindsNoPortWithoutOpenRegister()
+	/**
+	 * The real read: the port comes from the container and is asked inside
+	 * OpenRegister's system scope, for this object.
+	 *
+	 * Runs in its own process because it defines a stand-in for
+	 * SystemOperationContext, which no other test may see.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testActionsAskThePortInsideTheSystemScope(): void {
+		$this->assertFalse(class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'));
+		eval(
+			'namespace OCA\\OpenRegister\\Service;'
+			. 'final class SystemOperationContext {'
+			. 'public static int $runs = 0;'
+			. 'public static function run(callable $write): mixed { self::$runs++; return $write(); } }'
+		);
+
+		$port = new class {
+			/** @var array<int, string> */
+			public array $asked = [];
+
+			/**
+			 * @param string $objectId The object.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function availableActions(string $objectId): array {
+				$this->asked[] = $objectId;
+				return [['action' => 'send', 'to' => 'sent']];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(DeclaredLifecycleMoves::PORT)->willReturn($port);
+
+		$moves = new DeclaredLifecycleMoves(container: $container, logger: $this->createMock(LoggerInterface::class));
+		$actions = (new \ReflectionMethod($moves, 'actions'))->invoke($moves, 'b-7');
+
+		$this->assertSame([['action' => 'send', 'to' => 'sent']], $actions);
+		$this->assertSame(['b-7'], $port->asked);
+		$this->assertSame(1, \OCA\OpenRegister\Service\SystemOperationContext::$runs);
+	}//end testActionsAskThePortInsideTheSystemScope()
 }//end class
