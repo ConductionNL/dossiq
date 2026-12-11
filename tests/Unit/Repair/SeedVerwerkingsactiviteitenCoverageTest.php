@@ -26,6 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Repair;
 
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Repair\SeedVerwerkingsactiviteiten;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -212,4 +213,76 @@ class SeedVerwerkingsactiviteitenCoverageTest extends TestCase {
 		self::assertArrayHasKey(key: 'zaak-archivering', array: $mapper->updated);
 		self::assertNotSame(expected: '', actual: (string)$mapper->updated['zaak-archivering']->name, message: 'refreshed from the catalogue');
 	}//end testEntityShapesDecideRefreshOrRefusal()
+
+	/**
+	 * Let the built-ins answer again.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A catalogue file that cannot be read, or holds no activities list, seeds nothing and says so.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrEmptyCatalogueSeedsNothing(): void {
+		foreach ([false, '{"version": 1}', 'not json'] as $content) {
+			FunctionShadow::override('file_get_contents', static fn (string $path): string|false => $content);
+			$output = $this->createMock(originalClassName: IOutput::class);
+			$output->expects($this->once())->method('warning')
+				->with('Dossiq verwerkingsactiviteiten catalogue is empty or unreadable; nothing seeded.');
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container->expects($this->never())->method('get');
+			$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
+			$settings->method('isOpenRegisterAvailable')->willReturn(true);
+
+			(new SeedVerwerkingsactiviteiten(
+				settingsService: $settings,
+				container: $container,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			))->run($output);
+		}
+	}//end testAnUnreadableOrEmptyCatalogueSeedsNothing()
+
+	/**
+	 * An activity without a code is skipped: the mapper is never asked about it.
+	 *
+	 * @return void
+	 */
+	public function testAnActivityWithoutACodeIsSkipped(): void {
+		FunctionShadow::override('file_get_contents', static fn (string $path): string => '{"activities": [{"name": "Zonder code"}, {"code": ""}]}');
+		$mapper = new class {
+			/**
+			 * The calls the step made.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $calls = [];
+
+			/**
+			 * Record any call.
+			 *
+			 * @param string            $method The method.
+			 * @param array<int, mixed> $args   The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $method, array $args): mixed {
+				$this->calls[] = $method;
+				return null;
+			}
+		};
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->step(mapper: $mapper, logger: $logger, appConfig: $this->createMock(originalClassName: IAppConfig::class))
+			->run($this->createMock(originalClassName: IOutput::class));
+
+		self::assertSame(expected: [], actual: $mapper->calls);
+	}//end testAnActivityWithoutACodeIsSkipped()
 }//end class

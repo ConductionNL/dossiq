@@ -3,9 +3,10 @@
 /**
  * Pass-through shadows of global functions, in the namespaces of the lib/ code that calls them.
  *
- * Loaded with require_once from the top of a test file, so the shadows exist
- * before any test runs: PHP caches which function an unqualified call
- * resolved to, so a shadow defined after the first call would never be seen.
+ * Loaded from tests/bootstrap.php (and require_once'd by the test files that
+ * use them), so the shadows exist before any test runs: PHP caches which
+ * function an unqualified call resolved to, so a shadow defined after the
+ * first call would never be seen, whatever order the tests run in.
  * Each shadow answers through {@see \OCA\Dossiq\Tests\Support\FunctionShadow},
  * which calls the real global function unless a test overrides it.
  *

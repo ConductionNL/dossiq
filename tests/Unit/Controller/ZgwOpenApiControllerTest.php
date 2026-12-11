@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\ZgwOpenApiController;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -131,6 +132,30 @@ class ZgwOpenApiControllerTest extends TestCase {
 			self::assertStringContainsString('openapi: 3.0.3', (string)$response->getData());
 		}
 	}//end testSpecReturnsYamlForEveryKnownApi()
+
+	/**
+	 * A known API whose document is missing, or cannot be read, is a 404 that says which.
+	 *
+	 * @return void
+	 */
+	public function testSpecReturns404WhenTheDocumentIsMissingOrUnreadable(): void {
+		$cases = [
+			['is_file', static fn (string $path): bool => false, 'OpenAPI document not found for: zaken'],
+			['file_get_contents', static fn (string $path): bool => false, 'Failed to read OpenAPI document for: zaken'],
+		];
+		foreach ($cases as [$function, $replacement, $detail]) {
+			FunctionShadow::override($function, $replacement);
+			try {
+				$response = $this->controller->spec(api: 'zaken');
+			} finally {
+				FunctionShadow::reset();
+			}
+
+			self::assertInstanceOf(JSONResponse::class, $response);
+			self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+			self::assertSame(['detail' => $detail], $response->getData());
+		}
+	}//end testSpecReturns404WhenTheDocumentIsMissingOrUnreadable()
 
 	/**
 	 * spec() 404s for an api id outside the allow-list (no path traversal).

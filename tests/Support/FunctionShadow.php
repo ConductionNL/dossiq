@@ -62,6 +62,27 @@ final class FunctionShadow {
 	}//end with()
 
 	/**
+	 * Answer every call of this function with the replacement until reset().
+	 *
+	 * @param string   $function    The global function's name.
+	 * @param callable $replacement Called with the original arguments.
+	 *
+	 * @return void
+	 */
+	public static function override(string $function, callable $replacement): void {
+		self::$overrides[$function] = $replacement;
+	}//end override()
+
+	/**
+	 * Drop every override, so the shadows pass straight through again.
+	 *
+	 * @return void
+	 */
+	public static function reset(): void {
+		self::$overrides = [];
+	}//end reset()
+
+	/**
 	 * Answer one shadowed call: the override when one is in force, else the global function.
 	 *
 	 * @param string            $function The global function name.

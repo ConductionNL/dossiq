@@ -21,6 +21,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -78,11 +79,13 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 	/**
 	 * Run the step once.
 	 *
-	 * @param bool $configured Whether the grant decision schema is configured.
+	 * @param bool                 $configured Whether the grant decision schema is configured.
+	 * @param LoggerInterface|null $logger     The logger, or a null logger.
+	 * @param IOutput|null         $output     The output, or a mock that accepts anything.
 	 *
 	 * @return void
 	 */
-	private function runStep(bool $configured = true): void {
+	private function runStep(bool $configured = true, ?LoggerInterface $logger = null, ?IOutput $output = null): void {
 		$keys = ['register' => 'dossiq'];
 		if ($configured === true) {
 			$keys['subsidie_beschikking_schema'] = 'beschikking';
@@ -105,8 +108,8 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 			}
 		);
 
-		(new MoveDecisionStatusOntoCurrentStatus(settingsService: $settings, appConfig: $appConfig, logger: new NullLogger(), statuses: self::statuses()))
-			->run($this->createMock(IOutput::class));
+		(new MoveDecisionStatusOntoCurrentStatus(settingsService: $settings, appConfig: $appConfig, logger: ($logger ?? new NullLogger()), statuses: self::statuses()))
+			->run($output ?? $this->createMock(IOutput::class));
 	}//end runStep()
 
 	/**
@@ -157,4 +160,85 @@ class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->step()->changesFor(decision: ['currentStatus' => 'signed']));
 		$this->assertSame(expected: ['currentStatus' => 'signed'], actual: $this->step()->changesFor(decision: ['signedBy' => 'x']));
 	}//end testAGrantWithItsStatusNeedsNoChange()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		$this->assertSame(expected: 'Give stored grant decisions their lifecycle status (currentStatus)', actual: $this->step()->getName());
+	}//end testTheStepNamesWhatItDoes()
+
+	/**
+	 * A run already marked done reads and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMarkedRunDoesNothing(): void {
+		$this->config[MoveDecisionStatusOntoCurrentStatus::CONFIG_KEY] = MoveDecisionStatusOntoCurrentStatus::VERSION;
+		$this->store->seed(schema: 'beschikking', uuid: 'b-draft', row: ['status' => 'draft']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+
+		$this->runStep(output: $output);
+
+		$this->assertArrayNotHasKey(key: 'currentStatus', array: $this->store->row(schema: 'beschikking', uuid: 'b-draft'));
+		$this->assertSame(expected: 0, actual: $this->store->writes);
+	}//end testAMarkedRunDoesNothing()
+
+	/**
+	 * A failed read is logged, and the run stays unmarked so it runs again.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterIsLoggedAndNotMarked(): void {
+		$this->store->missingSchemas = ['beschikking'];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: the grant decision status move could not read the decisions',
+			$this->callback(static fn (array $context): bool => str_contains((string)$context['error'], 'beschikking'))
+		);
+
+		$this->runStep(logger: $logger);
+
+		$this->assertSame(expected: [], actual: $this->config);
+	}//end testAnUnreadableRegisterIsLoggedAndNotMarked()
+
+	/**
+	 * A refused write counts as failed, is logged with the decision id, and leaves the run unmarked.
+	 *
+	 * @return void
+	 */
+	public function testARefusedWriteIsLoggedAndNotMarked(): void {
+		$this->store->seed(schema: 'beschikking', uuid: 'b-draft', row: ['status' => 'draft']);
+		$this->store->refusedSchemas = ['beschikking'];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Dossiq: the grant decision status move could not write a decision',
+			$this->callback(static fn (array $context): bool => $context['decisionId'] === 'b-draft')
+		);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Grant decision status move: 0 moved, 0 already moved, 1 failed.');
+
+		$this->runStep(logger: $logger, output: $output);
+
+		$this->assertSame(expected: [], actual: $this->config);
+	}//end testARefusedWriteIsLoggedAndNotMarked()
+
+	/**
+	 * A decision without any id cannot be written: it counts as failed and the run stays unmarked.
+	 *
+	 * @return void
+	 */
+	public function testADecisionWithoutAnIdFails(): void {
+		$this->store->seed(schema: 'beschikking', uuid: '', row: ['status' => 'draft']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Grant decision status move: 0 moved, 0 already moved, 1 failed.');
+
+		$this->runStep(output: $output);
+
+		$this->assertSame(expected: 0, actual: $this->store->writes);
+		$this->assertSame(expected: [], actual: $this->config);
+	}//end testADecisionWithoutAnIdFails()
 }//end class

@@ -90,6 +90,13 @@ unset($ocpVendorDir);
 require_once __DIR__ . '/Unit/Stubs/DoctrineStubs.php';
 require_once __DIR__ . '/Unit/Stubs/OcInternalStubs.php';
 
+// Pass-through shadows of a few built-ins, so a test can stand in for a shipped
+// file that cannot be read. They must exist before any lib code calls the
+// built-in: PHP caches an unqualified call's resolution on its first call.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+require_once __DIR__ . '/Support/FunctionShadows.php';
+require_once __DIR__ . '/Support/function-shadows.php';
+
 // Pre-load ALL OCP\ / NCU\ classes from the real Nextcloud lib/public tree
 // BEFORE lib/base.php runs. This ensures every OCP interface/class is already
 // in PHP's class cache before any installed-app vendor autoloader (e.g.
