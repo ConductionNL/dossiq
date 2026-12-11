@@ -28,6 +28,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Notification\PaperPostChannel
@@ -235,4 +236,31 @@ final class PaperPostChannelTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $this->tasksWritten);
 		self::assertCount(expectedCount: 1, haystack: $this->requests);
 	}//end testADedupedNoticeWritesOneTask()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without filinq's request event no letter is asked for and the maker refuses.
+	 *
+	 * @return void
+	 */
+	public function testWithoutFilinqNoLetterIsMade(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === PaperLetter::REQUEST_EVENT ? false : \class_exists($class, $autoload)));
+		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events->expects($this->never())->method('dispatchTyped');
+		$letters = new PaperLetter(events: $events, filer: $this->createMock(originalClassName: GeneratedDocumentFilerInterface::class), settings: $this->createMock(originalClassName: SettingsService::class));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Filinq is not installed, so no letter for post can be made.');
+
+		$letters->make(case: $this->postCase(), notice: ['body' => 'Beste'], title: 'Brief');
+	}//end testWithoutFilinqNoLetterIsMade()
 }//end class

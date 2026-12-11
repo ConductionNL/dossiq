@@ -31,6 +31,7 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * @covers \OCA\Dossiq\Service\Dmn\StoredDecisionTables
@@ -441,4 +442,29 @@ class StoredDecisionTablesTest extends TestCase {
 			self::assertSame(expected: 'schema violation', actual: $e->getPrevious()?->getMessage());
 		}
 	}//end testARefusedSaveNamesTheKey()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without OpenRegister's store class the client answers null and never asks the container.
+	 *
+	 * @return void
+	 */
+	public function testNoStoreClassMeansNoStore(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === StoredDecisionTables::STORE ? false : \class_exists($class, $autoload)));
+		$table = ['key' => 'dossiq.toets', 'name' => 'Toets', 'hitPolicy' => 'UNIQUE', 'inputs' => [], 'outputs' => [], 'rules' => []];
+
+		$tables = $this->tables(objects: self::objectService(), store: new InMemoryDecisionTableStore(tables: ['dossiq.toets' => $table]));
+
+		self::assertNull($tables->find(reference: 'dossiq.toets'));
+		self::assertNull($tables->evaluate(reference: 'dossiq.toets', inputs: []));
+	}//end testNoStoreClassMeansNoStore()
 }//end class
