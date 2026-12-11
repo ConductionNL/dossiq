@@ -98,8 +98,10 @@ test.describe('the Dashboard when the KPI figures cannot be read', () => {
 		// Each tile that could not be read shows a dash, with the failure as its title.
 		for (const id of KPI_TILES) {
 			const tile = widget(page, id)
-			await expect(tile.locator('.cn-kpi-card__value'), `${id} shows a dash`).toHaveText(/^\s*[—–-]\s*$/, { timeout: 30_000 })
-			await expect(tile.locator(`[title="${FAILURE}"]`), `${id} names the failure`).toHaveCount(1)
+			const failure = tile.locator('.cn-stat-widget__error')
+			await expect(failure, `${id} shows a dash`).toHaveText(/^\s*[—–-]\s*$/, { timeout: 30_000 })
+			await expect(failure, `${id} names the failure`).toHaveAttribute('title', FAILURE)
+			await expect(tile.locator('.cn-kpi-card__value'), `${id} draws no figure`).toHaveCount(0)
 			await expect(tile, `${id} is not a 0`).not.toContainText(/\b0\b/)
 		}
 
@@ -117,7 +119,7 @@ test.describe('the Dashboard when the KPI figures cannot be read', () => {
 
 		await expect(widget(page, 'kpi-open-cases').locator('.cn-kpi-card__value')).toHaveText(/^\s*[1-9]\d*\s*$/, { timeout: 30_000 })
 		for (const id of KPI_TILES) {
-			await expect(widget(page, id).locator(`[title="${FAILURE}"]`), `${id} no longer names the failure`).toHaveCount(0)
+			await expect(widget(page, id).locator('.cn-stat-widget__error'), `${id} no longer shows the failure`).toHaveCount(0)
 		}
 	})
 })
