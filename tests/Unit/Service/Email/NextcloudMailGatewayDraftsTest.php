@@ -32,11 +32,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\Email;
 use OCA\Dossiq\Service\Email\MailDraftHandoff;
 use OCA\Dossiq\Service\Email\MailMessageSource;
 use OCA\Dossiq\Service\Email\NextcloudMailGateway;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Mail\Db\LocalMessage;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use ReflectionMethod;
 use RuntimeException;
 
 require_once __DIR__ . '/../../../Support/Mail/LocalMessage.php';
@@ -366,4 +368,53 @@ class NextcloudMailGatewayDraftsTest extends TestCase {
 		$this->expectExceptionMessage('message 11 of lars not found');
 		$gateway->connectedMessage('lars', 7, 11);
 	}//end testConnectedMessageIsReadOnlyForItsOwner()
+	/**
+	 * Drop any function override a test left in force.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A Mail whose draft row has an editor body gets the HTML body there too.
+	 *
+	 * @return void
+	 */
+	public function testSaveDraftFillsTheEditorBodyWhenMailHasOne(): void {
+		$drafts = self::drafts();
+		FunctionShadow::override(
+			'property_exists',
+			static fn (mixed $objectOrClass, string $property): bool => $property === 'editorBody' ? true : \property_exists($objectOrClass, $property)
+		);
+
+		$this->gateway([self::ACCOUNTS => self::accounts(), self::DRAFTS => $drafts, self::ATTACHMENTS => self::attachments()])
+			->saveDraft('lars', ['subject' => 'S', 'html' => '<p>Hallo</p>']);
+
+		self::assertSame('<p>Hallo</p>', $drafts->saved->values['editorBody']);
+	}//end testSaveDraftFillsTheEditorBodyWhenMailHasOne()
+
+	/**
+	 * When Mail's row class disappears between the check and the build, both row builders refuse.
+	 *
+	 * @return void
+	 */
+	public function testRowBuildersRefuseWhenMailMovedItsRowClass(): void {
+		$gateway = $this->gateway([]);
+		FunctionShadow::override('class_exists', static fn (string $class): bool => $class !== 'OCA\\Mail\\Db\\LocalMessage' && \class_exists($class));
+
+		$messages = [];
+		foreach (['localMessage', 'draftRow'] as $builder) {
+			try {
+				(new ReflectionMethod($gateway, $builder))->invoke($gateway, 7, ['subject' => 'S']);
+				self::fail($builder . ' built a row without the class');
+			} catch (RuntimeException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		self::assertSame(['Nextcloud Mail has no outbox row class', 'Nextcloud Mail has no draft row class'], $messages);
+	}//end testRowBuildersRefuseWhenMailMovedItsRowClass()
 }//end class
