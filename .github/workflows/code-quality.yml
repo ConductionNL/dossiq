@@ -233,7 +233,7 @@ jobs:
       # missing-dependency screen and `integrations-page.spec.ts` fails on
       # every run. `app` is `integriq`, verified in its appinfo/info.xml on
       # `development` on 2026-09-14.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/decidiq","app":"decidiq","ref":"development"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/decidiq","app":"decidiq","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
       # SBOM was disabled here until @conduction/nextcloud-vue's dependency
       # declarations were cleaned up — its `npm ls` tree fails ELSPROBLEMS
       # (bootstrap-vue is a non-optional peer, apexcharts/pinia/vue version
