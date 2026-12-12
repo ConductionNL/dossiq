@@ -99,7 +99,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 * @param HermiqAnonymisationClient $hermiqClient Thin HTTP client to Hermiq's
 	 *                                                detect-pii surface.
 	 * @param DocumentAssessments $assessmentService Reads/writes the wooAssessment
-	 *                                                        record a proposal attaches to.
+	 *                                               record a proposal attaches to.
 	 * @param LoggerInterface $logger Structured logger.
 	 */
 	public function __construct(
