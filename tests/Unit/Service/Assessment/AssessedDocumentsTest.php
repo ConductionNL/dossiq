@@ -76,6 +76,14 @@ class AssessedDocumentsTest extends TestCase {
 		$this->store = new class () extends InMemoryRegister {
 
 			/**
+			 * Whether an assessment search ignores its caseRef filter, as a store whose
+			 * filter property is not indexed does.
+			 *
+			 * @var bool
+			 */
+			public bool $ignoresCaseRef = false;
+
+			/**
 			 * Search as ObjectService does, hiding `hidden` rows from a scoped read.
 			 *
 			 * @param string               $register      Ignored.
@@ -93,6 +101,10 @@ class AssessedDocumentsTest extends TestCase {
 				bool $_rbac = true,
 				bool $_multitenancy = true,
 			): array {
+				if ($this->ignoresCaseRef === true && $schema === 'assessment') {
+					unset($filters['caseRef']);
+				}
+
 				$rows = parent::searchObjectsBySlug($register, $schema, $filters, $_rbac, $_multitenancy);
 				if ($_rbac === false) {
 					return $rows;
@@ -217,6 +229,22 @@ class AssessedDocumentsTest extends TestCase {
 		$this->assertFalse($rows['io-3']['outstanding'], 'Assessed by somebody else is still assessed');
 		$this->assertNull($rows['io-3']['assessment']);
 	}//end testAnAssessmentTheCallerMayNotReadStaysWithItsReviewer()
+
+	/**
+	 * A store that answers another case's assessments, or one without a document, never lends them to this case.
+	 *
+	 * @return void
+	 */
+	public function testAnotherCasesAssessmentIsNeverAnswered(): void {
+		$this->store->ignoresCaseRef = true;
+		$this->store->seed(schema: 'assessment', uuid: 'as-elsewhere', row: ['caseRef' => 'case-2', 'documentRef' => 'io-2', 'classification' => 'openbaar']);
+		$this->store->seed(schema: 'assessment', uuid: 'as-loose', row: ['caseRef' => 'case-1', 'classification' => 'openbaar']);
+
+		$rows = array_column($this->service()->forCase(caseId: 'case-1')['documents'], null, 'id');
+
+		$this->assertSame('as-2', $rows['io-2']['assessment']['id']);
+		$this->assertSame('niet_openbaar', $rows['io-2']['assessment']['classification']);
+	}//end testAnotherCasesAssessmentIsNeverAnswered()
 
 	/**
 	 * A case without documents answers an empty list, not a missing key.
