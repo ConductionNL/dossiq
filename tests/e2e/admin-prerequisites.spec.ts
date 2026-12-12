@@ -151,6 +151,57 @@ test.describe('The Prerequisites block', () => {
 		})
 	})
 
+	// @e2e admin-settings::an-instance-inside-the-range
+	test('the Nextcloud row names the major this instance runs and reads present', async ({
+		page,
+		request,
+	}) => {
+		const status = await (await request.get('/status.php')).json()
+		const major = String(status.versionstring ?? status.version ?? '').split('.')[0]
+		expect(major, 'status.php names a major version').toMatch(/^\d+$/)
+
+		await page.goto(PREREQUISITES, PAGE_LOAD)
+		const row = page.getByTestId('prerequisite-nextcloud')
+		await expect(row).toBeVisible({ timeout: 30_000 })
+
+		// The supported range the row states, and the instance inside it.
+		const range = (await row.locator('th').innerText()).match(/(\d+)\D+(\d+)/)
+		expect(range, 'the row states the supported range').not.toBeNull()
+		const [min, max] = [Number(range![1]), Number(range![2])]
+		expect(Number(major)).toBeGreaterThanOrEqual(min)
+		expect(Number(major)).toBeLessThanOrEqual(max)
+
+		await expect(row).toContainText(new RegExp(`(runs|draait) ${major}(?!\\d)`))
+		await expect(row.locator('.prerequisites__mark')).toHaveText(/^\s*present\s*$/i)
+	})
+
+	// @e2e admin-settings::a-present-mark
+	test('the word present is drawn in the success ink', async ({ page }) => {
+		await page.goto(PREREQUISITES, PAGE_LOAD)
+		const mark = page.getByTestId('prerequisite-php').locator('.prerequisites__mark')
+		await expect(mark).toHaveText(/^\s*present\s*$/i, { timeout: 30_000 })
+
+		// The colour `--color-success-text` resolves to on this page, read off a
+		// probe element so the comparison is between two computed colours.
+		const inks = await mark.evaluate((element) => {
+			const probe = document.createElement('span')
+			probe.style.color = 'var(--color-success-text)'
+			element.parentElement!.appendChild(probe)
+			const expected = getComputedStyle(probe).color
+			probe.remove()
+			const fill = document.createElement('span')
+			fill.style.color = 'var(--color-success)'
+			element.parentElement!.appendChild(fill)
+			const successFill = getComputedStyle(fill).color
+			fill.remove()
+			return { drawn: getComputedStyle(element).color, expected, successFill }
+		})
+		expect(inks.drawn).toBe(inks.expected)
+		// A control: the success fill is another colour, so the equality above
+		// cannot pass on a mark drawn in the fill.
+		expect(inks.successFill).not.toBe(inks.expected)
+	})
+
 	// @e2e openspec/specs/admin-settings/spec.md#optional-apps-say-what-they-unlock
 	test('a handler is not given the settings page at all', async () => {
 		const response = await handlerApi!.get(SETTINGS)
