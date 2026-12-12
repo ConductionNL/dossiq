@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "Ní mór do 'Bailí go dtí' a bheith tar éis 'Bailí ó'",
         "Accept": "Glac leis",
         "Access denied": "Diúltaíodh rochtain",
         "Add": "Cuir leis",

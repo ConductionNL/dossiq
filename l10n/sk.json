@@ -60,6 +60,7 @@
         "In behandeling": "V spracovaní",
         "Betaald": "Zaplatené",
         "Vastgesteld": "Prijaté",
+        "'Valid until' must be after 'Valid from'": "„Platné do“ musí byť po „Platné od“",
         "Accept": "Prijať",
         "Access denied": "Prístup zamietnutý",
         "Advies": "Rada",

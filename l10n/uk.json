@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "«Дійсно до» має бути пізніше за «Дійсно з»",
         "Accept": "Прийняти",
         "Access denied": "Доступ заборонено",
         "Add": "Додати",

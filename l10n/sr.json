@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "„Важи до“ мора бити након „Важи од“",
         "Accept": "Прихвати",
         "Access denied": "Приступ одбијен",
         "Add": "Додај",

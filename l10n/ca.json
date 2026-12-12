@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "«Vàlid fins a» ha de ser posterior a «Vàlid des de»",
         "Accept": "Accepta",
         "Access denied": "Accés denegat",
         "Add": "Afegeix",

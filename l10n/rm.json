@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "'Valaivel fin' sto esser suenter 'valaivel a partir da'",
         "Accept": "Acceptar",
         "Access denied": "Access refusà",
         "Add": "Agiuntar",

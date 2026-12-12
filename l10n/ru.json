@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "'Действует до' должно быть позже 'Действует с'",
         "Accept": "Принять",
         "Access denied": "Доступ запрещён",
         "Add": "Добавить",

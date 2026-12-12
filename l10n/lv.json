@@ -60,6 +60,7 @@
         "In behandeling": "Apstrādē",
         "Betaald": "Samaksāts",
         "Vastgesteld": "Pieņemts",
+        "'Valid until' must be after 'Valid from'": "'Derīgs līdz' jābūt pēc 'Derīgs no'",
         "Accept": "Pieņemt",
         "Access denied": "Piekļuve liegta",
         "Assessment": "Novērtējums",
