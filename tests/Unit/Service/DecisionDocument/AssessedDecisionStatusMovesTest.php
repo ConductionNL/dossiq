@@ -108,4 +108,22 @@ class AssessedDecisionStatusMovesTest extends TestCase {
 		$this->assertSame('draft', AssessedDecisionStatusMoves::storedStatusOf(case: ['wooPublicationStatus' => '']));
 		$this->assertSame('ready', AssessedDecisionStatusMoves::storedStatusOf(case: ['wooPublicationStatus' => ' ready ']));
 	}//end testTheStoredStatusReadsThePublicationState()
+
+	/**
+	 * Approving now stamps the moment of the call.
+	 *
+	 * @return void
+	 */
+	public function testApprovingNowStampsTheMomentOfTheCall(): void {
+		$moves  = new AssessedDecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make());
+		$before = new DateTimeImmutable('-1 second');
+
+		$changes = $moves->approveNow(case: ['id' => 'c1'], actor: 'marieke');
+
+		$approvedAt = new DateTimeImmutable($changes['approvedAt']);
+		$this->assertSame('ready', $changes['currentStatus']);
+		$this->assertSame('marieke', $changes['approvedBy']);
+		$this->assertGreaterThanOrEqual($before, $approvedAt);
+		$this->assertLessThanOrEqual(new DateTimeImmutable('+1 second'), $approvedAt);
+	}//end testApprovingNowStampsTheMomentOfTheCall()
 }//end class
