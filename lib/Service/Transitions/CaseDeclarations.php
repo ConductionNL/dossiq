@@ -113,8 +113,46 @@ class CaseDeclarations {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function offered(array $transitions, array $case, string $currentId, string $userId): array {
-		return $this->offered->from(transitions: $transitions, case: $case, currentId: $currentId, userId: $userId);
+		$sorted = $this->offered->from(transitions: $transitions, case: $case, currentId: $currentId, userId: $userId);
+
+		return $this->blockedWhenHandledElsewhere(sorted: $sorted, case: $case);
 	}//end offered()
+
+	/**
+	 * Grey every offered move of a case another application handles, naming where the work is.
+	 *
+	 * 🔴 THE WRITE ALREADY REFUSES (assertHandledHere); THE OFFER MUST SAY SO
+	 * BEFOREHAND. A move left enabled sends the handler into a refusal they
+	 * could have read on the button. The moves stay listed, blocked by a failed
+	 * guard carrying the sentence, because a move that vanished would read as a
+	 * permission problem.
+	 *
+	 * @param array{transitions: array<int, array<string, mixed>>, withheld: array<int, array<string, mixed>>} $sorted The offered and withheld moves.
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return array{transitions: array<int, array<string, mixed>>, withheld: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	private function blockedWhenHandledElsewhere(array $sorted, array $case): array {
+		$elsewhere = (string)$this->externalHome?->whereTheWorkIs(case: $case);
+		if ($elsewhere === '') {
+			return $sorted;
+		}
+
+		$guard = ['type' => self::RULE_HANDLED_ELSEWHERE, 'passed' => false, 'failureMessage' => $elsewhere];
+		foreach ($sorted['transitions'] as $index => $entry) {
+			$failed = $entry['failedGuards'] ?? [];
+			if (is_array($failed) === false) {
+				$failed = [];
+			}
+
+			$sorted['transitions'][$index]['guardsPassed'] = false;
+			$sorted['transitions'][$index]['failedGuards'] = array_merge([$guard], array_values($failed));
+		}
+
+		return $sorted;
+	}//end blockedWhenHandledElsewhere()
 
 	/**
 	 * Refuse a move its own declaration withholds: a case handled elsewhere, an open dependency, four eyes, then the payment rule.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Dossiq\Service\CaseType\AlwaysAvailableActs;
+use OCA\Dossiq\Service\Cases\ExternalHome;
 use OCA\Dossiq\Service\Cases\ApprovalGate;
 use OCA\Dossiq\Service\Lifecycle\CaseActsMenu;
 use OCA\Dossiq\Service\Lifecycle\LifecycleActorGate;
@@ -242,4 +243,29 @@ class CaseActsMenuTest extends TestCase {
 		self::assertFalse(condition: $acts['archive']['allowed']);
 		self::assertSame(expected: 'Only once the case is finished.', actual: $acts['archive']['reason']);
 	}//end testWithoutATranslatorTheRefusalReadsInEnglish()
+
+	/**
+	 * A case another application handles greys Finish and Break off with where the work is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	public function testACaseHandledElsewhereGreysTheActsThatDoItsWork(): void {
+		$gate = $this->createMock(originalClassName: LifecycleActorGate::class);
+		$gate->method('may')->willReturn(true);
+		$gate->method('roleFor')->willReturn('');
+		$menu = new CaseActsMenu(gate: $gate, externalHome: new ExternalHome());
+		$case = (self::CASE + ['externalApplication' => 'Suite4Sociaal Domein', 'externalIdentifier' => 'SD-2026-4417']);
+
+		$acts = array_column(array: $menu->forCase(caseId: 'case-1', case: $case)['acts'], column_key: null, index_key: 'act');
+
+		foreach (['finish', 'abort'] as $act) {
+			self::assertFalse(condition: $acts[$act]['allowed'], message: $act . ' must be greyed');
+			self::assertSame(expected: 'This case is handled in Suite4Sociaal Domein, as SD-2026-4417.', actual: $acts[$act]['reason']);
+		}
+
+		$here = array_column(array: $menu->forCase(caseId: 'case-1', case: self::CASE)['acts'], column_key: null, index_key: 'act');
+		self::assertTrue(condition: $here['finish']['allowed'], message: 'a case handled here keeps Finish');
+	}//end testACaseHandledElsewhereGreysTheActsThatDoItsWork()
 }//end class
