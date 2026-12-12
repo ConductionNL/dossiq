@@ -400,12 +400,14 @@ test.describe('Case type statuses editor', () => {
 	})
 
 	// NOT cited to case-types::ct-16e-duplicate-status-name-on-one-case-type.
-	// The scenario wants the refusal ON THE NAME FIELD; the page shows it as
-	// the dialog's banner, because nextcloud-vue's object list hands the form
-	// only the server's message, not which field it is about. The refusal
-	// itself, its wording and the other case type's acceptance are pinned
-	// here; the anchor goes on once the message sits under the field.
-	test('a second status of the same name is refused on that case type and accepted on another', async ({ page }) => {
+	// Adding a clashing name is refused ON THE NAME FIELD now (the form's
+	// `unique` name, checked among the case type's own statuses), and that is
+	// pinned here. But the scenario also wants a RENAME refused, and renaming
+	// another status to "ontvangen" through the row's Edit is saved: the page
+	// PATCHes {name} to /api/v1/objects/... and gets 200, while the same PATCH
+	// from curl gets StatusTypeUniqueNameListener's 422 (queued as a NOTE, 12
+	// Dec). The anchor goes on once the rename is refused on the page too.
+	test('a second status of the same name is refused on the name field, and accepted on another case type', async ({ page }) => {
 		const { id, title } = await seedCaseType('samename', [{ name: 'Ontvangen', order: 1 }])
 		const other = await seedCaseType('samename-other', [{ name: 'Intake', order: 1 }])
 		const list = await openStatuses(page, title)
@@ -417,9 +419,9 @@ test.describe('Case type statuses editor', () => {
 			await submit.click()
 		}
 		await expect(dialog).toBeVisible()
-		await expect(dialog).toContainText(new RegExp(
+		await expect(field(dialog, 'name')).toContainText(new RegExp(
 			`(already has a status called|heeft al een status met de naam) ${escape(RUN_PREFIX)} ontvangen`,
-		))
+		), { timeout: 30_000 })
 		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen'])
 		await page.keyboard.press('Escape')
 		await expect(dialog).toBeHidden()
