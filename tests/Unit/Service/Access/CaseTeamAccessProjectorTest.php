@@ -314,7 +314,9 @@ class CaseTeamAccessProjectorTest extends TestCase {
 			['id' => 'ct-wmo', 'handlingTeamOnly' => true, 'handling' => ['defaultGroup' => 'wijkteam-noord']],
 			['id' => 'ct-permit', 'handling' => ['defaultGroup' => 'vergunningen']],
 		];
+		$this->assertFalse($this->projector(rows: $rows)->hasTeamOnlyScale());
 		$this->assertTrue($this->projector(rows: $rows)->reapply());
+		$this->assertTrue($this->projector(rows: $rows)->hasTeamOnlyScale());
 
 		$scale = $this->schema->configuration['x-openregister-classification'];
 		$this->assertSame(['ct-permit', 'shared-case-types', 'ct-wmo'], $scale['levels']);
@@ -326,6 +328,7 @@ class CaseTeamAccessProjectorTest extends TestCase {
 		$rows[0]['handlingTeamOnly'] = false;
 		$this->projector(rows: $rows)->reapply();
 		$this->assertSame(['objectNameField' => 'title'], $this->schema->configuration);
+		$this->assertFalse($this->projector(rows: $rows)->hasTeamOnlyScale());
 	}//end testATeamOnlyCaseTypeBindsItsCasesThroughTheClassificationScale()
 
 	/**
@@ -788,7 +791,33 @@ class CaseTeamAccessProjectorTest extends TestCase {
 	public function testWithoutOpenRegisterNothingIsWritten(): void {
 		$this->assertFalse($this->projector(rows: [], hasMapper: false)->reapply());
 		$this->assertSame(0, $this->mapper->writes);
+		$this->assertFalse($this->projector(rows: [], hasMapper: false)->hasTeamOnlyScale());
 	}//end testWithoutOpenRegisterNothingIsWritten()
+
+	/**
+	 * A case schema that cannot be looked up reads as carrying the scale, so a save still projects.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCaseSchemaReadsAsScaled(): void {
+		$slugs = $this->createMock(SchemaSlugResolver::class);
+		$slugs->method('resolve')->willThrowException(new \RuntimeException('database gone'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturn($this->mapper);
+
+		$projector = new CaseTeamAccessProjector(
+			store: $this->createMock(CaseTypeStore::class),
+			handling: new CaseTypeHandling(),
+			rules: new CaseTeamAccessRules(),
+			slugs: $slugs,
+			fragments: new RegisterFragmentMerger(),
+			container: $container,
+			logger: $this->warningLog(),
+		);
+
+		$this->assertTrue($projector->hasTeamOnlyScale());
+	}//end testAnUnreadableCaseSchemaReadsAsScaled()
 	/**
 	 * A runtime group rights store keeping every declaration, or throwing on one.
 	 *

@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Service\Access\CaseTeamAccessProjector;
+use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Service\CaseType\CaseTypeHandling
  */
 class CaseTeamAccessListenerTest extends TestCase {
 
@@ -56,11 +58,12 @@ class CaseTeamAccessListenerTest extends TestCase {
 	/**
 	 * A listener whose projector expects the given number of runs.
 	 *
-	 * @param int $runs How often the projector must run.
+	 * @param int  $runs  How often the projector must run.
+	 * @param bool $scale Whether the case schema carries the team-only scale.
 	 *
 	 * @return CaseTeamAccessListener The listener.
 	 */
-	private function listener(int $runs): CaseTeamAccessListener {
+	private function listener(int $runs, bool $scale=false): CaseTeamAccessListener {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key): string => ($key === 'case_type_schema') ? self::CASE_TYPE_SCHEMA : ''
@@ -68,25 +71,38 @@ class CaseTeamAccessListenerTest extends TestCase {
 
 		$projector = $this->createMock(CaseTeamAccessProjector::class);
 		$projector->expects($this->exactly($runs))->method('reapply')->willReturn(true);
+		$projector->method('hasTeamOnlyScale')->willReturn($scale);
 
-		return new CaseTeamAccessListener(settingsService: $settings, projector: $projector);
+		return new CaseTeamAccessListener(settingsService: $settings, projector: $projector, handling: new CaseTypeHandling());
 	}//end listener()
 
 	/**
 	 * An object of the given schema.
 	 *
-	 * @param string $schema The schema id.
+	 * @param string               $schema The schema id.
+	 * @param array<string, mixed> $object The object data; a case type with one handling team by default.
 	 *
 	 * @return ObjectEntity The entity.
 	 */
-	private function entity(string $schema): ObjectEntity {
+	private function entity(string $schema, array $object=['handling' => ['teams' => ['vergunningen']]]): ObjectEntity {
 		$entity = new ObjectEntity();
 		$entity->setUuid('row-1');
 		$entity->setSchema($schema);
-		$entity->setObject(['handling' => ['teams' => ['vergunningen']]]);
+		$entity->setObject($object);
 
 		return $entity;
 	}//end entity()
+
+	/**
+	 * A case type with the given object data.
+	 *
+	 * @param array<string, mixed> $object The object data.
+	 *
+	 * @return ObjectEntity The case type.
+	 */
+	private function caseType(array $object): ObjectEntity {
+		return $this->entity(schema: self::CASE_TYPE_SCHEMA, object: $object);
+	}//end caseType()
 
 	/**
 	 * The registrar binds the listener to both after-save events.
@@ -132,4 +148,113 @@ class CaseTeamAccessListenerTest extends TestCase {
 	public function testAnotherObjectSaveDoesNot(): void {
 		$this->listener(runs: 0)->handle(new ObjectUpdatedEvent($this->entity(schema: '35')));
 	}//end testAnotherObjectSaveDoesNot()
+
+	/**
+	 * A new case type without teams or the team-only switch adds nothing to the rules.
+	 *
+	 * The projection reads every case type; running it here made each create
+	 * cost more the more case types there were.
+	 *
+	 * @return void
+	 */
+	public function testANewCaseTypeWithoutTeamsDoesNotProject(): void {
+		$this->listener(runs: 0)->handle(new ObjectCreatedEvent($this->caseType(object: ['title' => 'Melding'])));
+	}//end testANewCaseTypeWithoutTeamsDoesNotProject()
+
+	/**
+	 * While the team-only scale is on, a new case type changes it, teams or not.
+	 *
+	 * The scale lists every case type id, and an id it does not list ranks
+	 * above the top, so the new type's cases would be unreadable until the
+	 * next projection.
+	 *
+	 * @return void
+	 */
+	public function testANewCaseTypeProjectsWhileTheScaleIsOn(): void {
+		$this->listener(runs: 1, scale: true)->handle(new ObjectCreatedEvent($this->caseType(object: ['title' => 'Melding'])));
+	}//end testANewCaseTypeProjectsWhileTheScaleIsOn()
+
+	/**
+	 * A new team-only case type projects even without a team.
+	 *
+	 * @return void
+	 */
+	public function testANewTeamOnlyCaseTypeProjects(): void {
+		$this->listener(runs: 1)->handle(new ObjectCreatedEvent($this->caseType(object: ['handlingTeamOnly' => true])));
+	}//end testANewTeamOnlyCaseTypeProjects()
+
+	/**
+	 * A new case type whose default group is a team projects.
+	 *
+	 * @return void
+	 */
+	public function testANewCaseTypeWithADefaultGroupProjects(): void {
+		$this->listener(runs: 1)->handle(new ObjectCreatedEvent($this->caseType(object: ['handling' => ['defaultGroup' => 'wabo']])));
+	}//end testANewCaseTypeWithADefaultGroupProjects()
+
+	/**
+	 * An update that leaves the teams, the switch and the deletion as they were does not project.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateThatKeepsTheTeamsDoesNotProject(): void {
+		$before = $this->caseType(object: ['title' => 'Oud', 'handling' => ['teams' => ['vergunningen']]]);
+		$after  = $this->caseType(object: ['title' => 'Nieuw', 'handling' => ['teams' => ['vergunningen']]]);
+
+		$this->listener(runs: 0)->handle(new ObjectUpdatedEvent($after, $before));
+	}//end testAnUpdateThatKeepsTheTeamsDoesNotProject()
+
+	/**
+	 * Each access fact that changes on an update projects.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, mixed>}>
+	 */
+	public static function changedFacts(): array {
+		return [
+			'a team added' => [['handling' => ['teams' => ['a']]], ['handling' => ['teams' => ['a', 'b']]]],
+			'a team removed' => [['handling' => ['teams' => ['a']]], ['title' => 'x']],
+			'the default group changed' => [['handling' => ['defaultGroup' => 'a']], ['handling' => ['defaultGroup' => 'b']]],
+			'the legacy intake group changed' => [['intakeDestinations' => [['department' => 'a']]], ['intakeDestinations' => [['department' => 'b']]]],
+			'team-only switched on' => [['title' => 'x'], ['handlingTeamOnly' => true]],
+			'team-only switched off' => [['handlingTeamOnly' => true], ['handlingTeamOnly' => false]],
+		];
+	}//end changedFacts()
+
+	/**
+	 * An update that changes what the case type adds to the rules projects.
+	 *
+	 * @param array<string, mixed> $before The case type before the save.
+	 * @param array<string, mixed> $after  The case type after the save.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider changedFacts
+	 */
+	public function testAnUpdateThatChangesTheFactsProjects(array $before, array $after): void {
+		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($this->caseType(object: $after), $this->caseType(object: $before)));
+	}//end testAnUpdateThatChangesTheFactsProjects()
+
+	/**
+	 * A soft delete projects, so a deleted case type's team rule goes.
+	 *
+	 * @return void
+	 */
+	public function testASoftDeleteProjects(): void {
+		$before = $this->caseType(object: ['handling' => ['teams' => ['a']]]);
+		$after  = $this->caseType(object: ['handling' => ['teams' => ['a']]]);
+		$after->setDeleted(['deletedBy' => 'admin']);
+
+		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($after, $before));
+	}//end testASoftDeleteProjects()
+
+	/**
+	 * An update that hands the saved object in as its own state before projects: nothing can be compared.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutADistinctBeforeStateProjects(): void {
+		$saved = $this->caseType(object: ['title' => 'x']);
+
+		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($saved, $saved));
+	}//end testAnUpdateWithoutADistinctBeforeStateProjects()
 }//end class

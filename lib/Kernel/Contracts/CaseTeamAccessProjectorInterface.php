@@ -56,4 +56,16 @@ interface CaseTeamAccessProjectorInterface {
 	 * @spec openspec/specs/case-access-control/spec.md
 	 */
 	public function reapply(): bool;
+
+	/**
+	 * Whether the case schema carries the team-only classification scale.
+	 *
+	 * While it does, the scale lists every case type id, so a new case type
+	 * changes it even when the case type names no team.
+	 *
+	 * @return bool True when the scale is on the schema, or when that could not be read.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function hasTeamOnlyScale(): bool;
 }//end interface
