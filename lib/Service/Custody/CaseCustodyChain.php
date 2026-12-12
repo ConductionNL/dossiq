@@ -277,8 +277,33 @@ class CaseCustodyChain implements CaseCustodyChainInterface {
 			return null;
 		}
 
-		return $this->writeOpening(holding: $move->openHolding(from: $this->moment(candidate: $move->movedAt), sequence: 1));
+		return $this->writeOpening(holding: $move->openHolding(from: $this->openingMoment(candidate: $move->movedAt), sequence: 1));
 	}//end beginCase()
+
+	/**
+	 * The moment a first holding began, never later than now.
+	 *
+	 * A case is held from the moment it is registered. Its start date may lie
+	 * ahead (a case registered today that starts next week), and dating the
+	 * first holding from it opened a holding that began after the moment it
+	 * was written: the first handover then closed it before it had begun. A
+	 * start date in the past still dates the holding back, as the backfill
+	 * needs.
+	 *
+	 * @param string $candidate The proposed start in ISO 8601, or an empty string for now.
+	 *
+	 * @return string The moment in ISO 8601.
+	 */
+	private function openingMoment(string $candidate): string {
+		$moment = $this->moment(candidate: $candidate);
+		$now = $this->dates->now();
+		$parsed = $this->dates->tryParse($moment);
+		if ($parsed !== null && $parsed > $now) {
+			return $this->dates->formatMoment($now);
+		}
+
+		return $moment;
+	}//end openingMoment()
 
 	/**
 	 * The holding that is running now, or null when the chain is empty.
