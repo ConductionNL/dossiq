@@ -173,6 +173,7 @@ test.describe('a role that resolves to nothing hides the widget from everyone', 
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#requirement-a-role-that-resolves-to-nothing-hides-the-widget-req-wrd-03
+	// @e2e dashboard::a-renamed-role-does-not-open-a-figure-to-everyone
 	test('a renamed role hides the widget from everyone rather than showing it to everyone', async ({
 		page,
 	}) => {

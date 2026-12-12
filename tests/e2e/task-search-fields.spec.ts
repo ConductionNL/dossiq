@@ -283,6 +283,7 @@ test.describe('Search the tasks by their words', () => {
 
 test.describe('Narrow to one case', () => {
 	// @e2e case-search-and-lists::narrowing-the-tasks-to-one-case
+	// @e2e task-management::narrow-to-one-case
 	test("keeps that case's tasks and drops the other case's", async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
 		await page.getByRole('button', { name: CHIPS.all }).click()
@@ -333,6 +334,7 @@ test.describe('Narrow to one case', () => {
 
 test.describe('Due window inside a lens', () => {
 	// @e2e case-search-and-lists::a-due-window-narrows-inside-a-lens
+	// @e2e task-management::due-window-inside-a-lens
 	test('narrows within Mine rather than replacing it', async ({ page }) => {
 		const sidebar = await openTasksWithFilters(page)
 		await page.getByRole('button', { name: CHIPS.mine }).click()

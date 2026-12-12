@@ -992,6 +992,7 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 	 * work)"). The view opens WITH the chip, so removing it is the hide.
 	 */
 	// @e2e openspec/specs/handler-vervanging-waarneming/spec.md#waarnemer-sees-substituted-work-in-my-work
+	// @e2e handler-vervanging-waarneming::a-waarnemer-sees-the-absentees-case
 	test('Assigned to me keeps the waarnemer own case and adds the covered one, which the stand-in chip shows and hides', async ({
 		page,
 	}) => {
