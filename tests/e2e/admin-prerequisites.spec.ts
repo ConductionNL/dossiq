@@ -171,7 +171,7 @@ test.describe('The Prerequisites block', () => {
 		expect(Number(major)).toBeGreaterThanOrEqual(min)
 		expect(Number(major)).toBeLessThanOrEqual(max)
 
-		await expect(row).toContainText(new RegExp(`\\b${major}\\b`))
+		await expect(row).toContainText(new RegExp(`(runs|draait) ${major}(?!\\d)`))
 		await expect(row.locator('.prerequisites__mark')).toHaveText(/^\s*present\s*$/i)
 	})
 

@@ -219,18 +219,16 @@ test.describe('Publishing a draft case type from its page', () => {
 		await picker.fill(RUN_PREFIX)
 		await expect(page.getByRole('option').filter({ hasText: type.title })).toHaveCount(1, { timeout: 20_000 })
 
-		// The case type list reads it as published now, under the Published chip.
+		// The case type list files it under Published now, and no longer under Draft.
 		await page.goto('/apps/dossiq/settings/case-types', { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(Published|Gepubliceerd)\s*\d+/ }).first().click()
-		await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(type.title)
+		const search = page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first()
 		const row = page.getByTestId('cn-object-row').filter({ hasText: type.title })
+		await page.getByRole('button', { name: /^(Published|Gepubliceerd)\s*\d+/ }).first().click()
+		await search.fill(type.title)
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		const column = await page.locator('thead th').evaluateAll(
-			(cells) => cells.findIndex((cell) => /^Status/i.test((cell.textContent || '').trim())),
-		)
-		expect(column, 'the list has a Status column').toBeGreaterThan(0)
-		await expect(row.locator('td').nth(column)).toHaveText(/^\s*(Published|Gepubliceerd)\s*$/)
+		await page.getByRole('button', { name: /^(Draft|Concept)\s*\d+/ }).first().click()
+		await expect(row).toHaveCount(0, { timeout: 30_000 })
 	})
 	// @e2e case-types::ct-16a-publish-incomplete-case-type
 	// @e2e admin-settings::publish-incomplete-case-type-missing-required-general-fields

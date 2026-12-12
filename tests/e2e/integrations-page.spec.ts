@@ -866,7 +866,6 @@ test.describe('Integrations', () => {
 		await expect(berichtenbox).not.toContainText(STATUS_LABEL.simulated)
 	})
 
-	// @e2e admin-settings::a-missing-dependency-is-listed
 	test('lists a missing required app', async ({ page }) => {
 		// REQ-ADMIN-021 (dossiq#2452): the Required apps section sits in the
 		// page's footer slot under the connections, through the registry's

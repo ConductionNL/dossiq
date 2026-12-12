@@ -55,6 +55,8 @@ test.describe('The Advanced tab forms', () => {
 		const input = field.locator('input')
 		await expect(input).toBeVisible({ timeout: 30_000 })
 		const before = await input.inputValue()
+		// The field states its range before anything is typed.
+		await expect(field).toContainText(/0 to 50|0 tot 50/)
 
 		const writes: Request[] = []
 		page.on('request', (request) => {
@@ -66,9 +68,7 @@ test.describe('The Advanced tab forms', () => {
 		await input.fill('80')
 		await section.getByTestId('cn-settings-fields-save').click()
 
-		// The field names its bound: the hint gives the range, the error the
-		// ceiling that was crossed.
-		await expect(field).toContainText(/0 to 50|0 tot 50/)
+		// The refusal names the ceiling that was crossed.
 		await expect(field).toContainText(/at most 50|hoogstens 50|maximaal 50/, { timeout: 15_000 })
 		await expect(section.getByText(/^(Saved|Opgeslagen)\.?$/)).toHaveCount(0)
 		expect(writes.map((request) => `${request.method()} ${request.url()}`), 'nothing is sent').toEqual([])
