@@ -422,6 +422,22 @@ namespace OCA\Dossiq\Support {
 	}//end interface_exists()
 }
 
+namespace OCA\Dossiq\Service\People {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of interface_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function interface_exists(...$args): bool {
+		return FunctionShadow::call('interface_exists', $args);
+	}//end interface_exists()
+}
+
 namespace OCA\Dossiq\Repair {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
