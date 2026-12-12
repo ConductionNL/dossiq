@@ -39,12 +39,13 @@ final class ReportingAudienceGuardTest extends TestCase {
 	/**
 	 * Run the guard on a host using the trait.
 	 *
-	 * @param IUserSession               $session  The session.
-	 * @param ReportingAudienceInterface $audience The audience.
+	 * @param IUserSession               $session         The session.
+	 * @param ReportingAudienceInterface $audience        The audience.
+	 * @param bool                       $processAnalysis Whether to run the Procesanalyse guard instead.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function guard(IUserSession $session, ReportingAudienceInterface $audience): ?JSONResponse {
+	private function guard(IUserSession $session, ReportingAudienceInterface $audience, bool $processAnalysis = false): ?JSONResponse {
 		$host = new class {
 			use ReportingAudienceGuard;
 
@@ -59,7 +60,23 @@ final class ReportingAudienceGuardTest extends TestCase {
 			public function run(IUserSession $session, ReportingAudienceInterface $audience): ?JSONResponse {
 				return $this->refuseOutsideReportingAudience(userSession: $session, audience: $audience);
 			}
+
+			/**
+			 * Expose the Procesanalyse guard.
+			 *
+			 * @param IUserSession               $session  The session.
+			 * @param ReportingAudienceInterface $audience The audience.
+			 *
+			 * @return JSONResponse|null
+			 */
+			public function runProcessAnalysis(IUserSession $session, ReportingAudienceInterface $audience): ?JSONResponse {
+				return $this->ensureInProcessAnalysisAudience(userSession: $session, audience: $audience);
+			}
 		};
+
+		if ($processAnalysis === true) {
+			return $host->runProcessAnalysis(session: $session, audience: $audience);
+		}
 
 		return $host->run(session: $session, audience: $audience);
 	}//end guard()
@@ -122,4 +139,26 @@ final class ReportingAudienceGuardTest extends TestCase {
 
 		self::assertNull(actual: $this->guard(session: $this->session(user: $user), audience: $audience));
 	}//end testACallerInTheAudiencePasses()
+
+	/**
+	 * The Procesanalyse guard: signed out is refused unasked, outside its audience gets its own sentence, inside passes.
+	 *
+	 * @return void
+	 */
+	public function testTheProcessAnalysisGuardAsksItsOwnAudience(): void {
+		$audience = $this->createMock(ReportingAudienceInterface::class);
+		$audience->expects($this->never())->method('isInAudience');
+		$audience->method('isInProcessAnalysisAudience')->willReturnOnConsecutiveCalls(false, true);
+		$session = $this->session(user: $this->createMock(IUser::class));
+
+		$signedOut = $this->guard(session: $this->session(user: null), audience: $audience, processAnalysis: true);
+		self::assertSame(expected: 403, actual: $signedOut?->getStatus());
+		self::assertSame(expected: ['message' => 'Not authenticated'], actual: $signedOut?->getData());
+
+		$outside = $this->guard(session: $session, audience: $audience, processAnalysis: true);
+		self::assertSame(expected: 403, actual: $outside?->getStatus());
+		self::assertSame(expected: ['message' => ReportingAudienceInterface::PROCESS_ANALYSIS_REFUSAL], actual: $outside?->getData());
+
+		self::assertNull(actual: $this->guard(session: $session, audience: $audience, processAnalysis: true));
+	}//end testTheProcessAnalysisGuardAsksItsOwnAudience()
 }//end class

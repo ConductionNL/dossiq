@@ -39,6 +39,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Dossiq\Flow\OrganisationRolePrincipalResolver
  * @covers \OCA\Dossiq\Flow\DossiqPrincipalResolverListener
+ * @covers \OCA\Dossiq\Flow\OrganisationRoleMembers
  * @uses \OCA\Dossiq\Service\Team\RoleTree
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
@@ -225,6 +226,19 @@ class OrganisationRolePrincipalResolverTest extends TestCase {
 		$this->assertSame(expected: [], actual: $resolver->resolve(id: 'Burgemeester'));
 		$this->assertSame(expected: [], actual: $resolver->resolve(id: '  '));
 	}//end testNobodyForAdminUnboundUnknownOrEmpty()
+
+	/**
+	 * A role whose group was deleted in Nextcloud adds nobody; the role's other groups still answer.
+	 *
+	 * @return void
+	 */
+	public function testADeletedGroupAddsNobody(): void {
+		$resolver = $this->resolver(store: self::objectService(rows: self::roles()));
+		unset($this->members['hoofden-oud']);
+
+		$this->assertSame(expected: [], actual: $resolver->resolve(id: 'r-hoofd-2'));
+		$this->assertSame(expected: ['annemiek', 'wouter'], actual: $resolver->resolve(id: 'Afdelingshoofd'));
+	}//end testADeletedGroupAddsNobody()
 
 	/**
 	 * Without a configured role schema nothing is read and nobody answers.

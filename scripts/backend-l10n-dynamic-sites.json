@@ -13,7 +13,7 @@
 			"source": "tree",
 			"from": "the literal each caller passes as sentence: (CaseActCalls, CaseActsController::refusedUnlessHandler)"
 		},
-		"lib/Controller/PortalWooRequestController.php::refusalBody::$sentence": {
+		"lib/Controller/PortalRequestController.php::refusalBody::$sentence": {
 			"source": "tree",
 			"from": "WooRequestRefused details, written where lib/Woo throws them"
 		},

@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
@@ -42,7 +42,7 @@ use OCA\Dossiq\Tests\Support\RealSchemaValidator;
 use OCA\Dossiq\Tests\Support\UuidAnsweringRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Service\Publication\CasePublicationState;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
@@ -53,9 +53,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDecisionService
+ * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
- * @covers \OCA\Dossiq\Woo\WooRequestIntake
+ * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
@@ -193,12 +193,12 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
-		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID]);
+		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID]);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settings,
 			assessmentService: $assessments,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
@@ -209,10 +209,10 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$decision = $this->store->row(schema: 'decision', uuid: $result['decisionId']);
 		$this->assertFits(slug: 'decision', row: $decision);
-		self::assertSame(expected: DisclosureDecisionService::DECISION_TYPE_ID, actual: $decision['decisionType']);
+		self::assertSame(expected: AssessedDecision::DECISION_TYPE_ID, actual: $decision['decisionType']);
 
 		$wooType = array_values(array_filter($this->real->objects, fn (array $o): bool => ($o['@self']['slug'] ?? '') === 'woo-verzoek'))[0];
-		self::assertContains(needle: DisclosureDecisionService::DECISION_TYPE_ID, haystack: $wooType['decisionTypes']);
+		self::assertContains(needle: AssessedDecision::DECISION_TYPE_ID, haystack: $wooType['decisionTypes']);
 		$this->assertFits(slug: 'case', row: $this->store->row(schema: 'case', uuid: self::CASE), creating: false);
 	}//end testTheAssembledDecisionFitsTheDecisionSchema()
 
@@ -246,7 +246,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testARequestCaseFitsTheCaseSchema(): void {
-		$this->store->seed(schema: 'caseType', uuid: WooRequestIntake::CASE_TYPE_ID, row: ['title' => 'Woo-verzoek', 'initialStatus' => '3c0f5a00-0000-4000-a000-00000000b001']);
+		$this->store->seed(schema: 'caseType', uuid: RequestCaseIntake::CASE_TYPE_ID, row: ['title' => 'Woo-verzoek', 'initialStatus' => '3c0f5a00-0000-4000-a000-00000000b001']);
 		$this->store->seed(schema: 'collection', uuid: 'col-1', row: [
 			'title' => 'Parkeren', 'owner' => 'sub-1', 'sourceOf' => [],
 			'items' => [['id' => 'i1', 'publication' => 'pub-1', 'attachment' => null, 'note' => '', 'addedAt' => '2026-09-01T10:00:00+00:00', 'addedBy' => 'resident']],
@@ -254,7 +254,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $path): string => 'https://gemeente.test' . $path);
 
-		$intake = new WooRequestIntake(settingsService: $this->settings, urlGenerator: $urls, logger: $this->createMock(LoggerInterface::class));
+		$intake = new RequestCaseIntake(settingsService: $this->settings, urlGenerator: $urls, logger: $this->createMock(LoggerInterface::class));
 		$result = $intake->start(['subjectRef' => 'sub-1', 'collectionId' => 'col-1', 'onderwerp' => 'Parkeren', 'omschrijving' => '', 'origin' => 'portal']);
 
 		$this->assertFits(slug: 'case', row: $this->store->row(schema: 'case', uuid: $result['caseId']));
@@ -271,11 +271,11 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishingWritesFitTheirSchemas(): void {
-		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => WooRequestIntake::CASE_TYPE_ID, 'wooPublicationStatus' => 'ready']);
+		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID, 'wooPublicationStatus' => 'ready']);
 		$this->store->seed(
 			schema: 'decision',
 			uuid: 'dec-1',
-			row: ['case' => self::CASE, 'decisionType' => DisclosureDecisionService::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
+			row: ['case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
 		);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'zio-1', row: ['case' => self::CASE, 'informatieobject' => 'io-1']);

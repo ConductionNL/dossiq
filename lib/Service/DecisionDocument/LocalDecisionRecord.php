@@ -90,6 +90,23 @@ final class LocalDecisionRecord {
 	}//end __construct()
 
 	/**
+	 * The case the decision is assembled on, with the id it was asked by.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return array<string, mixed> The case.
+	 *
+	 * @throws RuntimeException When the case cannot be read.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
+	 */
+	public function caseOf(string $caseId): array {
+		$reader = new CaseReadAndPatch(settingsService: $this->settingsService, logger: $this->logger, owner: 'LocalDecisionRecord', act: 'decision');
+
+		return array_merge($reader->read(caseId: $caseId), ['id' => $caseId]);
+	}//end caseOf()
+
+	/**
 	 * Whether the case records that its document search found nothing, with a
 	 * note (DocumentSearchOutcome). A case that cannot be read records nothing.
 	 *

@@ -49,7 +49,7 @@ use OCA\Dossiq\Disclosure\DisclosureDeliveredSetWriter;
 use OCA\Dossiq\Disclosure\DisclosureGatherAdd;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReportReadLog;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureSearchPlans;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCA\Dossiq\Disclosure\DisclosureThroughputReport;
@@ -67,11 +67,12 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 * The aliases in the order they are registered: intake and reports, then
 	 * gathering the documents, then delivering them.
 	 *
-	 * @var array<int, array{0: class-string, 1: class-string}>
+	 * @var array<int, array{0: string, 1: class-string}>
 	 */
 	private const EXPECTED = [
 		[DisclosureReportReadLogInterface::class, DisclosureReportReadLog::class],
-		[DisclosureRequestIntakeInterface::class, WooRequestIntake::class],
+		[DisclosureRequestIntakeInterface::class, RequestCaseIntake::class],
+		[DisclosureContractRegistrar::FORMER_INTAKE_NAME, RequestCaseIntake::class],
 		[DisclosureThroughputReportInterface::class, DisclosureThroughputReport::class],
 		[DisclosureCaseDocumentsInterface::class, DisclosureCaseDocuments::class],
 		[DisclosureCollectionInterface::class, DisclosureCollection::class],

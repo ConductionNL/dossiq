@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-resident-starts-a-woo-request-from-the-portal-req-portal-020
  */
-class PortalWooRequestController extends Controller {
+class PortalRequestController extends Controller {
 	use VerifiesPortalAssertions;
 
 	/**

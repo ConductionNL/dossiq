@@ -32,7 +32,7 @@ use OCA\Dossiq\Portal\PortalConversation;
 use OCA\Dossiq\Service\Intake\IntakeCaseTypes;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Timeline\CaseTimeline;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -511,7 +511,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('create', $open['type']);
 		$this->assertSame('case', $open['schema']);
 		$this->assertSame('portalSubject', $open['scopeField']);
-		$this->assertSame(WooRequestIntake::CASE_TYPE_ID, $open['defaults']['caseType']);
+		$this->assertSame(RequestCaseIntake::CASE_TYPE_ID, $open['defaults']['caseType']);
 		$this->assertSame('title', $open['fieldMap']['onderwerp']);
 		$this->assertSame('wooRequest.verzoekerNaam', $open['fieldMap']['verzoekerNaam']);
 		$this->assertSame(['retentionDays' => 30], $open['draft']);
@@ -1652,7 +1652,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProviderHandsTheRequestToTheIntakeAsAPortalForm(): void {
-		$intake = $this->createMock(\OCA\Dossiq\Woo\WooRequestIntake::class);
+		$intake = $this->createMock(\OCA\Dossiq\Service\Intake\RequestCaseIntake::class);
 		$intake->expects(self::once())->method('receive')
 			->with(['requestedInformation' => 'Adviezen'], '2026-11-27T10:15:00+01:00', 'portal-form')
 			->willReturn(['outcome' => 'armed', 'requestId' => 'c1', 'reference' => 'ZAAK-1', 'dueAt' => '2026-12-28', 'message' => '', 'caseUrl' => '']);

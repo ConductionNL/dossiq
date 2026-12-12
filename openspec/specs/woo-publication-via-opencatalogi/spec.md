@@ -11,7 +11,7 @@ and its per-document assessments, mapping the decision to a DIWOO
 informatiecategorie and including only disclosable documents.
 
 #### Scenario: Payload includes core besluit metadata
-- **GIVEN** a WOO decision assembled via `DisclosureDecisionService::assembleDecision()`
+- **GIVEN** a WOO decision assembled via `AssessedDecision::assembleDecision()`
   for case `caseId` with `decisionDate`, `wooSummary`, and `weigeringsgronden`
 - **WHEN** `OutcomePublisher::buildPayload()` is called for that decision
 - **THEN** the built payload MUST include title, summary, the decision date,

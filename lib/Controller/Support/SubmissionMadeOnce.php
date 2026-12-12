@@ -8,7 +8,7 @@
  * case's answer back, one that comes while the first is still being made
  * hears so, and a send that made no case lets its key go so a corrected
  * resend is a first send (REQ-PSM-001). Split out of
- * {@see \OCA\Dossiq\Controller\PortalWooRequestController}, which keeps the
+ * {@see \OCA\Dossiq\Controller\PortalRequestController}, which keeps the
  * assertion check, the fields it forwards and the wording of a refusal.
  *
  * @category Controller

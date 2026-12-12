@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Portal;
 
 use OCA\Dossiq\Portal\CitizenManifest;
 use OCA\Dossiq\Portal\PortalContributionProvider;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -135,7 +135,7 @@ class CitizenManifestTest extends TestCase {
 		};
 
 		$this->assertSame(expected: 'ct-woo-v2', actual: $caseTypeOf(new CitizenManifest(caseTypes: ['startWooVerzoekAlgemeen' => ' ct-woo-v2 '])));
-		$this->assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
+		$this->assertSame(expected: RequestCaseIntake::CASE_TYPE_ID, actual: $caseTypeOf(new CitizenManifest()));
 	}//end testTheWooRequestOpensTheCurrentVersion()
 	/**
 	 * site-business-and-authorisation D2 / 2.1: every case a resident or a

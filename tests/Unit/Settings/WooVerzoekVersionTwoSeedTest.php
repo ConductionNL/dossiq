@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Support\SeedAsReadInDutch;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -121,15 +121,15 @@ class WooVerzoekVersionTwoSeedTest extends TestCase {
 	 * @return void
 	 */
 	public function testVersionTwoSupersedesTheFirst(): void {
-		$first = $this->caseType(id: WooRequestIntake::CASE_TYPE_ID);
+		$first = $this->caseType(id: RequestCaseIntake::CASE_TYPE_ID);
 		$second = $this->caseType(id: self::V2);
 
 		self::assertSame(expected: 1, actual: $first['version']);
 		self::assertSame(expected: self::V2, actual: $first['supersededBy']);
 		self::assertSame(expected: 2, actual: $second['version']);
-		self::assertSame(expected: WooRequestIntake::CASE_TYPE_ID, actual: $second['previousVersion']);
-		self::assertSame(expected: WooRequestIntake::CASE_TYPE_IDENTIFIER, actual: $first['identifier']);
-		self::assertSame(expected: WooRequestIntake::CASE_TYPE_IDENTIFIER, actual: $second['identifier']);
+		self::assertSame(expected: RequestCaseIntake::CASE_TYPE_ID, actual: $second['previousVersion']);
+		self::assertSame(expected: RequestCaseIntake::CASE_TYPE_IDENTIFIER, actual: $first['identifier']);
+		self::assertSame(expected: RequestCaseIntake::CASE_TYPE_IDENTIFIER, actual: $second['identifier']);
 		self::assertFalse(condition: $second['isDraft']);
 	}//end testVersionTwoSupersedesTheFirst()
 
@@ -162,7 +162,7 @@ class WooVerzoekVersionTwoSeedTest extends TestCase {
 		self::assertSame(expected: [$decisions[0]['id']], actual: $this->caseType(id: self::V2)['decisionTypes']);
 
 		self::assertSame(
-			expected: array_column($this->objects(schema: 'propertyDefinition', owner: WooRequestIntake::CASE_TYPE_ID), 'name'),
+			expected: array_column($this->objects(schema: 'propertyDefinition', owner: RequestCaseIntake::CASE_TYPE_ID), 'name'),
 			actual: array_column($this->objects(schema: 'propertyDefinition', owner: self::V2), 'name')
 		);
 	}//end testVersionTwoHasItsOwnTypes()
@@ -188,7 +188,7 @@ class WooVerzoekVersionTwoSeedTest extends TestCase {
 		self::assertSame(expected: $this->statusNamed(name: 'Afgehandeld'), actual: $statuses['withdrawn']['status']);
 		$withdrawn = array_column($this->objects(schema: 'resultType', owner: self::V2), 'id', 'name')['Ingetrokken'];
 		self::assertSame(expected: $withdrawn, actual: $statuses['withdrawn']['result']);
-		self::assertArrayNotHasKey(key: 'recordImports', array: $this->caseType(id: WooRequestIntake::CASE_TYPE_ID));
+		self::assertArrayNotHasKey(key: 'recordImports', array: $this->caseType(id: RequestCaseIntake::CASE_TYPE_ID));
 	}//end testThePortalAndTheImportNameVersionTwosStatuses()
 
 	/**

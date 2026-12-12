@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\Dossiq\Controller\Support\DecisionAssembly;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +42,7 @@ final class DecisionAssemblyTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidDataIs422AndAFailureALogged500(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->method('assembleDecision')->willReturnOnConsecutiveCalls(
 			$this->throwException(exception: new InvalidArgumentException('no outcome')),
 			$this->throwException(exception: new RuntimeException('store down'))

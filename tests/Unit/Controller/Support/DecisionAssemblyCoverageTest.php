@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +48,7 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutLettersTheDecisionIsAnsweredAsIs(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->expects($this->once())->method('assembleDecision')
 			->with('c-1', ['outcome' => 'granted'], '')
 			->willReturn(['id' => 'd-1']);
@@ -70,7 +70,7 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChosenLetterIsCheckedAndLinked(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->method('assembleDecision')->with('c-1', [], 'doc-9')->willReturn(['id' => 'd-1']);
 		$letters = $this->createMock(originalClassName: DecisionLetterInterface::class);
 		$letters->expects($this->once())->method('assertOnCase')->with('c-1', 'doc-9');
@@ -93,7 +93,7 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testALetterNotOnTheCaseIsRefusedBeforeAssembly(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->expects($this->never())->method('assembleDecision');
 		$letters = $this->createMock(originalClassName: DecisionLetterInterface::class);
 		$letters->method('assertOnCase')->willThrowException(new \InvalidArgumentException('letter not on case'));
@@ -116,7 +116,7 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnseenPagesRefuseWithThePagesNamed(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->method('assembleDecision')->willThrowException(
 			new RefusedException(rule: 'pages-unseen', sentence: 'Pages unseen.', status: Http::STATUS_CONFLICT)
 		);
@@ -146,7 +146,7 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedWithTheCase(): void {
-		$decisions = $this->createMock(originalClassName: DisclosureDecisionServiceInterface::class);
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
 		$decisions->method('assembleDecision')->willThrowException(new \RuntimeException('store down'));
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
@@ -158,4 +158,29 @@ final class DecisionAssemblyCoverageTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		self::assertSame(expected: ['error' => 'store down'], actual: $response->getData());
 	}//end testAFailureIsLoggedWithTheCase()
+	/**
+	 * A case decided already answers the core's rule and sentence with 409, without the unseen pages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
+	 */
+	public function testADecidedCaseAnswersTheCoresSentence(): void {
+		$decisions = $this->createMock(originalClassName: AssessedDecisionInterface::class);
+		$decisions->method('assembleDecision')->willThrowException(
+			new RefusedException(rule: 'decision-document-transition', sentence: 'A decision cannot move from approved to approved.', status: Http::STATUS_CONFLICT)
+		);
+		$decisions->expects($this->never())->method('unseenPages');
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$assembly = new DecisionAssembly(decisionService: $decisions, l10n: $l10n, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$response = $assembly->assemble(id: 'c-1', choice: ['decisionData' => [], 'letter' => '']);
+
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+		self::assertSame(
+			expected: ['error' => 'decision-document-transition', 'message' => 'A decision cannot move from approved to approved.'],
+			actual: $response->getData()
+		);
+	}//end testADecidedCaseAnswersTheCoresSentence()
 }//end class

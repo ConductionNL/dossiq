@@ -456,7 +456,7 @@ and assertion.
 - **GIVEN** the declared action
 - **WHEN** a resident sends an end date before the start date, a date that does not exist, or a kind of document that is not on the list
 - **THEN** the route MUST refuse the request and name that field
-- @e2e exclude {the request reaches dossiq only as a Portaliq-forwarded POST with a signed assertion; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestAsksThePeriodAndDocumentsInTheFirstStep; gap: asserts DisclosureRequestForm::normalise refuses periodeVan 31-02-2026, periodeTot before periodeVan and an unknown documentSoort, each naming its field; the route's HTTP answer to that refusal is in Controller/PortalWooRequestControllerTest::testARefusalAnswersItsStatus}
+- @e2e exclude {the request reaches dossiq only as a Portaliq-forwarded POST with a signed assertion; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestAsksThePeriodAndDocumentsInTheFirstStep; gap: asserts DisclosureRequestForm::normalise refuses periodeVan 31-02-2026, periodeTot before periodeVan and an unknown documentSoort, each naming its field; the route's HTTP answer to that refusal is in Controller/PortalRequestControllerTest::testARefusalAnswersItsStatus}
 
 #### Scenario: No form-only required field
 - **GIVEN** the declared action
@@ -512,7 +512,7 @@ dossier page by `attachTo: {app: "opencatalogi", schema: "collection"}` and
 `rowField: "collectionId"`. The receiving
 route MUST verify portaliq's `X-Portal-Subject` assertion before anything else,
 take the resident from its `sub` claim and never from the body, and call
-`WooRequestIntake::start()` with `origin: portal`. It MUST answer 201 with
+`RequestCaseIntake::start()` with `origin: portal`. It MUST answer 201 with
 `{caseId, caseUrl}`, 401 for a missing or invalid assertion, 403 for an
 audience other than `citizen` or `client`, 400 for an
 unusable request and 404 for a dossier that is not the resident's. Implements
@@ -524,13 +524,13 @@ from pipelinq alike".
 - **WHEN** they submit "Start een Woo-verzoek" with an onderwerp
 - **THEN** portaliq forwards the action and dossiq answers 201 with the new case
 - **AND** the case MUST show under Mijn zaken with its deadline
-- @e2e exclude {the route takes only Portaliq's signed X-Portal-Subject forward; the dossier page and Mijn zaken are Portaliq's; asserted in tests/Unit/Controller/PortalWooRequestControllerTest.php::testAValidForwardOpensTheCaseForTheAssertedResident; gap: asserts 201 with (caseId, caseUrl) and the intake called for the asserted subject with origin portal; 'shows under Mijn zaken with its deadline' is Portaliq's}
+- @e2e exclude {the route takes only Portaliq's signed X-Portal-Subject forward; the dossier page and Mijn zaken are Portaliq's; asserted in tests/Unit/Controller/PortalRequestControllerTest.php::testAValidForwardOpensTheCaseForTheAssertedResident; gap: asserts 201 with (caseId, caseUrl) and the intake called for the asserted subject with origin portal; 'shows under Mijn zaken with its deadline' is Portaliq's}
 
 #### Scenario: A forged request
 - **GIVEN** a request to the route without a valid assertion, or with a subjectRef in the body
 - **WHEN** it arrives
 - **THEN** dossiq MUST answer 401 for the missing assertion and MUST ignore any subjectRef in the body
-- @e2e exclude {server-to-server forward from Portaliq; no dossiq page; asserted in tests/Unit/Controller/PortalWooRequestControllerTest.php::testWithoutAValidAssertionTheAnswerIs401; gap: asserts 401 and no intake call; ignoring a body subjectRef is asserted in PortalWooRequestControllerTest::testAValidForwardOpensTheCaseForTheAssertedResident}
+- @e2e exclude {server-to-server forward from Portaliq; no dossiq page; asserted in tests/Unit/Controller/PortalRequestControllerTest.php::testWithoutAValidAssertionTheAnswerIs401; gap: asserts 401 and no intake call; ignoring a body subjectRef is asserted in PortalRequestControllerTest::testAValidForwardOpensTheCaseForTheAssertedResident}
 
 ### Requirement: A resident reads dossiq's messages in full in the portal inbox (REQ-PORTAL-005)
 The citizen `berichten` inbox collection MUST project `body`, `receivedAt` and
@@ -977,7 +977,7 @@ stamped, in `portalBranch`, and `mijnZaken` MUST declare
 - **GIVEN** a company with a case filed for branch 000012345678 and one for another branch
 - **WHEN** an employee signs in with eHerkenning restricted to branch 000012345678 and opens "My cases"
 - **THEN** only the first case MUST be listed
-- @e2e exclude {a branch-restricted eHerkenning session exists only in Portaliq; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseListNamesItsBranchAndCaseNumberFields; gap: asserts branchField portalBranch, projected; branch filtering is Portaliq's (stamping from the assertion: Controller/PortalWooRequestControllerTest::testTheAssertedBranchReachesTheIntakeAndTheBodysIsIgnored)}
+- @e2e exclude {a branch-restricted eHerkenning session exists only in Portaliq; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseListNamesItsBranchAndCaseNumberFields; gap: asserts branchField portalBranch, projected; branch filtering is Portaliq's (stamping from the assertion: Controller/PortalRequestControllerTest::testTheAssertedBranchReachesTheIntakeAndTheBodysIsIgnored)}
 
 ### Requirement: The case number is declared, and no case type admits it without an address check (REQ-PORTAL-012)
 `mijnZaken` MUST declare `referenceField: 'identifier'`. A case type MAY carry

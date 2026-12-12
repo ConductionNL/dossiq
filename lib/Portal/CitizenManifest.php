@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Portal;
 
 use OCA\Dossiq\Kernel\Contracts\CitizenManifestInterface;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 
 /**
  * The resident's collections and actions, as declared data.
@@ -568,7 +568,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 * portaliq's writer cannot do in one object. portaliq forwards the form to
 	 * dossiq with a signed `X-Portal-Subject` assertion; dossiq takes the
 	 * resident from that assertion, checks the dossier is theirs and calls
-	 * {@see \OCA\Dossiq\Woo\WooRequestIntake}, the one path pipelinq's
+	 * {@see \OCA\Dossiq\Service\Intake\RequestCaseIntake}, the one path pipelinq's
 	 * conversion uses too. No `type`, `register` or `schema`, the vocabulary of
 	 * the fleet's reference endpoint action, so the flat writer never takes it
 	 * for one of its own creates.
@@ -598,7 +598,7 @@ class CitizenManifest implements CitizenManifestInterface {
 			// ON THE DOSSIER PAGE (hydra woo-citizen-journey C7): portaliq shows
 			// the action on opencatalogi's collection detail, proves the dossier
 			// is the resident's through opencatalogi's own scope and forwards it
-			// with `collectionId` set. WooRequestIntake checks ownership again.
+			// with `collectionId` set. RequestCaseIntake checks ownership again.
 			'attachTo' => ['app' => 'opencatalogi', 'schema' => 'collection'],
 			'rowField' => 'collectionId',
 			'minTrust' => 'low',
@@ -629,7 +629,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	 *
 	 * It posts to the same route, declares the same steps and is the action
 	 * the home tile names. It carries no `attachTo` and no `collectionId`:
-	 * `WooRequestIntake::start()` already opens a case without case objects
+	 * `RequestCaseIntake::start()` already opens a case without case objects
 	 * when no dossier is given (REQ-WRI-002). The dossier variant keeps its
 	 * `attachTo`, because on a dossier page that is what proves the dossier is
 	 * the resident's before anything is forwarded.
@@ -694,7 +694,7 @@ class CitizenManifest implements CitizenManifestInterface {
 	private function wooCaseType(): string {
 		$resolved = trim((string)($this->caseTypes['startWooVerzoekAlgemeen'] ?? ''));
 		if ($resolved === '') {
-			return WooRequestIntake::CASE_TYPE_ID;
+			return RequestCaseIntake::CASE_TYPE_ID;
 		}
 
 		return $resolved;

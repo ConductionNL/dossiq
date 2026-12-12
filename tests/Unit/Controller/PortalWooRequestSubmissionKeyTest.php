@@ -23,13 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\PortalWooRequestController;
+use OCA\Dossiq\Controller\PortalRequestController;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Portal\PortalSubmissionLedger;
 use OCA\Dossiq\Tests\Unit\Portal\InMemoryMemcache;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\ICacheFactory;
 use OCP\IRequest;
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Drives the controller with a real verifier, a real ledger and a mocked intake.
  *
- * @covers \OCA\Dossiq\Controller\PortalWooRequestController
+ * @covers \OCA\Dossiq\Controller\PortalRequestController
  * @covers \OCA\Dossiq\Portal\PortalSubmissionLedger
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
@@ -61,13 +61,13 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	/**
 	 * The intake, shared by every send of one test.
 	 *
-	 * @var WooRequestIntake&MockObject
+	 * @var RequestCaseIntake&MockObject
 	 */
-	private WooRequestIntake&MockObject $intake;
+	private RequestCaseIntake&MockObject $intake;
 
 	protected function setUp(): void {
 		$this->cache  = new InMemoryMemcache();
-		$this->intake = $this->createMock(WooRequestIntake::class);
+		$this->intake = $this->createMock(RequestCaseIntake::class);
 	}//end setUp()
 
 	/**
@@ -76,9 +76,9 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 	 * @param string $key       The Idempotency-Key header.
 	 * @param string $assertion The X-Portal-Subject header; Anna's when empty.
 	 *
-	 * @return PortalWooRequestController
+	 * @return PortalRequestController
 	 */
-	private function send(string $key, string $assertion = ''): PortalWooRequestController {
+	private function send(string $key, string $assertion = ''): PortalRequestController {
 		$assertion = ($assertion !== '' ? $assertion : PortalAssertionVerifierTest::mint());
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
@@ -96,7 +96,7 @@ class PortalWooRequestSubmissionKeyTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($this->cache);
 
-		return new PortalWooRequestController(
+		return new PortalRequestController(
 			appName: 'dossiq',
 			request: $request,
 			verifier: new PortalAssertionVerifier(config: null, secretOverride: 'a-dedicated-portaliq-secret-0123'),

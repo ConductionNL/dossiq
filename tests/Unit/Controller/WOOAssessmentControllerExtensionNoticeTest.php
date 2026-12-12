@@ -45,7 +45,7 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Service\WorkingDayCalculator;
@@ -230,7 +230,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 				'request' => $request,
 				'assessmentService' => $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
 				'deadlineService' => $deadlines,
-				'decisionService' => $this->createMock(originalClassName: DisclosureDecisionService::class),
+				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
 				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
 				'userSession' => $session,

@@ -1,7 +1,7 @@
 # woo-request-intake Specification
 
 ## Purpose
-How a Woo request enters dossiq: one intake service (`WooRequestIntake`) opens every Woo request case, whether a resident starts it from a portal dossier or from the request form in steps, on the seeded Woo request case type, and answers with the case number and the deadline.
+How a Woo request enters dossiq: one intake service (`RequestCaseIntake`) opens every Woo request case, whether a resident starts it from a portal dossier or from the request form in steps, on the seeded Woo request case type, and answers with the case number and the deadline.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ How a Woo request enters dossiq: one intake service (`WooRequestIntake`) opens e
 `verzoekerType` (`burger`, `journalist`, `organisatie`), and MUST keep them on `case.wooRequest`.
 The requester fields MUST also fill the Woo case type's intake properties of the same name. A
 value outside its list, or an address that is not an e-mail address, MUST be refused with
-`invalid`. `PortalWooRequestController` MUST forward the new fields. The required fields of
+`invalid`. `PortalRequestController` MUST forward the new fields. The required fields of
 REQ-WRI-002 MUST stay as they are, so pipelinq's conversion is unaffected.
 
 #### Scenario: A request with document kinds
@@ -55,8 +55,9 @@ pipelinq alike" (the case "shows under Mijn zaken with its legal deadline").
 - **AND** a new case of this type MUST get a deadline 28 days after its start
 
 ### Requirement: One service creates every Woo request (REQ-WRI-002)
-`OCA\Dossiq\Woo\WooRequestIntake::start(array $request): array` MUST be the
-only code that opens a Woo request for a resident. It MUST take
+`OCA\Dossiq\Service\Intake\RequestCaseIntake::start(array $request): array` MUST be the
+only code that opens a Woo request for a resident. Its former name `OCA\Dossiq\Woo\WooRequestIntake`
+MUST stay resolvable from the container (an alias), because pipelinq asks for it by that name. It MUST take
 `{subjectRef, collectionId?, onderwerp, omschrijving, periodeVan, periodeTot,
 origin, originReference}`, with `origin` `portal` or `pipelinq`, and return
 `{caseId, caseUrl}`. It MUST open a case of the seeded Woo type with
@@ -227,7 +228,7 @@ The case schema's create rule SHALL name the app principal `app:portaliq`, so a 
 
 ### Requirement: dossiq receives a Woo request in opencatalogi's shape (REQ-WTO-001)
 
-`OCA\Dossiq\Woo\WooRequestIntake` SHALL offer
+`OCA\Dossiq\Service\Intake\RequestCaseIntake` SHALL offer
 `receive(array $answers, string $receivedAt = '', string $origin = 'portal-form'): array`.
 
 It SHALL read the answer keys opencatalogi's intake reads: `requestedInformation` (required),
@@ -241,7 +242,7 @@ boundary, to `wooRequest.onderwerp`; `requesterName` to `wooRequest.verzoekerNaa
 `wooRequest.verzoekerTelefoon` and `wooRequest.verzoekerAdres` (amended 10 Oct: the Woo case type
 seeds no requester role type, and a role requires a participant reference an anonymous requester
 does not have). `origin` SHALL be one of
-`portal-form` or `opencatalogi`, and both SHALL be added to `WooRequestIntake::ORIGINS` and to the
+`portal-form` or `opencatalogi`, and both SHALL be added to `RequestCaseIntake::ORIGINS` and to the
 `wooRequest.origin` enum. For these two origins `subjectRef` SHALL be optional.
 
 It SHALL answer exactly these keys:
@@ -422,7 +423,7 @@ sorted by `documentRef`, numbered into `inventoryNumber`, `classification` mappe
 `disclose`, `deels_openbaar` to `partially-disclose`, `niet_openbaar` to `withhold`, and
 `weigeringsgronden` as `groundCodes`) and `decisionKind` (the shared assessment, `not-held` without
 documents, `partially-disclose` when mixed). When the handler creates the Woo decision,
-`DisclosureDecisionService::assembleDecision()` SHALL draft both and answer them under `draft` and
+`AssessedDecision::assembleDecision()` SHALL draft both and answer them under `draft` and
 `inventoryDraft`; the decision record SHALL be written either way. The organisation's letterhead
 and name come from the filinq template, not from the data. The `woo-besluit` and
 `woo-inventarislijst` templates themselves are filinq content (filinq's `woo-request-workflow`).
