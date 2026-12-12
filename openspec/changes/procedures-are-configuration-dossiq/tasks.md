@@ -160,6 +160,31 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
+  - Re-measured 12 Dec 2026 (app lane dossiq-n1, main 55961e57): the wait is gone. R1 (T02), R5 (T08) and R6 (T09)
+    are ticked, and the `woo-verzoek` package ships (`lib/Settings/packages/woo-verzoek/`, package.json and flows).
+    So T11 is unstarted code, not blocked. Of the 24 Woo rows inventory.md lists under C01, C02, C03, C06, C08, C09
+    and C10, 9 are gone (`WOORedactionService`, `Woo/DisclosureCaseDocuments`, `Woo/DisclosureRefusalGrounds`,
+    `Woo/DisclosureRefusalGroundsUnavailable`, `Woo/DisclosureRequestForm`, `Woo/DisclosureRequestRefused`,
+    `Woo/DisclosureRequesterProperties`, `Woo/DisclosureDecisionNotice`, `BackgroundJob/WOODeadlineCheckJob`) and
+    15 are left, about 5,100 lines:
+    - C06 review set and triage (4): `Controller/WOOAssessmentController`, `Listener/DisclosureRefusalGroundDeleteGuard`,
+      `Service/DisclosureAnonymisationAssistService`, `Service/DisclosureDocumentAssessmentService`. dossiq has no
+      generic review core yet (`Service/ProposalReview` is the anonymisation proposal's state, not a core), so this
+      group starts with that core: its own PR, before any Woo class moves onto it.
+    - C09 publication of an outcome (6): `Flow/DossiqTxBesluitvormingPublishNode`,
+      `Service/Transitions/BesluitvormingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
+      `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic
+      publisher namespace; what is left is the Woo wording and the Woo-only reads inside them (61, 40, 23 and 23
+      mentions in the last four).
+    - C10 request intake (3): `Controller/PortalWooRequestController`, `Woo/WooRequestIntake` (613 lines, the last
+      file under `lib/Woo/`), `Service/Intake/WrittenCase`. The generic side is `Service/Intake/` and
+      `FormsIntakeService`.
+    - C03 decision document (1): `Service/DisclosureDecisionService`, path 4 of T08.
+    - C01 term (1): `Service/DisclosureDeadlineService`, still bound through `DisclosureDeadlineServiceInterface`
+      (`ContractBindings`) and called by `Controller/Support/TermExtensionActs`; it moves onto the `Service/Term/`
+      core.
+    Order: C10 and C01 first (their cores exist), then C03 path 4 and C09 wording, then the C06 core and its four
+    classes. One PR per group; T11 ticks when `lib/Woo/` is gone and the 15 rows above are moved or deleted.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
 - [x] **T12** R9 mandate registry in decidiq
   - Closed 10 Dec 2026 (dossiq-a5): mandate questions ask decidiq (mandate-matrix-asks-decidiq groups 1 and 2), and
