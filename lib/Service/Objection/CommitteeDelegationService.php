@@ -41,6 +41,13 @@ use Override;
  * deliberately: same class_exists guard, same positional construction through a
  * class-string, same fail-closed reading of the result slots.
  *
+ * STAYS IN DOSSIQ AS THE FALLBACK. Committees are the decision app's when it is
+ * installed and stay local when it is not: decidiq is an optional dependency,
+ * so the local committee schema is a permanent branch, not a migration window
+ * (migrate-committees-to-decidiq REQ-MCD-003; Ruben, 8 Dec 2026). That is why
+ * procedures-are-configuration-dossiq T10 records this C13 class as kept,
+ * not moved.
+ *
  * @spec openspec/specs/migrate-committees-to-decidiq/spec.md
  */
 class CommitteeDelegationService implements CommitteeDelegationServiceInterface {

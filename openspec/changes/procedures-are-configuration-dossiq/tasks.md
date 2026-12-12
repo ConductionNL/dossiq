@@ -155,7 +155,7 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     notice wording in `TermLetters`. Ticks when that change archives.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
   - Done 7 Dec 2026 (helper-filinq-1): `one-term-capability` archived; its last task 4.4 removed the bezwaartermijn clock (`bezwaarTrigger`, its timer, listeners, repair step and `ObjectionTermScheduler`).
-- [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
+- [x] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
   - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
   - Re-measured 12 Dec 2026 (app lane dossiq-c1, main c75dd2e4): the wait is gone. T08 is ticked (R5),
@@ -198,6 +198,12 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       (configuration). The spec requirement title in `bezwaar-lifecycle` still names the old class.
     Order: C14 done (dossiq#9703 legal hold, dossiq#9715 audit), C24 done; the C13 wording is left. T10 ticks when C14 is generic and C13 is recorded as the
     fallback.
+  - Closed 12 Dec 2026 (widget-kit-7): the tick condition holds. C14 is generic (above). C13 is recorded as the
+    fallback: the class docblocks of `Flow/DossiqEnsureCommitteeNode`, `Listener/ObjectionAdviceRequestedListener`,
+    `Objection/AdvisoryCommitteeService`, `Objection/CommitteeDelegationService` and `Objection/PanelIndependenceChecker`
+    now say they stay in dossiq as the permanent local branch of REQ-MCD-003 (decidiq optional), not a migration
+    window, so a later pass does not try to move them. The `bezwaar-lifecycle` requirement title names
+    `RecordLifecycleObserver` instead of the gone `ObjectionLifecycleListener`. No code change.
 - [x] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Closed 12 Dec 2026 (dossiq-c1, main 8b01068b): the tick condition holds. `lib/Woo/` is gone, and none of the
     15 rows is left under its old name: C10 (dossiq#9588), C01 (`Service/Term/CaseTypeTerm`), C03 path 4 (dossiq#9589),
