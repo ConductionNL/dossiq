@@ -160,4 +160,28 @@ test.describe('Select all on the Cases list says whether it is the page or the r
 		expect(selection.ids, 'a whole-result selection carries no id list').toBeUndefined()
 		expect(JSON.stringify(selection.query ?? {})).toContain('Selectiebereik')
 	})
+
+	// @e2e case-management::a-coordinator-explains-a-mass-reassignment
+	test('a mass reassignment without a written reason cannot be submitted', async ({ page }) => {
+		await openSearchedList(page)
+		const dialog = await selectPageAndReassign(page)
+		await dialog.getByTestId('bulk-selection-widen').click()
+		const submit = dialog.getByTestId('reassign-selection-submit')
+		let rehearsed = false
+		page.on('request', (request) => {
+			if (request.method() === 'POST' && /bulk-jobs/.test(new URL(request.url()).pathname)) {
+				rehearsed = true
+			}
+		})
+
+		await dialog.getByLabel('Give the cases to').fill('admin')
+		await expect(submit).toBeDisabled()
+		await dialog.getByLabel('Why these cases are moving').fill('   ')
+		await expect(submit, 'blanks are no reason').toBeDisabled()
+		await submit.click({ force: true })
+		expect(rehearsed, 'nothing reaches the job without a reason').toBe(false)
+
+		await dialog.getByLabel('Why these cases are moving').fill(`${RUN_PREFIX} team opgeheven`)
+		await expect(submit).toBeEnabled()
+	})
 })
