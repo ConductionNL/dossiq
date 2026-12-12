@@ -89,6 +89,7 @@ test.describe('Case type page tabs', () => {
 		await api.dispose()
 	})
 
+	// @e2e admin-settings::tab-layout
 	// @e2e case-types::ct-15a-tab-layout
 	test('offers the board\'s tabs, Overview first, with Edit and Download in the header', async ({ page }) => {
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)

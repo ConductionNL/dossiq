@@ -543,7 +543,7 @@ The admin settings MUST enforce validation rules on case type configuration, wit
 #### Scenario: Valid from must precede valid until
 - GIVEN the admin sets validFrom = 2027-01-01 and validUntil = 2026-12-31
 - WHEN they try to save
-- THEN the system MUST display: "Valid from date must be before valid until date"
+- THEN the system MUST display: "'Valid until' must be after 'Valid from'" (in Dutch: "'Geldig tot' moet na 'Geldig vanaf' liggen"), the sentence case-types CT-14f ships
 - AND the save MUST be blocked
 
 #### Scenario: At least one non-final status required
