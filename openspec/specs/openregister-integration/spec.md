@@ -154,7 +154,7 @@ The system MUST define its register and all schemas in a JSON configuration file
 - AND the annotations MUST reference appropriate standards (e.g., case: `schema:Project` / `Zaak`, task: `schema:Action` / `(Taak)`)
 
 #### Scenario: Schema count matches slug-to-config mapping
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service call with no screen of its own
 
 - GIVEN the `SettingsService::SLUG_TO_CONFIG_KEY` constant
 - THEN every schema slug defined in `dossiq_register.json` MUST have a corresponding entry in the mapping
@@ -170,7 +170,7 @@ The system MUST import the register configuration during app installation and up
 
 
 #### Scenario: First install creates register and all schemas
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - GIVEN Dossiq is being installed for the first time on a Nextcloud instance with OpenRegister
 - WHEN the repair step `InitializeSettings::run()` executes
@@ -181,7 +181,7 @@ The system MUST import the register configuration during app installation and up
 - AND `autoConfigureAfterImport()` MUST persist all register and schema IDs to `IAppConfig`
 
 #### Scenario: Upgrade adds new schemas without data loss
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - GIVEN Dossiq was previously installed with fewer schemas
 - AND existing cases, tasks, and roles exist in the register
@@ -191,7 +191,7 @@ The system MUST import the register configuration during app installation and up
 - AND existing objects in unchanged schemas MUST NOT be modified or deleted
 
 #### Scenario: Repair step is idempotent
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - GIVEN the repair step has already run successfully
 - WHEN the repair step runs again (e.g., during `occ maintenance:repair`)
@@ -199,7 +199,7 @@ The system MUST import the register configuration during app installation and up
 - AND existing data MUST remain intact
 
 #### Scenario: Repair step handles missing OpenRegister gracefully
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - GIVEN Dossiq is installed but OpenRegister is NOT installed
 - WHEN the repair step runs
@@ -208,7 +208,7 @@ The system MUST import the register configuration during app installation and up
 - AND the repair step MUST NOT crash or throw an unhandled exception
 
 #### Scenario: Configuration file validation
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call with no screen of its own
 
 - GIVEN the `dossiq_register.json` file contains invalid JSON
 - WHEN `loadConfiguration()` is called
@@ -225,14 +225,14 @@ The frontend MUST interact with OpenRegister's REST API for all CRUD operations.
 
 
 #### Scenario: Base URL pattern
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the Dossiq frontend needs to access OpenRegister
 - THEN all API calls MUST use the base URL pattern: `/index.php/apps/openregister/api/objects/dossiq/{schema}`
 - AND for single objects: `/index.php/apps/openregister/api/objects/dossiq/{schema}/{uuid}`
 
 #### Scenario: Create a new case (POST)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the user fills in the new case form with:
   - title: "Bouwvergunning Prinsengracht 200"
@@ -244,7 +244,7 @@ The frontend MUST interact with OpenRegister's REST API for all CRUD operations.
 - AND the response MUST include the created object with its generated UUID
 
 #### Scenario: Update an existing case (PUT)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN an existing case with UUID "abc-123-def"
 - WHEN the user updates the description
@@ -253,7 +253,7 @@ The frontend MUST interact with OpenRegister's REST API for all CRUD operations.
 - AND the response MUST include the updated object
 
 #### Scenario: Delete a case (DELETE)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN an existing case with UUID "abc-123-def"
 - WHEN the user deletes the case
@@ -261,7 +261,7 @@ The frontend MUST interact with OpenRegister's REST API for all CRUD operations.
 - AND the response MUST confirm deletion (HTTP 200 or 204)
 
 #### Scenario: API call with authentication
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN a logged-in Nextcloud user
 - THEN all OpenRegister API calls MUST include the Nextcloud session cookie or authorization header
@@ -294,14 +294,13 @@ The frontend MUST support paginated access to object lists and use OpenRegister 
 - AND only tasks linked to that case MUST be returned
 
 #### Scenario: Combined filters with sort
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the user applies multiple filters: assignee "jan.devries", status "active", sorted by priority
 - THEN the frontend MUST combine all filters: `?assignee=jan.devries&status=active&_sort=priority&_order=desc`
 - AND the API MUST apply all filters conjunctively (AND logic)
 
 #### Scenario: Search by text field
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN cases with various titles
 - WHEN the user searches for "bouwvergunning"
@@ -318,7 +317,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 
 
 #### Scenario: Object store provides CRUD actions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service call with no screen of its own
 
 - GIVEN the `useObjectStore()` from `src/store/modules/object.js`
 - THEN it MUST provide actions for listing, getting, creating, updating, and deleting objects across all entity types
@@ -341,7 +340,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND the loading state MUST be cleared
 
 #### Scenario: Store resolves cross-references
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `relationsPlugin()` is active
 - WHEN a task object with `case: "case-uuid-042"` is loaded
@@ -349,7 +348,7 @@ The frontend MUST use the `createObjectStore` pattern from `@conduction/nextclou
 - AND resolved references SHOULD be cached to avoid redundant API calls
 
 #### Scenario: Settings store manages app configuration
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `src/store/modules/settings.js` Pinia store
 - THEN it MUST provide `fetchSettings()` and `saveSettings()` actions
@@ -417,7 +416,7 @@ OpenRegister MUST validate objects against their schema definitions before stora
 - AND the frontend MUST display the validation error to the user
 
 #### Scenario: Enum validation for task status
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `task` schema defines `status` as enum: `available`, `active`, `completed`, `terminated`, `disabled`
 - WHEN the frontend submits a task with `status: "pending"`
@@ -425,14 +424,14 @@ OpenRegister MUST validate objects against their schema definitions before stora
 - AND the error MUST indicate that "pending" is not a valid value for `status`
 
 #### Scenario: Date format validation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `case` schema defines `startDate` as format: date
 - WHEN the frontend submits a case with `startDate: "not-a-date"`
 - THEN the API MUST reject with a format validation error
 
 #### Scenario: String length validation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `case` schema defines `title` with maxLength: 255
 - WHEN the frontend submits a case with a title of 300 characters
@@ -504,7 +503,6 @@ The system MUST define what happens to dependent entities when a parent entity i
 - AND the system MUST NOT leave orphaned task/role/result/decision objects
 
 #### Scenario: Delete a case type with linked type definitions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN case type "Bezwaarschrift" (draft, no cases reference it) has 3 status types, 2 result types, and 2 role types
 - WHEN the admin deletes the case type
@@ -536,13 +534,11 @@ All create, update, and delete operations on Dossiq objects MUST be captured in 
 
 
 #### Scenario: Case creation is logged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN user "jan.devries" creates case #2024-053
 - THEN the audit trail MUST record: action, entity type, entity UUID, user, timestamp, and key field values
 
 #### Scenario: Task status change is logged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN user "jan.devries" changes task "Review documenten" from `active` to `completed`
 - THEN the audit trail MUST record: action "status_changed", entity type "task", old value "active", new value "completed", user, and timestamp
@@ -566,14 +562,13 @@ The system MUST enforce access control via OpenRegister's RBAC system. Configura
 
 
 #### Scenario: Admin-only access to configuration entities
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN a non-admin user "jan.devries"
 - WHEN Jan attempts to create, update, or delete a case type via the API
 - THEN the system MUST return HTTP 403
 
 #### Scenario: Regular user can create instance entities
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a regular Nextcloud user "jan.devries"
 - THEN Jan MUST be able to create cases, tasks, roles, results, and decisions on cases he has access to
@@ -594,7 +589,6 @@ The frontend MUST minimize API round-trips by fetching related entities efficien
 
 
 #### Scenario: Case detail page loads all related data in parallel
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the user opens case detail for case #2024-042
 - THEN the frontend MUST fetch the following in parallel (not sequentially):
@@ -620,7 +614,6 @@ The frontend MUST minimize API round-trips by fetching related entities efficien
 - AND the total load time MUST be under 2 seconds
 
 #### Scenario: Pagination prevents loading too many objects
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the case list could contain hundreds of cases
 - THEN the default page size MUST NOT exceed 50
@@ -636,7 +629,7 @@ The system MUST provide ZGW-compliant API endpoints that map between ZGW Dutch f
 
 
 #### Scenario: ZGW Zaken API compliance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `ZrcController.php` implements ZGW Zaken API (ZRC) endpoints
 - THEN it MUST support standard CRUD operations on cases (zaken) using ZGW field names
@@ -644,20 +637,20 @@ The system MUST provide ZGW-compliant API endpoints that map between ZGW Dutch f
 - AND business rules MUST be enforced via `ZgwZrcRulesService`
 
 #### Scenario: ZGW Catalogi API compliance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `ZtcController.php` implements ZGW Catalogi API (ZTC) endpoints
 - THEN it MUST expose case types (zaaktypen), status types, result types, role types, and decision types via ZGW-compliant endpoints
 
 #### Scenario: ZGW Besluiten API compliance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN the `BrcController.php` implements ZGW Besluiten API (BRC) endpoints
 - THEN it MUST support CRUD operations on decisions (besluiten)
 - AND business rules MUST be enforced via `ZgwBrcRulesService`
 
 #### Scenario: ZGW authentication
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - GIVEN external systems connecting via ZGW APIs
 - THEN the `ZgwAuthMiddleware` MUST validate JWT tokens per the ZGW API authentication standard

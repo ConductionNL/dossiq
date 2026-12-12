@@ -6,7 +6,6 @@ status: done
 
 Records advisory reports from the bezwaarschriftencommissie (objection advisory committee, AWB art. 7:13) on bezwaar cases, and tracks committee composition to safeguard independence and surface conflicts of interest.
 
-@e2e exclude Advisory committee report schema is V1; generic index page, no specific Playwright-testable UI interactions yet.
 
 ## Requirements
 
@@ -97,6 +96,7 @@ The panel check MUST answer unverifiable, never independent, when no object stor
 - **THEN** the verdict is unverifiable, with no conflicting member
 
 #### Scenario: the committee issues the advice through another id form
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** an advice request in `in-deliberation` that the store also finds by its slug
 - **WHEN** `transitionAdviceStatus()` is called with the slug and moves it to `advice-issued`
 - **THEN** the guard lets the save through
@@ -115,6 +115,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **AND** the request's trail holds an `independence-check-failed` entry naming `p.janssen`
 
 #### Scenario: an API write starts deliberation when independence cannot be verified
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 - **GIVEN** an advice request in `assigned` with a panel
 - **AND** the contested primair besluit cannot be read
 - **WHEN** a client writes `status: in-deliberation` on the request through the OpenRegister API
@@ -145,6 +146,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the panel check does not run and the write is saved
 
 #### Scenario: a client creates an advice request in deliberation with a conflicted panel
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 - **GIVEN** a contested primair besluit decided by `p.janssen`
 - **WHEN** a client creates an advice request with `status: in-deliberation` and panel `["a.bakker", "p.janssen"]` through the OpenRegister API
 - **THEN** OpenRegister refuses the create with the conflict reason
@@ -212,6 +214,7 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 - **THEN** the verdict is unverifiable, with no conflicting member
 
 #### Scenario: a create in deliberation without a panel, or with a failing check, is refused
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 - **WHEN** a client creates an advice request with `status: in-deliberation` and no panel
 - **THEN** OpenRegister refuses the create with "Panel must be set before deliberation can start"
 - **WHEN** the panel check throws an unexpected error on such a create
@@ -245,18 +248,21 @@ The panel check of REQ-BAC-2 MUST run on every single-object save that moves an 
 A save that moves an advice request into `advice-issued` or `inadmissible` MUST come from `AdvisoryCommitteeService::transitionAdviceStatus()`. Any other such save MUST be refused before OpenRegister saves it, with error code `deliberation-outcome-refused`. That covers a raw API write, and a bulk save, import or flow write once those fire the save events. The transition MUST mark its own save with an in-process marker: a depth counter per advice request on a shared service instance, never a value from the request. A save of another advice request during the transition MUST NOT count as marked. A save that keeps a request in `advice-issued` or `inadmissible` is not a move into it, and this requirement MUST NOT refuse it.
 
 #### Scenario: a raw write issues the advice
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 - **GIVEN** an advice request in `in-deliberation`
 - **WHEN** a client writes `status: advice-issued` on it through the OpenRegister API
 - **THEN** OpenRegister refuses the write with error code `deliberation-outcome-refused`
 - **AND** the request stays in `in-deliberation`
 
 #### Scenario: a raw write declares the request inadmissible
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 - **GIVEN** an advice request in `in-deliberation`
 - **WHEN** a client writes `status: inadmissible` on it through the OpenRegister API
 - **THEN** OpenRegister refuses the write
 - **AND** the request stays in `in-deliberation`
 
 #### Scenario: the committee issues its advice
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved
@@ -290,6 +296,7 @@ A save that moves an advice request into `advice-issued` or `inadmissible` MUST 
 A single-object save MUST NOT move an advice request into `advice-issued` or `inadmissible` from any status other than `in-deliberation`. A create MUST NOT start an advice request in either status. Such a write MUST be refused before OpenRegister saves it, with error code `deliberation-skip-refused`, and the request MUST keep its old status. A save that keeps a request in `advice-issued` or `inadmissible`, or moves it between those two, is not a skip and MUST NOT be refused by this requirement. The move from `in-deliberation` through `transitionAdviceStatus()` MUST keep working. Saves that fire no `ObjectUpdatingEvent` or `ObjectCreatingEvent` are outside this requirement.
 
 #### Scenario: a raw write skips deliberation
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 - **GIVEN** an advice request in `assigned`
 - **WHEN** a client writes `status: advice-issued` on it through the OpenRegister API
 - **THEN** OpenRegister refuses the write with "Advice can only be issued after deliberation"
@@ -301,6 +308,7 @@ A single-object save MUST NOT move an advice request into `advice-issued` or `in
 - **AND** no advice request is saved
 
 #### Scenario: the committee issues its advice after deliberation
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** an advice request in `in-deliberation` with the required advice fields
 - **WHEN** `transitionAdviceStatus()` moves it to `advice-issued`
 - **THEN** the write is saved
