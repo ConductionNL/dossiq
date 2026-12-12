@@ -55,7 +55,7 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-// @e2e case-types::a-choice-list-needs-choices-or-a-scheme
+// @e2e case-types::a-choice-list
 test('Choice list on without choices or a scheme: the form asks for the choices and will not create', async ({ page }) => {
 	test.setTimeout(180_000)
 	const list = await openFieldsTab(page, caseTypeTitle)
