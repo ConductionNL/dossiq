@@ -464,4 +464,23 @@ class StatusTypeLookup implements StatusTypeLookupInterface {
 		$this->kept = [];
 		$this->store?->forget();
 	}//end forget()
+
+	/**
+	 * Forget this lookup's reads, and the store's reads of the written schema only.
+	 *
+	 * The store keeps rows per schema, so a write to a case leaves the case
+	 * type it just read in place; this lookup's own names are forgotten
+	 * whatever was written, as {@see self::forget()} does.
+	 *
+	 * @param string $schemaId The OpenRegister id of the written object's schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function forgetSchema(string $schemaId): void {
+		$this->kept = [];
+		$this->store?->forgetSchema(schemaId: $schemaId);
+	}//end forgetSchema()
 }//end class

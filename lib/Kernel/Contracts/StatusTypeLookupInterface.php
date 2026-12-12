@@ -114,4 +114,15 @@ interface StatusTypeLookupInterface {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function forget(): void;
+
+	/**
+	 * Forget this lookup's reads, and the store's reads of the written schema only.
+	 *
+	 * @param string $schemaId The OpenRegister id of the written object's schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function forgetSchema(string $schemaId): void;
 }//end interface
