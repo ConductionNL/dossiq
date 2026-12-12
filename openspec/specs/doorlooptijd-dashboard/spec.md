@@ -23,7 +23,6 @@ The doorlooptijd (processing time) dashboard provides SLA adherence analytics fo
 
 The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a prominent KPI, showing the percentage of completed cases that finished within their case type's `processingDeadline`.
 
-@e2e exclude SLA compliance calculation requires completed cases with processingDeadline set; V1 data-dependent computation scenarios not testable without pre-seeded case data.
 
 #### Scenario: Overall compliance rate calculation
 - **WHEN** the user views the doorlooptijd dashboard
@@ -47,7 +46,6 @@ The doorlooptijd dashboard SHALL display an overall SLA compliance rate as a pro
 
 The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case type, allowing users to identify which case types have the best and worst compliance.
 
-@e2e exclude Compliance breakdown by case type requires completed cases with specific case types and processingDeadline; V1 data-dependent chart/table scenarios not testable without pre-seeded data.
 
 #### Scenario: Compliance by case type as a list of percentages
 - **WHEN** the user views the doorlooptijd dashboard
@@ -70,7 +68,6 @@ The doorlooptijd dashboard SHALL display a breakdown of SLA compliance per case 
 
 The doorlooptijd dashboard SHALL display a histogram showing the distribution of actual processing times for completed cases.
 
-@e2e exclude Processing time histogram requires completed cases with varying durations; V1 data-dependent chart scenarios not testable without pre-seeded cases.
 
 #### Scenario: Distribution histogram with SLA line
 - **WHEN** the user views the doorlooptijd dashboard
@@ -88,7 +85,6 @@ The doorlooptijd dashboard SHALL display a histogram showing the distribution of
 
 The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA compliance rate over the selected period, enabling trend analysis.
 
-@e2e exclude Monthly SLA trend requires 12 months of completed case data; V1 data-dependent line chart scenarios not testable without time-series data.
 
 #### Scenario: 12-month trend line
 - **WHEN** the user views the doorlooptijd dashboard with default date range (last 12 months)
@@ -110,7 +106,6 @@ The doorlooptijd dashboard SHALL display a line chart showing the monthly SLA co
 
 The doorlooptijd dashboard SHALL display a panel listing open cases that are at risk of exceeding their SLA deadline, defined as having less than 25% of the allowed processing time remaining.
 
-@e2e exclude At-risk cases panel requires open cases within 25% of deadline; V1 data-dependent panel scenarios not testable without time-controlled case data.
 
 #### Scenario: At-risk case identification
 - **WHEN** a case has `startDate` of 25 days ago
@@ -138,7 +133,6 @@ The doorlooptijd dashboard SHALL display a panel listing open cases that are at 
 
 The doorlooptijd dashboard SHALL display a summary table comparing actual average processing time against the SLA target for each case type.
 
-@e2e exclude Average processing time table requires completed cases with specific case types; V1 data-dependent table scenarios not testable without pre-seeded data.
 
 #### Scenario: Performance table with status indicators
 - **WHEN** the user views the doorlooptijd dashboard
