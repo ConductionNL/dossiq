@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Dossiq WOO Publication Service
+ * Dossiq outcome publisher
  *
- * Bridges an assembled WOO besluit ({@see AssessedDecision}) to
+ * Bridges an assembled decision ({@see AssessedDecision}) to
  * OpenCatalogi's publication model. Builds a disclosure-safe publication
  * payload (redacted documents only, never unredacted originals or withheld
  * documents), creates/updates the publication via
@@ -14,8 +14,9 @@
  * OpenCatalogi is a same-instance peer app, consumed only if installed and
  * enabled — there is no hard dependency. Absence of the app, of
  * OpenRegister, or of any publishable document all degrade gracefully
- * (`checkAvailability()`), never throwing an exception into the WOO case
- * flow.
+ * (`checkAvailability()`), never throwing an exception into the case
+ * flow. The publishing case type's stored names are in
+ * {@see PublishedCaseFields}.
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -47,7 +48,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Service for publishing WOO decisions through OpenCatalogi.
+ * Publishes a case's decision through OpenCatalogi.
  *
  * @psalm-suppress UnusedClass
  *
@@ -62,9 +63,54 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	private const OPENCATALOGI_APP_ID = 'opencatalogi';
 
 	/**
-	 * The `publicationKind` of a publication made from a Woo request case (C6).
+	 * Stored name, see PublishedCaseFields::CASE_REQUEST.
 	 */
-	public const PUBLICATION_KIND = 'woo-besluit';
+	private const CASE_REQUEST = PublishedCaseFields::CASE_REQUEST;
+
+	/**
+	 * Stored name, see PublishedCaseFields::CASE_STATUS.
+	 */
+	private const CASE_STATUS = PublishedCaseFields::CASE_STATUS;
+
+	/**
+	 * Stored name, see PublishedCaseFields::CASE_URL.
+	 */
+	private const CASE_URL = PublishedCaseFields::CASE_URL;
+
+	/**
+	 * Stored name, see PublishedCaseFields::CASE_WITHHELD_NOTE.
+	 */
+	private const CASE_WITHHELD_NOTE = PublishedCaseFields::CASE_WITHHELD_NOTE;
+
+	/**
+	 * Stored name, see PublishedCaseFields::DECISION_PUBLICATION.
+	 */
+	private const DECISION_PUBLICATION = PublishedCaseFields::DECISION_PUBLICATION;
+
+	/**
+	 * Stored name, see PublishedCaseFields::REQUEST_PERIOD_FROM.
+	 */
+	private const REQUEST_PERIOD_FROM = PublishedCaseFields::REQUEST_PERIOD_FROM;
+
+	/**
+	 * Stored name, see PublishedCaseFields::REQUEST_PERIOD_TO.
+	 */
+	private const REQUEST_PERIOD_TO = PublishedCaseFields::REQUEST_PERIOD_TO;
+
+	/**
+	 * Stored name, see PublishedCaseFields::SETTING_CATALOG_SLUG.
+	 */
+	private const SETTING_CATALOG_SLUG = PublishedCaseFields::SETTING_CATALOG_SLUG;
+
+	/**
+	 * Stored name, see PublishedCaseFields::UNTITLED_PREFIX.
+	 */
+	private const UNTITLED_PREFIX = PublishedCaseFields::UNTITLED_PREFIX;
+
+	/**
+	 * The `publicationKind` of a publication made from the publishing case type (C6).
+	 */
+	public const PUBLICATION_KIND = PublishedCaseFields::PUBLICATION_KIND;
 
 	/**
 	 * What happened to a published Woo decision on its publication date, from the
@@ -89,7 +135,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	public const STATUS_WITHDRAWN = 'withdrawn';
 
 	/**
-	 * Finds the case's Woo decision and mirrors the publication state onto the case.
+	 * Finds the case's publishable decision and mirrors the publication state onto the case.
 	 *
 	 * @var CasePublicationState
 	 */
@@ -132,7 +178,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * @param IAppManager $appManager Nextcloud app manager for feature detection.
 	 * @param LoggerInterface $logger Logger.
 	 * @param DisclosureDossierReturnInterface|null $dossierReturn Brings the decision back to its source dossier (C6).
-	 * @param CasePublicationState|null $caseLedger Finds the case's Woo decision and writes the case's publication state.
+	 * @param CasePublicationState|null $caseLedger Finds the case's publishable decision and writes the case's publication state.
 	 * @param PublicationSources|null $sources Loads the case, the decision and the disclosable documents with their
 	 *        file content; without it the documents are loaded without a case-documents reader, as before.
 	 * @param PublishPreconditions|null $preconditions What must hold before a publish goes out: the required
@@ -160,7 +206,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end __construct()
 
 	/**
-	 * Check whether WOO publication is currently possible.
+	 * Check whether publishing is currently possible.
 	 *
 	 * @return array{available: bool, reason?: string} Availability status.
 	 *
@@ -191,7 +237,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end isOpenCatalogiInstalled()
 
 	/**
-	 * Select the documents that may be disclosed in a WOO publication.
+	 * Select the documents that may be disclosed in a publication.
 	 *
 	 * `niet_openbaar` documents are always excluded. `deels_openbaar`
 	 * documents are included only via a finalized `redactedDocumentRef`
@@ -232,7 +278,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end collectDelivery()
 
 	/**
-	 * Build the OpenCatalogi publication payload for a WOO decision.
+	 * Build the OpenCatalogi publication payload for a decision.
 	 *
 	 * @param array<string, mixed> $case The case object.
 	 * @param array<string, mixed> $decision The assembled decision object.
@@ -247,7 +293,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 		$caseId = (string)($case['id'] ?? $case['uuid'] ?? $decision['case'] ?? '');
 
 		$payload = [
-			'title' => (string)($case['title'] ?? $decision['title'] ?? 'WOO-besluit ' . $caseId),
+			'title' => (string)($case['title'] ?? $decision['title'] ?? self::UNTITLED_PREFIX . $caseId),
 			'summary' => (string)($decision['description'] ?? ''),
 			'description' => (string)($decision['explanation'] ?? $decision['description'] ?? ''),
 			// Public read access is `publicationDate <= now` on a date-time
@@ -276,8 +322,9 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			$payload['organization'] = $organisation;
 		}
 
-		$from = (string)($case['wooRequest']['periodeVan'] ?? '');
-		$to = (string)($case['wooRequest']['periodeTot'] ?? '');
+		$request = $case[self::CASE_REQUEST] ?? [];
+		$from = (string)($request[self::REQUEST_PERIOD_FROM] ?? '');
+		$to = (string)($request[self::REQUEST_PERIOD_TO] ?? '');
 		if ($from !== '' || $to !== '') {
 			$payload['period'] = ['from' => $from, 'to' => $to];
 		}
@@ -286,17 +333,17 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end buildPayload()
 
 	/**
-	 * Publish (or republish) a WOO decision to OpenCatalogi.
+	 * Publish (or republish) a case's decision to OpenCatalogi.
 	 *
 	 * Idempotent per decision: republishing an already-published decision
 	 * updates the existing OpenCatalogi publication rather than creating a
-	 * duplicate (see design.md D6). Without a decision id the case's one Woo
+	 * duplicate (see design.md D6). Without a decision id the case's one publishable
 	 * decision is used (design D-1). Afterwards the case reads `published`
 	 * with the link, and a request started from a dossier gets the
 	 * publication back in that dossier (D-7).
 	 *
 	 * @param string $caseId The case UUID.
-	 * @param string $decisionId The decision UUID, or '' to use the case's Woo decision.
+	 * @param string $decisionId The decision UUID, or '' to use the case's publishable decision.
 	 *
 	 * @return array<string, mixed> `{available: bool, reason?: string, decisionIds?, publicationId?, publicationUrl?}`.
 	 *
@@ -326,7 +373,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 			items: $source['delivery']['items'],
 			payload: $payload,
 			disclosable: $source['delivery']['documents'],
-			existingId: (string)($source['decision']['wooPublication']['publicationId'] ?? ''),
+			existingId: (string)($source['decision'][self::DECISION_PUBLICATION]['publicationId'] ?? ''),
 		);
 		if (isset($delivered['reason']) === true) {
 			return ['available' => false, 'reason' => $delivered['reason']];
@@ -339,7 +386,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * The decision to publish, or the refusal when publishing cannot start.
 	 *
 	 * @param string $caseId     The case UUID.
-	 * @param string $decisionId The decision UUID, or '' to use the case's Woo decision.
+	 * @param string $decisionId The decision UUID, or '' to use the case's publishable decision.
 	 *
 	 * @return string|array<string, mixed> The decision id, or the refusal.
 	 */
@@ -454,9 +501,9 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 		$this->caseLedger->writeCaseState(
 			caseId: $published['caseId'],
 			changes: [
-				'wooPublicationStatus' => self::STATUS_PUBLISHED,
-				'wooPublicationUrl' => $this->caseLedger->absolute(path: $published['publicationUrl']),
-				'wooWithheldNote' => $withheldNote,
+				self::CASE_STATUS => self::STATUS_PUBLISHED,
+				self::CASE_URL => $this->caseLedger->absolute(path: $published['publicationUrl']),
+				self::CASE_WITHHELD_NOTE => $withheldNote,
 			],
 		);
 	}//end writePublishedCaseState()
@@ -476,9 +523,9 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end returnToDossier()
 
 	/**
-	 * Withdraw (depublish) a previously published WOO decision.
+	 * Withdraw (depublish) a previously published decision.
 	 *
-	 * @param string $decisionId The decision UUID, or '' to use the case's Woo decision.
+	 * @param string $decisionId The decision UUID, or '' to use the case's publishable decision.
 	 * @param string $caseId The case UUID; needed when no decision id is given.
 	 *
 	 * @return array<string, mixed> `{available: bool, reason?: string}`.
@@ -521,7 +568,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 
 		$decision = $this->sources->decision(objectService: $objectService, register: $register, decisionSchema: $decisionSchema, decisionId: $decisionId);
 
-		$publicationId = (string)($decision['wooPublication']['publicationId'] ?? '');
+		$publicationId = (string)($decision[self::DECISION_PUBLICATION]['publicationId'] ?? '');
 		$refusal = $this->depublishRefusal(publicationId: $publicationId, decisionId: $decisionId);
 		if ($refusal !== null) {
 			return $refusal;
@@ -559,9 +606,9 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	}//end depublishRefusal()
 
 	/**
-	 * The decision to withdraw: the one given, or the case's Woo decision.
+	 * The decision to withdraw: the one given, or the case's publishable decision.
 	 *
-	 * @param string $decisionId The decision UUID, or '' to use the case's Woo decision.
+	 * @param string $decisionId The decision UUID, or '' to use the case's publishable decision.
 	 * @param string $caseId     The case UUID; needed when no decision id is given.
 	 *
 	 * @return array<string, mixed> `{decisionId: string, refusal?: array}`; an empty id carries the refusal.
@@ -592,7 +639,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 		$withheld = $this->caseLedger->recordWithheld(publicationId: $publicationId, assessments: []);
 		$this->caseLedger->writeCaseState(
 			caseId: $caseId,
-			changes: ['wooPublicationStatus' => self::STATUS_WITHDRAWN, 'wooWithheldNote' => $withheld['note']],
+			changes: [self::CASE_STATUS => self::STATUS_WITHDRAWN, self::CASE_WITHHELD_NOTE => $withheld['note']],
 		);
 
 		return ['available' => true, 'withheldRecord' => $withheld['record']];
@@ -608,7 +655,7 @@ class OutcomePublisher implements DisclosurePublicationServiceInterface {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	private function buildPublicationUrl(string $publicationId): string {
-		$catalogSlug = $this->settingsService->getConfigValue('woo_publication_catalog_slug', 'publication');
+		$catalogSlug = $this->settingsService->getConfigValue(self::SETTING_CATALOG_SLUG, 'publication');
 
 		return '/index.php/apps/opencatalogi/publications/' . $catalogSlug . '/' . $publicationId;
 	}//end buildPublicationUrl()
