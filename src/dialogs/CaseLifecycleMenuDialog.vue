@@ -259,9 +259,10 @@ function dialogFor(actDialogs, act) {
 	return String(DEFAULT_ACT_DIALOGS[id] ?? '')
 }
 
-// A transition is explained in general, a remedy carries its own words.
+// A transition carries the explanation its administrator wrote (REQ-TRD-02)
+// and is otherwise explained in general; a remedy carries its own words.
 const KIND_EXPLAINERS = new Map([
-	['transition', () => t(
+	['transition', (entry) => String(entry.explanation ?? '') || t(
 		'dossiq',
 		'The next status of the case type. Statuses that cannot follow from here are greyed out.',
 	)],
