@@ -232,4 +232,31 @@ class EvaluationMatrixTest extends TestCase {
 		$this->assertNull($read('volgende week'));
 		$this->assertNull($read('31 feb 2026'));
 	}//end testTheClosingDayIsReadFromDutchTextAndFromADateTime()
+
+	/**
+	 * A criterion without a label reads under its key, and a tender that names no formula has no footnote.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlabelledCriterionReadsItsKeyAndNoFormulaHasNoFootnote(): void {
+		$records = $this->createMock(originalClassName: ScoringRecords::class);
+		$records->method('criteriaOf')->willReturn(value: [
+			['key' => 'prijs', 'label' => 'Prijs', 'weight' => 40, 'order' => 2],
+			['key' => ' kwaliteit ', 'label' => '  ', 'weight' => 60, 'order' => 1],
+		]);
+		$records->method('submissionsOf')->willReturn(value: []);
+		$records->method('evaluationsOf')->willReturn(value: []);
+		$records->method('supplierNames')->willReturn(value: []);
+		$records->expects($this->never())->method('formulaRecord');
+		$cases = $this->createMock(originalClassName: CaseObjectReaderInterface::class);
+		$cases->method('fetchCaseById')->willReturn(value: ['properties' => []]);
+
+		$matrix = (new EvaluationMatrix(records: $records, cases: $cases))->forCase(caseId: self::BOARD_TENDER);
+
+		$this->assertNull(actual: $matrix['formula']);
+		$this->assertSame(
+			expected: [['kwaliteit', 'kwaliteit'], ['prijs', 'Prijs']],
+			actual: array_map(static fn (array $column): array => [$column['key'], $column['label']], $matrix['criteria'])
+		);
+	}//end testAnUnlabelledCriterionReadsItsKeyAndNoFormulaHasNoFootnote()
 }//end class
