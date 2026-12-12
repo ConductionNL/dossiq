@@ -163,7 +163,7 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 		await openPhasesTab(page)
 		await expect(termsCard(page)).toContainText(/(?<!\d)6\s+(weeks|weken)/, { timeout: 30_000 })
 	})
-	// @e2e case-types::dqcasetype
+	// @e2e case-types::terms-card-says-a-late-decision-costs-a-penalty
 	test('a case type whose late decision costs a penalty says so on its Terms card', async ({ page }) => {
 		expect((await showObject(api, 'caseType', penaltyTypeId)).penaltyOnLateDecision).toBe(true)
 		await openPhasesTab(page, PENALTY_TITLE)

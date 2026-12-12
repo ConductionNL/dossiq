@@ -44,7 +44,7 @@ test.describe('Translations beside Privacy on the Overview', () => {
 		await api.dispose()
 	})
 
-	// @e2e case-types::dqcasetypeoverview
+	// @e2e case-types::vertalingen-card-beside-privacy
 	test('Translations is a card in Privacy\'s row, right of it, with Dutch and English as rows', async ({ page }) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)

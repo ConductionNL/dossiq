@@ -115,7 +115,10 @@ test.describe('Statussen and Regels read as the boards draw them, in Dutch', () 
 		await api.dispose()
 	})
 
-	// @e2e case-types::dqcasetypestatuses
+	// @e2e case-types::statuses-tab-line-under-the-title-and-result-retention
+	// @e2e case-types::statuses-tab-blueprint-card-counts
+	// @e2e case-types::statuses-colour-as-a-word
+	// @e2e case-types::status-names-strong-with-a-colour-dot
 	test('Statussen: the line under the title, Status toevoegen, colours as words, a blue dot, 10 jaar and Vernietigen', async ({ page }) => {
 		test.setTimeout(120_000)
 		await openCaseType(page)
@@ -165,7 +168,8 @@ test.describe('Statussen and Regels read as the boards draw them, in Dutch', () 
 		await expect(summary.locator('div').filter({ hasText: /^Resultaten/ }).locator('dd')).toHaveText('3')
 	})
 
-	// @e2e case-types::dqcasetyperules
+	// @e2e case-types::rules-tab-heading-and-regel-toevoegen
+	// @e2e case-types::rules-tab-rows-in-dutch
 	test('Regels: Regels op de zaak with Regel toevoegen, and Dagen te laat with its Dutch line', async ({ page }) => {
 		test.setTimeout(120_000)
 		await openCaseType(page)
