@@ -32,6 +32,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Dso\DsoIntakeCasePayload
+ * @uses \OCA\Dossiq\Service\Dso\DsoUnmappedActivities
  */
 class DsoIntakeCasePayloadTest extends TestCase {
 

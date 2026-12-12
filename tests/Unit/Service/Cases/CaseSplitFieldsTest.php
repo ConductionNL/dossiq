@@ -34,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Service\Cases\CaseSplitFields
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
+ * @uses \OCA\Dossiq\Service\Support\ReferenceId
  */
 final class CaseSplitFieldsTest extends TestCase {
 

@@ -50,6 +50,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
  * @covers \OCA\Dossiq\Service\Flow\RetirementSweep
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class PlannedFollowUpSweepTest extends TestCase {
 

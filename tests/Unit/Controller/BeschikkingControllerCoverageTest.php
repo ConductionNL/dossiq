@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  * @uses \OCA\Dossiq\Controller\Support\ComposeRequestBody
+ * @uses \OCA\Dossiq\Controller\Support\AnswersOpenRegisterRefusals
  */
 class BeschikkingControllerCoverageTest extends TestCase {
 	/**

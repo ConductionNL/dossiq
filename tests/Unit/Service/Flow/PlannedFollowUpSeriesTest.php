@@ -42,6 +42,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @covers \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class PlannedFollowUpSeriesTest extends TestCase {
 

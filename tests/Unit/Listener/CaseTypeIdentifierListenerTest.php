@@ -36,6 +36,9 @@ use RuntimeException;
  * A new case type without an identifier gets one from its title (CT-01a).
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeIdentifierListener
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class CaseTypeIdentifierListenerTest extends TestCase {
 

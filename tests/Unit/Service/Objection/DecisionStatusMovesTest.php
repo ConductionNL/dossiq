@@ -29,6 +29,11 @@ use RuntimeException;
  * The status a bezwaar decision is in, and a refused move as the caller's RuntimeException.
  *
  * @covers \OCA\Dossiq\Service\Objection\DecisionStatusMoves
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
 class DecisionStatusMovesTest extends TestCase {
 

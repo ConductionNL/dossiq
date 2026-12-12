@@ -35,6 +35,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\Zgw\DecidiqDecisionStore
+ * @uses \OCA\Dossiq\Service\DelegatedDecisionRequest
  */
 class DecidiqDecisionStoreCoverageTest extends TestCase {
 

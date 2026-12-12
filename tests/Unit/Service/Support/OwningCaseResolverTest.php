@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * Any lookup that cannot be completed resolves to no case, so the access check that asks denies.
  */
 #[CoversClass(OwningCaseResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ReferenceId::class)]
 final class OwningCaseResolverTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

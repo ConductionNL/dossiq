@@ -35,6 +35,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesLedger
  * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class CaseFlowActionsLookupTest extends TestCase {
 

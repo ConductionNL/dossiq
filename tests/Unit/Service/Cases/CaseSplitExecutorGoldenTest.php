@@ -62,6 +62,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
  * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
 class CaseSplitExecutorGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

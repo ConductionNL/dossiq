@@ -21,6 +21,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Dossiq\Service\TemplateLibraryService
+ * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateActivation
+ * @uses \OCA\Dossiq\Service\TemplateLibrary\TemplateRows
  */
 class TemplateActivationRollbackTest extends TestCase {
 

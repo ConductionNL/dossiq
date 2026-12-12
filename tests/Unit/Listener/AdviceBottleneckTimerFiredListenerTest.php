@@ -42,6 +42,7 @@ use RuntimeException;
  * @spec openspec/specs/consultation-management/spec.md#requirement-advisory-bodies-past-the-bottleneck-threshold-are-flagged
  */
 #[CoversClass(AdviceBottleneckTimerFiredListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Listener\Support\TimerFire::class)]
 class AdviceBottleneckTimerFiredListenerTest extends TestCase {
 
 	/**

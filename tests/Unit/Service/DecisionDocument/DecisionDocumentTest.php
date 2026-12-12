@@ -82,6 +82,7 @@ class FixtureConditionEvaluator {
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  */
 class DecisionDocumentTest extends TestCase {
 

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Support\SavedObjectPayload
  *
  * @spec openspec/specs/termijnbewaking-op-engine-timers/spec.md
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class SavedObjectPayloadTest extends TestCase {
 

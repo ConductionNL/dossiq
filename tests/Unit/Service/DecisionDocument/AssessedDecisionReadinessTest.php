@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\Support\CaseReadAndPatch
  * @uses   \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses   \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
+ * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
  */
 class AssessedDecisionReadinessTest extends TestCase {
 

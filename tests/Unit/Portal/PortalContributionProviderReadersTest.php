@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Portal\PortalContributionProvider
  *
  * @uses \OCA\Dossiq\Portal\PortalCaseReaders
+ * @uses \OCA\Dossiq\Portal\OverviewWords
+ * @uses \OCA\Dossiq\Portal\PortalPages
  */
 final class PortalContributionProviderReadersTest extends TestCase {
 

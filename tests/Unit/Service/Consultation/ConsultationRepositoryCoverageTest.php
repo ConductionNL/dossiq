@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/consultation-management/spec.md#requirement-consulted-departments-must-have-a-dedicated-inbox-view
  */
 #[CoversClass(ConsultationRepository::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\ConfiguredSchemaRows::class)]
 class ConsultationRepositoryCoverageTest extends TestCase {
 
 	/**

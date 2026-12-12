@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Lifecycle\CaseDeadlineServices
  * @uses   \OCA\Dossiq\Service\Support\RowList
  * @uses   \OCA\Dossiq\Service\CaseReopening
+ * @uses \OCA\Dossiq\Service\Lifecycle\ExtensionEndDate
  */
 class CaseLifecycleServiceCoverageTest extends TestCase {
 
