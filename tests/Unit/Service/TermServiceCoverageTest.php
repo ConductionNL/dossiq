@@ -105,17 +105,29 @@ final class TermServiceCoverageTest extends TestCase {
 	}//end service()
 
 	/**
-	 * Starting a term arms the engine timer and answers the instance carrying it.
+	 * Starting a term arms the engine timer first and stores the instance once, carrying it.
+	 *
+	 * The timer is armed on the uuid the instance is then created under, so
+	 * the instance is not saved a second time just to carry the timer's uuid.
 	 *
 	 * @return void
 	 */
-	public function testAStartArmsTheEngineTimerAndAnswersTheArmedInstance(): void {
+	public function testAStartArmsTheEngineTimerAndStoresTheInstanceOnce(): void {
 		$definitie = ['id' => 'def-1', 'standardDurationDays' => 56, 'legalBasis' => 'AWB 4:13'];
 		$this->definitions->method('activeFor')->with('omgevingsvergunning')->willReturn($definitie);
 		$this->definitions->method('endDateFor')->willReturn(new DateTimeImmutable('2026-03-01'));
-		$this->store->method('read')->with('inst-1')->willReturn(['id' => 'inst-1', 'status' => 'lopend']);
+		$this->store->expects($this->never())->method('read');
+		$armedOn = '';
 		$this->timers->expects($this->once())->method('armBeslistermijn')
-			->with($this->callback(static fn (array $instance): bool => $instance['id'] === 'inst-1'), $definitie)
+			->with(
+				$this->callback(
+					static function (array $instance) use (&$armedOn): bool {
+						$armedOn = (string)$instance['id'];
+						return $instance['case'] === 'case-1';
+					}
+				),
+				$definitie
+			)
 			->willReturn('timer-9');
 
 		$armed = $this->service()->createTermijnInstance(
@@ -124,15 +136,18 @@ final class TermServiceCoverageTest extends TestCase {
 			startDate: new DateTimeImmutable('2026-01-05T09:00:00+01:00')
 		);
 
-		$this->assertSame(['id' => 'inst-1', 'status' => 'lopend', 'engineTimerId' => 'timer-9', 'timerBreachesAfterLastDay' => true], $armed);
-		$this->assertSame(
-			['termijn_instance_schema', 'termijn_gebeurtenis_schema', 'termijn_instance_schema'],
-			array_column($this->saved, 0)
-		);
-	}//end testAStartArmsTheEngineTimerAndAnswersTheArmedInstance()
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $armedOn);
+		$this->assertSame(['termijn_instance_schema', 'termijn_gebeurtenis_schema'], array_column($this->saved, 0));
+		$stored = $this->saved[0][1];
+		$this->assertSame($armedOn, $stored['id']);
+		$this->assertSame('timer-9', $stored['engineTimerId']);
+		$this->assertTrue($stored['timerBreachesAfterLastDay']);
+		$this->assertSame($armedOn, $armed['id']);
+		$this->assertSame('timer-9', $armed['engineTimerId']);
+	}//end testAStartArmsTheEngineTimerAndStoresTheInstanceOnce()
 
 	/**
-	 * A timer that could not be armed leaves the instance as first saved.
+	 * A timer that could not be armed leaves the instance without one, stored once.
 	 *
 	 * @return void
 	 */
@@ -140,13 +155,65 @@ final class TermServiceCoverageTest extends TestCase {
 		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
 		$this->definitions->method('endDateFor')->willReturn(new DateTimeImmutable('2026-03-01'));
 		$this->timers->method('armBeslistermijn')->willReturn(null);
+		$this->timers->expects($this->never())->method('cancelForInstance');
 
 		$saved = $this->service()->createTermijnInstance(caseId: 'case-1', caseType: 'x');
 
-		$this->assertSame('inst-1', $saved['id']);
+		$this->assertSame($this->saved[0][1]['id'], $saved['id']);
 		$this->assertArrayNotHasKey('engineTimerId', $saved);
 		$this->assertSame(['termijn_instance_schema', 'termijn_gebeurtenis_schema'], array_column($this->saved, 0));
 	}//end testAnUnarmedTimerAnswersTheSavedInstance()
+
+	/**
+	 * Without the engine the instance takes its uuid from the store, as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheEngineTheStoreNamesTheInstance(): void {
+		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
+		$this->definitions->method('endDateFor')->willReturn(new DateTimeImmutable('2026-03-01'));
+
+		$saved = $this->service(withTimers: false)->createTermijnInstance(caseId: 'case-1', caseType: 'x');
+
+		$this->assertArrayNotHasKey('id', $this->saved[0][1]);
+		$this->assertSame('inst-1', $saved['id']);
+	}//end testWithoutTheEngineTheStoreNamesTheInstance()
+
+	/**
+	 * A timer armed for an instance that could not be stored is cancelled, and the refusal stands.
+	 *
+	 * @return void
+	 */
+	public function testATimerForAnInstanceThatWasNotStoredIsCancelled(): void {
+		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store->method('save')->willReturn(null);
+		$this->store = $store;
+		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
+		$this->definitions->method('endDateFor')->willReturn(new DateTimeImmutable('2026-03-01'));
+		$armedOn = '';
+		$this->timers->method('armBeslistermijn')->willReturnCallback(
+			static function (array $instance) use (&$armedOn): string {
+				$armedOn = (string)$instance['id'];
+				return 'timer-9';
+			}
+		);
+		$cancelled = [];
+		$this->timers->expects($this->once())->method('cancelForInstance')->willReturnCallback(
+			static function (string $instanceId) use (&$cancelled): int {
+				$cancelled[] = $instanceId;
+				return 1;
+			}
+		);
+
+		try {
+			$this->service()->createTermijnInstance(caseId: 'case-1', caseType: 'x');
+			$this->fail('A term that was not stored must not be reported as started.');
+		} catch (\RuntimeException $e) {
+			$this->assertStringContainsString('Failed to persist TermijnInstance', $e->getMessage());
+		}
+
+		$this->assertSame([$armedOn], $cancelled);
+	}//end testATimerForAnInstanceThatWasNotStoredIsCancelled()
 
 	/**
 	 * The case's instances and a case type's definitions are the stores' answers.

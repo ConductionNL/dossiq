@@ -118,7 +118,9 @@ final class TermStarts {
 	/**
 	 * Store the new statutory term instance.
 	 *
-	 * @param TermStart $start The term start.
+	 * @param TermStart                 $start    The term start.
+	 * @param array<string, mixed>|null $instance The instance to store, as {@see self::instance()} built it
+	 *                                            and its caller completed it; null builds it here.
 	 *
 	 * @return array<string, mixed> The stored instance.
 	 *
@@ -127,8 +129,8 @@ final class TermStarts {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	public function store(TermStart $start): array {
-		$saved = $this->store->save(schemaConfigKey: 'termijn_instance_schema', object: $this->startedInstance(start: $start));
+	public function store(TermStart $start, ?array $instance = null): array {
+		$saved = $this->store->save(schemaConfigKey: 'termijn_instance_schema', object: ($instance ?? $this->startedInstance(start: $start)));
 		if ($saved === null) {
 			throw new RuntimeException(
 				'Failed to persist TermijnInstance for zaak "' . $start->caseId . '" (persistence unavailable)'
@@ -137,6 +139,22 @@ final class TermStarts {
 
 		return $saved;
 	}//end store()
+
+	/**
+	 * The new instance as it will be stored, before it is stored.
+	 *
+	 * Lets the caller complete it first (its engine timer), so the instance is
+	 * written once rather than created and then saved again.
+	 *
+	 * @param TermStart $start The term start.
+	 *
+	 * @return array<string, mixed> The instance.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function instance(TermStart $start): array {
+		return $this->startedInstance(start: $start);
+	}//end instance()
 
 	/**
 	 * The new instance: its definition, its kind, and its end counted and rolled.

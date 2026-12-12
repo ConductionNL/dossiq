@@ -1325,7 +1325,6 @@ specific term.
 - AND both MUST be empty when the case type sets neither
 
 #### Scenario: A value saves on the case type
-@e2e exclude The save is the case type editor's existing save of its form; the schema accepting the field is asserted by tests/Unit/Settings/QueueThresholdSchemaTest.php.
 
 - GIVEN an administrator enters 10 in "Critical from, working days left"
 - WHEN the case type is saved
