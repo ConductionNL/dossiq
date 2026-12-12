@@ -44,6 +44,7 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		'ct-1' => [
 			['id' => 's-1', 'name' => 'Ontvangen', 'caseType' => 'ct-1'],
 			['id' => 's-2', 'name' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'caseType' => 'ct-1'],
+			['id' => 's-dup', 'name' => 'Ontvangen', 'caseType' => 'ct-1'],
 		],
 		'ct-2' => [
 			['id' => 's-9', 'name' => 'Ontvangen', 'caseType' => 'ct-2'],
@@ -168,6 +169,22 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 			$this->assertSame(expected: [], actual: $event->getErrors());
 		}
 	}//end testOtherCaseTypesNewNamesAndItselfSave()
+
+	/**
+	 * A rename to a sibling's name is refused even when the event's old object
+	 * already carries the new name: the stored row decides (case-types CT-16e).
+	 *
+	 * @return void
+	 */
+	public function testARenameIsRefusedWhenTheOldObjectAlreadyHoldsTheNewName(): void {
+		$event = new ObjectUpdatingEvent(
+			newObject: $this->entity(uuid: 's-2', payload: ['name' => 'ontvangen', 'caseType' => 'ct-1']),
+			oldObject: $this->entity(uuid: 's-2', payload: ['name' => 'ontvangen', 'caseType' => 'ct-1'])
+		);
+		$this->listener()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+	}//end testARenameIsRefusedWhenTheOldObjectAlreadyHoldsTheNewName()
 
 	/**
 	 * An update that keeps a stored duplicate name (a reorder) still saves.
