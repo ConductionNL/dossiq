@@ -3928,14 +3928,14 @@ step SHALL follow the filters and the ordering that were applied, and
 SHALL NOT step through an unfiltered list.
 
 #### Scenario: a handler walks a filtered queue
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+@e2e tests/e2e/case-list-next-and-previous.spec.ts
 
 - **GIVEN** a queue filtered to one case type
 - **WHEN** a handler steps to the next case
 - **THEN** the next case SHALL be of that case type
 
 #### Scenario: the last case has no next
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+@e2e tests/e2e/case-list-next-and-previous.spec.ts
 
 - **GIVEN** the last case of a filtered list
 - **WHEN** the handler looks for the next
