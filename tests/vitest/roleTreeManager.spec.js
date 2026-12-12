@@ -39,9 +39,9 @@ vi.mock('../../src/dialogs/DeleteRolDialog.vue', () => ({ default: { name: 'Dele
 const RoleTreeManager = (await import('../../src/views/settings/components/RoleTreeManager.vue')).default
 
 const ROLES = [
-	{ id: 'dir', name: 'Directie', type: 'afdeling', mandateLevel: 3 },
-	{ id: 'vth', name: 'VTH', parentRole: 'dir', department: 'Omgeving' },
-	{ id: 'team', name: 'Team toezicht', parentRole: 'vth', team: 'Toezicht' },
+	{ id: 'dir', roleName: 'Directie', roleType: 'bestuurlijk', mandateLevel: 3 },
+	{ id: 'vth', roleName: 'VTH', parentRoleId: 'dir', department: 'Omgeving' },
+	{ id: 'team', roleName: 'Team toezicht', parentRoleId: 'vth', team: 'Toezicht' },
 ]
 
 describe('RoleTreeManager', () => {
@@ -58,7 +58,7 @@ describe('RoleTreeManager', () => {
 	it('shows the kind, mandate level and unit beside the name', () => {
 		const text = mount(RoleTreeManager, { props: { roles: ROLES } }).text()
 
-		expect(text).toContain('afdeling')
+		expect(text).toContain('bestuurlijk')
 		expect(text).toContain('level 3')
 		expect(text).toContain('Omgeving')
 		expect(text).toContain('Toezicht')
@@ -77,7 +77,7 @@ describe('RoleTreeManager', () => {
 	})
 
 	it('survives a role that names itself as its own ancestor', () => {
-		const loop = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B', parentRole: 'c' }, { id: 'c', name: 'C', parentRole: 'b' }]
+		const loop = [{ id: 'a', roleName: 'A' }, { id: 'b', roleName: 'B', parentRoleId: 'c' }, { id: 'c', roleName: 'C', parentRoleId: 'b' }]
 		const tree = mount(RoleTreeManager, { props: { roles: loop } }).findComponent({ name: 'CnTreeView' })
 
 		expect(tree.props('nodes').map((node) => node.id)).toEqual(['a'])

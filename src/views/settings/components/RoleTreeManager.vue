@@ -39,7 +39,7 @@
 			:collapseLabel="t('dossiq', 'Collapse')"
 			@update:expandedIds="expandedIds = $event">
 			<template #actions="{ node }">
-				<span v-if="node.role.type" class="role-manager__pill">{{ node.role.type }}</span>
+				<span v-if="node.role.roleType" class="role-manager__pill">{{ node.role.roleType }}</span>
 				<span v-if="node.role.mandateLevel" class="role-manager__pill role-manager__pill--alt">{{
 					t('dossiq', 'level {n}', { n: node.role.mandateLevel })
 				}}</span>
@@ -66,8 +66,8 @@
 		<DeleteRolDialog
 			v-if="deleting"
 			:role="deleting"
-			:blockedReason="deleteBlockedReason"
-			@close="deleting = null"
+			:blockedReason="deleteBlockedReason || deleteRefusal"
+			@close="closeDelete"
 			@confirm="doDelete" />
 	</div>
 </template>
@@ -108,6 +108,8 @@ export default {
 			editorOpen: false,
 			editingRole: null,
 			deleting: null,
+			// The server's refusal of the last delete (a role still referenced).
+			deleteRefusal: '',
 		}
 	},
 
@@ -116,7 +118,7 @@ export default {
 		childrenByParent() {
 			const map = {}
 			for (const r of this.roles) {
-				const p = r.parentRole || ''
+				const p = r.parentRoleId || ''
 				if (!map[p]) map[p] = []
 				map[p].push(r)
 			}
@@ -125,7 +127,7 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		roots() {
-			return (this.roles || []).filter((r) => !r.parentRole)
+			return (this.roles || []).filter((r) => !r.parentRoleId)
 		},
 
 		/**
@@ -137,7 +139,7 @@ export default {
 		tree() {
 			const toNode = (role, seen) => ({
 				id: role.id,
-				label: role.name || role.id,
+				label: role.roleName || role.id,
 				role,
 				children: seen.has(role.id)
 					? []
@@ -150,7 +152,7 @@ export default {
 		parentOptions() {
 			return [
 				{ id: '', label: t('dossiq', '(top level)') },
-				...this.roles.map((r) => ({ id: r.id, label: r.name || r.id })),
+				...this.roles.map((r) => ({ id: r.id, label: r.roleName || r.id })),
 			]
 		},
 
@@ -158,7 +160,7 @@ export default {
 		deleteBlockedReason() {
 			if (!this.deleting) return ''
 			const refsAsParent = this.roles.some(
-				(r) => r.parentRole === this.deleting.id,
+				(r) => r.parentRoleId === this.deleting.id,
 			)
 			if (refsAsParent)
 				return t(
@@ -212,6 +214,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md
 		 */
 		confirmDelete(role) {
+			this.deleteRefusal = ''
 			this.deleting = role
 		},
 
@@ -252,11 +255,21 @@ export default {
 							+ encodeURIComponent(this.deleting.id),
 					),
 				)
-			} catch {
-				/* silent — user can retry */
+			} catch (error) {
+				// A role a mandate or an active assignment still points at is
+				// refused (409): keep the dialog open and say why.
+				this.deleteRefusal = error?.response?.data?.message
+					|| t('dossiq', 'The role could not be deleted.')
+				return
 			}
-			this.deleting = null
+			this.closeDelete()
 			this.$emit('reload')
+		},
+
+		/** @spec openspec/specs/mandaat-matrix/spec.md */
+		closeDelete() {
+			this.deleting = null
+			this.deleteRefusal = ''
 		},
 	},
 }

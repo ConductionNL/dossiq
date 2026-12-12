@@ -222,8 +222,9 @@ describe('CaseCopyDialog', () => {
 describe('RoleAssignmentsTable', () => {
 	it('tells observers and substitutes from regular assignments and labels the role', () => {
 		const w = shallowMount(RoleAssignmentsTable, { props: { roleOptions: [{ id: 'r1', label: 'Lead' }] } })
-		expect([w.vm.isWaarnemer({ allocationType: 'Observer' }), w.vm.isWaarnemer({ type: 'plaatsvervanger' }), w.vm.isWaarnemer({})]).toEqual([true, true, false])
-		expect([w.vm.typeClass({ type: 'observer' }), w.vm.typeClass({})]).toEqual(['toewijzingen-table__type--waarnemer', 'toewijzingen-table__type--regular'])
+		expect([w.vm.isWaarnemer({ allocationType: 'Observer' }), w.vm.isWaarnemer({ allocationType: 'primair' }), w.vm.isWaarnemer({})]).toEqual([true, false, false])
+		expect([w.vm.typeLabel({ allocationType: 'observer' }), w.vm.typeLabel({ allocationType: 'primair' }), w.vm.typeLabel({ allocationType: 'odd' }), w.vm.typeLabel({})]).toEqual(['Substitute', 'Regular assignment', 'odd', '—'])
+		expect([w.vm.typeClass({ allocationType: 'observer' }), w.vm.typeClass({})]).toEqual(['toewijzingen-table__type--waarnemer', 'toewijzingen-table__type--regular'])
 		expect([w.vm.roleLabel({ roleId: 'r1' }), w.vm.roleLabel({ role: 'x', rolLabel: 'Named' }), w.vm.roleLabel({ role: 'x' }), w.vm.roleLabel({})]).toEqual(['Lead', 'Named', 'x', '—'])
 	})
 
@@ -299,35 +300,37 @@ describe('AddAssignmentDialog', () => {
 	it('starts a regular assignment from today and requires a person and a role', () => {
 		vi.useFakeTimers({ now: new Date('2026-05-15T12:00:00Z'), toFake: ['Date'] })
 		const w = shallowMount(AddAssignmentDialog, { props: { roleOptions: [{ id: 'r1', label: 'Lead' }] } })
-		expect([w.vm.form.vanaf, w.vm.selectedType.id, w.vm.selectedRole]).toEqual(['2026-05-15', 'reguliere', null])
+		expect([w.vm.form.validFrom, w.vm.selectedType.id, w.vm.selectedRole]).toEqual(['2026-05-15', 'primair', null])
 		w.vm.save()
-		expect([w.vm.errors, w.emitted('save')]).toEqual([{ persoonId: 'Person is required', roleId: 'Role is required' }, undefined])
+		expect([w.vm.errors, w.emitted('save')]).toEqual([{ userId: 'Person is required', roleId: 'Role is required' }, undefined])
 	})
 
 	it('saves the assignment once a person and a role are chosen', () => {
 		const w = shallowMount(AddAssignmentDialog, { props: { roleOptions: [{ id: 'r1', label: 'Lead' }] } })
-		Object.assign(w.vm.form, { persoonId: 'ann', roleId: 'r1', allocationType: 'odd' })
-		expect([w.vm.selectedRole, w.vm.selectedType.id, w.vm.typeOptions.length]).toEqual([{ id: 'r1', label: 'Lead' }, 'reguliere', 3])
+		Object.assign(w.vm.form, { userId: 'ann', roleId: 'r1', allocationType: 'odd' })
+		expect([w.vm.selectedRole, w.vm.selectedType.id, w.vm.typeOptions.length]).toEqual([{ id: 'r1', label: 'Lead' }, 'primair', 3])
 		w.vm.save()
-		expect([w.vm.errors, w.emitted('save')[0][0]]).toEqual([{}, expect.objectContaining({ persoonId: 'ann', roleId: 'r1' })])
+		expect([w.vm.errors, w.emitted('save')[0][0]]).toEqual([{}, expect.objectContaining({ userId: 'ann', roleId: 'r1' })])
+		// An open-ended assignment carries no empty end date the schema would refuse.
+		expect(w.emitted('save')[0][0]).not.toHaveProperty('validUntil')
 	})
 })
 
 describe('RolEditorDialog', () => {
 	it('starts a new employee role and requires a name', () => {
 		const w = shallowMount(RolEditorDialog, { props: { parentOptions: [{ id: 'p0' }, { id: 'p1' }] } })
-		expect([w.vm.title, w.vm.selectedType.id, w.vm.selectedParent.id, w.vm.form.mandateLevel]).toEqual(['New role', 'employee', 'p0', 1])
+		expect([w.vm.title, w.vm.selectedType.id, w.vm.selectedParent.id, w.vm.form.mandateLevel]).toEqual(['New role', 'ambtelijk', 'p0', 1])
 		w.vm.save()
-		expect([w.vm.errors, w.emitted('save')]).toEqual([{ name: 'Naam is required' }, undefined])
+		expect([w.vm.errors, w.emitted('save')]).toEqual([{ roleName: 'Naam is required' }, undefined])
 	})
 
 	it('edits a role and saves it', () => {
-		const role = { name: 'Head of permits', type: 'manager', parentRole: 'p1', department: 'VTH', mandateLevel: 3 }
+		const role = { roleName: 'Head of permits', roleType: 'bestuurlijk', parentRoleId: 'p1', department: 'VTH', mandateLevel: 3 }
 		const w = shallowMount(RolEditorDialog, { props: { role, parentOptions: [{ id: 'p0' }, { id: 'p1' }] } })
-		expect([w.vm.title, w.vm.selectedType.id, w.vm.selectedParent.id]).toEqual(['Edit role', 'manager', 'p1'])
+		expect([w.vm.title, w.vm.selectedType.id, w.vm.selectedParent.id]).toEqual(['Edit role', 'bestuurlijk', 'p1'])
 		w.vm.save()
-		expect(w.emitted('save')[0][0]).toEqual({ name: 'Head of permits', type: 'manager', parentRole: 'p1', department: 'VTH', team: '', mandateLevel: 3, permissions: [] })
-		w.vm.form.type = 'odd'
-		expect(w.vm.selectedType.id).toBe('employee')
+		expect(w.emitted('save')[0][0]).toEqual({ roleName: 'Head of permits', roleType: 'bestuurlijk', parentRoleId: 'p1', department: 'VTH', team: '', mandateLevel: 3, permissions: [] })
+		w.vm.form.roleType = 'odd'
+		expect(w.vm.selectedType.id).toBe('ambtelijk')
 	})
 })

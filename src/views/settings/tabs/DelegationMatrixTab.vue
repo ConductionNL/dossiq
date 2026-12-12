@@ -107,7 +107,7 @@ export default {
 		roleOptions() {
 			return (this.roles || []).map((r) => ({
 				id: r.id,
-				label: r.name || r.label || r.id,
+				label: r.roleName || r.name || r.label || r.id,
 			}))
 		},
 	},

@@ -2,6 +2,7 @@
     "translations": {
         " and ": " and ",
         " days": " days",
+        "The role could not be deleted.": "The role could not be deleted.",
         "\"%s\" is not a time zone dossiq can use.": "\"%s\" is not a time zone dossiq can use.",
         "\"about\" and the case subject, when the case has one": "\"about\" and the case subject, when the case has one",
         "\"{doc}\" is {class} but has no weigeringsgrond selected.": "\"{doc}\" is {class} but has no weigeringsgrond selected.",
