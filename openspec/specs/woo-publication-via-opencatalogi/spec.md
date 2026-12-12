@@ -181,7 +181,6 @@ MUST play no part in the authorization decision.
 
 #### Scenario: Authenticated non-authorized user is rejected
 
-@e2e exclude Backend authorisation boundary needing a second logged-in session; covered by `AssessedCaseControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`, which drives the publish and withdraw endpoints named by this requirement.
 
 - **GIVEN** an authenticated user who is not an admin and is not the case
   assignee
@@ -377,7 +376,6 @@ The `decision` schema MUST declare `wooPublication`, `wooSummary`,
 keeps its publication id, url and status.
 
 #### Scenario: A publication id survives a read
-@e2e exclude Needs a running OpenRegister (live pass, decision 139). Covered by `WooPublicationFieldsShippedTest::testTheDecisionDeclaresEveryFieldTheWooCodeWrites`.
 - **GIVEN** a Woo decision that was just published
 - **WHEN** any client reads the decision through OpenRegister's objects API
 - **THEN** the response MUST carry `wooPublication.publicationId` and
@@ -394,14 +392,12 @@ MUST set the schema's `depublicationDate`. Implements hydra `openspec/changes/wo
 paths MUST create a public, searchable publication".
 
 #### Scenario: A published decision has its category, period and documents
-@e2e exclude Needs OpenCatalogi. Covered by `WooPublicationJourneyTest::testPublishWithoutADecisionIdSendsTheJourneyFields` and `WooPublishOnTheRealRegisterTest`.
 - **GIVEN** a decided Woo request case for the period 2025 with two public documents
 - **WHEN** the Woo coordinator publishes it
 - **THEN** the publication MUST carry `publicationKind` woo-besluit, `wooCategory` infocat014, the case uuid and the period
 - **AND** both documents MUST be files on the publication
 
 #### Scenario: A withdrawn decision stops being public
-@e2e exclude Needs OpenCatalogi. Covered by `WooPublicationJourneyTest::testWithdrawSetsDepublicationDate`.
 - **GIVEN** a published decision
 - **WHEN** the Woo coordinator withdraws it
 - **THEN** the publication's `depublicationDate` MUST be set
@@ -424,26 +420,22 @@ answer, decision and alert MUST reach the resident through portaliq's notice
 path".
 
 #### Scenario: The resident finds the decision in their dossier
-@e2e exclude Needs OpenCatalogi and a portal dossier. Covered by `SourceCollectionReturnTest::testThePublicationIsAddedByDossiq` and `testTheItemFitsTheCollectionItemSchema`, on a store that hides the dossier from a scoped read.
 - **GIVEN** a Woo request started from a dossier, handled by a signed-in handler who cannot see that dossier under their own scope
 - **WHEN** its decision is published
 - **THEN** the dossier MUST hold the new publication, added by dossiq
 - **AND** the resident's case MUST carry the publication link that portaliq's change rule reports
 
 #### Scenario: Republishing does not add the item twice
-@e2e exclude Needs OpenCatalogi. Covered by `WooDossierReturnTest::testRepublishingAddsNothing`.
 - **GIVEN** a decision already published and added to the dossier
 - **WHEN** it is published again
 - **THEN** the dossier MUST still hold one item for that publication
 
 #### Scenario: A request without a dossier
-@e2e exclude Needs OpenCatalogi. Covered by `WooDossierReturnTest::testARequestWithoutADossierWritesNothing`.
 - **GIVEN** a Woo request case with no `wooRequest.collectionId`
 - **WHEN** its decision is published
 - **THEN** the publication MUST be created and no collection MUST be written
 
 #### Scenario: A dossier that is not the requester's gets nothing
-@e2e exclude Covered by `SourceCollectionReturnTest::testADossierOfSomebodyElseGetsNothing`.
 - **GIVEN** a case whose `wooRequest.collectionId` names a collection owned by somebody else
 - **WHEN** its decision is published
 - **THEN** that collection MUST NOT change
@@ -465,34 +457,29 @@ their own check.
 - **GIVEN** a Woo case whose decision is ready, assigned to another handler
 - **WHEN** a user who is not its assignee opens the case page
 - **THEN** the header MUST NOT offer "Publish (Woo)" or "Withdraw publication"
-@e2e exclude rendered through the built CnActionButtons with the real headerActions; tests/vitest/wooPublishHeaderBar.spec.js "hides Publish from a colleague who does not handle the case"
 
 #### Scenario: A published case never offers Publish, even while the page is still loading
 - **GIVEN** a Woo case whose decision is published, and a header still waiting for its server requests
 - **WHEN** anyone opens the header menu
 - **THEN** the menu MUST NOT offer "Publish (Woo)"
 - **AND** it MUST offer "Published: view the publication", linking to `wooPublicationUrl`
-@e2e exclude rendered through the built CnActionButtons with every endpoint request held open; tests/vitest/wooPublishHeaderBar.spec.js "shows only the link on a case someone else published, never Publish"
 
 #### Scenario: The handler publishes after a confirmation and gets the link
 - **GIVEN** a Woo case whose decision is ready, assigned to the handler
 - **WHEN** the handler presses "Publish (Woo)" and confirms
 - **THEN** the decision MUST be published through `POST /api/cases/{id}/woo/publish`
 - **AND** the header MUST offer "Withdraw publication" and "Published: view the publication", and MUST NOT offer "Publish (Woo)"
-@e2e exclude rendered through the built CnActionButtons; tests/vitest/wooPublishHeaderBar.spec.js "offers Publish (Woo) to the handler of a ready case" and "swaps Publish for Withdraw and the link once the handler has published"
 
 #### Scenario: A refusal reads in the user's language
 - **GIVEN** a Woo case whose decision is ready and no document assessed as public
 - **WHEN** a Dutch-speaking handler presses "Publish (Woo)" and confirms
 - **THEN** the system MUST answer 409 with the message "Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld."
-@e2e exclude unit over the controller; AssessedCaseControllerTest::testARefusalIsTranslatedForTheHeaderAction
 
 ### Requirement: The publication carries every disclosable file, or is not made (REQ-WPI-010)
 
 Publishing a Woo decision MUST attach the file of every document assessed `openbaar` and the redacted copy of every document assessed `deels_openbaar`, and nothing else. A case file MUST be read from OpenRegister's managed tree, where it lives, whoever the caller is, and from the root folder only when the managed tree does not know it. When the file of a document that would be disclosed cannot be read, the publish MUST be refused with 409 and the reason `documents_unreadable`, naming those documents, and no publication MUST be created or changed.
 
 #### Scenario: The handler publishes a case with a public and a redacted document
-@e2e exclude {needs OpenCatalogi and OpenRegister's managed file tree; asserted in tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php with a root folder that finds nothing, as it did for the handler in rehearsal R3}
 
 - **GIVEN** a Woo request with a document assessed Openbaar, a document assessed Deels openbaar with a redacted copy, one Deels openbaar without a copy, and one Niet openbaar
 - **AND** the handler has no mount on the folder that holds the case files
@@ -501,7 +488,6 @@ Publishing a Woo decision MUST attach the file of every document assessed `openb
 - **AND** it MUST NOT carry the original of either partly public document or the withheld document
 
 #### Scenario: A file that cannot be read stops the publish
-@e2e exclude {asserted in tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php and tests/Unit/Controller/AssessedCaseControllerTest.php}
 
 - **GIVEN** a document assessed Openbaar whose file cannot be read
 - **WHEN** the handler publishes the decision
@@ -541,14 +527,12 @@ category on upgrade, and a row that already carries one SHALL keep it.
 - **WHEN** `PublicationCategory::forDecision()` is called
 - **THEN** it returns code `infocat014`, label "Woo-verzoeken en -besluiten" and the TOOI URI `https://identifier.overheid.nl/tooi/def/thes/kern/c_3baef532`
 
-@e2e exclude Needs OpenCatalogi. Covered by `PublicationCategoryTest::testTheDecisionTypeRowNamesTheCategory` and `testTheShippedWooDecisionTypeCarriesItsCategory`.
 
 #### Scenario: A decision type without a category
 - **GIVEN** a decision whose `decisionType` is not a stored row, or whose row carries no complete `publicationCategory`
 - **WHEN** `PublicationCategory::forDecision()` is called
 - **THEN** it returns the `infocat014` entry, never null
 
-@e2e exclude Needs OpenCatalogi. Covered by `PublicationCategoryTest::testEverythingElseFallsBack`.
 
 #### Scenario: An existing instance keeps its category
 - **GIVEN** an instance whose stored Woo decision type row predates `publicationCategory`
@@ -613,7 +597,6 @@ The case page SHALL offer no way to create a delivered set by hand. Its empty de
 - **WHEN** the coordinator opens its delivered sets
 - **THEN** there is no Add button and no form asking for a hash or a state
 - **AND** the empty text reads "Vanuit deze zaak is nog niets aangeleverd voor publicatie. Publiceren (Woo) onder Meer maakt de aangeleverde set."
-- @e2e exclude covered by `manifestWooDeliveredSets.spec.js`
 
 ### Requirement: The case links out to the publication on opencatalogi's publication page
 

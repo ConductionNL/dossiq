@@ -88,7 +88,6 @@ and an explicit limit of 1000, so no open case is left out of the ranking by
 a default page size. Each case item MUST carry the case row (`case`) so a list
 can render it from the ranked answer. Unauthenticated callers MUST receive 401.
 
-@e2e exclude The ranking is data-dependent and needs per-user seeded cases with distinct deadlines; asserted by tests/Unit/Service/WorkQueueServiceTest.php and tests/Unit/Controller/WorkQueueControllerTest.php.
 
 #### Scenario: Only the caller's open items are returned
 - GIVEN user "Jan" is assignee on 2 open cases and 1 closed case, and user
@@ -158,7 +157,6 @@ deadline.
 - THEN the list MUST be in the order of the work-queue score, highest first
 
 #### Scenario: Urgency does not follow the deadline alone
-@e2e exclude The order depends on two seeded cases with chosen deadlines and priorities; asserted by tests/vitest/workQueueHelpers.spec.js over the ranked list builder.
 
 - GIVEN two of Jan's cases in the `warning` tier, an urgent one due in 6
   working days and a low one due in 5
@@ -166,7 +164,6 @@ deadline.
 - THEN the urgent case MUST be listed first
 
 #### Scenario: Search narrows the ranked list
-@e2e exclude Asserted by tests/vitest/workQueueHelpers.spec.js; the browser path is the same CnIndexPage search event the Newest mode already exercises.
 
 - GIVEN Jan views My Work sorted by Urgency
 - WHEN Jan searches for a case's title
@@ -178,7 +175,6 @@ deadline.
 - THEN the list MUST re-sort by case start date, most recent first
 
 #### Scenario: The queue fails and the list says it orders by deadline
-@e2e exclude Forcing the work-queue endpoint to fail needs a broken backend; asserted by tests/vitest/workQueueHelpers.spec.js over the mode resolver.
 
 - GIVEN `GET /api/work-queue` fails
 - WHEN Jan views My Work sorted by Urgency
@@ -196,13 +192,11 @@ neutral style. The two error-tinted pills differ by their label, as the board
 draws them. Colours MUST come from Nextcloud CSS variables only.
 
 #### Scenario: Overdue chip
-@e2e exclude Needs a seeded overdue case; the label and class mapping is asserted by tests/vitest/workQueueHelpers.spec.js.
 
 - GIVEN a case whose deadline tier is `overdue`
 - THEN its card MUST show the pill "Te laat" in the error tint
 
 #### Scenario: Critical chip
-@e2e exclude Needs a seeded case two working days from its deadline; asserted by tests/vitest/workQueueHelpers.spec.js.
 
 - GIVEN a case whose deadline tier is `critical`
 - THEN its card MUST show the pill "Kritiek" in the error tint, as the board draws it
@@ -266,7 +260,6 @@ that is empty MUST fall back to the admin default on its own. The fields
 `statutoryWarningDays` and `plannedWarningDays` MUST NOT steer the deadline
 tier.
 
-@e2e exclude The effect shows only on seeded cases of a configured type; asserted by tests/Unit/Service/WorkQueueServiceTest.php.
 
 #### Scenario: The case type's own threshold wins
 - GIVEN the admin critical threshold is 3 and case type "Woo-verzoek" sets `queueCriticalDays` 10
@@ -286,7 +279,6 @@ the newest entry in its journal (`case.activity`). With neither, it MUST count
 from `startDate`. A moment in the future MUST count as today. The days counted
 MUST be capped at 60. Tasks MUST have no idle part.
 
-@e2e exclude A date computed on the server from stored timestamps; asserted by tests/Unit/Service/WorkQueueServiceTest.php.
 
 #### Scenario: A recent edit resets the idle days
 - GIVEN a case started 40 days ago whose `@self.updated` is 2 days ago

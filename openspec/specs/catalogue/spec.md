@@ -13,7 +13,6 @@ views of the OpenRegister schema that a linking `caseObject.objectUrl` names
 those columns empty for a type whose links name no OpenRegister schema.
 
 #### Scenario: A tree register and a free-text type
-@e2e exclude covered by tests/Unit/Service/Catalogue/ObjectTypeCatalogueTest.php
 
 - **GIVEN** links of type Boom, one with an OpenRegister objects URL for a schema with 9 properties including a geo property, and links of type building with no URL
 - **WHEN** the catalogue lists the object types
@@ -65,13 +64,11 @@ An object type's row SHALL carry the schema's title (`schemaName`) with the numb
 property line SHALL stay empty.
 
 #### Scenario: Boom names a schema with nine properties
-@e2e exclude a column text over a seeded row; ObjectTypeCatalogueTest reads the row
 
 - **GIVEN** a case links a Boom whose object URL names a schema with 9 properties
 - **THEN** the row's `schemaName` is the schema title and `propertyLine` reads "9 eigenschappen"
 
 #### Scenario: Gebouw is free text
-@e2e exclude a column text over a seeded row; ObjectTypeCatalogueTest reads the row
 
 - **GIVEN** links of type Gebouw with no URL
 - **THEN** the Schema cell reads "Geen schema: de koppelingen verwijzen niet naar een register"

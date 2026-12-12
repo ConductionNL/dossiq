@@ -93,7 +93,6 @@ While a substitution is active (status `active` and today within the period), th
 
 #### Scenario: Routing stops automatically when the period ends
 
-@e2e exclude time-dependent resolution — covered by SubstitutionServiceTest::testActiveResolutionDateBoundaries (day-after exclusion + lazy `ended`); not reproducible in a Playwright run without date control
 - **GIVEN** a substitution where Marieke covers Jan through 2026-07-21
 - **WHEN** Marieke opens My Work on 2026-07-22
 - **THEN** Jan's items MUST no longer appear in her werkvoorraad
@@ -102,7 +101,6 @@ While a substitution is active (status `active` and today within the period), th
 
 #### Scenario: Revocation takes effect immediately
 
-@e2e exclude state transition — covered by SubstitutionServiceTest::testRevoke (unit) + revoke endpoint; the revoke button is exercised via the admin/settings UI but the immediacy assertion is unit-level
 - **GIVEN** an active substitution where Marieke covers Jan
 - **WHEN** Jan or a coordinator revokes the substitution
 - **THEN** the substitution status MUST become `revoked`
@@ -114,7 +112,6 @@ Every mutation a substitute performs on a case or task that is in their werkvoor
 
 #### Scenario: Timeline shows the substituted capacity
 
-@e2e exclude the capacity entry is written (`CaseLastActivityListener` calls `stampIfSubstituted()` on case work, covered by CaseLastActivityListenerTest::testWorkIsCapacityStampedForTheSignedInUser), but the case timeline does not yet render a `substitution-action` entry as a "namens" line, so there is no line to read. The query side of the stamp is covered by `tests/e2e/spec-coverage/handler-vervanging-waarneming.spec.ts` against the `#all-actions-under-a-substitution-are-queryable` scenario. Restore a citation here when the stamp is wired into the case and task mutation paths.
 
 - **GIVEN** an active substitution where Marieke covers Jan
 - **WHEN** Marieke completes a task on one of Jan's substituted cases
@@ -140,7 +137,6 @@ Substitution SHALL grant no permissions. Resolved substituted work items SHALL b
 
 #### Scenario: Items the substitute cannot read are excluded
 
-@e2e exclude OR RBAC boundary — structurally enforced by running resolution through the substitute's own ObjectService (getSubstitutedWorkFor); a live RBAC-deny assertion belongs to the deployed-env Newman/integration pass, not a Playwright UI test
 - **GIVEN** an active substitution where Marieke covers Jan with scope `all`
 - **AND** one of Jan's cases is confidential to a group Marieke is not a member of
 - **WHEN** Marieke opens My Work
@@ -149,7 +145,6 @@ Substitution SHALL grant no permissions. Resolved substituted work items SHALL b
 
 #### Scenario: Substitution confers no write elevation
 
-@e2e exclude OR RBAC boundary — the write rejection is enforced by OpenRegister RBAC (substitution never elevates); covered by reasoning + Newman/integration, not a dossiq Playwright surface
 - **GIVEN** an active substitution where Marieke covers Jan, and Marieke has read-only OR RBAC access to a substituted case
 - **WHEN** Marieke attempts to update that case
 - **THEN** the update MUST be rejected by OR RBAC
@@ -167,7 +162,6 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 
 #### Scenario: Execute full reassignment
 
-@e2e exclude data-mutation outcome — the per-item assignee update + batch audit + single digest is covered by CaseReassignmentServiceTest::testExecuteFullReassignment (unit); the execute UI affordance is exercised in the bulk-reassign e2e, but asserting the transferred state needs seeded multi-handler fixtures (Newman/integration)
 - **GIVEN** the preview above
 - **WHEN** the coordinator confirms reassignment of everything to Pieter
 - **THEN** every listed open case and task MUST have its handler/assignee set to Pieter
@@ -177,7 +171,6 @@ A user with the dossiq coordinator role SHALL be able to permanently transfer al
 
 #### Scenario: Filtered partial reassignment
 
-@e2e exclude data-mutation outcome — covered by CaseReassignmentServiceTest::testFilteredPreview (unit); the case-type filter control is present in the bulk-reassign modal but the transferred-subset assertion needs seeded fixtures
 - **WHEN** the coordinator restricts the reassignment to the VTH case type before executing
 - **THEN** only Jan's open VTH cases and their tasks are transferred
 - **AND** Jan's other open work is unchanged
@@ -220,14 +213,12 @@ substitution's own dates SHALL rule. humaniq being absent SHALL leave the
 typed dates in force.
 
 #### Scenario: Leave extends the period
-@e2e exclude cross-app fixture; covered by SubstitutionServiceTest::testLeaveOverridesTypedPeriod over a leave stub
 
 - **GIVEN** a substitution typed to end yesterday and an approved leave ending next week
 - **WHEN** the resolver runs today
 - **THEN** the substitution SHALL be active
 
 #### Scenario: No humaniq, no change
-@e2e exclude covered by SubstitutionServiceTest::testWithoutHumaniqTypedDatesRule
 
 - **GIVEN** humaniq is not installed
 - **WHEN** the resolver runs

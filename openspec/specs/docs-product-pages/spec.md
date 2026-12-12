@@ -598,7 +598,6 @@ A reader SHALL be able to search the rows by name or number and filter them by
 dossiq's rating. The totals SHALL stay over the whole list while a filter is
 on, because a total over a filtered list reads as a different score.
 
-@e2e exclude The comparison renders on the Docusaurus site, which the app's Playwright suite does not drive. The grouping and tallies are asserted in tests/vitest/capabilityComparison.spec.js, and `npm run build` in docs/ prerenders the page.
 
 #### Scenario: Areas summarise before they expand
 
@@ -658,7 +657,6 @@ The comparison page SHALL state, before any score:
    is about to compare with, which is the only form they can act on. A caveat
    they meet after the totals is a caveat they meet too late.
 
-@e2e exclude The comparison renders on the Docusaurus site, which the app's Playwright suite does not drive. Every caveat is asserted against the module the page renders from in tests/vitest/capabilityComparisonCopy.spec.js.
 
 #### Scenario: An added row is not counted as a correction
 
@@ -753,7 +751,6 @@ caveats bound to a named column SHALL be asserted from the data that declares
 them, so removing the declaration removes the caveat AND reddens the test
 instead of quietly removing only the caveat.
 
-@e2e exclude Guarded by assertions over the committed data file in tests/vitest/capabilityComparison.spec.js, which no browser can reach: the failure mode is an edited JSON row, not a rendered screen.
 
 #### Scenario: A guessed competitor rating fails
 
@@ -777,7 +774,6 @@ the site's `nl` locale, with its sentences from the `NL` table in
 `docs/src/components/CapabilityComparison/comparisonCopy.js`. The in-app link
 SHALL be translated through `t('dossiq', …)` and `l10n/nl.json`.
 
-@e2e exclude The e2e instance runs one locale, so a Dutch render cannot be driven there. The locale selection is asserted directly in tests/vitest/capabilityComparison.spec.js (groupByArea with nl).
 
 #### Scenario: A Dutch reader gets a Dutch table
 

@@ -23,7 +23,6 @@ exception, and only while ADR-005 names it.
 - THEN `WorkflowEngineService`, `StatusTransitionService` and `CaseActionProvider` do not exist as files
 - AND the scanner test fails naming any file that brings one back
 
-`@e2e exclude` structural backend assertion; pinned by
 LocalStatusMachineryTest.
 
 ### Requirement: no dead local state machines
@@ -43,7 +42,6 @@ this rule.
   exist as files
 - AND `appinfo/info.xml` registers no vergadering background job
 
-`@e2e exclude` structural backend assertion; pinned by
 LocalStatusMachineryTest; the retired UI surface is already asserted by
 tests/e2e/spec-coverage/retired-surfaces.spec.ts.
 
@@ -65,7 +63,6 @@ retired (complaints-are-a-case-type 3.2) no app-side table exists for it.
 - THEN the lifecycle declares at least one transition
 - AND every declared state is a member of the status enum
 
-`@e2e exclude` manifest parity; pinned by LocalStatusMachineryTest.
 
 ### Requirement: the transition-table census is closed
 
@@ -82,7 +79,6 @@ naming itself.
 - THEN `LocalStatusMachineryTest` fails naming the file
 - AND the failure message says where status sequencing belongs
 
-`@e2e exclude` structural backend assertion; pinned by
 LocalStatusMachineryTest.
 
 ### Requirement: A hidden status is hidden everywhere work is counted (REQ-LIFE-01)

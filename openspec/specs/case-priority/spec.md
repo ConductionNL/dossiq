@@ -127,7 +127,6 @@ NOT hardcode a colour in a component.
 - **THEN** the cases SHALL be ordered by the declared order
 
 #### Scenario: the colour is a token, not a hex value
-@e2e exclude the browser resolves a token to a computed hue, so the declaration is read directly by tests/vitest/caseListPriority.spec.js 'every declared colour is a palette token, never a hex value'
 
 - **GIVEN** the declared priority values
 - **WHEN** their colours are read

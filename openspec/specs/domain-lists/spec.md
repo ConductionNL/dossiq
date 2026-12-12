@@ -18,7 +18,6 @@ filters per kind, the received date, the term, the status and the handler. A
 row SHALL open `CaseDetail`.
 
 #### Scenario: An erasure request is listed under its kind
-@e2e exclude measured against board DqPrivacy by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a case with `dataSubjectRequestType` verwijdering
 - **WHEN** you open the data subject requests and pick Erasure
@@ -34,7 +33,6 @@ pending). `supplierContract.status` SHALL be one of active,
 renewal-decision, termination-decision and ending.
 
 #### Scenario: A contract waiting on a renewal decision
-@e2e exclude measured against board DqContracts by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a contract with status renewal-decision
 - **WHEN** you open Contracts and pick Decision needed

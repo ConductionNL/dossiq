@@ -15,19 +15,16 @@ when the caseType is CMMN, when the case carries a blob, or when the caseType
 cannot be read, so an OpenRegister outage still shows as an error.
 
 #### Scenario: A BPMN case
-<!-- @e2e exclude Proven by tests/vitest/casePlanPanel.spec.js and live on :8099 (no 404 in the network log). -->
 - **GIVEN** a case whose caseType has `handlingModel: bpmn` and no blob
 - **WHEN** a handler opens the case
 - **THEN** no request goes to `/apps/openregister/api/cases/{id}` and the panel says the case type has no adaptive plan
 
 #### Scenario: A CMMN case
-<!-- @e2e exclude Proven by tests/vitest/casePlanPanel.spec.js. -->
 - **GIVEN** a case whose caseType has `handlingModel: cmmn`
 - **WHEN** a handler opens the case
 - **THEN** the panel reads the plan from OpenRegister
 
 #### Scenario: The caseType cannot be read
-<!-- @e2e exclude Proven by tests/vitest/casePlanPanel.spec.js. -->
 - **GIVEN** a case whose caseType read fails and OpenRegister answers 500
 - **WHEN** a handler opens the case
 - **THEN** the panel shows the error with a retry, never an empty plan

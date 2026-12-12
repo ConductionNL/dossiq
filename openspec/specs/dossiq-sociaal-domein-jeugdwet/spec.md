@@ -185,14 +185,12 @@ stand in for a goal or an intervention.
 - **THEN** the intervention SHALL be shown as overdue
 
 #### Scenario: The provider is a party, not a name typed twice
-@e2e exclude unit; InterventionProviderTest
 
 - **GIVEN** an intervention with a provider
 - **WHEN** the provider is read
 - **THEN** it SHALL be a party in the platform's contact model with its contact details
 
 #### Scenario: A goal can be evaluated
-@e2e exclude unit; CasePlanGoalTest
 
 - **GIVEN** a goal naming what would count as met
 - **WHEN** a review records that it was met
@@ -229,7 +227,6 @@ due for review.
 - **THEN** the plan SHALL be shown as due for review
 
 #### Scenario: A review records what changed
-@e2e exclude unit; CasePlanReviewTest
 
 - **GIVEN** a plan under review
 - **WHEN** one goal is closed and one intervention is added

@@ -218,7 +218,6 @@ title the page carries, so the requirement was the stale half, not the tests.
 
 #### Scenario: Dashboard is composed of focused sub-components
 
-@e2e exclude Structural decomposition guarantee — verified by the chartShaping Vitest suite (data-shaping parity) and by component review, not by browser e2e, since the rendered output is identical to the monolith and carries no new user-observable surface.
 
 - **GIVEN** the doorlooptijd page has mounted with case data present
 - **WHEN** the dashboard renders
@@ -271,7 +270,6 @@ wall-clock hours beside it, and SHALL name the clock in each column header.
 Dwell SHALL be reported per phase and per assignee.
 
 #### Scenario: A weekend is not working time
-@e2e exclude covered by ElapsedBusinessHoursTest (openregister) and DwellOnTheWorkingCalendarTest: Friday 16:00 to Monday 09:00 on the seeded nl-national calendar
 
 - **GIVEN** a phase entered Friday 16:00 and left Monday 09:00
 - **WHEN** dwell is computed on the organisation calendar
@@ -325,7 +323,6 @@ rather than computing a second set.
 - **THEN** exactly those four SHALL be returned
 
 #### Scenario: The page and the list agree
-@e2e exclude unit; DwellTimeAnalyzerTest
 
 - **GIVEN** a case with three status visits
 - **WHEN** the process mining page and the case are read

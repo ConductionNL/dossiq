@@ -75,7 +75,6 @@ The frequency analysis SHALL be drawn at the foot of the process analysis page, 
 The patterns SHALL be read from the cases of the shipped complaint case type (`klacht-behandeling`, REQ-CMP-CT-01), not from the legacy complaint records the upgrade carries into cases: a case is received on its start date, its category and department are its case properties `klachtCategorie` and `afdeling`, its channel is its intake channel, it is handled once it has an end date, it is handled within the term when that end date falls on or before its deadline (else 42 days after receipt), and it is upheld when the latest finding recorded on it is `upheld` or `partly-upheld`.
 
 #### Scenario: A manager reads the quarter's complaint patterns
-@e2e exclude needs the endpoint GET /api/complaints/patterns; the configuration is covered by tests/vitest/processComplaintPatterns.spec.js
 - **GIVEN** complaints in the last two quarters
 - **WHEN** a manager opens the process analysis page
 - **THEN** the complaint cards show the quarter's figures, the system report and the breakdowns
@@ -120,14 +119,12 @@ A case type SHALL be able to name, in `statutoryTermDefinition`, a second statut
 - **GIVEN** `klacht-behandeling` with `statutoryTermDefinition` set to `td-klacht-behandeling-commissie`
 - **WHEN** a complaint received on 1 March becomes a case
 - **THEN** its statutory term SHALL end on 10 May, resolved from the case type's pick
-- @e2e exclude term resolution is asserted in PHPUnit
 
 #### Scenario: Without a pick the default six weeks stays
 
 - **GIVEN** `klacht-behandeling` with no `statutoryTermDefinition`
 - **WHEN** a complaint received on 1 March becomes a case
 - **THEN** its statutory term SHALL end on 12 April
-- @e2e exclude term resolution is asserted in PHPUnit
 
 ### Requirement: A complaint step has its own what-now card (REQ-CMP-CT-04)
 
@@ -139,13 +136,11 @@ role `in-progress`, and a card keyed on the role stood for both. The buttons kee
 Existing cases get `statusStage` from the repair step `BackfillCaseStatusStage`.
 
 #### Scenario: The hearing's card reads as the board
-@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php pins the seed and the texts; nextcloud-vue tests/components/CnDetailPageNextStepFrom.spec.js reads the card off the named field; the rendered card is checked live in 4.2
 - **GIVEN** a complaint in Hoorgesprek whose acknowledgement of receipt went out
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 3: hoorgesprek" with "Ontvangstbevestiging verstuurd" ticked, "Hoorgesprek gepland" and "Leg het verslag van het hoorgesprek vast", and "Daarna: naar stap 4, oordeel"
 
 #### Scenario: The verdict has a card of its own
-@e2e exclude PHPUnit tests/Unit/Settings/ComplaintStepsHaveTheirOwnNextStepTest.php
 - **GIVEN** a complaint moved on to Oordeel
 - **WHEN** the handler opens it
 - **THEN** the card reads "Wat nu? Stap 4: oordeel" and "Daarna: naar stap 5, antwoordbrief", not the hearing's card
@@ -158,7 +153,6 @@ checklist can tick "Hoorgesprek gepland" and "Leg het verslag van het hoorgespre
 DqComplaints). A mark that cannot be written MUST be logged and MUST NOT undo or refuse the session act.
 
 #### Scenario: The hearing's checklist follows the session
-@e2e exclude PHPUnit tests/Unit/Service/Session/SessionServiceTest.php, SessionFollowUpsTest and CaseSessionMarksTest; the rendered ticks are checked live in 4.2
 - **GIVEN** a complaint in Hoorgesprek whose acknowledgement went out
 - **WHEN** the handler plans the hearing, and later records its minutes
 - **THEN** "Hoorgesprek gepland" ticks after the first, and "Leg het verslag van het hoorgesprek vast" after the second
@@ -173,7 +167,6 @@ the session's rules refuse with the rule's sentence (400), and on success MUST c
 and mark the case (`sessionMinutesAt`, REQ-CMP-CT-05).
 
 #### Scenario: The hearing's minutes tick the last item
-@e2e exclude PHPUnit tests/Unit/Controller/CaseSessionControllerTest.php and vitest tests/vitest/sessionMinutesDialog.spec.js; checked live in 4.2
 - **GIVEN** a complaint in Hoorgesprek with its hearing planned
 - **WHEN** the handler records the minutes from the case
 - **THEN** the session is held, and "Leg het verslag van het hoorgesprek vast" ticks on the case's card
@@ -186,25 +179,21 @@ A case whose type lists `side-related-cases` in `sideCards` (the complaint type;
 only the source's description, link it on both cases as `vervolg`, and leave the source's status alone.
 
 #### Scenario: A complaint is escalated to an internal investigation
-@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php and tests/Unit/Service/CaseCopyServiceTest.php; checked live in 4.2
 - **GIVEN** a complaint in Hoorgesprek
 - **WHEN** the handler escalates it to a case of the type "Intern onderzoek"
 - **THEN** a new Intern onderzoek case is open, linked to the complaint
 - **AND** the complaint's Gerelateerd card lists it, and the complaint is still in Hoorgesprek
 
 #### Scenario: Only a handler who may change the case escalates it
-@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
 - **GIVEN** a user who may read the complaint but not change it
 - **WHEN** they post an escalation
 - **THEN** the answer is 403 and no case is written
 
 #### Scenario: An unknown case type is refused
-@e2e exclude PHPUnit tests/Unit/Service/CaseCopyServiceTest.php
 - **WHEN** the escalation names a case type that does not resolve
 - **THEN** the answer is 404 with code `case_type_not_found` and no case is written
 
 #### Scenario: A refused link leaves the new case standing
-@e2e exclude PHPUnit tests/Unit/Controller/CaseActionsControllerTest.php
 - **WHEN** the new case is written but the link is refused
 - **THEN** the answer carries the new case with `linked: false`
 
@@ -216,7 +205,6 @@ ends within a week (About to expire) and those whose term has passed (Expired), 
 term date, the nearest term first.
 
 #### Scenario: The handler sees the complaints about to expire and expired
-@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** open complaints whose terms end in two days, in six days and in twenty days, and two whose terms passed
 - **WHEN** the handler opens any complaint
 - **THEN** About to expire lists the first two and Expired the last two, and the complaint due in twenty days is in neither
@@ -232,14 +220,12 @@ and readable by the caller, holding the same value of that field. A fact the cas
 count of zero) MUST write no line, and a type that declares none MUST draw nothing above its related cases.
 
 #### Scenario: The handler reads what the complaint is about and how often its department drew complaints
-@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** a complaint about Melding 2026-1187 against Beheer openbare ruimte, three other complaints against that
   department this year, one against Vergunningen and one against Beheer openbare ruimte last year
 - **WHEN** the handler opens the complaint
 - **THEN** Gerelateerd reads "Melding 2026-1187, waar de klacht over gaat" and "3 eerdere klachten dit jaar over dezelfde afdeling" above the related cases
 
 #### Scenario: Nothing to count writes no line
-@e2e exclude PHPUnit tests/Unit/Service/CaseRelatedFactsTest.php
 - **GIVEN** the only complaint against Vergunningen this year
 - **WHEN** the handler opens it
 - **THEN** Gerelateerd reads the subject line and no count line
@@ -252,13 +238,11 @@ the complaint's Termijn card MUST lead its acknowledgement row with it (board Dq
 14 okt per e-mail"). A type without one keeps the row as it was.
 
 #### Scenario: The acknowledgement went out by e-mail
-@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** a complaint whose acknowledgement went out by e-mail on 2 December
 - **WHEN** the handler opens it
 - **THEN** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 2 dec per e-mail"
 
 #### Scenario: The acknowledgement has not gone out yet
-@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** a complaint just received
 - **WHEN** the handler opens it
 - **THEN** the row reads "Binnen 3 dagen, nog niet verstuurd"
@@ -272,7 +256,6 @@ case type's escalated expired cases MUST read as a notice naming the role (board
 de klachtencoördinator").
 
 #### Scenario: The coordinator hears of a complaint past its term
-@e2e exclude PHPUnit tests/Unit/Service/Term/TermRoleNoticeTest.php; the rung fires on OpenRegister's engine timer, checked live in 4.2
 - **GIVEN** a complaint with Joris Vink as Klachtencoördinator, whose term ran out
 - **WHEN** the term rung for the end of the term fires
 - **THEN** Joris Vink gets the notification that the case's term ran out, and the case records when, to whom and
@@ -280,7 +263,6 @@ de klachtencoördinator").
 - **AND** a second firing tells nobody
 
 #### Scenario: The handler sees which expired complaints were escalated
-@e2e exclude vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** two expired complaints of which one was escalated on 3 December
 - **WHEN** the handler opens any complaint
 - **THEN** Verlopen lists both, and the notice under it reads "Escalatie. <number>: naar de Klachtencoördinator, gemeld op 3 dec; de zaak blijft bovenaan tot hij is afgehandeld." for the escalated one only
@@ -296,14 +278,12 @@ be filed leaves the duty met, because it went out. Text until Filinq renders let
 (Ruben, 3 Dec 2026).
 
 #### Scenario: The acknowledgement went out and is filed
-@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php and vitest tests/vitest/complaintSideColumnBoard.spec.js; checked live in 4.2
 - **GIVEN** a complaint whose acknowledgement went out by e-mail on 3 December
 - **WHEN** the handler opens it
 - **THEN** its Documents hold "Ontvangstbevestiging zaak <number>" with the text that went out
 - **AND** the Termijn card's Ontvangstbevestiging reads "Binnen 3 dagen, verstuurd 3 dec per e-mail; de brief staat in Documenten"
 
 #### Scenario: The letter could not be filed
-@e2e exclude PHPUnit tests/Unit/Service/AcknowledgementDutyTest.php
 - **GIVEN** an acknowledgement that went out while the case folder could not be written
 - **WHEN** the duty is recorded
 - **THEN** it reads met, names no document, and the row reads as before

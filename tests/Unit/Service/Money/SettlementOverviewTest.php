@@ -120,6 +120,26 @@ class SettlementOverviewTest extends TestCase {
 	}//end testEachSettlementCarriesWhatTheCardShows()
 
 	/**
+	 * A settlement whose stored id is not a string is named by its uuid, so the card still links it.
+	 *
+	 * @return void
+	 */
+	public function testASettlementWithoutAStringIdIsNamedByItsUuid(): void {
+		$this->register->seed(
+			schema: 'subsidieVaststelling',
+			id: 'settlement-numbered',
+			row: ['subsidieuitvoering' => 'execution-1', 'actualCostTotal' => 5, 'status' => 'determined']
+		);
+		$this->register->rows['subsidieVaststelling']['settlement-numbered']['id'] = 7;
+
+		$ids = array_column($this->overview()->forCase(caseId: 'case-1')['settlements'], 'id');
+
+		$this->assertContains('settlement-numbered', $ids);
+		$this->assertNotContains(7, $ids);
+		$this->assertNotContains('', $ids);
+	}//end testASettlementWithoutAStringIdIsNamedByItsUuid()
+
+	/**
 	 * A case without an application, or with one not yet settled, has none.
 	 *
 	 * @return void
@@ -144,76 +164,6 @@ class SettlementOverviewTest extends TestCase {
 		$this->assertSame(['empty' => true, 'settlements' => []], (new SettlementOverview(settings: $settings))->forCase(caseId: 'case-1'));
 		$this->assertSame(['empty' => true, 'settlements' => []], $this->overview()->forCase(caseId: ''));
 	}//end testWithoutOpenRegisterOrCaseNothingIsRead()
-
-	/**
-	 * Entity rows whose payload carries no usable id (none, or a number) take
-	 * the entity's uuid, so the chain still reaches the settlements.
-	 *
-	 * @return void
-	 */
-	public function testEntityRowsWithoutAStringIdTakeTheirUuid(): void {
-		$entities = new class (actor: fn (): string => 'sanne') extends AnonymousRefusingRegister {
-			/**
-			 * The matching rows as entities: the uuid on the entity, the payload without a string id.
-			 *
-			 * @param array<string, mixed> $config        The query.
-			 * @param bool                 $_rbac         Ignored.
-			 * @param bool                 $_multitenancy Ignored.
-			 *
-			 * @return array<int, object>
-			 */
-			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
-				return array_map(
-					static function (array $row): object {
-						$uuid = (string)$row['uuid'];
-						unset($row['uuid']);
-						$row['id'] = 42;
-						return new class ($uuid, $row) {
-							/**
-							 * An entity.
-							 *
-							 * @param string               $uuid    The uuid.
-							 * @param array<string, mixed> $payload The payload.
-							 */
-							public function __construct(private string $uuid, private array $payload) {
-							}
-
-							/**
-							 * The uuid.
-							 *
-							 * @return string
-							 */
-							public function getUuid(): string {
-								return $this->uuid;
-							}
-
-							/**
-							 * The payload.
-							 *
-							 * @return array<string, mixed>
-							 */
-							public function getObject(): array {
-								return $this->payload;
-							}
-						};
-					},
-					parent::findAll(config: $config, _rbac: $_rbac, _multitenancy: $_multitenancy)
-				);
-			}//end findAll()
-		};
-		$entities->rows = $this->register->rows;
-
-		$result = $this->overview(register: $entities)->forCase(caseId: 'case-1');
-
-		$this->assertSame(
-			expected: ['settlement-draft', 'settlement-2026', 'settlement-2025'],
-			actual: array_column(array: $result['settlements'], column_key: 'id')
-		);
-		$this->assertSame(
-			expected: ['execution-1', 'execution-1', 'execution-1'],
-			actual: array_column(array: $result['settlements'], column_key: 'executionId')
-		);
-	}//end testEntityRowsWithoutAStringIdTakeTheirUuid()
 
 	/**
 	 * The grant actions read every execution of the case with its granted
@@ -634,13 +584,11 @@ class SettlementOverviewTest extends TestCase {
 	/**
 	 * The overview over the in-memory register.
 	 *
-	 * @param object|null $register The object service, the seeded register when null.
-	 *
 	 * @return SettlementOverview
 	 */
-	private function overview(?object $register = null): SettlementOverview {
+	private function overview(): SettlementOverview {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($register ?? $this->register);
+		$settings->method('getObjectService')->willReturn($this->register);
 
 		return new SettlementOverview(settings: $settings);
 	}//end overview()

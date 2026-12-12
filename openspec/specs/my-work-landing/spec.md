@@ -78,14 +78,12 @@ definition. A case whose deadline is today SHALL be listed as due today, not
 as overdue (REQ-OTE-05).
 
 #### Scenario: My Work shows open tasks, deadlines and open cases
-@e2e exclude A manifest property, asserted in dashboardWorkTables.spec.js and landingViews.spec.js.
 - **WHEN** a handler views the My work view of My Work in the full structure
 - **THEN** the view shows a "My work" widget of the current user's open tasks
 - **AND** a "Termijnen deze week" widget of the open cases whose deadline falls this working week, one column per day, with a late case in red
 - **AND** an "Open Cases" widget of the most recently started open cases
 
 #### Scenario: The Dashboard no longer carries the personal-workload widgets
-@e2e exclude A manifest property, asserted in dashboardWorkTables.spec.js and landingViews.spec.js.
 - **WHEN** a handler views `/dashboard`
 - **THEN** the page does NOT show the My work, Deadlines or Open Cases widgets
 
@@ -97,7 +95,6 @@ inside My team. Each view MUST keep its own arrangement for that reader. The
 manifest MUST still decide which widgets a view holds.
 
 #### Scenario: A reader arranges My team
-@e2e exclude The per-view storage is tested in nextcloud-vue (CnPageViewsUserLayout.spec.js); dossiq asserts the declaration in dashboardUserLayout.spec.js, and the coordinator checks it live.
 - **GIVEN** a reader on the My team view
 - **WHEN** they move a widget in edit mode and reload the page
 - **THEN** My team MUST show the widget where they put it
@@ -115,7 +112,6 @@ filter narrowed to `assignedGroup: @myGroups`.
 - **THEN** the first widget of the My team view SHALL equal the `your-teams-queue` preset
 - **AND** its filter SHALL equal the Queue page's filter plus `assignedGroup: "@myGroups"`
 
-@e2e exclude A manifest invariant, asserted in tests/vitest/landingViews.spec.js.
 
 ### Requirement: The landing page holds a My work view and a My team view
 
@@ -128,14 +124,12 @@ where the page showed widgets before. The same My team view MUST be shown in
 the simple and the full structure.
 
 #### Scenario: A handler opens the app
-@e2e exclude Needs a live instance with both structures; the views, their widgets and their layout are asserted in landingViews.spec.js, and the coordinator checks the page live.
 - **GIVEN** a handler who never chose a view
 - **WHEN** they open `/apps/dossiq/`
 - **THEN** the landing page MUST show the My work view
 - **AND** the switch MUST offer My work and My team
 
 #### Scenario: A team lead switches to My team
-@e2e exclude Same reason; the library's view switch is tested in nextcloud-vue.
 - **GIVEN** the landing page on My work
 - **WHEN** the team lead picks My team
 - **THEN** the page MUST show the shared queue, the team counts and the team charts below the switch
@@ -143,7 +137,6 @@ the simple and the full structure.
 - **AND** the page MUST NOT navigate to another page
 
 #### Scenario: Both views place every widget they declare
-@e2e exclude A comparison of the built pages with the manifest, asserted in landingViews.spec.js.
 - **GIVEN** the simple or the full structure
 - **WHEN** the landing page is built
 - **THEN** each view MUST place at least one widget
@@ -158,7 +151,6 @@ because the header holds the links to Your queue, Assigned to me and Close out
 your day.
 
 #### Scenario: The greeting draws the switch
-@e2e exclude Asserted on the built simple manifest in simpleListAndDashboard.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** the landing page is built
 - **THEN** the greeting options MUST be `{ label: My work, view: mine }` and `{ label: My team, view: team }`

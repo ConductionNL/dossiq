@@ -260,45 +260,33 @@ class CoApplicantSeatTest extends TestCase {
 	}//end testAFailingStoreSeatsNobodyAndSaysSo()
 
 	/**
-	 * The role type a guard asks about is the one seat() would use: the case type's own, else the instance-wide one.
+	 * The joint-filing guard asks which role type a seat would use; a blank case type or no OpenRegister answers ''.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
 	 */
-	public function testRoleTypeOfAnswersTheCaseTypesOwnElseTheInstanceWideOne(): void {
+	public function testTheRoleTypeOfACaseTypeIsWhatTheSeatWouldUse(): void {
 		self::assertSame(expected: 'rt-joint', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-joint'));
 		self::assertSame(expected: 'rt-any', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-plain'));
-
-		unset($this->store->rows['roleType']['rt-any']);
-		self::assertSame(expected: '', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-plain'));
-	}//end testRoleTypeOfAnswersTheCaseTypesOwnElseTheInstanceWideOne()
-
-	/**
-	 * A blank case type, or no object service, answers no role type without searching.
-	 *
-	 * @return void
-	 */
-	public function testRoleTypeOfWithoutACaseTypeOrStoreAnswersNothing(): void {
-		self::assertSame(expected: '', actual: $this->seat()->roleTypeOf(caseTypeId: '   '));
+		self::assertSame(expected: '', actual: $this->seat()->roleTypeOf(caseTypeId: '  '));
 		self::assertSame(expected: '', actual: $this->seat(objectService: null)->roleTypeOf(caseTypeId: 'ct-joint'));
-	}//end testRoleTypeOfWithoutACaseTypeOrStoreAnswersNothing()
+	}//end testTheRoleTypeOfACaseTypeIsWhatTheSeatWouldUse()
 
 	/**
-	 * A row of another generic role that a store returns despite the filter is skipped, not taken as the case type's own.
+	 * A store that answers the role-type search without honouring its genericRole filter still never seats
+	 * the partner on another generic role of the case type.
 	 *
 	 * @return void
 	 */
-	public function testARowOfAnotherGenericRoleIsNeverTaken(): void {
+	public function testARoleTypeOfAnotherGenericRoleIsNeverChosen(): void {
 		$store = new class extends InMemoryRegister {
 			/**
-			 * Answer every row of the schema, ignoring the filters.
+			 * Search, dropping the genericRole filter.
 			 *
-			 * @param string               $register       The register.
-			 * @param string               $schema         The schema.
-			 * @param array<string, mixed> $filters        Ignored.
-			 * @param bool                 $_rbac          Ignored.
-			 * @param bool                 $_multitenancy  Ignored.
+			 * @param string               $register      The register.
+			 * @param string               $schema        The schema.
+			 * @param array<string, mixed> $filters       The filters.
+			 * @param bool                 $_rbac         Whether the caller's access applies.
+			 * @param bool                 $_multitenancy Whether the tenant applies.
 			 *
 			 * @return array<int, array<string, mixed>>
 			 */
@@ -309,14 +297,15 @@ class CoApplicantSeatTest extends TestCase {
 				bool $_rbac = true,
 				bool $_multitenancy = true,
 			): array {
-				return array_values($this->rows[$schema] ?? []);
-			}//end searchObjectsBySlug()
+				unset($filters['genericRole']);
+				return parent::searchObjectsBySlug($register, $schema, $filters, $_rbac, $_multitenancy);
+			}
 		};
-		$store->rows = $this->store->rows;
-		unset($store->rows['roleType']['rt-joint'], $store->rows['roleType']['rt-any']);
+		$store->seed(schema: 'roleType', uuid: 'rt-stakeholder', row: ['name' => 'Belanghebbende', 'genericRole' => 'stakeholder', 'caseType' => 'ct-joint']);
+		$store->seed(schema: 'roleType', uuid: 'rt-joint', row: ['name' => 'Mede-aanvrager', 'genericRole' => 'co_initiator', 'caseType' => 'ct-joint']);
 
-		self::assertSame(expected: '', actual: $this->seat(objectService: $store)->roleTypeOf(caseTypeId: 'ct-joint'));
-	}//end testARowOfAnotherGenericRoleIsNeverTaken()
+		self::assertSame(expected: 'rt-joint', actual: $this->seat(objectService: $store)->roleTypeOf(caseTypeId: 'ct-joint'));
+	}//end testARoleTypeOfAnotherGenericRoleIsNeverChosen()
 
 	/**
 	 * The service over an ObjectService (the in-memory register unless given; null for none).

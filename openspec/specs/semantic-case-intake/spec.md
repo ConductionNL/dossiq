@@ -23,7 +23,6 @@ and pipelinq keeps functioning standalone.
 
 #### Scenario: Resolver discovers dossiq as Case provider
 
-@e2e exclude Provider discovery runs inside OpenRegister's SemanticTypeResolver + complete-binding filter (backend, cross-app); dossiq's contribution is the implements + handoffContract declaration, proven by PHPUnit (SemanticCaseIntakeTest) against the REAL HandoffKindContracts ns#Case set. No dossiq browser surface.
 
 - **GIVEN** dossiq is installed and its register configuration is imported
 - **WHEN** OpenRegister resolves providers for `https://openregister.app/ns#Case`
@@ -31,7 +30,6 @@ and pipelinq keeps functioning standalone.
 
 #### Scenario: Absent provider degrades gracefully
 
-@e2e exclude ADR-048 graceful-degrade is OpenRegister/pipelinq behaviour (no dossiq provider present); nothing to drive in a dossiq UI. Covered by OR's handoff engine tests.
 
 - **GIVEN** dossiq is not installed
 - **WHEN** pipelinq initiates a handoff to `ns#Case`
@@ -52,7 +50,6 @@ endpoint for the handoff (creation flows through OpenRegister).
 
 #### Scenario: Pipelinq request becomes a dossiq case
 
-@e2e exclude End-to-end handoff execution spans pipelinq's produce-side + OpenRegister's HandoffService (target create, binding translation, provenance relations) — a cross-app backend flow with no dossiq-only browser path. The faithful, complete binding of the mapped fields is proven by PHPUnit (SemanticCaseIntakeTest) against the real contract.
 
 - **GIVEN** a pipelinq request with title, summary, requester, channel, and priority
 - **WHEN** it is handed off to `ns#Case` and dossiq is the resolved provider
@@ -62,7 +59,6 @@ endpoint for the handoff (creation flows through OpenRegister).
 
 #### Scenario: Provenance is navigable both ways
 
-@e2e exclude The bidirectional relation is written by OpenRegister's HandoffService (`handoff:<id>:handed-off-to` on the source, `handed-off-from` on the target) and needs a real cross-app handoff; dossiq's forward link (case → source via handoffSource) is rendered in the detail provenance UI, covered by the detail e2e test. The reverse OR relation is OR-owned.
 
 - **GIVEN** a handoff-created case
 - **WHEN** a user follows the case's provenance reference

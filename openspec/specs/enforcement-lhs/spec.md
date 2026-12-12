@@ -160,7 +160,6 @@ The app SHALL ship the intervention table of the Landelijke Handhavingsstrategie
 - **AND** it SHALL hold one rule for each of the rows A to D and the columns 1 to 4
 
 #### Scenario: The table answers what the grid cell says
-@e2e exclude no user interface reads the table until the lookup does; proven for all 16 positions by tests/Unit/Settings/LhsInterventionTableMatchesGridTest.php with OpenRegister's evaluator, and on a clean instance by the Newman collection tests/integration/packages/lhs-intervention.postman_collection.json
 
 - **GIVEN** the shipped `lhs-matrix` and `lhs-intervention` packages
 - **WHEN** the intervention table is evaluated for a behaviour row and a consequence column
@@ -168,7 +167,6 @@ The app SHALL ship the intervention table of the Landelijke Handhavingsstrategie
 - **AND** it SHALL answer that cell's `description`
 
 #### Scenario: OpenRegister has no decision-tables register
-@e2e exclude no user interface; the refusal for a schema a register does not hold is proven by tests/Unit/Service/CaseDefinition/PackageInstallerTest.php::testASeedForASchemaTheRegisterDoesNotHoldRefusesThePackage
 
 - **GIVEN** an OpenRegister that does not ship the `decision-tables` register
 - **WHEN** the installer installs the `lhs-intervention` package
@@ -227,7 +225,6 @@ On an enforcement advice, the card "The violation" SHALL say whether the violati
 - **THEN** "The violation" SHALL read "Legalised: Yes, the permit was granted"
 
 #### Scenario: A reader of another case learns nothing
-@e2e exclude access answer pinned by tests/Unit/Controller/ViolationFactsControllerTest.php
 
 - **GIVEN** a user who may not read the enforcement case
 - **WHEN** they ask `GET /api/lhs/recommendations/{id}/violation`

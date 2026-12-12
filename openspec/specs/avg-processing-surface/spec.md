@@ -25,7 +25,6 @@ deadline rather than a second clock.
 - **AND** every protected item SHALL be named on the case with the ground, the basis and the action a handler can take
 
 #### Scenario: Nothing is erased by dossiq itself
-@e2e exclude The absence of an engine is a property of the tree, not of a screen; PlatformDataSubjectRightsTest::testAnOlderOpenRegisterSaysSo and ::testThePlatformsRuleAndStatusAreCarriedAcross assert every act resolves to an OpenRegister service and that its refusal keeps the platform's own rule.
 
 - **WHEN** dossiq's services are inspected
 - **THEN** no erasure, pseudonymisation or export engine SHALL exist in dossiq
@@ -88,14 +87,12 @@ file is ready and unexpired.
 - **AND** the reason SHALL name the withheld objects
 
 #### Scenario: A complete erasure lets the case close
-@e2e exclude The settled path is the absence of a reason; ErasureCompletePreconditionTest::testACompleteRunLetsTheCaseClose and ::testTheReasonNamesWhatWasWithheld pin both sides of the same guard.
 
 - **GIVEN** a run the platform reported complete
 - **WHEN** the same move is offered
 - **THEN** it SHALL be available
 
 #### Scenario: An expired export is not offered
-@e2e exclude Expiry is the platform's answer, asserted in DataSubjectRequestCaseTest::testAnExpiredExportIsNotOffered and ::testAnUnfinishedExportIsNotCalledExpired; waiting seven days in a browser is not a test.
 
 - **GIVEN** an inzage case whose export has passed its seven day life
 - **WHEN** the case is read

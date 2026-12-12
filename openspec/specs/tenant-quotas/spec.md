@@ -83,14 +83,12 @@ The user limit SHALL be OpenRegister's organisation `userQuota` and the storage 
 - **GIVEN** an organisation whose `userQuota` is 5, with an `active_users` quota enforced as `block` and 5 users counted
 - **WHEN** an administrator adds a sixth user to the tenant
 - **THEN** the create SHALL be refused naming "5 users", the number the quota card shows
-- @e2e exclude the limit lookup is asserted on the quota service in PHPUnit
 
 #### Scenario: An upload past the storage limit is refused
 
 - **GIVEN** a tenant whose storage limit is 10 MB, enforced as `block`, with 9 MB counted
 - **WHEN** a handler uploads a 2 MB document to a case
 - **THEN** the upload SHALL be refused naming "10 MB" and nothing SHALL be stored
-- @e2e exclude the upload handler is asserted in PHPUnit
 
 #### Scenario: The monthly reset leaves storage and users alone
 

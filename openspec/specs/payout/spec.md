@@ -9,7 +9,6 @@ A payout the case owes someone, such as a penalty for a late decision, is handed
 
 When dossiq prepares a payout of a settled amount and a finance app answers `PayableRaisedEvent`, the system SHALL raise the payout before it writes the payout row, SHALL store the payable id on the row, and SHALL write nothing when finance refuses. Without an answer the row SHALL be written as prepared, as before.
 
-@e2e exclude unit only until a screen calls the payout route; PayoutServiceTest, PayoutRequesterTest
 
 #### Scenario: The penalty payout reaches finance
 
@@ -21,7 +20,6 @@ When dossiq prepares a payout of a settled amount and a finance app answers `Pay
 
 An objection against the amount SHALL withdraw a payout that is with finance (`PayableCancelRequestedEvent`) before it is put on hold. A payout finance already approved SHALL keep its status. Resolving the objection SHALL raise the new amount under a new reference.
 
-@e2e exclude unit only; DwangsomBezwaarServiceTest
 
 #### Scenario: Objection, then a lower amount
 
@@ -33,7 +31,6 @@ An objection against the amount SHALL withdraw a payout that is with finance (`P
 
 `/api/dossiq/openconnector/dwangsom-payment-callback` SHALL accept a body signed in `X-Shillinq-Signature` or the frozen `X-Procest-Signature` with `dwangsom_callback_secret`, SHALL refuse with 401 when neither matches or no secret is set, SHALL map `approved`, `paid`, `rejected` onto `in-handling`, `paid`, `rejected`, and SHALL refuse an unknown status with 400.
 
-@e2e exclude unit only; PayoutCallbackControllerTest
 
 #### Scenario: Finance reports the payout paid
 

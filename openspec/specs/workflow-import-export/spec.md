@@ -79,7 +79,6 @@ copy.
 - **THEN** a download SHALL start whose name carries the type's identifier
 
 #### Scenario: Import takes a bundle
-@e2e exclude The import needs an OS file dialog; covered by CaseDefinitionControllerTest.
 
 - **GIVEN** a bundle exported from another instance
 - **WHEN** you choose Import and pick the file

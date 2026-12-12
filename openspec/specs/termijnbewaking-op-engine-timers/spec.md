@@ -23,14 +23,12 @@ case.
 - **WHEN** a TermijnInstance is created for a case
 - **THEN** a FlowTimer MUST be armed with a 56 `calendarDays` SLA anchored at the start date
 - **AND** the instance MUST carry the timer uuid as `engineTimerId`
-- @e2e exclude covered by TermTimerService unit tests over the engine stub
 
 #### Scenario: Completing the term cancels its timers
 
 - **GIVEN** an instance with an armed beslistermijn timer
 - **WHEN** the term is marked completed
 - **THEN** every open timer of the instance MUST be cancelled with a recorded reason
-- @e2e exclude covered by TermService unit tests over the engine stub
 
 ### Requirement: REQ-TOT-002 — Opschorting maps onto engine suspend and resume
 
@@ -47,7 +45,6 @@ deadline plus C days.
 - **WHEN** both the case data and the engine mapping are computed
 - **THEN** `endDateCurrent` MUST be 3 August
 - **AND** the engine resume MUST have been called so its re-projection lands on the same date
-- @e2e exclude covered by the opschorting fixture-pair unit test
 
 #### Scenario: The hersteltermijn itself is watched
 
@@ -98,7 +95,6 @@ ignored.
 - **GIVEN** an instance that recorded rungs 14, 7 and 2 and is extended to nine days from today
 - **WHEN** the extension is stored
 - **THEN** `notificatiesVerstuurd` MUST keep 14 and drop 7 and 2, so the handler is told again a week before the new end
-- @e2e exclude covered by DeadlineExtensionLimitTest
 
 ### Requirement: REQ-TOT-004 — No dossiq TimedJob computes deadline thresholds
 
@@ -113,14 +109,12 @@ allowlist SHALL shrink to empty as phases 2 to 4 land.
 - **GIVEN** the dossiq source tree
 - **WHEN** the structural test runs
 - **THEN** `DailyDeadlineScanJob` MUST NOT exist and MUST NOT be registered in info.xml
-- @e2e exclude covered by the architecture unit test
 
 #### Scenario: A new threshold-computing job is refused
 
 - **GIVEN** a TimedJob source containing deadline-threshold computation and no allowlist entry
 - **WHEN** the structural test runs
 - **THEN** it MUST fail naming the file and instructing the author to arm a FlowTimer
-- @e2e exclude covered by the architecture unit test's self-check fixtures
 
 ### Requirement: REQ-TOT-007 — Days between two dates are counted in one place
 
@@ -140,21 +134,18 @@ knows no procedure and no case type.
 - **WHEN** the days left are asked with `signed(from: today, to: deadline)`
 - **THEN** the answer MUST be -3
 - **AND** `between()` for the same two moments MUST answer 3
-- @e2e exclude covered by DayCountTest
 
 #### Scenario: A new ad hoc day count is refused
 
 - **GIVEN** a file under `lib/` that calls `->diff(` and is not on the allowlist
 - **WHEN** the structural test runs
 - **THEN** it MUST fail naming the file and pointing the author at `DayCount`
-- @e2e exclude covered by the architecture unit test DayCountIsTheOnlyDiffTest
 
 #### Scenario: Moving a count changes no number
 
 - **GIVEN** a deadline countdown that counted days itself (the throughput dashboard, a stalled milestone)
 - **WHEN** it asks `DayCount` instead
 - **THEN** every count its characterisation test pinned beforehand MUST be unchanged
-- @e2e exclude covered by CaseEnricherTest and MilestoneServiceStalledTest
 
 ### Requirement: REQ-TOT-005 — Dwangsom accrual is a derivation, settled at decision time
 
@@ -170,14 +161,12 @@ equals N applications of the legacy daily step.
 - **GIVEN** a lopend berekening whose startDate lies 5 days in the past
 - **WHEN** `accrueThrough()` runs once
 - **THEN** `currentDag` MUST be 5 and `cumulativeAmount` MUST equal five daily tier-1 tariffs
-- @e2e exclude covered by the dwangsom fixture-pair unit test
 
 #### Scenario: The decision settles the exact amount
 
 - **GIVEN** a lopend berekening that no fire has synced for days
 - **WHEN** the beschikking stops it
 - **THEN** `definitiveAmount` MUST reflect the accrual through the stop moment, not the last sync
-- @e2e exclude covered by DwangsomCalculationService unit tests
 
 ### Requirement: REQ-TOT-006 — In-flight terms are migrated onto timers exactly once
 
@@ -193,11 +182,9 @@ by the `notificatiesVerstuurd` dedup.
 - **GIVEN** an in-flight instance extended to a later `endDateCurrent`
 - **WHEN** the repair step runs
 - **THEN** the armed timer's SLA MUST span start to the CURRENT deadline
-- @e2e exclude covered by ArmTermijnEngineTimers unit tests
 
 #### Scenario: Running the step twice arms nothing new
 
 - **GIVEN** instances already carrying `engineTimerId`
 - **WHEN** the repair step runs again
 - **THEN** no timer MUST be armed
-- @e2e exclude covered by ArmTermijnEngineTimers unit tests

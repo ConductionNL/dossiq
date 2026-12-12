@@ -10,7 +10,6 @@ The case detail page MUST place filinq's `filinq-merge-to-pdf` leaf as a grid
 panel with its own layout cell, MUST NOT gate it on `requiredApp`, and MUST
 NOT merge documents itself.
 
-@e2e exclude The panel's content is filinq's leaf, registered only when filinq with ConductionNL/filinq#1251 is installed; a dossiq-only e2e run cannot mount it. The dossiq side is a manifest placement, asserted in tests/vitest/siblingLeavesOnTheCase.spec.js.
 
 #### Scenario: A handler merges a case's documents into one PDF
 - **GIVEN** filinq is installed and a case holds three documents
