@@ -35,6 +35,8 @@
  * written and tagged against the scenarios and runs in the nightly.
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './base-url.ts'
 import { openCaseTab } from './helpers/case-panels.ts'
@@ -83,6 +85,28 @@ let token = ''
  */
 function targetUrl(): string {
 	return `${BASE_URL}${OR}/objects/${REGISTER}/${TARGET_SCHEMA}/${objectUuid}`
+}
+
+/**
+ * Open the Referenced by tab of the object page that is loaded. OpenRegister
+ * greets a fresh instance with its setup wizard and, a moment later, its
+ * support dialog; either one's mask swallows the click on the tab, and
+ * neither is what these tests are about, so whichever is open is closed and
+ * the click is tried again until it lands.
+ *
+ * @param page The page showing an OpenRegister object.
+ */
+async function openReferencedBy(page: Page): Promise<void> {
+	await expect(async () => {
+		for (const id of ['cn-wizard-dialog', 'cn-support-dialog']) {
+			const modal = page.locator(`[data-testid-modal="${id}"]`)
+			if (await modal.isVisible().catch(() => false)) {
+				await page.keyboard.press('Escape')
+				await modal.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+			}
+		}
+		await page.getByRole('tab', { name: /^Referenced by/ }).click({ timeout: 3000 })
+	}).toPass({ timeout: 60_000 })
 }
 
 test.describe('Objects as the hinge between cases', () => {
@@ -250,6 +274,50 @@ test.describe('Objects as the hinge between cases', () => {
 	 * so with the beforeAll link it carries three, and each row must read the
 	 * title of its case (the caseObject name written by its first save).
 	 */
+	/**
+	 * The reverse view as a handler reads it, for a link that was created and
+	 * never edited: its own object, its own case and one caseObject row, all
+	 * seeded here so no other test can have touched them. The row must carry
+	 * the case's title already, which only a name written by the creating save
+	 * can give (a later save, or a calculation hydrated after the read, would
+	 * leave it untitled or named by the object identification).
+	 */
+	// @e2e case-management::the-first-save-names-the-record
+	test('a link never edited since its creation already reads its case title on the object', async ({
+		request,
+		page,
+	}) => {
+		const caseType = await ensureCaseType(request, token)
+		const object = objectId(
+			await createObject(request, token, TARGET_SCHEMA, {
+				name: `${RUN_PREFIX} Pand Molenweg 8`,
+				caseType: caseType.id,
+				status: 'draft',
+			}),
+		)
+		const title = `${RUN_PREFIX} Sloopmelding Molenweg`
+		const freshCase = objectId(await seedCase(request, token, { title, caseType: caseType.id }))
+		const link = await createObject(request, token, 'caseObject', {
+			case: freshCase,
+			objectType: 'pand',
+			objectIdentification: '0363010000000008',
+			objectUrl: `${BASE_URL}${OR}/objects/${REGISTER}/${TARGET_SCHEMA}/${object}`,
+		})
+		// Never edited: nothing below writes the link again before it is read.
+		expect(objectId(link)).toBeTruthy()
+
+		await page.goto(`/index.php/apps/openregister/objects/${REGISTER}/${TARGET_SCHEMA}/${object}`, PAGE_LOAD)
+		await openReferencedBy(page)
+		const group = page.locator('.referenced-by-tab .referenced-by-tab__group').filter({
+			has: page.locator('.referenced-by-tab__heading', { hasText: /case object/i }),
+		})
+		await expect(group.locator('.referenced-by-tab__count'), 'one record points at the object').toHaveText('1', PAGE_LOAD)
+		await expect(group.getByText(title, { exact: true }), 'the never-edited record carries its case title').toBeVisible()
+		// Not the fallbacks: the identification or the object type would mean
+		// the title was not there at the first save.
+		await expect(group.getByText('0363010000000008', { exact: true })).toHaveCount(0)
+	})
+
 	// @e2e case-management::a-building-with-three-cases-on-it
 	test('the building\'s Referenced by tab lists its three cases by title', async ({
 		request,
@@ -273,14 +341,7 @@ test.describe('Objects as the hinge between cases', () => {
 			`/index.php/apps/openregister/objects/${REGISTER}/${TARGET_SCHEMA}/${objectUuid}`,
 			PAGE_LOAD,
 		)
-		// OpenRegister greets a fresh instance with its setup wizard, which
-		// covers the page; it is not what this test is about, so it is closed.
-		const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
-		if (await wizard.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) {
-			await page.keyboard.press('Escape')
-			await expect(wizard).toBeHidden()
-		}
-		await page.getByRole('tab', { name: /^Referenced by/ }).click(PAGE_LOAD)
+		await openReferencedBy(page)
 		const tab = page.locator('.referenced-by-tab')
 		const group = tab.locator('.referenced-by-tab__group').filter({
 			has: page.locator('.referenced-by-tab__heading', { hasText: /case object/i }),
