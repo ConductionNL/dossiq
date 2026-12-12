@@ -17,11 +17,10 @@ Dossiq is a case management (zaakgericht werken) app for Nextcloud built by Cond
 
 ## Requirements
 
-### Requirement 1: App MUST be a valid Nextcloud app with proper metadata
+### Requirement: 1 App MUST be a valid Nextcloud app with proper metadata
 The Dossiq app MUST be installable as a standard Nextcloud app with proper `info.xml` metadata, PHP namespace, and dependency declarations.
 
 #### Scenario 1.1: App registration in Nextcloud app list
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the Dossiq app directory exists in `apps-extra/dossiq/`
 - WHEN Nextcloud scans for available apps
 - THEN the app MUST appear in the apps list with id `dossiq`, name "Dossiq" (with translations for en/nl), and namespace `OCA\Dossiq`
@@ -29,6 +28,7 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 - AND `info.xml` MUST declare PHP 8.1+ as minimum requirement
 
 #### Scenario 1.2: App enable with OpenRegister dependency
+@e2e exclude repair step: runs during occ app:enable, not from a page; asserted in PHPUnit
 - GIVEN Nextcloud is running and OpenRegister is installed and enabled
 - WHEN an admin enables the Dossiq app via `php occ app:enable dossiq`
 - THEN the app MUST activate without errors
@@ -44,7 +44,7 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 - AND the button MUST only be visible to admin users (checked via `settingsStore.getIsAdmin`)
 
 #### Scenario 1.4: App categories and license
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `info.xml` file
 - WHEN the Nextcloud app store reads the metadata
 - THEN the app MUST be categorized under "organization", "tools", and "workflow"
@@ -52,14 +52,14 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 - AND PHP file headers MUST declare EUPL-1.2
 
 #### Scenario 1.5: Application class bootstrap
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `Application` class at `lib/AppInfo/Application.php`
 - WHEN the app boots
 - THEN `register()` MUST register the `DeepLinkRegistrationListener` for `DeepLinkRegistrationEvent`
 - AND `register()` MUST register `ZgwAuthMiddleware` as middleware
 - AND `APP_ID` MUST be the constant `'dossiq'`
 
-### Requirement 2: App MUST provide a single-page application entry point
+### Requirement: 2 App MUST provide a single-page application entry point
 The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#content` element.
 
 #### Scenario 2.1: DashboardController serves HTML
@@ -70,7 +70,7 @@ The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#c
 - AND it MUST call `Util::addStyle('dossiq', 'dossiq-main')` if a separate CSS bundle exists
 
 #### Scenario 2.2: Vue app initialization sequence in main.js
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `src/main.js` entry point
 - WHEN the script executes
 - THEN it MUST import and register `PiniaVuePlugin` before creating the Vue instance
@@ -95,11 +95,10 @@ The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#c
 - AND it MUST receive `schema`, `visibleColumns`, `searchValue`, `activeFilters`, and `facetData` from the reactive sidebarState
 - AND sidebar events (`@search`, `@columns-change`, `@filter-change`) MUST propagate to the list view via callback functions on sidebarState
 
-### Requirement 3: Vue Router MUST define all application routes
+### Requirement: 3 Vue Router MUST define all application routes
 The app MUST use Vue Router in history mode with routes for all primary views, detail views, and settings.
 
 #### Scenario 3.1: Route definitions
-@e2e exclude a PHP service call with no screen of its own
 - GIVEN the router at `src/router/index.js`
 - WHEN the app initializes
 - THEN the router MUST use history mode with base URL `generateUrl('/apps/dossiq')`
@@ -107,7 +106,6 @@ The app MUST use Vue Router in history mode with routes for all primary views, d
 - AND it MUST include a catch-all route (`*`) that redirects to `/`
 
 #### Scenario 3.2: Route props for detail views
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the CaseDetail route at `/cases/:id`
 - WHEN the route is matched
 - THEN it MUST pass `caseId: route.params.id` as a prop to the CaseDetail component
@@ -115,15 +113,17 @@ The app MUST use Vue Router in history mode with routes for all primary views, d
 - AND the TaskNew route MUST pass `taskId: 'new'` and `caseIdProp: route.query.caseId || null`
 
 #### Scenario 3.3: Route-based code splitting (future)
+@e2e exclude build-time property: a webpack/dev-build behaviour checked on the build output, not in a running page
 - GIVEN the router configuration
 - WHEN the app grows in size
 - THEN routes MAY use dynamic imports (`() => import(...)`) for code splitting
 - AND the Dashboard and CaseList routes SHOULD remain in the main bundle for fast initial load
 
-### Requirement 4: App MUST use webpack build system extending Nextcloud base config
+### Requirement: 4 App MUST use webpack build system extending Nextcloud base config
 The build system MUST extend `@nextcloud/webpack-vue-config` with multiple entry points for the SPA, settings, and dashboard widgets.
 
 #### Scenario 4.1: Build produces all required bundles
+@e2e exclude build-time property: a webpack/dev-build behaviour checked on the build output, not in a running page
 - GIVEN the source files exist in `src/`
 - WHEN `npm run build` is executed
 - THEN it MUST produce `js/dossiq-main.js` for the dashboard SPA
@@ -131,27 +131,27 @@ The build system MUST extend `@nextcloud/webpack-vue-config` with multiple entry
 - AND it MUST produce `js/dossiq-casesOverviewWidget.js`, `js/dossiq-overdueCasesWidget.js`, and `js/dossiq-myTasksWidget.js` for Nextcloud Dashboard widgets
 
 #### Scenario 4.2: Webpack alias configuration for deduplication
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude build-time property: a webpack/dev-build behaviour checked on the build output, not in a running page
 - GIVEN `@conduction/nextcloud-vue` imports `vue`, `pinia`, and `@nextcloud/vue`
 - WHEN webpack resolves these imports
 - THEN `webpack.config.js` MUST configure resolve aliases to ensure a single copy of each shared dependency
 - AND this MUST prevent "multiple Vue instances" errors at runtime
 
 #### Scenario 4.3: Development build with watch mode
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude build-time property: a webpack/dev-build behaviour checked on the build output, not in a running page
 - GIVEN the developer runs `npm run dev`
 - WHEN source files are modified
 - THEN webpack MUST rebuild the affected bundles automatically
 - AND source maps MUST be generated for debugging
 
 #### Scenario 4.4: CSS extraction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude build-time property: a webpack/dev-build behaviour checked on the build output, not in a running page
 - GIVEN Vue components with `<style scoped>` blocks
 - WHEN the production build runs
 - THEN scoped CSS MUST be extracted and bundled correctly
 - AND global styles from `app.css` MUST be included in the main bundle
 
-### Requirement 5: App MUST support multilingual translations (EN/NL minimum)
+### Requirement: 5 App MUST support multilingual translations (EN/NL minimum)
 All user-facing strings MUST be wrapped in translation functions with English as the primary language and Dutch as a required secondary language.
 
 #### Scenario 5.1: English translation rendering
@@ -167,7 +167,7 @@ All user-facing strings MUST be wrapped in translation functions with English as
 - AND form labels MUST show "Titel", "Beschrijving", "Status"
 
 #### Scenario 5.3: Translation function usage in Vue templates
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN any Vue component with user-facing text
 - WHEN the component renders
 - THEN all strings MUST use `t('dossiq', 'key')` for simple strings
@@ -175,19 +175,19 @@ All user-facing strings MUST be wrapped in translation functions with English as
 - AND plural strings MUST use `n('dossiq', '{count} task', '{count} tasks', count)`
 
 #### Scenario 5.4: Translation function usage in PHP
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN any PHP class that returns user-facing messages
 - WHEN the code constructs a response
 - THEN it MUST inject `IL10N $l` via constructor and use `$this->l->t('key')` for translated strings
 
 #### Scenario 5.5: Global mixin registration
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN `src/main.js`
 - WHEN the Vue app is configured
 - THEN `Vue.mixin({ methods: { t, n } })` MUST be called with `t` and `n` imported from `@nextcloud/l10n`
 - AND this MUST make `t()` and `n()` available in all components without explicit import
 
-### Requirement 6: App MUST provide admin settings page
+### Requirement: 6 App MUST provide admin settings page
 The app MUST register an admin settings section for register/schema configuration, case type administration, and ZGW mapping management.
 
 #### Scenario 6.1: Admin settings section registration in info.xml
@@ -216,18 +216,18 @@ The app MUST register an admin settings section for register/schema configuratio
 - AND clicking a case type MUST navigate to `CaseTypeDetail.vue` for editing
 - AND each case type MUST be an OpenRegister object under the `caseType` schema
 
-### Requirement 7: Backend MUST provide settings API endpoint
+### Requirement: 7 Backend MUST provide settings API endpoint
 The backend MUST provide a RESTful settings endpoint for reading and writing app configuration.
 
 #### Scenario 7.1: GET /api/settings returns full configuration
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude HTTP contract: the scenario is an API call and response with no screen of its own; the API check belongs in Newman
 - GIVEN the app is configured with register and schema IDs
 - WHEN a GET request is made to `/apps/dossiq/api/settings`
 - THEN `SettingsController::index()` MUST return a JSON response with keys: `config` (all config keys from `SettingsService::getSettings()`), `openRegisters` (boolean from `isOpenRegisterAvailable()`), `isAdmin` (boolean)
 - AND each config key MUST be one of the keys defined in `SettingsService::CONFIG_KEYS` (register, case_schema, task_schema, status_schema, etc.)
 
 #### Scenario 7.2: POST /api/settings saves configuration
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude HTTP contract: the scenario is an API call and response with no screen of its own; the API check belongs in Newman
 - GIVEN an admin user
 - WHEN a POST request is made to `/apps/dossiq/api/settings` with JSON body containing config keys
 - THEN `SettingsController::create()` MUST call `SettingsService::updateSettings()` to persist the values
@@ -235,23 +235,23 @@ The backend MUST provide a RESTful settings endpoint for reading and writing app
 - AND the response status MUST be 200
 
 #### Scenario 7.3: Settings key completeness
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `SettingsService::CONFIG_KEYS` array
 - WHEN all keys are listed
 - THEN it MUST include at minimum: `register`, `case_schema`, `task_schema`, `status_schema`, `role_schema`, `result_schema`, `decision_schema`, `case_type_schema`, `status_type_schema`, `result_type_schema`, `role_type_schema`, `property_definition_schema`, `document_type_schema`, `decision_type_schema`, `case_property_schema`, `case_document_schema`, `document_schema`, `customer_contact_schema`
 
 #### Scenario 7.4: SLUG_TO_CONFIG_KEY mapping
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `SettingsService::SLUG_TO_CONFIG_KEY` constant
 - WHEN the register is imported and `autoConfigureAfterImport()` runs
 - THEN each schema slug from `dossiq_register.json` MUST have a corresponding entry in this mapping
 - AND the mapping MUST correctly convert slugs like `caseType` to config keys like `case_type_schema`
 
-### Requirement 8: App MUST have repair steps for initialization
+### Requirement: 8 App MUST have repair steps for initialization
 The app MUST include repair steps that run on install and upgrade to configure the data layer.
 
 #### Scenario 8.1: InitializeSettings repair step
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - GIVEN the app is being installed or upgraded
 - WHEN the `InitializeSettings` repair step runs
 - THEN it MUST call `SettingsService::loadConfiguration()` to import `dossiq_register.json`
@@ -259,31 +259,31 @@ The app MUST include repair steps that run on install and upgrade to configure t
 - AND if the import succeeds, it MUST auto-configure all schema IDs via `autoConfigureAfterImport()`
 
 #### Scenario 8.2: LoadDefaultZgwMappings repair step
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - GIVEN the app is being installed for the first time
 - WHEN the `LoadDefaultZgwMappings` repair step runs
 - THEN it MUST seed default ZGW field mappings (e.g., case.title -> zaak.omschrijving)
 - AND these mappings MUST be usable by `ZgwMappingService` for API translation
 
 #### Scenario 8.3: Register configuration JSON structure
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude pure data rule: shape of dossiq_register.json, asserted by reading the file; no page renders it
 - GIVEN the file `lib/Settings/dossiq_register.json`
 - WHEN the register is imported
 - THEN the JSON MUST follow OpenAPI 3.0.0 format with `info.title: "Dossiq"`, `info.version`, and schema definitions
 - AND each schema MUST include `x-schema-org` annotations (e.g., case -> `schema:Project`, task -> `schema:Action`)
 
 #### Scenario 8.4: Version-based import skipping
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - GIVEN the register was previously imported at version 1.0.0
 - WHEN the repair step runs again with the same version
 - THEN `ConfigurationService::importFromApp()` MUST skip the import (no work done)
 - AND the log MUST indicate the import was skipped due to matching version
 
-### Requirement 9: App MUST have a GitHub repository with CI/CD
+### Requirement: 9 App MUST have a GitHub repository with CI/CD
 The app source code MUST be hosted at `ConductionNL/dossiq` on GitHub.
 
 #### Scenario 9.1: Repository exists and is public
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude external system: a property of the GitHub repository, not of the app
 - GIVEN the ConductionNL GitHub organization
 - WHEN checking for the dossiq repository
 - THEN `https://github.com/ConductionNL/dossiq` MUST exist and be public
@@ -291,18 +291,19 @@ The app source code MUST be hosted at `ConductionNL/dossiq` on GitHub.
 - AND the repository URL MUST be referenced in `info.xml`
 
 #### Scenario 9.2: Repository structure
+@e2e exclude code-shape rule: repository layout, asserted by reading the tree, not by any page
 - GIVEN the repository root
 - WHEN listing the contents
 - THEN it MUST contain: `appinfo/info.xml`, `appinfo/routes.php`, `lib/AppInfo/Application.php`, `lib/Controller/DashboardController.php`, `lib/Controller/SettingsController.php`, `lib/Service/SettingsService.php`, `lib/Repair/InitializeSettings.php`, `src/main.js`, `src/App.vue`, `src/router/index.js`, `webpack.config.js`, `package.json`, `composer.json`
 
 #### Scenario 9.3: CI workflow runs quality checks
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude CI property: what the GitHub workflow runs, not app behaviour in a page
 - GIVEN a pull request is opened
 - WHEN the CI workflow runs
 - THEN it MUST execute `composer check:strict` covering PHPCS, PHPMD, Psalm level 4, and PHPStan level 5
 - AND it MUST execute `npm run lint` for ESLint with Nextcloud config
 
-### Requirement 10: Navigation menu MUST show all primary sections
+### Requirement: 10 Navigation menu MUST show all primary sections
 The app navigation MUST include menu items for all primary views and settings using Nextcloud navigation components.
 
 #### Scenario 10.1: Main navigation rendering
@@ -328,10 +329,11 @@ The app navigation MUST include menu items for all primary views and settings us
 - THEN it MUST call `window.open('https://conduction.nl', '_blank')` to open in a new tab
 - AND it MUST NOT use Vue Router navigation
 
-### Requirement 11: App MUST integrate Nextcloud Dashboard widgets
+### Requirement: 11 App MUST integrate Nextcloud Dashboard widgets
 The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a separate entry point.
 
 #### Scenario 11.1: Widget PHP classes
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `lib/Dashboard/` directory
 - WHEN the widgets are registered
 - THEN `CasesOverviewWidget.php` MUST implement `IWidget` showing case statistics
@@ -339,7 +341,7 @@ The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a se
 - AND `MyTasksWidget.php` MUST implement `IWidget` showing the current user's tasks
 
 #### Scenario 11.2: Widget JavaScript entry points
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `src/` directory
 - WHEN webpack builds the app
 - THEN `casesOverviewWidget.js` MUST create and mount `CasesOverviewWidget.vue`
@@ -353,25 +355,25 @@ The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a se
 - AND it MUST fetch its own data via the object store pattern
 - AND clicking items in the widget MUST navigate to the Dossiq app
 
-### Requirement 12: ZGW middleware and deep link registration
+### Requirement: 12 ZGW middleware and deep link registration
 The app MUST register ZGW authentication middleware and deep links for cross-app integration.
 
 #### Scenario 12.1: ZGW auth middleware registration
-@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
+@e2e exclude code-shape rule: asserted by reading source, manifest or build config (info.xml, main.js, webpack.config.js, Application.php), not by any page
 - GIVEN the `Application::register()` method
 - WHEN the app boots
 - THEN `ZgwAuthMiddleware` MUST be registered via `$context->registerMiddleware()`
 - AND it MUST intercept requests to ZGW API controllers (ZrcController, ZtcController, BrcController, DrcController) for token-based authentication
 
 #### Scenario 12.2: Deep link registration listener
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude in-process event listener: DeepLinkRegistrationListener fires inside a PHP request; no page shows the registration itself
 - GIVEN OpenRegister dispatches a `DeepLinkRegistrationEvent`
 - WHEN the event is handled
 - THEN `DeepLinkRegistrationListener` MUST register deep links so OpenRegister can link directly to Dossiq case and task detail views
 - AND the deep links MUST map object types (case, task) to Dossiq routes
 
 #### Scenario 12.3: ZGW exception handling
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude HTTP contract: ZgwAuthMiddleware answers a ZGW API call with 401/403; no screen involved, the API check belongs in Newman
 - GIVEN a ZGW API request with invalid authentication
 - WHEN `ZgwAuthMiddleware` intercepts the request
 - THEN it MUST throw a `ZgwAuthException` with appropriate HTTP status code (401 or 403)
@@ -386,7 +388,7 @@ The app MUST register ZGW authentication middleware and deep links for cross-app
 - NEVER propagate exceptions back to the repair runner — a Dossiq install must succeed even when the import partially fails (per the canonical Repair-step pattern documented in MEMORY.md).
 
 #### Scenario: OpenRegister missing -> graceful warning
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - **GIVEN** the `openregister` app is not installed
 - **WHEN** `InitializeSettings::run()` executes during `occ app:enable dossiq`
 - **THEN** the step SHALL emit a `$output->warning("OpenRegister is not installed...")`
@@ -394,14 +396,14 @@ The app MUST register ZGW authentication middleware and deep links for cross-app
 - **AND** SHALL return without invoking `SettingsService::loadConfiguration()`
 
 #### Scenario: Successful import reports version
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - **GIVEN** OpenRegister is available and `dossiq_register.json` is valid
 - **WHEN** the repair step runs
 - **THEN** `loadConfiguration(force: true)` SHALL be invoked
 - **AND** on `success: true` the step SHALL emit `Dossiq configuration imported successfully (version: <X>)`
 
 #### Scenario: Uncaught throwable does not break the repair runner
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude repair step: runs during occ app:enable / upgrade, not from a page; asserted in PHPUnit
 - **GIVEN** `loadConfiguration()` raises `\Throwable` mid-import
 - **WHEN** `InitializeSettings::run()` runs
 - **THEN** the step SHALL catch the throwable, emit `$output->warning('Could not auto-configure Dossiq: ...')`, log an error, and return — never propagate.
