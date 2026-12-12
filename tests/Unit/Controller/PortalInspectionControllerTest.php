@@ -153,4 +153,27 @@ final class PortalInspectionControllerTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end controller()
+
+	/**
+	 * A task id that is not a string (an array smuggled in the body) reaches the service as an empty id.
+	 *
+	 * @return void
+	 */
+	public function testANonStringTaskIdTravelsAsEmpty(): void {
+		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request->method('getHeader')->willReturn(value: 'jwt-token');
+		$this->request->method('getParam')->willReturnCallback(
+			callback: static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'taskId' => ['task-9'],
+				default => $default,
+			}
+		);
+		$claims = ['sub' => 'sub-42', 'audience' => 'inspector'];
+		$this->verifier->method('verify')->willReturn(value: $claims);
+		$this->runs->expects($this->once())->method('complete')
+			->with($claims, '', [])
+			->willReturn(value: ['status' => 404, 'body' => ['error' => 'not_found']]);
+
+		$this->assertSame(expected: 404, actual: $this->controller()->complete()->getStatus());
+	}//end testANonStringTaskIdTravelsAsEmpty()
 }//end class
