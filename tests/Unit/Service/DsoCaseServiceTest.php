@@ -27,6 +27,7 @@ use OCA\Dossiq\Service\Dso\DsoCaseSteps;
 use OCA\Dossiq\Service\CaseType\CaseTypeReferenceResolver;
 use OCA\Dossiq\Service\Dso\DsoIntakeCasePayload;
 use OCA\Dossiq\Service\Dso\DsoStatusChangeNotifier;
+use OCA\Dossiq\Service\Dso\DsoTriageNotice;
 use OCA\Dossiq\Service\DsoCaseService;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -232,4 +233,54 @@ class DsoCaseServiceTest extends TestCase {
 		$resolver->method('initialStatusOf')->willReturn('c49063df-4484-4bc6-a92f-fe7442b11f9a');
 		return $resolver;
 	}//end caseTypes()
+
+	/**
+	 * A verzoek with an activity no case type answers to tells the triage desk,
+	 * naming the case just made, the verzoek and the unmapped activity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/vth-dso-integration/spec.md
+	 */
+	public function testAnUnmappedActivityIsToldToTheTriageDesk(): void {
+		$savedEntity = $this->createMock(ObjectEntityInterface::class);
+		$savedEntity->method('jsonSerialize')->willReturn(['id' => 'zaak-uuid-9']);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('searchObjects')->willReturn([]);
+		$objectService->method('saveObject')->willReturn($savedEntity);
+
+		$triage = $this->createMock(DsoTriageNotice::class);
+		$triage->expects($this->once())->method('tell')->with('zaak-uuid-9', 'aanvraag-uuid-2', ['kappen']);
+
+		$service = new DsoCaseService(
+			appConfig: $this->appConfig,
+			container: $this->container,
+			steps: new DsoCaseSteps(
+				notifier: new DsoStatusChangeNotifier(eventDispatcher: $this->eventDispatcher),
+				intakeCases: new DsoIntakeCasePayload(
+					caseTypes: $this->caseTypes(),
+					journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class))
+				),
+				journal: new CaseJournal(userSession: $this->createMock(originalClassName: IUserSession::class)),
+				triage: $triage,
+			),
+			logger: $this->logger,
+			objectService: $objectService,
+		);
+
+		$created = $service->createZaakFromVergunningaanvraag(
+			permitApplicationId: 'aanvraag-uuid-2',
+			permitApplication: [
+				'id' => 'aanvraag-uuid-2',
+				'title' => 'Kappen van een boom',
+				'mappedCaseTypes' => ['OMGEVINGSVERGUNNING'],
+				'mappedActivities' => [
+					['activityName' => 'bouwen', 'mapped' => true],
+					['activityName' => 'kappen', 'mapped' => false],
+				],
+			]
+		);
+
+		$this->assertSame('zaak-uuid-9', $created['id']);
+	}//end testAnUnmappedActivityIsToldToTheTriageDesk()
 }//end class
