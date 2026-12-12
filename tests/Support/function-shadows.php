@@ -702,3 +702,19 @@ namespace OCA\Dossiq\Service\Transitions {
 		return FunctionShadow::call('class_exists', $args);
 	}//end class_exists()
 }
+
+namespace OCA\Dossiq\Service\Support {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of random_bytes().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string
+	 */
+	function random_bytes(...$args): string {
+		return FunctionShadow::call('random_bytes', $args);
+	}//end random_bytes()
+}
