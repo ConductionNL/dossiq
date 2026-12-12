@@ -192,8 +192,7 @@
 				"onSuccessRoute": "CaseDetail",
 				"successMessage": "Case created.",
 				"props": {
-					"assignee": "@me",
-					"confidentiality": "vertrouwelijk"
+					"assignee": "@me"
 				}
 			}
 		},
@@ -10254,8 +10253,7 @@
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
-							"assignee": "@me",
-							"confidentiality": "vertrouwelijk"
+							"assignee": "@me"
 						}
 					}
 				],
