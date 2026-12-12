@@ -119,4 +119,16 @@ class RegistryPropertySourceTest extends TestCase {
 
 		self::assertNull($this->source(resolver: $resolver)->record(provider: 'kvk', identifier: '68750110'));
 	}//end testAFailingResolveIsNoRecord()
+
+	/**
+	 * An answer that cannot be read as a record (no toArray()) is no record.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithoutARecordShapeIsNoRecord(): void {
+		$resolver = $this->createMock(\OCA\Integriq\PropertySource\PropertySourceResolverInterface::class);
+		$resolver->method('resolve')->willReturn(new \stdClass());
+
+		self::assertNull($this->source(resolver: $resolver)->record(provider: 'kvk', identifier: '68750110'));
+	}//end testAnAnswerWithoutARecordShapeIsNoRecord()
 }//end class
