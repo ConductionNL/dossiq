@@ -49,6 +49,13 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		'ct-2' => [
 			['id' => 's-9', 'name' => 'Ontvangen', 'caseType' => 'ct-2'],
 		],
+		'ct-blank' => [
+			['id' => 's-b', 'name' => '', 'caseType' => 'ct-blank'],
+		],
+		'ct-noid' => [
+			['name' => 'Afgerond', 'caseType' => 'ct-noid'],
+			['id' => 's-a', 'name' => 'Afgerond', 'caseType' => 'ct-noid'],
+		],
 	];
 
 	/**
@@ -216,4 +223,33 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$this->listener(broken: true)->handle($broken);
 		$this->assertFalse(condition: $broken->isPropagationStopped());
 	}//end testOtherSchemasAndAnUnreadableStoreNeverBlock()
+
+	/**
+	 * A status without a name is not compared at all: a blank name never
+	 * clashes with a sibling whose name is blank too.
+	 *
+	 * @return void
+	 */
+	public function testABlankNameIsNeverCompared(): void {
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => '   ', 'caseType' => 'ct-blank']));
+		$this->listener()->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [], actual: $event->getErrors());
+	}//end testABlankNameIsNeverCompared()
+
+	/**
+	 * A status without an id has no stored row of its own: a stored row that
+	 * lacks an id too is not mistaken for it, so a sibling's name still clashes.
+	 *
+	 * @return void
+	 */
+	public function testAStatusWithoutAnIdDoesNotKeepAnIdlessRowsName(): void {
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: '', payload: ['name' => 'Afgerond', 'caseType' => 'ct-noid']));
+		$this->listener()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [StatusTypeUniqueNameListener::ERROR_CODE], actual: $event->getErrors()['codes']);
+	}//end testAStatusWithoutAnIdDoesNotKeepAnIdlessRowsName()
 }//end class
+
