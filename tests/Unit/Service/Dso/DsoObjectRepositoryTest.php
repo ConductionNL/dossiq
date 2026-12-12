@@ -128,6 +128,14 @@ class DsoObjectRepositoryTest extends TestCase {
 		$this->assertSame(['find', 's-1', 'dossiq', 'sv'], $store->calls[0]);
 	}//end testAConfiguredCollaborationSchemaIsUsed()
 
+	public function testWithoutAStoreThereIsNoCollaborationRequestAndNothingIsLogged(): void {
+		$this->settings->method('getObjectService')->willReturn(null);
+		$this->settings->expects($this->never())->method('getConfigValue');
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertNull($this->repository()->findSamenwerkverzoek('s-1'));
+	}//end testWithoutAStoreThereIsNoCollaborationRequestAndNothingIsLogged()
+
 	public function testAFailingCollaborationReadIsLoggedAndAnswersNothing(): void {
 		$this->store(['s-1@samenwerkverzoek' => new RuntimeException('down')], [], ['register' => 'dossiq']);
 		$this->logger->expects($this->once())->method('warning')->with('Dossiq DsoObjectRepository: could not load samenwerkverzoek s-1: down');
