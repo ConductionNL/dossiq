@@ -122,6 +122,7 @@ test.describe('The New case dialog offers a case type only inside its validity w
 	// @e2e case-types::ct-03c-case-type-not-yet-valid
 	// @e2e case-management::cm-01e-cannot-create-case-with-expired-case-type
 	// @e2e case-management::cm-01f-cannot-create-case-with-case-type-not-yet-valid
+	// @e2e case-management::cm-20d-case-type-must-be-within-validity-window
 	test('a type whose window ended or has not started is not offered; one without dates is', async ({ page }) => {
 		const expired = await seedType('Bouwvergunning verlopen', { validFrom: day(-400), validUntil: day(-1) })
 		const future = await seedType('Nieuwe subsidie', { validFrom: day(1) })
