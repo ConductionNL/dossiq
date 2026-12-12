@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Dossiq\Tests\Support\InMemoryEventDispatcher;
 use OCA\Dossiq\Disclosure\DisclosureSources;
 use OCA\Integriq\Event\DocumentFetchRequestedEvent;
@@ -250,4 +251,69 @@ class DisclosureSourcesTest extends TestCase {
 		self::assertNull($this->sources()->fetchMicrosoft365(handle: '', userId: 'pjansen'));
 		self::assertSame([], $this->dispatcher->dispatched);
 	}//end testAFetchWithoutAHandleAsksNothing()
+
+	/**
+	 * Hide one integriq command from the fleet class lookup for the duration of a body.
+	 *
+	 * @param string   $relative The command, relative to integriq's namespace.
+	 * @param callable $body     What to run while it is hidden.
+	 *
+	 * @return void
+	 */
+	private function withoutIntegriqCommand(string $relative, callable $body): void {
+		$hidden = static fn (string $class): bool => str_ends_with(ltrim($class, '\\'), '\\'.$relative);
+		try {
+			FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($hidden($class) === true ? false : \class_exists($class, $autoload)));
+			FunctionShadow::override('interface_exists', static fn (string $class, bool $autoload = true): bool => ($hidden($class) === true ? false : \interface_exists($class, $autoload)));
+			$body();
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end withoutIntegriqCommand()
+
+	/**
+	 * An installed integriq without the search command is listed and refused as not offering search,
+	 * and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testAnIntegriqWithoutTheSearchCommandIsNotOffered(): void {
+		$this->withoutIntegriqCommand(
+			relative: DisclosureSources::SEARCH_EVENT,
+			body: function (): void {
+				$sources = $this->byId();
+				self::assertFalse($sources['microsoft365']['available']);
+				self::assertSame('search-not-offered', $sources['microsoft365']['reason']);
+
+				$answer = $this->sources()->searchMicrosoft365(terms: 'x', from: null, to: null, userId: 'pjansen');
+				self::assertSame('search-not-offered', $answer['refusal']);
+				self::assertNull($this->sources()->fetchMicrosoft365(handle: 'driveItem:d:1', userId: 'pjansen'));
+			}
+		);
+
+		self::assertSame([], $this->dispatcher->dispatched);
+	}//end testAnIntegriqWithoutTheSearchCommandIsNotOffered()
+
+	/**
+	 * An integriq that offers search but not the fetch command answers no file, and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testAnIntegriqWithoutTheFetchCommandFetchesNothing(): void {
+		$this->dispatcher->addListener(
+			DocumentFetchRequestedEvent::class,
+			static function (DocumentFetchRequestedEvent $event): void {
+				$event->setResult(['fileName' => 'raadsvoorstel.docx', 'content' => 'voorstel']);
+			}
+		);
+
+		$this->withoutIntegriqCommand(
+			relative: DisclosureSources::FETCH_EVENT,
+			body: function (): void {
+				self::assertNull($this->sources()->fetchMicrosoft365(handle: 'driveItem:d:1', userId: 'pjansen'));
+			}
+		);
+
+		self::assertSame([], $this->dispatcher->dispatched);
+	}//end testAnIntegriqWithoutTheFetchCommandFetchesNothing()
 }//end class
