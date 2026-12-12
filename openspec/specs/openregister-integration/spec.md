@@ -544,8 +544,6 @@ All create, update, and delete operations on Dossiq objects MUST be captured in 
 - THEN the audit trail MUST record: action "status_changed", entity type "task", old value "active", new value "completed", user, and timestamp
 
 #### Scenario: Audit trail is displayed on case detail
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
-
 - GIVEN case #2024-042 has 15 audit events
 - WHEN the user views the Activity Timeline section on the case detail
 - THEN the events MUST be displayed in reverse chronological order
