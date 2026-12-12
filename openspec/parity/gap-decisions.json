@@ -331,7 +331,7 @@
     "row": "7.5",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Controller/WOOAssessmentController.php; lib/Review/DocumentAssessments.php; src/views/doorlooptijd/widgets/DtWooWidget.vue. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Controller/AssessedCaseController.php; lib/Review/DocumentAssessments.php; src/views/doorlooptijd/widgets/DtWooWidget.vue. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },

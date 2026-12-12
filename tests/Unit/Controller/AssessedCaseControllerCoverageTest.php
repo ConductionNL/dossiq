@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOOAssessmentController sign-in and reviewed-span tests.
+ * AssessedCaseController sign-in and reviewed-span tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -30,7 +30,7 @@ use OCA\Dossiq\Controller\Support\DecisionAssembly;
 use OCA\Dossiq\Controller\Support\PublicationActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -42,9 +42,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * Signed out, extending and deciding are refused; a reviewer's edited spans reach the review.
  *
- * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Controller\AssessedCaseController
  */
-class WOOAssessmentControllerCoverageTest extends TestCase {
+class AssessedCaseControllerCoverageTest extends TestCase {
 
 	/**
 	 * The redaction acts.
@@ -59,9 +59,9 @@ class WOOAssessmentControllerCoverageTest extends TestCase {
 	 * @param IUser|null           $user   The signed-in user.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function controller(?IUser $user, array $params = []): WOOAssessmentController {
+	private function controller(?IUser $user, array $params = []): AssessedCaseController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$request = $this->createMock(originalClassName: IRequest::class);
@@ -70,7 +70,7 @@ class WOOAssessmentControllerCoverageTest extends TestCase {
 		);
 		$this->redactions = $this->createMock(originalClassName: RedactionAssistActs::class);
 
-		return new WOOAssessmentController(
+		return new AssessedCaseController(
 			appName: 'dossiq',
 			request: $request,
 			userSession: $session,

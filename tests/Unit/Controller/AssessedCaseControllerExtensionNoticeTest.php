@@ -3,7 +3,7 @@
 /**
  * Extending a Woo term tells the requester, with the reason and the new end date.
  *
- * Driven through WOOAssessmentController::extendDeadline(), which tells the
+ * Driven through AssessedCaseController::extendDeadline(), which tells the
  * requester once the extension stands, over the real CaseTypeTerm and term engine (DeadlineExtensionService over
  * CaseDeadlineMirror and the seeded Woo definition), the real
  * ExtensionNotice, TermNotificationService and RequesterNoticeSender, and
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Service\Term\TermNoticeSources;
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\PublicationActs;
@@ -64,7 +64,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Controller\AssessedCaseController
  * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @covers \OCA\Dossiq\Service\Term\ExtensionNotice
  * @covers \OCA\Dossiq\Service\Term\TermNoticeSources
@@ -119,7 +119,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
  */
-class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
+class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
 	use MakesRealTermNoticeSender;
 
@@ -164,9 +164,9 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 	 *
 	 * @param string $reason The reason the handler gives.
 	 *
-	 * @return WOOAssessmentController The controller.
+	 * @return AssessedCaseController The controller.
 	 */
-	private function controller(string $reason, bool $engineTells = false): WOOAssessmentController {
+	private function controller(string $reason, bool $engineTells = false): AssessedCaseController {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getOpenRegisterClass')->willReturn(null);
@@ -321,10 +321,10 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $c The collaborators by their former constructor names.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function wire(array $c): WOOAssessmentController {
-		return new WOOAssessmentController(
+	private function wire(array $c): AssessedCaseController {
+		return new AssessedCaseController(
 			appName: $c['appName'],
 			request: $c['request'],
 			userSession: $c['userSession'],

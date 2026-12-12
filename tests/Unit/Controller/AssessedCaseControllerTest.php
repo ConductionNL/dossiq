@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOOAssessmentController Unit Tests
+ * AssessedCaseController Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Controller
@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\PublicationActs;
@@ -54,9 +54,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Unit tests for WOOAssessmentController.
+ * Unit tests for AssessedCaseController.
  *
- * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
@@ -80,7 +80,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Assessment\AssessmentRecords
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
-class WOOAssessmentControllerTest extends TestCase {
+class AssessedCaseControllerTest extends TestCase {
 
 	/**
 	 * @var DocumentAssessments|\PHPUnit\Framework\MockObject\MockObject
@@ -128,9 +128,9 @@ class WOOAssessmentControllerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var WOOAssessmentController
+	 * @var AssessedCaseController
 	 */
-	private WOOAssessmentController $controller;
+	private AssessedCaseController $controller;
 
 	/**
 	 * @var CaseAccessQuestionInterface
@@ -156,7 +156,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		// Per-case authorization is OpenRegister's answer (case-access-declared-not-guarded).
 		// The tests here sign in as an admin, whom the case's block admits, or as
 		// an outsider, whom it does not; the double answers that. The non-admin BAD paths are
-		// covered by WOOAssessmentControllerAuthorizationTest.
+		// covered by AssessedCaseControllerAuthorizationTest.
 		$this->caseAccessGuard = $this->createStub(CaseAccessQuestionInterface::class);
 		$admin = fn (string $caseId, IUser $user): bool => ($this->groupManager->isAdmin($user->getUID()) === true);
 		$this->caseAccessGuard->method('allowsRead')->willReturnCallback($admin);
@@ -266,9 +266,9 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @param RefusalGroundStore $grounds The grounds store.
 	 *
-	 * @return WOOAssessmentController The controller, signed in as an admin.
+	 * @return AssessedCaseController The controller, signed in as an admin.
 	 */
-	private function controllerOverTheRealList(RefusalGroundStore $grounds): WOOAssessmentController {
+	private function controllerOverTheRealList(RefusalGroundStore $grounds): AssessedCaseController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('j.dejong');
 		$this->userSession->method('getUser')->willReturn($user);
@@ -1193,10 +1193,10 @@ class WOOAssessmentControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $c The collaborators by their former constructor names.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function wire(array $c): WOOAssessmentController {
-		return new WOOAssessmentController(
+	private function wire(array $c): AssessedCaseController {
+		return new AssessedCaseController(
 			appName: $c['appName'],
 			request: $c['request'],
 			userSession: $c['userSession'],

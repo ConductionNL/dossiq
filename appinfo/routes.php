@@ -920,14 +920,14 @@ $extra = [
     // Which documents of a case still wait for an assessment, with titles (document-assessment REQ-DAS-001). Generic: any case type.
     ['name' => 'documentAssessment#outstanding', 'url' => '/api/cases/{id}/document-assessments/outstanding', 'verb' => 'GET'],
     ['name' => 'documentAssessment#index', 'url' => '/api/cases/{id}/document-assessments', 'verb' => 'GET'],
-    ['name' => 'wOOAssessment#bulkAssess',      'url' => '/api/cases/{id}/woo/assessment',     'verb' => 'POST'],
-    ['name' => 'wOOAssessment#extendDeadline',  'url' => '/api/cases/{id}/woo/extend-deadline','verb' => 'POST'],
-    ['name' => 'wOOAssessment#createDecision',  'url' => '/api/cases/{id}/woo/decision',       'verb' => 'POST'],
+    ['name' => 'assessedCase#bulkAssess',      'url' => '/api/cases/{id}/woo/assessment',     'verb' => 'POST'],
+    ['name' => 'assessedCase#extendDeadline',  'url' => '/api/cases/{id}/woo/extend-deadline','verb' => 'POST'],
+    ['name' => 'assessedCase#createDecision',  'url' => '/api/cases/{id}/woo/decision',       'verb' => 'POST'],
     // The letter a case type declares for a purpose (documentDrafts.<purpose>): the decision dialog's letter row.
     ['name' => 'caseLetter#show',  'url' => '/api/cases/{id}/letters/{purpose}', 'verb' => 'GET'],
     ['name' => 'caseLetter#draft', 'url' => '/api/cases/{id}/letters/{purpose}', 'verb' => 'POST'],
-    ['name' => 'wOOAssessment#publishDecision', 'url' => '/api/cases/{id}/woo/publish',        'verb' => 'POST'],
-    ['name' => 'wOOAssessment#withdrawPublication', 'url' => '/api/cases/{id}/woo/withdraw',   'verb' => 'POST'],
+    ['name' => 'assessedCase#publishDecision', 'url' => '/api/cases/{id}/woo/publish',        'verb' => 'POST'],
+    ['name' => 'assessedCase#withdrawPublication', 'url' => '/api/cases/{id}/woo/withdraw',   'verb' => 'POST'],
     // Lodge a remedy (bezwaar, ...) against a decided case; the case type's remedy declaration names the case type it opens (woo-case-screens-and-objections REQ-RML-001, generic per decision 182).
     ['name' => 'remedy#lodge', 'url' => '/api/cases/{id}/remedy', 'verb' => 'POST'],
     // Woo review reports (woo-review-reports): opt-in per organisation, the reader check is in the body.
@@ -1001,13 +1001,13 @@ $extra = [
         // always human-reviewed (proposeRedaction → reviewRedactionProposal) before
         // any hand-off to the unchanged Docudesk/manual redaction pipeline.
     [
-        'name'         => 'wOOAssessment#proposeRedaction',
+        'name'         => 'assessedCase#proposeRedaction',
         'url'          => '/api/cases/{id}/woo/documents/{documentRef}/redaction-proposal',
         'verb'         => 'POST',
         'requirements' => ['documentRef' => '[^/]+'],
     ],
     [
-        'name'         => 'wOOAssessment#reviewRedactionProposal',
+        'name'         => 'assessedCase#reviewRedactionProposal',
         'url'          => '/api/cases/{id}/woo/documents/{documentRef}/redaction-proposal/review',
         'verb'         => 'POST',
         'requirements' => ['documentRef' => '[^/]+'],

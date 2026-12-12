@@ -35,7 +35,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Controller\DeadlineReportingController;
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\PublicationActs;
@@ -83,7 +83,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\TermCaseTypeResolver
  * @uses \OCA\Dossiq\Service\Term\TermOutcome
  * @uses \OCA\Dossiq\Controller\DeadlineReportingController
- * @uses \OCA\Dossiq\Controller\WOOAssessmentController
+ * @uses \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Service\DeadlineExtensionService
@@ -374,9 +374,9 @@ class StatutoryTermParityTest extends TestCase {
 	 * The Woo numbers come from the term definition, as configuration: 28 days,
 	 * an extension capacity of 14.
 	 *
-	 * @return WOOAssessmentController The controller, asked with a reason.
+	 * @return AssessedCaseController The controller, asked with a reason.
 	 */
-	private function extendController(): WOOAssessmentController {
+	private function extendController(): AssessedCaseController {
 		$definitions = $this->createMock(TermDefinitions::class);
 		$definitions->method('activeFor')->willReturn(
 			['standardDurationDays' => 28, 'extensionCapacity' => 14, 'countExtensions' => 1]
@@ -528,10 +528,10 @@ class StatutoryTermParityTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $c The collaborators by their former constructor names.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function wire(array $c): WOOAssessmentController {
-		return new WOOAssessmentController(
+	private function wire(array $c): AssessedCaseController {
+		return new AssessedCaseController(
 			appName: $c['appName'],
 			request: $c['request'],
 			userSession: $c['userSession'],

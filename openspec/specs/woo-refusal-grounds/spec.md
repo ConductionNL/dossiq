@@ -87,7 +87,7 @@ SHALL NOT fall back to a constant.
 - **THEN** the assessment SHALL be stored
 
 #### Scenario: An old code that no longer exists is refused
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testAnOldCodeThatNoLongerExistsIsRefused` and `AssessedCaseControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
 - **GIVEN** the settled list does not contain the code 5.2.5
 - **WHEN** a handler assesses a document with ground 5.2.5
 - **THEN** the assessment SHALL be refused, naming the unknown ground

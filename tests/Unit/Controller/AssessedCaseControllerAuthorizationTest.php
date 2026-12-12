@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WOOAssessmentController authorization tests.
+ * AssessedCaseController authorization tests.
  *
  * The previous guard read:
  *
@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\WOOAssessmentController;
+use OCA\Dossiq\Controller\AssessedCaseController;
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
 use OCA\Dossiq\Controller\Support\RedactionAssistActs;
 use OCA\Dossiq\Controller\Support\PublicationActs;
@@ -82,9 +82,9 @@ interface WooCaseObjectServiceStub {
 }//end interface
 
 /**
- * Unit tests for WOOAssessmentController per-case authorization.
+ * Unit tests for AssessedCaseController per-case authorization.
  *
- * @covers \OCA\Dossiq\Controller\WOOAssessmentController
+ * @covers \OCA\Dossiq\Controller\AssessedCaseController
  * @uses \OCA\Dossiq\Controller\Support\AssessmentActs
  * @uses \OCA\Dossiq\Controller\Support\CaseChangeGate
  * @uses \OCA\Dossiq\Controller\Support\DecisionAssembly
@@ -96,7 +96,7 @@ interface WooCaseObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class WOOAssessmentControllerAuthorizationTest extends TestCase {
+class AssessedCaseControllerAuthorizationTest extends TestCase {
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -178,9 +178,9 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	 * @param string $uid The signed-in user id.
 	 * @param bool $isAdmin Whether that user is an admin.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function controllerFor(string $uid, bool $isAdmin = false, string $publicationStatus = 'ready'): WOOAssessmentController {
+	private function controllerFor(string $uid, bool $isAdmin = false, string $publicationStatus = 'ready'): AssessedCaseController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
@@ -421,10 +421,10 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $c The collaborators by their former constructor names.
 	 *
-	 * @return WOOAssessmentController
+	 * @return AssessedCaseController
 	 */
-	private function wire(array $c): WOOAssessmentController {
-		return new WOOAssessmentController(
+	private function wire(array $c): AssessedCaseController {
+		return new AssessedCaseController(
 			appName: $c['appName'],
 			request: $c['request'],
 			userSession: $c['userSession'],

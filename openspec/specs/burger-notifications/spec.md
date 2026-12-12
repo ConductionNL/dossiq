@@ -584,7 +584,7 @@ once per extension.
 - **AND** a planned or internal term extended the same way SHALL tell nobody
 
 #### Scenario: The requester is told once
-@e2e exclude a second send is only visible in the transport; unit over the controller, WOOAssessmentControllerExtensionNoticeTest
+@e2e exclude a second send is only visible in the transport; unit over the controller, AssessedCaseControllerExtensionNoticeTest
 
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term

@@ -181,7 +181,7 @@ MUST play no part in the authorization decision.
 
 #### Scenario: Authenticated non-authorized user is rejected
 
-@e2e exclude Backend authorisation boundary needing a second logged-in session; covered by `WOOAssessmentControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`, which drives the publish and withdraw endpoints named by this requirement.
+@e2e exclude Backend authorisation boundary needing a second logged-in session; covered by `AssessedCaseControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`, which drives the publish and withdraw endpoints named by this requirement.
 
 - **GIVEN** an authenticated user who is not an admin and is not the case
   assignee
@@ -485,7 +485,7 @@ their own check.
 - **GIVEN** a Woo case whose decision is ready and no document assessed as public
 - **WHEN** a Dutch-speaking handler presses "Publish (Woo)" and confirms
 - **THEN** the system MUST answer 409 with the message "Er kan nog niets gepubliceerd worden: geen enkel document is als openbaar beoordeeld."
-@e2e exclude unit over the controller; WOOAssessmentControllerTest::testARefusalIsTranslatedForTheHeaderAction
+@e2e exclude unit over the controller; AssessedCaseControllerTest::testARefusalIsTranslatedForTheHeaderAction
 
 ### Requirement: The publication carries every disclosable file, or is not made (REQ-WPI-010)
 
@@ -501,7 +501,7 @@ Publishing a Woo decision MUST attach the file of every document assessed `openb
 - **AND** it MUST NOT carry the original of either partly public document or the withheld document
 
 #### Scenario: A file that cannot be read stops the publish
-@e2e exclude {asserted in tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php}
+@e2e exclude {asserted in tests/Unit/Disclosure/WooPublicationCarriesItsDocumentsTest.php and tests/Unit/Controller/AssessedCaseControllerTest.php}
 
 - **GIVEN** a document assessed Openbaar whose file cannot be read
 - **WHEN** the handler publishes the decision

@@ -6,7 +6,7 @@
  *
  * The channel order, the refusals and the record are asserted in the unit
  * tests (RequesterNoticeSenderTest, AcknowledgementDutyTest,
- * WOOAssessmentControllerExtensionNoticeTest). What only the real stack can
+ * AssessedCaseControllerExtensionNoticeTest). What only the real stack can
  * show is that the stored case carries the record OpenRegister accepted, that
  * a case with no address never reads the duty as met, and that no public
  * timeline line says a notice went out that did not.

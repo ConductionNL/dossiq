@@ -103,7 +103,7 @@ resolved.
 
 #### Scenario: Authenticated non-assignee is rejected from every WOO mutation endpoint
 
-@e2e exclude Backend authorisation boundary; expressing it in a browser needs a second logged-in session per endpoint. Covered by `WOOAssessmentControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`.
+@e2e exclude Backend authorisation boundary; expressing it in a browser needs a second logged-in session per endpoint. Covered by `AssessedCaseControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **AND** an authenticated non-admin user `mallory`
@@ -113,7 +113,7 @@ resolved.
 
 #### Scenario: Statutory deadline extension is rejected for an unrelated user
 
-@e2e exclude Backend authorisation boundary; covered by `WOOAssessmentControllerAuthorizationTest::testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser`.
+@e2e exclude Backend authorisation boundary; covered by `AssessedCaseControllerAuthorizationTest::testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **AND** an authenticated non-admin user `mallory`
@@ -123,7 +123,7 @@ resolved.
 
 #### Scenario: An absent authorization group does not grant access
 
-@e2e exclude The precondition is the ABSENCE of a Nextcloud group, which a browser test cannot establish without provisioning the instance. Covered by `WOOAssessmentControllerAuthorizationTest::testAbsentAuthorizationGroupDoesNotGrantAccess`.
+@e2e exclude The precondition is the ABSENCE of a Nextcloud group, which a browser test cannot establish without provisioning the instance. Covered by `AssessedCaseControllerAuthorizationTest::testAbsentAuthorizationGroupDoesNotGrantAccess`.
 
 - **GIVEN** the `procest-gebruikers` group does not exist on the instance
 - **AND** an authenticated non-admin user who is not the case assignee
@@ -133,7 +133,7 @@ resolved.
 
 #### Scenario: OpenRegister unavailable denies rather than skips the check
 
-@e2e exclude The precondition is an absent collaborator app; not expressible in a browser against a working instance. Covered by `WOOAssessmentControllerAuthorizationTest::testOpenRegisterUnavailableDeniesRatherThanSkips`.
+@e2e exclude The precondition is an absent collaborator app; not expressible in a browser against a working instance. Covered by `AssessedCaseControllerAuthorizationTest::testOpenRegisterUnavailableDeniesRatherThanSkips`.
 
 - **GIVEN** OpenRegister is not available
 - **WHEN** an authenticated non-admin user calls a WOO case mutation endpoint
@@ -141,7 +141,7 @@ resolved.
 
 #### Scenario: The case assignee is authorized
 
-@e2e exclude Positive arm of the same backend boundary; covered by `WOOAssessmentControllerAuthorizationTest::testCaseAssigneeIsAuthorized`.
+@e2e exclude Positive arm of the same backend boundary; covered by `AssessedCaseControllerAuthorizationTest::testCaseAssigneeIsAuthorized`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **WHEN** `alice` calls a WOO case mutation endpoint for that case

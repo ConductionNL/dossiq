@@ -110,8 +110,8 @@ class OneDateWritePathTest extends TestCase {
 			'Controller/Support/AdviceWrites.php',
 			'Service/AdviceService.php',
 		],
-		'WOOAssessmentController' => [
-			'Controller/WOOAssessmentController.php',
+		'AssessedCaseController' => [
+			'Controller/AssessedCaseController.php',
 			'Service/Term/CaseTypeTerm.php',
 		],
 		'ContactMomentController' => [
