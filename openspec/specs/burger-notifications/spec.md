@@ -651,7 +651,7 @@ of which the case schema declares. The Woo case type SHALL declare `wooRequest.v
 (configuration, decision 182).
 
 #### Scenario: A Woo request from the portal form is confirmed with its start and due date
-- **GIVEN** a case written by `WooRequestIntake::receive()` from the portal form, received Friday 2026-11-27 10:00, its term ending 2026-12-28, the requester's address only in `wooRequest.verzoekerEmail`
+- **GIVEN** a case written by `RequestCaseIntake::receive()` from the portal form, received Friday 2026-11-27 10:00, its term ending 2026-12-28, the requester's address only in `wooRequest.verzoekerEmail`
 - **WHEN** the acknowledgement is sent
 - **THEN** it SHALL go to that address and its text SHALL name the day it was received, the day the term starts and 2026-12-28
 

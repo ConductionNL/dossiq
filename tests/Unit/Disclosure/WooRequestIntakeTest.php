@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob;
 use OCA\Dossiq\Service\Intake\CollectionLinkQueue;
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 /**
  * Runs the intake against an in-memory register holding the seeded type and a C1-shaped dossier.
  *
- * @covers \OCA\Dossiq\Woo\WooRequestIntake
+ * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @covers \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
@@ -88,9 +88,9 @@ class WooRequestIntakeTest extends TestCase {
 	/**
 	 * The service under test.
 	 *
-	 * @var WooRequestIntake
+	 * @var RequestCaseIntake
 	 */
-	private WooRequestIntake $intake;
+	private RequestCaseIntake $intake;
 
 	/**
 	 * Seed the Woo type and one dossier in the exact C1 shape.
@@ -102,7 +102,7 @@ class WooRequestIntakeTest extends TestCase {
 		$this->store = new InMemoryRegister();
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: WooRequestIntake::CASE_TYPE_ID,
+			uuid: RequestCaseIntake::CASE_TYPE_ID,
 			row: ['title' => 'Woo-verzoek', 'identifier' => 'woo-verzoek', 'initialStatus' => 'status-ontvangst']
 		);
 		// The three requester questions the Woo type asks, as
@@ -111,7 +111,7 @@ class WooRequestIntakeTest extends TestCase {
 			$this->store->seed(
 				schema: 'propertyDefinition',
 				uuid: 'definition-' . ($index + 1),
-				row: ['caseType' => WooRequestIntake::CASE_TYPE_ID, 'name' => $name, 'propertyType' => 'string']
+				row: ['caseType' => RequestCaseIntake::CASE_TYPE_ID, 'name' => $name, 'propertyType' => 'string']
 			);
 		}
 
@@ -140,10 +140,10 @@ class WooRequestIntakeTest extends TestCase {
 	 *
 	 * @param object $store The register the intake reads and writes.
 	 *
-	 * @return WooRequestIntake
+	 * @return RequestCaseIntake
 	 */
-	private function intakeOn(object $store, ?IJobList $jobList = null): WooRequestIntake {
-		return new WooRequestIntake(
+	private function intakeOn(object $store, ?IJobList $jobList = null): RequestCaseIntake {
+		return new RequestCaseIntake(
 			settingsService: $this->settingsOn(store: $store),
 			urlGenerator: $this->urls(),
 			logger: $this->createMock(LoggerInterface::class),
@@ -302,7 +302,7 @@ class WooRequestIntakeTest extends TestCase {
 		$result = $this->intake->start($this->request());
 
 		$case = $this->store->row(schema: 'case', uuid: $result['caseId']);
-		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(RequestCaseIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame(self::RESIDENT, $case['portalSubject']);
 		self::assertSame('subject:' . self::RESIDENT, $case['portalParty'], 'the party is the person, typed, never a BSN');
 		self::assertSame('Parkeerbeleid centrum', $case['title']);
@@ -539,7 +539,7 @@ class WooRequestIntakeTest extends TestCase {
 		self::assertCount(2, $objects);
 		foreach ($objects as $object) {
 			self::assertSame($result['caseId'], $object['case']);
-			self::assertSame(WooRequestIntake::OBJECT_TYPE, $object['objectType']);
+			self::assertSame(RequestCaseIntake::OBJECT_TYPE, $object['objectType']);
 		}
 
 		self::assertSame(
@@ -701,7 +701,7 @@ class WooRequestIntakeTest extends TestCase {
 		$result = $this->intake->start($this->request(['origin' => 'pipelinq', 'originReference' => 'pipelinq:ticket:42']));
 
 		$case = $this->store->row(schema: 'case', uuid: $result['caseId']);
-		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $case['caseType']);
+		self::assertSame(RequestCaseIntake::CASE_TYPE_ID, $case['caseType']);
 		self::assertSame(self::RESIDENT, $case['portalSubject']);
 		self::assertSame('other', $case['intakeChannel']);
 		self::assertSame('pipelinq:ticket:42', $case['wooRequest']['originReference']);
@@ -762,7 +762,7 @@ class WooRequestIntakeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheCaseTypeTheIntakeIsUnavailable(): void {
-		unset($this->store->rows['caseType'][WooRequestIntake::CASE_TYPE_ID]);
+		unset($this->store->rows['caseType'][RequestCaseIntake::CASE_TYPE_ID]);
 		$this->expectException(exception: DisclosureRequestRefused::class);
 		$this->expectExceptionMessage(message: DisclosureRequestRefused::UNAVAILABLE);
 		$this->intake->start($this->request());

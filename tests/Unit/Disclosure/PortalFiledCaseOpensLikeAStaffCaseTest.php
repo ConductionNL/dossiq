@@ -10,7 +10,7 @@
  * `ObjectCreatedEvent`, and nothing filled the fields a staff create form
  * fills.
  *
- * Driven through the real caller, `WooRequestIntake::start()`, on a store that
+ * Driven through the real caller, `RequestCaseIntake::start()`, on a store that
  * behaves as OpenRegister does there: it has `runAsSystem()`, it answers the
  * write with an object entity, and it sends no event of its own. The event the
  * intake sends is handed to the real acknowledgement listener, so the test
@@ -40,7 +40,7 @@ use OCA\Dossiq\Service\Intake\SystemCaseStore;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\BackgroundJob\IJobList;
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Dossiq\Service\Intake\CaseOpeningDefaults
  * @covers \OCA\Dossiq\Service\Intake\SystemCaseStore
  *
- * @uses \OCA\Dossiq\Woo\WooRequestIntake
+ * @uses \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
  * @uses \OCA\Dossiq\Service\Intake\WrittenCase
@@ -137,7 +137,7 @@ class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 		parent::setUp();
 		$this->store = new InMemoryRegister();
 		$caseType    = self::shippedWooCaseType();
-		$this->store->seed(schema: 'caseType', uuid: WooRequestIntake::CASE_TYPE_ID, row: $caseType);
+		$this->store->seed(schema: 'caseType', uuid: RequestCaseIntake::CASE_TYPE_ID, row: $caseType);
 	}//end setUp()
 
 	/**
@@ -229,9 +229,9 @@ class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 	 *
 	 * @param bool $withAnnouncer Whether the container handed it an announcer.
 	 *
-	 * @return WooRequestIntake
+	 * @return RequestCaseIntake
 	 */
-	private function intake(bool $withAnnouncer = true): WooRequestIntake {
+	private function intake(bool $withAnnouncer = true): RequestCaseIntake {
 		/** @var SettingsService&MockObject $settings */
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->openRegister());
@@ -280,7 +280,7 @@ class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new WooRequestIntake(
+		return new RequestCaseIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
 			logger: $logger,
@@ -353,7 +353,7 @@ class PortalFiledCaseOpensLikeAStaffCaseTest extends TestCase {
 		$caseType = self::shippedWooCaseType();
 		$caseType['handling']['defaultHandler'] = 'thomas.kuiper';
 		$caseType['confidentiality'] = 'vertrouwelijk';
-		$this->store->seed(schema: 'caseType', uuid: WooRequestIntake::CASE_TYPE_ID, row: $caseType);
+		$this->store->seed(schema: 'caseType', uuid: RequestCaseIntake::CASE_TYPE_ID, row: $caseType);
 
 		$result = $this->intake()->start($this->request());
 		$case   = $this->store->row(schema: 'case', uuid: $result['caseId']);

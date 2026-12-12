@@ -29,7 +29,7 @@
 		{
 			"key": "woo_case_type",
 			"value": "3c0f5a00-0000-4000-a000-00000000a001",
-			"description": "The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID)."
+			"description": "The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID)."
 		},
 		{
 			"key": "user_pass",

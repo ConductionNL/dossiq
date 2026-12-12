@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq Woo request intake
+ * Dossiq request case intake
  *
  * THE ONE PATH A WOO REQUEST IS OPENED BY (hydra woo-citizen-journey, C5). A
  * resident starting a request from their dossier on the portal and a KCC
@@ -21,8 +21,8 @@
  * not exist and one that belongs to someone else give the same refusal, so
  * nobody can probe which ids exist.
  *
- * @category Woo
- * @package  OCA\Dossiq\Woo
+ * @category Intake
+ * @package  OCA\Dossiq\Service\Intake
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -38,7 +38,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Woo;
+namespace OCA\Dossiq\Service\Intake;
 
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
@@ -49,8 +49,6 @@ use OCA\Dossiq\Disclosure\IntakeRegister;
 use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureRequestIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Service\Intake\CollectionCaseLinks;
-use OCA\Dossiq\Service\Intake\SystemCaseStore;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
@@ -60,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-one-service-creates-every-woo-request-req-wri-002
  * @spec openspec/specs/woo-request-intake/spec.md#requirement-dossiq-receives-a-woo-request-in-opencatalogis-shape-req-wto-001
  */
-class WooRequestIntake implements DisclosureRequestIntakeInterface {
+class RequestCaseIntake implements DisclosureRequestIntakeInterface {
 
 	/**
 	 * The case object type of a publication from a dossier.

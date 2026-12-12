@@ -7,7 +7,7 @@
  * request's configuration: its custodians, systems and terms land in a draft
  * search plan the handler completes and records (woo-request-corpus-collection,
  * REQ-WRC-005). It listens on OpenRegister's case creation, which is the one
- * path every case takes, whether the case page made it or WooRequestIntake
+ * path every case takes, whether the case page made it or RequestCaseIntake
  * did, so there is no second create path.
  *
  * @category Listener

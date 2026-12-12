@@ -21,7 +21,7 @@ import {
 	seedCase,
 } from './helpers/fixtures.ts'
 
-/** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
+/** The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID). */
 const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
 
 /** The account the suite runs as. */

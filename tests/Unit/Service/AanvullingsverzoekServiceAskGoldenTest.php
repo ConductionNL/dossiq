@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\InformationRequestService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -119,7 +119,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 		$service->method('caseTypeOf')->willReturnCallback(
 			function (string $caseId) use ($world): string {
 				$this->calls[] = ['caseTypeOf', $caseId];
-				return ($world['caseType'] ?? WooRequestIntake::CASE_TYPE_ID);
+				return ($world['caseType'] ?? RequestCaseIntake::CASE_TYPE_ID);
 			}
 		);
 		$service->method('portalSubjectOf')->willReturnCallback(
@@ -183,7 +183,7 @@ class AanvullingsverzoekServiceAskGoldenTest extends TestCase {
 			'the act throws' => ['ask' => $base, 'act' => 'throw'],
 			'the write fails' => ['ask' => $base, 'writeFails' => [1]],
 			'a clarification on a Woo case' => ['ask' => $question, 'subject' => 'person:hash-2', 'task' => 'task-2'],
-			'a clarification on a later Woo version' => ['ask' => $question, 'caseType' => WooRequestIntake::CASE_TYPE_IDENTIFIER],
+			'a clarification on a later Woo version' => ['ask' => $question, 'caseType' => RequestCaseIntake::CASE_TYPE_IDENTIFIER],
 			'a clarification on another case type' => ['ask' => $question, 'caseType' => 'type-other'],
 			'a clarification listing documents' => ['ask' => ['items' => ['Bankafschrift']] + $question],
 			'a clarification with only blank items' => ['ask' => ['items' => [' ', '']] + $question],

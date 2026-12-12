@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WooRequestIntake
+ * Contract of RequestCaseIntake
  *
- * The public surface of WooRequestIntake that other components call, so they depend
+ * The public surface of RequestCaseIntake that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 
 /**
- * Contract of WooRequestIntake.
+ * Contract of RequestCaseIntake.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts

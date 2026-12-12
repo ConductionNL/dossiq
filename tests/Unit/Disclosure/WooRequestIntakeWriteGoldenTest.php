@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for the case WooRequestIntake writes.
+ * Golden test for the case RequestCaseIntake writes.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Disclosure
@@ -28,7 +28,7 @@ use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\MatchesGoldenFiles;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureReceivedTerm;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Every case write `start()` and `receive()` hand to the case store, and what they answer.
  *
- * @covers \OCA\Dossiq\Woo\WooRequestIntake
+ * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequesterProperties
@@ -189,7 +189,7 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 	 * @param DisclosureReceivedTerm|null      $term        The term reader for `receive()`.
 	 * @param DisclosureReceivedAnswers|null   $answers     The answers reader for `receive()`.
 	 *
-	 * @return WooRequestIntake
+	 * @return RequestCaseIntake
 	 */
 	private function intake(
 		array $caseType,
@@ -197,14 +197,14 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 		bool $definitions,
 		?DisclosureReceivedTerm $term = null,
 		?DisclosureReceivedAnswers $answers = null,
-	): WooRequestIntake {
+	): RequestCaseIntake {
 		$register = new InMemoryRegister();
 		if ($definitions === true) {
 			foreach (['verzoekerNaam', 'verzoekerEmail', 'verzoekerType'] as $index => $name) {
 				$register->seed(
 					schema: 'propertyDefinition',
 					uuid: 'definition-' . ($index + 1),
-					row: ['caseType' => (string)($caseType['id'] ?? WooRequestIntake::CASE_TYPE_ID), 'name' => $name]
+					row: ['caseType' => (string)($caseType['id'] ?? RequestCaseIntake::CASE_TYPE_ID), 'name' => $name]
 				);
 			}
 		}
@@ -239,7 +239,7 @@ class WooRequestIntakeWriteGoldenTest extends TestCase {
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn (string $path): string => 'https://gemeente.test' . $path);
 
-		return new WooRequestIntake(
+		return new RequestCaseIntake(
 			settingsService: $settings,
 			urlGenerator: $urls,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),

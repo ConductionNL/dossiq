@@ -20,11 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
-use OCA\Dossiq\Controller\PortalWooRequestController;
+use OCA\Dossiq\Controller\PortalRequestController;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
@@ -35,19 +35,19 @@ use Psr\Log\LoggerInterface;
 /**
  * Drives the controller with a real verifier and a mocked intake.
  *
- * @covers \OCA\Dossiq\Controller\PortalWooRequestController
+ * @covers \OCA\Dossiq\Controller\PortalRequestController
  * @uses   \OCA\Dossiq\Portal\PortalAssertionVerifier
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Controller\Support\SubmissionMadeOnce
  */
-class PortalWooRequestControllerTest extends TestCase {
+class PortalRequestControllerTest extends TestCase {
 
 	/**
 	 * The intake the controller calls.
 	 *
-	 * @var WooRequestIntake&MockObject
+	 * @var RequestCaseIntake&MockObject
 	 */
-	private WooRequestIntake&MockObject $intake;
+	private RequestCaseIntake&MockObject $intake;
 
 	/**
 	 * Build the controller for one request.
@@ -55,18 +55,18 @@ class PortalWooRequestControllerTest extends TestCase {
 	 * @param string               $assertion The X-Portal-Subject header.
 	 * @param array<string, mixed> $body      The forwarded body.
 	 *
-	 * @return PortalWooRequestController
+	 * @return PortalRequestController
 	 */
-	private function controller(string $assertion, array $body): PortalWooRequestController {
+	private function controller(string $assertion, array $body): PortalRequestController {
 		/** @var IRequest&MockObject $request */
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(fn (string $name): string => ($name === PortalAssertionVerifier::HEADER) ? $assertion : '');
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$this->intake = $this->createMock(WooRequestIntake::class);
+		$this->intake = $this->createMock(RequestCaseIntake::class);
 
-		return new PortalWooRequestController(
+		return new PortalRequestController(
 			appName: 'dossiq',
 			request: $request,
 			verifier: new PortalAssertionVerifier(config: null, secretOverride: 'a-dedicated-portaliq-secret-0123'),

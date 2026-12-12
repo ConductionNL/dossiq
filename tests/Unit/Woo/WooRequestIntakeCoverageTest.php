@@ -1,7 +1,7 @@
 <?php
 
 /**
- * WooRequestIntake unavailable-dependency tests.
+ * RequestCaseIntake unavailable-dependency tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Woo
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Woo;
 use OCA\Dossiq\Disclosure\DisclosureReceivedAnswers;
 use OCA\Dossiq\Disclosure\DisclosureRequestRefused;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A Woo request arriving when OpenRegister or the date reader is missing.
  *
- * @covers \OCA\Dossiq\Woo\WooRequestIntake
+ * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestForm
  * @uses \OCA\Dossiq\Disclosure\DisclosureRequestRefused
  * @uses \OCA\Dossiq\Service\Intake\SystemCaseStore
@@ -52,14 +52,14 @@ class WooRequestIntakeCoverageTest extends TestCase {
 	 *
 	 * @param DisclosureReceivedAnswers|null $answers The date reader.
 	 *
-	 * @return WooRequestIntake
+	 * @return RequestCaseIntake
 	 */
-	private function intake(?DisclosureReceivedAnswers $answers): WooRequestIntake {
+	private function intake(?DisclosureReceivedAnswers $answers): RequestCaseIntake {
 		$settings = $this->createMock(originalClassName: SettingsServiceInterface::class);
 		$settings->method('getObjectService')->willReturn(null);
 		$settings->method('getConfigValue')->willReturn('dossiq');
 
-		return new WooRequestIntake(
+		return new RequestCaseIntake(
 			settingsService: $settings,
 			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
