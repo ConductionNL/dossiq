@@ -78,10 +78,64 @@ class RequestReadsForgetListener implements IEventListener {
 	public function handle(Event $event): void {
 		foreach (self::EVENTS as $name) {
 			if (is_a($event, $name) === true) {
-				$this->store->forget();
-				$this->statusTypes->forget();
+				$this->forgetWritten(event: $event);
 				return;
 			}
 		}
 	}//end handle()
+
+	/**
+	 * Forget the store's reads of the schema(s) the event wrote to, and the status type names.
+	 *
+	 * A new case does not change its case type, so the case type read just
+	 * before the save stays kept for the listeners after it. When the schema
+	 * cannot be told, everything is forgotten, as before.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return void
+	 */
+	private function forgetWritten(Event $event): void {
+		$schemas = $this->writtenSchemas(event: $event);
+		if ($schemas === []) {
+			$this->store->forget();
+			$this->statusTypes->forget();
+			return;
+		}
+
+		foreach ($schemas as $schemaId) {
+			$this->store->forgetSchema(schemaId: $schemaId);
+			$this->statusTypes->forgetSchema(schemaId: $schemaId);
+		}
+	}//end forgetWritten()
+
+	/**
+	 * The schema ids of the objects the event carries, or none when one cannot be told.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return array<int, string>
+	 */
+	private function writtenSchemas(Event $event): array {
+		$schemas = [];
+		foreach (['getObject', 'getNewObject', 'getOldObject'] as $getter) {
+			if (method_exists($event, $getter) === false) {
+				continue;
+			}
+
+			$object = $event->$getter();
+			if ($object === null) {
+				continue;
+			}
+
+			$schema = (is_object($object) === true && method_exists($object, 'getSchema') === true) ? trim((string) $object->getSchema()) : '';
+			if ($schema === '') {
+				return [];
+			}
+
+			$schemas[$schema] = $schema;
+		}
+
+		return array_values($schemas);
+	}//end writtenSchemas()
 }//end class
