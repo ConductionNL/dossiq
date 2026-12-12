@@ -104,6 +104,10 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 				if ($filinq === 'nofile') {
 					$event->setResult(['fileId' => 0]);
 				}
+
+				if ($filinq === 'unnamed') {
+					$event->setResult(['fileId' => 78, 'mime' => 'application/pdf']);
+				}
 			}
 		);
 
@@ -306,6 +310,43 @@ class CaseDocumentGenerationServiceTest extends TestCase {
 		self::assertStringContainsString('Filinq', (string)$result->error);
 		self::assertNull($this->filed);
 	}//end testWithoutFilinqTheButtonSaysFilinqIsRequired()
+
+	/**
+	 * A Nextcloud without Filinq's generation event asks nothing: the button says
+	 * Filinq is required, and nothing is dispatched or filed.
+	 *
+	 * @return void
+	 */
+	public function testWithoutFilinqsEventNothingIsAsked(): void {
+		$service = $this->service(null, ['id' => 'case-1', 'title' => 'Dakkapel']);
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'class_exists',
+				static fn (string $class, bool $autoload = true): bool => (ltrim($class, '\\') === ltrim(CaseDocumentGenerationService::REQUEST_EVENT, '\\') ? false : \class_exists($class, $autoload))
+			);
+			$result = $service->generate('case-1', 'filinq:tpl-9');
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		self::assertFalse($result->succeeded);
+		self::assertStringContainsString('Filinq', (string)$result->error);
+		self::assertNull($this->request);
+		self::assertNull($this->filed);
+	}//end testWithoutFilinqsEventNothingIsAsked()
+
+	/**
+	 * A Filinq letter Filinq stored without a name is filed under its template id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedFilinqLetterIsFiledUnderItsTemplateId(): void {
+		$result = $this->service(null, ['id' => 'case-1', 'title' => 'Dakkapel'], filinq: 'unnamed')->generate('case-1', 'filinq:tpl-9');
+
+		self::assertTrue($result->succeeded, (string)$result->error);
+		self::assertSame('filinq:tpl-9', $this->filed['title']);
+		self::assertSame(78, $this->filed['fileId']);
+	}//end testAnUnnamedFilinqLetterIsFiledUnderItsTemplateId()
 
 	/**
 	 * Filinq refused: its reason is passed on, and nothing is filed.
