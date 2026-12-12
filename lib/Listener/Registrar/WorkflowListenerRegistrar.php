@@ -305,7 +305,7 @@ class WorkflowListenerRegistrar {
 		//
 		// FQN strings (not ::class) so there is no hard compile-time dependency
 		// on the optional app — mirrors the OpenRegister approval-event
-		// registration in ObjectionListenerRegistrar.
+		// registration in UnnarrowedListenerRegistrar.
 		foreach (self::DECISION_CONCLUDED_EVENTS as $event) {
 			if (class_exists('\\' . $event) === false) {
 				continue;

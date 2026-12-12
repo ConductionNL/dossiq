@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
  * @covers \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
  */

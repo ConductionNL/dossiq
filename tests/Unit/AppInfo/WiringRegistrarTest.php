@@ -87,7 +87,7 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar

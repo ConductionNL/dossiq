@@ -34,7 +34,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\AppInfo\Registrar\BootRegistrar
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\AppInfo\OpenRegisterAutoloader
  * @uses \OCA\Dossiq\AppInfo\Registrar\ComponentContractRegistrar
  * @uses \OCA\Dossiq\AppInfo\Registrar\DocumentCollectionContractRegistrar
@@ -75,7 +75,7 @@ use ReflectionProperty;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PersonListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar

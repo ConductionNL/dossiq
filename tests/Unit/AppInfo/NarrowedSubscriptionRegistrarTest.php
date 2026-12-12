@@ -10,8 +10,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
-use OCA\Dossiq\Listener\ObjectionLifecycleListener;
-use OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar;
+use OCA\Dossiq\Listener\RecordLifecycleObserver;
+use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -33,10 +33,10 @@ use Psr\Log\LoggerInterface;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  */
-class ObjectionSubscriptionRegistrarTest extends TestCase {
+class NarrowedSubscriptionRegistrarTest extends TestCase {
 
 	private const LIFECYCLE = ['objectionProceeding', 'objection', 'hearingSession', 'advisoryReport', 'decision'];
 	private const LEGAL_HOLD = ['objection', 'objectionProceeding', 'beroep', 'bezwaarDecision', 'appealDecision'];
@@ -56,12 +56,12 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('addServiceListener');
 
-		(new ObjectionSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new NarrowedSubscriptionRegistrar())->subscribe(dispatcher: $dispatcher);
 
 		self::assertSame(
 			[
-				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
-				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
+				[ObjectCreatedEvent::class, RecordLifecycleObserver::class, ['dossiq'], self::LIFECYCLE],
+				[ObjectUpdatedEvent::class, RecordLifecycleObserver::class, ['dossiq'], self::LIFECYCLE],
 				[ObjectCreatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 			],
@@ -93,12 +93,12 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 			}
 		);
 
-		(new ObjectionSubscriptionRegistrar(container: $container))->subscribe(dispatcher: $dispatcher);
+		(new NarrowedSubscriptionRegistrar(container: $container))->subscribe(dispatcher: $dispatcher);
 
 		self::assertSame(
 			[
-				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class],
-				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class],
+				[ObjectCreatedEvent::class, RecordLifecycleObserver::class],
+				[ObjectUpdatedEvent::class, RecordLifecycleObserver::class],
 				[ObjectCreatedEvent::class, CaseLegalHoldListener::class],
 				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class],
 			],

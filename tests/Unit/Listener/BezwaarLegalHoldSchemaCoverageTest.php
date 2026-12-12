@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar;
+use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -101,19 +101,19 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 
 	/**
 	 * The listener is subscribed with a register/schema filter in
-	 * `ObjectionSubscriptionRegistrar::subscribe()`. That filter is a SECOND,
+	 * `NarrowedSubscriptionRegistrar::subscribe()`. That filter is a SECOND,
 	 * independent list: a schema missing there never reaches `handle()` at all,
 	 * however correct the constants are. `beroep` was missing from both.
 	 *
 	 * @return void
 	 */
 	public function testSubscriptionFilterCoversEveryProceedingSchema(): void {
-		$declared = (array)(new ReflectionClass(objectOrClass: ObjectionSubscriptionRegistrar::class))
+		$declared = (array)(new ReflectionClass(objectOrClass: NarrowedSubscriptionRegistrar::class))
 			->getConstant(name: 'LEGAL_HOLD_SCHEMAS');
 
 		$this->assertNotEmpty(
 			actual: $declared,
-			message: 'Could not read ObjectionSubscriptionRegistrar::LEGAL_HOLD_SCHEMAS — '
+			message: 'Could not read NarrowedSubscriptionRegistrar::LEGAL_HOLD_SCHEMAS — '
 				. 'if the constant was renamed this test silently stops guarding anything.'
 		);
 
@@ -141,7 +141,7 @@ class BezwaarLegalHoldSchemaCoverageTest extends TestCase {
 	 */
 	public function testLegalHoldSubscriptionUsesTheGuardedConstant(): void {
 		$source = file_get_contents(
-			filename: __DIR__ . '/../../../lib/Listener/Registrar/ObjectionSubscriptionRegistrar.php'
+			filename: __DIR__ . '/../../../lib/Listener/Registrar/NarrowedSubscriptionRegistrar.php'
 		);
 		$this->assertIsString(actual: $source);
 

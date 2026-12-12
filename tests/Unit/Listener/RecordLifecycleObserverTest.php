@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq ObjectionLifecycleListener test.
+ * Dossiq RecordLifecycleObserver test.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\ObjectionLifecycleListener;
+use OCA\Dossiq\Listener\RecordLifecycleObserver;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -35,13 +35,13 @@ use Psr\Log\LoggerInterface;
  * The bezwaar lifecycle listener observes only the bezwaar schemas, and only
  * logs what it saw.
  *
- * @covers \OCA\Dossiq\Listener\ObjectionLifecycleListener
+ * @covers \OCA\Dossiq\Listener\RecordLifecycleObserver
  * @uses \OCA\Dossiq\Service\ObjectSchemaSlugResolver
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Money\ForfeitInvoiceRaiser
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
-class ObjectionLifecycleListenerTest extends TestCase {
+class RecordLifecycleObserverTest extends TestCase {
 
 	/**
 	 * The logger.
@@ -85,7 +85,7 @@ class ObjectionLifecycleListenerTest extends TestCase {
 	 */
 	public function testACreatedBezwaarObjectIsLogged(string $schema): void {
 		$this->logger->expects($this->once())->method('debug')->with(
-			'Dossiq bezwaar-lifecycle: observed ' . $schema . ' ' . ObjectCreatedEvent::class,
+			'Dossiq record-lifecycle: observed ' . $schema . ' ' . ObjectCreatedEvent::class,
 			[
 				'app' => 'dossiq',
 				'schema' => $schema,
@@ -110,7 +110,7 @@ class ObjectionLifecycleListenerTest extends TestCase {
 		$entity->setSchema('objection');
 		$event = new ObjectUpdatedEvent($entity);
 		$this->logger->expects($this->once())->method('debug')->with(
-			'Dossiq bezwaar-lifecycle: observed objection ' . $event::class,
+			'Dossiq record-lifecycle: observed objection ' . $event::class,
 			['app' => 'dossiq', 'schema' => 'objection', 'objectId' => 'obj-2', 'caseId' => '', 'status' => '']
 		);
 
@@ -150,10 +150,10 @@ class ObjectionLifecycleListenerTest extends TestCase {
 	/**
 	 * The listener under test.
 	 *
-	 * @return ObjectionLifecycleListener
+	 * @return RecordLifecycleObserver
 	 */
-	private function listener(): ObjectionLifecycleListener {
-		return new ObjectionLifecycleListener(
+	private function listener(): RecordLifecycleObserver {
+		return new RecordLifecycleObserver(
 			slugResolver: new ObjectSchemaSlugResolver(
 				container: $this->createMock(originalClassName: ContainerInterface::class),
 				logger: $this->createMock(originalClassName: LoggerInterface::class)
@@ -169,9 +169,9 @@ class ObjectionLifecycleListenerTest extends TestCase {
 	 * @param array<string, string>          $slugsById Schema id => slug.
 	 * @param LoggerInterface&MockObject     $logger    The listener's logger.
 	 *
-	 * @return ObjectionLifecycleListener The listener.
+	 * @return RecordLifecycleObserver The listener.
 	 */
-	private function resolvingListener(array $slugsById, LoggerInterface&MockObject $logger): ObjectionLifecycleListener {
+	private function resolvingListener(array $slugsById, LoggerInterface&MockObject $logger): RecordLifecycleObserver {
 		$schemaMapper = new class($slugsById) {
 			/**
 			 * Constructor.
@@ -224,7 +224,7 @@ class ObjectionLifecycleListenerTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
-		return new ObjectionLifecycleListener(slugResolver: $resolver, logger: $logger);
+		return new RecordLifecycleObserver(slugResolver: $resolver, logger: $logger);
 	}//end resolvingListener()
 
 	/**

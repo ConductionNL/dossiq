@@ -13,7 +13,7 @@ use OCA\Dossiq\Listener\ObjectionAdviceRequestedListener;
 use OCA\Dossiq\Listener\ObjectionDecisionListener;
 use OCA\Dossiq\Listener\ObjectionDecisionOutcomeListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
-use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -27,14 +27,14 @@ use PHPUnit\Framework\TestCase;
  * @category Test
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
- * @covers \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  */
-class ObjectionListenerRegistrarTest extends TestCase {
+class UnnarrowedListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 
 	public function testTheStatusListenersAndTheGuardAreRegistered(): void {
-		(new ObjectionListenerRegistrar())->register(context: $this->recordingContext());
+		(new UnnarrowedListenerRegistrar())->register(context: $this->recordingContext());
 
 		$expected = [
 			[ObjectUpdatedEvent::class, ObjectionAdviceRequestedListener::class, 0],
@@ -56,7 +56,7 @@ class ObjectionListenerRegistrarTest extends TestCase {
 	}//end testTheStatusListenersAndTheGuardAreRegistered()
 
 	public function testOneSharedInternalWriteMarkerIsRegistered(): void {
-		(new ObjectionListenerRegistrar())->register(context: $this->recordingContext());
+		(new UnnarrowedListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertCount(1, $this->services);
 		[$name, $factory, $shared] = $this->services[0];
