@@ -48,7 +48,7 @@ use OCA\Dossiq\Service\Kcc\ContactMomentService as KccContactMomentService;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use OCA\Dossiq\Tests\Support\PhpInputStream;
 use OCP\IGroupManager;
@@ -93,7 +93,7 @@ interface RoundTripObjectStoreStub {
  * @covers \OCA\Dossiq\Controller\TermijnController
  * @covers \OCA\Dossiq\Service\AdviceService
  * @covers \OCA\Dossiq\Service\Kcc\ContactMomentService
- * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @uses \OCA\Dossiq\Service\Advice\AdviceAuthorizationGuard
  * @uses \OCA\Dossiq\Service\Advice\AdviceNotifier
  * @uses \OCA\Dossiq\Service\Advice\AdviceRepository
@@ -190,7 +190,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	 * A Belgian tenant reads the Belgian offset, and a UTC tenant does not.
 	 *
 	 * The WOO deadline is driven here because it is the shortest path from a
-	 * submitted date to a stored one; `DisclosureDeadlineService::calculate()` adds
+	 * submitted date to a stored one; `CaseTypeTerm::endFor()` adds
 	 * 28 days, which lands on a different calendar day under a zone that
 	 * reads the submitted instant as the previous evening.
 	 *
@@ -199,9 +199,9 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	public function testTheTenantZoneDecidesTheStoredDay(): void {
 		$submitted = '2028-01-31T00:00:00+01:00';
 
-		self::assertSame(expected: '2028-02-28', actual: $this->woo(zone: 'Europe/Amsterdam')->calculate($submitted)['expectedResolution']);
-		self::assertSame(expected: '2028-02-28', actual: $this->woo(zone: 'Europe/Brussels')->calculate($submitted)['expectedResolution']);
-		self::assertSame(expected: '2028-02-27', actual: $this->woo(zone: 'UTC')->calculate($submitted)['expectedResolution']);
+		self::assertSame(expected: '2028-02-28', actual: $this->woo(zone: 'Europe/Amsterdam')->endFor(caseType: 'woo-verzoek', receiptDate: $submitted, ruleScope: 'woo')['expectedResolution']);
+		self::assertSame(expected: '2028-02-28', actual: $this->woo(zone: 'Europe/Brussels')->endFor(caseType: 'woo-verzoek', receiptDate: $submitted, ruleScope: 'woo')['expectedResolution']);
+		self::assertSame(expected: '2028-02-27', actual: $this->woo(zone: 'UTC')->endFor(caseType: 'woo-verzoek', receiptDate: $submitted, ruleScope: 'woo')['expectedResolution']);
 	}//end testTheTenantZoneDecidesTheStoredDay()
 
 	/**
@@ -250,7 +250,7 @@ class OneDateWritePathRoundTripTest extends TestCase {
 			'termijn voltooiDatum (TermijnController::voltooi)' => fn (string $v): string => $this->termijnVoltooiDatum(submitted: $v),
 			'termijn newEinddatum (TermijnController::verleng)' => fn (string $v): string => $this->termijnNewEinddatum(submitted: $v),
 			'advies deadline (AdviceService::requestAdvice)' => fn (string $v): string => $this->adviceDeadline(submitted: $v),
-			'woo expectedResolution (DisclosureDeadlineService::calculate)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
+			'woo expectedResolution (CaseTypeTerm::endFor)' => fn (string $v): string => $this->wooReceiptDay(submitted: $v),
 			'contactmoment startedAt (Kcc\ContactMomentService::create)' => fn (string $v): string => $this->contactMomentStartDay(submitted: $v),
 		];
 	}//end writePaths()
@@ -409,14 +409,14 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end adviceDeadline()
 
 	/**
-	 * Drive DisclosureDeadlineService::calculate() and roll its 28 days back off.
+	 * Drive CaseTypeTerm::endFor() and roll its 28 days back off.
 	 *
 	 * @param string $submitted The submitted value.
 	 *
 	 * @return string The receipt day the service read.
 	 */
 	private function wooReceiptDay(string $submitted): string {
-		$resolution = $this->woo(zone: 'Europe/Amsterdam')->calculate(receiptDate: $submitted)['expectedResolution'];
+		$resolution = $this->woo(zone: 'Europe/Amsterdam')->endFor(caseType: 'woo-verzoek', receiptDate: $submitted, ruleScope: 'woo')['expectedResolution'];
 		return (new DateTimeImmutable($resolution))->modify('-28 days')->format('Y-m-d');
 	}//end wooReceiptDay()
 
@@ -476,14 +476,14 @@ class OneDateWritePathRoundTripTest extends TestCase {
 	}//end contactMomentPayload()
 
 	/**
-	 * A DisclosureDeadlineService bound to a stated tenant zone.
+	 * A CaseTypeTerm bound to a stated tenant zone.
 	 *
 	 * @param string $zone The administered zone.
 	 *
-	 * @return DisclosureDeadlineService
+	 * @return CaseTypeTerm
 	 */
-	private function woo(string $zone): DisclosureDeadlineService {
-		return new DisclosureDeadlineService(
+	private function woo(string $zone): CaseTypeTerm {
+		return new CaseTypeTerm(
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			dates: $this->caseDates(zone: $zone),
 			definitions: $this->wooDefinitions(),

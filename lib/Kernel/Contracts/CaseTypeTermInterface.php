@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DisclosureDeadlineService
+ * Contract of CaseTypeTerm
  *
- * The public surface of DisclosureDeadlineService that other components call, so they depend
+ * The public surface of CaseTypeTerm that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use OCA\Dossiq\Exception\RefusedException;
 
 /**
- * Contract of DisclosureDeadlineService.
+ * Contract of CaseTypeTerm.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,22 +35,24 @@ use OCA\Dossiq\Exception\RefusedException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DisclosureDeadlineServiceInterface {
+interface CaseTypeTermInterface {
 
 	/**
-	 * Extend a Woo request's term once, by the case type's extension period.
+	 * Extend a case's statutory term once, by its case type's extension period.
 	 *
-	 * Woo art. 4.4 lid 2 allows one extension of at most two weeks; the length
+	 * For a Woo request that is one extension of at most two weeks (Woo art. 4.4 lid 2); the length
 	 * is the definition's `extensionCapacity`. The extension goes through the
 	 * term engine on the case's statutory term:
 	 * the new end is rolled there, the one-extension ceiling is the term
 	 * definition's and is read from the term instance (so it holds whatever
 	 * the case schema keeps), and the case's deadline follows the term. The
 	 * reason is the `verleng` event's rationale. Nothing is written onto the
-	 * case by this service.
+	 * case here.
 	 *
-	 * @param string $caseId The case UUID
-	 * @param string $reason Mandatory reason for the extension
+	 * @param string $caseType  The case type slug the term definition binds to
+	 * @param string $caseId    The case UUID
+	 * @param string $reason    Mandatory reason for the extension
+	 * @param string $ruleScope The prefix of the published refusal rules (e.g. 'woo')
 	 *
 	 * @return array<string, mixed> The new deadline, with `expectedResolution` kept as an alias
 	 *
@@ -58,5 +60,5 @@ interface DisclosureDeadlineServiceInterface {
 	 *
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
-	public function extendDeadline(string $caseId, string $reason): array;
+	public function extendTermOfCase(string $caseType, string $caseId, string $reason, string $ruleScope='term'): array;
 }//end interface

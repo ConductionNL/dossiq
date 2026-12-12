@@ -465,7 +465,7 @@ use OCA\Dossiq\Kernel\Contracts\VaststellingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCA\Dossiq\Kernel\Contracts\WithheldListRecorderInterface;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeTermInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
@@ -1308,7 +1308,7 @@ final class ContractBindings {
 		UnpaidCaseGateInterface::class => UnpaidCaseGate::class,
 		VaststellingServiceInterface::class => VaststellingService::class,
 		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
-		DisclosureDeadlineServiceInterface::class => DisclosureDeadlineService::class,
+		CaseTypeTermInterface::class => \OCA\Dossiq\Service\Term\CaseTypeTerm::class,
 		DisclosureDecisionServiceInterface::class => DisclosureDecisionService::class,
 		DocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
 		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,

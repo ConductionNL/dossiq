@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\TermExtensionActs;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeTermInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,8 +37,8 @@ final class TermExtensionActsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASenderTheRequesterIsNotTold(): void {
-		$deadlines = $this->createMock(originalClassName: DisclosureDeadlineServiceInterface::class);
-		$deadlines->method('extendDeadline')->willReturn(['caseId' => 'c-1', 'deadline' => '2026-12-30']);
+		$deadlines = $this->createMock(originalClassName: CaseTypeTermInterface::class);
+		$deadlines->method('extendTermOfCase')->willReturn(['caseId' => 'c-1', 'deadline' => '2026-12-30']);
 
 		$data = (new TermExtensionActs(deadlineService: $deadlines))->extend(caseId: 'c-1', reason: 'complex request')->getData();
 

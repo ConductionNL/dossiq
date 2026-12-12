@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\ExtensionNoticeInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDeadlineServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeTermInterface;
 use OCA\Dossiq\Service\Lifecycle\TermExtensionRule;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -43,16 +43,26 @@ class TermExtensionActs {
 	use TermExtensionRule;
 
 	/**
+	 * The case type whose statutory term this act extends (its term definition is `td-woo-verzoek`).
+	 */
+	private const CASE_TYPE = 'woo-verzoek';
+
+	/**
+	 * The prefix of the published refusal rules (`woo-extension-reason-missing`, ...).
+	 */
+	private const RULE_SCOPE = 'woo';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDeadlineServiceInterface   $deadlineService Deadline service.
+	 * @param CaseTypeTermInterface        $deadlineService The statutory term of a case type.
 	 * @param ExtensionNoticeInterface|null $extensionNotice Tells the requester about an extension, with the
 	 *        reason and the new end. Absent, the answer says the requester was not told.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly DisclosureDeadlineServiceInterface $deadlineService,
+		private readonly CaseTypeTermInterface $deadlineService,
 		private readonly ?ExtensionNoticeInterface $extensionNotice = null,
 	) {
 	}//end __construct()
@@ -70,7 +80,12 @@ class TermExtensionActs {
 	 */
 	public function extend(string $caseId, mixed $reason): JSONResponse {
 		try {
-			$result = $this->deadlineService->extendDeadline(caseId: $caseId, reason: $reason);
+			$result = $this->deadlineService->extendTermOfCase(
+				caseType: self::CASE_TYPE,
+				caseId: $caseId,
+				reason: $reason,
+				ruleScope: self::RULE_SCOPE
+			);
 			// The extension stands whatever becomes of the notice: the answer and
 			// the case say whether the requester was told (REQ-WRN-005).
 			return new JSONResponse($result + $this->tellRequester(extended: $result));
@@ -87,7 +102,7 @@ class TermExtensionActs {
 	/**
 	 * Tell the requester about the extension, or say why nobody did.
 	 *
-	 * @param array<string, mixed> $extended The extension DisclosureDeadlineService answered.
+	 * @param array<string, mixed> $extended The extension CaseTypeTerm answered.
 	 *
 	 * @return array{noticeStatus: string, noticeChannel: string, noticeReasonCode: string, noticeReason: string}
 	 *
