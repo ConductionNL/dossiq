@@ -175,6 +175,9 @@ test.describe('A reader who is not the handler can claim the case to edit it', (
 
 			const banner = page.getByText(BANNER)
 			await expect(banner).toBeVisible(PAGE_LOAD)
+			// The edit controls are off: no Edit in the header.
+			const edit = page.getByRole('button', { name: 'Edit', exact: true })
+			await expect(edit).toHaveCount(0)
 			const claim = page.getByRole('button', { name: BUTTON })
 			await expect(claim).toBeVisible()
 
@@ -186,6 +189,7 @@ test.describe('A reader who is not the handler can claim the case to edit it', (
 				true,
 			)
 			await expect(banner).toHaveCount(0, PAGE_LOAD)
+			await expect(edit).toBeVisible(PAGE_LOAD)
 
 			const stored = await showObject(api, 'case', cases.unassigned)
 			expect(
@@ -218,6 +222,9 @@ test.describe('A reader who is not the handler can claim the case to edit it', (
 				page.getByRole('heading', {
 					name: `${RUN_PREFIX} claim banner handled`,
 				}),
+			).toBeVisible(PAGE_LOAD)
+			await expect(
+				page.getByRole('button', { name: 'Edit', exact: true }),
 			).toBeVisible(PAGE_LOAD)
 			await expect(page.getByText(BANNER)).toHaveCount(0)
 			await expect(page.getByRole('button', { name: BUTTON })).toHaveCount(0)
