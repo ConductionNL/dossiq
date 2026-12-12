@@ -10,7 +10,6 @@ dossiq MUST ship each procedure it seeds as a case definition package under `lib
 - **WHEN** the package `bezwaar` is installed
 - **THEN** the case type, its statuses, its roles and its workflow exist in the register
 - **AND** the shipped-set ledger lists each row as `shipped` with package `bezwaar`
-- @e2e exclude package install, covered by the package install CI job and the bezwaar Newman collection
 
 ### Requirement: A moved procedure has no unit tests of its own (REQ-DQPAC-002)
 

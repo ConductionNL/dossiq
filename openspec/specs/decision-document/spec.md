@@ -35,7 +35,6 @@ and decision kind; fields the drafter supplies SHALL win over those defaults, ex
 case and the status.
 
 #### Scenario: The drafter's field wins, the kind does not move
-@e2e exclude A server rule on draft creation; no e2e test drives it yet.
 
 - **GIVEN** a kind whose configuration names a template and a remedy clause
 - **WHEN** a drafter starts a draft of that kind with their own remedy clause and another kind
@@ -95,14 +94,12 @@ decision of a kind with a series and without a number SHALL take the series' nex
 (REQ-NDS-001); a decision that already has one SHALL keep it.
 
 #### Scenario: Signing without a signature is refused
-@e2e exclude No e2e test drives it yet; board DqCaseDecisions draws the refusal.
 
 - **GIVEN** an approved decision of a signed kind that carries no signature
 - **WHEN** it is marked as signed
 - **THEN** the move SHALL be refused with HTTP 422 and the rule `decision-document-unsigned`
 
 #### Scenario: Signing numbers the decision once
-@e2e exclude No e2e test drives it yet.
 
 - **GIVEN** an approved decision with a signature, of a kind with a series, and no number
 - **WHEN** it is marked as signed

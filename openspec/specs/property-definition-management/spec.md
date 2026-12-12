@@ -240,7 +240,6 @@ build failure.
 - **THEN** a handler SHALL be able to attach a document as that field's value
 
 #### Scenario: the enum and the map cannot drift apart
-@e2e exclude {a build check over two JSON objects, asserted and mutation-checked in tests/vitest/propertyDefinitionSchema.spec.js}
 
 - **GIVEN** the `propertyDefinition` schema and the extends-form map
 - **WHEN** the two are compared with the published vocabulary
@@ -249,7 +248,6 @@ build failure.
 - **AND** a key in one and not the other SHALL fail the build
 
 #### Scenario: no type is offered that the engine cannot check
-@e2e exclude {compares the enum with the published vocabulary, asserted in tests/vitest/propertyDefinitionSchema.spec.js}
 
 - **GIVEN** the `propertyType` enum
 - **WHEN** each value is compared with the engine's validator list
@@ -286,7 +284,6 @@ has no role for. `definition` keeps the field's own documentation.
 - **AND** the refusal SHALL come from the engine and not from dossiq
 
 #### Scenario: help text is labelled as help
-@e2e exclude {the label is asserted in tests/vitest/propertiesTab.spec.js; the rendering beside the field is @conduction/nextcloud-vue's fieldsFromSchema, not dossiq's}
 
 - **GIVEN** a property carrying a help text
 - **WHEN** the Properties tab renders the field
@@ -329,14 +326,12 @@ vocabulary also holds, and SHALL NOT evaluate an expression itself.
 - **THEN** the computed value SHALL be set by the engine
 
 #### Scenario: a Twig expression is not accepted on a case-type property
-@e2e exclude {the Twig key is absent from the definition and the map, asserted in tests/vitest/propertyDefinitionSchema.spec.js}
 
 - **GIVEN** a property definition carrying a Twig `computed` expression
 - **WHEN** the case type is published
 - **THEN** the expression SHALL NOT be forwarded to the case schema
 
 #### Scenario: the expression is built from the operator catalogue and tried before it is saved
-@e2e exclude {needs OpenRegister's calculation endpoints; the builder is asserted in tests/vitest/calculationField.spec.js}
 
 - **GIVEN** the Fields editor of a case type
 - **WHEN** an administrator edits a field's calculation
@@ -364,7 +359,6 @@ a resolver, an adapter or a registry client for it either way.
 - **AND** its values SHALL be resolved by integriq and not by dossiq
 
 #### Scenario: dossiq ships no resolver for a declared source
-@e2e exclude {a read of the dossiq tree, asserted in tests/vitest/propertyDefinitionSchema.spec.js}
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for a property-source resolver
@@ -394,7 +388,6 @@ the case exists. The `propertyDefinition` schema SHALL declare the field so
 OpenRegister keeps it.
 
 #### Scenario: The Woo receipt date is not asked when a Woo case is created
-@e2e exclude The flag on both Woo seeds and its effect through the library's propertiesFromDefinitions are asserted in tests/vitest/wooReceiptDateOffCreateForm.spec.js. The rendering is the library's CnFormDialog, covered by nextcloud-vue's own tests.
 
 - **GIVEN** the Woo case type, whose `receiptDate` definition carries `hideOnCreate: true`
 - **WHEN** a handler creates a Woo case
@@ -402,7 +395,6 @@ OpenRegister keeps it.
 - **AND** the case form SHALL show the Ontvangstdatum dossiq filled in once the case exists
 
 #### Scenario: A definition without the flag is asked as before
-@e2e exclude Asserted in tests/vitest/wooReceiptDateOffCreateForm.spec.js, which keeps every other Woo question on the create form.
 
 - **GIVEN** a definition that does not set `hideOnCreate`
 - **WHEN** a handler creates a case of that type
@@ -415,7 +407,6 @@ The Templates page SHALL show a folder sidebar over the categories its templates
 Rows: `11.23` (dossiq matrix).
 
 #### Scenario: A folder narrows the templates
-@e2e exclude covered by tests/vitest/templateFolders.spec.js
 - **GIVEN** two templates in the category Permits and three in others
 - **WHEN** you pick Permits
 - **THEN** the list shows the two only

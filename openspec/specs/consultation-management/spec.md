@@ -419,7 +419,6 @@ current behaviour.
 - **AND** recording the inspection SHALL release them
 
 #### Scenario: The advice request behaves as it does today
-@e2e exclude unit, behaviour parity over the existing service; ConsultationServiceTest
 
 - **GIVEN** a case with an advice request
 - **WHEN** the request is placed, chased and answered

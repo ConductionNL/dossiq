@@ -59,7 +59,6 @@ MUST validate each transition and:
 - **AND** a subsequent upload of a new version MUST return HTTP 409 with message
   "Definitieve documenten kunnen niet worden gewijzigd"
 
-@e2e exclude Status-lifecycle enforcement and the HTTP 409 on re-upload are server contracts asserted in tests/Unit/Service/CaseDocumentsServiceTest and in the Newman collection; the UI has no control that can attempt a blocked version upload.
 
 #### Scenario: REQ-ZAK-002b Reverse transition definitief → concept is rejected
 
@@ -78,7 +77,6 @@ MUST validate each transition and:
 - **THEN** the deletion MUST be rejected with HTTP 409 Conflict
 - **AND** the informatieobject record MUST remain intact
 
-@e2e exclude HTTP 409 from `DeleteFileHandler` for definitief documents is a backend guard asserted in tests/Unit/Service/CaseDocumentsServiceTest + Newman; the guard must hold regardless of whether the UI renders a delete affordance.
 
 #### Scenario: REQ-ZAK-002d Transition definitief → gearchiveerd is permitted
 
@@ -107,7 +105,6 @@ and download operation. Guards MUST be checked at the service layer, not only in
 - **AND** the API MUST respond with HTTP 403 Forbidden
 - **AND** the document MUST NOT appear in the dossier listing for that user
 
-@e2e exclude Clearance guard (`InformatieobjectAccessGuard::canRead`) is asserted in tests/Unit/Service/InformatieobjectAccessGuardTest; exercising it through the UI would need two seeded users at different clearance levels, which the Playwright environment does not provision.
 
 #### Scenario: REQ-ZAK-003b Filtered dossier listing respects clearance
 
@@ -118,7 +115,6 @@ and download operation. Guards MUST be checked at the service layer, not only in
   with vertrouwelijkheidaanduiding above `intern` from the response
 - **AND** documents with `openbaar`, `beperkt_openbaar`, or `intern` MUST be returned
 
-@e2e exclude Listing-filter matrix (`filterDossierForUser`) is asserted per clearance level in tests/Unit/Service/InformatieobjectAccessGuardTest; a UI check could only observe one row count, not the filter contract.
 
 #### Scenario: REQ-ZAK-003c Public share rejected for confidential documents
 
@@ -253,7 +249,6 @@ metadata search MUST be supported via `FileSearchController`.
 - **THEN** exactly the 3 matching documents MUST be returned with highlighted snippets
 - **AND** documents not in this dossier MUST NOT appear in results
 
-@e2e exclude Dossier-scoped search relevance depends on a 25-document seeded corpus with extracted full text; asserted at the API layer in tests/newman/document-zaakdossier.postman_collection.json.
 
 ---
 
@@ -282,7 +277,6 @@ informatieobjecttype sub-folders plus a `manifest.csv` with columns:
 - **THEN** the ZIP MUST contain only 6 documents
 - **AND** `manifest.csv` MUST contain only those 6 rows
 
-@e2e exclude ZIP contents and manifest rows are inspected in tests/Unit/Service/ZipManifestBuilderTest; the browser receives an opaque streamed download that Playwright cannot open to count clearance-excluded entries.
 
 #### Scenario: REQ-ZAK-008c Bulk status transition returns per-document result
 
@@ -368,7 +362,6 @@ platform's, read and restored through the Nextcloud Files versions API.
 - **AND** restoring the oldest SHALL make it the current file in the folder
 
 #### Scenario: The panel reads the file the browser clicked, not a row it was never given
-@e2e exclude a prop-precedence branch with one gesture behind it; covered by the VersionHistoryPanel unit test
 
 - **GIVEN** the panel is opened with a file id and with a row naming another file
 - **WHEN** it reads the version history
@@ -376,7 +369,6 @@ platform's, read and restored through the Nextcloud Files versions API.
 - **AND** the row SHALL be used only when no file id arrived
 
 #### Scenario: A panel handed no file refuses instead of showing an empty list
-@e2e exclude a defensive branch with no reachable gesture; covered by the VersionHistoryPanel unit test, which mounts it with neither prop
 
 - **GIVEN** the panel is opened with neither a file id nor a document row
 - **WHEN** it renders
@@ -429,7 +421,6 @@ case SHALL be refused with a status and no bytes.
 - **AND** it SHALL contain both documents and a manifest naming them
 
 #### Scenario: A reader who may not read the case gets nothing
-@e2e exclude an authorization branch driven from the API; covered by the DossierExportController guard test
 
 - **GIVEN** a reader with no access to the case
 - **WHEN** that reader calls the export endpoint for it
@@ -444,7 +435,6 @@ without one. The check SHALL assert how many entries it examined, so a run
 that matched nothing cannot report success.
 
 #### Scenario: Retiring a tab that owned a dialog turns the suite red
-@e2e exclude a build-time check over two source files; covered by the registry orphan unit test
 
 - **GIVEN** a registered modal opened only by one tab's row actions
 - **WHEN** that tab is removed from the manifest and the entry is left behind
@@ -474,7 +464,6 @@ offers no keyword filter. The helpers that did both (`collectKeywords()`,
 retired on 2026-09-13.
 
 #### Scenario: A handler tags a document from its row
-@e2e exclude no e2e drives the Document properties dialog yet; the write is covered by tests/Unit/Service/CaseDocuments/InformatieobjectMetadataWriteTest.php
 
 - **GIVEN** a case with a file in its Files tab
 - **WHEN** the handler opens Document properties on that row, types `bouwtekening` and ` bezwaar ` and saves
@@ -482,7 +471,6 @@ retired on 2026-09-13.
 - **AND** reopening the dialog SHALL show both keywords
 
 #### Scenario: A document without keywords reads as an empty list
-@e2e exclude a pure helper over a stored record; covered by tests/vitest/dossierHelpers.spec.js
 
 - **GIVEN** a document record with no `keywords` property, or with `keywords` set to null
 - **WHEN** its keywords are read
@@ -498,7 +486,6 @@ A value that no party of the case answers to SHALL be dropped rather than
 stored, and a free-text name SHALL never be stored.
 
 #### Scenario: A submitted name that matches no party is dropped
-@e2e exclude a rule over the parties listing; covered by DocumentCorrespondentsTest, which passes a typed name and a matching uuid through the same call
 
 - **GIVEN** a case whose parties are Jan Jansen and Gemeente Utrecht
 - **WHEN** a document is saved with `sender` set to the words `Jan Jansen`
@@ -520,7 +507,6 @@ carry either. A correspondent that contradicts the direction SHALL be
 dropped, and the document SHALL still be saved.
 
 #### Scenario: A sender on an outgoing document is dropped
-@e2e exclude a rule with no surface; covered by DocumentCorrespondentsTest
 
 - **GIVEN** a document with `direction` outgoing
 - **WHEN** it is saved with both a sender and a recipient, each a party of the case
@@ -562,7 +548,6 @@ row carrying the document, the case, the party and the role `afzender` or
 written.
 
 #### Scenario: Two recipients give two dispatch rows
-@e2e exclude a write with no surface of its own; covered by CorrespondentWriterTest over a doubled record store
 
 - **GIVEN** an outgoing document on a case with two parties addressed
 - **WHEN** the correspondents are written
@@ -678,7 +663,6 @@ the chosen keyword.
 - **AND** clearing the filter SHALL show both
 
 #### Scenario: The keyword property is English
-@e2e exclude Schema property naming is checked by a PHPUnit test over the register JSON, not by a browser.
 
 - **GIVEN** the imported `informatieobject` schema
 - **WHEN** you read its properties
@@ -700,7 +684,6 @@ a column.
 - **THEN** the row SHALL show Incoming in the Direction column
 
 #### Scenario: Direction defaults to internal
-@e2e exclude The default of a schema property is asserted by a PHPUnit test over the register JSON.
 
 - **GIVEN** an informatieobject saved without a direction
 - **WHEN** you read it back
@@ -722,7 +705,6 @@ The Files tab on a case SHALL offer, next to the name, the columns board DqCaseD
 - **GIVEN** a case folder with 40 files
 - **WHEN** the Files tab renders
 - **THEN** dossiq SHALL fetch the dossier listing for those files in one request
-- @e2e exclude one request per folder is the `rowDataUrl` contract of nextcloud-vue CnFilesTab, tested there; dossiq's half (the declared url and the type catalogue read once) is asserted in vitest and PHPUnit
 
 ### Requirement: The Viewer loads with an object's page, not with every page
 
@@ -744,4 +726,3 @@ A dossiq page SHALL NOT dispatch the Viewer's load event. The bare files-surface
 - **WHEN** the bundle has fetched the files surfaces
 - **THEN** the Viewer's scripts SHALL be on the page and a PDF SHALL open in the Viewer
 
-@e2e exclude The dispatch is asserted in tests/Unit/Controller/Support/SurfaceLoadEventsTest.php; the late Viewer was checked on the sandbox reference stack.

@@ -18,7 +18,6 @@ register and schema in the shape the installed OpenRegister declares: one
 target value when its first parameter is a class, the two slug strings
 otherwise.
 
-@e2e exclude Argument-shape adaptation to the installed OpenRegister; covered by unit tests and the live check in tasks 1.2.
 
 #### Scenario: OpenRegister takes a target value
 
@@ -41,7 +40,6 @@ the schema by slug only, so a configured schema id next to the register slug
 (`register: 'dossiq'`, `schema: '50'`) was read as a schema slug "50" and the
 search failed (dossiq#1361). Only a schema slug takes the slug search.
 
-@e2e exclude Routing between two OpenRegister entry points; covered by unit tests and the live check on dossiq#1361.
 
 #### Scenario: A register slug with a configured schema id
 

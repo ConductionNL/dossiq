@@ -168,7 +168,6 @@ gracefully when the backend or the map tiles are unavailable.
 
 #### Scenario: Map data shaping is pure and testable
 
-@e2e exclude pure data-shaping helpers, covered by tests/vitest/mapFormatters.spec.js.
 After bac6f7073 the shaping is shapeMarkerFeatures in
 src/services/mapFormatters.js, and that vitest spec asserts the coordinate
 order, the status colour and icon, malformed rows and non-array input.

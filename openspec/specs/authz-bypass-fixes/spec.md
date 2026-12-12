@@ -72,7 +72,6 @@ transition whose caller relationship cannot be established MUST be rejected.
 
 #### Scenario: An unknown target status is rejected
 
-@e2e exclude Input-validation boundary the UI cannot express (the browser only ever offers valid statuses); covered by `AdviceServiceAuthorizationTest::testInvalidStatusIsRejected`.
 
 - **GIVEN** an authenticated user
 - **WHEN** `transitionStatus()` is called with a status outside
@@ -87,7 +86,6 @@ path.
 
 #### Scenario: submitAdvice and cancelAdvice no longer exist
 
-@e2e exclude Code-absence requirement: there is no runtime surface to exercise, because the assertion IS that the methods do not exist. Verified by grep over `lib/` (0 hits; the search is live — it still matches the schema key in `lib/Settings/dossiq_register.json` and the docblock in `AdviceServiceAuthorizationTest`).
 
 - **GIVEN** the dossiq codebase after this change
 - **WHEN** `AdviceService` is inspected
@@ -103,7 +101,6 @@ resolved.
 
 #### Scenario: Authenticated non-assignee is rejected from every WOO mutation endpoint
 
-@e2e exclude Backend authorisation boundary; expressing it in a browser needs a second logged-in session per endpoint. Covered by `AssessedCaseControllerAuthorizationTest::testAuthenticatedNonAssigneeIsRejectedFromEveryMutationEndpoint`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **AND** an authenticated non-admin user `mallory`
@@ -113,7 +110,6 @@ resolved.
 
 #### Scenario: Statutory deadline extension is rejected for an unrelated user
 
-@e2e exclude Backend authorisation boundary; covered by `AssessedCaseControllerAuthorizationTest::testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **AND** an authenticated non-admin user `mallory`
@@ -123,7 +119,6 @@ resolved.
 
 #### Scenario: An absent authorization group does not grant access
 
-@e2e exclude The precondition is the ABSENCE of a Nextcloud group, which a browser test cannot establish without provisioning the instance. Covered by `AssessedCaseControllerAuthorizationTest::testAbsentAuthorizationGroupDoesNotGrantAccess`.
 
 - **GIVEN** the `procest-gebruikers` group does not exist on the instance
 - **AND** an authenticated non-admin user who is not the case assignee
@@ -133,7 +128,6 @@ resolved.
 
 #### Scenario: OpenRegister unavailable denies rather than skips the check
 
-@e2e exclude The precondition is an absent collaborator app; not expressible in a browser against a working instance. Covered by `AssessedCaseControllerAuthorizationTest::testOpenRegisterUnavailableDeniesRatherThanSkips`.
 
 - **GIVEN** OpenRegister is not available
 - **WHEN** an authenticated non-admin user calls a WOO case mutation endpoint
@@ -141,7 +135,6 @@ resolved.
 
 #### Scenario: The case assignee is authorized
 
-@e2e exclude Positive arm of the same backend boundary; covered by `AssessedCaseControllerAuthorizationTest::testCaseAssigneeIsAuthorized`.
 
 - **GIVEN** a WOO case whose `assignee` is `alice`
 - **WHEN** `alice` calls a WOO case mutation endpoint for that case
@@ -154,7 +147,6 @@ performed.
 
 #### Scenario: A genuine conflict is detected
 
-@e2e exclude Belangenconflict detection is a backend decision over BRP identity data; the browser only ever sees the resulting refusal. Covered by `ConflictOfInterestServiceTest::testSelfDetected` and `::testRelationshipDetected`.
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
 - **AND** a case worker whose resolved identity hash equals the applicant's
@@ -163,7 +155,6 @@ performed.
 
 #### Scenario: Indeterminate identity blocks rather than passes
 
-@e2e exclude Fail-closed branch reached only when identity resolution is unavailable; not reproducible from a browser. Covered by `ConflictOfInterestServiceTest::testIndeterminateIdentityBlocksRatherThanPasses`, `::testUnresolvableIdentityBlocks` and `::testThrowingResolverBlocks`.
 
 - **GIVEN** a case whose applicant is a natural person with a BSN
 - **AND** no bound identity resolver, so the case worker's identity cannot be
@@ -174,7 +165,6 @@ performed.
 
 #### Scenario: Client-supplied identity cannot influence the outcome
 
-@e2e exclude The scenario requires forging a request field the UI never sends, so a browser test cannot construct it. Covered by `ConflictOfInterestServiceTest::testClientSuppliedUserBsnIsIgnored`.
 
 - **GIVEN** a request body containing `caseProperties.userBsn`
 - **WHEN** `MandaatMatrixController::probe()` handles the request
@@ -183,7 +173,6 @@ performed.
 
 #### Scenario: A case with no natural-person applicant has no conflict
 
-@e2e exclude Negative arm of the backend conflict decision; covered by `ConflictOfInterestServiceTest::testNoConflictWithoutApplicantIdentity`.
 
 - **GIVEN** a case whose `initiatorType` is not `person`
 - **WHEN** `checkConflict()` is called
@@ -192,7 +181,6 @@ performed.
 
 #### Scenario: A missing conflict service denies rather than skips
 
-@e2e exclude The precondition is an unbound collaborator, which a browser cannot create. Covered by `MandaatCheckServiceTest::testMissingConflictServiceDeniesRatherThanSkips` — added 2026-08-12, because this was the one requirement in this spec with no coverage to point at, and it is covered rather than waived. That test carries its own positive control: the identical call authorizes with the service bound.
 
 - **GIVEN** `MandaatCheckService` has no bound `ConflictOfInterestService`
 - **WHEN** `isAuthorized()` is called
@@ -201,7 +189,6 @@ performed.
 
 #### Scenario: BSN values are never logged or returned
 
-@e2e exclude Asserts the ABSENCE of a value from a payload and from log records; a browser assertion over a response it never receives proves nothing. Covered by `ConflictOfInterestServiceTest::testNoRawBsnIsReturned`.
 
 - **GIVEN** any `checkConflict()` invocation
 - **WHEN** the check completes
@@ -255,7 +242,6 @@ be satisfied by refusing everyone.
 
 #### Scenario: The same exposure through the contact-history door is refused
 
-@e2e exclude Backend authorisation boundary; covered by
 `ContactMomentControllerAuthorizationTest::testContactHistoryIsRefusedWithoutKccRole`.
 
 - **GIVEN** an authenticated non-admin user who is in none of the KCC groups
@@ -265,7 +251,6 @@ be satisfied by refusing everyone.
 
 #### Scenario: Writing against an arbitrary citizen is refused
 
-@e2e exclude Backend authorisation boundary; covered by
 `ContactMomentControllerAuthorizationTest` (create, nieuweZaak,
 klachtRegistreren), each asserting the write collaborator is never reached.
 
@@ -284,7 +269,6 @@ Omitting the scope MUST be rejected rather than silently widened.
 
 #### Scenario: Omitting caseId no longer dumps every AI decision on the instance
 
-@e2e exclude Backend authorisation boundary; covered by
 `AiControllerAuditIndexTest::testAuditIndexRefusesUnscopedDump`, which asserts
 `AiAuditService::listAuditEntries()` is never called.
 
@@ -295,7 +279,6 @@ Omitting the scope MUST be rejected rather than silently widened.
 
 #### Scenario: A user who does not work on the case cannot read its AI decisions
 
-@e2e exclude Backend authorisation boundary; covered by
 `AiControllerAuditIndexTest::testAuditIndexRejectsUserWithoutCaseAccess`.
 
 - **GIVEN** a case whose `assignee` is `alice`
@@ -326,7 +309,6 @@ browser. Covered by `CaseAccessGuardReadAccessTest`.
 
 #### Scenario: A member of the assignees array may read the case
 
-@e2e exclude Backend predicate; covered by `CaseAccessGuardReadAccessTest`.
 
 - **GIVEN** a case whose `assignee` is `alice` and whose `assignees` array
   contains `bob`

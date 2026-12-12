@@ -56,7 +56,6 @@ day (one-personal-queue) and Objects joined it later on purpose, and no board
 draws the full menu's group otherwise (decision of 30 Nov 2026, option a').
 
 #### Scenario: Assigning a case moves it
-@e2e exclude mutates a shared instance — assigning a case rewrites demo data the other suites read; the filter itself is asserted by queue.spec.ts, which proves the queue is a strict subset of the case index
 
 - **GIVEN** an unassigned open case on `/queue`
 - **WHEN** a handler is set as its assignee
@@ -91,7 +90,6 @@ entry.
 - **AND** it SHALL name the mechanism
 
 #### Scenario: a source that cannot be read says so
-@e2e exclude Needs a live source to fail on demand, which the e2e instance cannot arrange without breaking the register for every other suite on it. Covered by `QueueSourceContractTest::testAnUnreadableSourceIsNamedAndTheRestStillAnswer` and `testAnUnreadableSourceIsNotAnEmptyQueue`.
 
 - **GIVEN** a declared source whose read fails
 - **WHEN** a person opens their queue

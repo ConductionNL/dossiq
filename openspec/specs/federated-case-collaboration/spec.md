@@ -29,7 +29,6 @@ Dossiq SHALL create a federated case share by building a purpose-made `caseFeder
 - **WHEN** a federated share is created, even if `@self` or `relations` is included in the requested field list
 - **THEN** the resulting snapshot SHALL NOT contain an `@self` or `relations` key
 
-@e2e exclude Field-scoping and redaction are asserted by PHPUnit against `CaseSharingService::createFederatedShare()` with a mocked OR `ObjectService`/`FederationShareService` container boundary — no live second Nextcloud instance is available to drive this cross-instance, so end-to-end browser coverage is not possible in this change (see design.md Open Questions).
 
 ---
 
@@ -82,7 +81,6 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 - **THEN** dossiq SHALL answer 404 `Federated share not found` and reach no service
 - **AND** a share whose case resolves SHALL still pass only for a user who may reach that case (403 otherwise)
 
-@e2e exclude A controller gate over one lookup, verified by CaseFederationShareGateGoldenTest; a made-up id is covered in Newman.
 
 ---
 
@@ -97,7 +95,6 @@ Unlike `canUserAccessCase()` (which fails open when OpenRegister is unavailable,
 - **THEN** the call SHALL return an error
 - **AND** no `caseFederatedShare` object SHALL be persisted
 
-@e2e exclude Dependency-unavailability is a same-process container-resolution check, verified by PHPUnit with the container mocked to throw/return null for the federation service classes.
 
 ---
 
@@ -124,7 +121,6 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **THEN** the request SHALL be rejected
 - **AND** no entry SHALL be appended
 
-@e2e exclude Remote-token authentication is verified by PHPUnit against a mocked `FederatedShareMapper`; the local-post path is covered by the wired case-detail "Sharing" tab, and its API-call wiring is covered by Vitest. No live second instance is available to exercise a genuine cross-instance POST.
 
 ---
 
@@ -173,7 +169,6 @@ Dossiq SHALL provide a collaboration activity stream (`caseFederatedActivity`) s
 - **WHEN** the caller calls the local (session-authenticated) accept/reject endpoint
 - **THEN** the request SHALL be rejected with a 403
 
-@e2e exclude Transfer state-machine, idempotency and token-scope checks are verified by PHPUnit against mocked OR services; the remote accept/reject path has a public Vue page (`PublicFederatedTransferPage.vue`) but its correctness against a genuine second Nextcloud instance is an Open Question (design.md) — no live second instance is available in this environment.
 
 ---
 
@@ -187,7 +182,6 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 - **WHEN** the share is created
 - **THEN** a `TenantAuditTrailService` entry with `action: 'federated_case_share_created'` and the acting user SHALL be emitted
 
-@e2e exclude Audit emission is a same-process side effect verified by PHPUnit asserting the audit service is called with the expected payload.
 
 #### Scenario: A federation audit row is anchored on the case and lands
 
@@ -197,7 +191,6 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 - **AND** the other organisation's id SHALL stay a field of the row
 - **AND** an entry without a case SHALL report `persisted: false` and write no row
 
-@e2e exclude The anchor is chosen inside TenantAuditTrailService; PHPUnit asserts the anchored object, and the two-instance live run (dossiq#1296) checks the rows land.
 
 ---
 
@@ -212,7 +205,6 @@ The case detail page SHALL offer sharing with another organisation as the dialog
 - **THEN** the dialog "Zaak delen met een andere organisatie" SHALL open with Delen and Overdragen
 - **AND** no "Sharing" sidebar tab SHALL be present
 
-@e2e exclude Verifying the dialog renders end-to-end requires a running Nextcloud UI session; this change verifies the wiring statically (registry.js/manifest.json entries + Vitest coverage of the container component's API calls), consistent with how other sidebar-tab leaves in this codebase are verified (see `case-share-via-shares-leaf` spec precedent).
 
 ### Requirement: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)
 

@@ -88,7 +88,6 @@ informatieobject with that type and the case's addressees. A decision Decidiq's
 flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 
 #### Scenario: A flow mail shows on the case
-@e2e exclude Needs a live OpenRegister flow sending mail; FlowEmailSentListenerTest covers the listener with the real event.
 
 - **GIVEN** a flow that mails `indiener@example.org` about case C
 - **WHEN** the mail is sent
@@ -102,7 +101,6 @@ flow step concluded about a dossiq case SHALL become the case's ZGW besluit.
 - **THEN** case C's dossier SHALL hold an informatieobject of type T for that file
 
 #### Scenario: A document for another app's object is left alone
-@e2e exclude Covered by DocumentGeneratedListenerTest.
 
 - **GIVEN** Filinq generates a document for an object that is not a dossiq case
 - **THEN** dossiq SHALL file nothing
@@ -123,7 +121,6 @@ names a case field the case does not hold. When nobody handles the request it
 SHALL refuse with a message saying Filinq is required.
 
 #### Scenario: Without Filinq the button says so
-@e2e exclude The e2e environment runs with Filinq; CaseDocumentGenerationServiceTest covers the refusal.
 
 - **GIVEN** Filinq is not installed
 - **WHEN** a user generates a document on a case

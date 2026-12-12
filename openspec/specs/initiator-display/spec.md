@@ -146,7 +146,6 @@ instead, and the manifest SHALL carry the measurement as a note on the page.
 - **AND** the navigation SHALL offer the Organisations index without expanding anything
 
 #### Scenario: The BSN is masked in the list
-@e2e exclude measured against board DqContacts by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a seeded `brpPerson` row with BSN 123457609
 - **WHEN** you open Contacts

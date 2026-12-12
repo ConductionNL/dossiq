@@ -15,7 +15,6 @@ the Bids card only for "Inkoop en leveranciers". Each card SHALL list only
 records that name this case.
 
 #### Scenario: A permit case shows no objection cards
-@e2e exclude measured against boards DqBezwaar and DqCase by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** a case whose case type category is Vergunningen
 - **WHEN** you open the case
@@ -74,7 +73,6 @@ SHALL read them through `nextStep.stagesFrom` and SHALL keep its own stages for 
 The case page SHALL not draw the stage's primary action in the header beside a tab where the what-now card stands aside; the action SHALL stay under More.
 
 #### Scenario: the AI oversight tab
-@e2e exclude config pinned by tests/vitest/stageActionAsideOnAiTab.spec.js; behaviour tested in nextcloud-vue
 
 - **GIVEN** a case in progress
 - **WHEN** the handler opens the AI oversight tab
@@ -257,7 +255,6 @@ The case's Locaties card SHALL draw its map 120px high with zoom and fit-all
 buttons and without locate or fullscreen buttons.
 
 #### Scenario: The card's map
-@e2e exclude The map's controls are asserted in the change's vitest (task 1.2); the example location of task 2.1 is example data, checked by ZuiddrechtLindelaanLocationTest.
 
 - **GIVEN** a case with a location
 - **WHEN** the Locaties card renders
@@ -531,7 +528,6 @@ The case page SHALL show the case's tasks in a panel beside the tabs, not inside
 Rows: `3.18` (dossiq matrix).
 
 #### Scenario: The panel stays while tabs change
-@e2e exclude needs buildiq's page-layout leaf with a published layout; covered by tests/vitest/servedPageLayout.spec.js and tests/vitest/servedTaskPanelFolds.spec.js
 - **GIVEN** a case with two open tasks
 - **WHEN** you open the Documents tab and then the History tab
 - **THEN** the task panel beside the tabs lists both tasks the whole time
@@ -541,13 +537,11 @@ Rows: `3.18` (dossiq matrix).
 An administrator SHALL be able to place each of these widget kinds on a case type's page: fields, table, collection, form, highlight, image, map, metro line, person card, text, divider and a custom widget. Each kind SHALL render from the case's own data, and a kind whose data is absent SHALL show its empty state instead of an error.
 
 #### Scenario: An administrator places a metro line and a person card
-@e2e exclude needs buildiq's page layout editor; covered by tests/vitest/caseTypePageWidgetKinds.spec.js, verified live 3 Dec 2026 (tasks.md 2.19)
 - **GIVEN** a case type whose page has one widget tab
 - **WHEN** the administrator adds a metro line widget and a person card widget to that tab and publishes the case type
 - **THEN** a case of that type SHALL show the metro line with its statuses and the person card of its requester
 
 #### Scenario: A widget without data shows its empty state
-@e2e exclude needs buildiq's page layout editor; covered by tests/vitest/caseTypePageWidgetKinds.spec.js
 - **GIVEN** a case page with an image widget bound to a field the case leaves empty
 - **WHEN** a handler opens the case
 - **THEN** the image widget SHALL show its empty state and the other widgets SHALL render

@@ -19,7 +19,6 @@ fail CLOSED (HTTP 401) when no valid supplier session is present.
 - **THEN** the endpoint SHALL scope the read to supplier `A` (the session value)
 - **AND** the client-supplied `supplierRef = B` SHALL be ignored
 
-@e2e exclude Backend authorization invariant (session-derived supplierRef in SupplierPortalController via SupplierSessionService::requireSupplierRef) verified by PHPUnit; not a UI flow exercisable by a dossiq-only Playwright e2e.
 
 #### Scenario: A request without a valid supplier session is denied
 
@@ -52,7 +51,6 @@ present, so its server-derived scoping is explicit and recognisable as the IDOR 
 - **THEN** the resolver SHALL throw and the endpoint SHALL return an error response
 - **AND** no case, message, request or preference SHALL be read or written
 
-@e2e exclude Citizen-portal fail-closed subject resolver (ZaakportaalController::requireAuthenticatedSubject) is a backend IDOR guard verified by PHPUnit; not a dossiq-only UI flow.
 
 ### Requirement: REQ-PSH-003 — KvK and logo validators are wired into their write paths
 
@@ -92,7 +90,6 @@ were simply absent. The single caller SHALL treat a resolver failure as DENY.
 - **THEN** the action SHALL be denied (`allowed = false`)
 - **AND** the failure SHALL be logged as fail-closed
 
-@e2e exclude Fail-closed-on-Throwable in the role resolver (TenantAuthenticationService::resolveUserRole) is a backend auth-resolver contract verified by PHPUnit + the unsafe-auth-resolver gate; not UI-exercisable.
 
 ### Requirement: REQ-PSH-005 — DSO dialogs are isolated, not inlined
 
@@ -107,7 +104,6 @@ external consumer SHALL import the canonical isolated dialog.
 - **THEN** it SHALL import the canonical component from `src/dialogs/`
 - **AND** the stale `src/views/dso/` inline-modal duplicates SHALL NOT remain in the tree
 
-@e2e exclude Modal-isolation refactor (canonical src/dialogs/DsoCaseDetail.vue, stale src/views/dso/ duplicates removed) is a static structure assertion verified by the modal-isolation gate + vitest; not a behavioural UI flow.
 
 ### Requirement: Sensitive fields are declared behind an extra group (REQ-SEC-SF-1)
 
@@ -131,7 +127,6 @@ carry a `row-field-level-security` field rule readable by group
 - **THEN** OpenRegister's audit SHALL hold a field-access row for it
 
 #### Scenario: The guard no longer decides
-@e2e exclude structural; a unit test asserts CitizenLookupGuard evaluates no declaration
 
 - **GIVEN** `CitizenLookupGuard`
 - **WHEN** its source is read
@@ -181,13 +176,11 @@ No dossiq code SHALL filter these fields.
 - **GIVEN** a rule whose `groups` list normalises to empty
 - **WHEN** the case type is published
 - **THEN** no lifecycle entry SHALL be written for it
-- @e2e exclude {asserted in tests/Unit/Service/Access/FieldRoleRuleDeclarationTest.php::testARuleRestrictingNobodyPublishesNoLifecycleEntry; an entry with no groups applies to everyone including administrators}
 
 #### Scenario: A rule naming no holder is not published
 - **GIVEN** a rule whose `heldBy` list normalises to empty
 - **WHEN** the case type is published
 - **THEN** no property authorization block SHALL be written for it
-- @e2e exclude {asserted in tests/Unit/Service/Access/FieldRoleRuleDeclarationTest.php::testARuleNamingNoHolderPublishesNoPropertyBlock; an empty allow list strips the field for every non-administrator}
 
 ### Requirement: The declaration is projected onto the case schema at publish (REQ-SEC-FR-2)
 
@@ -206,19 +199,16 @@ rewrites a schema's properties.
 - **GIVEN** two case types declaring rules on the same case schema
 - **WHEN** one of them is published
 - **THEN** the other's grants SHALL still stand
-- @e2e exclude {asserted in tests/Unit/Service/Access/CaseFieldRoleProjectorTest.php::testAnotherCaseTypesGrantsSurviveAPublish}
 
 #### Scenario: The register's own grant survives a withdrawal
 - **GIVEN** `riskAssessment` restricted by the register JSON and a case type withdrawing its own rule
 - **WHEN** the case type is published
 - **THEN** the register's grant SHALL still stand
-- @e2e exclude {asserted in tests/Unit/Service/Access/CaseFieldRoleProjectorTest.php::testTheRegistersOwnGrantSurvivesAWithdrawal}
 
 #### Scenario: A role rule applies in every state the type declares
 - **GIVEN** a case type with two statuses and one role rule
 - **WHEN** it is published
 - **THEN** both states SHALL carry the rule
-- @e2e exclude {asserted in tests/Unit/Service/Status/CaseStateFieldRuleProjectorTest.php::testARoleRuleLandsInEveryState; a rule carried by one state only lets a handler read the field by moving the case along}
 
 ### Requirement: The access tab names the rule behind a field that is not there (REQ-SEC-FR-3)
 
@@ -239,7 +229,6 @@ SHALL NOT work out for itself whether a rule applies.
 - **GIVEN** a case carrying no `@self.fieldRules` at all
 - **WHEN** the rows are built
 - **THEN** no row SHALL be marked as applying to the reader
-- @e2e exclude {asserted in tests/vitest/fieldRoleRules.spec.js; an older OpenRegister answers nothing, and inventing "this does not apply to you" is the one thing the panel exists to report}
 
 ### Requirement: A citizen lookup answers only the fields the caller may read (REQ-SEC-CL-1)
 
@@ -270,7 +259,6 @@ the declaration withholds.
 - **THEN** the entries SHALL carry the four fields with the values the fixture wrote
 
 #### Scenario: The voorblad is redacted the same way
-@e2e exclude {the same redaction over the same constant; asserted in tests/Unit/Service/CitizenLookupGuardTest.php::testTheVoorbladContactMomentsAreRedactedToo}
 
 - **GIVEN** the account outside the group
 - **WHEN** they fetch the voorblad of that citizen
@@ -287,7 +275,6 @@ reach it and low enough that enumerating a citizen register is not a thing
 one account can do.
 
 #### Scenario: The limit is declared on every lookup endpoint
-@e2e exclude {an attribute on a controller method; asserted in tests/Unit/Controller/CitizenLookupRateLimitTest.php}
 
 - **GIVEN** the controller methods that take a citizen identifier
 - **WHEN** their attributes are listed
@@ -329,7 +316,6 @@ authorised, so the record is evidence and not a gate.
 - **THEN** a `sociaalDomeinAuditLog` row SHALL name that account with result `geweigerd-none-toegang`
 
 #### Scenario: An audit outage does not become a lookup outage
-@e2e exclude {the sink is made to throw, which no instance does on request; asserted in tests/Unit/Service/Kcc/CitizenLookupRecorderTest.php::testAFailedWriteDoesNotReachTheCaller}
 
 - **GIVEN** an OpenRegister that refuses the audit write
 - **WHEN** a permitted lookup is made
@@ -342,7 +328,6 @@ documentation SHALL say so and name the classes that hold the other two
 halves. It SHALL NOT claim to protect a field.
 
 #### Scenario: The claim matches the class
-@e2e exclude structural; a unit test asserts the guard's methods and what its documentation claims
 
 - **GIVEN** `CitizenLookupGuard`
 - **WHEN** its methods are listed

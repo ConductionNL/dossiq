@@ -245,7 +245,6 @@ look at.
 - **THEN** the moment, the person and the reason from the marker SHALL be shown
 
 #### Scenario: a disagreement is reported, not resolved
-- @e2e exclude the two states are set by different writers and cannot both be driven from the browser; asserted by the component test
 
 - **GIVEN** a case whose `archiveStatus` says archived and which carries no marker
 - **WHEN** a handler opens the Archiving tab
@@ -260,7 +259,6 @@ the reviewer's recorded decision, read back on the case as
 `outcome.transferListUuid`.
 
 #### Scenario: the zip does not claim to archive anything
-- @e2e exclude a copy invariant over an existing surface; asserted by the manifest copy test
 
 - **WHEN** the dossier export is offered on a case
 - **THEN** its label SHALL describe a download
@@ -277,7 +275,6 @@ alone. The schema SHALL declare no schema-wide `category`, because the class
 differs per result type.
 
 #### Scenario: a closing case carries its result type's class
-@e2e exclude Closing a case with a classed result needs a selectielijst register on the e2e instance, or OpenRegister refuses the save. Covered by `ArchivalNominationDeriverTest::testTheResultTypesSelectionListClassIsCopiedOntoTheCase` and `CaseArchivalCategoryDeclaredTest::testTheArchivalBlockNamesTheCategoryProperty`.
 
 - **GIVEN** a result type whose `selectionListClass` is a selectielijst resultaat URL
 - **WHEN** a case closes with that result
@@ -296,7 +293,6 @@ differs per result type.
 Before a case closes, the Archiving tab SHALL show, each on its own, the appraisal, the retention period and the selection list rule its case type's result types agree on, and for a fact they differ on that it depends on the result. It SHALL show whether a legal hold keeps the case for a procedure and whether the case goes to the e-Depot.
 
 #### Scenario: a Woo request in progress
-@e2e exclude config pinned by tests/vitest/recordCardHeaderActions.spec.js; the widget behaviour is tested in nextcloud-vue
 
 - **GIVEN** an open Woo request whose result types all destroy after five years
 - **WHEN** the handler opens the Archiving tab
@@ -304,7 +300,6 @@ Before a case closes, the Archiving tab SHALL show, each on its own, the apprais
 - **AND** "Geen juridische bewaarplicht" and "Niet van toepassing" for the e-Depot
 
 #### Scenario: Woo result types share the appraisal but not the period
-@e2e exclude config pinned by tests/vitest/recordCardHeaderActions.spec.js; the per-field judgement is tested in nextcloud-vue (CnRetentionWidget.spec.js)
 
 - **GIVEN** an open Woo request whose four result types all destroy, after five or after one year, under three selection list rows
 - **WHEN** the handler opens the Archiving tab

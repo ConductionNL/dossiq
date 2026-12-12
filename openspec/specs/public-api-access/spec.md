@@ -70,7 +70,6 @@ An administrator SHALL issue a consumer, its shared secret, API key or certifica
 - **GIVEN** a consumer that called successfully with its API key
 - **WHEN** an administrator removes the key in OpenRegister
 - **THEN** the next call with that key SHALL answer 401
-- @e2e exclude the key is revoked on OpenRegister's screen; the effect is asserted on the resolver in PHPUnit
 
 ### Requirement: A consumer without a usable user is named to the administrator (REQ-PAA-05)
 

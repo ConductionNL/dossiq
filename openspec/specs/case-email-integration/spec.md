@@ -109,7 +109,6 @@ The method MUST return the list of unresolved variable names so the frontend can
 
 `EmailTemplateService::updateTemplate(templateId, data)` MUST create a **new** `emailTemplate` OR object with `version` incremented. The previous version MUST remain. Overwriting the existing object is forbidden.
 
-@e2e exclude Version-on-edit semantics and per-case-type default seeding are backend service logic covered by PHPUnit; verifying retained OR object versions is not a dossiq UI assertion.
 
 #### Scenario: Template update creates new version, old version retained
 
@@ -236,7 +235,6 @@ It MUST import from `@conduction/nextcloud-vue` (ADR-004) and route all user-vis
 
 #### Scenario: Unresolved variable highlighted in live preview
 
-@e2e exclude The red unresolved-variable highlight logic is unit-tested in tests/vitest/emailTemplatePreview.spec.js; exercising it in the live editor requires a seeded caseType + template (data-dependent), so it is covered by the vitest unit suite rather than Playwright.
 
 - **GIVEN** template body containing `{{case.nonExistentField}}`
 - **WHEN** the admin views the live preview in `EmailTemplateAdmin.vue`
@@ -288,7 +286,6 @@ Per-user SMTP/IMAP is NOT configured here — NC Mail owns user accounts. The sh
 
 Per ADR-001, `dossiq_register.json` MUST include realistic seed `emailTemplate` objects using the `@self` envelope (3 templates: `Ontvangstbevestiging`, `Informatieverzoek`, `Besluit` as defined in `design.md`). No `emailMessage`/`emailThread` seeds — linked emails live in the leaf link-table, populated at runtime. Seed loading MUST be idempotent — slug-matched objects are not duplicated.
 
-@e2e exclude Seed idempotency is an OpenRegister load-register concern (slug upsert) covered by PHPUnit (EmailTemplateFragmentTest); the prefill-selector appearance is data-dependent on a live seeded caseType + NC Mail draft flow (cross-app), not assertable as a standalone dossiq UI e2e here.
 
 #### Scenario: Seed templates load idempotently
 
@@ -320,7 +317,6 @@ same place and only one of them is a decision somebody made.
 - **AND** the event result SHALL read `linked`
 
 #### Scenario: A message nobody can place is declined in words
-@e2e exclude the same cross-app event; covered by the same test with no fallback case type configured
 
 - **GIVEN** an incoming message with no reference and no fallback case type
 - **WHEN** integriq offers it
@@ -401,7 +397,6 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the original `.msg` SHALL still be in the case folder, unmoved
 
 #### Scenario: A file that is not a message is refused rather than filed
-@e2e exclude a client-side name check with the server arm driven in the e2e spec; covered by the savedMail unit test
 
 - **GIVEN** a row that is not a saved mail file
 - **WHEN** a handler picks Read as a message on it
@@ -409,7 +404,6 @@ instead, under whichever namespace this instance's integriq has.
 - **AND** the handler SHALL be told there is no message in it to read
 
 #### Scenario: Without integriq the file is kept and the reason is given
-@e2e exclude a missing-app branch that needs integriq uninstalled; covered by the SavedMailImport unit test with the probe answering false
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler reads a `.eml` file as a message
@@ -438,7 +432,6 @@ wave the original defect straight through: measured, reintroducing it reddens
 nothing until the aliases are removed from the comparison.
 
 #### Scenario: A shipped template names only answerable keys
-@e2e exclude structural; asserted in `tests/Unit/Service/TemplatePlaceholdersTest.php` over every shipped template and the live map
 
 - **GIVEN** every template dossiq ships
 - **WHEN** its placeholders are compared with the keys the variable map answers
@@ -468,7 +461,6 @@ vocabulary: a template authored after this change SHALL be offered `handler` and
 never `behandelaar`.
 
 #### Scenario: A template stored before the rename renders again
-@e2e exclude unit; `tests/Unit/Service/TemplatePlaceholdersTest.php::testTheMapAnswersThePreRenameNames`
 
 - **GIVEN** a stored template body carrying `{{behandelaar}}`
 - **WHEN** it is rendered against a case with an assignee
@@ -510,7 +502,6 @@ connection, and a mail the case already had SHALL NOT be filed again.
 - **AND** the new case's dossier SHALL list the mail's `.eml` and "bouwtekening.pdf", each exactly once
 
 #### Scenario: Somebody else's mail files nothing
-@e2e exclude an authorization branch below the UI; covered by ConnectedMailFilingTest::testAMailThePersonMayNotReadFilesNothing and ::testTheReaderReadsOnlyThePersonsOwnMail
 
 - **GIVEN** a reference naming a mail account or message that is not the signed-in person's
 - **WHEN** it is connected to a case
@@ -580,7 +571,6 @@ Composing a mail from a case SHALL let the handler pick documents of that case a
 Rows: `6.3` (dossiq matrix).
 
 #### Scenario: Two documents attached
-@e2e exclude needs Nextcloud Mail with an account to receive the draft; covered by tests/Unit/Service/Email/CaseMailDraftTest.php and tests/Unit/Service/EmailTemplateBlankDraftTest.php
 - **GIVEN** a case with a decision and a map
 - **WHEN** a handler composes a mail and picks both
 - **THEN** the draft carries the decision and the map as attachments

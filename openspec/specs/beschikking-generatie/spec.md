@@ -336,7 +336,6 @@ wrong one returns false and takes the integration dark without erroring.
 **Feature tier**: MVP
 
 #### Scenario: Filinq absent, and the warning says to install it
-@e2e exclude The binding is a DI-time decision with no browser surface; AdapterHonestyTest asserts the resolution and the vitest seed guard asserts the card.
 
 - **GIVEN** an instance where filinq is not installed
 - **WHEN** the template seam resolves
@@ -360,7 +359,6 @@ wrong one returns false and takes the integration dark without erroring.
 - **AND** the warning SHALL say the mock was chosen and name the key to clear
 
 #### Scenario: The card reads what the seam bound
-@e2e exclude The card is drawn from IntegrationStatusService; a PHPUnit over the service asserts both words.
 
 - **GIVEN** filinq enabled and `beschikking_template_adapter` empty
 - **WHEN** an administrator opens the Integrations page
@@ -552,7 +550,6 @@ flows do not change.
 - **AND** no informatieobject SHALL be created
 
 #### Scenario: A failed render leaves the dossier untouched
-@e2e exclude Rendering failure is a PHPUnit test with a template that references a missing field.
 
 - **GIVEN** a template that references a field the case does not have
 - **WHEN** the handler runs for the case
@@ -613,32 +610,27 @@ The beschikking schema SHALL declare its states, its permitted transitions, the 
 - **WHEN** an administrator writes `rationale` through OpenRegister's object API
 - **THEN** the write SHALL be refused naming `rationale` and the signed state
 - **AND** the stored `rationale` SHALL be unchanged
-- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
 
 #### Scenario: A process event is still written
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `dispatch` is written through OpenRegister's object API
 - **THEN** the write SHALL succeed
-- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
 
 #### Scenario: An undeclared move is refused
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** `currentStatus` is written as `archived`
 - **THEN** the write SHALL be refused and the status SHALL stay `signed`
-- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
 
 #### Scenario: The successor pointer is written once
 
 - **GIVEN** a beschikking whose `supersededBy` holds a value
 - **WHEN** a different value is written
 - **THEN** the write SHALL be refused
-- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}
 
 #### Scenario: A signed beschikking refuses delete on the register
 
 - **GIVEN** a beschikking stored with status `signed`
 - **WHEN** it is deleted through OpenRegister's object API, soft or permanently
 - **THEN** the delete SHALL be refused with 409 and the successor message, and the beschikking SHALL remain
-- @e2e exclude {declaration pinned in tests/Unit/Service/DecisionLifecycleDeclarationTest.php; enforcement is OpenRegister's (object-lifecycle specs); live results in openspec/changes/archive/2026-12-05-decision-lifecycle-on-the-register/tasks.md}

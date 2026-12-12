@@ -48,7 +48,6 @@ Dossiq SHALL enable `logReads` on its person-bearing schemas (case, betrokkene/r
 
 #### Scenario: Case read is logged by the platform with dossiq attribution
 
-@e2e exclude Log emission executes inside OpenRegister's ProcessingLogService (buffered, fail-soft) and is e2e-tested in the OR repo; dossiq's contribution is the logReads/attribution annotation, proven by PHPUnit (testPersonBearingSchemasOptIntoReadLogging, testRegisterAttributionReferencesResolveToCatalogue).
 
 - **GIVEN** the case type "Omgevingsvergunning" is mapped to "Behandelen omgevingsvergunning"
 - **WHEN** a handler opens a BSN-bearing case of that type
@@ -57,7 +56,6 @@ Dossiq SHALL enable `logReads` on its person-bearing schemas (case, betrokkene/r
 
 #### Scenario: ZGW client access carries client identity
 
-@e2e exclude OR-side gap (DC02, recorded 2026-07-06): OR's ProcessingLogService derives the actor from IUserSession and no OR read path forwards an explicit ZGW client actor yet — the gap belongs on the OR change (openregister/processing-activity-register), not in dossiq controllers; no dossiq surface to e2e-test.
 
 - **GIVEN** an external system reads a zaak via the ZRC endpoint with a bearer token
 - **WHEN** OR records the processing-log entry
@@ -65,7 +63,6 @@ Dossiq SHALL enable `logReads` on its person-bearing schemas (case, betrokkene/r
 
 #### Scenario: Unmapped case type surfaces as unclassified
 
-@e2e exclude Fallback attribution executes inside OpenRegister (OR-PA-4) and needs engine-generated log data; the dossiq counter rendering is exercised by the FG-overview e2e test and the unwrap logic by vitest (verwerkingenApi.spec.js).
 
 - **WHEN** processing occurs for a case type without an activity mapping
 - **THEN** OR MUST attribute it to the flagged fallback (OR-PA-4)
@@ -122,7 +119,6 @@ in a Personal data block.
 - **THEN** the Personal data block SHALL show naw, bsn and public_task
 
 #### Scenario: A code outside the register is refused
-@e2e exclude The verwerkingsregister lookup is an OpenRegister call; covered by the resolver unit test until the reference lands.
 
 - **GIVEN** the type Bezwaar
 - **WHEN** you set verwerkingsactiviteit to a code the register does not hold

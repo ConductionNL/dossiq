@@ -21,7 +21,6 @@ The household endpoint asks for `dossiq-sensitive` AND read access to the case. 
 
 #### Scenario: Pieter reads the household on a case he does not handle
 
-@e2e exclude {set membership, asserted in tests/Unit/Settings/ZuiddrechtPieterReadsTheHouseholdTest.php}
 
 - GIVEN the Zuiddrecht set installed
 - WHEN Pieter asks `GET /api/cases/{oosthaven}/household-cases`

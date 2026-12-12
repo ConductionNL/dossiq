@@ -54,7 +54,6 @@ The identificatievragen flow MUST compute a weighted match score and only link t
 ### Requirement: Quick-actions execute standard KCC handelingen
 The system MUST provide server-side quick-actions for status terugkoppelen, nieuwe zaak, klacht registreren and bel-terug, each enforcing case/zaaktype rules.
 
-@e2e exclude backend quick action; covered by QuickActionComplaintFindsAShippedCaseTypeTest and the live run, the agent UI lives in pipelinq
 
 #### Scenario: Klacht registreren creates a klacht case with statutory deadline
 - **GIVEN** an unsatisfied caller about an existing case

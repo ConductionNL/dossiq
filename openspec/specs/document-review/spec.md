@@ -14,7 +14,6 @@ Document review is a generic capability of dossiq core: any case type switches i
 When a verdict on a document is saved and that document's relevance is `unmarked`, its `documentReview` SHALL be set to `in-scope` with `relevanceSource` `reviewer`, `markedBy` the person who gave the verdict and `markedAt` the moment of saving. A document already marked `in-scope` or `out-of-scope` SHALL keep its marking. A verdict that is refused SHALL mark nothing.
 
 #### Scenario: Assessing the only document opens the next step
-@e2e exclude mutates a shared instance: assessing a document rewrites the case the other suites read; covered by DocumentAssessmentsTest through the real save path
 
 - **GIVEN** a case with document review enabled and two unmarked documents without a verdict
 - **WHEN** a handler saves the verdict `openbaar` on the first
@@ -22,7 +21,6 @@ When a verdict on a document is saved and that document's relevance is `unmarked
 - **AND** the outstanding list holds only the second document
 
 #### Scenario: An out-of-scope document stays out of scope
-@e2e exclude mutates a shared instance; covered by DocumentAssessmentsTest
 
 - **GIVEN** a document a reviewer marked `out-of-scope`
 - **WHEN** a verdict is saved on it
@@ -97,7 +95,6 @@ refused with `review-batch-assignee-no-access` (422) before anything is written:
 and for a recall sample no sample.
 
 #### Scenario: A reviewer outside the staff group is refused
-@e2e exclude A refusal before any write, covered by tests/Unit/Review/ReviewBatchesTest.php testAReviewerOutsideTheStaffGroupIsRefused; the live half is task 6.4 (live pass, decision 139).
 - **GIVEN** a Nextcloud user who is no administrator and no member of `dossiq-medewerkers`
 - **WHEN** the handler creates a batch for them
 - **THEN** the create SHALL be refused with `review-batch-assignee-no-access`, and no batch and no task SHALL exist

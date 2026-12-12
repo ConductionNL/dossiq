@@ -353,7 +353,6 @@ drops, the count is wrong on every page in the fleet that reads it, and the
 fix belongs to OpenRegister rather than to this panel.
 
 #### Scenario: A contact with more documents than the cap shows the cap
-@e2e exclude a declaration compared between two source files; covered by the panel manifest unit test
 
 - **GIVEN** a documents panel on a contact page
 - **WHEN** its declaration is read
@@ -367,7 +366,6 @@ failed SHALL draw an error with a retry, and SHALL NOT render as empty,
 because nothing to show and nothing reachable look identical otherwise.
 
 #### Scenario: A failed listing is not an empty one
-@e2e exclude a transport failure with no reachable gesture; covered by the panel unit test with a rejected listing
 
 - **GIVEN** the objects endpoint answers with an error
 - **WHEN** the documents panel renders
@@ -412,7 +410,6 @@ keep its current meaning for the KCC bridge.
 - **THEN** both SHALL carry the uuid string with the requester semantic type and version 1.2.0
 
 #### Scenario: The KCC panel shows the caller's contact page
-@e2e exclude the panel is pipelinq's (kcc-agent-panel, "A caller known only to another app links there", its e2e); dossiq's half is its deep links (tests/vitest/contactsYouCanFind.spec.js) and the identifier annotations on the KvK number and the BSN (BrpKvkRegisterSetsTest), and OpenRegister answering the page beside a match is IdentifierMatchServiceTest
 
 - **GIVEN** an inbound call identified to a seeded person
 - **WHEN** the KCC panel opens

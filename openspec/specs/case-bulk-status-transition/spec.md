@@ -16,7 +16,6 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 - **THEN** two cases transition (side effects fire for each) and the third fails with its guard reasons
 - **AND** the response reports per-case outcomes and summary counts (2 succeeded, 1 failed)
 
-@e2e exclude Covered by PHPUnit service tests with a mocked engine (guard-fail path) — the engine's own guard behaviour has its own spec/tests.
 
 #### Scenario: Oversized request rejected
 
@@ -36,7 +35,6 @@ Bulk execution SHALL call `StatusTransitionService::execute()` once per case —
 - **THEN** the response marks that case as blocked with the guard's reason and the others as ready
 - **AND** no case status changes
 
-@e2e exclude PHPUnit service test asserts read-only behaviour (engine execute never invoked in preview).
 
 ### Requirement: Column-scoped selection on the workflow board
 
@@ -48,7 +46,6 @@ The workflow board SHALL offer a selection mode where cases can be multi-selecte
 - **WHEN** the user selects a case in "In behandeling"
 - **THEN** the selection contains only the newly selected case
 
-@e2e exclude Selection reducer logic extracted to a helper and covered by vitest (node-env suite cannot mount SFCs); board rendering unchanged otherwise.
 
 #### Scenario: Dialog previews then executes
 
@@ -57,7 +54,6 @@ The workflow board SHALL offer a selection mode where cases can be multi-selecte
 - **THEN** the dialog shows the preview per case (ready/blocked with reasons)
 - **AND** confirming executes and shows per-case results without dismissing failures silently
 
-@e2e exclude Dialog request/response orchestration extracted to a helper covered by vitest; endpoint behaviour covered by PHPUnit.
 
 ### Requirement: Bulk actions on the case index
 
@@ -136,7 +132,6 @@ the gestures are reachable at all, so a build that dropped a handler from
 green. This scenario exists to make the strip itself checkable.
 
 #### Scenario: A case the engine refuses is reported per case
-@e2e exclude The refusal needs a transition guard that fails for one case and passes for another, which is a seeded status-type guard; the per-case reporting is covered by the vitest unit test on bulkTransitionHelpers.summariseResults and the existing board e2e.
 
 - **GIVEN** two cases selected, one of which a transition guard refuses
 - **WHEN** you execute the transition
@@ -153,7 +148,6 @@ The bulk dialog SHALL say how many of the moved cases did not get all of their
 automatic actions.
 
 #### Scenario: One case moved without its actions
-@e2e exclude a failing action cannot be provoked from the browser on a healthy instance; covered by BulkStatusTransitionServiceTest and bulkTransitionDialog.spec.js
 
 - **GIVEN** two cases, where the engine answers `partial` for the second with one failed action
 - **WHEN** bulk execute runs

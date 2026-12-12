@@ -5,7 +5,7 @@ Defines how a case is walked by one flow run from intake to closure: where that 
 
 ## Requirements
 
-### Requirement: One run walks one case @e2e exclude run lifecycle asserted by flow-engine integration tests; the user-visible halves are covered by the task and status scenarios below
+### Requirement: One run walks one case
 
 A case SHALL be walked by a single flow run created when the case is created. That run SHALL remain the case's run across every suspension and resume, so the case's whole history is one run rather than a series of unrelated ones.
 
@@ -27,7 +27,7 @@ The flow SHALL be shipped with the app as a declaration on the `case` schema rat
 - **THEN** the case is still walked by the run that started it
 - **AND** the steps recorded before and after the suspension read as one ordered history
 
-### Requirement: An incomplete case asks the applicant, and stops asking @e2e exclude covered by the case-flow e2e journey
+### Requirement: An incomplete case asks the applicant, and stops asking
 
 When the completeness check does not pass, the run SHALL create a task addressed to the applicant naming what is missing, and suspend until it is answered. On resume the completeness check SHALL run again.
 
@@ -79,7 +79,7 @@ When decidiq is unavailable the request SHALL fail closed — the run does not p
 - **THEN** the step fails
 - **AND** the run does not continue past the decision
 
-### Requirement: The final approval produces a decision document attached to the case @e2e exclude document generation; asserted by the action handler's tests
+### Requirement: The final approval produces a decision document attached to the case
 
 After the final approval the flow SHALL generate the decision document from the configured template and attach it to the case, then close the case.
 
@@ -121,7 +121,6 @@ scope inside the dispatcher's.
 - **WHEN** the structural sweep runs
 - **THEN** no file references the retired wrapper, storage-performing files still exist (the detector self-check), and the wrapper file itself is absent
 
-`@e2e exclude` a structural source sweep, not a user journey; pinned by the
 inverted FlowStorageRunsAsTheRunsIdentityTest.
 
 #### Scenario: A worker-driven flow write acts as the run's identity
@@ -210,7 +209,6 @@ read the answer given to the first.
 - **GIVEN** two runs on the same ask, one answered through the guarded wake and one recovered by a heartbeat
 - **THEN** both carry the same decision, status, task id and node under the step's key, differing only in who answered and whether it was recovered
 
-`@e2e exclude` the shape of a value passed between flow steps; pinned by
 AskPersonHeartbeatRecoveryTest and DossiqAskPersonNodeTest.
 
 ### Requirement: A flow-engine test may drive the real engine
@@ -357,7 +355,6 @@ second read the answer given to the first.
 - **GIVEN** two runs on the same decision, one advanced by the announcement and one recovered by a heartbeat
 - **THEN** both carry the same decision, status, ref and node under the step's key, differing only in whether it was recovered
 
-`@e2e exclude` the shape of a value passed between flow steps; pinned by
 RequestDecisionHeartbeatRecoveryTest and DossiqRequestDecisionNodeTest.
 
 ### Requirement: A decision step names the identity it raised the decision as
@@ -425,7 +422,6 @@ fill in.
 - **AND** completing the task without filling it SHALL be refused naming that field
 
 #### Scenario: A published edit leaves an open task alone
-@e2e exclude the pin belongs to openregister's TaskFormResolver, which resolves through the run's pinned graph; dossiq writes no form onto the task, so nothing in this repository could be broken to make an assertion here fail. Driving it needs a live run across two published versions, which needs the case flow enabled.
 
 - **GIVEN** an open ask task raised by version 3 of its flow, whose step declared one field
 - **WHEN** an author adds a second field to that step and publishes version 4
@@ -485,7 +481,6 @@ A task whose step declares a form SHALL show that form on the task page. Submitt
 Rows: `3.4` (dossiq matrix).
 
 #### Scenario: A required field left empty
-@e2e exclude covered by tests/Unit/Flow/DossiqAskPersonNodeTest.php and tests/Unit/Flow/AskPersonFormDeclarationTest.php; the task form's own browser behaviour is in tests/e2e/task-form-draft.spec.ts
 - **GIVEN** a task form with a required field "Advice"
 - **WHEN** the person submits it with Advice empty
 - **THEN** the submission is refused naming Advice and the task stays open

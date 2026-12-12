@@ -20,7 +20,6 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** the audit endpoint is called
 - **THEN** the response contains real entries (or an empty list) — never the placeholder message "implement with OpenRegister object listing"
 
-@e2e exclude Asserted by PHPUnit (stub-scan-style assertion on the controller behaviour).
 
 ### Requirement: RBAC-gated export
 
@@ -52,7 +51,6 @@ The manifest SHALL declare an "AI oversight" `index` page at `/settings/ai-overs
 - **THEN** a list of AI audit entries renders with type, action, model, userAction and user columns
 - **AND** opening a row shows the full prompt/suggestion/decision detail
 
-@e2e exclude Config-only manifest addition rendered by the OR AppHost (page host covered by nc-vue/OR suites); manifest consistency asserted by schema validation + vitest if a manifest test harness exists.
 
 ### Requirement: Suggestion-time logging completeness
 
@@ -64,5 +62,4 @@ Every AI operation exposed by `AiController` (classify, extract, ask, summarize,
 - **WHEN** a user requests a case summary
 - **THEN** an `aiAuditEntry` is recorded for the summarize operation before the response returns
 
-@e2e exclude PHPUnit asserts each AiService operation path invokes the audit writer (mocked ObjectService), independent of a live model.
 

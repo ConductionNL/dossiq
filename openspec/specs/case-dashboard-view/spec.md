@@ -359,7 +359,6 @@ The case dashboard MUST be usable on different screen sizes, following Nextcloud
 **Feature tier**: MVP
 
 #### Scenario CDV-07a: Desktop layout (>1200px)
-@e2e exclude REQ-CDV-07 is superseded; the layout is the board's, tested in case-detail-kpis-and-tabs.spec.ts and case-header.spec.ts
 
 - GIVEN a desktop screen with width 1440px
 - THEN the layout MUST use the two-column layout (60/40 split) as shown in the wireframe
@@ -596,7 +595,6 @@ library honours it is a deletion rather than a new idea.
 - **AND** the Deadline tile SHALL show no count of days
 
 #### Scenario: The full subtitle line waits on nextcloud-vue
-@e2e exclude The templated subtitle (identifier, case type, assignee) needs a `subtitle` template on `CnDetailPage`, which 2.40.0 does not have; the manifest unit test asserts the interim `subtitleField` and the tasks.md marker tracks the block.
 
 - **GIVEN** nextcloud-vue ships a templated `subtitle` on the detail page
 - **WHEN** `CaseDetail` sets it to identifier, case type and assignee
@@ -689,7 +687,6 @@ the time, and the list SHALL order newest first.
 - **AND** the row that created the case SHALL sit below it
 
 #### Scenario: Other detail pages keep their version history
-@e2e exclude The other 13 sidebars are `ncvue-w2-leaves-adoption`'s surface; the manifest unit test in `tests/vitest/manifestCaseTimeline.spec.js` asserts their tab counts are unchanged, and no journey opens them.
 
 - **GIVEN** the `TaskDetail` page
 - **WHEN** the handler opens its sidebar
@@ -875,7 +872,6 @@ tab the handler opened deliberately.
 - **AND** each section SHALL carry its own heading
 
 #### Scenario: A section whose widget does not resolve stays silent
-@e2e exclude {library behaviour of the `sections` container: nextcloud-vue tests/components/CnSectionsWidget.spec.js 'hides the heading and the space of a section whose widget drew nothing' plants an unregistered widget type beside a resolving one; dossiq ships no unresolvable section to plant on a live case page}
 
 - **GIVEN** a `case-sections` tab holding a section whose widget type the registry cannot resolve
 - **WHEN** the handler opens that tab
@@ -892,7 +888,6 @@ tab the handler opened deliberately.
 - **AND** no section heading and no second list SHALL render in the tab
 
 #### Scenario: A panel that leaves the strip is still on the page
-@e2e exclude The three removed panels are sidebar tabs, and each already has its own e2e coverage on the sidebar; what needs guarding is that a LATER change cannot drop one body tab without the sidebar tab existing, which is a manifest shape rather than a rendered page. Asserted in tests/vitest/caseTabConsolidation.spec.js, which pairs each removed widget id with the sidebar tab id that carries it and fails when either half is missing.
 
 - **GIVEN** the Notes, Mail and Decisions panels are gone from the strip
 - **WHEN** the manifest is read
@@ -945,7 +940,6 @@ The case Files tab SHALL offer adding files as a primary button labelled "Add fi
 - **THEN** the frame SHALL go
 
 #### Scenario: A drop uploads like the button
-@e2e exclude Asserted in nextcloud-vue's CnFilesBrowser tests (the drop and the picker share `uploadFiles`, one DAV PUT per file); the e2e above leaves the case folder untouched by not dropping.
 - **GIVEN** the Files tab is open
 - **WHEN** two files are dropped on the list
 - **THEN** both SHALL be uploaded into the case folder with the same request the button makes
@@ -959,7 +953,6 @@ tab "Historie" in the strip; the sidebar tab over the audit trail SHALL be calle
 "Audit trail", as DqCaseHistory points to it ("Volledige audit trail in de zijbalk").
 
 #### Scenario: One Historie tab
-@e2e exclude {asserted for both structure profiles in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live on the tab list}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open a case
@@ -972,7 +965,6 @@ The Add location dialog SHALL open at the wizard width, name its address field o
 list, and draw the BAG and cadastre cards 12px rounded with a 17px title at 700 over rows 8px apart.
 
 #### Scenario: DqCaseLocation
-@e2e exclude {style read from the component in tests/vitest/caseLocationDialogBoardLook.spec.js: wizard width, 200px layer list, cards side by side at 17px/700}
 
 - **WHEN** a handler opens Add location on a case
 - **THEN** the dialog is 720px wide

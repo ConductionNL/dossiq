@@ -21,14 +21,12 @@ For caseTypes with `handlingModel: cmmn`, dossiq SHALL read the case plan from, 
 - **GIVEN** a plan item in a terminal state
 - **WHEN** a further transition is requested from the panel
 - **THEN** openregister refuses it naming the item, type, from-state and to-state, and dossiq relays that refusal without a second local opinion
-- @e2e exclude refusal semantics are asserted by openregister's transition-table unit matrix; dossiq only relays the error, which the vitest error-path test covers
 
 #### Scenario: openregister unavailable fails closed
 
 - **GIVEN** a CMMN case whose plan request to openregister fails
 - **WHEN** the case detail is opened
 - **THEN** the panel shows an error state and offers retry; it does not render an empty plan and does not fall back to local evaluation
-- @e2e exclude an openregister outage is not reproducible on the shared e2e instance without harming neighbouring specs; asserted by a vitest failure-path test over the panel
 
 ### Requirement: REQ-RCMN-002 In-flight cases are drained losslessly
 
@@ -71,7 +69,6 @@ After the removal release, `lib/Service/Cmmn/` SHALL NOT exist and no file under
 - **GIVEN** the removal release
 - **WHEN** the tree is searched for the nine runtime classes, the controller, `cmmnApi.js`, the two Vue components and their registry and manifest entries
 - **THEN** none remains, and the structural test's allowlist is empty
-- @e2e exclude absence is verified by the structural test and grep; the surviving user surface is asserted by the retirement journey spec
 
 ### Requirement: REQ-RCMN-004 The blob retires after the drain, not before
 
