@@ -200,7 +200,7 @@ test.describe('Every date on a case is written through one path', () => {
 				advice.json?.deadline,
 			)
 
-			// Path 6, WOOAssessmentController: the WOO deadline is derived from
+			// Path 6, AssessedCaseController: the WOO deadline is derived from
 			// the receipt date, so the receipt date is what is compared.
 			const woo = await post(
 				request,

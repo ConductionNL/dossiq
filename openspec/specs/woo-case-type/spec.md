@@ -160,7 +160,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
 
 #### Scenario: Request deadline extension (verdaging)
-@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/Term/CaseTypeTermTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
+@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/Term/CaseTypeTermTest.php and tests/Unit/Controller/AssessedCaseControllerTest.php
 
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"

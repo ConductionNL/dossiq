@@ -332,7 +332,7 @@ deleting a case stays with administrators.
 - **AND** a delete by that member SHALL be refused
 
 #### Scenario: A team member acts only after claiming
-@e2e exclude dossiq's per-case check; asserted in tests/Unit/Controller/CaseActsControllerContractTest.php and tests/Unit/Controller/WOOAssessmentControllerAuthorizationTest.php.
+@e2e exclude dossiq's per-case check; asserted in tests/Unit/Controller/CaseActsControllerContractTest.php and tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php.
 - **GIVEN** a case of a type handled by `vergunningen`, assigned to `bea`
 - **WHEN** `jan`, a member of `vergunningen`, tries to move, end or publish it
 - **THEN** each act SHALL be refused with 403 and "Claim this case first: only its handler acts on it."
@@ -389,7 +389,7 @@ an administrator removes afterwards is not put back.
 An act on a case that writes to a register the handler holds no rights on (publishing a decision into OpenCatalogi, withdrawing it) SHALL run as the system, and only after dossiq has checked that the caller is the case's handler and that the case is at the act's step. A caller who is not the handler SHALL be refused with 403, and a case not at the step with 422, both with a sentence in the reader's language. Neither refusal SHALL reach the write, and neither SHALL answer 500.
 
 #### Scenario: The handler publishes the decision
-@e2e exclude {asserted in tests/Unit/Controller/WOOAssessmentControllerAuthorizationTest.php with an object service that records the system run; the OpenCatalogi write is not available to e2e}
+@e2e exclude {asserted in tests/Unit/Controller/AssessedCaseControllerAuthorizationTest.php with an object service that records the system run; the OpenCatalogi write is not available to e2e}
 
 - **GIVEN** a Woo request whose decision is ready to publish, claimed by Thomas
 - **WHEN** Thomas presses Publiceren (Woo)

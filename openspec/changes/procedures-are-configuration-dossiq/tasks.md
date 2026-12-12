@@ -183,6 +183,9 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `woo_assessment_schema`, `decision_schema`), and `Service/DisclosureAnonymisationAssistService` is
       `Service/Redaction/AnonymisationAssist`, still bound to `AnonymisationAssistServiceInterface`. Left of C06:
       `WOOAssessmentController` (its routes `wOOAssessment#*` are published).
+      12 Dec 2026 (ovf-n1), step 3: `Controller/WOOAssessmentController` is `Controller/AssessedCaseController`;
+      its route names are now `assessedCase#*`, the published URLs (`/api/cases/{id}/woo/...`) are unchanged.
+      **C06 is done**: none of its four classes is left.
     - C09 publication of an outcome (6): `Flow/DossiqTxBesluitvormingPublishNode`,
       `Service/Transitions/BesluitvormingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
       `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic
