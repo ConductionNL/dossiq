@@ -43,7 +43,7 @@ use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Review\DocumentAssessments;
@@ -232,7 +232,7 @@ class WOOAssessmentControllerExtensionNoticeTest extends TestCase {
 				'deadlineService' => $deadlines,
 				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
 				'userSession' => $session,
 				'caseAccessGuard' => new DeclaredCaseAccess(settingsService: $settings, groupManager: $groups),
 				'logger' => $logger,

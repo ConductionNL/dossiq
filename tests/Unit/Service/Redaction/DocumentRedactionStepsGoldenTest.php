@@ -27,7 +27,7 @@ use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
@@ -98,7 +98,7 @@ class DocumentRedactionStepsGoldenTest extends TestCase {
 		return new DocumentRedactionService(
 			$this->double(class: DocumentAssessments::class, methods: ['findAssessment', 'saveRedaction']),
 			$this->double(class: FilinqRedactionClient::class, methods: ['detect', 'markChecked', 'anonymize']),
-			$this->double(class: DisclosureAnonymisationAssistService::class, methods: ['spansFor']),
+			$this->double(class: AnonymisationAssist::class, methods: ['spansFor']),
 			$this->double(class: DocumentText::class, methods: ['extracted']),
 			new RedactionOriginal(
 				documents: $this->double(class: DisclosureCaseDocuments::class, methods: ['meta']),

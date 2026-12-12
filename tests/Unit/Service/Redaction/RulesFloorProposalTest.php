@@ -125,7 +125,7 @@ final class RulesFloorProposalTest extends TestCase {
 	public function testAFailingAssistantFallsBackToTheRules(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
-			'DisclosureAnonymisationAssistService: LLM-assisted detection failed, falling back to rules-only',
+			'AnonymisationAssist: LLM-assisted detection failed, falling back to rules-only',
 			['app' => 'dossiq', 'error' => 'down']
 		);
 

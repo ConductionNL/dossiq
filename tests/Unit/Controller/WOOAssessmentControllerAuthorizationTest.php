@@ -49,7 +49,7 @@ use OCA\Dossiq\Tests\Support\DeclaredCaseAccess;
 use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Review\DocumentAssessments;
@@ -139,7 +139,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $publicationService;
 
 	/**
-	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var AnonymisationAssist|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $anonymisationAssist;
 
@@ -157,7 +157,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
 
 		$this->settingsService->method('getObjectService')->willReturn($this->objectService);
 		$this->settingsService->method('getConfigValue')->willReturnCallback(

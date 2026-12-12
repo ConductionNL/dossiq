@@ -56,13 +56,13 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
-        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\CitedRecordDeleteGuard",
         0
     ],
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
-        "OCA\\Dossiq\\Listener\\DisclosureRefusalGroundDeleteGuard",
+        "OCA\\Dossiq\\Listener\\CitedRecordDeleteGuard",
         0
     ],
     [

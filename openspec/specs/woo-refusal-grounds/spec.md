@@ -35,7 +35,7 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
-@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `DisclosureRefusalGroundDeleteGuardTest::testACitedGroundCannotBeDeleted`.
+@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `CitedRecordDeleteGuardTest::testACitedGroundCannotBeDeleted`.
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired

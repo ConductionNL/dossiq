@@ -35,7 +35,7 @@ use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Review\DocumentAssessments;
@@ -103,9 +103,9 @@ class WOOAssessmentControllerTest extends TestCase {
 	private OutcomePublisher $publicationService;
 
 	/**
-	 * @var DisclosureAnonymisationAssistService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var AnonymisationAssist|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DisclosureAnonymisationAssistService $anonymisationAssist;
+	private AnonymisationAssist $anonymisationAssist;
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -147,7 +147,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
-		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
+		$this->anonymisationAssist = $this->createMock(originalClassName: AnonymisationAssist::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);

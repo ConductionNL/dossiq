@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Listener;
 /**
  * One count: where the citing rows live, and the ground's code.
  *
- * Built by {@see DisclosureRefusalGroundDeleteGuard} only; it never leaves it.
+ * Built by {@see CitedRecordDeleteGuard} only; it never leaves it.
  *
  * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-one-hierarchical-list-of-grounds-in-dossiqs-register-req-wrg-002
  */

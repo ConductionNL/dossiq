@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureAnonymisationAssistService span-preview and availability tests.
+ * AnonymisationAssist span-preview and availability tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -22,22 +22,22 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
+ * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
  * @uses   \OCA\Dossiq\Service\Redaction\RulesFloorProposal
  */
-class DisclosureAnonymisationAssistServiceCoverageTest extends TestCase {
+class AnonymisationAssistCoverageTest extends TestCase {
 
 	/**
 	 * Rules floor.
@@ -56,9 +56,9 @@ class DisclosureAnonymisationAssistServiceCoverageTest extends TestCase {
 	/**
 	 * Service under test.
 	 *
-	 * @var DisclosureAnonymisationAssistService
+	 * @var AnonymisationAssist
 	 */
-	private DisclosureAnonymisationAssistService $service;
+	private AnonymisationAssist $service;
 
 	/**
 	 * Builds the service.
@@ -68,7 +68,7 @@ class DisclosureAnonymisationAssistServiceCoverageTest extends TestCase {
 	protected function setUp(): void {
 		$this->aiService = $this->createMock(originalClassName: AiService::class);
 		$this->hermiq    = $this->createMock(originalClassName: HermiqAnonymisationClient::class);
-		$this->service   = new DisclosureAnonymisationAssistService(
+		$this->service   = new AnonymisationAssist(
 			aiService: $this->aiService,
 			auditService: $this->createMock(originalClassName: AiAuditService::class),
 			hermiqClient: $this->hermiq,

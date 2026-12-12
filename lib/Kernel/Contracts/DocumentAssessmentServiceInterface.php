@@ -59,7 +59,7 @@ interface DocumentAssessmentServiceInterface {
 	 * Load the existing wooAssessment record for a (case, document) pair, or
 	 * null when the document has not been assessed yet — the SAME
 	 * search-then-update lookup `bulkUpsert()` already performs, extracted
-	 * so `DisclosureAnonymisationAssistService` can find the record it attaches a
+	 * so `AnonymisationAssist` can find the record it attaches a
 	 * `redactionProposal` to without duplicating the OpenRegister query
 	 * shape (woo-llm-anonymisation).
 	 *

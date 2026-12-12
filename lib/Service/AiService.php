@@ -472,7 +472,7 @@ class AiService implements AiServiceInterface {
 	 * Deterministically detect PII spans in free text using the SAME regex set
 	 * {@see AiPiiRedactor::strip()} uses to scrub prompts before they leave this
 	 * app. Returns character offsets rather than scrubbing, so callers (e.g.
-	 * `DisclosureAnonymisationAssistService`) can present the exact matched ranges for
+	 * `AnonymisationAssist`) can present the exact matched ranges for
 	 * human review and treat them as an immutable "rules floor" that an
 	 * LLM-assisted proposal is layered on top of, never allowed to remove
 	 * (woo-llm-anonymisation design.md).

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard;
+use OCA\Dossiq\Listener\CitedRecordDeleteGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -34,12 +34,12 @@ use Psr\Log\NullLogger;
 /**
  * REQ-WRG-002 through OpenRegister's delete event.
  *
- * @covers \OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard
+ * @covers \OCA\Dossiq\Listener\CitedRecordDeleteGuard
  *
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
-class DisclosureRefusalGroundDeleteGuardTest extends TestCase {
+class CitedRecordDeleteGuardTest extends TestCase {
 
 	/**
 	 * The store the guard reads citations from.
@@ -85,9 +85,9 @@ class DisclosureRefusalGroundDeleteGuardTest extends TestCase {
 	/**
 	 * The guard over the store.
 	 *
-	 * @return DisclosureRefusalGroundDeleteGuard The guard.
+	 * @return CitedRecordDeleteGuard The guard.
 	 */
-	private function guard(): DisclosureRefusalGroundDeleteGuard {
+	private function guard(): CitedRecordDeleteGuard {
 		$config = [
 			'register' => 'dossiq',
 			'woo_assessment_schema' => 'wooDocumentAssessment',
@@ -103,7 +103,7 @@ class DisclosureRefusalGroundDeleteGuardTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, $parameters = []): string => vsprintf($text, (array)$parameters));
 
-		return new DisclosureRefusalGroundDeleteGuard(settingsService: $settings, l10n: $l10n, logger: new NullLogger());
+		return new CitedRecordDeleteGuard(settingsService: $settings, l10n: $l10n, logger: new NullLogger());
 	}//end guard()
 
 	/**

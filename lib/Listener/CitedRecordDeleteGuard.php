@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq Woo refusal ground delete guard.
+ * Dossiq cited record delete guard, configured for the Woo refusal grounds.
  *
  * REQ-WRG-002: a Woo refusal ground is never deleted while an assessment or a
  * decision cites it. It is retired instead, and a retired ground stays
@@ -45,7 +45,7 @@ use Override;
  *
  * @spec openspec/specs/woo-refusal-grounds/spec.md#requirement-one-hierarchical-list-of-grounds-in-dossiqs-register-req-wrg-002
  */
-class DisclosureRefusalGroundDeleteGuard implements IEventListener {
+class CitedRecordDeleteGuard implements IEventListener {
 
 	use SearchesObjects;
 

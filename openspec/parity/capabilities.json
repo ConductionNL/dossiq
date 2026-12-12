@@ -15439,7 +15439,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/Redaction/DocumentRedactionService.php and lib/Service/FilinqRedactionClient.php (detect, check, redact through filinq or upload; appinfo/routes.php:940-943); lib/Controller/DocumentRedactionController.php; lib/Service/DisclosureAnonymisationAssistService.php; src/dialogs/RedactionAssistDialog.vue; dossiq 2a14fff09",
+				"evidence": "lib/Service/Redaction/DocumentRedactionService.php and lib/Service/FilinqRedactionClient.php (detect, check, redact through filinq or upload; appinfo/routes.php:940-943); lib/Controller/DocumentRedactionController.php; lib/Service/Redaction/AnonymisationAssist.php; src/dialogs/RedactionAssistDialog.vue; dossiq 2a14fff09",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/woo-llm-anonymisation",

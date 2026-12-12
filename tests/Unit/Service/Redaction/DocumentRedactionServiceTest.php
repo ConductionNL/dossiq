@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\Redaction\RedactedCopyRecorder;
 use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\ZgwDocumentService;
@@ -64,7 +64,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Review\OutstandingDocuments
  * @uses \OCA\Dossiq\Service\FilinqRedactionClient
  * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
- * @uses \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
+ * @uses \OCA\Dossiq\Service\Redaction\AnonymisationAssist
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
  * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
@@ -188,7 +188,7 @@ class DocumentRedactionServiceTest extends TestCase {
 		return new DocumentRedactionService(
 			assessments: $assessments,
 			filinq: new FilinqRedactionClient(container: $this->filinq->container(), logger: new NullLogger()),
-			assist: new DisclosureAnonymisationAssistService(
+			assist: new AnonymisationAssist(
 				aiService: $ai,
 				auditService: $this->createMock(AiAuditService::class),
 				hermiqClient: $hermiq,
