@@ -150,15 +150,41 @@ class ExternallyHomedCaseTest extends TestCase {
 	}//end testAGenericCaseKeepsItsMoves()
 
 	/**
+	 * Every offered move of a case handled elsewhere is blocked with the sentence, not hidden.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	public function testTheOfferedMovesAreGreyedWithWhereTheWorkIs(): void {
+		$offered = $this->createMock(OfferedTransitions::class);
+		$offered->method('from')->willReturn([
+			'transitions' => [['id' => 't1', 'guardsPassed' => true, 'failedGuards' => []]],
+			'withheld' => [],
+		]);
+
+		$elsewhere = $this->declarations(offered: $offered)->offered(transitions: [], case: self::HOMED_ELSEWHERE, currentId: 'st-in-behandeling', userId: 'jan');
+		self::assertCount(1, $elsewhere['transitions']);
+		self::assertFalse($elsewhere['transitions'][0]['guardsPassed']);
+		self::assertSame(CaseDeclarations::RULE_HANDLED_ELSEWHERE, $elsewhere['transitions'][0]['failedGuards'][0]['type']);
+		self::assertStringContainsString('SD-2026-4417', $elsewhere['transitions'][0]['failedGuards'][0]['failureMessage']);
+
+		$here = $this->declarations(offered: $offered)->offered(transitions: [], case: self::HANDLED_HERE, currentId: 'st-in-behandeling', userId: 'jan');
+		self::assertTrue($here['transitions'][0]['guardsPassed']);
+	}//end testTheOfferedMovesAreGreyedWithWhereTheWorkIs()
+
+	/**
 	 * The declarations with nothing withheld, no four eyes and no payment rule, and the real external home.
+	 *
+	 * @param OfferedTransitions|null $offered The offered-moves reader, a bare mock when null.
 	 *
 	 * @return CaseDeclarations
 	 */
-	private function declarations(): CaseDeclarations {
+	private function declarations(?OfferedTransitions $offered = null): CaseDeclarations {
 		return new CaseDeclarations(
 			statuses: $this->createMock(StatusDeclarations::class),
 			moves: $this->createMock(TransitionDeclarations::class),
-			offered: $this->createMock(OfferedTransitions::class),
+			offered: ($offered ?? $this->createMock(OfferedTransitions::class)),
 			checklist: $this->createMock(StatusChecklist::class),
 			store: $this->createMock(CaseStatusStore::class),
 			externalHome: new ExternalHome(),

@@ -116,6 +116,13 @@
 				{{ error }}
 			</p>
 
+			<p
+				v-if="chosen !== null && missingNote"
+				class="case-acts__missing"
+				data-testid="case-act-missing">
+				{{ missingNote }}
+			</p>
+
 			<div v-if="shownDialogLinks.length > 0" class="case-acts__links" data-testid="case-acts-links">
 				<NcButton
 					v-for="link in shownDialogLinks"
@@ -136,6 +143,13 @@
 				data-testid="case-act-error"
 				role="alert">
 				{{ error }}
+			</p>
+
+			<p
+				v-if="missingNote"
+				class="case-acts__missing"
+				data-testid="case-act-missing">
+				{{ missingNote }}
 			</p>
 		</div>
 
@@ -686,6 +700,32 @@ export default {
 		canConfirm() {
 			return !this.busy && this.chosen !== null && this.answers.complete
 		},
+
+		/**
+		 * Why the confirm button is still grey, when a result is what it waits for.
+		 *
+		 * A closing act waits for a result, and the button alone said nothing
+		 * about it: a handler saw Finish greyed and no reason. A case type that
+		 * declares no result at all can never be finished here, and the note
+		 * says who can change that rather than leaving the handler to look.
+		 *
+		 * @return {string} The note, empty when nothing is missing or the gap is not the result.
+		 * @spec openspec/specs/case-management/spec.md#requirement-finishing-or-aborting-a-case-picks-its-result-from-the-case-type-req-cm-80
+		 */
+		missingNote() {
+			if (this.busy || this.chosen === null || this.answers?.complete) {
+				return ''
+			}
+			const inputs = Array.isArray(this.form?.inputs) ? this.form.inputs : []
+			const asksResult = inputs.some((input) => input?.field === 'resultTypeId' && input?.required === true)
+			if (!asksResult || String(this.values?.resultTypeId ?? '').trim() !== '') {
+				return ''
+			}
+			if (this.resultOptions.length === 0) {
+				return t('dossiq', 'This case type has no result to close with. An administrator adds one to the case type.')
+			}
+			return t('dossiq', 'Pick a result first: the case cannot close without one.')
+		},
 	},
 
 	methods: {
@@ -1227,5 +1267,9 @@ export default {
 
 .case-acts__error {
 	color: var(--color-error-text, var(--color-error));
+}
+
+.case-acts__missing {
+	color: var(--color-text-maxcontrast);
 }
 </style>
