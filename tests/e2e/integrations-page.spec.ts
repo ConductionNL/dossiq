@@ -873,7 +873,8 @@ test.describe('Integrations', () => {
 		// lists a declared app only when this instance does not have it
 		// enabled, so the expectation is read from the instance itself: the
 		// enabled apps from the provisioning API, the declared ones from the
-		// manifest's widget props.
+		// manifest's widget props. On an instance without integriq (a local
+		// rig that skipped it; CI installs it) the page's own gate answers.
 		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
 		const integrations = manifest.pages.find((p: any) => p.id === 'Integrations')
 		const widget = (integrations.widgets || []).find((w: any) => w.widgetKey === 'RequiredAppsSection')
@@ -886,6 +887,19 @@ test.describe('Integrations', () => {
 		const enabled: string[] = (await res.json()).ocs.data.apps
 		const missing = declared.filter((id) => !enabled.includes(id))
 		const present = declared.filter((id) => enabled.includes(id))
+
+		if (missing.includes('integriq')) {
+			// The page itself requires integriq (`requiresApp`): without it the
+			// page renders the missing-dependency screen INSTEAD of its body,
+			// footer included, and that screen is what names integriq.
+			await page.goto('/apps/dossiq/settings/integrations?app=dossiq')
+			await dismissSupportDialog(page)
+			const gate = page.getByTestId('cn-dependency-missing')
+			await expect(gate).toBeVisible({ timeout: 30_000 })
+			await expect(gate).toContainText(/integriq/i)
+			await expect(page.getByTestId('required-apps-section')).toHaveCount(0)
+			return
+		}
 
 		await openIntegrations(page)
 		const section = page.getByTestId('required-apps-section')
