@@ -72,18 +72,22 @@ class DossierExportPlanTest extends TestCase {
 				['title' => 'Primair besluit', 'document' => 'nc://p/besluit.pdf', '_sourceCase' => 'p1'],
 				['title' => 'Bezwaarschrift van indiener', 'document' => 'nc://b/bezwaar.docx', '_sourceCase' => 'b1'],
 				['title' => '', 'document' => 'nc://b/onbekend', '_sourceCase' => 'b1'],
+				['title' => 'Verweerschrift', '_sourceCase' => 'b1'],
 			]
 		);
 
 		$plan = $this->service->buildPlan('beroep-1');
 
 		$this->assertSame('beroep-1', $plan['case']);
-		$this->assertSame(3, $plan['documentCount']);
+		$this->assertSame(4, $plan['documentCount']);
 
 		$this->assertSame('01-primair-besluit.pdf', $plan['entries'][0]['filename']);
 		$this->assertSame('02-bezwaarschrift-van-indiener.docx', $plan['entries'][1]['filename']);
 		// Empty title falls back to "document"; no extension defaults to pdf.
 		$this->assertSame('03-document.pdf', $plan['entries'][2]['filename']);
+		// A document without a source keeps its title and is exported as pdf.
+		$this->assertSame('04-verweerschrift.pdf', $plan['entries'][3]['filename']);
+		$this->assertSame('', $plan['entries'][3]['source']);
 
 		$this->assertSame(1, $plan['entries'][0]['sequence']);
 		$this->assertSame('p1', $plan['entries'][0]['sourceCase']);

@@ -174,6 +174,41 @@ class ExternallyHomedCaseTest extends TestCase {
 	}//end testTheOfferedMovesAreGreyedWithWhereTheWorkIs()
 
 	/**
+	 * A move's own failed guards follow the handled-elsewhere guard; a failedGuards
+	 * value that is not a list counts as none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
+	 */
+	public function testAMovesOwnFailedGuardsFollowTheElsewhereGuard(): void {
+		$own = ['type' => 'checklist', 'passed' => false, 'failureMessage' => 'Checklist open'];
+		$offered = $this->createMock(OfferedTransitions::class);
+		$offered->method('from')->willReturn([
+			'transitions' => [
+				['id' => 't1', 'guardsPassed' => false, 'failedGuards' => ['own' => $own]],
+				['id' => 't2', 'guardsPassed' => true, 'failedGuards' => 'not a list'],
+				['id' => 't3', 'guardsPassed' => true],
+			],
+			'withheld' => [],
+		]);
+
+		$elsewhere = $this->declarations(offered: $offered)->offered(transitions: [], case: self::HOMED_ELSEWHERE, currentId: 'st-in-behandeling', userId: 'jan');
+
+		self::assertSame(
+			[CaseDeclarations::RULE_HANDLED_ELSEWHERE, 'checklist'],
+			array_column($elsewhere['transitions'][0]['failedGuards'], 'type'),
+			'the elsewhere guard leads, the move\'s own guard follows as a list entry.'
+		);
+		self::assertSame([0, 1], array_keys($elsewhere['transitions'][0]['failedGuards']));
+		foreach ([1, 2] as $index) {
+			self::assertFalse($elsewhere['transitions'][$index]['guardsPassed']);
+			self::assertCount(1, $elsewhere['transitions'][$index]['failedGuards']);
+			self::assertSame(CaseDeclarations::RULE_HANDLED_ELSEWHERE, $elsewhere['transitions'][$index]['failedGuards'][0]['type']);
+		}
+	}//end testAMovesOwnFailedGuardsFollowTheElsewhereGuard()
+
+	/**
 	 * The declarations with nothing withheld, no four eyes and no payment rule, and the real external home.
 	 *
 	 * @param OfferedTransitions|null $offered The offered-moves reader, a bare mock when null.
