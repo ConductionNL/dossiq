@@ -78,7 +78,7 @@ class MatchRunReadinessTest extends TestCase {
 	/**
 	 * The readiness over an instance in the given state.
 	 *
-	 * @param array<string, mixed> $state ownsAccount, register, objectService, leaf (null: not resolvable).
+	 * @param array<string, mixed> $state ownsAccount, register, objectService, leaf (null: not resolvable), pattern (null: invalid).
 	 *
 	 * @return MatchRunReadiness
 	 */
@@ -92,7 +92,12 @@ class MatchRunReadinessTest extends TestCase {
 		$messages = $this->createMock(originalClassName: MailMessageSource::class);
 		$messages->method('ownsAccount')->willReturn($state['ownsAccount'] ?? true);
 		$recognizer = $this->createMock(originalClassName: CaseNumberRecognizer::class);
-		$recognizer->method('loadPattern')->willReturn('/\d{4}-\d{4}/');
+		$pattern = '/\d{4}-\d{4}/';
+		if (array_key_exists('pattern', $state) === true) {
+			$pattern = $state['pattern'];
+		}
+
+		$recognizer->method('loadPattern')->willReturn($pattern);
 
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		if (($state['leaf'] ?? null) === null) {
@@ -147,10 +152,31 @@ class MatchRunReadinessTest extends TestCase {
 			'register_unconfigured'    => ['register' => ''] + $ready,
 			'openregister_unavailable' => ['objectService' => null] + $ready,
 			'scope_unavailable'        => ['objectService' => new \stdClass()] + $ready,
+			'pattern_invalid'          => ['pattern' => null] + $ready,
 			'email_leaf_unavailable'   => ['leaf' => null] + $ready,
 		];
 		foreach ($cases as $code => $state) {
 			$this->assertSame(expected: $code, actual: $this->readiness(state: $state)->prepare(owner: $owner, accountId: 7));
 		}
 	}//end testEachMissingPieceIsRefusedWithItsCode()
+
+	/**
+	 * A leaf the container resolves but that cannot link a message is refused as unavailable.
+	 *
+	 * @return void
+	 */
+	public function testALeafThatCannotLinkIsRefused(): void {
+		$owner = $this->createMock(originalClassName: IUser::class);
+		$owner->method('getUID')->willReturn('anna');
+		$ready = ['register' => 'reg', 'objectService' => self::scopingStore()];
+
+		$this->assertSame(
+			expected: 'email_leaf_unavailable',
+			actual: $this->readiness(state: ['leaf' => new \stdClass()] + $ready)->prepare(owner: $owner, accountId: 7)
+		);
+		$this->assertSame(
+			expected: 'email_leaf_unavailable',
+			actual: $this->readiness(state: ['leaf' => 'not-an-object'] + $ready)->prepare(owner: $owner, accountId: 7)
+		);
+	}//end testALeafThatCannotLinkIsRefused()
 }//end class

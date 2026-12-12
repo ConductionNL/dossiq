@@ -260,6 +260,65 @@ class CoApplicantSeatTest extends TestCase {
 	}//end testAFailingStoreSeatsNobodyAndSaysSo()
 
 	/**
+	 * The role type a guard asks about is the one seat() would use: the case type's own, else the instance-wide one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-type-declares-a-joint-filing-only-with-a-co-applicant-role-type-req-portal-033
+	 */
+	public function testRoleTypeOfAnswersTheCaseTypesOwnElseTheInstanceWideOne(): void {
+		self::assertSame(expected: 'rt-joint', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-joint'));
+		self::assertSame(expected: 'rt-any', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-plain'));
+
+		unset($this->store->rows['roleType']['rt-any']);
+		self::assertSame(expected: '', actual: $this->seat()->roleTypeOf(caseTypeId: 'ct-plain'));
+	}//end testRoleTypeOfAnswersTheCaseTypesOwnElseTheInstanceWideOne()
+
+	/**
+	 * A blank case type, or no object service, answers no role type without searching.
+	 *
+	 * @return void
+	 */
+	public function testRoleTypeOfWithoutACaseTypeOrStoreAnswersNothing(): void {
+		self::assertSame(expected: '', actual: $this->seat()->roleTypeOf(caseTypeId: '   '));
+		self::assertSame(expected: '', actual: $this->seat(objectService: null)->roleTypeOf(caseTypeId: 'ct-joint'));
+	}//end testRoleTypeOfWithoutACaseTypeOrStoreAnswersNothing()
+
+	/**
+	 * A row of another generic role that a store returns despite the filter is skipped, not taken as the case type's own.
+	 *
+	 * @return void
+	 */
+	public function testARowOfAnotherGenericRoleIsNeverTaken(): void {
+		$store = new class extends InMemoryRegister {
+			/**
+			 * Answer every row of the schema, ignoring the filters.
+			 *
+			 * @param string               $register       The register.
+			 * @param string               $schema         The schema.
+			 * @param array<string, mixed> $filters        Ignored.
+			 * @param bool                 $_rbac          Ignored.
+			 * @param bool                 $_multitenancy  Ignored.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function searchObjectsBySlug(
+				string $register,
+				string $schema,
+				array $filters = [],
+				bool $_rbac = true,
+				bool $_multitenancy = true,
+			): array {
+				return array_values($this->rows[$schema] ?? []);
+			}//end searchObjectsBySlug()
+		};
+		$store->rows = $this->store->rows;
+		unset($store->rows['roleType']['rt-joint'], $store->rows['roleType']['rt-any']);
+
+		self::assertSame(expected: '', actual: $this->seat(objectService: $store)->roleTypeOf(caseTypeId: 'ct-joint'));
+	}//end testARowOfAnotherGenericRoleIsNeverTaken()
+
+	/**
 	 * The service over an ObjectService (the in-memory register unless given; null for none).
 	 *
 	 * @param object|null|false $objectService The ObjectService, null for none, false for the default store.
