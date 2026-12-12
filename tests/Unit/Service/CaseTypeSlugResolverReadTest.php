@@ -46,6 +46,13 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 	public int $reads = 0;
 
 	/**
+	 * Whether each read asked OpenRegister to render the case type.
+	 *
+	 * @var array<int, bool>
+	 */
+	public array $rendered = [];
+
+	/**
 	 * The warnings logged.
 	 *
 	 * @var array<int, array<int, mixed>>
@@ -105,6 +112,18 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 	}//end testBlankAndSlugReferencesNeverReadTheStore()
 
 	/**
+	 * The identifier is a stored value: the case type is read without a render.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseTypeIsReadWithoutARender(): void {
+		$resolver = $this->resolver(['identifier' => 'omgevingsvergunning']);
+
+		self::assertSame('omgevingsvergunning', $resolver->toSlug('715feaca-7050-4562-96fd-53d904529e09'));
+		self::assertSame([false], $this->rendered);
+	}//end testTheCaseTypeIsReadWithoutARender()
+
+	/**
 	 * A resolver over a store holding this case type (null: none).
 	 *
 	 * @param array<string, mixed>|null $caseType The stored case type; `throw` makes the read fail.
@@ -132,6 +151,7 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->test->reads++;
+				$this->test->rendered[] = ($options?->render ?? true);
 				if (($this->caseType['throw'] ?? false) === true) {
 					throw new RuntimeException('store down');
 				}
