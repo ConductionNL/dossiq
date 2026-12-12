@@ -189,6 +189,20 @@ class OutstandingDocumentsTest extends TestCase {
 		$this->assertSame('Mail aannemer', $this->service(config: ['document_schema' => ''])->titleOf(documentId: 'io-3'));
 	}//end testAnEarlierDocumentHasNoTitleWithoutItsSchemaConfigured()
 
+	public function testABlankDocumentIdFromTheAssessmentsIsSkipped(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($this->store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'dossier_informatieobject_schema' => 'informatieobject'][$key] ?? $default)
+		);
+		$assessments = $this->createMock(DocumentAssessments::class);
+		$assessments->method('getOutstanding')->with('case-1')->willReturn(['documents' => ['', 'io-1', '']]);
+
+		$answer = (new OutstandingDocuments(assessments: $assessments, records: new DocumentRecordStore(settingsService: $settings), settings: $settings))->forCase(caseId: 'case-1');
+
+		$this->assertSame(['count' => 1, 'documents' => [['id' => 'io-1', 'title' => 'Notitie budget verlichting']]], $answer);
+	}//end testABlankDocumentIdFromTheAssessmentsIsSkipped()
+
 	public function testNothingOutstandingAnswersAnEmptyList(): void {
 		$this->assertSame(['count' => 0, 'documents' => []], $this->service()->forCase(caseId: 'case-none'));
 	}//end testNothingOutstandingAnswersAnEmptyList()
