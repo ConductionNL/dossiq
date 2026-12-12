@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.248.0",
+	"version": "2.249.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -1285,6 +1285,11 @@
 							"type": "boolean",
 							"default": false,
 							"description": "ADR-040: when true the engine emits permissive CORS headers on the /api/health response."
+						},
+						"upFollowsHealth": {
+							"type": "boolean",
+							"default": false,
+							"description": "When true the implicit `{app}_up` gauge reports 0 while the health status is not 'ok'; without it `up` stays a constant 1 (OpenRegister production-observability, 2.249.0)."
 						}
 					}
 				},
@@ -3203,9 +3208,9 @@
 											},
 											"style": {
 												"type": "string",
-												"enum": ["radio", "select", "chips", "toggle"],
+												"enum": ["radio", "select", "chips", "toggle", "input"],
 												"default": "radio",
-												"description": "Choice style: 'radio' (default) list, 'select' dropdown, 'chips' (one compact segmented group with a count after each label; screens-page-lenses, 2.87.0) or 'toggle' (a switch writing `onValue` / `offValue`; screens-page-controls, 2.88.0)."
+												"description": "Choice style: 'radio' (default) list, 'select' dropdown, 'chips' (one compact segmented group with a count after each label; screens-page-lenses, 2.87.0) 'toggle' (a switch writing `onValue` / `offValue`; screens-page-controls, 2.88.0) or 'input' (a labelled text field with a load button that writes only a valid value: `inputType` 'quarter' or 'year', or a `pattern`; `submitLabel`, `exportTable`; workspace-filter-input, 2.249.0)."
 											},
 											"layout": {
 												"type": "string",
