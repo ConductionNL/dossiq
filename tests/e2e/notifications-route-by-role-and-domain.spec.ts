@@ -112,6 +112,47 @@ test.describe('notifications routed by role and domain', () => {
 		}
 	})
 
+	/**
+	 * E-mail is an opt-in channel: unchecked until the person checks it, and
+	 * the write then carries the row's FULL channel set, so switching e-mail
+	 * on does not switch the in-app notice off. Read back from the store and
+	 * from a reloaded matrix, so a cell that only looked checked cannot pass.
+	 */
+	// @e2e case-management::switch-e-mail-on
+	test('checking the e-mail cell stores the notification over both channels', async ({
+		page,
+		request,
+	}) => {
+		const inApp = cell(page, CASE_ASSIGNED)
+		const email = cell(page, CASE_ASSIGNED, 'email')
+		await expect(inApp.getByTestId('cn-nm-toggle'), 'Nextcloud is on').toBeChecked()
+		await expect(email.getByTestId('cn-nm-toggle'), 'e-mail is off until the person checks it').not.toBeChecked()
+		try {
+			const write = page.waitForRequest(
+				(req) => /notification-preferences/.test(req.url()) && ['PUT', 'POST'].includes(req.method()),
+			)
+			await email.getByTestId('cn-nm-toggle').check()
+			const sent = (await write).postDataJSON()
+			expect(sent.notification).toBe('caseAssigned')
+			expect(sent.enabled).toBe(true)
+			expect([...sent.channels].sort()).toEqual(['email', 'nc-notification'])
+
+			await expect.poll(async () => {
+				const res = await request.get('/index.php/apps/openregister/api/notification-preferences')
+				const row = (await res.json()).results.find(
+					(r: { schema: string, notification: string }) => r.schema === 'case' && r.notification === 'caseAssigned',
+				)
+				return row ? { enabled: row.enabled, channels: [...row.channels].sort() } : null
+			}, { timeout: 20_000 }).toEqual({ enabled: true, channels: ['email', 'nc-notification'] })
+
+			await page.reload()
+			await expect(email.getByTestId('cn-nm-toggle')).toBeChecked({ timeout: 30_000 })
+			await expect(inApp.getByTestId('cn-nm-toggle')).toBeChecked()
+		} finally {
+			await handBack(request, 'case', 'caseAssigned')
+		}
+	})
+
 	test('handing a notification back reports the layer below again', async ({
 		page,
 		request,
