@@ -109,6 +109,22 @@ final class AssessedDecisionStatusMoves {
 	}//end approve()
 
 	/**
+	 * The fields the core writes to approve the case's decision now, or the core's refusal.
+	 *
+	 * @param array<string, mixed> $case  The case, with its publication state.
+	 * @param string               $actor The user who assembles the decision.
+	 *
+	 * @return array<string, mixed> The changes.
+	 *
+	 * @throws \OCA\Dossiq\Exception\RefusedException When the decision is assembled already.
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
+	 */
+	public function approveNow(array $case, string $actor): array {
+		return $this->approve(case: $case, actor: $actor, now: new DateTimeImmutable());
+	}//end approveNow()
+
+	/**
 	 * The status the case stores for its decision; a case without one holds a draft.
 	 *
 	 * @param array<string, mixed> $case The case.

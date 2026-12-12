@@ -100,6 +100,7 @@ interface WOODecisionObjectServiceStub {
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
  * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
  * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
  * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
  * @uses \OCA\Dossiq\Service\DossierCompiler
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch

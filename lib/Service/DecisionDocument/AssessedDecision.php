@@ -30,8 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\DecisionDocument;
 
-use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
@@ -137,16 +135,15 @@ class AssessedDecision implements AssessedDecisionInterface {
 	 * with 409 when the case is decided already), then writes a decision object
 	 * linked to the case referencing all assessments and weigeringsgronden.
 	 *
+	 * Throws what the contract names: a RuntimeException when OpenRegister or the case cannot be read,
+	 * an InvalidArgumentException while a document waits, a RefusedException on unseen pages or a decided case.
+	 *
 	 * @param string $caseId The case UUID
 	 * @param array<string, mixed> $decisionData Optional override data (besluitdatum, samenvatting)
 	 * @param string $letter The letter the caller chose for the decision; empty drafts one
 	 *                       from the case type's `documentDrafts.decision`.
 	 *
 	 * @return array<string, mixed> Created decision with ID and assessment summary
-	 *
-	 * @throws \RuntimeException If OpenRegister unavailable or case not found
-	 * @throws \InvalidArgumentException If any document has not been assessed
-	 * @throws \OCA\Dossiq\Exception\RefusedException If a page is unseen or the case is decided already
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
@@ -155,11 +152,8 @@ class AssessedDecision implements AssessedDecisionInterface {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function assembleDecision(string $caseId, array $decisionData = [], string $letter = ''): array {
-		// Guard: all documents must be assessed before a besluit can be created.
-		$this->assertAllDocumentsAssessed(caseId: $caseId);
-
-		// Guard: a case without documents is decided only once it records that the search found nothing.
-		$this->assertSomethingToDecideOn(caseId: $caseId);
+		// Guard: all documents are assessed, and a case without documents records that the search found nothing.
+		(new AssessedDecisionReadiness(assessmentService: $this->assessmentService, localRecord: $this->localRecord))->assertDecidable(caseId: $caseId);
 
 		// Guard: every required page of every in-scope document has been seen (REQ-WRT-005).
 		$this->pagesSeen?->assertAllSeen(caseId: $caseId);
@@ -176,7 +170,7 @@ class AssessedDecision implements AssessedDecisionInterface {
 		$userId = $this->resolveDecidedBy();
 
 		// The core approves the decision first: a case decided already is refused before anything is raised.
-		$this->statusMoves?->approve(case: $this->localRecord->caseOf(caseId: $caseId), actor: $userId, now: new DateTimeImmutable());
+		$this->statusMoves?->approveNow(case: $this->localRecord->caseOf(caseId: $caseId), actor: $userId);
 
 		// The decision itself is raised in decidiq; nothing is recorded locally when that fails.
 		$decisionRef = $this->raiser->raise(subject: $subject, actorId: $userId);
@@ -251,51 +245,4 @@ class AssessedDecision implements AssessedDecisionInterface {
 	public function unseenPages(string $caseId): array {
 		return ($this->pagesSeen?->unseenInCase(caseId: $caseId) ?? []);
 	}//end unseenPages()
-
-	/**
-	 * Guard that every document of a case carries an assessment.
-	 *
-	 * @param string $caseId The case UUID
-	 *
-	 * @return void
-	 *
-	 * @throws \InvalidArgumentException If any document has not been assessed
-	 */
-	private function assertAllDocumentsAssessed(string $caseId): void {
-		$outstanding = $this->assessmentService->getOutstanding(caseId: $caseId);
-		if ($outstanding['count'] > 0) {
-			throw new InvalidArgumentException(
-				'Cannot create besluit: ' . $outstanding['count'] . ' document(s) still need assessment. '
-				. 'Document IDs: ' . implode(', ', $outstanding['documents'])
-			);
-		}
-	}//end assertAllDocumentsAssessed()
-
-	/**
-	 * Refuse a decision on a case with no document under review, unless the
-	 * case records that its search found nothing (board DqVolgendeStap,
-	 * dossiq #5389). Without this a case with no documents passed the
-	 * "nothing outstanding" guard and was marked ready for publication.
-	 *
-	 * @param string $caseId The case UUID.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When there is nothing to decide on.
-	 *
-	 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
-	 */
-	private function assertSomethingToDecideOn(string $caseId): void {
-		if ($this->assessmentService->getDocumentsUnderReview(caseId: $caseId) !== []) {
-			return;
-		}
-
-		if ($this->localRecord->recordsNothingFound(caseId: $caseId) === true) {
-			return;
-		}
-
-		throw new InvalidArgumentException(
-			'This case has no documents yet. Gather documents first, or record in the search plan that nothing was found.'
-		);
-	}//end assertSomethingToDecideOn()
 }//end class
