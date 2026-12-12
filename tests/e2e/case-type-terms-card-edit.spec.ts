@@ -41,14 +41,16 @@ let api: APIRequestContext
 let token = ''
 let profileBefore: 'full' | 'simple' = 'full'
 let typeId = ''
+let penaltyTypeId = ''
+const PENALTY_TITLE = `${RUN_PREFIX} Omgevingsvergunning dwangsom`
 
 /**
  * Open the case type's Phases and tasks tab, from the strip or its More menu.
  *
  * @param page The Playwright page.
  */
-async function openPhasesTab(page: Page): Promise<void> {
-	await openCaseTypeTab(page, TITLE, /^(Overview|Overzicht)/)
+async function openPhasesTab(page: Page, title = TITLE): Promise<void> {
+	await openCaseTypeTab(page, title, /^(Overview|Overzicht)/)
 	// The strip settles after its tabs are measured, and a click on More
 	// before that opens nothing: try again until the item shows.
 	await expect(async () => {
@@ -106,6 +108,14 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 			isDraft: false,
 			processingDeadline: 'P56D',
 		}))
+		penaltyTypeId = objectId(await createObject(api, token, 'caseType', {
+			title: PENALTY_TITLE,
+			identifier: `${RUN_PREFIX.toLowerCase()}-terms-card-penalty`,
+			description: 'Throwaway caseType with a penalty on a late decision, for case-type-terms-card-edit.',
+			isDraft: false,
+			processingDeadline: 'P56D',
+			penaltyOnLateDecision: true,
+		}))
 	})
 
 	test.afterAll(async () => {
@@ -152,5 +162,33 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 		await page.reload()
 		await openPhasesTab(page)
 		await expect(termsCard(page)).toContainText(/(?<!\d)6\s+(weeks|weken)/, { timeout: 30_000 })
+	})
+	// @e2e case-types::dqcasetype
+	test('a case type whose late decision costs a penalty says so on its Terms card', async ({ page }) => {
+		expect((await showObject(api, 'caseType', penaltyTypeId)).penaltyOnLateDecision).toBe(true)
+		await openPhasesTab(page, PENALTY_TITLE)
+		const card = termsCard(page)
+		await expect(card).toBeVisible({ timeout: 30_000 })
+		// The row names the penalty and answers it as the sentence the terms
+		// endpoint writes, naming the notice of default it waits on.
+		await expect(card).toContainText(
+			/(Dwangsom bij niet tijdig beslissen|Penalty for a late decision)\s*:?\s*(Ja, na een ingebrekestelling|Yes, after a notice of default)/,
+			{ timeout: 30_000 },
+		)
+
+		// And the card's rows are the decision term, the penalty and suspending.
+		for (const label of [
+			/(Beslistermijn|Decision term)/,
+			/(Dwangsom bij niet tijdig beslissen|Penalty for a late decision)/,
+			/(Opschorten|Suspension)/,
+		]) {
+			await expect(card).toContainText(label)
+		}
+
+		// The case type without the flag does not read Yes.
+		await openPhasesTab(page)
+		const plain = termsCard(page)
+		await expect(plain).toBeVisible({ timeout: 30_000 })
+		await expect(plain).not.toContainText(/(Ja, na een ingebrekestelling|Yes, after a notice of default)/)
 	})
 })
