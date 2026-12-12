@@ -294,6 +294,28 @@ final class QuickActionServiceActsTest extends TestCase {
 	}//end testAComplaintIsLinkedToItsCase()
 
 	/**
+	 * A relation service that throws is logged with its message; the complaint still stands.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md
+	 */
+	public function testAFailingLinkIsLoggedNotRaised(): void {
+		$base = $this->service($this->store([], ['id' => 'k-2']));
+		$relations = $this->createMock(\OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface::class);
+		$relations->expects($this->once())->method('addRelation')->willThrowException(new RuntimeException('register down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Dossiq: the klacht could not be linked to its case', ['case' => 'case-2', 'klacht' => 'k-2', 'reason' => 'register down']);
+
+		$service = new QuickActionService(
+			...array_merge($this->constructorArgs(service: $base), ['logger' => $logger, 'relations' => $relations])
+		);
+
+		self::assertSame('k-2', $service->executeKlachtRegistreren('case-2', 'Geen reactie', 'bsn-1')['klachtCaseId']);
+	}//end testAFailingLinkIsLoggedNotRaised()
+
+	/**
 	 * The constructor arguments a built service holds, by name.
 	 *
 	 * @param QuickActionService $service The service.
