@@ -8,7 +8,7 @@
  * tells the requester so, with reasons, before the first term ends).
  *
  * Called right after the extension, by WOOAssessmentController::extendDeadline()
- * once DisclosureDeadlineService::extendDeadline() answered, never from a listener
+ * once CaseTypeTerm::extendTermOfCase() answered, never from a listener
  * nobody dispatches. The extension stands when the notice cannot go out: the
  * answer says so, and the case carries the not-sent record, so the handler can
  * tell the requester another way before the original term ends (REQ-WRN-005).

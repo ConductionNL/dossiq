@@ -50,7 +50,7 @@ use OCA\Dossiq\Service\Cases\HandlerActsAsSystem;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DisclosureDecisionService;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
@@ -124,7 +124,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $assessmentService;
 
 	/**
-	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseTypeTerm|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $deadlineService;
 
@@ -154,7 +154,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
 		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
 		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
@@ -250,7 +250,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 
 		// The bad path must never reach the underlying service.
 		$this->assessmentService->expects($this->never())->method('bulkUpsert');
-		$this->deadlineService->expects($this->never())->method('extendDeadline');
+		$this->deadlineService->expects($this->never())->method('extendTermOfCase');
 		$this->decisionService->expects($this->never())->method('assembleDecision');
 		$this->publicationService->expects($this->never())->method('publish');
 		$this->publicationService->expects($this->never())->method('withdraw');
@@ -382,7 +382,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	public function testStatutoryDeadlineExtensionIsRejectedForUnrelatedUser(): void {
 		$controller = $this->controllerFor('mallory');
 
-		$this->deadlineService->expects($this->never())->method('extendDeadline');
+		$this->deadlineService->expects($this->never())->method('extendTermOfCase');
 
 		$response = $controller->extendDeadline('case-1');
 

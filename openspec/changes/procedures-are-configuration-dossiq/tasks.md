@@ -183,6 +183,11 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     - C01 term (1): `Service/DisclosureDeadlineService`, still bound through `DisclosureDeadlineServiceInterface`
       (`ContractBindings`) and called by `Controller/Support/TermExtensionActs`; it moves onto the `Service/Term/`
       core.
+      Done 12 Dec 2026 (live-n1): moved to the generic `Service/Term/CaseTypeTerm` (`endFor` and
+      `extendTermOfCase`, both take the case type and the refusal rule scope) behind
+      `Kernel/Contracts/CaseTypeTermInterface`; `TermExtensionActs` names the case type `woo-verzoek` and rule
+      scope `woo` as configuration, so the published rules (`woo-extension-reason-missing`, ...) are unchanged.
+      `DisclosureDeadlineService` and its interface are deleted. 14 Woo rows left.
     Order: C10 and C01 first (their cores exist), then C03 path 4 and C09 wording, then the C06 core and its four
     classes. One PR per group; T11 ticks when `lib/Woo/` is gone and the 15 rows above are moved or deleted.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.

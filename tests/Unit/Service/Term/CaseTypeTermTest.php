@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureDeadlineService Unit Tests
+ * CaseTypeTerm Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,25 +20,25 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DeadlineExtensionService;
 use OCA\Dossiq\Service\Term\TermDefinitions;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Tests\Support\MakesCaseDateNormaliser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Unit tests for DisclosureDeadlineService.
+ * Unit tests for CaseTypeTerm.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @covers \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @uses \OCA\Dossiq\Service\CaseDateNormaliser
  * @uses \OCA\Dossiq\Exception\RefusedException
  */
-class DisclosureDeadlineServiceTest extends TestCase {
+class CaseTypeTermTest extends TestCase {
 	use MakesCaseDateNormaliser;
 
 
@@ -48,9 +48,9 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var DisclosureDeadlineService
+	 * @var CaseTypeTerm
 	 */
-	private DisclosureDeadlineService $service;
+	private CaseTypeTerm $service;
 
 	/**
 	 * @var TermDefinitions&\PHPUnit\Framework\MockObject\MockObject
@@ -84,7 +84,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 		);
 		$this->extensions = $this->createMock(DeadlineExtensionService::class);
 
-		$this->service = new DisclosureDeadlineService(
+		$this->service = new CaseTypeTerm(
 			logger: $this->logger,
 			dates: $this->caseDates(),
 			definitions: $this->definitions,
@@ -100,7 +100,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalculateReturns28DayDeadline(): void {
-		$result = $this->service->calculate('2026-05-01');
+		$result = $this->service->endFor(caseType: 'woo-verzoek', receiptDate: '2026-05-01', ruleScope: 'woo');
 
 		$this->assertSame('2026-05-29', $result['expectedResolution']);
 		$this->assertSame('P28D', $result['processingPeriod']);
@@ -119,7 +119,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches(regularExpression: '/receiptDate/');
 
-		$this->service->calculate('not-a-date');
+		$this->service->endFor(caseType: 'woo-verzoek', receiptDate: 'not-a-date', ruleScope: 'woo');
 	}//end testCalculateThrowsForInvalidDate()
 
 	/**
@@ -129,7 +129,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 */
 	public function testCalculateRefusesADayMonthYearValue(): void {
 		$this->expectException(exception: \InvalidArgumentException::class);
-		$this->service->calculate('31-01-2028');
+		$this->service->endFor(caseType: 'woo-verzoek', receiptDate: '31-01-2028', ruleScope: 'woo');
 	}//end testCalculateRefusesADayMonthYearValue()
 
 	/**
@@ -140,13 +140,13 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 * @spec openspec/specs/woo-case-type/spec.md#requirement-woo-deadline-tracking-and-extension
 	 */
 	public function testCalculateRefusesWithoutADefinition(): void {
-		$service = new DisclosureDeadlineService(
+		$service = new CaseTypeTerm(
 			logger: $this->logger,
 			dates: $this->caseDates(),
 		);
 
 		try {
-			$service->calculate('2026-05-01');
+			$service->endFor(caseType: 'woo-verzoek', receiptDate: '2026-05-01', ruleScope: 'woo');
 			self::fail('A Woo term without a definition must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('woo-term-definition-missing', $e->getRule());
@@ -169,7 +169,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 				'instance' => ['id' => 'ti-1', 'status' => 'verlengd', 'endDateCurrent' => '2026-06-12', 'countExtensions' => 1],
 			]);
 
-		$result = $this->service->extendDeadline('case-uuid-001', 'Complex request');
+		$result = $this->service->extendTermOfCase(caseType: 'woo-verzoek', caseId: 'case-uuid-001', reason: 'Complex request', ruleScope: 'woo');
 
 		self::assertSame('2026-05-29', $result['previousDeadline']);
 		self::assertSame('2026-06-12', $result['deadline']);
@@ -198,7 +198,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 			}
 		);
 
-		$this->service->extendDeadline('case-uuid-001', 'Veel documenten');
+		$this->service->extendTermOfCase(caseType: 'woo-verzoek', caseId: 'case-uuid-001', reason: 'Veel documenten', ruleScope: 'woo');
 
 		self::assertSame('2026-05-30', $base, 'From the Saturday the four weeks end on, not the Monday it rolled to.');
 	}//end testTheExtensionCountsFromTheUnrolledOriginalEnd()
@@ -217,7 +217,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 			->willThrowException(new RefusedException(rule: 'extension-ceiling-reached', sentence: 'This term has had every extension it allows (1).'));
 
 		try {
-			$this->service->extendDeadline('case-uuid-001', 'Complex request');
+			$this->service->extendTermOfCase(caseType: 'woo-verzoek', caseId: 'case-uuid-001', reason: 'Complex request', ruleScope: 'woo');
 			self::fail('A second extension must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('extension-ceiling-reached', $e->getRule());
@@ -232,7 +232,7 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 */
 	public function testExtendDeadlineThrowsForEmptyReason(): void {
 		try {
-			$this->service->extendDeadline('case-uuid-001', '');
+			$this->service->extendTermOfCase(caseType: 'woo-verzoek', caseId: 'case-uuid-001', reason: '', ruleScope: 'woo');
 			self::fail('An extension without a reason must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('woo-extension-reason-missing', $e->getRule());
@@ -246,14 +246,14 @@ class DisclosureDeadlineServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtendDeadlineWithoutATermEngineIsUnavailable(): void {
-		$service = new DisclosureDeadlineService(
+		$service = new CaseTypeTerm(
 			logger: $this->logger,
 			dates: $this->caseDates(),
 			definitions: $this->definitions,
 		);
 
 		try {
-			$service->extendDeadline('case-uuid-001', 'More time needed');
+			$service->extendTermOfCase(caseType: 'woo-verzoek', caseId: 'case-uuid-001', reason: 'More time needed', ruleScope: 'woo');
 			self::fail('An extension without a term engine must be refused.');
 		} catch (RefusedException $e) {
 			self::assertSame('woo-extension-unavailable', $e->getRule());

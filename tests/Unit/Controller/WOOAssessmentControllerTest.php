@@ -36,7 +36,7 @@ use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DisclosureDecisionService;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
@@ -88,9 +88,9 @@ class WOOAssessmentControllerTest extends TestCase {
 	private DisclosureDocumentAssessmentService $assessmentService;
 
 	/**
-	 * @var DisclosureDeadlineService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var CaseTypeTerm|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DisclosureDeadlineService $deadlineService;
+	private CaseTypeTerm $deadlineService;
 
 	/**
 	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
@@ -144,7 +144,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
-		$this->deadlineService = $this->createMock(originalClassName: DisclosureDeadlineService::class);
+		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
 		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
@@ -420,7 +420,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		]);
 
 		$this->deadlineService
-			->method('extendDeadline')
+			->method('extendTermOfCase')
 			->willThrowException(new \InvalidArgumentException('A reason is required'));
 
 		$response = $this->controller->extendDeadline('case-uuid-001');
@@ -441,7 +441,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['reason', '', 'Nog meer tijd nodig']]);
 
-		$this->deadlineService->method('extendDeadline')->willThrowException(
+		$this->deadlineService->method('extendTermOfCase')->willThrowException(
 			new RefusedException(
 				rule: 'extension-ceiling-reached',
 				sentence: 'This term has had every extension it allows.',
@@ -467,7 +467,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn(true);
 		$this->request->method('getParam')->willReturnMap([['reason', '', 'Zienswijzen van derden']]);
-		$this->deadlineService->method('extendDeadline')->willReturn(
+		$this->deadlineService->method('extendTermOfCase')->willReturn(
 			['caseId' => 'case-uuid-001', 'deadline' => '2026-11-16', 'termInstanceId' => 'ti-1', 'extensionReason' => 'Zienswijzen van derden']
 		);
 

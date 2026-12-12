@@ -59,7 +59,7 @@ use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDeadlineService;
+use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DisclosureDecisionService;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
@@ -92,7 +92,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\TermKind
  * @uses \OCA\Dossiq\Service\Term\CaseDeadlineMirror
  * @uses \OCA\Dossiq\Service\Term\TermInstanceStore
- * @uses \OCA\Dossiq\Service\DisclosureDeadlineService
+ * @uses \OCA\Dossiq\Service\Term\CaseTypeTerm
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Reporting\PerTypeRows
  * @uses \OCA\Dossiq\Service\Term\TermDashboardFigures
@@ -396,7 +396,7 @@ class StatutoryTermParityTest extends TestCase {
 				logger: new NullLogger(),
 			),
 		);
-		$deadlines = new DisclosureDeadlineService(
+		$deadlines = new CaseTypeTerm(
 			logger: new NullLogger(),
 			dates: $this->caseDates(),
 			definitions: $definitions,

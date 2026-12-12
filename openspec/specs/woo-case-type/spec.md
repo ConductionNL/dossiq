@@ -137,7 +137,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 `expectedResolution`, `deadlineVerlengd` or `verdagingReden` on the case.
 
 #### Scenario: Calculate initial response deadline
-@e2e exclude the bind runs in a create listener; covered by tests/Unit/Service/DisclosureDeadlineServiceTest.php
+@e2e exclude the bind runs in a create listener; covered by tests/Unit/Service/Term/CaseTypeTermTest.php
 
 - **GIVEN** a WOO request received on "2026-03-16", a Monday and a working day
 - **WHEN** the case is created
@@ -160,7 +160,7 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
 
 #### Scenario: Request deadline extension (verdaging)
-@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/DisclosureDeadlineServiceTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
+@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/Term/CaseTypeTermTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
 
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"
