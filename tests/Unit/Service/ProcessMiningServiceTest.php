@@ -481,4 +481,20 @@ class ProcessMiningServiceTest extends TestCase {
 		self::assertCount(1, $report['caseTypes']);
 		self::assertSame('ct-1', $report['caseTypes'][0]['id']);
 	}//end testGetReportFiltersByCaseType()
+
+	/**
+	 * A case without a case type belongs to no case type's report.
+	 *
+	 * @return void
+	 */
+	public function testACaseWithoutACaseTypeIsInNoReport(): void {
+		$this->objects->seed('caseType', ['id' => 'ct-1', 'title' => 'Type A']);
+		$this->objects->seed('case', ['id' => 'case-1', 'caseType' => 'ct-1', 'endDate' => null]);
+		$this->objects->seed('case', ['id' => 'case-2', 'caseType' => '', 'endDate' => null]);
+
+		$report = $this->service->getReport([]);
+
+		self::assertSame(['ct-1'], array_column($report['caseTypes'], 'id'));
+		self::assertSame(1, $report['caseTypes'][0]['caseVolume']);
+	}//end testACaseWithoutACaseTypeIsInNoReport()
 }//end class
