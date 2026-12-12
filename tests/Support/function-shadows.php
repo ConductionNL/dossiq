@@ -741,6 +741,22 @@ namespace OCA\Dossiq\Service\Support {
 	}//end file_get_contents()
 }
 
+namespace OCA\Dossiq\Service\Cases {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+}
+
 namespace OCA\Dossiq\Service\Setup {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
