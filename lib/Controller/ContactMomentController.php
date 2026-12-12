@@ -283,8 +283,13 @@ class ContactMomentController extends Controller {
 	/**
 	 * List contactmomenten for an identified burger.
 	 *
+	 * The limit is read as text: an int parameter named `limit` passes the
+	 * framework's own 1..500 range check first, which answered limit=0, 1000
+	 * or a word with a 500 error page before this method ran. A number is
+	 * clamped to 1..500; anything else is a 400.
+	 *
 	 * @param string $burgerId The burger reference.
-	 * @param int $limit The maximum number of records.
+	 * @param string $limit    The maximum number of records (default 50).
 	 *
 	 * @return JSONResponse The contactmoment list.
 	 *
@@ -294,7 +299,7 @@ class ContactMomentController extends Controller {
 	 * @spec openspec/specs/security-hardening/spec.md#requirement-a-citizen-lookup-is-rate-limited-per-account-req-sec-cl-2
 	 */
 	#[UserRateLimit(limit: self::LOOKUP_LIMIT_PER_HOUR, period: 3600)]
-	public function index(string $burgerId = '', int $limit = 50): JSONResponse {
+	public function index(string $burgerId = '', string $limit = ''): JSONResponse {
 		// `$burgerId` is a citizen identifier taken straight off the query
 		// string; without this the whole contact history of any citizen was
 		// readable by every authenticated account (PROC-IDOR-01).
@@ -307,7 +312,12 @@ class ContactMomentController extends Controller {
 			return new JSONResponse(['error' => 'burgerId is required'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$records = $this->contactMomentService->listForBurger($burgerId, $limit);
+		$count = self::limitOf(limit: $limit);
+		if ($count === null) {
+			return new JSONResponse(['error' => 'limit must be a whole number'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$records = $this->contactMomentService->listForBurger($burgerId, $count);
 		$this->recordLookup(user: $user, burgerId: $burgerId);
 
 		// Redacted AFTER the read, because the read is what the record above
@@ -320,6 +330,28 @@ class ContactMomentController extends Controller {
 			)
 		);
 	}//end index()
+
+	/**
+	 * The number of contactmomenten asked for: 50 when none is sent, the
+	 * number clamped to 1..500, or null when what was sent is not a number.
+	 *
+	 * @param string $limit The limit as sent.
+	 *
+	 * @return int|null The limit, or null for a non-number.
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T11
+	 */
+	private static function limitOf(string $limit): ?int {
+		$limit = trim($limit);
+		if ($limit === '') {
+			return 50;
+		}
+		if (ctype_digit($limit) === false) {
+			return null;
+		}
+
+		return min(500, max(1, (int) $limit));
+	}//end limitOf()
 
 	/**
 	 * Fetch the case-voorblad for a burger.
