@@ -34,7 +34,7 @@ use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DisclosureDecisionSubject;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
@@ -99,7 +99,7 @@ class AssessedDecision implements AssessedDecisionInterface {
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Settings service
-	 * @param DisclosureDocumentAssessmentService $assessmentService Document assessment service
+	 * @param DocumentAssessments $assessmentService Document assessment service
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
 	 * @param CaseDocumentDrafts|null $drafts Drafts the decision document from the case type's
@@ -114,7 +114,7 @@ class AssessedDecision implements AssessedDecisionInterface {
 	 */
 	public function __construct(
 		SettingsService $settingsService,
-		private readonly DisclosureDocumentAssessmentService $assessmentService,
+		private readonly DocumentAssessments $assessmentService,
 		private readonly IUserSession $userSession,
 		LoggerInterface $logger,
 		private readonly ?CaseDocumentDrafts $drafts = null,

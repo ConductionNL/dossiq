@@ -74,26 +74,26 @@ history per ground.
 
 ### Requirement: dossiq validates assessments against the list (REQ-WRG-005)
 
-`DisclosureDocumentAssessmentService::validate()` SHALL accept a ground only when its code matches an
+`DocumentAssessments::validate()` SHALL accept a ground only when its code matches an
 active, citable `wooRefusalGround`. The constant `VALID_WEIGERINGSGRONDEN` and the `weigeringsgronden`
 array in `lib/Settings/templates/woo-verzoek.json` SHALL be removed. When the list cannot be read,
 validation SHALL refuse the assessment with a 503 sentence. It SHALL NOT accept any value, and it
 SHALL NOT fall back to a constant.
 
 #### Scenario: A settled ground is accepted
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testValidatePassesForNietOpenbaarWithGrond` and through the controller.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testValidatePassesForNietOpenbaarWithGrond` and through the controller.
 - **GIVEN** an active ground with code 5.1.2.e
 - **WHEN** a handler assesses a document as deels_openbaar with ground 5.1.2.e
 - **THEN** the assessment SHALL be stored
 
 #### Scenario: An old code that no longer exists is refused
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
 - **GIVEN** the settled list does not contain the code 5.2.5
 - **WHEN** a handler assesses a document with ground 5.2.5
 - **THEN** the assessment SHALL be refused, naming the unknown ground
 
 #### Scenario: A retired ground cannot be cited on a new assessment
-@e2e exclude Retiring a seeded ground on the shared instance changes it for every suite. Covered by `DisclosureDocumentAssessmentServiceTest::testARetiredGroundIsRefused`.
+@e2e exclude Retiring a seeded ground on the shared instance changes it for every suite. Covered by `DocumentAssessmentsTest::testARetiredGroundIsRefused`.
 - **GIVEN** a retired ground
 - **WHEN** a handler cites it on a new assessment
 - **THEN** the assessment SHALL be refused, naming the ground as retired

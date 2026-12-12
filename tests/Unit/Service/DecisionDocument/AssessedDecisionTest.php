@@ -29,7 +29,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves;
 use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Review\PagesSeen;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -113,9 +113,9 @@ class AssessedDecisionTest extends TestCase {
 	private SettingsService $settingsService;
 
 	/**
-	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DocumentAssessments|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DisclosureDocumentAssessmentService $assessmentService;
+	private DocumentAssessments $assessmentService;
 
 	/**
 	 * @var IUserSession|\PHPUnit\Framework\MockObject\MockObject
@@ -144,7 +144,7 @@ class AssessedDecisionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->delegation = $this->createMock(ContractDecisionDelegationService::class);
@@ -188,7 +188,7 @@ class AssessedDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testACaseWithoutDocumentsIsNotDecided(): void {
-		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([]);
 		$this->settingsService->method('getObjectService')->willReturn(null);

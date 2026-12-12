@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
 use OCA\Dossiq\Service\Publication\WithheldListRecorder;
 use OCA\Dossiq\Service\Assessment\NothingToDisclose;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Unit\Service\Publication\EnglishL10n;
 use OCA\Dossiq\Tests\Unit\Service\Publication\FakeWithheldDocuments;
@@ -468,7 +468,7 @@ class WooPublicationServiceTest extends TestCase {
 			}
 		);
 
-		$documents = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$documents = $this->createMock(originalClassName: DocumentAssessments::class);
 		$documents->method('getDocumentsUnderReview')->willReturn($underReview);
 		$documents->method('getOutstanding')->willReturn(['count' => $outstanding, 'documents' => []]);
 

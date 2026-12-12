@@ -32,7 +32,7 @@ use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
 use OCA\Dossiq\Service\Publication\PublicationCategory;
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * Seed rows, decision, assessment, request and publication against the real schemas.
  *
  * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
- * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
@@ -190,7 +190,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAssembledDecisionFitsTheDecisionSchema(): void {
-		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 		$assessments->method('getOutstanding')->willReturn(['count' => 0, 'documents' => []]);
 		$assessments->method('getDocumentsUnderReview')->willReturn([['id' => 'io-1']]);
 		$this->store->seed(schema: 'case', uuid: self::CASE, row: ['title' => 'Parkeren', 'caseType' => RequestCaseIntake::CASE_TYPE_ID]);
@@ -228,7 +228,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 			}
 		}
 
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $this->settings,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)

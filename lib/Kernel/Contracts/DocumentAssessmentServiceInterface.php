@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DisclosureDocumentAssessmentService
+ * Contract of DocumentAssessments
  *
- * The public surface of DisclosureDocumentAssessmentService that other components call, so they depend
+ * The public surface of DocumentAssessments that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use RuntimeException;
 
 /**
- * Contract of DisclosureDocumentAssessmentService.
+ * Contract of DocumentAssessments.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts

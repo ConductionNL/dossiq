@@ -28,7 +28,7 @@ use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -72,7 +72,7 @@ class DisclosureAnonymisationAssistServiceCoverageTest extends TestCase {
 			aiService: $this->aiService,
 			auditService: $this->createMock(originalClassName: AiAuditService::class),
 			hermiqClient: $this->hermiq,
-			assessmentService: $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class),
+			assessmentService: $this->createMock(originalClassName: DocumentAssessments::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()

@@ -18,7 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Service\Transitions\SourceL10n;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
 use OCA\Dossiq\Service\Task\EngineTaskInbox;
 use OCA\Dossiq\Service\Transitions\CapacityGuard;
@@ -84,7 +84,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Dossiq\Review\OutstandingDocuments
  * @uses   \OCA\Dossiq\Service\Assessment\DocumentSearchOutcome
  * @uses   \OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard
- * @uses   \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses   \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Service\ZgwRulesBase
@@ -305,7 +305,7 @@ class WorkflowGuardConformanceTest extends TestCase {
 			statusEntry: new StatusEntryGuards(
 				capacity: $this->createMock(CapacityGuard::class),
 				documentAssessment: new DocumentAssessmentGuard(
-					new DisclosureDocumentAssessmentService(
+					new DocumentAssessments(
 						settingsService: $settings,
 						userSession: $this->createMock(originalClassName: IUserSession::class),
 						logger: new NullLogger()

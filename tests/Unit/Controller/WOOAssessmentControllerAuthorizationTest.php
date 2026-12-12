@@ -52,7 +52,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSForbiddenException;
@@ -119,7 +119,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $objectService;
 
 	/**
-	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DocumentAssessments|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $assessmentService;
 
@@ -153,7 +153,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureDocumentAssessmentService saveRedaction coverage tests.
+ * DocumentAssessments saveRedaction coverage tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -22,9 +22,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Review;
 
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCP\IUserSession;
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A checked redaction is written onto the existing assessment, with its redacted copy when named.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @uses   \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses   \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses   \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Dossiq\Service\DossierCompiler
  * @uses   \OCA\Dossiq\Service\Support\ObjectSearch
  */
-class DisclosureDocumentAssessmentServiceCoverageTest extends TestCase {
+class DocumentAssessmentsCoverageTest extends TestCase {
 
 	/**
 	 * The patches written.
@@ -61,9 +61,9 @@ class DisclosureDocumentAssessmentServiceCoverageTest extends TestCase {
 	/**
 	 * The service over a store holding one assessment of doc-1 in case-1.
 	 *
-	 * @return DisclosureDocumentAssessmentService
+	 * @return DocumentAssessments
 	 */
-	private function service(): DisclosureDocumentAssessmentService {
+	private function service(): DocumentAssessments {
 		$store = new class($this->patches) {
 			/**
 			 * Constructor.
@@ -107,7 +107,7 @@ class DisclosureDocumentAssessmentServiceCoverageTest extends TestCase {
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooAssessment'][$key] ?? $default)
 		);
 
-		return new DisclosureDocumentAssessmentService(
+		return new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class)

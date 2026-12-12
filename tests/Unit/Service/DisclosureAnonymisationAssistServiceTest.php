@@ -33,7 +33,7 @@ use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -61,9 +61,9 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	private HermiqAnonymisationClient $hermiqClient;
 
 	/**
-	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DocumentAssessments|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DisclosureDocumentAssessmentService $assessmentService;
+	private DocumentAssessments $assessmentService;
 
 	/**
 	 * @var LoggerInterface|\PHPUnit\Framework\MockObject\MockObject
@@ -79,7 +79,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 		$this->aiService = $this->createMock(AiService::class);
 		$this->auditService = $this->createMock(AiAuditService::class);
 		$this->hermiqClient = $this->createMock(HermiqAnonymisationClient::class);
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// findAssessment()/saveRedactionProposal() must see an existing,
@@ -152,12 +152,12 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnassessedDocumentIsRejected(): void {
-		// DisclosureDocumentAssessmentService::saveRedactionProposal() is the
+		// DocumentAssessments::saveRedactionProposal() is the
 		// canonical place the assess-first business rule is enforced
-		// (DisclosureDocumentAssessmentServiceTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
+		// (DocumentAssessmentsTest::testSaveRedactionProposalThrowsWhenNotYetAssessed
 		// covers its real logic); here we assert the orchestrating service
 		// propagates that failure rather than swallowing it.
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn(null);
 		$this->assessmentService->method('saveRedactionProposal')->willThrowException(
 			new \RuntimeException('Document doc-1 must be assessed before requesting redaction assistance')
@@ -390,7 +390,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testReviewProposalThrowsWhenNoPendingProposal(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 		]);
@@ -411,7 +411,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReviewedProposalIsNotReviewedAgain(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'redactionProposal' => ['status' => 'approved', 'spans' => []],
@@ -431,7 +431,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testApproveRecordsTheReviewedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -465,7 +465,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectRecordsNoApprovedSpans(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -497,7 +497,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function withPendingProposal(array $spans): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',
@@ -625,7 +625,7 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASupersededProposalWithoutAProposerIsReportedForTheAsker(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->assessmentService->method('findAssessment')->willReturn([
 			'id' => 'assessment-1',
 			'documentRef' => 'doc-1',

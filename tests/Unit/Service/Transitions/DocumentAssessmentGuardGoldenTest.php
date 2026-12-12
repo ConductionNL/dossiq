@@ -18,7 +18,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
 use OCA\Dossiq\Service\Transitions\DocumentAssessmentGuard;
 use OCA\Dossiq\Service\Transitions\GuardResult;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -52,7 +52,7 @@ class DocumentAssessmentGuardGoldenTest extends TestCase {
 				return $value;
 			};
 		};
-		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 		$assessments->method('getDocumentsUnderReview')->willReturnCallback($answer('underReview', $underReview));
 		$assessments->method('getOutstanding')->willReturnCallback($answer('outstanding', $outstanding));
 		$assessments->method('partlyPublicWithoutCopy')->willReturnCallback($answer('copies', $copies));

@@ -41,7 +41,7 @@ use OCA\Dossiq\Service\Transitions\StatusChecklistGuard;
 use OCA\Dossiq\Service\Transitions\TransitionDeclarations;
 use OCA\Dossiq\Service\Transitions\TransitionPreconditions;
 use OCA\Dossiq\Service\Transitions\TransitionSpecReader;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\MakesStatusDeclarations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -127,7 +127,7 @@ class WooFlowGuardsTest extends TestCase {
 	 * @return OfferedTransitions The offer.
 	 */
 	private function offer(): OfferedTransitions {
-		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 		$assessments->method('getDocumentsUnderReview')->willReturnCallback(
 			function (): array {
 				if ($this->unreadable === true) {

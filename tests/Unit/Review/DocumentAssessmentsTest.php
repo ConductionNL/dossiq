@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureDocumentAssessmentService Unit Tests
+ * DocumentAssessments Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,12 +20,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Review;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Access\CaseReviewerAccess;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
@@ -79,9 +79,9 @@ interface RedactionProposalObjectServiceStub {
 }//end interface
 
 /**
- * Unit tests for DisclosureDocumentAssessmentService.
+ * Unit tests for DocumentAssessments.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @covers \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  *
@@ -99,7 +99,7 @@ interface RedactionProposalObjectServiceStub {
  * @uses \OCA\Dossiq\Service\DossierCompiler
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
-class DisclosureDocumentAssessmentServiceTest extends TestCase {
+class DocumentAssessmentsTest extends TestCase {
 
 	/**
 	 * @var SettingsService|\PHPUnit\Framework\MockObject\MockObject
@@ -117,9 +117,9 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var DisclosureDocumentAssessmentService
+	 * @var DocumentAssessments
 	 */
-	private DisclosureDocumentAssessmentService $service;
+	private DocumentAssessments $service;
 
 	/**
 	 * The seeded refusal grounds the service validates against.
@@ -142,7 +142,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$groundSettings = $this->createMock(SettingsService::class);
 		$groundSettings->method('getObjectService')->willReturn($this->grounds);
 
-		$this->service = new DisclosureDocumentAssessmentService(
+		$this->service = new DocumentAssessments(
 			settingsService: $this->settingsService,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -439,14 +439,14 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$service = function (array $config) use ($store): DisclosureDocumentAssessmentService {
+		$service = function (array $config) use ($store): DocumentAssessments {
 			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($store);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
 
-			return new DisclosureDocumentAssessmentService(
+			return new DocumentAssessments(
 				settingsService: $settings,
 				userSession: $this->userSession,
 				logger: $this->logger,
@@ -577,7 +577,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 				'woo_exclusion_schema' => 'wooExclusion',
 			][$key] ?? $default
 		);
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -595,9 +595,9 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 * @param CaseReviewerAccess $access   The reviewer access double.
 	 * @param string             $userId   The caller.
 	 *
-	 * @return DisclosureDocumentAssessmentService
+	 * @return DocumentAssessments
 	 */
-	private function serviceWithAccess(InMemoryRegister $register, CaseReviewerAccess $access, string $userId): DisclosureDocumentAssessmentService {
+	private function serviceWithAccess(InMemoryRegister $register, CaseReviewerAccess $access, string $userId): DocumentAssessments {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($register);
 		$settings->method('getConfigValue')->willReturnCallback(
@@ -611,7 +611,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new DisclosureDocumentAssessmentService(
+		return new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $session,
 			logger: $this->logger,
@@ -786,7 +786,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 				'woo_assessment_schema' => 'wooDocumentAssessment',
 			][$key] ?? $default
 		);
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -800,9 +800,9 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	/**
 	 * The scenario case: 10 documents, 6 in scope, 3 out, 1 unmarked, and 4 of the in-scope ones assessed.
 	 *
-	 * @return DisclosureDocumentAssessmentService The service over that case, with relevance read.
+	 * @return DocumentAssessments The service over that case, with relevance read.
 	 */
-	private function relevanceCase(): DisclosureDocumentAssessmentService {
+	private function relevanceCase(): DocumentAssessments {
 		$store = new \OCA\Dossiq\Tests\Support\InMemoryRegister();
 		$marks = ['in-scope', 'in-scope', 'in-scope', 'in-scope', 'in-scope', 'in-scope', 'out-of-scope', 'out-of-scope', 'out-of-scope', 'unmarked'];
 		foreach ($marks as $n => $relevance) {
@@ -824,7 +824,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 
-		return new DisclosureDocumentAssessmentService(
+		return new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -882,7 +882,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -902,9 +902,9 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 	 *
 	 * @param InMemoryRegister $store The register the case lives in.
 	 *
-	 * @return DisclosureDocumentAssessmentService
+	 * @return DocumentAssessments
 	 */
-	private function reviewedCaseAssessedBy(InMemoryRegister $store): DisclosureDocumentAssessmentService {
+	private function reviewedCaseAssessedBy(InMemoryRegister $store): DocumentAssessments {
 		$store->seed(schema: 'document', uuid: 'doc-1', row: ['case' => 'case-x']);
 		$store->seed(schema: 'document', uuid: 'doc-2', row: ['case' => 'case-x']);
 		$config = ['register' => 'dossiq', 'document_schema' => 'document', 'woo_assessment_schema' => 'wooDocumentAssessment', 'document_review_schema' => 'documentReview'];
@@ -916,7 +916,7 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new DisclosureDocumentAssessmentService(
+		return new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $session,
 			logger: $this->logger,
@@ -1006,14 +1006,14 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$register->seed('wooDocumentAssessment', 'a-5', ['caseRef' => 'case-1', 'classification' => 'deels_openbaar', 'redactedDocumentRef' => '']);
 
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'];
-		$service = function (?object $objects, array $config): DisclosureDocumentAssessmentService {
+		$service = function (?object $objects, array $config): DocumentAssessments {
 			$settings = $this->createMock(SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
 
-			return new DisclosureDocumentAssessmentService(
+			return new DocumentAssessments(
 				settingsService: $settings,
 				userSession: $this->userSession,
 				logger: $this->logger,
@@ -1045,14 +1045,14 @@ class DisclosureDocumentAssessmentServiceTest extends TestCase {
 		$register->seed('wooDocumentAssessment', 'a-4', ['caseRef' => 'case-1', 'classification' => 'deels_openbaar', 'documentRef' => 'doc-4']);
 
 		$config = ['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'];
-		$service = function (?object $objects, array $config): DisclosureDocumentAssessmentService {
+		$service = function (?object $objects, array $config): DocumentAssessments {
 			$settings = $this->createMock(originalClassName: SettingsService::class);
 			$settings->method('getObjectService')->willReturn($objects);
 			$settings->method('getConfigValue')->willReturnCallback(
 				static fn (string $key, string $default = ''): string => ($config[$key] ?? $default)
 			);
 
-			return new DisclosureDocumentAssessmentService(
+			return new DocumentAssessments(
 				settingsService: $settings,
 				userSession: $this->userSession,
 				logger: $this->logger,

@@ -50,6 +50,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Review\DocumentAssessments;
 use InvalidArgumentException;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
@@ -97,7 +98,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 	 * @param AiAuditService $auditService AI oversight audit sink.
 	 * @param HermiqAnonymisationClient $hermiqClient Thin HTTP client to Hermiq's
 	 *                                                detect-pii surface.
-	 * @param DisclosureDocumentAssessmentService $assessmentService Reads/writes the wooAssessment
+	 * @param DocumentAssessments $assessmentService Reads/writes the wooAssessment
 	 *                                                        record a proposal attaches to.
 	 * @param LoggerInterface $logger Structured logger.
 	 */
@@ -105,7 +106,7 @@ class DisclosureAnonymisationAssistService implements AnonymisationAssistService
 		private readonly AiService $aiService,
 		private readonly AiAuditService $auditService,
 		private readonly HermiqAnonymisationClient $hermiqClient,
-		private readonly DisclosureDocumentAssessmentService $assessmentService,
+		private readonly DocumentAssessments $assessmentService,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->proposals = new RulesFloorProposal(hermiqClient: $hermiqClient, logger: $logger);
