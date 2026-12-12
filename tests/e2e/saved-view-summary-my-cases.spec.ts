@@ -14,9 +14,10 @@
  * under "Views in my menu" (nextcloud-vue CnSavedViewMenuSettings, which
  * summarises a view with the page's `filterLabels`). The view is put in the
  * menu the way a handler does it, with Add to menu in the Views tab of the
- * Cases list, and the summary is read in that dialog. (The Views tab's own
- * second line is the filter chips, "Behandelaar: Mijn zaken, Termijn: binnen
- * 7 dagen"; it is not what this requirement words.)
+ * Cases list, and the summary is read in that dialog. The Views tab's own
+ * second line uses the Active line's words, and since nextcloud-vue#3513 it
+ * honours `valuesAlone` as well: "Mijn zaken, Termijn: binnen 7 dagen", not
+ * "Behandelaar: Mijn zaken" (cov-pw-r2 note).
  *
  * The view is created through OpenRegister's views API as the signed-in admin
  * and deleted afterwards; the admin's menu preference is written back as it
@@ -118,6 +119,15 @@ test.afterAll(async () => {
 
 test.describe('a view on my own cases reads "Mijn zaken"', () => {
 	test.setTimeout(180_000)
+
+	test('the Views tab line under the view reads "Mijn zaken" alone, not "Case handler: My cases"', async ({ page }) => {
+		const panel = await openViewsTab(page)
+		const row = panel.locator(`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`)
+		await expect(row).toBeVisible({ timeout: 30_000 })
+		const line = row.locator('.cn-saved-views-panel__subline')
+		await expect(line).toContainText(/^Mijn zaken, /, { timeout: 30_000 })
+		await expect(line).not.toContainText('Behandelaar')
+	})
 
 	// @e2e case-management::termijn-deze-week
 	test('the saved view "Termijn deze week" reads "Mijn zaken, termijn binnen 7 dagen" under Views in my menu', async ({ page }) => {
