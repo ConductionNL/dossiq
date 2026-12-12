@@ -159,7 +159,7 @@
                 <file name="lib/Service/CaseRebindService.php"/>
                 <file name="lib/Service/ConsultationService.php"/>
                 <file name="lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php"/>
-                <file name="lib/Service/DisclosureDecisionService.php"/>
+                <file name="lib/Service/DecisionDocument/AssessedDecision.php"/>
                 <file name="lib/Service/DisclosureDocumentAssessmentService.php"/>
                 <file name="lib/Service/Email/BounceAction.php"/>
                 <file name="lib/Service/Email/InboundMailIntake.php"/>

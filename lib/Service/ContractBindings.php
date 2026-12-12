@@ -466,7 +466,7 @@ use OCA\Dossiq\Kernel\Contracts\WalkthroughCompletionInterface;
 use OCA\Dossiq\Kernel\Contracts\WithheldListRecorderInterface;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeTermInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCA\Dossiq\Kernel\Contracts\DocumentAssessmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DisclosurePublicationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\WorkflowDefinitionServiceInterface;
@@ -556,6 +556,7 @@ use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
 use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
@@ -1309,7 +1310,7 @@ final class ContractBindings {
 		VaststellingServiceInterface::class => VaststellingService::class,
 		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
 		CaseTypeTermInterface::class => \OCA\Dossiq\Service\Term\CaseTypeTerm::class,
-		DisclosureDecisionServiceInterface::class => DisclosureDecisionService::class,
+		AssessedDecisionInterface::class => AssessedDecision::class,
 		DocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
 		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,
 		WithheldListRecorderInterface::class => WithheldListRecorder::class,

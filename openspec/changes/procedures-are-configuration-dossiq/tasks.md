@@ -187,6 +187,15 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       unchanged, portaliq posts to it). `Service/Intake/WrittenCase` needed no move: it is generic already, its only
       Woo mentions are spec links. 12 Woo rows left (C03 path 4, C09, C06).
     - C03 decision document (1): `Service/DisclosureDecisionService`, path 4 of T08.
+      Done 12 Dec 2026 (dossiq-c1): **path 4 is on the core.** The class is the generic
+      `Service/DecisionDocument/AssessedDecision` (a decision assembled from a case's document assessments) behind
+      `Kernel/Contracts/AssessedDecisionInterface`; `DisclosureDecisionService` and its interface are deleted.
+      `AssessedDecisionStatusMoves` is the decision kind on the core: no mandate act (the decision app decides), no
+      remedy clause, no signature; it stores its status on the case's publication state (`ready` is the core's
+      `approved`, `published` is `sent`, `none` reads as `draft`, `withdrawn` as `archived`). Assembling asks the
+      core for `approved` before anything is raised, so a case decided already is refused with 409 and the core's
+      sentence, and raises or saves nothing twice (before this only the UI hid the action). Publishing and
+      withdrawing (`OutcomePublisher`) still write the publication state themselves; that is C09's. 13 Woo rows left.
     - C01 term (1): `Service/DisclosureDeadlineService`, still bound through `DisclosureDeadlineServiceInterface`
       (`ContractBindings`) and called by `Controller/Support/TermExtensionActs`; it moves onto the `Service/Term/`
       core.

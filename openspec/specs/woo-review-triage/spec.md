@@ -18,7 +18,7 @@ configuration (decision 182): the seeded `woo-verzoek` case type SHALL set
 `documentReview.enabled` true. Its `documentReview.reviewDepth` SHALL be empty in the seed, so every
 document type reads as every page until an administrator names a sampled type on the case type.
 For this case type the verdict of the capability is `wooDocumentAssessment.classification`, its
-bulk route is `bulkAssess`, and its closing steps are `DisclosureDecisionService::assembleDecision()` and
+bulk route is `bulkAssess`, and its closing steps are `AssessedDecision::assembleDecision()` and
 `OutcomePublisher::publish()`.
 
 #### Scenario: A Woo-verzoek reviews its documents through the generic capability

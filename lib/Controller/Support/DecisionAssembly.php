@@ -27,7 +27,7 @@ namespace OCA\Dossiq\Controller\Support;
 
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\DecisionLetterInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -44,7 +44,7 @@ class DecisionAssembly {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDecisionServiceInterface  $decisionService Decision service.
+	 * @param AssessedDecisionInterface  $decisionService Decision service.
 	 * @param IL10N                        $l10n            Translations for the refusal.
 	 * @param LoggerInterface              $logger          Logger.
 	 * @param DecisionLetterInterface|null $letters         Checks a chosen letter is on the case and links the
@@ -53,7 +53,7 @@ class DecisionAssembly {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
-		private readonly DisclosureDecisionServiceInterface $decisionService,
+		private readonly AssessedDecisionInterface $decisionService,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
 		private readonly ?DecisionLetterInterface $letters = null,
@@ -87,7 +87,8 @@ class DecisionAssembly {
 	}//end assemble()
 
 	/**
-	 * The refusal of a besluit that waits for pages nobody has seen, naming those pages.
+	 * The refusal of a decision: one that waits for pages nobody has seen names those pages,
+	 * any other (a case decided already) carries the core's sentence.
 	 *
 	 * @param RefusedException $error The refusal.
 	 * @param string           $id    The case UUID.
@@ -95,8 +96,13 @@ class DecisionAssembly {
 	 * @return JSONResponse The refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
 	 */
 	private function unseenPagesRefusal(RefusedException $error, string $id): JSONResponse {
+		if ($error->getRule() === 'decision-document-transition') {
+			return new JSONResponse(['error' => $error->getRule(), 'message' => $error->getSentence()], $error->getStatus());
+		}
+
 		return new JSONResponse(
 			[
 				'error' => $error->getRule(),

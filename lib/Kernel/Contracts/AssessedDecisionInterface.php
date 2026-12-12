@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of DisclosureDecisionService
+ * Contract of AssessedDecision
  *
- * The public surface of DisclosureDecisionService that other components call, so they depend
+ * The public surface of AssessedDecision that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -26,7 +26,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Contract of DisclosureDecisionService.
+ * Contract of AssessedDecision.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -36,14 +36,15 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface DisclosureDecisionServiceInterface {
+interface AssessedDecisionInterface {
 
 	/**
-	 * Assemble the formal WOO besluit for a case.
+	 * Assemble the decision of a case from its document assessments.
 	 *
 	 * Validates that all documents are assessed and every required page of an
 	 * in-scope document was seen (refused with 409 otherwise, woo-review-triage),
-	 * then writes a decision object
+	 * asks the decision-document core to approve the case's decision (refused
+	 * with 409 when the case is decided already), then writes a decision object
 	 * linked to the case referencing all assessments and weigeringsgronden.
 	 *
 	 * @param string $caseId The case UUID

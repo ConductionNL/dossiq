@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Tests\Unit\Disclosure;
 use OCA\Dossiq\Service\Settings\SchemaSlugMap;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\PublicationSources;
 use OCA\Dossiq\Service\Publication\OpenCatalogiApiClient;
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Seed rows, decision, assessment, request and publication against the real schemas.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDecisionService
+ * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  * @covers \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
  * @covers \OCA\Dossiq\Service\Intake\RequestCaseIntake
  * @covers \OCA\Dossiq\Service\Publication\OutcomePublisher
@@ -198,7 +198,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willReturn('decidiq-decision-1');
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settings,
 			assessmentService: $assessments,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
@@ -209,10 +209,10 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 
 		$decision = $this->store->row(schema: 'decision', uuid: $result['decisionId']);
 		$this->assertFits(slug: 'decision', row: $decision);
-		self::assertSame(expected: DisclosureDecisionService::DECISION_TYPE_ID, actual: $decision['decisionType']);
+		self::assertSame(expected: AssessedDecision::DECISION_TYPE_ID, actual: $decision['decisionType']);
 
 		$wooType = array_values(array_filter($this->real->objects, fn (array $o): bool => ($o['@self']['slug'] ?? '') === 'woo-verzoek'))[0];
-		self::assertContains(needle: DisclosureDecisionService::DECISION_TYPE_ID, haystack: $wooType['decisionTypes']);
+		self::assertContains(needle: AssessedDecision::DECISION_TYPE_ID, haystack: $wooType['decisionTypes']);
 		$this->assertFits(slug: 'case', row: $this->store->row(schema: 'case', uuid: self::CASE), creating: false);
 	}//end testTheAssembledDecisionFitsTheDecisionSchema()
 
@@ -275,7 +275,7 @@ class WooWritesMatchTheRealSchemasTest extends TestCase {
 		$this->store->seed(
 			schema: 'decision',
 			uuid: 'dec-1',
-			row: ['case' => self::CASE, 'decisionType' => DisclosureDecisionService::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
+			row: ['case' => self::CASE, 'decisionType' => AssessedDecision::DECISION_TYPE_ID, 'wooSummary' => ['openbaar' => 1]]
 		);
 		$this->store->seed(schema: 'wooDocumentAssessment', uuid: 'a-1', row: ['caseRef' => self::CASE, 'documentRef' => 'io-1', 'classification' => 'openbaar']);
 		$this->store->seed(schema: 'zaakinformatieobject', uuid: 'zio-1', row: ['case' => self::CASE, 'informatieobject' => 'io-1']);

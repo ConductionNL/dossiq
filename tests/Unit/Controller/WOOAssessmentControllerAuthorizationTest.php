@@ -51,7 +51,7 @@ use OCA\Dossiq\Service\Transitions\CaseStatusStore;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCP\AppFramework\Http;
@@ -129,7 +129,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 	private $deadlineService;
 
 	/**
-	 * @var DisclosureDecisionService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var AssessedDecision|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $decisionService;
 
@@ -155,7 +155,7 @@ class WOOAssessmentControllerAuthorizationTest extends TestCase {
 		$this->objectService = $this->createMock(WooCaseObjectServiceStub::class);
 		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
 		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
-		$this->decisionService = $this->createMock(originalClassName: DisclosureDecisionService::class);
+		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
 		$this->anonymisationAssist = $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class);
 
