@@ -181,9 +181,8 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `Objection/ObjectionAuditTrail` (76), `Objection/ObjectionEntryNotWrittenException` (9). The targets exist
       (OpenRegister LegalHold, OpenRegister's audit trail); the work is the generic read with the objection case
       type and its statuses as configuration, the same shape as `PublishedCaseFields` in T11 C09.
-    - C24 case event from a flow (bezwaar rows, 3): `AppInfo/Registrar/ObjectionListenerRegistrar` is gone;
-      `ObjectionSubscriptionRegistrar` now lives under `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener`
-      is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
+    - C24 case event from a flow (bezwaar rows, 3): `ObjectionListenerRegistrar` and `ObjectionSubscriptionRegistrar`
+      moved from `AppInfo/Registrar/` to `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener` is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
       the two `Dso/` notifiers) are the vth package's, not T10's.
     Order: C14 next (one PR), then the C13 wording. T10 ticks when C14 is generic and C13 is recorded as the
     fallback.
