@@ -211,4 +211,29 @@ final class FirstResponseOnSendTest extends TestCase {
 			actual: $this->subject()->recordIfFirst(caseId: 'case-1', caseData: $case, recipient: 'aanvrager@example.nl', sent: new DateTimeImmutable())
 		);
 	}//end testACaseWithoutAStartDateRecordsNothing()
+
+	/**
+	 * A case without a case type asks for no term, and an unreadable start date has nothing to count from.
+	 *
+	 * @return void
+	 */
+	public function testNoCaseTypeOrAnUnreadableStartRecordsNothing(): void {
+		$this->outcomes->expects($this->never())->method('record');
+		$withoutType = self::CASE;
+		$withoutType['caseType'] = '  ';
+		$unreadable = self::CASE;
+		$unreadable['startDate'] = 'ergens volgende week';
+
+		$this->terms->expects($this->once())->method('resolve')->willReturn(
+			value: ['definition' => ['standardDurationDays' => 3, 'countingMode' => 'workingDays'], 'resolvedFrom' => 'caseType', 'snapshot' => []]
+		);
+		$subject = $this->subject();
+
+		$this->assertNull(
+			actual: $subject->recordIfFirst(caseId: 'case-1', caseData: $withoutType, recipient: 'aanvrager@example.nl', sent: new DateTimeImmutable())
+		);
+		$this->assertNull(
+			actual: $subject->recordIfFirst(caseId: 'case-1', caseData: $unreadable, recipient: 'aanvrager@example.nl', sent: new DateTimeImmutable())
+		);
+	}//end testNoCaseTypeOrAnUnreadableStartRecordsNothing()
 }//end class

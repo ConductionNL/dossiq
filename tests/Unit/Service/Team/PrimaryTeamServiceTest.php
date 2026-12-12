@@ -208,4 +208,26 @@ class PrimaryTeamServiceTest extends TestCase {
 			actual: PrimaryTeamService::queueGroupIdsOfTeams(teams: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-reg']))
 		);
 	}//end testATeamMayIncludeItsSubTeamsInItsQueue()
+
+	/**
+	 * Two teams of the same name at the same depth tie: both are teams, in the order the roles are listed.
+	 *
+	 * @return void
+	 */
+	public function testTwoTeamsThatTieKeepTheirListedOrder(): void {
+		$roles = [
+			['id' => 'gemeente', 'roleName' => 'Gemeente Zuiddrecht', 'ncGroupId' => 'zuiddrecht-medewerkers'],
+			['id' => 'loket-noord', 'roleName' => 'Loket', 'ncGroupId' => 'loket-noord', 'parentRoleId' => 'gemeente'],
+			['id' => 'loket-zuid', 'roleName' => 'Loket', 'ncGroupId' => 'loket-zuid', 'parentRoleId' => 'gemeente'],
+		];
+
+		$this->assertSame(
+			expected: ['loket-noord', 'loket-zuid'],
+			actual: array_column(PrimaryTeamService::teams(roles: $roles, userGroupIds: ['loket-noord', 'loket-zuid']), 'groupId')
+		);
+		$this->assertSame(
+			expected: ['loket-zuid', 'loket-noord'],
+			actual: array_column(PrimaryTeamService::teams(roles: array_reverse($roles), userGroupIds: ['loket-noord', 'loket-zuid']), 'groupId')
+		);
+	}//end testTwoTeamsThatTieKeepTheirListedOrder()
 }//end class
