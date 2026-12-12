@@ -8,6 +8,7 @@
 		:registry="registry"
 		:pageTypes="pageTypes"
 		:formatters="formatters"
+		:cellWidgets="cellWidgets"
 		appId="dossiq"
 		:translate="translateForApp"
 		:notificationLabels="notificationLabels"
@@ -170,6 +171,16 @@ export default {
 		 * pages (see src/services/formatters.js).
 		 */
 		formatters: {
+			type: Object,
+			default: () => ({}),
+		},
+
+		/**
+		 * The app's own cell widgets — forwarded to CnAppRoot as
+		 * `cnCellWidgets`. Resolves `pages[].config.columns[].widget` ids the
+		 * library does not ship (see src/cellWidgets.js).
+		 */
+		cellWidgets: {
 			type: Object,
 			default: () => ({}),
 		},
