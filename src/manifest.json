@@ -15597,7 +15597,12 @@
 						}
 					},
 					"confidentiality",
-					"isDraft",
+					{
+						"key": "isDraft",
+						"label": "Status",
+						"widgetProps": { "trueLabel": "Draft", "falseLabel": "Published", "pill": true },
+						"_widgetPropsNote": "case-types CT-01e: a row reads Published or Draft in words, and a draft carries a pill. Without the labels the cell drew a bare check for a draft and a dash for a published type."
+					},
 					{
 						"key": "shipped",
 						"label": "Origin",
