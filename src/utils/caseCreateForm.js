@@ -71,10 +71,10 @@ export function caseCreateFormProps() {
 		},
 		// No confidentiality here: the chosen case type fills it through
 		// x-openregister-prefill (CM-19a), and the server falls back to
-		// zaakvertrouwelijk for a type that sets none. A create default would
-		// win, since prefill only writes empty fields; the same holds for the
-		// assignee, so a type's defaultAssignee applies only once '@me' is
-		// cleared.
+		// zaakvertrouwelijk for a type that sets none. The assignee's '@me'
+		// is only the opening value: a prefill replaces an untouched opening
+		// value (nextcloud-vue#3534), so a type's defaultAssignee wins until
+		// the person picks someone themselves.
 		createDefaults: { assignee: '@me' },
 		formSize: 'large',
 		formColumns: 2,
