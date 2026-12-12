@@ -56,7 +56,6 @@ own labels. A Dutch reader SHALL see the case page's tabs and the panels under
 them in Dutch.
 
 #### Scenario: The case tabs are Dutch
-@e2e exclude {the translation pass runs on the built manifest before render; asserted for both structure profiles in tests/vitest/dutchCopyOnTheCasePage.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open a case
@@ -64,7 +63,6 @@ them in Dutch.
 - **AND** the first panel SHALL be headed "Kerngegevens van de zaak"
 
 #### Scenario: The dashboard captions are Dutch
-@e2e exclude {asserted on the translated manifest in tests/vitest/dutchCopyOnTheCasePage.spec.js}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the Dashboard
@@ -77,7 +75,6 @@ SHALL show the translated sentence for that code and not the server's English
 `error`.
 
 #### Scenario: A failed gesture reads Dutch
-@e2e exclude {the failure needs a server fault to provoke; the code mapping is asserted in tests/vitest/dutchCopyOnTheCasePage.spec.js}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** a pause, resume or extend fails on the server with `change_failed`
@@ -91,14 +88,12 @@ relabels reads in the reader's language on the create form, the edit form and
 the case panels.
 
 #### Scenario: The requester field reads Aanvrager
-@e2e exclude {the translation pass runs on the built manifest before render; asserted for both structure profiles in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch
 - **WHEN** they open the new case form, the case edit form or the case's Overview tab
 - **THEN** the requester field SHALL be labelled "Aanvrager"
 
 #### Scenario: The term card has one Dutch heading
-@e2e exclude {asserted on the translated manifest in tests/vitest/casePageLabelsHistoryAndTourFirst.spec.js and checked live with a screenshot}
 
 - **GIVEN** a reader whose language is Dutch, in the simple structure
 - **WHEN** they open a case
@@ -111,7 +106,6 @@ translated on the server, so the lifecycle dialog shows it in the reader's
 language.
 
 #### Scenario: An act that needs an administrator
-@e2e exclude {needs a non-admin user on a case type without a declared group; the translation is asserted in tests/Unit/Service/CaseLifecycleGateTest.php}
 
 - **GIVEN** a reader whose language is Dutch who is not an administrator
 - **WHEN** they open the lifecycle dialog on a case whose type declares no group for archiving
@@ -142,21 +136,18 @@ A refusal's `message` SHALL be its sentence translated through the reader's tran
 browser catalogue `l10n/<lang>.js` SHALL keep every entry it carried before.
 
 #### Scenario: A server string stays translated
-@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js and by npm run check:l10n-js}
 
 - **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` carries that key with the Dutch value
 
 #### Scenario: A frontend-only string leaves the server file
-@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js}
 
 - **GIVEN** a string only the browser translates
 - **WHEN** `npm run l10n:build` runs
 - **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
 
 #### Scenario: A stale server file fails the gate
-@e2e exclude {build-time gate; asserted by npm run check:l10n-js}
 
 - **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
 - **WHEN** `npm run check:l10n-js` runs

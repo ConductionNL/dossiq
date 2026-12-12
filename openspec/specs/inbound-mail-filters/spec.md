@@ -34,7 +34,6 @@ that it is unavailable and SHALL NOT throw on the scheduled run.
 - **THEN** the value SHALL be removed
 
 #### Scenario: only one file names the Mail app
-@e2e exclude A property of the tree, not of a running page; covered by tests/Unit/Service/Email/NextcloudMailGatewayTest.php.
 
 - **GIVEN** the dossiq tree
 - **WHEN** it is read for `OCA\Mail` symbols
@@ -95,7 +94,6 @@ reason. A bounce SHALL NOT create a case and SHALL NOT reject the message
 back to its sender.
 
 #### Scenario: a misdirected aanvraag is sent on, per Awb 2:3
-@e2e exclude Sends real mail; covered by tests/Unit/Service/Email/BounceActionTest.php.
 
 - **GIVEN** a message for another administrative body
 - **WHEN** a handler bounces it to that body's address
@@ -104,7 +102,6 @@ back to its sender.
 - **AND** no case SHALL exist for it
 
 #### Scenario: a bounce is not a rejection
-@e2e exclude Sends real mail; covered by tests/Unit/Service/Email/BounceActionTest.php.
 
 - **GIVEN** a bounced message
 - **WHEN** the sender's mailbox is read
@@ -147,7 +144,6 @@ absent. DKIM SHALL come from Nextcloud Mail's DKIM service. dossiq SHALL
 NOT report `unavailable` as `pass`.
 
 #### Scenario: an unsigned message is not reported as authenticated
-@e2e exclude Reads a raw message source; covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php.
 
 - **GIVEN** a message with no authentication-results header
 - **WHEN** intake runs
@@ -155,7 +151,6 @@ NOT report `unavailable` as `pass`.
 - **AND** neither SHALL be `pass`
 
 #### Scenario: a signed message passes
-@e2e exclude Reads a raw message source; covered by tests/Unit/Service/Email/AuthenticationVerdictTest.php.
 
 - **GIVEN** a message whose headers carry SPF pass, DKIM pass and DMARC pass
 - **WHEN** intake runs
@@ -188,7 +183,6 @@ threading result is `fail`.
 - **AND** the message SHALL be linked to that case
 
 #### Scenario: a first message makes no threading claim
-@e2e exclude Needs a message delivered; covered by tests/Unit/Service/Email/ThreadingCheckTest.php.
 
 - **GIVEN** a message with no threading header
 - **WHEN** intake runs
@@ -204,7 +198,6 @@ and SHALL NOT be deleted. A refusal SHALL be recorded and SHALL tell the
 sender.
 
 #### Scenario: a bezwaar from an unauthenticated sender waits for a human
-@e2e exclude Needs a failing verdict on a delivered message; covered by tests/Unit/Service/Email/IntakePolicyTest.php.
 
 - **GIVEN** a bezwaar case type with the default policy
 - **AND** a message whose DMARC result is `fail`
@@ -213,7 +206,6 @@ sender.
 - **AND** no case SHALL be created yet
 
 #### Scenario: a melding from an unauthenticated sender is normal
-@e2e exclude Needs a failing verdict on a delivered message; covered by tests/Unit/Service/Email/IntakePolicyTest.php.
 
 - **GIVEN** a melding case type declaring `accept`
 - **AND** a message whose DMARC result is `fail`
@@ -245,7 +237,6 @@ case type's retention rule.
 - **THEN** the message SHALL be found with its original and its reason
 
 #### Scenario: the log is not readable by everyone
-@e2e exclude Playwright signs in as admin, who passes the role check; covered by tests/Unit/Service/Email/IntakePolicyTest.php.
 
 - **GIVEN** a user without the intake role
 - **WHEN** they open the intake log
@@ -260,7 +251,6 @@ anyone else on the instance. Every block decision SHALL be recorded in the
 intake log.
 
 #### Scenario: a blocked sender opens no case
-@e2e exclude Needs a message delivered from the blocked address; covered by tests/Unit/Service/Email/FilterPipelineTest.php and SenderBlocklistTest.php.
 
 - **GIVEN** a blocked sender address
 - **WHEN** a message arrives from it
@@ -268,7 +258,6 @@ intake log.
 - **AND** the block SHALL be recorded in the log
 
 #### Scenario: blocking in dossiq does not block the mailbox
-@e2e exclude A property of the gateway surface; covered by tests/Unit/Service/Email/SenderBlocklistTest.php.
 
 - **GIVEN** a sender blocked in dossiq
 - **WHEN** they mail a colleague on the same instance
@@ -340,7 +329,6 @@ Mail account (decision 147, change
 - **THEN** the message SHALL be in it
 
 #### Scenario: the stored SMTP credential is deleted on upgrade
-@e2e exclude An upgrade step, not a browser act; covered by tests/Unit/Service/Email/OutboundThroughMailAccountTest.php.
 
 - **GIVEN** an instance carrying a stored outbound mail credential
 - **WHEN** the upgrade runs
@@ -355,7 +343,6 @@ Mail account (decision 147, change
 - **AND** the message SHALL stay queued and visible on the case
 
 #### Scenario: a term notice keeps its unsubscribe headers
-@e2e exclude Mail headers are not visible to a browser; covered by tests/Unit/Service/Term/TermNoticeDeliveryTest.php.
 
 - **GIVEN** a term notice or other service mail
 - **WHEN** dossiq sends it
@@ -363,7 +350,6 @@ Mail account (decision 147, change
 - **AND** it SHALL carry the RFC 8058 `List-Unsubscribe` and `List-Unsubscribe-Post` headers
 
 #### Scenario: the transport of a kind is configuration
-@e2e exclude An app-config value read on the send path; covered by tests/Unit/Service/Email/MailTransportPolicyTest.php and OutboundThroughMailAccountTest.php.
 
 - **GIVEN** `mail_transport_by_kind` sets `case-mail` to `imailer`
 - **WHEN** a handler sends a case mail
@@ -395,7 +381,6 @@ selected account holds.
 - **THEN** the instance default account SHALL be used
 
 #### Scenario: an unresolvable account refuses publication
-@e2e exclude The publish refusal is covered by tests/Unit/Service/Email/SenderIdentityPerCaseTypeTest.php; the case type editor field waits on its board.
 
 - **GIVEN** a case type declaring an account that does not resolve
 - **WHEN** it is published

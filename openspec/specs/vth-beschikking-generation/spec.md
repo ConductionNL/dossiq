@@ -52,7 +52,6 @@ A case type's flow SHALL be able to carry a step that generates the decision let
 Rows: `7.4` (dossiq matrix).
 
 #### Scenario: The flow reaches the decision step
-@e2e exclude needs Filinq to render the letter inside a flow run; covered by tests/Unit/Service/Flow/RetiredDocumentStepsTest.php
 - **GIVEN** a case type whose flow generates the decision letter when the case enters Decision
 - **WHEN** a case enters Decision
 - **THEN** the decision letter is filed on the case

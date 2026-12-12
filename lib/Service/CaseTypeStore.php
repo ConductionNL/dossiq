@@ -439,6 +439,40 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	}//end forget()
 
 	/**
+	 * Forget only the rows read from the schema an object was written to.
+	 *
+	 * Every kept key names the schema key it was read under ("row|<key>|..."
+	 * or "search|<key>|..."), and that key's configured value is the schema id.
+	 *
+	 * @param string $schemaId The OpenRegister id of the written object's schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	#[Override]
+	public function forgetSchema(string $schemaId): void {
+		$schemaId = trim($schemaId);
+		if ($schemaId === '') {
+			$this->forget();
+			return;
+		}
+
+		$written = [];
+		foreach (array_keys($this->kept) as $key) {
+			$schemaKey = (explode('|', $key, 3)[1] ?? '');
+			if (array_key_exists($schemaKey, $written) === false) {
+				$configured = (string) $this->settingsService->getConfigValue(key: $schemaKey);
+				$written[$schemaKey] = ($configured === '' || $configured === $schemaId);
+			}
+
+			if ($written[$schemaKey] === true) {
+				unset($this->kept[$key]);
+			}
+		}
+	}//end forgetSchema()
+
+	/**
 	 * Normalise one store answer into a plain row.
 	 *
 	 * Public because it is the app's ONE answer to "what shape did the store

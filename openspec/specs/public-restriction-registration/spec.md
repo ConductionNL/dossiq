@@ -27,7 +27,6 @@ answer SHALL be logged and SHALL NOT block the decision's save.
 - AND the restriction names `Last onder dwangsom`, the decision date and the decision's id
 
 #### Scenario: A case type without a restriction hands nothing over
-@e2e exclude Covered by PublicRestrictionRegistrationListenerTest.
 - GIVEN a case type without `publicRestrictionType`
 - WHEN a decision is created on one of its cases
 - THEN no delivery request is dispatched

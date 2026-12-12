@@ -115,4 +115,18 @@ interface CaseTypeStoreInterface {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function forget(): void;
+
+	/**
+	 * Forget only the rows read from the schema an object was written to.
+	 *
+	 * A write to any other schema cannot have changed them, so they stay.
+	 * An empty schema id forgets everything, as {@see self::forget()}.
+	 *
+	 * @param string $schemaId The OpenRegister id of the written object's schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function forgetSchema(string $schemaId): void;
 }//end interface

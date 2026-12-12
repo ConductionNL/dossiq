@@ -43,7 +43,6 @@ be read when the new key is empty.
 - GIVEN a running accruing amount `a-1`
 - WHEN a client posts to `/api/termijn/dwangsom/a-1/beschikking`
 - THEN the amount is settled as through `/api/accruing-amounts/a-1/settle`
-- @e2e exclude route alias; covered by RenamedRouteAliasesTest
 
 #### Scenario: An install with only the old secret still accepts the callback
 

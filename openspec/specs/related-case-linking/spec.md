@@ -71,7 +71,6 @@ Adding a relation SHALL make it visible from both cases; removing it from either
 
 The system SHALL reject self-relations, duplicate `{caseId, aardRelatie}` pairs, and peer relations that duplicate an existing direct hoofdzaak/deelzaak hierarchy link, and SHALL require the linking user to have read access to both cases under OpenRegister RBAC.
 
-@e2e exclude Server-authoritative guards — proven by CaseRelationService PHPUnit (self, duplicate-pair, hierarchy-overlap, access-denied) and CaseRelationController PHPUnit (reason→HTTP-status mapping); the guard responses surface inline in the add-relation modal covered under the render requirement.
 
 #### Scenario: Self-relation rejected
 
@@ -193,7 +192,6 @@ declared from both cases SHALL be refused.
 - **GIVEN** case A related to case B as a vervolg
 - **WHEN** B's Related cases tab is opened
 - **THEN** A SHALL appear with "Relatie: vervolg (RGBZ)", under the group of the half of the pair that belongs to B
-- @e2e exclude {needs two related cases in the e2e register and the label pair resolved from the shipped schema; asserted in tests/Unit/Service/CaseRelationServiceTest.php::testEachSideReadsItsOwnHalfOfTheLabelPair}
 
 #### Scenario: the same type from both sides is refused
 
@@ -207,7 +205,6 @@ declared from both cases SHALL be refused.
 - **GIVEN** three cases each declaring a bijdrage towards case X
 - **WHEN** X is deleted
 - **THEN** none of the three SHALL still link to X
-- @e2e exclude {a deletion fan-out over the reverse index, driven in tests/Unit/Service/CaseRelationServiceTest.php::testCleanupForDeletedCaseRemovesCounterparts}
 
 #### Scenario: a link written straight onto the field still reads from both ends
 
@@ -229,21 +226,18 @@ than report a sub-case that inherited nothing.
 - **GIVEN** a confidential case with a handler
 - **WHEN** a sub-case is created under it
 - **THEN** the sub-case SHALL carry both values and the relation SHALL record that it inherited them
-- @e2e exclude {the inheritance is applied inside OpenRegister's derive and is asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testTheChildTakesTheParentsAccessValuesAndItIsRecorded}
 
 #### Scenario: a value the sub-case already carries is its own
 
 - **GIVEN** that parent
 - **WHEN** a sub-case is created with a confidentiality of its own
 - **THEN** the sub-case SHALL keep its own value and SHALL record no inheritance of it
-- @e2e exclude {the sub-case form does not offer confidentiality, so a child value cannot be typed in a browser; asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAValueTheChildAlreadyCarriesIsNotOverwritten}
 
 #### Scenario: an inheritance that could not be applied is reported
 
 - **GIVEN** an instance where OpenRegister's relation service cannot be reached
 - **WHEN** a sub-case is created
 - **THEN** the sub-case SHALL be created carrying its parent, and the answer SHALL report that no inheritance was applied
-- @e2e exclude {a degraded OpenRegister cannot be staged from a browser; asserted in tests/Unit/Service/SubCase/SubCaseDeriverTest.php::testAnUnreachableRelationServiceIsReported}
 
 ### Requirement: The Related cases card lists only cases a handler can name
 
@@ -255,19 +249,16 @@ whose title cannot be read SHALL be left out, never shown as its uuid. A click
 on a related or parent case row SHALL open that case.
 
 #### Scenario: A case with a case type, a status type and a workflow template
-<!-- @e2e exclude Proven by tests/vitest/relatedCasesCard.spec.js (library source pin on showObjects) and live on :8099 (.lane-logs/r6dq-related-after.png). -->
 - **GIVEN** a case that refers to a case type, a status type and a workflow template and has no related cases
 - **WHEN** a handler opens its Related tab
 - **THEN** the Related cases card lists none of those objects and no uuid
 
 #### Scenario: A legacy relation
-<!-- @e2e exclude Proven by CaseRelationServiceTest::testALegacyRelationCarriesTheFarCaseTitle and tests/vitest/relatedCasesCard.spec.js. -->
 - **GIVEN** a case whose stored relation names only the far case's uuid
 - **WHEN** the card reads `/api/cases/{id}/relations`
 - **THEN** the row carries the far case's title, and is left out when that case cannot be read
 
 #### Scenario: The parent case
-<!-- @e2e exclude Proven by tests/vitest/relatedCasesCard.spec.js. -->
 - **GIVEN** a sub-case whose parent case is titled "Omgevingsvergunning Kerkstraat"
 - **WHEN** a handler opens its Related tab
 - **THEN** the card shows "Parent case" with that title, and a click on it opens the parent

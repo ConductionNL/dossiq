@@ -995,7 +995,6 @@ MUST show the columns Zaak (the title with the case number under it), Type,
 Status, Behandelaar, Team and Termijn.
 
 #### Scenario: Three views and the rest behind the chip
-@e2e exclude The counts need library 2.60.0 on a live instance; the lenses, their order and their filters are asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** a handler opens the cases list
 - **THEN** the strip MUST show Alles, Mijn zaken and Termijn deze week with a count each
@@ -1007,13 +1006,11 @@ the board, in the list and in the week strip. In the full structure the board
 MUST keep its own rule.
 
 #### Scenario: A card due today
-@e2e exclude The rule and the card's reading of it are asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the simple structure and a case whose deadline is today
 - **WHEN** a handler opens the board
 - **THEN** the card MUST be marked overdue
 
 #### Scenario: The full structure keeps its rule
-@e2e exclude Asserted in simpleListAndDashboard.spec.js.
 - **GIVEN** the full structure and a case whose deadline is today
 - **WHEN** a handler opens the board
 - **THEN** the card MUST show a warning, not overdue
@@ -1029,7 +1026,6 @@ NOT offer a Dashboard button. The navigation footer MUST hold Settings and Help
 only. The full structure MUST keep every one of these pages as it was.
 
 #### Scenario: The dashboard header and First today
-@e2e exclude Library opt-ins asserted on the built manifest in simpleListAndDashboard.spec.js; the coordinator compares the page with DqDashboard live.
 - **GIVEN** the simple structure
 - **WHEN** a handler opens the dashboard
 - **THEN** the greeting MUST sit on the page ground with My work and My team at its right
@@ -1037,14 +1033,12 @@ only. The full structure MUST keep every one of these pages as it was.
 - **AND** First today MUST be drawn without a card around its own card
 
 #### Scenario: The case page header
-@e2e exclude Asserted on the built manifest in simpleCasePage.spec.js; compared with DqCase live.
 - **GIVEN** the simple structure
 - **WHEN** a handler opens a case
 - **THEN** the stages MUST sit inside the header card
 - **AND** favourite, follow and attention MUST be in the side column, not above the tabs
 
 #### Scenario: The full structure is unchanged
-@e2e exclude A comparison of the built pages with the manifest, asserted in simpleListAndDashboard.spec.js and simpleCasePage.spec.js.
 - **GIVEN** the full structure
 - **WHEN** the pages are built
 - **THEN** the dashboard, the case page, the list and the board MUST equal what the manifest declares
@@ -1068,7 +1062,6 @@ dossiq MUST offer one dashboard widget "Mijn werk" (English source "My work") th
 - **THEN** the response MUST carry the cases row and the tasks row, each linking to My work
 
 #### Scenario: More work than fits
-@e2e exclude The summary has at most two rows; tests/Unit/Dashboard/MyOpenWorkWidgetTest.php counts late, today and substitute work.
 
 - **GIVEN** a handler with twelve open items
 - **WHEN** the widget answers
@@ -1127,7 +1120,6 @@ token could name the reader's groups.
 - **WHEN** an administrator has added "Your team's queue" to the Dashboard and the handler opens it
 - **THEN** the list SHALL show the first case and SHALL NOT show the second
 
-@e2e exclude The filter is asserted in tests/vitest/dashboardUserLayout.spec.js and its resolution in nextcloud-vue's tests/utils/resolveFilterTokensMyGroups.spec.js; a browser run needs an administrator adding the preset under the buildiq button (nextcloud-vue buildiq-adds-page-presets) and the nextcloud-vue release that carries @myGroups.
 
 #### Scenario: A reader in no team sees a prompt, not every team
 
@@ -1135,7 +1127,6 @@ token could name the reader's groups.
 - **WHEN** the preset renders
 - **THEN** it SHALL show its prompt and SHALL send no request
 
-@e2e exclude Library behaviour, covered by nextcloud-vue's tests/utils/resolveFilterTokensMyGroups.spec.js.
 
 ### Requirement: The Recently opened tile shows when, whatever its width (REQ-DASH-030)
 
@@ -1144,7 +1135,6 @@ SHALL show the case title with the case number under it, and the date at the end
 of the row; a long title SHALL wrap rather than push the date out of the tile.
 
 #### Scenario: The date stays visible in a narrow tile
-@e2e exclude {a layout measurement; the column setup is asserted in tests/vitest/recentTileViewedAt.spec.js and measured live at 1440px}
 
 - **GIVEN** the Dashboard at 1440px wide, where the tile is about 340px
 - **WHEN** the reader has opened a case with a long title
@@ -1161,7 +1151,6 @@ of `config.register` and `config.schema`.
 > rule for every other custom page stands.
 
 #### Scenario: Opening the workflow board
-<!-- @e2e exclude Manifest shape; proven by tests/vitest/customPageTypesConfig.spec.js and live on :8099 (console without the CnPageRenderer warning). -->
 - **GIVEN** a user opens the workflow board
 - **WHEN** the page renders
 - **THEN** the console holds no `declares only one of config.register / config.schema` warning
@@ -1172,7 +1161,6 @@ of `config.register` and `config.schema`.
 
 ### Requirement: REQ-DASH-016: The Nextcloud dashboard SHALL provide CasesOverview, MyTasks and StartCase widgets
 
-@e2e exclude NC dashboard widget registration (IWidget PHP classes); widget deep-link is app-boot plumbing covered by PHPUnit.
 
 `CasesOverviewWidget`, `MyTasksWidget` and `StartCaseWidget` SHALL each implement `OCP\Dashboard\IWidget` with stable kebab-case ids (`dossiq-cases-overview`, `dossiq-my-tasks`, `dossiq-start-case`), localised titles via `IL10N::t()`, deterministic `getOrder()` return values, MDI-style `getIconClass()`, and an in-app `getUrl()` deep link. Each widget's `load()` SHALL register the corresponding webpack-built Vue bundle via `Util::addScript()` + `Util::addStyle()` — no server-side data computation in PHP.
 
@@ -1182,7 +1170,6 @@ of `config.register` and `config.schema`.
 
 ### Requirement: REQ-DASH-017: DashboardController SHALL expose the in-app dashboard data endpoints
 
-@e2e exclude Backend PHP DashboardController spec; endpoint payload structure covered by PHPUnit controller tests.
 
 `OCA\Dossiq\Controller\DashboardController` SHALL serve the in-app dashboard surface (not the Nextcloud dashboard system, which is widget-driven and loads client-side). The controller SHALL provide endpoints for the dashboard landing-page Vue to fetch its initial state (KPIs, layout, widget data) so the SPA can render without spinning up multiple per-widget HTTP requests.
 
@@ -1192,7 +1179,6 @@ of `config.register` and `config.schema`.
 
 ### REQ-DASH-018: All three workflow widgets SHALL be registered at app boot via Application
 
-@e2e exclude NC Application::register() PHP bootstrap spec; widget picker registration covered by PHPUnit.
 
 `OCA\Dossiq\AppInfo\Application::register()` SHALL register `CasesOverviewWidget`, `MyTasksWidget`, and `StartCaseWidget` with the Nextcloud dashboard container so they appear in the dashboard widget picker. Registration order SHALL match the canonical `getOrder()` return values.
 
@@ -1280,7 +1266,6 @@ A reader arranging a dashboard SHALL be able to add a KPI as a gauge that shows 
 Rows: `10.1` (dossiq matrix).
 
 #### Scenario: A gauge against its target
-@e2e exclude a figure against a seeded target the e2e instance does not hold; covered by tests/vitest/kpiTargetGauge.spec.js
 - **GIVEN** a KPI of 80 percent on time against a target of 90
 - **WHEN** a reader adds it as a gauge
 - **THEN** the gauge shows 80 against 90 and reads "80% of target 90%"

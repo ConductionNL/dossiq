@@ -87,7 +87,6 @@ The WOO zaaktype MUST define eight ordered stages reflecting the statutory WOO p
 The system MUST provide intake fields specific to WOO requests as property definitions on the zaaktype. The ontvangstdatum is not one the case worker fills: dossiq answers it when the case is created (REQ-TERM-042).
 
 #### Scenario: Required intake fields
-@e2e exclude The hidden Ontvangstdatum is asserted in tests/vitest/wooReceiptDateOffCreateForm.spec.js; the seeded definitions are data, not a create run.
 
 - **GIVEN** a new WOO Verzoek case being created via `CaseCreateDialog.vue`
 - **WHEN** the case worker fills in the intake form
@@ -152,7 +151,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **THEN** the case `deadline` MUST be Monday 2026-12-28
 
 #### Scenario: Warning thresholds
-@e2e exclude a front-end threshold on a fixed date; covered by tests/vitest/deadlineCountdown.spec.js
 
 - **GIVEN** a WOO case with a deadline of "2026-04-13"
 - **WHEN** 14 days remain, the `DeadlinePanel` MUST show a yellow warning
@@ -160,7 +158,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** only from the day after the deadline MUST the panel show "Termijn verlopen" in red
 
 #### Scenario: Request deadline extension (verdaging)
-@e2e exclude the extension goes through DeadlineExtensionService behind the route; covered by tests/Unit/Service/Term/CaseTypeTermTest.php and tests/Unit/Controller/WOOAssessmentControllerTest.php
 
 - **GIVEN** a WOO case whose term instance has `endDateCurrent` 2026-11-02, the original end of its four weeks, and `countExtensions` 0
 - **WHEN** the case worker extends with the reason "Zienswijzen van derden"
@@ -184,7 +181,6 @@ follow that instance (REQ-OTE-01). The extension route MUST NOT write
 - **AND** the cap MUST be read from the term instance, so it holds when the case schema drops undeclared keys
 
 #### Scenario: Extension resets warning thresholds
-@e2e exclude a front-end threshold; covered by tests/vitest/deadlineCountdown.spec.js
 
 - **GIVEN** a WOO case with original deadline "2026-04-13" extended to "2026-04-27"
 - **THEN** the warning thresholds MUST count down to "2026-04-27", the new case `deadline`
@@ -243,7 +239,6 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the weigeringsgrond MUST be stored as metadata on the document assessment
 
 #### Scenario: Weigeringsgrond for partially disclosed documents
-@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified. Covered by `DocumentAssessmentsTest::testValidateRequiresWeigeringsgrondForDeelsOpenbaar`.
 - **GIVEN** a document assessed as "Deels openbaar"
 - **THEN** the case worker MUST also select the applicable weigeringsgrond(en) for the redacted portions
 - **AND** these grounds MUST appear in the inventarislijst and decision document
@@ -265,7 +260,6 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 
 Documents assessed as "Deels openbaar" MUST be redacted through filinq, with a named officer's check of the passages before any copy is written, or by uploading a version redacted elsewhere. The redaction step is the generic one of the document-redaction capability (REQ-DRD-001 to REQ-DRD-005); the Woo request configures it.
 
-@e2e exclude Filinq is not installed in the dossiq e2e environment. Covered by DocumentRedactionServiceTest.
 
 #### Scenario: Send document for redaction
 
@@ -451,7 +445,6 @@ The system MUST provide reporting on WOO case processing for management oversigh
 
 When filinq refuses to anonymise a document because no entity detector is live, dossiq MUST answer `detection-unavailable` with a sentence that says entity detection is switched off and that a redacted version can be uploaded instead, and MUST NOT set `redactedDocumentRef`. On a completed run dossiq MUST record the backend filinq names in its detection report, and MUST treat filinq's `nothing_found` as no redacted copy.
 
-@e2e exclude The refusal is raised inside filinq's anonymisation service when OpenRegister's entity detection is off or unavailable; a dossiq e2e run cannot switch filinq's detector state. Covered by FilinqRedactionClientTest and DocumentRedactionServiceTest against a verbatim copy of filinq's exception.
 
 #### Scenario: Detection is switched off
 
@@ -471,7 +464,6 @@ When filinq refuses to anonymise a document because no entity detector is live, 
 The Woo request's screens MUST say where the case is in words and dates the reader reads. The delivered-sets list MUST show its dates in the reader's locale and its states as words. A status after the decision MUST NOT carry the role of the handling steps, so the what-now card does not send the case back to handling. The Dutch catalogue MUST mark an optional field with one wording, the library's "(niet verplicht)".
 
 #### Scenario: The delivered sets read as dates and words
-@e2e exclude {asserted in tests/vitest/manifestWooDeliveredSets.spec.js on the shipped manifest and catalogue}
 
 - **GIVEN** a published Woo request with one delivered set
 - **WHEN** a Dutch reader opens the Aangeleverde sets section
@@ -479,7 +471,6 @@ The Woo request's screens MUST say where the case is in words and dates the read
 - **AND** the state MUST read "Aangeleverd en vastgelegd", not `frozen`
 
 #### Scenario: At Publicatie the card does not ask for handling
-@e2e exclude {asserted in tests/Unit/Settings/WooStatusRolesTest.php on the shipped fragment}
 
 - **GIVEN** a Woo request whose decision is recorded, at the status Publicatie
 - **WHEN** the handler opens the case

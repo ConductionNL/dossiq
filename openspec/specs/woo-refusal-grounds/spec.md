@@ -35,7 +35,6 @@ retired ground SHALL stay readable for the assessments and decisions that cite i
 - **THEN** its `parent` SHALL be the entry with code 5.1.2, whose `parent` is the entry with code 5.1
 
 #### Scenario: A cited ground cannot be deleted
-@e2e exclude Needs a stored assessment citing a seeded ground, and deleting a seeded ground on the shared e2e instance would break every suite that cites it. Covered through the real ObjectDeletingEvent by `CitedRecordDeleteGuardTest::testACitedGroundCannotBeDeleted`.
 - **GIVEN** a ground cited on a stored `wooDocumentAssessment`
 - **WHEN** an administrator tries to delete it
 - **THEN** the delete SHALL be refused with the sentence that the ground can only be retired
@@ -55,7 +54,6 @@ retire.
 - **THEN** it SHALL appear under 5.1.2.e in the tree
 
 #### Scenario: A handler cannot change the list
-@e2e exclude The 403 is OpenRegister's authorization engine reading the schema block. Covered against the real register JSON by `DisclosureRefusalGroundsSeedTest::testAHandlerCannotWriteAGround`.
 - **GIVEN** a case handler who is not an administrator
 - **WHEN** they try to edit a ground through the OpenRegister API
 - **THEN** OpenRegister SHALL refuse the write with 403
@@ -87,13 +85,12 @@ SHALL NOT fall back to a constant.
 - **THEN** the assessment SHALL be stored
 
 #### Scenario: An old code that no longer exists is refused
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testAnOldCodeThatNoLongerExistsIsRefused` and `WOOAssessmentControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testAnOldCodeThatNoLongerExistsIsRefused` and `AssessedCaseControllerTest::testBulkAssessWithAnUnknownGroundAnswers422`.
 - **GIVEN** the settled list does not contain the code 5.2.5
 - **WHEN** a handler assesses a document with ground 5.2.5
 - **THEN** the assessment SHALL be refused, naming the unknown ground
 
 #### Scenario: A retired ground cannot be cited on a new assessment
-@e2e exclude Retiring a seeded ground on the shared instance changes it for every suite. Covered by `DocumentAssessmentsTest::testARetiredGroundIsRefused`.
 - **GIVEN** a retired ground
 - **WHEN** a handler cites it on a new assessment
 - **THEN** the assessment SHALL be refused, naming the ground as retired
@@ -135,7 +132,6 @@ empty list.
 - **AND** the retired ground SHALL be absent from `list()` and present in `listWithRetired()`
 
 #### Scenario: An unreadable register is not an empty list
-@e2e exclude Needs OpenRegister to fail on demand. Covered by `DisclosureRefusalGroundsTest::testAFailedReadThrowsAndNeverAnswersEmpty`.
 - **GIVEN** OpenRegister answers an error for the grounds search
 - **WHEN** `list()` is called
 - **THEN** it SHALL throw `DisclosureRefusalGroundsUnavailable`
@@ -148,7 +144,6 @@ snapshot and the seed differ. The snapshot SHALL be read-only data for other app
 SHALL be used only for citing a ground on a redacted passage when dossiq is absent (D12).
 
 #### Scenario: A seed edit without a snapshot update fails the check
-@e2e exclude A build-time check with no browser surface. Covered by `RefusalGroundsSnapshotTest::testTheCheckNamesAGroundThatDiffers`.
 - **GIVEN** a change that edits a ground's label in the seed
 - **WHEN** `composer check:refusal-grounds-snapshot` runs without the snapshot regenerated
 - **THEN** it SHALL exit non-zero and name the ground that differs
@@ -159,7 +154,6 @@ The Woo refusal grounds page SHALL show its title, and every column SHALL
 carry a label: Code, Ground, Broader ground, Kind, Citable, Status.
 
 #### Scenario: An admin opens the list
-<!-- @e2e exclude Manifest contract; proven by tests/vitest/tourTellsTheTruth.spec.js (manifest block) and live on :8099. -->
 - **WHEN** the admin opens Settings, Woo refusal grounds
 - **THEN** the page reads "Woo refusal grounds" at the top
 - **AND** no column header is empty

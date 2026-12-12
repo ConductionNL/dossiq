@@ -63,19 +63,16 @@ side. `CaseRecordReaders` computes the readers of one record; `CaseReviewerAcces
 SHALL ask it per record, so narrowing a rule and reconciling revokes the grants that no longer hold.
 
 #### Scenario: A reviewer reads only the batch that names them
-@e2e exclude Grant computation over a declaration, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testAReviewerReadsOnlyTheRecordThatNamesThem; the live read is task 6.4 of woo-review-triage (live pass, decision 139).
 - **GIVEN** a case with assignee `j.devries`, batch 1 naming reviewer `p.bakker`, batch 2 naming `a.smit`, and the batch record declared `readers: own`, `userField: assignee`
 - **WHEN** the case is reconciled
 - **THEN** batch 1 SHALL be read by `j.devries` and `p.bakker`, batch 2 by `j.devries` and `a.smit`, and neither reviewer SHALL hold a grant on the other's batch
 
 #### Scenario: A record for the assignee only
-@e2e exclude Grant computation over a declaration, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testARecordSharedWithTheAssigneeOnlyReachesNoReviewer.
 - **GIVEN** the same case and a record declared `readers: assignee`
 - **WHEN** the case is reconciled
 - **THEN** only `j.devries` SHALL hold a read grant on it, and a grant a reviewer held before SHALL be revoked
 
 #### Scenario: A record that belongs to a batch
-@e2e exclude Grant computation over a declaration, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testARecordOfABatchIsReadByThatBatchsReviewer.
 - **GIVEN** a record declared `readers: own`, `reviewerRowField: batch`, one row naming batch 2 and one naming no batch
 - **WHEN** the case is reconciled
 - **THEN** the first SHALL be read by `j.devries` and `a.smit`, the second by `j.devries` alone
@@ -94,19 +91,16 @@ reader is due SHALL be revoked and granted again, so widening or narrowing an en
 reaches the records that already exist. A second run SHALL grant and revoke nothing.
 
 #### Scenario: A reviewer updates the records of their own batch
-@e2e exclude Grant computation over a declaration, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testAReviewerMayUpdateTheRecordsOfTheirOwnBatch; the live update is task 6.4 of woo-review-triage (live pass, decision 139).
 - **GIVEN** a case with assignee `j.devries`, batch 2 naming reviewer `a.smit`, and a record declared `readers: own`, `reviewerRowField: batch`, `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** `a.smit` SHALL hold read and update on the record of batch 2, `j.devries` read only, and nobody delete or share
 
 #### Scenario: A grant that is too narrow is replaced
-@e2e exclude Grant reconciliation against a sharing double, covered by tests/Unit/Service/Access/ObjectReadGrantsTest.php testAGrantWithOtherPermissionsThanDueIsGrantedAgain.
 - **GIVEN** a record on which `a.smit` holds a read grant and the entry now says `reviewersMay: update`
 - **WHEN** the case is reconciled
 - **THEN** the read grant SHALL be revoked and `a.smit` SHALL be granted read and update
 
 #### Scenario: An unknown value grants read only
-@e2e exclude Normalisation of a declaration, covered by tests/Unit/Service/Access/CaseRecordReadersTest.php testAnythingButUpdateInFullIsRead.
 - **GIVEN** an entry with `assigneeMay: write`
 - **WHEN** the case is reconciled
 - **THEN** the assignee SHALL hold a read grant only
@@ -130,37 +124,31 @@ the same request. The record is stored by then, so a reconcile that cannot run S
 answered as `failed`, SHALL NOT undo the write, and SHALL leave the record without grants.
 
 #### Scenario: A batch reviewer marks a document they were not given
-@e2e exclude Read and write over an object service double, covered by tests/Unit/Review/DocumentRelevanceTest.php testMarkingChangesTheReviewTheCallerCannotRead and tests/Unit/Controller/DocumentReviewControllerTest.php testAReviewTheCallerCannotReadIsNotMadeTwiceAndStillCounts; the live refusal is task 6.4 of woo-review-triage (live pass, decision 139).
 - **GIVEN** a case with a review on document 9 that `p.bakker` holds no grant on
 - **WHEN** `p.bakker` marks document 9
 - **THEN** the write SHALL address the review that exists, and no second review SHALL be made for document 9
 
 #### Scenario: The decision waits for a page on a review the caller cannot read
-@e2e exclude Rule over an object service double, covered by tests/Unit/Review/PagesSeenTest.php testTheDecisionWaitsForPagesOnReviewsTheCallerCannotRead.
 - **GIVEN** an in-scope document with required page 7 unseen, on a review the caller holds no grant on
 - **WHEN** the caller asks whether every required page was seen
 - **THEN** the answer SHALL be the refusal `review-pages-unseen`
 
 #### Scenario: A reconcile that cannot run keeps the write
-@e2e exclude Failure path over a sharing double, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testAReconcileThatCannotRunAfterAWriteIsAnsweredAsFailedAndKeepsTheWrite.
 - **GIVEN** a writer that stored two records and a sharing service that throws
 - **WHEN** it calls `reconcileAfterCreate()`
 - **THEN** the answer SHALL be `{status: failed, refused: 2}` and no exception SHALL reach the writer
 
 #### Scenario: A count over records the caller cannot read
-@e2e exclude Count over an object service double, covered by tests/Unit/Disclosure/DisclosureCollectionReportTest.php testExclusionsTheCallerCannotReadStillCountAndAreNotShown.
 - **GIVEN** a case with two exclusions the caller holds no grant on
 - **WHEN** the caller asks for the collection report
 - **THEN** the totals SHALL count both, and the report SHALL list no exclusion and split none per custodian
 
 #### Scenario: A gate that asks whether a record exists
-@e2e exclude Gate over an object service double, covered by tests/Unit/Disclosure/DisclosureSearchPlansTest.php testAPlanTheCallerCannotReadStillCountsAsRecordedAndIsNotShown and testRecordingOverAPlanTheCallerCannotReadMakesNoSecondPlan.
 - **GIVEN** a recorded search plan the caller holds no grant on
 - **WHEN** the caller gathers documents, or records the plan again
 - **THEN** the gather SHALL NOT be refused for want of a plan, the plan SHALL NOT be shown to the caller, and no second plan SHALL be made
 
 #### Scenario: An act on one record by a person
-@e2e exclude Read over an object service double, covered by tests/Unit/Disclosure/DisclosureCollectionQueryTest.php testAQueryTheCallerCannotReadIsNotRerun.
 - **GIVEN** a stored query the caller holds no grant on
 - **WHEN** the caller runs it again
 - **THEN** the answer SHALL be `query_not_found`: a re-run answers a search over the query's terms, so it reads under the caller's own access
@@ -174,7 +162,6 @@ SHALL answer true only for a member of the staff group or an administrator, and 
 a person as a reviewer SHALL ask it first and refuse with a sentence that names the group.
 
 #### Scenario: A supervisor outside the staff group
-@e2e exclude A group membership answer, covered by tests/Unit/Service/Access/CaseReviewerAccessTest.php testOnlyStaffAndAdministratorsCanBeNamedAsReaders.
 - **GIVEN** a member of `dossiq-coordinators` who is no member of `dossiq-medewerkers` and no administrator
 - **WHEN** `isAdmittedReader` is asked about them
 - **THEN** the answer SHALL be false
@@ -245,31 +232,26 @@ output and as an error in the log, with the counts, up to twenty case ids and th
 REQ-CRA-004.
 
 #### Scenario: A review made by an earlier upgrade
-@e2e exclude Upgrade step over the shipped register with a sharing double, covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php testTheRegisteredStepGivesAnExistingReviewItsGrantsWithNobodySignedIn; the upgrade on a running instance is task 6.4 of woo-review-triage (live pass, decision 139).
 - **GIVEN** a case with assignee `j.devries`, a batch of `p.bakker` and a review in that batch with no owner and no grant
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** `j.devries` and `p.bakker` SHALL read and update the review, and the output SHALL say the counts and the service account it ran as
 - **AND** nobody SHALL be signed in afterwards, and the service account SHALL still not read the review
 
 #### Scenario: No usable service account, while an administrator exists
-@e2e exclude Upgrade step over the shipped register, covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php testWithoutAUsableServiceAccountTheRegisteredStepRefusesToBorrowAnAdministrator.
 - **GIVEN** an enabled administrator `root`, and a background service account that is not chosen, disabled or not in its group
 - **WHEN** the instance is upgraded with nobody signed in
 - **THEN** no grant SHALL be written, nobody SHALL be signed in at any point, and the output SHALL be a warning that no administrator account is used instead
 
 #### Scenario: The upgrade runs twice
-@e2e exclude Idempotency over a sharing double, covered by tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php testRunningTheRegisteredStepTwiceChangesNothingTheSecondTime.
 - **WHEN** the step runs a second time
 - **THEN** it SHALL add and revoke no grant
 
 #### Scenario: A case that could not be reconciled
-@e2e exclude Failure path over a reconcile double, covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php testACaseThatThrowsIsNamedAndTheWalkGoesOn and tests/Unit/Repair/ReconcileCaseRecordGrantsTest.php testAnUnfinishedRunIsAWarningAndAnErrorNeverASuccess.
 - **GIVEN** a case whose reconcile throws
 - **WHEN** the step runs
 - **THEN** the other cases SHALL still be reconciled, and the output SHALL be a warning that names the case, never a success
 
 #### Scenario: The case types could not be read
-@e2e exclude Failure path over a store double, covered by tests/Unit/Service/Access/CaseRecordGrantsBackfillTest.php testACaseTypeReadThatFailsIsNotARunOverNoCases and testACaseTypeBeyondTheFirstPageOfCaseTypesIsStillWalked.
 - **GIVEN** a store that fails the read of the case types
 - **WHEN** the step runs
 - **THEN** the output SHALL be a warning that the reconcile did not finish, never "0 cases reconciled", and the session SHALL be put back

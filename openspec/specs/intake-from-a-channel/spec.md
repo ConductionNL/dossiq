@@ -221,7 +221,6 @@ A handler SHALL be able to reject a document waiting in the intake queue. The re
 Rows: `1.4` (dossiq matrix).
 
 #### Scenario: A handler rejects a document
-@e2e exclude the intake inbox is Filinq's; covered by Filinq's tests/e2e/workflows/intake-inbox.spec.ts (tasks.md 1.1)
 - **GIVEN** a scanned letter waiting in the intake queue
 - **WHEN** a handler rejects it with the reason "not for this organisation"
 - **THEN** the letter leaves the queue and the record names the handler, the time and the reason
@@ -233,7 +232,6 @@ The organisation SHALL have one mailbox page listing the messages that belong to
 Rows: `6.5` (dossiq matrix).
 
 #### Scenario: A handler files a message
-@e2e exclude needs a mail in the organisation's mailbox; covered by tests/vitest/postvakFileOnCase.spec.js, the action's presence by tests/e2e/mail-intake-log.spec.ts
 - **GIVEN** an e-mail in the mailbox that quotes no case
 - **WHEN** a handler files it on case ZAAK-2026-000142
 - **THEN** the message is on that case and gone from the mailbox

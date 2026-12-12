@@ -17441,7 +17441,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/WOOAssessmentController.php (appinfo/routes.php:858-864); lib/Review/DocumentAssessments.php; src/manifest.json#CaseDetail files widget review-verdict column (:4106); lib/Service/Redaction/DocumentRedactionService.php",
+				"evidence": "lib/Controller/AssessedCaseController.php (appinfo/routes.php:858-864); lib/Review/DocumentAssessments.php; src/manifest.json#CaseDetail files widget review-verdict column (:4106); lib/Service/Redaction/DocumentRedactionService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/woo-case-type",
@@ -19293,7 +19293,7 @@
 						"mergedAt": "2026-09-18T14:45:00Z"
 					}
 				],
-				"evidence": "lib/Controller/DossierExportController.php; lib/Service/BeroepDossierExport.php; openregister#3885 daa74b456; openregister#3889 fe252b5c6",
+				"evidence": "lib/Controller/DossierExportController.php; lib/Service/DossierExportPlan.php; openregister#3885 daa74b456; openregister#3889 fe252b5c6",
 				"owner": "ConductionNL/openregister",
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/activity-leaf (openregister lane).",
 				"screen": {
@@ -23787,7 +23787,7 @@
 			"status": "pending",
 			"source": "round 4 batch 11",
 			"dossiq": "no",
-			"dossiqNote": "Rated from the source, and this is the row that indicts us. **Nine controllers** can set a date on a case: `TermijnController`, `DeadlineReportingController`, `ZrcController`, `DwangsomController`, `ComplaintController`, `ConsultationController`, `AdviceController`, `WOOAssessmentController` and `ContactMomentController`. Ten services carry a deadline in their name, beside `WorkingDayCalculator` and `SlaCalculator`. The only normaliser in the tree is **private**, `normaliseDate()` at `lib/Service/Doorlooptijd/CaseEnricher.php:252`, reachable by one caller. Nothing asserts that the nine writers agree and no test compares them. Gitea is the proof that a correct end-of-day rule, a correct administered time zone and a correct implementation of both, on one of three paths, still shows a caseworker the wrong day. Taiga passes by declining the question: `due_date` is a `DateField`, so there is no time of day and no zone. For dossiq this is an audit instruction before it is a competitive row, and it has been opened as change `one-date-write-path` in dossiq#2697. Batch 12 asks for it to be widened before promotion: Tuleap's write paths agree perfectly and its **read** paths differ by a calendar day on the screen the caseworker uses.",
+			"dossiqNote": "Rated from the source, and this is the row that indicts us. **Nine controllers** can set a date on a case: `TermijnController`, `DeadlineReportingController`, `ZrcController`, `DwangsomController`, `ComplaintController`, `ConsultationController`, `AdviceController`, `AssessedCaseController` and `ContactMomentController`. Ten services carry a deadline in their name, beside `WorkingDayCalculator` and `SlaCalculator`. The only normaliser in the tree is **private**, `normaliseDate()` at `lib/Service/Doorlooptijd/CaseEnricher.php:252`, reachable by one caller. Nothing asserts that the nine writers agree and no test compares them. Gitea is the proof that a correct end-of-day rule, a correct administered time zone and a correct implementation of both, on one of three paths, still shows a caseworker the wrong day. Taiga passes by declining the question: `due_date` is a `DateField`, so there is no time of day and no zone. For dossiq this is an audit instruction before it is a competitive row, and it has been opened as change `one-date-write-path` in dossiq#2697. Batch 12 asks for it to be widened before promotion: Tuleap's write paths agree perfectly and its **read** paths differ by a calendar day on the screen the caseworker uses.",
 			"opencase": "yes",
 			"gzac": "no",
 			"zaaksysteem": "no",

@@ -468,6 +468,50 @@ class ZtcPublishControllerContractTest extends TestCase {
 	}//end testPublishInformatieobjecttypeStripsTheStoreBookkeepingKeys()
 
 	/**
+	 * A republish writes back what the schema declares: a numeric identifier as a string, the
+	 * JSON-string fields re-encoded, and an array field left an array.
+	 *
+	 * @return void
+	 */
+	public function testPublishWritesStoredFieldsBackInTheirDeclaredTypes(): void {
+		$this->acceptJwt();
+
+		$saved = [];
+		$objectService = $this->createMock(ZtcContractObjectServiceStub::class);
+		$objectService->method('find')->willReturn(
+			[
+				'identifier' => 42,
+				'referenceProcess' => ['naam' => 'Vergunning'],
+				'relatedCaseTypes' => [['zaaktype' => 'zt-2']],
+				'productsOrServices' => ['https://example.test/product'],
+				'isDraft' => true,
+			]
+		);
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): array {
+				$saved = $object;
+				return $object;
+			}
+		);
+
+		$this->bridgeOf($this->zgwService)->method('objectService')->willReturn($objectService);
+		$this->zgwService->method('loadMappingConfig')->willReturn(
+			['sourceRegister' => 'ztc-register', 'sourceSchema' => 'informatieobjecttype']
+		);
+		$this->mappingOf($this->zgwService)->method('outboundEntity')->willReturn(new \stdClass());
+		$this->mappingOf($this->zgwService)->method('outbound')->willReturn(['concept' => false]);
+
+		$response = $this->controller->publishInformatieobjecttype(uuid: 'iot-1');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('42', $saved['identifier']);
+		$this->assertSame('{"naam":"Vergunning"}', $saved['referenceProcess']);
+		$this->assertSame('[{"zaaktype":"zt-2"}]', $saved['relatedCaseTypes']);
+		$this->assertSame(['https://example.test/product'], $saved['productsOrServices']);
+		$this->assertFalse($saved['isDraft']);
+	}//end testPublishWritesStoredFieldsBackInTheirDeclaredTypes()
+
+	/**
 	 * A store failure during publish answers 400 with the reason rather than
 	 * escaping as an unhandled 500.
 	 *

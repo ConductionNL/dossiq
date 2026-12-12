@@ -268,7 +268,6 @@ materialised calculation can fill `startDate` first.
 - **THEN** its `startDate` SHALL stay 2026-10-04
 
 #### Scenario: a receipt known only to the day is not called outside working hours
-@e2e exclude covered in tests/Unit/Service/IntakeTermStartTest.php::testADayOnlyReceiptOnAWorkingDayIsInside
 
 - **GIVEN** a receipt answered as Tuesday 2026-10-06, without a time
 - **WHEN** the working calendar starts the term that same Tuesday
@@ -303,7 +302,6 @@ Every date dossiq prints in a letter to an applicant (receipt, extension, notice
 - GIVEN Sanne's request was received on 15 June 2026 and must be decided by 10 August 2026
 - WHEN she opens the Ontvangstbevestiging in her messages
 - THEN it reads "ontvangen op 15 juni 2026 en de beslistermijn start op 15 juni 2026" and "uiterlijk op 10 augustus 2026"
-- @e2e exclude pinned by `AcknowledgementDutyTest::testTheAcknowledgementNamesTheStartAndTheDueDate` and `TermLettersTest::testEveryDateInALetterReadsTheSameWay`
 
 ### Requirement: A requester letter names the case by its number
 
@@ -315,7 +313,6 @@ A letter to a requester (the receipt, an extension notice, a transfer notice) SH
 - **THEN** the title SHALL read "Ontvangstbevestiging zaak 2026-0117"
 - **AND** the body SHALL name kenmerk `2026-0117` and SHALL NOT contain the UUID
 
-@e2e exclude Rendering is covered by the unit test through AcknowledgementService::acknowledge(); the portal inbox only displays the stored subject.
 
 ### Requirement: Every requester letter names the case by its number
 
@@ -332,7 +329,6 @@ Every letter to a requester rendered from a term template (the receipt, the info
 - **WHEN** a letter is rendered
 - **THEN** the letter SHALL name the reference it was given rather than fail
 
-@e2e exclude Rendering is covered by unit tests through TermNotificationService::sendTermijnNotification(); the portal inbox only displays the stored subject.
 
 ### Requirement: A case type may send its acknowledgement by e-mail as well (REQ-ACK-COPY-001)
 
@@ -347,13 +343,11 @@ A case type's `acknowledgement` declaration MAY set `emailCopy: true`. When it d
 - **AND** the case records two outbound messages, one per channel
 
 #### Scenario: A case type without the declaration sends one message
-@e2e exclude covered by RequesterNoticeSenderTest
 - **GIVEN** a case type that does not declare `emailCopy`
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** no e-mail is sent
 
 #### Scenario: A copy without an address does not undo the receipt
-@e2e exclude covered by RequesterNoticeSenderTest
 - **GIVEN** a case type that declares `emailCopy` and a case without an e-mail address
 - **WHEN** the acknowledgement goes to the portal inbox
 - **THEN** the duty is met and the copy is recorded as not sent
@@ -444,7 +438,6 @@ cannot record the notice as sent. The beschikking's e-mail SHALL travel under in
 - **THEN** integriq SHALL be asked under the `statutory` purpose and the mail SHALL go out
 - **AND** the mail SHALL carry no unsubscribe link
 
-@e2e exclude Needs integriq holding an opt-out and a captured outgoing mail, which the e2e instance does not provide; asserted in PHPUnit by TermNoticeDeliveryTest::testABeschikkingIsStatutoryAndReachesAnOptedOutRequester.
 
 #### Scenario: No transport answers, so nothing reads as sent
 - **GIVEN** a Woo case whose requester has only a BSN, and an instance without integriq
@@ -576,7 +569,6 @@ once per extension.
 - **AND** the extend response SHALL say the requester was not told
 
 #### Scenario: A statutory extension outside Woo tells the requester too
-@e2e exclude no non-Woo extension flow in the nightly fixtures; unit over the term engine, StatutoryExtensionNoticeTest
 
 - **GIVEN** a vergunning case with a running statutory term
 - **WHEN** the handler extends the term through `termijn#verleng` with a reason
@@ -584,7 +576,6 @@ once per extension.
 - **AND** a planned or internal term extended the same way SHALL tell nobody
 
 #### Scenario: The requester is told once
-@e2e exclude a second send is only visible in the transport; unit over the controller, WOOAssessmentControllerExtensionNoticeTest
 
 - **GIVEN** a Woo case from the portal with a running term
 - **WHEN** the handler extends the term
@@ -701,7 +692,6 @@ SHALL be able to switch that off by naming its own `intakeChannels` list
 without `forms`; the channels it does name SHALL keep owing one.
 
 #### Scenario: a request arrives through a Nextcloud Forms form
-@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnElectronicIntakeIsConfirmedOnceAndRecorded` (data set "a Nextcloud Forms form") and `tests/Unit/Service/CaseTypeAcknowledgementTest.php::testAFormsCaseOwesOneUnlessTheCaseTypeSwitchesItOff`
 
 - **GIVEN** a case type that declares nothing about its acknowledgement, bound to a Nextcloud Forms form
 - **WHEN** somebody submits the form with their e-mail address
@@ -709,7 +699,6 @@ without `forms`; the channels it does name SHALL keep owing one.
 - **AND** a second run for the same case SHALL send nothing
 
 #### Scenario: a case type switches the forms acknowledgement off
-@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testACaseTypeSwitchesTheFormsAcknowledgementOff`
 
 - **GIVEN** a case type whose `acknowledgement.intakeChannels` names `email`, `website` and `zgw-api`
 - **WHEN** a case of that type comes in through a Nextcloud Forms form
@@ -724,7 +713,6 @@ not by a job that reaches it while it is still a draft. Sending the draft
 SHALL queue the acknowledgement once (decisions 180 and 227).
 
 #### Scenario: a draft is acknowledged when it is sent, not when it is saved
-@e2e exclude a draft is saved and sent through the portal, which the dossiq e2e rig does not run; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testADraftIsNotConfirmedUntilItIsSent` and `tests/Unit/AppInfo/DraftIsNotReceivedRegistrationTest.php::testASentDraftDoesItsCreationWorkOnceUnderBothEventModels`
 
 - **GIVEN** a draft case
 - **WHEN** it is saved, or a queued acknowledgement reaches it
@@ -740,7 +728,6 @@ valid address SHALL refuse as a case without an address and SHALL record
 the notice as not sent.
 
 #### Scenario: an address that fails validation gets no mail
-@e2e exclude no Forms app is installed on the e2e rig; covered by `tests/Unit/Service/AcknowledgementDutyTest.php::testAnAddressThatFailsValidationIsNeverMailed`
 
 - **GIVEN** a forms case whose e-mail answer reads `jan at example`
 - **WHEN** the acknowledgement runs

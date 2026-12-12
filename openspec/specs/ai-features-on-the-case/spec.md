@@ -28,7 +28,6 @@ one feature is one thing across the two apps.
 - **THEN** the first SHALL offer summarising and the second SHALL offer nothing
 
 #### Scenario: An undeclared feature makes no call
-@e2e exclude The assertion is the absence of an outbound request, which is asserted in PHPUnit against the gateway rather than in a browser.
 
 - **GIVEN** a case type declaring no AI features
 - **WHEN** a case of that type is opened
@@ -59,13 +58,11 @@ a second answer, and a functionaris gegevensbescherming given two has none.
 - **THEN** the provider and its residency SHALL be shown beside that feature
 
 #### Scenario: dossiq offers no provider choice
-@e2e exclude An assertion over the source tree and the case-type schema, made in PHPUnit.
 
 - **WHEN** the case type declaration is inspected
 - **THEN** it SHALL carry no provider, model or residency property
 
 #### Scenario: Without hermiq, the features read unavailable rather than local
-@e2e exclude Requires an instance with hermiq absent, which the e2e instance does not provide; asserted in PHPUnit.
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** the case type's AI features are read
@@ -82,7 +79,6 @@ A refusal from hermiq SHALL be rendered naming the feature and the reason, and
 SHALL NOT be rendered as a generic failure.
 
 #### Scenario: The reference travels with the request
-@e2e exclude The assertion is on the outbound request shape, made in PHPUnit against the gateway.
 
 - **GIVEN** a feature declared on a case type that reads a document
 - **WHEN** it is run on a document
@@ -97,7 +93,6 @@ SHALL NOT be rendered as a generic failure.
   not been redacted, naming the feature
 
 #### Scenario: A document-reading feature without a reference never reaches hermiq
-@e2e exclude Asserted in PHPUnit: the refusal happens before any call.
 
 - **GIVEN** a feature that reads a document
 - **WHEN** it is requested with no document reference
@@ -135,14 +130,12 @@ What a group means SHALL remain dossiq's: hermiq answers, and creates nothing.
   should look at
 
 #### Scenario: Grouping does not reduce the confirmations owed
-@e2e exclude Asserted in PHPUnit: the acknowledgement count is read from the reports, never from the group.
 
 - **GIVEN** two hundred reports collapsed into one group
 - **WHEN** the confirmations of receipt owed are counted
 - **THEN** two hundred SHALL be owed, one per report
 
 #### Scenario: dossiq holds no similarity scoring of its own
-@e2e exclude An assertion over the source tree, made in PHPUnit.
 
 - **WHEN** dossiq is inspected for text-similarity scoring beside hermiq's grouping
 - **THEN** none SHALL exist, and the duplicate check for one person filing twice
@@ -162,21 +155,18 @@ dossiq SHALL declare its request catalogue, so hermiq's classification proposes
 from the municipality's own list.
 
 #### Scenario: The intake tool creates through the existing path
-@e2e exclude Asserted in PHPUnit: the tool handler delegates to the same creation service the create form uses.
 
 - **WHEN** the declared intake tool is invoked
 - **THEN** the case SHALL be created through dossiq's existing creation path, with
   its own validation
 
 #### Scenario: A conversation missing a required field is refused, not half-filed
-@e2e exclude Asserted in PHPUnit; the refusal is what hermiq turns into a handover.
 
 - **GIVEN** an intake call missing a field the case type requires
 - **WHEN** it is invoked
 - **THEN** it SHALL be refused, and no case SHALL be created
 
 #### Scenario: The request catalogue is the case types declared for intake
-@e2e exclude A read over case type configuration, asserted in PHPUnit (RequestCatalogueTest, IntakeToolsTest); the e2e instance runs no hermiq intake to classify from it.
 
 - **GIVEN** published case types, some of which place an AI feature on the
   `intake` surface
@@ -186,7 +176,6 @@ from the municipality's own list.
   not configured on a case type
 
 #### Scenario: Only the create tool is annotated for intake
-@e2e exclude An assertion over the declared tool catalogue, made in PHPUnit.
 
 - **WHEN** the tool catalogue is read
 - **THEN** exactly the create-only tool SHALL carry the intake annotation, and no
@@ -208,7 +197,6 @@ a prompt, dossiq SHALL NOT restore it.
   in the administrator's order
 
 #### Scenario: An edited prompt is not overwritten by dossiq
-@e2e exclude Requires re-running the seed after an administrator's edit; asserted in PHPUnit.
 
 - **GIVEN** a shipped prompt an administrator has edited
 - **WHEN** dossiq's library is seeded again

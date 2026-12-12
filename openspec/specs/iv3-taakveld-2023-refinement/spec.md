@@ -40,7 +40,6 @@ Dossiq SHALL expose what Shillinq needs to cost cases per taakveld through its O
 - **GIVEN** the dossiq code and manifest
 - **WHEN** they are searched for an Iv3 or taakveld cost aggregation, a cost field on the case or an Iv3 route
 - **THEN** none SHALL exist
-- @e2e exclude source check, asserted by a unit test over routes and register
 
 ### Requirement: The reports page links to Shillinq for costs per taakveld (REQ-IV3-CLASS-03)
 

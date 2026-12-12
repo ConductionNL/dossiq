@@ -203,21 +203,18 @@ whose `ncGroupId` equals the case's `assignedGroup`, and SHALL be empty when no
 role is bound to that group or the case has no team.
 
 #### Scenario: A refused case goes to the group of the destination role
-@e2e exclude RefusalOutcome resolves the group in PHP over a stored role; asserted in tests/Unit/Service/Routing/RefusalOutcomeTest.php with a store fake.
 - **GIVEN** a case type whose refusal destination is department Burgerzaken, role Intake
 - **AND** an organisation role Intake in Burgerzaken with `ncGroupId` `burgerzaken-intake`
 - **WHEN** a case of that type is refused
 - **THEN** the case's `assignedGroup` SHALL be `burgerzaken-intake`
 
 #### Scenario: A destination role without a group leaves the case unassigned
-@e2e exclude Same seam as above; asserted in tests/Unit/Service/Routing/RefusalOutcomeTest.php.
 - **GIVEN** the same destination, and the role carries no `ncGroupId`
 - **WHEN** a case of that type is refused
 - **THEN** the refusal SHALL be recorded
 - **AND** the case's `assignedGroup` SHALL NOT be written
 
 #### Scenario: The resident reads the public name of the role bound to the team
-@e2e exclude A declarative OpenRegister calculation over a lookup reference; the declaration is pinned in tests/Unit/Settings/RegisterSchemaGroupFieldsTest.php and the evaluation is OpenRegister's.
 - **GIVEN** an organisation role with `ncGroupId` `vergunningen` and public name Team Vergunningen
 - **WHEN** a case with `assignedGroup` `vergunningen` is saved
 - **THEN** its `assignedGroupPublicName` SHALL be Team Vergunningen
@@ -280,7 +277,6 @@ group id while the name loads or when the group cannot be found.
 - **WHEN** a handler opens the Cases index
 - **THEN** the Team cell SHALL read "Toezicht en handhaving"
 
-@e2e exclude The column declaration is asserted in tests/vitest/casePartiesWidget.spec.js and the cell in nextcloud-vue's tests/components/CnCellRendererGroup.spec.js; a browser run needs the nextcloud-vue release that carries the group cell.
 
 ### Requirement: An administrator edits the role matrix as a grid (REQ-CRS-15)
 

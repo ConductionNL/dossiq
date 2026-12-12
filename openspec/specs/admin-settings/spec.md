@@ -56,7 +56,6 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 
 #### Scenario: Admin settings page loads with OpenRegister unavailable
 
-@e2e exclude Requires disabling the OpenRegister app; cannot be safely tested in shared CI environment.
 
 - GIVEN the OpenRegister app is not installed or disabled
 - WHEN the admin navigates to Dossiq admin settings
@@ -143,7 +142,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Created case type appears in list
 
-@e2e exclude Full create-and-verify flow requires form fill + save + re-load; covered by the add-a-new-case-type test verifying the form opens.
 
 - GIVEN the admin fills in the required fields and saves a new case type "Bezwaarschrift"
 - WHEN the save completes successfully
@@ -152,7 +150,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Validation on required fields
 
-@e2e exclude Form validation requires submitting with empty fields; submit-and-assert-error flow deferred; covered by unit tests on caseTypeValidation.js.
 
 - GIVEN the admin tries to save a case type without filling in the title
 - WHEN they click Save
@@ -173,7 +170,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 The case type detail view MUST use a tabbed interface for organizing the various type definitions, following the `CaseTypeDetail.vue` component pattern.
 
-@e2e exclude Tabbed detail view requires navigating into an existing case type; a case type must be created first; covered by the create + list tests for now; deep-dive tab tests deferred.
 
 #### Scenario: Tab layout
 - GIVEN the admin opens the detail view for case type "Omgevingsvergunning"
@@ -607,7 +603,6 @@ The admin settings MUST handle error conditions gracefully, preserving user data
 
 ### Requirement: SettingsController SHALL expose `index`, `create`, and `load` JSON endpoints for the admin UI runtime
 
-@e2e exclude Backend PHP controller spec; covered by PHPUnit controller tests.
 
 `OCA\Dossiq\Controller\SettingsController` SHALL expose three action endpoints:
 - `index()` — `#[NoAdminRequired]`. SHALL return `{success: true, openRegisters: <bool>, isAdmin: <bool>, config: <SettingsService::getSettings()>}` so the admin Vue app can render itself for both admins and non-admins (read-only view).
@@ -897,7 +892,6 @@ SHALL show each with present or missing, read live. `composer.json`,
 declaration, proven by a unit test.
 
 #### Scenario: A missing extension is named
-@e2e exclude the check reads `extension_loaded()`; covered by PrerequisitesTest over an injected checker with `zip` reported absent
 
 - **GIVEN** `ext-zip` is absent
 - **WHEN** the admin opens the dossiq settings section
@@ -911,7 +905,6 @@ declaration, proven by a unit test.
 - **THEN** humaniq SHALL be listed as optional, missing, with what it unlocks
 
 #### Scenario: The four sources agree
-@e2e exclude structural; PrerequisitesTest::testSourcesAgree
 
 - **GIVEN** the declaration
 - **WHEN** `composer.json`, `info.xml` and the README table are parsed
@@ -953,14 +946,12 @@ Add integration action SHALL open integriq's Connections overview with
 - **AND** every listed row SHALL have `app` equal to `dossiq`
 
 #### Scenario: A connection that works in part reads Limited
-@e2e exclude No dossiq declaration or report produces limited, so no browser flow reaches it; tests/vitest/formatters.spec.js asserts the label and that it differs from Configured, Not available and Error.
 
 - **GIVEN** a dossiq row whose status is `limited`
 - **WHEN** the admin reads the Integrations page
 - **THEN** the status column SHALL read Limited, or Beperkt on a Dutch instance
 
 #### Scenario: Without integriq the page says what is missing
-@e2e exclude The CI instance installs integriq, so no browser flow can reach a dossiq without it; the manifest declaration is asserted in tests/vitest/integrationsPage.spec.js and the screen is nextcloud-vue's CnPageRenderer.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an admin opens `/settings/integrations` by URL
@@ -1071,7 +1062,6 @@ of the request that sent it, whether integriq is absent or its listener fails.
 - **AND** the KCC row SHALL read Configured on the next page load
 
 #### Scenario: Without integriq nothing is sent and nothing breaks
-@e2e exclude The CI instance installs integriq; tests/Unit/Service/IntegrationStatusServiceTest.php asserts that nothing is dispatched or logged when the event class is absent.
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin's page reads the Nextcloud Mail accounts
@@ -1100,7 +1090,6 @@ step SHALL run again on the next repair until none is left.
 **Feature tier**: MVP
 
 #### Scenario: A fresh install has no old schema
-@e2e exclude Asserted on the shipped files: tests/vitest/integrationsPage.spec.js checks that neither the register nor the demo data carries the schema and that no config key maps it.
 
 - **GIVEN** a fresh install of this version
 - **WHEN** the register import runs
@@ -1108,7 +1097,6 @@ step SHALL run again on the next repair until none is left.
 - **AND** no config key for one SHALL be set
 
 #### Scenario: An upgrade deletes the leftover rows
-@e2e exclude An instance that still holds the old rows cannot be built from a browser; tests/Unit/Repair/RemoveRetiredIntegrationRowsTest.php asserts the deletes, the dropped key and the retry.
 
 - **GIVEN** an instance upgraded from a version that held the old connection-status rows
 - **WHEN** the repair step runs
@@ -1141,7 +1129,6 @@ section is part of the Nextcloud admin settings page, not a route of the app.
 - THEN the field MUST show 5
 
 #### Scenario: An out-of-bounds weight is refused in the form
-@e2e exclude Asserted by tests/vitest/queueUrgencySettings.spec.js over the form validator; the browser path adds nothing the validator does not decide.
 
 - GIVEN an administrator enters 80 as the priority weight
 - WHEN they save
@@ -1157,13 +1144,11 @@ it has no finish time) as a date and time, and "Never" when OpenRegister
 reports no run.
 
 #### Scenario: Maintenance never ran
-<!-- @e2e exclude Read-model normalisation; proven by tests/vitest/searchIndexApi.spec.js (fails on the old String() of the report) and live on :8099. -->
 - **GIVEN** OpenRegister answers `lastRun: []`
 - **WHEN** the admin opens the search index section
 - **THEN** "Last run" reads "Never"
 
 #### Scenario: Maintenance ran
-<!-- @e2e exclude Read-model normalisation; proven by tests/vitest/searchIndexApi.spec.js. -->
 - **GIVEN** OpenRegister answers `lastRun: {startedAt: "2026-10-01T02:00:00+00:00", finishedAt: "2026-10-01T02:03:00+00:00", state: "done"}`
 - **WHEN** the admin opens the search index section
 - **THEN** "Last run" shows 1 October 2026 at the finish time, and never "[object Object]" or an empty value
@@ -1179,7 +1164,6 @@ variable as ink, and SHALL NOT put white or `--color-main-background` ink on a
 status fill.
 
 #### Scenario: A present mark
-<!-- @e2e exclude Style contract; proven by tests/vitest/adminSettingsTruth.spec.js, which scans the settings styles, and the live contrast read on :8099. -->
 - **GIVEN** PHP is present
 - **WHEN** the prerequisites section draws its row
 - **THEN** the word "present" is drawn in `--color-success-text`
@@ -1192,7 +1176,6 @@ range. The prerequisites section SHALL draw that row with a present or missing
 mark like every other row.
 
 #### Scenario: An instance inside the range
-<!-- @e2e exclude Server read; proven by tests/Unit/PrerequisitesTest.php::testTheNextcloudRowSaysWhetherThisInstanceIsInRange and tests/vitest/prerequisitesBlock.spec.js. -->
 - **GIVEN** the range 32 to 35 and an instance on 34
 - **WHEN** the admin opens the prerequisites section
 - **THEN** the Nextcloud row reads "present", and names 34
@@ -1204,7 +1187,6 @@ stay the key passed to `IAppManager::isInstalled()` until that app's own
 `<id>` moves. The section SHALL show the `name`.
 
 #### Scenario: A renamed app whose id has not moved
-<!-- @e2e exclude Server read; proven by tests/Unit/PrerequisitesTest.php::testARenamedAppShowsItsNewNameAndKeepsItsLookupId. -->
 - **GIVEN** the optional app with id `docudesk`
 - **WHEN** the admin opens the prerequisites section
 - **THEN** the row reads "filinq"
@@ -1216,7 +1198,6 @@ The case type list in the admin settings SHALL show title, identifier,
 published or draft, processing deadline and valid from, in that order.
 
 #### Scenario: A schema with 96 properties
-<!-- @e2e exclude Column derivation; proven by tests/vitest/caseTypeColumns.spec.js. -->
 - **GIVEN** the case type schema declares 96 properties
 - **WHEN** the admin opens case type management
 - **THEN** the table has those five columns and the first is the title
@@ -1228,12 +1209,10 @@ repeats the section's name. The admin settings page SHALL show one "Case
 email: shared mailbox" section.
 
 #### Scenario: The checklists section
-<!-- @e2e exclude Template contract; proven by tests/vitest/adminSettingsTruth.spec.js and live on :8099. -->
 - **GIVEN** the admin opens the VTH inspection checklists section
 - **THEN** the section name appears once
 
 #### Scenario: The delegated email form
-<!-- @e2e exclude Template contract; proven by tests/Unit/Settings/EmailSettingsTest.php and live on :8099. -->
 - **GIVEN** the `EmailSettings` registration stays for delegated administration
 - **WHEN** the settings page renders its form
 - **THEN** the form draws nothing, and the mailbox settings appear once, in the main page
@@ -1245,7 +1224,6 @@ sentence case in English and in Dutch: only the first word, acronyms and
 proper names start with a capital.
 
 #### Scenario: A Title Case heading
-<!-- @e2e exclude Copy contract; proven by tests/vitest/adminSettingsTruth.spec.js. -->
 - **GIVEN** a section named "Case Type Management"
 - **THEN** `tests/vitest/adminSettingsTruth.spec.js` fails
 
@@ -1254,7 +1232,6 @@ proper names start with a capital.
 An empty state on the admin settings page SHALL say what is empty.
 
 #### Scenario: Tenant onboarding without a tenant
-<!-- @e2e exclude Template contract; proven by tests/vitest/adminSettingsTruth.spec.js and live on :8099. -->
 - **GIVEN** no tenant is selected
 - **THEN** tenant onboarding reads "Select a tenant to view onboarding progress."
 
@@ -1266,7 +1243,6 @@ any, it SHALL say how many there are and that none came from a starter set.
 It SHALL say nothing has been seeded only when there are none.
 
 #### Scenario: 24 case types from the register import
-<!-- @e2e exclude Copy and count; proven by tests/vitest/shippedConfiguration.spec.js and live on :8099. -->
 - **GIVEN** the ledger is empty and the register holds 24 case types
 - **WHEN** the admin opens "What shipped with dossiq"
 - **THEN** it says 24 are here and none came from a starter set
@@ -1278,7 +1254,6 @@ The case type list on the admin settings page SHALL carry its heading as an
 render an `<h1>`. Its Add button SHALL read "Add case type".
 
 #### Scenario: Reading the heading outline
-<!-- @e2e exclude Heading level; proven by tests/vitest/caseTypeListHeading.spec.js (fails on the old h1) and live on :8099. -->
 - **GIVEN** an admin opens the dossiq admin settings
 - **WHEN** a screen reader lists the headings
 - **THEN** "Case types" is a level 3 heading under "Case type management", and the page has no second level 1 heading
@@ -1304,13 +1279,11 @@ The preferences endpoint SHALL read and write a key of the form
 still be refused with 400.
 
 #### Scenario: Opening the landing page
-<!-- @e2e exclude Controller validation; proven by PreferencesControllerTest::testThePageViewKeyIsAccepted (fails on the old charset) and live on :8099. -->
 - **GIVEN** a signed-in user
 - **WHEN** the landing page reads `GET /apps/dossiq/api/preferences/cn_page_view:MyWorkHome`
 - **THEN** the answer is 200
 
 #### Scenario: Any other colon
-<!-- @e2e exclude Controller validation; proven by PreferencesControllerTest::testAColonOutsideThePageViewPrefixIsRefused. -->
 - **WHEN** a caller reads `other:key` or `cn_page_view:a:b`
 - **THEN** the answer is 400 and nothing is read
 
@@ -1327,14 +1300,12 @@ rejects the whole schema and keeps the one the instance already had.
 - **GIVEN** a shipped property declaring `inputControl: textarea`
 - **WHEN** the unit suite runs
 - **THEN** the shipped-declarations test fails naming the property and the value
-- @e2e exclude {build-time guard on shipped JSON, covered by a unit test and the live register import}
 
 #### Scenario: the case form maps a role OpenRegister accepts
 
 - **GIVEN** the case form declaration mapping `hideOnCreate`
 - **WHEN** the unit suite runs against the accepted-vocabulary snapshot
 - **THEN** the role is accepted and the test pins that the declaration still maps it
-- @e2e exclude {build-time guard on shipped JSON, covered by a unit test and the live register import}
 
 ### Requirement: The Systeem cards read as the board
 
@@ -1483,7 +1454,6 @@ Rows: `11.24` (dossiq matrix).
 The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, Pipelinq, Portaliq and Humaniq as working alongside, each by its product name, with the app id it was found under (its canonical id when it is not installed) and a Present or Not installed pill.
 
 #### Scenario: An app installed under its former id
-@e2e exclude The pill is read from the page's initial state; tests/Unit/Settings/DependencyAppsTest.php covers the lookup.
 
 - **GIVEN** an instance that has integriq installed as `openconnector`
 - **WHEN** an administrator opens Integrations
@@ -1494,14 +1464,12 @@ The Integrations tab SHALL list Openregister and Integriq as needed and Filinq, 
 After the Kadaster card the tab SHALL show one table of every statutory term (basis, duration, version, counts in, on a closed day, valid, status) with Add definition, Urgency in the queue beside the Search index, and the Woo refusal grounds with Add ground. Saving the urgency SHALL send only the values that changed.
 
 #### Scenario: A search index that never ran
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
 
 - **GIVEN** OpenRegister reports no maintenance run
 - **WHEN** an administrator opens Integrations
 - **THEN** Latest run reads Never, Duration "no run yet" and Indexed "nothing yet", never an empty value
 
 #### Scenario: Indexed counts by the schema slugs OpenRegister answers
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js asserts the values.
 
 - **GIVEN** OpenRegister answers a run and `indexed` with `case` 118 and `document` 7, keyed by schema slug
 - **WHEN** an administrator opens Integrations
@@ -1518,7 +1486,6 @@ After the Kadaster card the tab SHALL show one table of every statutory term (ba
 The Advanced tab SHALL show, after the KCC settings, the rows in the tables and in the index when OpenRegister reports them, the last run with its duration, and `occ openregister:tables:search-index rebuild`. When OpenRegister does not answer the card SHALL say what went wrong instead of drawing a table of zeros.
 
 #### Scenario: OpenRegister does not answer
-@e2e exclude tests/vitest/settingsBoardBlocks.spec.js covers the rows; the notice is the component's error branch.
 
 - **GIVEN** the search index status request fails
 - **THEN** the card reads "OpenRegister does not answer" with the error, and no figures
@@ -1715,7 +1682,6 @@ The admin settings SHALL let an administrator change the text of each notificati
 Rows: `11.24` (dossiq matrix).
 
 #### Scenario: A changed assignment notice
-@e2e exclude a notification has no stable browser surface on the e2e instance (it needs the notifications app and a second session); covered by tests/Unit/Notification/NotifierCustomTextTest.php and tests/vitest/notificationTextFields.spec.js
 - **GIVEN** an administrator who changes the text of the case assigned notification
 - **WHEN** a case is assigned to a handler
 - **THEN** the handler's notification reads the new text
@@ -1727,7 +1693,6 @@ The admin settings SHALL let an administrator create and edit departments and as
 Rows: `11.19` (dossiq matrix).
 
 #### Scenario: A user joins a department role
-@e2e exclude adds a user to a role group, which changes rights the other suites rely on; the screens are src/manifest.d/68-departments.json with RoleTreeManager.vue and RoleAssignmentsTable.vue, the grants by role in tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php
 - **GIVEN** a department "Vergunningen" and the user bea
 - **WHEN** an administrator assigns bea the role handler in Vergunningen
 - **THEN** bea is listed under that role

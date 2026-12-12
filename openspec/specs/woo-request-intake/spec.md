@@ -117,13 +117,11 @@ The Woo request intake SHALL read a period date written as `jjjj-mm-dd` or day f
 - GIVEN Sanne asks for documents from 01-01-2026 to 13/10/2026
 - WHEN the portal forwards her request
 - THEN the case is opened and keeps the period as 2026-01-01 to 2026-10-13
-- @e2e exclude pinned through the portal route by `PortalWooRequestDutchAnswersTest::testADayWrittenDayFirstIsKeptAsADate`
 
 #### Scenario: A resident's requester kind arrives as the word she read
 - GIVEN the request says she asks as "Inwoner"
 - WHEN it is opened
 - THEN the case keeps `burger`
-- @e2e exclude pinned by `PortalWooRequestDutchAnswersTest::testTheRequestersDutchWordIsKeptAsItsValue`
 
 ### Requirement: A refused Woo request names the field in the resident's language (REQ-WDI-002)
 
@@ -133,7 +131,6 @@ When the portal route refuses a Woo request because of one answer, it SHALL answ
 - GIVEN Sanne writes 31-02-2026 as the start of the period
 - WHEN the portal forwards her request
 - THEN the route answers 400 with `errors.periodeVan` "Schrijf de datum als dag-maand-jaar, bijvoorbeeld 1-3-2026." and opens no case
-- @e2e exclude pinned by `PortalWooRequestDutchAnswersTest::testAnImpossibleDayIsRefusedOnItsFieldInDutch` and `testEveryRefusalNamesItsFieldInDutch`
 
 ### Requirement: The confirmation names its dates as days (REQ-WDI-003)
 
@@ -143,7 +140,6 @@ The answer to a Woo request that was opened SHALL carry each of its dates (term 
 - GIVEN her request was received on 14 October 2026 at 12:34 and must be answered by 11 November 2026
 - WHEN the confirmation shows
 - THEN it reads "Wij tellen de termijn vanaf 14 oktober 2026. U krijgt uiterlijk op 11 november 2026 antwoord."
-- @e2e exclude pinned by `PortalWooRequestDutchAnswersTest::testTheConfirmationNamesItsDatesAsDays` and `PortalContributionProviderTest::testTheWooRequestSavesHalfwayAndNamesTheCaseWhenItIsIn`
 
 ### Requirement: A request is filed on the current version of the case type
 
@@ -167,19 +163,16 @@ A rule that holds for Woo requests only SHALL hold for a case on any version of 
 A Woo request that carries a requester name SHALL write that name as the case's `initiatorDisplayName`, unless the writer set one, whichever path wrote it: the intake writes it, and a case written straight into the case schema (portaliq's create, decision 179) gets it from the answer its case type's `portalIntake.requesterName` names. The case page's Requester SHALL show `initiatorDisplayName`, so a request filed by a resident without a register row reads with their name, and a case naming nobody reads as empty.
 
 #### Scenario: A portal request shows its requester
-@e2e exclude filing a request mutates a shared instance; covered by WooRequestIntakeTest and formatters.spec.js
 - **GIVEN** a resident who files a Woo request on the portal as "Sanne de Vries"
 - **WHEN** a handler opens the case
 - **THEN** Requester reads "Sanne de Vries"
 
 #### Scenario: A request portaliq writes straight into the case names its requester
-@e2e exclude filing a request mutates a shared instance; covered by CaseTypeIntakeTest
 - **GIVEN** the Woo case type's `portalIntake.requesterName` is `verzoekerNaam`
 - **WHEN** portaliq creates a case whose answers carry `verzoekerNaam` "Sanne de Vries" and no `initiatorDisplayName`
 - **THEN** the case carries `initiatorDisplayName` "Sanne de Vries"
 
 #### Scenario: A request without a name names nobody
-@e2e exclude covered by WooRequestIntakeTest
 - **GIVEN** a request converted from a phone call without a requester name
 - **WHEN** the case is written
 - **THEN** it carries no `initiatorDisplayName`

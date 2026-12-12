@@ -61,8 +61,14 @@ let caseTypeId = ''
  * @param key A name for the report, run-prefixed.
  * @param eventDate When it happened.
  * @param recordedAt When it was written up.
+ * @param extra Fields of this report that differ from the default melder.
  */
-async function recordIncident(key: string, eventDate: string, recordedAt: string) {
+async function recordIncident(
+	key: string,
+	eventDate: string,
+	recordedAt: string,
+	extra: Record<string, string> = {},
+) {
 	// The id, not the created object: the callers use it in a URL and as a
 	// reference, where an object reads as `[object Object]`.
 	return objectId(
@@ -73,6 +79,7 @@ async function recordIncident(key: string, eventDate: string, recordedAt: string
 			recordedAt,
 			reporter: 'melder',
 			state: 'open',
+			...extra,
 		}),
 	)
 }
@@ -98,28 +105,27 @@ test.afterAll(async () => {
 })
 
 test.describe('a case holds several dated incidents', () => {
-	test('the list reads as the sequence of events, not of write-ups', async ({
+	// @e2e case-management::three-reports-on-one-address
+	test('the list reads as the sequence of events, each with its own reporter and outcome', async ({
 		page,
 	}) => {
 		trackDossiqErrors(page)
 		// June is recorded LAST and happened SECOND. A list sorted by the
 		// recording moment puts it at the bottom; sorted by the event date it
-		// sits in the middle, which is where it belongs.
-		await recordIncident(
-			'Maart',
-			'2026-03-04T10:00:00+01:00',
-			'2026-03-04T10:30:00+01:00',
-		)
-		await recordIncident(
-			'September',
-			'2026-09-02T09:00:00+02:00',
-			'2026-09-02T09:15:00+02:00',
-		)
-		await recordIncident(
-			'Juni',
-			'2026-06-11T18:00:00+02:00',
-			'2026-09-30T16:00:00+02:00',
-		)
+		// sits in the middle, which is where it belongs. Each report has a
+		// reporter and an outcome of its own, so a row that showed another
+		// report's values (or the case's) cannot pass.
+		const reports = [
+			{ key: 'Maart', event: '2026-03-04T10:00:00+01:00', recorded: '2026-03-04T10:30:00+01:00', reporter: `${RUN_PREFIX} melder buurman`, outcome: 'Waarschuwing gegeven', when: /Mar 4|4 mrt/i },
+			{ key: 'September', event: '2026-09-02T09:00:00+02:00', recorded: '2026-09-02T09:15:00+02:00', reporter: `${RUN_PREFIX} melder wijkagent`, outcome: 'Last onder dwangsom opgelegd', when: /Sep 2|2 sep/i },
+			{ key: 'Juni', event: '2026-06-11T18:00:00+02:00', recorded: '2026-09-30T16:00:00+02:00', reporter: `${RUN_PREFIX} melder bewoner`, outcome: 'Geen overtreding vastgesteld', when: /Jun 11|11 jun/i },
+		]
+		for (const report of reports) {
+			await recordIncident(report.key, report.event, report.recorded, {
+				reporter: report.reporter,
+				outcome: report.outcome,
+			})
+		}
 
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -128,15 +134,23 @@ test.describe('a case holds several dated incidents', () => {
 		await openCaseTab(page, /^(Tasks|Taken|Work|Werk)\b/)
 
 		// The Incidents list shows the event and recording dates, the reporter,
-		// state and owner; the description is not a column, so the rows are
-		// read by their Happened date (the case is this spec's own and holds
-		// only these three when this test runs first).
+		// state, owner and outcome; the description is not a column, so the
+		// rows are read by their reporter (this spec's run-prefixed ones; the
+		// case holds only these three when this test runs first).
 		const section = page.getByTestId('cn-section-case-incidents')
-		const rows = section.getByRole('row').filter({ hasText: 'melder' })
+		await expect(section.getByRole('columnheader', { name: /^(Outcome|Uitkomst)$/ })).toBeVisible(PAGE_LOAD)
+		const rows = section.getByRole('row').filter({ hasText: RUN_PREFIX })
 		await expect(rows).toHaveCount(3, { timeout: 30_000 })
-		await expect(rows.nth(0)).toContainText(/Mar 4|4 mrt/i)
-		await expect(rows.nth(1)).toContainText(/Jun 11|11 jun/i)
-		await expect(rows.nth(2)).toContainText(/Sep 2|2 sep/i)
+		// Ordered by when it happened: March, June, September.
+		const inOrder = [reports[0], reports[2], reports[1]]
+		for (const [i, report] of inOrder.entries()) {
+			await expect(rows.nth(i), `row ${i + 1} is the ${report.key} report`).toContainText(report.when)
+			await expect(rows.nth(i), `row ${i + 1} names its own reporter`).toContainText(report.reporter)
+			await expect(rows.nth(i), `row ${i + 1} names its own outcome`).toContainText(report.outcome)
+			for (const other of reports.filter((r) => r !== report)) {
+				await expect(rows.nth(i)).not.toContainText(other.outcome)
+			}
+		}
 	})
 
 	test('an incident is handed over without moving the case', async () => {

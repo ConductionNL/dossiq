@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Dossiq WOO Assessment Controller
+ * Dossiq assessed case controller (the Woo request case type is its configuration)
  *
  * REST API for WOO-specific case operations: per-document disclosure
  * assessment, deadline extension, and besluit assembly.
@@ -53,7 +53,7 @@ use OCP\IUserSession;
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
-class WOOAssessmentController extends Controller {
+class AssessedCaseController extends Controller {
 	/**
 	 * Constructor.
 	 *
