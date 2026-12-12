@@ -82,7 +82,6 @@ headers cannot be read SHALL be added with `provenance.mail.unreadable: true`, a
 under `unreadable` in the report rather than left out.
 
 #### Scenario: An eml keeps its sender and recipients
-@e2e exclude parsing happens in the gather add over bytes from a source; DisclosureGatherAddTest::testAnEmlKeepsItsSenderAndRecipients runs it over a real .eml fixture, and the e2e reads the stored fields through the parties report
 
 - **GIVEN** an `.eml` from `a.jansen@gemeente.nl` to `b@aannemer.nl` and cc `c@gemeente.nl`
 - **WHEN** it is added to a Woo case

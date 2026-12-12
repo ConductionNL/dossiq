@@ -22,7 +22,6 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 **Feature tier**: V1
 
 #### Scenario: Checklist guard evaluation
-@e2e exclude The guard's evaluation is asserted by ChecklistGuardTest (missing and unchecked items listed, all checked passes); the browser refusal with the open item named is its own scenario, "The button says which item is open".
 
 - **WHEN** a transition has a checklist guard with 5 items
 - **AND** the case handler has checked 4 of 5 items
@@ -45,14 +44,12 @@ The system SHALL evaluate all guards on a status transition before allowing the 
 - **AND** the system SHALL display: "Vereist document ontbreekt: Besluit"
 
 #### Scenario: Role guard evaluation
-@e2e exclude The guard is asserted by RoleGuardTest and RoleGuardEdgesTest (direct role, group fallback, mismatch); the suite seeds no second principal holding only the lesser role.
 
 - **WHEN** a transition is restricted to role "Afdelingshoofd"
 - **AND** the current user has role "Behandelaar" on the case
 - **THEN** the transition button SHALL NOT be visible to this user
 
 #### Scenario: All guards pass
-@e2e exclude The pass is asserted by GuardSnapshotDetailsTest (testAllPassedReadsTheSnapshot); the browser move itself is "A handler advances a case".
 
 - **WHEN** all guards on a transition are satisfied
 - **THEN** the transition button SHALL be enabled
@@ -141,7 +138,6 @@ page.
 - **THEN** the Tasks pane SHALL show the two tasks
 
 #### Scenario: A status without a list creates nothing
-@e2e exclude The absence of a task is asserted by StatusChecklistTest; the browser cannot tell nothing from not yet.
 
 - **GIVEN** a status whose `checklist` is empty or absent
 - **WHEN** a case enters it
@@ -251,7 +247,7 @@ the zaak and what an archivist works from.
 - **THEN** its `endDate`, `archiveNomination` and `archiveActionDate` SHALL all be cleared
 - **AND** the case SHALL NOT appear in an archivist's due list while it is being worked
 
-### Requirement: A status move performed by a flow names the node that performed it @e2e exclude attribution is asserted in openregister; this requirement fixes dossiq's side of the contract
+### Requirement: A status move performed by a flow names the node that performed it
 
 When a case's status is moved by a flow, the resulting audit record SHALL carry the run and node that moved it, so "who moved this case, and why" is answerable without inferring it from timing.
 
@@ -362,7 +358,6 @@ the deadline moves and the audit row is written.
 - **AND** `isFinalStatus` SHALL be false
 
 #### Scenario: A user without the reopen scope is refused
-@e2e exclude authorization is asserted by a PHPUnit test on CaseLifecycleController; Playwright runs as admin and cannot take a lesser role
 
 - **GIVEN** a case in a final status
 - **WHEN** a user without the reopen scope posts the reopen request
@@ -451,7 +446,6 @@ desk over an outage, and the statutory term keeps running either way.
 - **AND** it SHALL NOT be hidden, because a move that vanishes reads as a broken workflow
 
 #### Scenario: an unreadable count allows the move
-@e2e exclude an outage cannot be staged on the e2e rig; covered by `tests/Unit/Service/Transitions/CapacityGuardTest.php::testAnUnreadableCountAllowsTheMove`
 
 - **GIVEN** a store that cannot answer the count
 - **WHEN** a case is moved into a capped status
@@ -468,7 +462,6 @@ object and answers `refused` with the first failed guard's message, so the
 capacity guard fires per case and the cases that fit move.
 
 #### Scenario: ten cases into three free places
-@e2e exclude structural; the per-case shape is asserted in `tests/Unit/Service/Transitions/CapacityGuardWiringTest.php::testTheBulkActionAppliesPerCase`, and the guard that refuses each one in `CapacityGuardTest`
 
 - **GIVEN** a status with `capacity: 12` holding nine cases, and ten cases selected
 - **WHEN** the handler runs the bulk transition
@@ -493,14 +486,12 @@ The count the board shows is of what the board loaded, so the engine remains the
 authority; the column number is the affordance and the refusal is the control.
 
 #### Scenario: the column header carries the number
-@e2e exclude the board fixture needs a seeded column per case type and the number is the board's own arithmetic over what it loaded; covered by `tests/vitest/statusCapacity.spec.js`, which asserts the merged-column case the requirement turns on
 
 - **GIVEN** a status with `capacity: 12` holding nine cases
 - **WHEN** a handler opens the board
 - **THEN** that column SHALL show nine of twelve
 
 #### Scenario: the card does not land in a full column
-@e2e exclude a drag cannot be staged without the board fixture above; the refusal the drop uses is `capacityRefusal`, asserted in `tests/vitest/statusCapacity.spec.js`, and the engine's own refusal behind it in `tests/e2e/status-capacity-limit.spec.ts`
 
 - **GIVEN** a full column
 - **WHEN** a handler drags a card onto it
@@ -527,7 +518,6 @@ with the number of actions that did not run, and SHALL still refresh the page:
 the move itself happened.
 
 #### Scenario: Every action ran
-@e2e exclude answer shape only; covered by StatusTransitionServiceFailedActionsTest, which asserts ok and an empty failedActions on both execute paths
 
 - **GIVEN** a transition whose dispatched actions all report `ok: true`
 - **WHEN** the transition is executed
@@ -536,7 +526,6 @@ the move itself happened.
 - **AND** no warning SHALL be logged
 
 #### Scenario: An action failed after the case moved
-@e2e exclude a failing action cannot be provoked from the browser on a healthy instance; covered by StatusTransitionServiceFailedActionsTest on execute and executeFreeForm
 
 - **GIVEN** a transition that dispatches `createTask` and `sendEmail`
 - **AND** `createTask` reports `ok: false` with error `no_actor`
@@ -547,7 +536,6 @@ the move itself happened.
 - **AND** a warning SHALL be logged naming the case
 
 #### Scenario: The handler is told how many actions did not run
-@e2e exclude needs a failing action, which the browser cannot provoke; covered by caseTransitionOutcome.spec.js, which mounts the dialog, and caseStatusBoardMoves.spec.js, which drives the board's move, both against a partial answer
 
 - **GIVEN** a handler confirms a transition in the case-page dialog
 - **AND** the answer lists two failed actions
@@ -579,7 +567,6 @@ open dependency, not only the status the case type names as closed.
 - **THEN** the closing statuses SHALL be offered again
 
 #### Scenario: A second kind of dependency needs no new service
-@e2e exclude unit over two declared dependencies; TransitionPreconditionTest
 
 - **GIVEN** a case type declaring an unpaid fee as a dependency of closing
 - **WHEN** the fee is unpaid
@@ -630,7 +617,6 @@ asked instead.
 - **THEN** the transition SHALL proceed
 
 #### Scenario: The same person may approve a case they did not prepare
-@e2e exclude unit; FourEyesTransitionTest
 
 - **GIVEN** a second case the same handler did not prepare
 - **WHEN** they approve it
@@ -690,7 +676,6 @@ declaration. The existing `role` values SHALL keep working unchanged.
 - **AND** the other two counts SHALL be reported separately
 
 #### Scenario: The shipped flow keeps reading role
-@e2e exclude unit over the lookup; StatusWaitingOnTest
 
 - **GIVEN** a status whose `role` is `pending-info`
 - **WHEN** the shipped flow reads it
@@ -713,7 +698,6 @@ statutory term or its state.
 - **AND** the case term SHALL still read as not breached
 
 #### Scenario: Leaving the status cancels the timer
-@e2e exclude unit; StatusDwellTimerTest
 
 - **GIVEN** a case in a status with a declared maximum
 - **WHEN** it moves to the next status before the maximum
@@ -721,7 +705,6 @@ statutory term or its state.
 - **AND** no breach SHALL be recorded
 
 #### Scenario: The maximum counts working days
-@e2e exclude unit fixture pair over the seeded calendar; StatusDwellTimerTest
 
 - **GIVEN** a status with a maximum of five days entered on a Friday
 - **WHEN** the weekend and a general holiday fall inside the window
@@ -761,7 +744,6 @@ starts being enforced rather than gaining a rival.
 - **AND** the case page SHALL show the sentence the status declared
 
 #### Scenario: A rule that names groups leaves the others alone
-@e2e exclude unit over the projection; CaseStateFieldRuleProjectorTest
 
 - **GIVEN** a status that locks the confidentiality for `dossiq-handlers`
 - **WHEN** the declarations are published
@@ -769,7 +751,6 @@ starts being enforced rather than gaining a rival.
 - **AND** a declaration naming no group SHALL be published without one
 
 #### Scenario: A conditional rule is published as a condition, not as a second status
-@e2e exclude unit over the translation; StatusFieldRuleDeclarationTest
 
 - **GIVEN** a rule requiring the motivation only when the decision is a refusal
 - **WHEN** the declarations are published
@@ -777,7 +758,6 @@ starts being enforced rather than gaining a rival.
 - **AND** no second status SHALL be created for the branch
 
 #### Scenario: A field required from a status keeps being required
-@e2e exclude unit over the projection; CaseStateFieldRuleProjectorTest
 
 - **GIVEN** a property declaring `requiredAtStatus` of Besluitvorming
 - **WHEN** the case type is published
@@ -810,7 +790,6 @@ The DMN decision tables SHALL keep working unchanged, as the neighbour of the
 - **THEN** the rules SHALL be listed in the order the engine evaluates them
 
 #### Scenario: A kind dossiq has never seen still renders
-@e2e exclude unit over the vocabulary read; caseTypeRules.spec.js
 
 - **GIVEN** a vocabulary carrying a kind this release predates
 - **WHEN** the tab renders a rule of that kind
@@ -834,21 +813,18 @@ and `deadline` is readOnly. An unexpected failure SHALL answer with the code
 `change_failed`, which the page translates.
 
 #### Scenario: Pausing a case with a statutory term succeeds
-@e2e exclude the readOnly refusal comes from OpenRegister's store, so it is reproduced by a store fake that refuses the same way; proven by tests/Unit/Service/CaseLifecycleServiceTest.php::testPauseOnATermSavesTheCaseTheMirrorWrote
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler pauses it and the mirror moves the case's deadline
 - **THEN** the gesture SHALL succeed and the case SHALL keep the term's new end
 
 #### Scenario: Extending a case with a statutory term succeeds
-@e2e exclude the readOnly refusal comes from OpenRegister's store, so it is reproduced by a store fake that refuses the same way; proven by tests/Unit/Service/CaseLifecycleServiceTest.php::testExtendOnATermSavesTheCaseTheMirrorWrote
 
 - **GIVEN** a case with a statutory term instance
 - **WHEN** a handler extends it
 - **THEN** the case SHALL carry the new planned end date and extension count on top of the deadline the mirror wrote
 
 #### Scenario: An unexpected failure answers a code the page translates
-@e2e exclude an unexpected failure cannot be provoked from a browser; proven by tests/Unit/Controller/CaseLifecycleControllerTest.php::testAnUnexpectedFailureWithholdsItsDetail
 
 - **GIVEN** a gesture that fails for a reason that is not a refusal
 - **WHEN** the controller answers
@@ -858,7 +834,6 @@ and `deadline` is readOnly. An unexpected failure SHALL answer with the code
 
 The guard kind `documentAssessment` SHALL accept `require: redacted`. It SHALL pass only when every document of the case assessed as partly public has a redacted copy (`redactedDocumentRef`), and SHALL pass when the case has none. It SHALL read the assessments regardless of the caller. When they cannot be read, it SHALL fail with a sentence saying so. The Woo request flow SHALL require it, beside `assessed`, on the move from Lakken / Anonimiseren to Besluit, and the `woo-verzoek` package version SHALL rise so existing installs receive the flow.
 
-@e2e exclude The redacted copy needs filinq or the redaction upload route, which the e2e Woo journey does not exercise yet. Covered by DocumentAssessmentGuardRedactedTest and WooFlowGuardsTest through the real engine.
 
 #### Scenario: One copy is missing
 
@@ -981,7 +956,6 @@ The Rules tab of a case type SHALL let an administrator add a rule and change on
 Rows: `11.20` (dossiq matrix).
 
 #### Scenario: A new rule
-@e2e exclude covered by tests/vitest/caseTypeRuleDialogMount.spec.js and tests/vitest/rulesTabLoadGolden.spec.js
 - **GIVEN** an administrator on a case type's Rules tab
 - **WHEN** they add a rule that requires a document when the status is Decision
 - **THEN** the rule is listed and trying it on a case shows its verdict

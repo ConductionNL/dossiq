@@ -20,13 +20,11 @@ take the documented defaults. A session that is not well formed, or two with
 one key, MUST be refused with a sentence that names the session and the field.
 
 #### Scenario: A key alone gets the defaults
-@e2e exclude Read by SessionDefinitionTest against the real caseType schema; the browser journey belongs to the package that declares the first session (bezwaar, R1).
 - **GIVEN** a session entry with only `key: talk`
 - **WHEN** it is read
 - **THEN** its label MUST be `talk`, one invitee MUST be required, the inspection floor MUST be 0 days and minutes MUST be required
 
 #### Scenario: A status for an unknown step is refused
-@e2e exclude Validation only, covered by SessionDefinitionTest.
 - **GIVEN** a session entry with `statuses: {archived: gearchiveerd}`
 - **WHEN** it is read
 - **THEN** it MUST be refused naming the step `archived`
@@ -40,13 +38,11 @@ inspection deadline (start minus the floor), the date the file opened for
 inspection, each invitee's `invitedAt`, and the declared planned status.
 
 #### Scenario: A hearing inside the floor is refused
-@e2e exclude Covered by SessionServiceTest on the fixture case type; the journey belongs to the bezwaar package.
 - **GIVEN** a session `hearing` with an inspection floor of 7 days
 - **WHEN** it is planned 4 days ahead
 - **THEN** planning MUST be refused and no session stored
 
 #### Scenario: A planned hearing fits the session schema
-@e2e exclude Covered by SessionServiceTest, which validates the stored record against the real hearingSession schema.
 - **GIVEN** a session `hearing` planned 9 days ahead with one applicant
 - **WHEN** it is stored
 - **THEN** it MUST carry `sessionKey: hearing` and the inspection deadline 7 days before the start, and validate against `hearingSession`
@@ -73,7 +69,6 @@ Waiving MUST need a reason and MUST be refused for a session not declared
 the declared waived status.
 
 #### Scenario: A session that cannot be waived
-@e2e exclude Covered by SessionServiceTest.
 - **GIVEN** a session `site-visit` not declared waivable
 - **WHEN** a party waives it
 - **THEN** the waiver MUST be refused
@@ -85,7 +80,6 @@ OpenRegister's virtual calendar shows each session under the viewer's own
 rights. No dossiq class writes calendar events for a session.
 
 #### Scenario: The session schema is a calendar
-@e2e exclude Configuration only, covered by SessionServiceTest against the merged register; the live calendar check is owed with the bezwaar package journey.
 - **GIVEN** the merged dossiq register
 - **WHEN** the `hearingSession` schema is read
 - **THEN** its `calendarProvider` MUST be enabled on `scheduledDate`
@@ -99,14 +93,12 @@ session MUST keep the meeting's id in `meeting`. Without the decision app, or wh
 it does not hold the meeting, the session MUST still be planned, without `meeting`.
 
 #### Scenario: A planned hearing is a meeting
-@e2e exclude Covered by SessionServiceTest and SessionMeetingTest; the live check is owed with the bezwaar package journey (2.2).
 - **GIVEN** an installed decision app and a case whose case type declares a `hearing`
 - **WHEN** a hearing is planned
 - **THEN** the decision app holds one meeting with the session as its subject
 - **AND** the session carries that meeting's id in `meeting`
 
 #### Scenario: Without the decision app the plan stands
-@e2e exclude Covered by SessionMeetingTest.
 - **GIVEN** no decision app
 - **WHEN** a hearing is planned
 - **THEN** the session is stored as planned, without `meeting`

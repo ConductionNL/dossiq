@@ -24,7 +24,6 @@ When OpenRegister announces a person link on a case object, dossiq SHALL keep on
 - **AND** a `role` record that names no linked person MUST be untouched
 
 #### Scenario: REQ-POC-001c A link whose role names no role type writes nothing
-@e2e exclude Its outcome is an absence and a log line, neither on any screen: a link with a role that is not a role type uuid cannot be made from the page (the picker offers only the vocabulary's keys) and the projection writes nothing. Pinned by tests/Unit/Service/People/CaseRoleProjectionTest.php testARoleThatNamesNoRoleTypeWritesNothing and testALinkWithNoRoleWritesNothing.
 - **GIVEN** a link whose role is not the uuid of a role type
 - **WHEN** the projection runs
 - **THEN** no `role` record MUST be created and the reason MUST be logged

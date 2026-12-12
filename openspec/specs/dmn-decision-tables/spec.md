@@ -192,7 +192,6 @@ A flow step that evaluates a decision table SHALL write each output of the match
 Rows: `3.11` (dossiq matrix).
 
 #### Scenario: The answer lands on a field
-@e2e exclude needs a flow run with a decision table; covered by tests/Unit/Service/Flow/RetiredNodeTranslatorTest.php (outputMapping)
 - **GIVEN** a decision table whose output risk class maps to the case field riskClass
 - **WHEN** a case is evaluated and rule 2 matches with "high"
 - **THEN** the case's riskClass reads high

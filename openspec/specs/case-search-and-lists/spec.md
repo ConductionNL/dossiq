@@ -139,7 +139,6 @@ Built by `columns-follow-the-case-type`, archived 2026-09-20.
 - **AND** clearing it SHALL bring the shared columns back
 
 #### Scenario: Picking one case type under Filter in the simple profile (dossiq#5321)
-@e2e exclude the pane-less scope is asserted by nextcloud-vue tests/components/CnIndexPageFolderPaneOff.spec.js and the overlay by tests/vitest/simpleListAndDashboard.spec.js; a live check on All cases follows the nextcloud-vue bump.
 
 - **GIVEN** the simple menu profile, whose Cases list draws no case type pane
 - **WHEN** a handler picks one case type under Filter, Case type
@@ -227,7 +226,6 @@ active filters as the filter panel, so the list, its count and the panel
 agree.
 
 #### Scenario: Every column of the Cases list has a funnel
-@e2e exclude The page and column configuration is asserted in tests/vitest/simpleListAndDashboard.spec.js; the funnel itself is the library's CnIndexPage, covered by nextcloud-vue's own tests.
 
 - **GIVEN** the simple structure is on
 - **WHEN** a handler opens the Cases list
@@ -405,7 +403,6 @@ A handler SHALL be able to save the current filters, search term and sort of the
 Rows: `9.3` (dossiq matrix).
 
 #### Scenario: A handler saves and reapplies a view
-@e2e exclude saved views are OpenRegister's, switched on by allowSavedViews; covered by tests/vitest/manifestSavedViews.spec.js, sharing by tests/e2e/case-views-shared.spec.ts
 - **GIVEN** a handler who filtered the Cases page to their open permits
 - **WHEN** they save it as "My permits" and later apply it
 - **THEN** the list shows the same filters and only they see the view
@@ -417,7 +414,6 @@ The search page SHALL find a case document by a word that appears only in its fi
 Rows: `9.6` (dossiq matrix). Board DqZoekresultaten. Issue dossiq#6607.
 
 #### Scenario: A word only in a document's text finds it
-@e2e exclude needs OpenRegister text extraction of an uploaded file on the rig (live pass); the source is covered by nextcloud-vue tests/composables/indexSourcesSearchContent.spec.js and the manifest by tests/vitest
 - **GIVEN** a case document whose file reads "de masten langs de Lindelaan worden vervangen door ledarmaturen" and whose title and file name do not hold "Lindelaan"
 - **WHEN** a handler who may read the case opens `/apps/dossiq/search?q=Lindelaan`
 - **THEN** the document is a result, its Kind reads "Document" over "hit in the content"

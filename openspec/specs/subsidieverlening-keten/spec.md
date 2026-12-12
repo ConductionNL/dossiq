@@ -297,7 +297,6 @@ The case page of a grant case SHALL show the decision with its advance schedule,
 - **GIVEN** a grant case whose application asks 27.500 euro under a scheme and whose verleningsbeschikking of 12 February grants 24.000 euro for 2026
 - **WHEN** the handler opens the case's Overview
 - **THEN** the Verlening section SHALL show the requester, the scheme's title, "€ 27.500 op" the day the case was received, "€ 24.000, beschikking van 12 feb 2026", the decision's kind and day, and the period, read from the application and its latest standing decision (`granting` on `GET /api/cases/{caseId}/grant-chain`) rather than from case fields nothing writes
-- @e2e exclude the rows are case type configuration over the grant-chain answer; asserted in PHPUnit (SettlementOverviewTest) and vitest (grantVerleningRows.spec.js); the board look is the 3.3 live pass
 
 ### Requirement: Advances are a payment schedule raised with finance when due (REQ-SUB-CASE-02)
 

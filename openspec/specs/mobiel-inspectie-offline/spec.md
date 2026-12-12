@@ -157,7 +157,6 @@ The system SHALL capture photos using the device camera, compress them client-si
 
 #### Scenario: Photo upload queue on reconnect
 
-@e2e exclude Upload-on-reconnect is a Service Worker / IndexedDB replay concern; not headless-deterministic. Queue replay + status transitions are unit-tested (syncQueueEngine.nextState) and PHPUnit (SyncController).
 
 - **GIVEN** inspectors have captured 5 photos during offline fieldwork (total 9 MB uncompressed, ~5 MB after compression)
 - **WHEN** network connectivity returns
@@ -183,7 +182,6 @@ The system SHALL allow inspectors to record voice memos (audio notes) during ins
 
 #### Scenario: Transcription queued on sync
 
-@e2e exclude Transcription routing to a qwen LLM endpoint is cross-app (OpenConnector) + needs a live model; not headless-deterministic. Queue/process/fallback flow is covered by PHPUnit TranscriptionServiceTest.
 
 - **GIVEN** an inspector recorded a voice memo offline: "De fundering is flink verzakt in de linkerkant. Dit ziet er ernstig uit, meer onderzoek nodig."
 - **WHEN** the device reconnects and sync begins
@@ -200,7 +198,6 @@ The system SHALL detect network reconnection and automatically replay all queued
 
 #### Scenario: Auto-detect reconnection and start replay
 
-@e2e exclude navigator.onLine reconnection detection + auto-replay are Service Worker concerns; not headless-deterministic. Ordering + drain logic is unit-tested (orderForReplay) and PHPUnit (SyncQueueReplayService).
 
 - **GIVEN** the device was offline for 45 minutes, with 23 pending SyncQueue operations (checklist answers, photos, voice memos)
 - **WHEN** network connectivity returns (navigator.onLine event + successful ping to OpenRegister API)
@@ -269,7 +266,6 @@ to name no longer exist here and this scenario has no coverage.
 
 #### Scenario: Show conflict merge UI to inspector
 
-@e2e exclude a conflict record with both versions is example-set data on the measured instance; the card is covered by nextcloud-vue's CnConflictResolveCard suite and tests/vitest/inspectionConflictCard.spec.js reads its configuration.
 
 - **GIVEN** a ConflictRecord without a resolution, whose `conflictFields` names the finding text Pieter changed on his phone and the office changed meanwhile
 - **WHEN** Pieter opens the sync frame of Inspectie in het veld
@@ -282,7 +278,6 @@ to name no longer exist here and this scenario has no coverage.
 
 #### Scenario: Inspector resolves conflict
 
-@e2e exclude the resolve endpoint is SIG's (see FOR-SIG in this change) and has not shipped; the card's request is covered by nextcloud-vue's CnConflictResolveCard suite.
 
 - **GIVEN** the conflict card is shown and dossiq announces the capability `conflictResolution`
 - **WHEN** the inspector taps "Deze houden"
@@ -362,7 +357,6 @@ The system SHALL pre-download relevant map tiles (PDOK BRT background, cadaster 
 
 #### Scenario: Sketches visible after sync
 
-@e2e exclude Sketch upload-on-reconnect is a Service Worker / IndexedDB replay concern; not headless-deterministic. Upload queue replay is covered by the unit-tested engine + PHPUnit (SyncQueueReplayService).
 
 - **GIVEN** an inspector drew 3 annotation sketches on the map during offline fieldwork
 - **WHEN** the device reconnects and sync completes
@@ -397,7 +391,6 @@ PHPUnit class this reason used to name no longer exists here.
 
 #### Scenario: Data processing agreement compliance
 
-@e2e exclude First-launch PIA consent + local-encryption opt-in is a first-run client flow against IndexedDB state; not headless-deterministic and deferred (DataProcessingNotice + AuditService consent are follow-up — see tasks.md Task 15).
 
 - **GIVEN** the PWA stores sensitive personal data locally (case details, inspector notes, GPS coordinates)
 - **WHEN** the app initializes on first launch
@@ -426,7 +419,6 @@ The system SHALL offer `POST /apps/dossiq/api/conflict-records/{id}/resolve` wit
 
 #### Scenario: Someone without access to the case
 
-@e2e exclude access is decided by OpenRegister's RBAC on the target schema; SIG covers it with a PHPUnit test of the controller.
 
 - **GIVEN** a user who can read the conflict record but may not update the target object
 - **WHEN** they choose "Deze houden"

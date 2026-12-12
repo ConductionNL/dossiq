@@ -28,7 +28,6 @@ schema, and narrows the same field through its `folderSidebar`
 page returned, so this is the same query on the same data rather than an
 approximation.
 
-@e2e exclude The list shell is covered by `case-management/spec.md#cases-index-page-renders-list-shell`, which drives the same `CnIndexPage` over the same register and schema.
 
 #### Scenario: Objections are the Bezwaar folder of the Cases page
 

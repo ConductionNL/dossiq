@@ -90,7 +90,6 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 - **THEN** the system MUST navigate to the task detail view
 
 #### Scenario: Tasks without due dates excluded
-@e2e exclude Filtering logic on a seeded task without a due date; backend/helper filter behaviour, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a task has no due date set
 - **THEN** the task MUST NOT appear in the Task Due Reminders widget
 
@@ -107,7 +106,6 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **THEN** the 2 recently-active cases MUST NOT appear
 
 #### Scenario: Stalled case detection uses dateModified
-@e2e exclude dateModified-based stall detection threshold logic; backend/helper computation, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a case object has a `dateModified` field with value 10 days ago
 - **THEN** the case MUST be identified as stalled (10 days > 7 day threshold)
 - **THEN** the widget MUST show "10 days inactive" for that case
@@ -123,7 +121,6 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **THEN** the system MUST navigate to the case detail view for that case
 
 #### Scenario: Final-status cases excluded from stalled detection
-@e2e exclude Final-status filtering of a seeded completed case; backend/helper filter behaviour, covered by dashboardHelpers unit tests, not browser-verifiable.
 - **WHEN** a case has a final status and no activity in 30 days
 - **THEN** the case MUST NOT appear in the Stalled Cases widget (completed cases are not stalled)
 
@@ -131,7 +128,6 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 
 The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the signalering components so they appear on the main Nextcloud dashboard.
 
-@e2e exclude NC dashboard widget picker requires opening the Nextcloud system dashboard widget picker; NC IWidget registration is covered by PHPUnit, not Playwright.
 
 #### Scenario: Deadline Alerts Nextcloud widget available
 - **WHEN** the user views the main Nextcloud dashboard widget picker
@@ -154,7 +150,6 @@ The system SHALL register Nextcloud-native dashboard widgets (IWidget) for the s
 
 The system SHALL provide dashboard helper functions for computing deadline proximity, stalled case detection, and alert urgency sorting.
 
-@e2e exclude Dashboard helper functions (getDeadlineAlerts, getTaskDueReminders, getStalledCases) are pure JS utility functions; covered by dashboardHelpers.js unit tests, not browser Playwright.
 
 #### Scenario: getDeadlineAlerts returns at-risk and overdue cases
 - **WHEN** called with open cases array, case types array, and warning threshold of 3
@@ -196,7 +191,6 @@ The existing dashboard layout SHALL be extended to include the signalering widge
 
 Each signalering widget SHALL implement Nextcloud IWidget with id/title/order/icon/url metadata.
 
-@e2e exclude PHP IWidget getId() method return value; widget metadata is covered by PHPUnit, not Playwright.
 
 Each of `DeadlineAlertsWidget`, `OverdueCasesWidget`, `StalledCasesWidget`, and `TaskRemindersWidget` SHALL implement `OCP\Dashboard\IWidget` and expose the canonical metadata via `getId()`, `getTitle()`, `getOrder()`, `getIconClass()`, and `getUrl()`. The widget id SHALL be a stable kebab-case identifier (`dossiq-deadline-alerts`, `dossiq-overdue-cases`, `dossiq-stalled-cases`, `dossiq-task-reminders`) used by both the Nextcloud dashboard registry and the in-app `widgetDefs` map. The title SHALL be returned through `IL10N::t()` so it follows the user locale.
 
@@ -209,7 +203,6 @@ Each of `DeadlineAlertsWidget`, `OverdueCasesWidget`, `StalledCasesWidget`, and 
 
 Each signalering widget SHALL register its frontend bundle via `load()`.
 
-@e2e exclude PHP IWidget::load() bundle registration; covered by PHPUnit and smoke test verifying script tags, not Playwright.
 
 `IWidget::load()` SHALL call `Util::addScript('dossiq', '<widget>-main')` and `Util::addStyle('dossiq', '<widget>-main')` for the widget's compiled Vue bundle. The widget SHALL NOT compute its data payload server-side in PHP — the Vue component fetches data via the Dossiq API after mounting. The PHP class exists solely to register the widget with Nextcloud's dashboard system and load the frontend bundle.
 
@@ -221,7 +214,6 @@ Each signalering widget SHALL register its frontend bundle via `load()`.
 
 All four signalering widgets SHALL be registered at app boot via `Application`.
 
-@e2e exclude NC Application::register() PHP bootstrap; widget picker registration covered by PHPUnit.
 
 `OCA\Dossiq\AppInfo\Application::register()` SHALL register all four signalering widgets with the Nextcloud dashboard container so they appear in the dashboard widget picker. Registration order in `Application` SHALL match the canonical `getOrder()` return values to avoid layout drift between dashboard picker and saved user layouts.
 
@@ -245,7 +237,6 @@ The Dashboard SHALL show, in one table titled "Termijnsignalen" (English source 
 - **GIVEN** an open case with five days of a 56-day term left
 - **WHEN** you open the Dashboard
 - **THEN** the Termijnsignalen table does not list it
-- @e2e exclude the window is one server-side filter on the materialised `termSignalFrom`, held by `tests/vitest/dashboardWorkTables.spec.js`; the e2e seeds one case type with a seven-day term
 
 #### Scenario: Closed cases stay out
 - **GIVEN** a case in a final status whose deadline is past
@@ -323,7 +314,6 @@ nextcloud-vue change.
 The Dashboard SHALL draw, under the case tiles, five signal tiles as library record lists: "Mijn open werk" (the reader's open cases and open tasks, soonest first), "Wachtrij van uw teams" (unclaimed open cases of the reader's own teams, each with Oppakken), "Termijnsignalen" (late cases, then cases in the last quarter of their term), "Taakherinneringen" (the reader's late tasks, then those due within three days) and "Woo-termijnen" (every running Woo request by days to its decision date). The Woo case type SHALL be named by configuration, not in code. A reader in no team SHALL get no team queue rows.
 
 #### Scenario: A handler opens the dashboard
-@e2e exclude manifest configuration over library widgets; covered by tests/vitest/dashboardSignalTiles.spec.js
 - **GIVEN** a handler with open cases, open tasks and a team with unclaimed cases
 - **WHEN** they open the Dashboard
 - **THEN** they see the five tiles with the board's titles

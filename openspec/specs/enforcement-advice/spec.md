@@ -13,7 +13,6 @@ and a side column with the case and inspection, the behaviour, consequence and
 matrix version, and the history.
 
 #### Scenario: The advised intervention heads the page
-@e2e exclude measured against board DqEnforcement by the round 12 pixel check, not an e2e flow
 
 - **GIVEN** an advice whose final intervention is an order subject to a penalty
 - **WHEN** you open it

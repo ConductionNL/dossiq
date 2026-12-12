@@ -44,21 +44,18 @@ For `audience: 'citizen'`, `getContribution()` MUST return `mijnZaken` (`case`) 
 - THEN the manifest lists `mijnZaken`, `berichten` and `verzoeken`, each with a `fields` whitelist
 - AND `verzoeken` reads `case`, scopeField `portalSubject`, filtered on `caseType` in those two case types
 - AND its page starts with `createKlacht`
-- @e2e exclude {the manifest is read only by Portaliq; the 'Mijn gemeente' surface renders in Portaliq; asserted in tests/Unit/Portal/RequestsAreFiledCasesTest.php::testTheRequestsAreTheResidentsBezwaarAndKlachtCases; gap: asserts verzoeken = case, scopeField portalSubject, caseType filter on the two filing types; 'page starts with createKlacht' is in RequestsAreFiledCasesTest::testTheComplaintStartsTheRequestsPage; the fields whitelist of mijnZaken/berichten is not asserted in this method}
 
 #### Scenario: No filing case type, no requests list
 
 - GIVEN no filing case type is set
 - WHEN `getContribution()` runs for `audience: 'citizen'`
 - THEN the manifest declares no `verzoeken` collection and no `verzoeken` page
-- @e2e exclude {manifest shape read only by Portaliq; asserted in tests/Unit/Portal/RequestsAreFiledCasesTest.php::testWithoutAFilingCaseTypeThereIsNoRequestsList}
 
 #### Scenario: Every citizen scopeField and projected field exists on its schema
 
 - GIVEN the citizen collections' schemas in `dossiq_register.json`
 - WHEN each collection's `scopeField` and each `fields` entry is checked against the schema properties
 - THEN every one exists (register-drift pin)
-- @e2e exclude {register-drift pin between manifest and dossiq_register.json; nothing rendered; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryDeclaredFieldExistsOnItsSchema}
 
 ### Requirement: REQ-PORTAL-003 — The inspector audience MUST expose an external field inspector's assigned inspections, scoped by a non-NC-account reference
 
@@ -121,7 +118,6 @@ public entries, and no entry any of them serves SHALL name who wrote it.
 - **THEN** the delivery SHALL be listed with its date
 
 #### Scenario: The contribution carries the same list
-@e2e exclude cross-app; covered by PortalContributionProviderTest asserting the timeline equals `publicEntries()`
 
 - **GIVEN** a case with two public and three internal entries
 - **WHEN** the contribution is built
@@ -141,21 +137,18 @@ reference without a guard.
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
 - **THEN** `againstCaseId` SHALL be guarded against the citizen's own cases
-- @e2e exclude {the guard is enforced inside Portaliq and has no dossiq browser path; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt}
 
 #### Scenario: A citizen replies about their own case
 
 - **GIVEN** the citizen audience's `replyToMessage`
 - **WHEN** it is declared
 - **THEN** `caseId` SHALL be guarded against the citizen's own cases, and the reply SHALL be scoped by who sent it
-- @e2e exclude {same enforcement point; asserted in the same test}
 
 #### Scenario: A citizen complains about their own case
 
 - **GIVEN** the citizen audience's `createKlacht`
 - **WHEN** it is declared
 - **THEN** `againstCaseId` SHALL be guarded against the citizen's own cases and SHALL NOT be required
-- @e2e exclude {the guard is enforced inside Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt}
 
 ### Requirement: What a portal write IS SHALL come from the server (REQ-PC-21)
 
@@ -167,7 +160,6 @@ from the action's `defaults` and SHALL NOT appear in its whitelisted fields.
 - **GIVEN** the citizen audience's `createBezwaar`
 - **WHEN** it is declared
 - **THEN** `kind` SHALL be absent from its fields and present in its defaults
-- @e2e exclude {a manifest shape; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheKindAndDirectionAreStampedNotOffered}
 
 ### Requirement: The inspector submit SHALL accept no case or template (REQ-PC-22)
 
@@ -191,13 +183,11 @@ Every `kind: inbox` collection dossiq contributes SHALL declare `messageFields`,
 - **GIVEN** a `portaalBericht` to a resident with `content`, `sentAt` and an attached file
 - **WHEN** the resident opens their portal inbox
 - **THEN** the message shows its text, its date, unread, and the file as a download
-- @e2e exclude {the resident's inbox is drawn by Portaliq; dossiq only declares the field mapping; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsMessageFields; gap: asserts messageFields (body:content, receivedAt:sentAt, readAt:readByRecipientAt, attachments:attachments) and filesDownload true; showing text/date/unread/download is Portaliq's inbox render, not asserted}
 
 #### Scenario: Every named field reaches portaliq
 - **GIVEN** the inbox collections of every audience
 - **WHEN** each `messageFields` entry is checked against the schema and the `fields` whitelist
 - **THEN** every named field exists on the schema and survives the projection
-- @e2e exclude {manifest/schema consistency check; nothing rendered by dossiq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryMessageFieldIsProjectedAndOnItsSchema}
 
 ### Requirement: REQ-PORTAL-021: A resident MUST open their own case on a page that can withdraw it
 
@@ -208,13 +198,11 @@ The resident contribution SHALL declare `pages`. The page with id `mijnZaken` SH
 - **WHEN** the resident opens the request from "Mijn zaken" on the portal site
 - **THEN** the case page shows the case screen with a withdraw button
 - **AND** after confirming, the case shows as withdrawn
-- @e2e exclude {the resident's case page and withdraw button are Portaliq's citizenCase screen; asserted in tests/Unit/Portal/PortalCasePageTest.php::testMyCasesOpensACaseOnThePageThatCanWithdrawIt; gap: asserts the first page showing mijnZaken carries a citizenCase block; the withdraw button, the confirm and the 'withdrawn' state are Portaliq's case screen}
 
 #### Scenario: The other collections keep their pages
 - **GIVEN** the resident contribution
 - **WHEN** portaliq resolves its pages
 - **THEN** `berichten` and `verzoeken` each have a page with their create action, table and detail, under their own collection id
-- @e2e exclude {page declarations resolved by Portaliq; asserted in tests/Unit/Portal/PortalCasePageTest.php::testEveryCollectionKeepsThePagePortaliqGaveIt}
 
 ### Requirement: REQ-PORTAL-022: Mijn zaken MUST show the status in words
 
@@ -224,7 +212,6 @@ The `mijnZaken` collection SHALL declare `statusLabelField: statusPublicLabel`, 
 - **GIVEN** a resident's Woo request with status Ontvangen
 - **WHEN** the resident opens "Mijn zaken" on the portal site
 - **THEN** the row shows "Ontvangen", not a uuid
-- @e2e exclude {'Mijn zaken' on the portal site is Portaliq's list; asserted in tests/Unit/Portal/PortalCasePageTest.php::testMyCasesShowsTheStatusInWords; gap: asserts statusLabelField statusPublicLabel and that it is projected; the row reading 'Ontvangen' instead of a uuid is Portaliq's render and the statusPublicLabel value is not asserted here}
 
 ### Requirement: Every dossiq portal page names its menu group
 The contribution MUST declare its pages for every audience it serves, and every page MUST carry a `group`: "Mijn
@@ -244,7 +231,6 @@ and from a notice link.
 - **GIVEN** a resident with a dossiq case in the site's "Mijn zaken"
 - **WHEN** they open it
 - **THEN** the case MUST open on its own case page, as the board `Zaak` draws it
-- @e2e exclude {opening from the site's case list is Portaliq navigation (navKeyFor); asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testACaseStillOpensOnItsPage; gap: asserts page mijnZaken is a record page on mijnZaken (heading record, under cases) carrying citizenCase; that it draws as board Zaak is Portaliq's}
 
 ### Requirement: The decision notice says what happened
 When the decision on a Woo request case is published for the first time and a resident follows the case
@@ -260,13 +246,11 @@ republish MUST NOT write a second message. A message that cannot be written MUST
 - **WHEN** the Woo coordinator publishes the decision
 - **THEN** the resident's inbox MUST hold "Het besluit op uw Woo-verzoek is gepubliceerd" with a link to the publication on the site
 - **AND** the inbox MUST NOT also hold "<case> is bijgewerkt" for that publish
-- @e2e exclude {the message is written into Portaliq's register and read in the resident's Portaliq inbox; dossiq's UI never shows it; asserted in tests/Unit/Disclosure/DisclosureDecisionNoticeTest.php::testTheMessageSaysWhatHappenedAndLinksToThePublication; gap: asserts the one portalMessage (Dutch subject, body with /publicatie/<id> link, ruleKey, recordLink, unread); the absence of '<case> is bijgewerkt' is only indirectly pinned by PortalContributionProviderTest::testTheWooDecisionNoticeIsADeclaredKeyNotAChangeRule (asserts notifications == ['dossiq.wooRequest.published'], not that no change rule exists)}
 
 #### Scenario: A republish
 - **GIVEN** a case whose decision is already published
 - **WHEN** the coordinator publishes it again
 - **THEN** no new message MUST be written
-- @e2e exclude {the (absent) second message would be in Portaliq's register/inbox; asserted in tests/Unit/Service/Publication/SourceCollectionReturnTest.php::testOnlyTheFirstPublishTellsTheResident}
 
 ### Requirement: The case page offers bezwaar and klacht for the case on screen
 
@@ -283,21 +267,18 @@ calls to action. A klacht's case reference SHALL NOT be required.
 - **GIVEN** a resident on the page of one of their cases, whose decision was sent less than six weeks ago
 - **WHEN** portaliq lists the actions placed on that case
 - **THEN** "Bezwaar maken" SHALL be listed, placed on `contestedCase`, before "Klacht indienen"
-- @e2e exclude {a declaration; asserted in tests/Unit/Portal/PortalCasePageTest.php::testBezwaarAndKlachtArePlacedOnTheCase}
 
 #### Scenario: The bezwaar closes after its term
 
 - **GIVEN** a case whose decision was sent more than 42 days ago
 - **WHEN** the resident opens its page
 - **THEN** portaliq SHALL show the bezwaar's closing sentence instead of a button
-- @e2e exclude {the window is computed by portaliq; dossiq's declaration is asserted in tests/Unit/Portal/PortalCasePageTest.php::testBezwaarAndKlachtArePlacedOnTheCase}
 
 #### Scenario: A klacht without a case is still accepted
 
 - **GIVEN** the "Klacht indienen" page, which opens no case
 - **WHEN** the resident files a klacht
 - **THEN** the klacht SHALL be accepted without `contestedCase`
-- @e2e exclude {a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryCitizenCreateNamingACaseGuardsIt}
 
 ### Requirement: The case page orders its blocks as the Zaak board
 
@@ -309,7 +290,6 @@ The case page SHALL declare the requests on the case below the steps, as
 - **GIVEN** the resident's case page
 - **WHEN** it is declared
 - **THEN** its blocks SHALL read citizenCase (outcome), steps, tasks, detail, documents, timeline, the calls to action, citizenCase
-- @e2e exclude {a declaration; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheCasePageCarriesTheResidentsOwnCase}
 
 ### Requirement: The case collection publishes the documents a resident may see (REQ-PORTAL-018)
 `mijnZaken` MUST declare `documents: {label: "Stukken", provider: "caseDocuments"}`.
@@ -324,7 +304,6 @@ decision date.
 - **GIVEN** a case with a final decision letter, a final outgoing letter, a draft, an internal note and a neighbour's incoming letter
 - **WHEN** the resident opens the case in the portal
 - **THEN** the decision letter MUST be listed first under Decision and the outgoing letter under Documents, and nothing else from the organisation
-- @e2e exclude {caseDocuments() is a provider answer drawn on Portaliq's case page; asserted in tests/Unit/Portal/PortalCaseDocumentsTest.php::testTheResidentSeesTheDecisionAndWhatWasSentToThem; gap: asserts the provider answers exactly doc-letter, doc-decision, doc-archived with kind decision + decision date; 'decision listed first under Decision' is Portaliq's grouping/order (provider returns the letter first)}
 
 #### Scenario: Nothing is answered without a case
 - **GIVEN** OpenRegister is not available, or the case id is empty
@@ -357,13 +336,11 @@ block MUST carry the label "Wat u nog moet doen", its `cases` block "Lopende zak
 `inbox` block "Nieuwe berichten". Nothing else on the page MUST change.
 
 #### Scenario: Sanne opens her overview in the afternoon
-@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php reads the declaration; the words are portaliq's (GreetingBlock) and the coordinator sees them live
 - **GIVEN** the Zuiddrecht example resident, signed in at 14:00
 - **WHEN** the overview opens
 - **THEN** it reads "Goedemiddag, Sanne", then "Wat u nog moet doen", "Lopende zaken" and "Nieuwe berichten" above their lists
 
 #### Scenario: Only the declaration changes
-@e2e exclude PHPUnit tests/Unit/Portal/PortalCasePageTest.php pins the case page's blocks
 - **GIVEN** the citizen contribution
 - **WHEN** the pages are built
 - **THEN** the case page's blocks are as before, in the same order
@@ -375,7 +352,6 @@ portaliq fills with the messages about the resident's records (board MyOverview,
 Those are the messages that carry a case (REQ-PORTAL-035).
 
 #### Scenario: Sanne's overview ends with what changed on her cases
-@e2e exclude PHPUnit tests/Unit/Portal/PortalContributionProviderTest.php and ResidentStartPointsTest read the declaration; portaliq renders it (tests/zuiddrecht-resident-boards.spec.mjs)
 - **GIVEN** the citizen contribution
 - **WHEN** the overview's blocks are built
 - **THEN** the last block is the "Recent" inbox on `berichten` with `display: recent`, after "Nieuwe berichten"
@@ -391,7 +367,6 @@ or for `lopendeZaken` MUST still win. Without translations (a unit test) the wor
 Dutch.
 
 #### Scenario: Esther reads her overview in English
-@e2e exclude PHPUnit tests/Unit/Portal/PortalPagesTest.php reads the declaration; checked live on the MijnOverheid (voorbeeld) site, signed in as Esther van Dam, in English and in Dutch
 - **GIVEN** the MijnOverheid (voorbeeld) portal, which serves Dutch and English
 - **WHEN** Esther opens her overview with the English language chosen
 - **THEN** it reads "What you still have to do", "What can I arrange", "Open cases", "New messages" and "Recent"
@@ -408,7 +383,6 @@ the case collection is served to.
 - **GIVEN** a resident signed in with DigiD with a dossiq case of type "Melding openbare ruimte"
 - **WHEN** they open the case in the portal
 - **THEN** the case screen MUST show the case instead of "This case cannot be changed from the portal."
-- @e2e exclude {the case screen is Portaliq's citizenCase; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testOneUpdateActionOpensTheCaseForTheResident; gap: asserts exactly one update on case with citizenWrite (caseType,dossiq,caseType), scoped portalSubject; the screen showing the case instead of 'This case cannot be changed' is Portaliq's}
 
 #### Scenario: A resident corrects their description
 - **GIVEN** the same case in status Ontvangen, where the case type opens `description` to `client`
@@ -450,25 +424,21 @@ and assertion.
 - **WHEN** they start "Informatie opvragen (Woo-verzoek)"
 - **THEN** the form MUST show step 1 of 3, "Uw verzoek", with the question, the period and the kinds of document
 - **AND** step 3 MUST list every answer with a link to change the step it came from
-- @e2e exclude {the stepped form is rendered by Portaliq (REQ-SMF-020); asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryWooFieldSitsInExactlyOneStep; gap: asserts the three steps vraag/gegevens/controleren with their titles and the review step; 'step 1 of 3' with the question, period and kinds (testTheWooRequestAsksThePeriodAndDocumentsInTheFirstStep) and the change-step links are Portaliq's form}
 
 #### Scenario: The period and the kinds of document keep their checks
 - **GIVEN** the declared action
 - **WHEN** a resident sends an end date before the start date, a date that does not exist, or a kind of document that is not on the list
 - **THEN** the route MUST refuse the request and name that field
-- @e2e exclude {the request reaches dossiq only as a Portaliq-forwarded POST with a signed assertion; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestAsksThePeriodAndDocumentsInTheFirstStep; gap: asserts DisclosureRequestForm::normalise refuses periodeVan 31-02-2026, periodeTot before periodeVan and an unknown documentSoort, each naming its field; the route's HTTP answer to that refusal is in Controller/PortalRequestControllerTest::testARefusalAnswersItsStatus}
 
 #### Scenario: No form-only required field
 - **GIVEN** the declared action
 - **WHEN** the provider test reads its `fieldConfigs`
 - **THEN** no field MUST carry `required`
-- @e2e exclude {manifest shape read by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testARequiredFieldIsDeclaredWherePortaliqReadsOne}
 
 #### Scenario: Every field has a step
 - **GIVEN** the declared action
 - **WHEN** the provider test compares `fields` with the fields of all steps
 - **THEN** each field MUST appear in exactly one step
-- @e2e exclude {manifest shape read by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testEveryWooFieldSitsInExactlyOneStep}
 
 ### Requirement: A resident starts a Woo request without a dossier (REQ-SWS-002)
 The citizen contribution MUST offer `startWooVerzoekAlgemeen`, posting to the same route as
@@ -479,7 +449,6 @@ The citizen contribution MUST offer `startWooVerzoekAlgemeen`, posting to the sa
 - **GIVEN** a resident with no dossier
 - **WHEN** they send a Woo request through `startWooVerzoekAlgemeen`
 - **THEN** dossiq MUST answer 201 and the case MUST show under the resident's cases without case objects
-- @e2e exclude {the start tile and form are Portaliq's; the case is created by Portaliq's writer; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestHasADoorWithoutADossier; gap: asserts startWooVerzoekAlgemeen is now a plain create on case scoped by portalSubject, same steps, no attachTo/rowField/collectionId; the THEN's '201 from the route' is stale (the door no longer posts to the route) and 'shows under the resident's cases' is Portaliq's}
 
 ### Requirement: A half-filled Woo request can be saved and resumed (REQ-SWS-003)
 Both Woo actions MUST declare `draft` with `retentionDays: 30`. Dossiq MUST NOT receive or store
@@ -490,7 +459,6 @@ anything before the resident sends the request.
 - **WHEN** they choose "Opslaan en later verdergaan" and return the next day
 - **THEN** the form MUST reopen on step 2 with their answers
 - **AND** no case MUST exist for the unsent request
-- @e2e exclude {drafts live in Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestSavesHalfwayAndNamesTheCaseWhenItIsIn; gap: asserts draft (retentionDays:30) on both doors; reopening on step 2 and 'no case exists for the unsent request' are Portaliq's draft store and are not asserted}
 
 ### Requirement: The confirmation names the case and the date (REQ-SWS-004)
 Both Woo actions MUST declare a `confirmation` with a title, a body using `{identifier}` and
@@ -501,7 +469,6 @@ no value MUST be left out.
 - **GIVEN** a request sent and answered with identifier 2026-0003 and deadline 30 October 2026
 - **WHEN** the confirmation shows
 - **THEN** it MUST read "Uw zaaknummer is 2026-0003. U krijgt uiterlijk 30 oktober 2026 antwoord."
-- @e2e exclude {the confirmation is drawn by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheWooRequestSavesHalfwayAndNamesTheCaseWhenItIsIn; gap: asserts the confirmation title and that the body uses (identifier) and (deadlineDay) (not (deadline)); the exact sentence 'Uw zaaknummer is 2026-0003. U krijgt uiterlijk 30 oktober 2026 antwoord.' and dropping a sentence with an empty placeholder are not asserted (Portaliq fills it)}
 
 ### Requirement: A resident starts a Woo request from the portal (REQ-PORTAL-020)
 The citizen contribution, served to `citizen` and `client`, MUST offer the
@@ -524,7 +491,6 @@ from pipelinq alike".
 - **WHEN** they submit "Start een Woo-verzoek" with an onderwerp
 - **THEN** portaliq forwards the action and dossiq answers 201 with the new case
 - **AND** the case MUST show under Mijn zaken with its deadline
-- @e2e exclude {the route takes only Portaliq's signed X-Portal-Subject forward; the dossier page and Mijn zaken are Portaliq's; asserted in tests/Unit/Controller/PortalRequestControllerTest.php::testAValidForwardOpensTheCaseForTheAssertedResident; gap: asserts 201 with (caseId, caseUrl) and the intake called for the asserted subject with origin portal; 'shows under Mijn zaken with its deadline' is Portaliq's}
 
 #### Scenario: A forged request
 - **GIVEN** a request to the route without a valid assertion, or with a subjectRef in the body
@@ -545,7 +511,6 @@ Marking a message read MUST record when the resident read it.
 - **THEN** they MUST see the subject, the text, the date and the attachment
 - **AND** opening the attachment MUST download it
 
-@e2e exclude Rendered by portaliq's inbox, a sibling repo; dossiq's declarations are pinned by tests/Unit/Portal/PortalConversationTest.php and PortalContributionProviderTest.php.
 
 ### Requirement: A reply carries its case without the resident typing it (REQ-PORTAL-006)
 The `berichten` collection MUST declare a reply through `replyToMessage` that
@@ -559,7 +524,6 @@ attachments.
 - **THEN** the reply MUST be stored on that case with the photo attached
 - **AND** the resident MUST NOT have been asked for a case number
 
-@e2e exclude Rendered by portaliq's reply form, a sibling repo; the reply, carry and case choice are pinned by tests/Unit/Portal/PortalConversationTest.php.
 
 ### Requirement: A resident asks a question from the case and finds the answer there (REQ-PORTAL-007)
 The `mijnZaken` detail MUST offer "Ask a question about this case", which
@@ -573,7 +537,6 @@ only the resident's own messages.
 - **THEN** the message MUST be stored on that case
 - **AND** the handler's answer MUST appear under Berichten on the same case page
 
-@e2e exclude Rendered by portaliq's case page, a sibling repo; the question and the caseMessages provider are pinned by tests/Unit/Portal/PortalConversationTest.php and PortalCaseMessagesTest.php.
 
 ### Requirement: The handler sees a resident's message on the case and answers from it (REQ-PORTAL-008)
 A message a resident sends about a case MUST appear on that case's timeline as
@@ -602,13 +565,11 @@ This is a new requirement: today no request reaches the portal.
 - **WHEN** the handler asks for a clarification with summary "Bedoelt u alleen de kap van maart 2026?" and a hersteltermijn of 12 October
 - **THEN** the resident's `vragenAanU` MUST list one open request for that case with that summary and that date
 - **AND** the request MUST NOT expose `rationale`, `requestedBy` or `pauseReason`
-- @e2e exclude {vragenAanU is read and listed only by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheQuestionsToTheResidentAreScopedAndMinimal; gap: asserts vragenAanU on aanvullingsverzoek, scoped portalSubject, projected fields and that rationale/requestedBy/pauseReason are not projected; copying portalSubject onto the request is in Service/AanvullingsverzoekServiceTest::testTheRequestNamesWhoMayReadItInThePortal; the list showing one open request with summary + date is Portaliq's}
 
 #### Scenario: Someone else's request stays invisible
 - **GIVEN** an open request on another resident's case
 - **WHEN** the resident reads `vragenAanU`
 - **THEN** the request MUST NOT be returned
-- @e2e exclude {scope enforcement happens in Portaliq's collection reader; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheQuestionsToTheResidentAreScopedAndMinimal; gap: asserts scopeField portalSubject only; the filtering itself is Portaliq's reader}
 
 ### Requirement: A case says who must act (REQ-SRPD-002)
 The case schema MUST carry `portalTurn`, a calculation that is `applicant` when
@@ -623,19 +584,16 @@ collection MUST declare `turnField: 'portalTurn'`, `dueField: 'deadline'` and va
 - **GIVEN** a running case with an open aanvullingsverzoek
 - **WHEN** the resident's overview lists the case
 - **THEN** the case card MUST read "Wacht op u"
-- @e2e exclude {the case card is drawn by Portaliq; dossiq UI does not show portalTurn; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseCardSaysWhoIsAtTurnAndWhereTheCaseStands; gap: asserts turnField portalTurn and valueLabels applicant->'Wacht op u'; the portalTurn calculation (applicant when an aanvullingsverzoek is open) is asserted by no unit test}
 
 #### Scenario: The card reads one declared field
 - **GIVEN** the `mijnZaken` collection
 - **WHEN** portaliq normalises the manifest
 - **THEN** `turnField` MUST be `portalTurn` and `portalTurn` MUST be a projected field
-- @e2e exclude {manifest shape normalised by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseCardSaysWhoIsAtTurnAndWhereTheCaseStands}
 
 #### Scenario: The case waits on the organisation
 - **GIVEN** a running case in a status whose `waitingOn` is `us` and no open request
 - **WHEN** the overview lists it
 - **THEN** the card MUST read "In behandeling"
-- @e2e exclude {the case card is drawn by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheCaseCardSaysWhoIsAtTurnAndWhereTheCaseStands; gap: asserts valueLabels us/thirdParty->'In behandeling'; the calculation giving 'us' (and empty on an ended case) is asserted by no unit test}
 
 ### Requirement: A case hands the portal its steps (REQ-SRPD-003)
 The provider MUST answer `caseSteps(caseId)` with the case type's statuses in `order`, folded
@@ -649,7 +607,6 @@ The steps MUST come from the case type and never from the page. This is a new re
 - **GIVEN** a case of the seeded Woo type in status "Zoeken documenten"
 - **WHEN** portaliq asks `caseSteps` for it
 - **THEN** the answer MUST hold five steps: Ontvangen (done), In behandeling (current), Besluit, Besluit genomen and Afgerond (todo), Afgerond being the closing status's public label as boards rijkshuisstijl/PtOverview, kvk/PtOverview and zuiddrecht/PtCaseTypeDisplay draw it (its status name stays Afgehandeld)
-- @e2e exclude {caseSteps() is a provider answer drawn by Portaliq ('Waar staat uw aanvraag?'); asserted in tests/Unit/Portal/CaseStepsTest.php::testTheSeededWooTypeFoldsToFiveSteps; gap: uses a synthetic fixture whose last label is 'Afgehandeld', not the seeded type; the shipped 81-woo-verzoek fold is in ShippedCaseTypePublicStepsTest::testEveryShippedCaseTypeFoldsToItsPublicSequence but reads 'Received...Completed', not 'Afgerond' - the THEN's labels look stale; current/done for 'Zoeken documenten' on the seeded type is not asserted}
 
 #### Scenario: Another resident's case
 - **GIVEN** a case id that is not in the resident's `mijnZaken`
@@ -665,7 +622,6 @@ internal team name MUST never reach the portal. This is a new requirement.
 - **GIVEN** a case handled by a team that declares no public name
 - **WHEN** the resident opens the case
 - **THEN** "Behandeld door" MUST NOT be shown
-- @e2e exclude {'Behandeld door' is a label on Portaliq's case page; dossiq UI does not show assignedGroupPublicName; asserted in tests/Unit/Settings/RegisterSchemaGroupFieldsTest.php::testThePublicNameIsReadThroughTheRoleBoundToTheGroup; gap: asserts the assignedGroupPublicName calculation reads only @ref.team.publicName through the ncGroupId lookup; an absent publicName evaluating to empty is not evaluated, and hiding 'Behandeld door' is Portaliq's}
 
 ### Requirement: A case names the organisation that handles it in public words
 The case schema MUST carry `organisationPublicName`, a plain string naming the organisation
@@ -704,25 +660,21 @@ withdrawal.
 - **WHEN** the menu is built
 - **THEN** "Zaken" and "Berichten" MUST each appear once
 - **AND** no dossiq page MUST appear as a menu entry
-- @e2e exclude {the site menu is Portaliq's; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheResidentPagesShareOneGroupAndDoNotRepeatTheSiteSections; gap: asserts every resident page declares menu:false; 'Zaken' and 'Berichten' appearing once is Portaliq's menu build}
 
 #### Scenario: No placeholder block names
 - **GIVEN** the declared resident pages
 - **WHEN** portaliq normalises them
 - **THEN** no block MUST be dropped as an unknown type
-- @e2e exclude {normalisation happens in Portaliq; asserted in tests/Unit/Portal/PortalCasePageTest.php::testEveryBlockResolvesWithinTheContribution; gap: asserts every block resolves to a declared collection/action/page and the case page's exact type list (testTheCasePageCarriesTheResidentsOwnCase); no test checks the block types against Portaliq's site-mijn-omgeving-components vocabulary}
 
 #### Scenario: Only this case's question
 - **GIVEN** a resident with open questions on cases 2026-0003 and 2026-0004
 - **WHEN** case 2026-0003 is open on the case page
 - **THEN** the tasks block MUST list only the question on 2026-0003
-- @e2e exclude {the case page is Portaliq's; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheCasePageAsksOnlyAboutTheCaseOnScreen; gap: asserts the case page's tasks block on vragenAanU with recordField case; listing only 2026-0003's question is Portaliq's filter}
 
 #### Scenario: A case opens on its page
 - **GIVEN** the resident's case 2026-0003 in portaliq's case list
 - **WHEN** they open it
 - **THEN** the page `mijnZaken` MUST open with the open question first, the steps, "Documenten", "Wat er is gebeurd", "In het kort" and "Verzoek intrekken"
-- @e2e exclude {the case page is Portaliq's; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheCasePageCarriesTheResidentsOwnCase; gap: asserts blocks citizenCase(outcome), steps, tasks, detail, documents, timeline, cta, citizenCase - the open question is no longer first, so the THEN's order ('open question first ... In het kort ... Verzoek intrekken') is stale vs 'The facts come before the documents'}
 
 ### Requirement: Dossiq offers its start points to the signed-out home (REQ-SRPD-006)
 Each action a resident may start without a dossier, `startWooVerzoekAlgemeen`,
@@ -735,7 +687,6 @@ sign in before the form opens.
 - **GIVEN** a site page with the start points widget and dossiq installed
 - **WHEN** a signed-out visitor opens it
 - **THEN** it MUST list "Informatie opvragen (Woo-verzoek)", "Bezwaar maken" and "Klacht indienen" with their summaries
-- @e2e exclude {the start points widget renders on a Portaliq site page; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheStartPointsCarryTheirOwnSentence; gap: asserts bezwaar/klacht labels, a <=200-char summary and audiences [citizen, client]; the Woo start's label/summary is in testTheWooRequestHasADoorWithoutADossier; the widget listing and the sign-in prompt are Portaliq's}
 
 ### Requirement: REQ-PORTAL-030: The citizen contribution MUST offer the resident's permits as products tagged with their theme
 
@@ -745,7 +696,6 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 - **WHEN** a "Parkeervergunning bewoners" case of resident S gets a granted decision effective 1 January 2026 until 31 December 2026
 - **THEN** a permit for S exists with theme `parkeren`, title "Bewonersvergunning binnenstad", the licence plate from the case and those dates
 - **AND** dossiq's citizen contribution for S lists it in `mijnVergunningen` with `kind: products`
-- @e2e exclude cross-app render belongs to portaliq's ThemeOverview e2e; the contribution and the issuing are covered by PHPUnit
 
 #### Scenario: a revoked permit leaves the list
 - **WHEN** a later decision on that case revokes the permit
@@ -755,18 +705,15 @@ Dossiq MUST record a `permit` for the resident when a case whose case type decla
 #### Scenario: the resident asks for a new licence plate
 - **WHEN** resident S submits "Kenteken wijzigen" with plate GZ-123-X on her permit
 - **THEN** a change case is opened with the permit and the new plate, and the permit's plate is unchanged until that case is decided
-- @e2e exclude cross-app write path; covered by PHPUnit and portaliq's action e2e
 
 #### Scenario: another resident's permit
 - **WHEN** resident T reads `mijnVergunningen`
 - **THEN** S's permit is not returned
-- @e2e exclude scope check; covered by PHPUnit
 
 #### Scenario: the permit card writes the plate and the visitor hours as the board
 - **GIVEN** resident S holds a resident permit with plate `GZ482K` and a visitor permit with `bezoekersurenOver` 26
 - **WHEN** portaliq draws them on the theme page Parkeren
 - **THEN** `mijnVergunningen` declares `kenteken` with `format: nl-licence-plate` and `bezoekersurenOver` as a meta field with the template "Nog {value} bezoekersuren over", so the cards read "Kenteken GZ-482-K" and "Nog 26 bezoekersuren over" as board ThemeOverview draws them
-- @e2e exclude declaration; pinned by `CitizenManifestPermitTest::testThePermitCardWritesThePlateAndTheHoursLeftAsTheBoard`, the rendering is portaliq's
 
 ### Requirement: The Woo request form asks dates as dates and the requester as a choice (REQ-WDI-004)
 
@@ -776,7 +723,6 @@ Both Woo request actions (`startWooVerzoek`, `startWooVerzoekAlgemeen`) SHALL de
 - GIVEN a resident opens the Woo request from the overview tile or from a dossier
 - WHEN she reaches the period step
 - THEN the two dates are asked as dates
-- @e2e exclude pinned by `PortalContributionProviderTest::testTheWooRequestAsksDatesAsDatesAndTheRequesterAsAChoice`; the rendering is portaliq's
 
 ### Requirement: The Woo request starts from the signed-in resident's name and e-mail address
 
@@ -786,7 +732,6 @@ Both Woo request actions MUST declare `prefill: name` on `verzoekerNaam` and `pr
 - GIVEN Henk Bakker is signed in to the portal
 - WHEN he reaches "Uw gegevens" in the Woo request
 - THEN his name and e-mail address are already filled in
-- @e2e exclude pinned by `PortalContributionProviderTest::testTheWooRequestPrefillsTheRequesterFromTheProfile`; the filling itself is portaliq's and pinned there
 
 ### Requirement: A case records the day its decision was sent (REQ-CAP-001)
 
@@ -814,20 +759,17 @@ The citizen manifest SHALL declare an endpoint action `beantwoordVraag` on the c
 - e2e: `tests/e2e/woo-dossier-shared-with-the-requester.spec.ts` "the requester answers the clarification question"
 
 #### Scenario: The answer brings a file
-<!-- @e2e exclude Multipart through portaliq's live forward; proven by PortalWooAnswerTest::testTheAttachmentsAreFiledOnTheCase (file stored on the case) and portaliq's PortalRowActionControllerTest::testDeclaredFilesAreForwardedWithTheBody. Live pass: the e2e above with a file added. -->
 - **GIVEN** the same open request
 - **WHEN** the requester adds `speeltuinen.pdf` under "Bestanden toevoegen" and sends the answer
 - **THEN** `speeltuinen.pdf` is stored in the case's folder and shows among the case's incoming documents
 - **AND** the handler's notification names the documents with the answer
 
 #### Scenario: Somebody else's question is not answerable
-<!-- @e2e exclude Fail-closed scope check at the portal seam; proven by PortalWooAnswerTest::testAnotherSubjectsRequestIsRefused, which asserts 404 and zero writes. -->
 - **GIVEN** an open request whose `portalSubject` is not the caller's
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing on the request or the case changes
 
 #### Scenario: An answered request is not answered twice
-<!-- @e2e exclude State guard; proven by PortalWooAnswerTest::testAClosedRequestIsRefused. -->
 - **GIVEN** a request the handler closed as complete
 - **WHEN** `beantwoordVraag` names it
 - **THEN** the answer is 404 and nothing is written
@@ -859,7 +801,6 @@ The Woo case type takes part by its configuration alone: its `extensionPeriod` i
 - **AND** `legalDecisionDate` is the date part of the case deadline
 
 #### Scenario: Another case type tells its own period
-<!-- @e2e exclude Text projection; proven by ApplicantTermNoteTest::testThePeriodIsToldInWords, which runs the periods case types ship (P14D, P42D, P1M) and the unreadable ones. -->
 - **GIVEN** a case of a type whose `extensionPeriod` is `P42D`, extended once with the reason "Het advies is nog niet binnen."
 - **WHEN** the case is saved
 - **THEN** `termNote` reads "Wij hebben de termijn met zes weken verlengd. De reden: Het advies is nog niet binnen."
@@ -881,7 +822,6 @@ When `wooPublicationStatus` becomes `published`, dossiq SHALL write `resultLink`
 - e2e: `tests/e2e/woo-dossier-shared-with-the-requester.spec.ts` "the link appears after publishing"
 
 #### Scenario: The link goes with a withdrawn publication
-<!-- @e2e exclude State projection; proven by WooPortalResultLinkTest::testWithdrawingClearsTheLink. -->
 - **GIVEN** a published Woo case with a `resultLink`
 - **WHEN** the publication is withdrawn
 - **THEN** `resultLink` is empty
@@ -891,14 +831,12 @@ When `wooPublicationStatus` becomes `published`, dossiq SHALL write `resultLink`
 An `aanvullingsverzoek` SHALL accept the kind `verduidelijking` on a case of the Woo case type only. It SHALL carry one `summary` (the question) and no `missingItems`. `recordAnswer()` on it SHALL accept an empty `received` list with `complete` true once an answer is stored. The question the requester reads SHALL be the `summary` as written. The Woo legal ground the handler names (Woo art. 4.1 lid 5) SHALL stay at the desk.
 
 #### Scenario: A clarification is asked on a Woo case
-<!-- @e2e exclude Schema and service contract; proven by WooClarificationTest::testAClarificationHasNoItems and ::testItClosesOnceAnswered. -->
 - **GIVEN** a Woo case in the status Ontvangst
 - **WHEN** the handler asks "Over welke speeltuinen en welke jaren gaat uw verzoek?" as a `verduidelijking`
 - **THEN** the request is open with that question and no items
 - **AND** the term of the case stands still
 
 #### Scenario: A clarification is refused on another case type
-<!-- @e2e exclude Validation; proven by WooClarificationTest::testOnlyAWooCaseTakesAClarification. -->
 - **GIVEN** a case of the type Omgevingsvergunning
 - **WHEN** a request of kind `verduidelijking` is created on it
 - **THEN** it is refused and nothing is stored
@@ -908,7 +846,6 @@ An `aanvullingsverzoek` SHALL accept the kind `verduidelijking` on a case of the
 No collection, field or document the citizen manifest offers SHALL carry a Woo document assessment, the search plan or corpus of the request, a redaction proposal, the name of a reviewer, or a document whose status is not `final` or `archived`. The rule of `PortalCaseDocuments` SHALL hold for the Woo case type without exception.
 
 #### Scenario: Assessments stay at the desk
-<!-- @e2e exclude Negative projection; proven by WooRequesterSeesNoDeskWorkTest, which walks every collection and field the citizen manifest declares and fails on any Woo assessment, corpus or reviewer key. -->
 - **GIVEN** a Woo case with 40 assessed documents, 12 of them withheld
 - **WHEN** the requester opens the case in Mijn zaken
 - **THEN** no assessment, ground, reviewer or unpublished document is in any answer to the portal
@@ -930,7 +867,6 @@ count of open proposals, as board PtReviewProposal draws it.
 - **GIVEN** the same resident
 - **WHEN** a proposal names the field `status`
 - **THEN** portaliq MUST refuse it, because `status` is not in the `proposable` list
-- @e2e exclude {the proposal is submitted and refused inside Portaliq; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAResidentMayProposeOnlyWhatTheySupplied; gap: asserts proposable is exactly [title, description] and excludes status; the refusal itself is Portaliq's}
 
 ### Requirement: The case collection reaches the audiences a portal login carries (REQ-PORTAL-009)
 The portal contribution MUST serve the case collection `mijnZaken` to the
@@ -960,13 +896,11 @@ date, so `endDate` cannot be the marker.
 - **GIVEN** a resident with one running case and one case on a final status
 - **WHEN** they open "My cases" in the portal
 - **THEN** the running case MUST be under Open and the ended case under Closed
-- @e2e exclude {'My cases' is Portaliq's list; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseCollectionIsACasesCollection; gap: asserts kind cases, closedField isFinalStatus (projected, boolean on the schema); the Open/Closed split is Portaliq's}
 
 #### Scenario: A withdrawn case is listed as closed
 - **GIVEN** a resident who withdrew a Woo request in the portal, so it sits on the case type's withdrawal status without an end date
 - **WHEN** they open "My cases" in the portal
 - **THEN** the withdrawn request MUST be under Closed
-- @e2e exclude {'My cases' is Portaliq's list; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testAWithdrawnWooRequestIsListedAsClosed}
 
 ### Requirement: A company's case carries the branch it was filed for (REQ-PORTAL-011)
 A case opened from a portal write MUST carry the branch number the portal
@@ -1000,14 +934,12 @@ request form for (portaliq `operate-show-per-case-type`, portaliq#907).
 - **GIVEN** a dossiq case type "Melding openbare ruimte" that no portal request form names
 - **WHEN** a portal administrator opens the case types of their portal
 - **THEN** "Melding openbare ruimte" MUST be listed under its title, and hiding it MUST keep its cases off "My cases" in that portal
-- @e2e exclude {the portal administrator's case type list is Portaliq's admin; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseCollectionIsACasesCollection; gap: asserts caseTypeField caseType and caseTypeSource (dossiq, caseType, title); listing/hiding in the portal admin is Portaliq's}
 
 ### Requirement: A repeated portal submission returns the first one's answer (REQ-PSM-001)
 
 A portal action endpoint that creates a record SHALL read the `Idempotency-Key` header portaliq relays, and SHALL treat a value that is not 16 to 128 characters of `A-Z`, `a-z`, `0-9`, `_` and `-` as no key. With a key, the endpoint SHALL keep it per action and per resident (the verified `sub`, never the body). A send whose key belongs to a send that made a record SHALL answer that send's status and body and SHALL make nothing; a send whose key belongs to a send that is still being made SHALL answer 409 `{error: submission_processing}` and SHALL make nothing; a send that was refused SHALL let its key go. The same key from another resident or for another action SHALL be a key of its own. Without a key every send SHALL be a first send.
 
 #### Scenario: The resident sends again after a slow answer
-<!-- @e2e exclude The resend needs a forward that times out; pinned by PortalWooRequestSubmissionKeyTest::testASecondSendWithTheSameKeyGetsTheFirstCase. Live check: task 3.1. -->
 
 - **GIVEN** a Woo request sent with key K that made case 2026-0115
 - **WHEN** the resident sends the same answers again with key K
@@ -1021,7 +953,6 @@ A portal action endpoint that creates a record SHALL read the `Idempotency-Key` 
 - **THEN** it answers 409 `submission_processing` and makes nothing
 
 #### Scenario: A refused send can be corrected
-<!-- @e2e exclude Pinned by PortalWooRequestSubmissionKeyTest::testARefusedSendLetsTheKeyGo. -->
 
 - **GIVEN** a send with key K refused for an empty subject
 - **WHEN** the resident fills in the subject and sends again with key K
@@ -1036,7 +967,6 @@ The `mijnZaken` collection SHALL declare `outcome` with `labelField` `resultPubl
 - **GIVEN** a resident's case on a final status with `resultPublicLabel` "Vergunning verleend" and an explanation in `resultPublicDescription`
 - **WHEN** the resident opens the case page
 - **THEN** the page shows "Uitkomst" with "Vergunning verleend" and the explanation above the status steps
-- @e2e exclude {the case page is Portaliq's; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheCaseNamesItsOutcomeFields; gap: asserts outcome (resultPublicLabel, resultPublicDescription), both projected; 'Uitkomst' above the steps is Portaliq's render}
 
 ### Requirement: The case page MUST place the outcome above its steps
 
@@ -1047,20 +977,17 @@ The resident's case page SHALL mount portaliq's case screen with `display: outco
 - **GIVEN** Sanne de Vries's Woo request "Verlichting fietspad Lindelaan" on its final status with `resultPublicLabel` "Deels openbaar gemaakt"
 - **WHEN** she opens it from Mijn zaken, Afgerond
 - **THEN** "Uitkomst", "Deels openbaar gemaakt" and the explanation show above "Waar staat uw aanvraag?"
-- @e2e exclude {the case page is Portaliq's; asserted in tests/Unit/Portal/PortalCasePageTest.php::testTheOutcomeSitsAboveTheSteps; gap: asserts the citizenCase display:outcome block directly above steps; the Zuiddrecht seed's resultPublicLabel 'Deels openbaar gemaakt' is not asserted}
 
 ### Requirement: A case read under a mandate shows its steps and documents (REQ-PORTAL-023)
 
 The `caseSteps` and `caseDocuments` provider methods SHALL read the case and its documents as the system and without RBAC or multitenancy, so the answer does not depend on who is signed in. Portaliq proves the case is the reader's, or one they hold a mandate for, before it asks.
 
 #### Scenario: A mandated reader sees where the case stands
-@e2e exclude a mandate needs two portal accounts on a shared instance; covered by PortalCaseStepsTest
 - **GIVEN** Linda, signed in as herself, holds a mandate from Henk
 - **WHEN** she opens Henk's case on the portal
 - **THEN** "Waar staat uw aanvraag?" lists the case type's public steps, with the current one marked
 
 #### Scenario: A mandated reader sees the published documents
-@e2e exclude covered by PortalCaseDocumentsTest
 - **GIVEN** the same mandate and a final outgoing letter on the case
 - **WHEN** Linda opens the case
 - **THEN** the letter is listed under Documenten
@@ -1078,26 +1005,22 @@ label>}` per such page; the first of those tiles SHALL carry `groupHeading: Wat 
 The rule SHALL read the declaration only; no code names a procedure.
 
 #### Scenario: A resident without a dossier finds the Woo request
-@e2e exclude dossiq declares the contribution only; the page renders in portaliq, whose tests/e2e/woo-journey.spec.ts walks it. Asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
 - **GIVEN** the citizen or client contribution
 - **WHEN** portaliq gathers its start tiles (the first page with an `action` block on the action)
 - **THEN** `startWooVerzoekAlgemeen` SHALL have the page `startWooVerzoekAlgemeen`, holding only that action
 - **AND** the overview SHALL show a tile "Woo-verzoek indienen" to that page under "Wat kan ik regelen", after "Wat u nog moet doen", as board MyOverview draws it
 
 #### Scenario: What is about one case stays on the case page
-@e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
 - **GIVEN** `createBezwaar`, `createKlacht` (each with `recordField`), `startWooVerzoek` (`attachTo`) and `changePermitPlate` (`rowField`)
 - **WHEN** the resident pages are declared
 - **THEN** none of them SHALL get a page of its own
 
 #### Scenario: An action a page already offers gets no second page
-@e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php.
 - **GIVEN** a start point that already starts the `verzoeken` page
 - **WHEN** the resident pages are declared
 - **THEN** it SHALL get no page of its own and no tile on the overview
 
 #### Scenario: A start tile draws its icon
-@e2e exclude A declaration rule over the manifest, asserted in tests/Unit/Portal/ResidentStartPointsTest.php and PortalStartsTest.php; drawn by portaliq (tests/tiles-heading.spec.mjs).
 - **GIVEN** a start action that carries `icon` or `iconPath`, from the case type's `portalStart` or, for the general Woo request, the board's page-with-a-pen
 - **WHEN** the overview's tiles are declared
 - **THEN** its tile under "Wat kan ik regelen" SHALL carry that `icon` or `iconPath`, as board zuiddrecht/MyOverview draws an icon before each label
@@ -1132,7 +1055,6 @@ fail portaliq's request.
 - **WHEN** dossiq writes the case
 - **THEN** the case holds `communicationChannel: zgw-api` and `communicationChannelSource` holds the URL
 - **AND** reading the zaak back answers with that same URL
-- @e2e exclude ZGW API boundary, covered by PHPUnit `ZgwCommunicationChannelBoundaryTest` and `CommunicationChannelTest`
 
 #### Scenario: Stored values are converted once
 
@@ -1151,7 +1073,6 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **WHEN** its acknowledgement of receipt is sent
 - **THEN** a letter PDF of the acknowledgement is filed on the case and the handler has an open task "Print and post: <subject>" on the case
 - **AND** the case's outbound communications record the acknowledgement as sent through `post` with that task's id
-- @e2e exclude transport wiring, covered by PHPUnit `PaperPostChannelTest` and `RequesterNoticeSenderPaperPostTest`
 
 #### Scenario: Without Filinq the notice still reaches the requester
 
@@ -1159,7 +1080,6 @@ When a requester notice is sent for a case whose `communicationChannel` is `post
 - **WHEN** the acknowledgement is sent
 - **THEN** the `post` channel is recorded as tried with reason code `paper-post-no-letter`
 - **AND** the acknowledgement goes out through the next channel that takes it
-- @e2e exclude transport wiring, covered by PHPUnit `RequesterNoticeSenderPaperPostTest`
 
 ### Requirement: A resident pays the fee of the case they filed through dossiq's pay action (REQ-PFP-001)
 
@@ -1171,14 +1091,12 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - WHEN portaliq forwards `payFee` for `subject-ref-anna` with reference `2026-0042` and amount `25.00` EUR
 - THEN shillinq is asked to raise a `leges` request of 25.00 EUR on that case
 - AND the answer carries shillinq's checkout address and payment intent id
-- @e2e exclude {payFee is a Portaliq-forwarded endpoint action under a signed assertion; checkout is Shillinq's; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testTheResidentsOwnCaseGetsALegesRequestAndItsCheckout}
 
 #### Scenario: the resident comes back to the portal page after paying
 
 - GIVEN portaliq forwards `payFee` with the `returnUrl` of the portal request page on this instance
 - WHEN shillinq is asked to raise the request
 - THEN the request carries that `returnUrl`, so the payment provider sends the resident back to that page (shillinq REQ-RPL-008)
-- @e2e exclude {server-to-server forward; the return page is Portaliq's; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testThePortalsReturnAddressIsPassedOn}
 
 #### Scenario: someone else's case is not found
 
@@ -1192,21 +1110,18 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - GIVEN the case's payment state is `paid`
 - WHEN the resident asks to pay
 - THEN the answer is 409 `nothing_to_pay` and nothing is raised
-- @e2e exclude {Portaliq-forwarded endpoint; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testAPaidCaseHasNothingToPay; gap: asserts 409 and nothing raised; the body (error: nothing_to_pay) is asserted in PortalFeePaymentTest::testAWaivedCaseHasNothingToPay}
 
 #### Scenario: without the finance app nobody is sent to pay
 
 - GIVEN shillinq is not installed, refuses dossiq the `payment.request` action, or returns no checkout link
 - WHEN the resident asks to pay
 - THEN the answer is 503 `payment_unavailable`
-- @e2e exclude {Portaliq-forwarded endpoint; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testWithoutTheFinanceAppTheFeeIsUnavailable; gap: asserts 503 payment_unavailable without the leaf; the grant refusal and missing checkout link are testAnAppWithoutTheGrantIsUnavailable / testARequestWithoutACheckoutLinkIsUnavailable (status only)}
 
 #### Scenario: a session below substantial is refused
 
 - GIVEN a portal session at trust `low`
 - WHEN it forwards `payFee`
 - THEN the answer is 403 and nothing is read or raised
-- @e2e exclude {the trust level comes from Portaliq's signed assertion; asserted in tests/Unit/Service/Money/PortalFeePaymentTest.php::testASessionBelowSubstantialIsRefusedBeforeAnythingIsRead}
 
 ### Requirement: The portal reads the live payment state of the resident's own case (REQ-PFP-002)
 
@@ -1218,28 +1133,24 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - AND shillinq has captured the payment
 - WHEN portaliq asks `feeStatus` for `subject-ref-anna` with reference `2026-0042`
 - THEN the answer is 200 with `paymentState` `paid`
-- @e2e exclude {Portaliq-forwarded endpoint; live state is Shillinq's; asserted in tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testTheOwnCaseAnswersTheLiveStateFromShillinq}
 
 #### Scenario: an unreadable ledger is not "nothing owed"
 
 - GIVEN shillinq is not installed or its leaf fails
 - WHEN portaliq asks `feeStatus`
 - THEN the answer is 200 with `paymentState` `stale`
-- @e2e exclude {Portaliq-forwarded endpoint; asserted in tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testAnUnreadableLedgerIsAnsweredAsStaleNotAsNothingOwed; gap: stateOf() is mocked to answer stale; that CasePaymentReader answers stale without Shillinq or on a failing leaf is in Service/Money/CasePaymentReaderTest::testWithoutShillinqTheStateIsStaleAndNotNotRequired and CasePaymentReaderLeafTest::testALeafThatThrowsIsLoggedWithTheCaseAndReadsAsStale}
 
 #### Scenario: someone else's case is not found
 
 - GIVEN case 2026-0042 belongs to another subject
 - WHEN `subject-ref-anna` asks `feeStatus` for reference `2026-0042`
 - THEN the answer is 404 and shillinq is not asked
-- @e2e exclude {Portaliq-forwarded endpoint; asserted in tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testSomeoneElsesCaseIsNotFoundAndNothingIsRead}
 
 #### Scenario: a session below substantial is refused
 
 - GIVEN a portal session at trust `low`
 - WHEN it asks `feeStatus`
 - THEN the answer is 403 and nothing is read
-- @e2e exclude {the trust level comes from Portaliq's signed assertion; asserted in tests/Unit/Service/Money/PortalFeePaymentStatusTest.php::testASessionBelowSubstantialIsRefusedBeforeAnyRead}
 
 ### Requirement: The case page lists the open requests of that case (REQ-PCN-001)
 
@@ -1251,7 +1162,6 @@ page can list that case's open requests above its status steps.
 - GIVEN a case with an open request for completion for the resident
 - WHEN the resident opens that case in the portal
 - THEN the portal reads `vragenAanU` and lists the request, because its `case` holds the case's id
-- @e2e exclude {the case page is Portaliq's; asserted in tests/Unit/Portal/CitizenManifestGoldenTest.php::testTheDeclarationsAreUnchanged; gap: vragenAanU caseField: case is pinned only by the golden snapshot tests/Unit/golden/citizen-manifest.json, no named assertion; listing the request on the case page is Portaliq's}
 
 ### Requirement: The case carries the planned decision date (REQ-PCN-002)
 
@@ -1263,13 +1173,11 @@ handler planned no end date. `mijnZaken` MUST project it.
 - GIVEN a case whose `plannedEndDate` is `2026-12-15T00:00:00+01:00`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is `2026-12-15`
-- @e2e exclude {plannedDecisionDate is a save-time field read only by Portaliq; dossiq's UI does not show it; asserted in tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testThePlannedEndDateBecomesThePlannedDecisionDate}
 
 #### Scenario: No end date is planned
 - GIVEN a case without a `plannedEndDate` that carries a `plannedDecisionDate`
 - WHEN the case is saved
 - THEN `plannedDecisionDate` is cleared
-- @e2e exclude {save-time field read only by Portaliq; asserted in tests/Unit/Listener/ApplicantTermNoteListenerTest.php::testNoPlannedEndDateClearsThePlannedDecisionDate; gap: clears it for an unreadable plannedEndDate ('binnenkort'); the THEN's case with NO plannedEndDate at all is not run}
 
 ### Requirement: A case type may name the action at each status (REQ-PCN-003)
 
@@ -1281,7 +1189,6 @@ or `action`. A case type that declares none offers no button at any step.
 - GIVEN a case type with `portalStatusActions` naming a `task` at its current status
 - WHEN the resident opens a case of that type in the portal
 - THEN the portal shows a button with that label at the current step
-- @e2e exclude {the button is on Portaliq's case page; dossiq's editor has no portalStatusActions field; asserted in tests/Unit/Settings/ZuiddrechtOmgevingsvergunningStatusActionsTest.php::testTheCaseTypeDeclaresTheButtonInThePortalsShape; gap: asserts a shipped case type declares portalStatusActions (label, kind task, target); keying at 'In behandeling' is testTheRoleKeysTheButtonAtInBehandeling; the button itself is Portaliq's}
 
 ### Requirement: A co-applicant reads the cases shared with them (REQ-PORTAL-031)
 
@@ -1335,14 +1242,12 @@ When a case is received (created outside draft, or a draft sent) carrying `coApp
 - GIVEN the case already carries that role row
 - WHEN the receipt is heard again
 - THEN no second row is written
-- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testASeatThatExistsIsNotWrittenAgain`
 
 #### Scenario: a case type without a co-applicant role seats nobody
 
 - GIVEN no role type of generic role `co_initiator` for the case type or the instance
 - WHEN a case naming a co-applicant is received
 - THEN no role row is written and the case is stored as received
-- @e2e exclude covered by PHPUnit `CoApplicantSeatTest::testWithoutACoApplicantRoleTypeNobodyIsSeated`
 
 ### Requirement: A message goes round trip between the handler and the resident (REQ-PORTAL-RT-01)
 
@@ -1377,7 +1282,6 @@ save MUST go on as written.
 - GIVEN a case type without a status named or with role `ingetrokken`
 - WHEN it is saved with `portalStatusActions: {"ingetrokken": {...}}`
 - THEN it is stored as written
-- @e2e exclude covered by PHPUnit `StatusActionKeysTest`
 
 ### Requirement: A request names its task type and its day (REQ-PCSB-002)
 
@@ -1389,7 +1293,6 @@ names the day the answer is asked by.
 - GIVEN a case in progress with an open request for completion of kind `aanvulling`
 - WHEN the portal draws the step's `task` button with target `aanvulling`
 - THEN the button opens that request
-- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheQuestionsToTheResidentAreScopedAndMinimal
 
 ### Requirement: A case type declares a joint filing only with a co-applicant role type (REQ-PORTAL-033)
 
@@ -1432,35 +1335,30 @@ The citizen contribution MUST offer one create action per current case type that
 - GIVEN no case type declares `portalJointFiling`
 - WHEN portaliq reads Dossiq's citizen contribution
 - THEN no action declares `namedResident` and no action id starts with `startJointCase`
-- @e2e exclude covered by PHPUnit `JointFilingActionTest::testNoActionIsOfferedWhenNoCaseTypeDeclaresIt`
 
 #### Scenario: the regulier case type offers "Samen een vergunning aanvragen"
 
 - GIVEN the current regulier case type (identifier `omgevingsvergunning-regulier`) declares `portalJointFiling` label "Samen een vergunning aanvragen", and its superseded and draft versions declare it too
 - WHEN portaliq reads Dossiq's citizen contribution
 - THEN it carries one create action `startJointCaseOmgevingsvergunningRegulier` at trust `substantial`, with `defaults.caseType` the current version, and `namedResident` over `coApplicantBsn`, `coApplicantSubject` and `coApplicantName`
-- @e2e exclude covered by PHPUnit `JointFilingActionTest::testADeclaringCaseTypeOffersOneJointCreate` and `JointFilingDeclarationsTest::testTheCurrentDeclaringCaseTypeIsOfferedOnce`; the live filing is task T05
 
 #### Scenario: the co-applicant's subject is never a client field
 
 - GIVEN that action
 - WHEN its fields are read
 - THEN `fields` is `title`, `description`, `attachments`, `coApplicantBsn`, `coApplicantName` and neither `fields`, `requiredFields` nor `fieldConfigs` names `coApplicantSubject`
-- @e2e exclude covered by PHPUnit `JointFilingActionTest::testTheCoApplicantSubjectIsNeverAClientField`
 
 #### Scenario: the partner finds the joint case under Gedeelde zaken
 
 - GIVEN Anna files "Samen een vergunning aanvragen" naming Bram's citizen service number and name "Bram de Vries"
 - WHEN Bram signs in with his own DigiD
 - THEN the case is listed under "Gedeelde zaken" for Bram and under "Mijn zaken" for Anna
-- @e2e exclude needs two DigiD dev sessions; the live check is task T05 (portaliq `capability-rows-said-and-planned` T05)
 
 #### Scenario: the Zuiddrecht example set declares it on the regulier case type
 
 - GIVEN the Zuiddrecht example set
 - WHEN it is imported
 - THEN the current regulier case type has role type "Mede-aanvrager" (generic role `co_initiator`) and declares `portalJointFiling` label "Samen een vergunning aanvragen"
-- @e2e exclude covered by PHPUnit `ZuiddrechtJointFilingTest`
 
 ### Requirement: A case and its requests carry the portal theme of their case type (REQ-PPT-001)
 
@@ -1506,13 +1404,11 @@ version MUST NOT be offered. The shipped `parkeervergunning-bewoners` and
 - GIVEN an instance with the shipped parking case types
 - WHEN portaliq reads the citizen manifest
 - THEN "Parkeervergunning aanvragen" and "Bezoekersuren kopen" are actions tagged `theme: parkeren`
-- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest` and `IntakeCaseTypesStartableTest`
 
 #### Scenario: "Melding doen" under "Wat kan ik regelen"
 - GIVEN an instance with the shipped case type `melding-openbare-ruimte`
 - WHEN Sanne opens Mijn overzicht
 - THEN "Melding doen" stands among the start tiles with the pin before its label, as board MyOverview draws it, and opens a form that files a melding openbare ruimte as her case
-- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testTheShippedReportTypeOffersMeldingDoen`
 
 ### Requirement: A case type may start with a form of its own (REQ-PPT-004)
 
@@ -1531,7 +1427,6 @@ it is received, in four parts and a review, and keeps a draft 30 days.
 - GIVEN the burgerzaken package installed and Noor Lindqvist signed in on Mijn Lindenmark
 - WHEN she answers for whom and which extract, and saves
 - THEN her answers are a draft of an Uittreksel bevolkingsregister case she owns, two of its four parts answered, and her overview lists it under Vraagt uw actie (board frankendesk/PtOverview)
-- @e2e exclude a declaration; asserted in PHPUnit `PortalStartsTest::testACaseTypeStartsWithAFormOfItsOwn` and `LindenmarkResidentCasesTest::testTheUnsentUittrekselIsNoorsDraft`
 
 ### Requirement: A case shows the resident the properties its case type names (REQ-PORTAL-036)
 
@@ -1550,7 +1445,6 @@ A property definition MAY say `portalVisible: true`. A case MUST then carry `por
 - WHEN the case is saved
 - THEN its portalFacts read Onderwerp, Periode van, Periode tot, Soort documenten, Ontvangen via and Contact, in that order, with English titles Subject, Period from, Period to, Type of documents, Received through and Contact
 - AND the staff create form for a Woo request does not ask for Ontvangen via or Contact
-- @e2e exclude PHPUnit tests/Unit/Settings/WooRequestPortalFactsTest.php and vitest tests/vitest/wooReceiptDateOffCreateForm.spec.js (configuration read from the shipped register and set)
 
 ### Requirement: A message names its sender, its case number and its case (REQ-PORTAL-035)
 
@@ -1560,13 +1454,11 @@ The citizen inbox collection `berichten` MUST name the field that holds who wrot
 - GIVEN a message from Gemeente Zuiddrecht about case 2026-0082 in Sanne's inbox
 - WHEN portaliq draws the message page
 - THEN it reads the sender from `senderName` and the case number from `caseReference`, and the case card opens that case in Mijn zaken
-- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase
 
 #### Scenario: Noor's message names her case by number and title
 - GIVEN a message from Team Bevolkingsregister about case LM-2026-00871, titled Verhuizing doorgeven, Lindelaan 12
 - WHEN portaliq draws the open message
 - THEN it reads "hoort bij LM-2026-00871, Verhuizing doorgeven, Lindelaan 12" from `caseReference` and `caseTitle`
-- @e2e exclude a declaration; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testTheInboxNamesItsSenderCaseNumberAndCase and PortalInboxChannelTest
 
 ### Requirement: A case type declares that it takes reports filed without an account (REQ-RWA-CT-001)
 
@@ -1576,13 +1468,11 @@ A case type SHALL declare, in `portalReportDeclaration`, the group whose members
 - GIVEN the package `melding-misstand` is installed
 - WHEN portaliq reads the case type "Melding van een vermoeden van een misstand"
 - THEN its declaration names the custodian group `vertrouwenspersonen`, the handler group `integriteit`, an acknowledgement term of 7 days and a feedback term of 91 days
-- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportPackageTest::testTheExampleCaseTypeDeclaresTheReport`
 
 #### Scenario: A declaration without a custodian takes no reports
 - GIVEN a case type whose declaration names a handler group and no custodian group
 - WHEN dossiq checks whether it takes reports
 - THEN it does not
-- @e2e exclude a configuration check; covered by PHPUnit `PortalReportCaseTest::testOnlyADeclarationNamingACustodianCounts`
 
 ### Requirement: A report filed without an account opens a case that holds the report reference only (REQ-RWA-CT-002)
 
@@ -1605,7 +1495,6 @@ When portaliq stores a report naming a case type that declares it takes reports,
 - GIVEN a report whose case was already opened
 - WHEN the report is heard again
 - THEN no second case is opened
-- @e2e exclude an event delivered twice cannot be staged from a browser; covered by PHPUnit `PortalReportCaseTest::testAReportHeardTwiceOpensOneCase`
 
 ### Requirement: The example report case type ships who may read and handle its cases (REQ-RWA-CT-005)
 
@@ -1616,7 +1505,6 @@ The package `melding-misstand` SHALL ship the organisation roles `Integriteit` (
 - AND a case of that type with confidentiality `zeer_geheim` is assigned to `integriteit`, with none of them on its team
 - WHEN each opens the case, lists the cases and changes the case's title
 - THEN `inge` reads, lists and changes it; `vera` reads and lists it and her change is refused; `otto` neither finds nor changes it
-- @e2e exclude a rights grant checked against the API on a live instance (NC34, PostgreSQL 16, 3 December 2026: inge 200/listed/200, vera 200/listed/403, otto 404/absent/404); covered by PHPUnit `PortalReportPackageTest::testThePackageGrantsTheHandlerAndTheCustodian`
 
 ### Requirement: The report case types are offered to portaliq's report block (REQ-RWA-CT-003)
 
@@ -1627,7 +1515,6 @@ The citizen contribution SHALL declare, in `reportCaseTypes` (portaliq REQ-RWA-0
 - AND "Omgevingsvergunning" declares nothing about reports
 - WHEN portaliq reads dossiq's contribution
 - THEN `reportCaseTypes` holds one entry, version 2 of "Melding van een vermoeden van een misstand" with dossiq's register and case type schema
-- @e2e exclude a declaration read by portaliq's page designer; covered by PHPUnit `IntakeCaseTypesReportableTest::testOnlyTheCurrentDeclaringVersionIsOffered` and `PortalContributionProviderTest::testTheCitizenContributionOffersTheReportCaseTypes`
 
 ### Requirement: The reporter sees the case fields the case type declares (REQ-RWA-CT-004)
 
@@ -1638,7 +1525,6 @@ A case type that takes reports SHALL declare, in `portalReportDeclaration.report
 - AND a report opened a case that sits in the step "In behandeling"
 - WHEN the reporter opens the thread with the code
 - THEN portaliq shows "In behandeling" as the pill beside the subject, and no other case field
-- @e2e exclude a declaration read across two apps; covered by PHPUnit `PortalReportFactsTest` and portaliq `ReportThreadFactsTest`
 
 ### Requirement: Dossiq's page labels and menu groups read in the portal's language (REQ-PLL-001)
 
@@ -1652,7 +1538,6 @@ it has no word for as written. Without translations (a unit test) the labels SHA
 - **WHEN** Fenna reads her overview in English
 - **THEN** the cases block is headed "Open cases of your company" and the company's pages sit in the group "Your company"
 - **AND** in Dutch they read "Lopende zaken van uw bedrijf" and "Uw bedrijf"
-- @e2e exclude {the overview is Portaliq's page in the portal's language; asserted in tests/Unit/Portal/PortalPagesTest.php::testTheCompanysLabelsReadInTheLanguageOfTheCall; gap: uses a stub translator ('EN ' + key), so it asserts the English keys 'Open cases of your company' / 'Your company' and the Dutch fallback, not the shipped en catalogue}
 
 ### Requirement: Dossiq serves a business audience (REQ-SBA-001)
 The provider MUST list `business` among its audiences and MUST answer it with the resident
@@ -1671,7 +1556,6 @@ audience MUST keep its procurement collections. This is a new requirement.
 - **GIVEN** a portal that keeps the eHerkenning preset audience `supplier`
 - **WHEN** a supplier signs in
 - **THEN** the tenders, contracts, invoices, performance and messages collections MUST still be served
-- @e2e exclude {supplier audience manifest read by Portaliq; asserted in tests/Unit/Portal/PortalContributionProviderTest.php::testSupplierContributionShape}
 
 ### Requirement: A case names the party it belongs to (REQ-SBA-002)
 A case opened from a portal write MUST carry `portalParty` in portaliq's typed form: the
@@ -1692,7 +1576,6 @@ it and MUST declare `mandateField: 'portalParty'`. This is a new requirement.
 - **WHEN** it files a case
 - **THEN** the case MUST carry `portalParty` `subject:<that session's subjectRef>`
 - **AND** no company mandate MUST reach the case
-- @e2e exclude {the session and the mandate filter are Portaliq's; asserted in tests/Unit/Service/Intake/CaseTypeIntakeTest.php::testAReceivedRequestIsCompleted; gap: asserts a case without a party gets portalParty 'subject:<portalSubject>' (Woo intake); not run for a business session, and 'no company mandate reaches the case' is Portaliq's}
 
 #### Scenario: A mandate limited to case types
 - **GIVEN** Administratiekantoor Kramer holding a mandate for KVK 12345678 with `caseTypes` the bezwaar types
@@ -1703,7 +1586,6 @@ it and MUST declare `mandateField: 'portalParty'`. This is a new requirement.
 - **GIVEN** H. Bakker's case with `portalParty` `subject:<his subjectRef>` and Linda Bakker holding a mandate with that `onBehalfOf`
 - **WHEN** Linda acts for her father
 - **THEN** his case MUST be listed and hers MUST NOT
-- @e2e exclude {acting under a mandate happens only in Portaliq; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseListNamesThePartyAMandateReaches; gap: asserts mandateField portalParty; listing the father's case and not Linda's is Portaliq's mandate filter}
 
 ### Requirement: A company case carries its branch (REQ-SBA-003)
 The branch requirement of `portal-case-list-declarations` (REQ-PORTAL-011) MUST hold for the
@@ -1714,7 +1596,6 @@ carries `portalBranch`, and `mijnZaken` declares `branchField: 'portalBranch'`.
 - **GIVEN** two cases of KVK 12345678, one filed for branch 000012345678 and one for another branch
 - **WHEN** a session restricted to branch 000012345678 lists its cases
 - **THEN** only the first case MUST be listed
-- @e2e exclude {a branch-restricted session exists only in Portaliq; asserted in tests/Unit/Portal/PortalCaseDeclarationsTest.php::testTheCaseListNamesItsBranchAndCaseNumberFields; gap: asserts branchField portalBranch (the business audience reads the same declaration per testACompanyOnAMunicipalPortalReadsTheResidentPagesWordedForACompany); branch filtering is Portaliq's}
 
 ### Requirement: The case history says who acted for whom (REQ-SBA-004)
 An entry of `caseTimeline` for a portal write that ran under a mandate MUST name the acting
@@ -1725,7 +1606,6 @@ the case. The represented party MUST see the same entry. This is a new requireme
 - **GIVEN** Linda Bakker added a document to her father's bezwaar while acting for him
 - **WHEN** H. Bakker opens the case
 - **THEN** "Wat er is gebeurd" MUST hold an entry naming Linda Bakker, namens H. Bakker
-- @e2e exclude {the father reads 'Wat er is gebeurd' on Portaliq's case page; the mandated write originates in Portaliq; asserted in tests/Unit/Portal/ApplicantPortalActsTest.php::testAWriteForSomeoneElseIsToldToThemByTheMandatesLabel; gap: asserts the public entry 'Namens H. Bakker: document toegevoegd in het portaal'; the acting person's name (Linda Bakker) is NOT in the entry, so '(name), namens (party)' is not asserted}
 
 ### Requirement: The applicant reads the case in the portal's language
 
@@ -1775,7 +1655,6 @@ Dossiq's resident contribution MUST offer a page `mijnDocumenten` ("Documenten")
 - WHEN she opens Documenten
 - THEN the page lists, per case with its title and number, the documents the ministry sent her, as board frankendesk/PtDocuments draws its "Van het ministerie" list
 - AND on a portal whose menu does not name the page, the menu has no "Documenten"
-- @e2e exclude PHPUnit `ResidentDocumentsPageTest` and the manifest golden; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: A team may let a resident read who handles the case
 
@@ -1808,7 +1687,6 @@ answer MUST be empty.
 - **GIVEN** a case with a linked event whose public summary is "Identiteitscontrole"
 - **WHEN** the portal asks `caseAppointments` for that case
 - **THEN** it gets one appointment titled "Identiteitscontrole" with its start, end and public location
-- @e2e exclude {caseAppointments() is a provider answer drawn by Portaliq; asserted in tests/Unit/Portal/PortalCaseAppointmentsTest.php::testTheCasesPublicAppointmentsComeBack; gap: OpenRegister's reader is mocked to hand public words; asserts the (title, location, start, end) shape and drops rows without title/start; choosing the public summary/location is the reader's}
 
 #### Scenario: an internal appointment
 

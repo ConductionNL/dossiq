@@ -151,7 +151,6 @@ The route `/store` and the ids `Store` and `StoreMenu` SHALL stay, so existing l
   Documentation and Reports
 
 #### Scenario: The Dutch menu
-@e2e exclude The Playwright suite runs in English; tests/vitest/advancedHoldsCatalogueFolders.spec.js asserts the Dutch catalogue maps Marketplace to Marktplaats.
 
 - **GIVEN** a user whose language is Dutch
 - **WHEN** they read the footer of the navigation
@@ -191,7 +190,6 @@ idempotent it SHALL key on something dossiq controls.
 
 #### Scenario: a publish to dossiq's store
 
-@e2e exclude Asserted in tests/Unit/Controller/StoreControllerTest.php; dossiq declares no publish fields, so the outcome is not_publishable.
 
 - GIVEN a signed-in user
 - WHEN they post an item to /api/store/publish

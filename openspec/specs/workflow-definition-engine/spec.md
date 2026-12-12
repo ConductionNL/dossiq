@@ -437,7 +437,6 @@ SHALL show the planned case with its date.
 - **AND** no case of type Controle SHALL exist yet
 
 #### Scenario: The follow-up is created when due
-@e2e exclude the schedule trigger fires from OpenRegister's timer; PHPUnit covers the flow the controller writes, including `runAs`
 
 - **GIVEN** a planned follow-up whose date has arrived
 - **WHEN** OpenRegister runs the scheduled flow
@@ -493,7 +492,6 @@ or its count of occurrences is reached, and SHALL then switch the flow off
 with the reason recorded on the flow.
 
 #### Scenario: The third occurrence is the last
-@e2e exclude time-dependent; covered by a PlannedFollowUpDocument unit pair that steps the sweep clock through three fires
 
 - **GIVEN** a series with a count of 3 and two occurrences created
 - **WHEN** the third occurrence fires and the sweep runs

@@ -16,14 +16,12 @@ Send a citizen a message in their Mijn Overheid Berichtenbox, list the messages 
 The system SHALL expose two `@NoAdminRequired` JSON endpoints on `BerichtenboxController`, `send` and `messages`, that route to `BerichtenboxService` for message dispatch and case-scoped message listing. There SHALL be no read-status endpoint: Logius Berichtenbox has no read status (integriq spec `berichtenbox-client`).
 
 #### Scenario: Send a message
-@e2e exclude a REST endpoint with no gesture of its own; asserted in tests/Unit/Controller/BerichtenboxControllerContractTest.php, testSendReturns200WithTheDispatchedMessageRecord
 
 - WHEN a user POSTs to `send` with `caseId`, `bsn`, `subject`, `body`, `berichtTypeCode`, and optional `attachmentFileId`
 - THEN the controller SHALL return HTTP 400 `{success: false, error: 'caseId is required'}` when `caseId` is empty
 - AND it SHALL otherwise delegate to `BerichtenboxService::sendMessage` and return `{success: true, message: <result>}` on success or `{success: false, error: <validation message>}` on validation failure
 
 #### Scenario: List messages for a case
-@e2e exclude a REST endpoint with no gesture of its own; asserted in tests/Unit/Controller/BerichtenboxControllerContractTest.php, testMessagesReturnsTheCorrespondenceForTheNamedCase
 
 - WHEN a user calls `messages` with `caseId`
 - THEN the controller SHALL return `{success: true, messages: [...]}` containing every Berichtenbox message stored in OpenRegister for that case
@@ -72,7 +70,6 @@ The system SHALL validate every outbound Berichtenbox message before dispatch: B
 The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendMessage(bsn, subject, body, typeCode, ?attachment): array` returning at minimum `{messageId, status}`, so that production Berichtenbox API adapters can be swapped in without touching `BerichtenboxService`. The seam SHALL NOT ask for a read status, because the Berichtenbox has none.
 
 #### Scenario: The adapter is injected, not built inside the service
-@e2e exclude a container binding read at boot; covered by tests/Unit/AppInfo/AdapterHonestyTest.php, testTheRegistrarBindsBothSeams
 
 - WHEN `BerichtenboxService::sendMessage` needs to talk to Berichtenbox
 - THEN it SHALL use the `BerichtenboxAdapterInterface` its constructor was given
@@ -80,14 +77,12 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND an integrator SHALL be able to substitute a real adapter WITHOUT editing dossiq
 
 #### Scenario: No adapter configured binds the integriq adapter, which refuses
-@e2e exclude a container binding read at boot; covered by AdapterHonestyTest through the registrar
 
 - WHEN `berichtenbox_adapter` is empty
 - THEN the seam SHALL bind `IntegriqAdapter`, which dispatches integriq's send event and refuses with a named reason when it cannot send
 - AND the Integrations page SHALL NOT read Simulated, because nothing is simulating
 
 #### Scenario: The mock is selectable, and says so when it answers
-@e2e exclude the same container binding; covered by AdapterHonestyTest and ConnectionsDeclarationTest
 
 - WHEN `berichtenbox_adapter` names `mock` or `MockAdapter`
 - THEN the seam SHALL bind `MockAdapter`, which generates a `mock-<hex>` message id and logs a redacted BSN
@@ -95,7 +90,6 @@ The system SHALL define a `BerichtenboxAdapterInterface` with one method, `sendM
 - AND the Integrations page SHALL carry a Berichtenbox card reading Simulated
 
 #### Scenario: A named class that cannot serve the seam is an error
-@e2e exclude the same container binding; covered by AdapterHonestyTest
 
 - WHEN `berichtenbox_adapter` names a class that is absent or does not implement `BerichtenboxAdapterInterface`
 - THEN the seam SHALL log an ERROR naming the setting and the class
@@ -116,7 +110,6 @@ returns the reference integriq answers with, selectable through the existing
 protocol, no credentials and no provider choice.
 
 #### Scenario: A sent message carries integriq's reference
-@e2e exclude Backend adapter, covered by PHPUnit.
 
 - **GIVEN** integriq is installed with its digital post seam available
 - **AND** `berichtenbox_adapter` selects the integriq adapter
@@ -133,7 +126,6 @@ adapter. A simulated delivery that reads as a real one is how a citizen stops
 being notified without anyone noticing.
 
 #### Scenario: No integriq, no send
-@e2e exclude Backend adapter, covered by PHPUnit.
 
 - **GIVEN** `berichtenbox_adapter` selects the integriq adapter
 - **AND** integriq is not installed
@@ -142,7 +134,6 @@ being notified without anyone noticing.
 - **AND** no message SHALL be recorded as sent
 
 #### Scenario: An unavailable seam is refused, not mocked
-@e2e exclude Backend adapter, covered by PHPUnit.
 
 - **GIVEN** integriq is installed and reports its digital post seam unavailable
 - **WHEN** a handler sends a message
@@ -157,7 +148,6 @@ id or a literal integriq class name, because an id that nothing answers to
 makes the integration a silent no-op rather than an error.
 
 #### Scenario: A renamed integriq still resolves
-@e2e exclude Backend resolution, covered by PHPUnit.
 
 - **GIVEN** integriq installed under either of its two ids
 - **WHEN** the adapter resolves it
@@ -210,7 +200,6 @@ while it is the fallback.
 - **AND** the recorded reason SHALL be the one integriq gave
 
 #### Scenario: An unanswered result is a refusal, not a send
-@e2e exclude a defensive branch over the event contract; covered by the same test with an empty result slot
 
 - **GIVEN** integriq is installed and its listener writes nothing into the result
 - **WHEN** a handler sends a letter
@@ -228,7 +217,6 @@ while it is the fallback.
   anything up and its own refusal names no key
 
 #### Scenario: The integrations page reports a simulation only when a mock answers
-@e2e exclude a declaration file read at boot by integriq's connection registry; covered by ConnectionsDeclarationTest and tests/vitest/integrationsPage.spec.js
 
 - **GIVEN** an instance that has never set the Berichtenbox adapter key
 - **WHEN** an administrator reads the integrations page
@@ -237,7 +225,6 @@ while it is the fallback.
 - **AND** the row SHALL name the digital post source key that is still missing
 
 #### Scenario: Without integriq the send is refused and names the missing app
-@e2e exclude a missing-app branch that needs integriq uninstalled; covered by the service test with the fleet probe answering false
 
 - **GIVEN** an instance with no integriq installed
 - **WHEN** a handler sends a letter
