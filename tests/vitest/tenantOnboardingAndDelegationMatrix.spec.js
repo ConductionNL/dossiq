@@ -151,7 +151,7 @@ describe('DelegationMatrixTab', () => {
 	it('loads the decisions on open and each list when its tab is chosen', async () => {
 		axios.get.mockImplementation(async (url) => {
 			if (url.endsWith('/besluiten')) return { data: [{ id: 'b' }] }
-			if (url.endsWith('/rollen')) return { data: { results: [{ id: 'r1', name: 'Head' }, { id: 'r2', label: 'L' }, { id: 'r3' }] } }
+			if (url.endsWith('/rollen')) return { data: { results: [{ id: 'r1', roleName: 'Head' }, { id: 'r2', label: 'L' }, { id: 'r3' }] } }
 			return { data: { results: [{ id: 'a' }] } }
 		})
 		const w = await mountIt(DelegationMatrixTab)
@@ -163,10 +163,12 @@ describe('DelegationMatrixTab', () => {
 		w.vm.active = 'toewijzingen'
 		await flushPromises()
 		expect(w.vm.assignments).toEqual([{ id: 'a' }])
+		// The assignment dialog's role picker reads the roles: they load with the assignments.
+		expect(w.vm.roleOptions).toHaveLength(3)
 		w.vm.openImport()
 		await flushPromises()
 		expect([w.vm.active, w.vm.activeOption.id]).toEqual(['import', 'import'])
-		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([`${M}/besluiten`, `${M}/rollen`, `${M}/toewijzingen`])
+		expect(axios.get.mock.calls.map((c) => c[0])).toEqual([`${M}/besluiten`, `${M}/rollen`, `${M}/rollen`, `${M}/toewijzingen`])
 		w.vm.active = 'other'
 		expect(w.vm.activeOption.id).toBe('besluiten')
 	})

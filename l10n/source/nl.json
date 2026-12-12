@@ -2,7 +2,6 @@
     "translations": {
         " and ": " en ",
         " days": " dagen",
-        "The role could not be deleted.": "De rol kon niet worden verwijderd.",
         "\"%s\" is not a time zone dossiq can use.": "\"%s\" is geen tijdzone die dossiq kan gebruiken.",
         "\"about\" and the case subject, when the case has one": "\"over\" en het onderwerp van de zaak, als de zaak er een heeft",
         "\"{doc}\" is {class} but has no weigeringsgrond selected.": "\"{doc}\" is {class} maar heeft geen weigeringsgrond geselecteerd.",
@@ -12323,6 +12322,7 @@
         "the rights it publishes": "de rechten die het publiceert",
         "The risk profile of the objects in this row.": "Het risicoprofiel van de objecten in deze rij.",
         "The role a handler needs to take it. An act the handler's role forbids is shown and disabled with the reason, never hidden.": "De rol die een behandelaar nodig heeft om haar te nemen. Een handeling die de rol van de behandelaar verbiedt wordt getoond en uitgeschakeld met de reden erbij, nooit verborgen.",
+        "The role could not be deleted.": "De rol kon niet worden verwijderd.",
         "The role key.": "De rolsleutel.",
         "The role on the case that owns an action of this type. Resolved per case, so the plan survives a change of handler.": "De rol op de zaak die een actie van dit soort in eigendom heeft. Per zaak opgezocht, zodat de planning een wisseling van behandelaar overleeft.",
         "The role on the case that owns this milestone. The person holding the role on a case owns the milestone on that case, so the timeline survives a change of handler. A milestone naming no role has no owner rather than a guessed one.": "De rol op de zaak die deze mijlpaal in eigendom heeft. Wie die rol op een zaak vervult, is eigenaar van de mijlpaal op die zaak, zodat de planning een wisseling van behandelaar overleeft. Een mijlpaal die geen rol noemt heeft geen eigenaar, liever dan een geraden eigenaar.",

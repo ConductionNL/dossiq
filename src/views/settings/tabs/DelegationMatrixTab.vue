@@ -122,7 +122,12 @@ export default {
 			handler(v) {
 				if (v === 'besluiten') this.loadBesluiten()
 				else if (v === 'rollen') this.loadRoles()
-				else if (v === 'toewijzingen') this.loadAssignments()
+				else if (v === 'toewijzingen') {
+					// The assignment dialog picks a role and the table names it:
+					// both read the roles, so they load with the assignments.
+					this.loadRoles()
+					this.loadAssignments()
+				}
 			},
 		},
 	},
