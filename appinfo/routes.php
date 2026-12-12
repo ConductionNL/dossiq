@@ -961,7 +961,7 @@ $extra = [
     ['name' => 'recall#judge',               'url' => '/api/cases/{id}/review/recall/samples/{sampleId}/judgements', 'verb' => 'POST'],
     // A resident starts a Woo request from their portal dossier (woo-request-from-a-portal-dossier):
     // portaliq forwards the endpoint action `startWooVerzoek` here with a signed X-Portal-Subject assertion.
-    ['name' => 'portalWooRequest#start', 'url' => '/api/portal/woo-verzoek', 'verb' => 'POST'],
+    ['name' => 'portalRequest#start', 'url' => '/api/portal/woo-verzoek', 'verb' => 'POST'],
     // Re-verify what a Woo delivery sent out (woo-delivered-set-is-a-record REQ-WDS-003).
     ['name' => 'wooDeliveredSet#verify', 'url' => '/api/cases/{id}/woo/delivered-sets/{setId}/verify', 'verb' => 'GET'],
     ['name' => 'wooDeliveredSet#item', 'url' => '/api/cases/{id}/woo/delivered-sets/{setId}/items/{index}', 'verb' => 'GET', 'requirements' => ['index' => '\d+']],

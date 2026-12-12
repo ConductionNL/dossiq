@@ -179,6 +179,13 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     - C10 request intake (3): `Controller/PortalWooRequestController`, `Woo/WooRequestIntake` (613 lines, the last
       file under `lib/Woo/`), `Service/Intake/WrittenCase`. The generic side is `Service/Intake/` and
       `FormsIntakeService`.
+      Done 12 Dec 2026 (dossiq-n1): `lib/Woo/` is gone. `Woo/WooRequestIntake` moved to the generic
+      `Service/Intake/RequestCaseIntake` (the case type it opens stays the `DisclosureRequestIntakeInterface`
+      constants); its former class name stays a container alias (`DisclosureContractRegistrar::FORMER_INTAKE_NAME`)
+      because pipelinq asks the container for it by that name. `PortalWooRequestController` is now
+      `PortalRequestController` (route name `portalRequest#start`; the published URL `/api/portal/woo-verzoek` is
+      unchanged, portaliq posts to it). `Service/Intake/WrittenCase` needed no move: it is generic already, its only
+      Woo mentions are spec links. 12 Woo rows left (C03 path 4, C09, C06).
     - C03 decision document (1): `Service/DisclosureDecisionService`, path 4 of T08.
     - C01 term (1): `Service/DisclosureDeadlineService`, still bound through `DisclosureDeadlineServiceInterface`
       (`ContractBindings`) and called by `Controller/Support/TermExtensionActs`; it moves onto the `Service/Term/`

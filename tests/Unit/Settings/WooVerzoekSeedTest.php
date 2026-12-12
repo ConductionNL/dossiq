@@ -22,7 +22,7 @@ namespace OCA\Dossiq\Tests\Unit\Settings;
 
 use OCA\Dossiq\Tests\Unit\Support\SeedAsReadInDutch;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,7 +70,7 @@ class WooVerzoekSeedTest extends TestCase {
 
 			$owner = (string)($object['caseType'] ?? '');
 			$slug = (string)($object['@self']['slug'] ?? '');
-			if ($owner === 'woo-verzoek' || $owner === WooRequestIntake::CASE_TYPE_ID || $slug === 'woo-verzoek') {
+			if ($owner === 'woo-verzoek' || $owner === RequestCaseIntake::CASE_TYPE_ID || $slug === 'woo-verzoek') {
 				$out[] = $object;
 			}
 		}
@@ -87,7 +87,7 @@ class WooVerzoekSeedTest extends TestCase {
 		$types = $this->wooObjects(schema: 'caseType');
 		self::assertCount(1, $types);
 		$type = $types[0];
-		self::assertSame(WooRequestIntake::CASE_TYPE_ID, $type['id']);
+		self::assertSame(RequestCaseIntake::CASE_TYPE_ID, $type['id']);
 		self::assertSame('woo-verzoek', $type['identifier']);
 		self::assertSame('P28D', $type['processingDeadline']);
 		self::assertTrue($type['extensionAllowed']);

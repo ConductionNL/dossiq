@@ -3,8 +3,8 @@
 /**
  * A Woo request from the portal takes the answers a resident gives
  *
- * Drives the portal route itself (PortalWooRequestController) with the real
- * WooRequestIntake behind it, the way portaliq's forward reaches it. A day
+ * Drives the portal route itself (PortalRequestController) with the real
+ * RequestCaseIntake behind it, the way portaliq's forward reaches it. A day
  * written day first is kept as `jjjj-mm-dd`, the requester's Dutch word is
  * kept as its value, and a refusal names its field in Dutch, worded from the
  * shipped catalogue.
@@ -28,13 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Controller\PortalWooRequestController;
+use OCA\Dossiq\Controller\PortalRequestController;
 use OCA\Dossiq\Controller\Support\SubmissionMadeOnce;
 use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Unit\Portal\PortalAssertionVerifierTest;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 use OCA\Dossiq\Service\Intake\WrittenCase;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -68,7 +68,7 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 		$this->store = new InMemoryRegister();
 		$this->store->seed(
 			schema: 'caseType',
-			uuid: WooRequestIntake::CASE_TYPE_ID,
+			uuid: RequestCaseIntake::CASE_TYPE_ID,
 			row: ['title' => 'Woo-verzoek', 'identifier' => 'woo-verzoek', 'initialStatus' => 'status-ontvangst']
 		);
 	}//end setUp()
@@ -79,9 +79,9 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 	 * @param array<string, mixed> $body     What portaliq forwards.
 	 * @param string               $language The forwarded Accept-Language.
 	 *
-	 * @return PortalWooRequestController
+	 * @return PortalRequestController
 	 */
-	private function route(array $body, string $language = ''): PortalWooRequestController {
+	private function route(array $body, string $language = ''): PortalRequestController {
 		$assertion = PortalAssertionVerifierTest::mint();
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
@@ -103,12 +103,12 @@ class PortalWooRequestDutchAnswersTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://gemeente.test' . $path);
 
-		return new PortalWooRequestController(
+		return new PortalRequestController(
 			appName: 'dossiq',
 			request: $request,
 			verifier: new PortalAssertionVerifier(config: null, secretOverride: 'a-dedicated-portaliq-secret-0123'),
 			submissions: new SubmissionMadeOnce(
-				intake: new WooRequestIntake(
+				intake: new RequestCaseIntake(
 					settingsService: $settings,
 					urlGenerator: $urls,
 					logger: $this->createMock(originalClassName: LoggerInterface::class)

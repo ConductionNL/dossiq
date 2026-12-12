@@ -4,7 +4,7 @@
  * Dossiq Woo request form
  *
  * What a Woo request must say before a case is opened for it, and the shape
- * the case keeps it in (`case.wooRequest`). Split from WooRequestIntake so the
+ * the case keeps it in (`case.wooRequest`). Split from RequestCaseIntake so the
  * checks on the form read on their own.
  *
  * @category Woo
@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Disclosure;
 
 use OCA\Dossiq\Disclosure\Support\ReadsScalarText;
-use OCA\Dossiq\Woo\WooRequestIntake;
+use OCA\Dossiq\Service\Intake\RequestCaseIntake;
 
 /**
  * Validates a Woo request and reduces it to what the case keeps.
@@ -142,10 +142,10 @@ class DisclosureRequestForm {
 	 */
 	private static function requireOriginSubjectAndTopic(array $fields): void {
 		$origin = $fields['origin'];
-		if (in_array($origin, WooRequestIntake::ORIGINS, true) === false) {
+		if (in_array($origin, RequestCaseIntake::ORIGINS, true) === false) {
 			throw new DisclosureRequestRefused(
 				DisclosureRequestRefused::INVALID,
-				'The origin must be one of: ' . implode(', ', WooRequestIntake::ORIGINS) . '.'
+				'The origin must be one of: ' . implode(', ', RequestCaseIntake::ORIGINS) . '.'
 			);
 		}
 
@@ -153,7 +153,7 @@ class DisclosureRequestForm {
 		// anonymous portal form and a request opencatalogi took in need not
 		// (REQ-WTO-001). Those two are accepted on the requester's own name and
 		// contact details, and the dossier rules of start() never see them.
-		if ($fields['subjectRef'] === '' && in_array($origin, WooRequestIntake::SUBJECTLESS_ORIGINS, true) === false) {
+		if ($fields['subjectRef'] === '' && in_array($origin, RequestCaseIntake::SUBJECTLESS_ORIGINS, true) === false) {
 			throw new DisclosureRequestRefused(DisclosureRequestRefused::INVALID, 'The request names no resident.');
 		}
 

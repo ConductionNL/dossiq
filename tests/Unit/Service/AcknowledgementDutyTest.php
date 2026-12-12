@@ -858,7 +858,7 @@ class AcknowledgementDutyTest extends TestCase {
 	 * of a Woo request received through the portal form names the day it was
 	 * received, the day its term starts and its due date.
 	 *
-	 * The case is the one `WooRequestIntake::receive()` writes, built with the
+	 * The case is the one `RequestCaseIntake::receive()` writes, built with the
 	 * same mapping (DisclosureReceivedAnswers, DisclosureRequestForm), plus the stamp
 	 * IntakeTermStartListener writes on create (a Friday morning, so the term
 	 * starts on arrival), and the statutory term the case-created listener binds.

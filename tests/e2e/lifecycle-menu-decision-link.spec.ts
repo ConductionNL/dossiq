@@ -11,7 +11,7 @@
  * offers it and a case of any other type does not.
  *
  * The Woo case is a fresh request of the Woo case type the app seeds
- * (WooRequestIntake::CASE_TYPE_ID), not yet decided or published: the state
+ * (RequestCaseIntake::CASE_TYPE_ID), not yet decided or published: the state
  * in which the handler records the decision. Pressing the link must close the
  * menu and open the decision dialog in one gesture.
  */
@@ -30,7 +30,7 @@ import {
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
-/** The Woo request case type the app seeds (WooRequestIntake::CASE_TYPE_ID). */
+/** The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID). */
 const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
 
 let api: APIRequestContext

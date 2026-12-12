@@ -9,7 +9,7 @@
  * reads it on the case screen, beside the question. Both, because they answer
  * different questions, and neither is derived from the other.
  *
- * Its own class rather than a method on {@see WooRequestIntake}: that class is
+ * Its own class rather than a method on {@see RequestCaseIntake}: that class is
  * at the complexity phpmd refuses, and this is a read of the case type that
  * has nothing to do with writing a case.
  *
@@ -82,7 +82,7 @@ class DisclosureRequesterProperties {
 				->forAnswers(objectService: $objectService, register: $register, caseTypeId: $caseTypeId, answers: $answers);
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'WooRequestIntake: the case type property definitions could not be read, so the requester details are kept on the request only',
+				'RequestCaseIntake: the case type property definitions could not be read, so the requester details are kept on the request only',
 				['error' => $e->getMessage()]
 			);
 			return [];

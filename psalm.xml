@@ -181,7 +181,7 @@
                 <file name="lib/Service/Term/DependentTermOffer.php"/>
                 <file name="lib/Service/TermService.php"/>
                 <file name="lib/Service/Timeline/CaseTimeline.php"/>
-                <file name="lib/Woo/WooRequestIntake.php"/>
+                <file name="lib/Service/Intake/RequestCaseIntake.php"/>
             </errorLevel>
         </MissingOverrideAttribute>
         <UndefinedDocblockClass errorLevel="suppress"/>
