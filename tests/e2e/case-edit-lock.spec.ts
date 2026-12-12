@@ -35,7 +35,7 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { ensureUser, provisioningContext } from './helpers/auth.ts'
+import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
 import {
 	createObject,
 	getRequestToken,
@@ -44,6 +44,7 @@ import {
 	seedCase,
 	showObject,
 } from './helpers/fixtures.ts'
+import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 /** The case both handlers reach for. */
 let contestedCase = ''
@@ -245,5 +246,110 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 		expect(marker === null || marker === undefined || marker === false).toBe(
 			true,
 		)
+	})
+
+	/**
+	 * What the SECOND handler's browser shows while the admin holds the lock.
+	 *
+	 * The tests above prove the marker travels on the object read; this one
+	 * proves the case page turns it into the sentence and the withdrawn Edit
+	 * the scenario asks for. The holder is the admin, the viewer is the
+	 * assignee in their own session, so the page really compares two people.
+	 *
+	 * The scenario's wording "Being edited by Anna since <time>" is the
+	 * board's; the library's locked card (CnLockedBanner) reads "Locked by
+	 * <holder>. You cannot edit this until the lock is released." with the
+	 * expiry under it, and Edit is withdrawn rather than shown and refused
+	 * (CnDetailPage canEditRecord). The assertion is on what names the holder
+	 * and on Edit being unavailable, which is the scenario's THEN.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 */
+	// @e2e case-management::two-handlers-one-lock
+	test('the second handler\'s case page names the holder and offers no Edit', async ({
+		browser,
+		playwright,
+		baseURL,
+	}) => {
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+
+		const statePath = storageStatePath(OTHER_USER)
+		await captureStorageState(browser, { baseURL: String(baseURL), user: OTHER_USER, password: OTHER_PASS, statePath })
+		const context = await browser.newContext({ baseURL, storageState: statePath })
+		const page = await context.newPage()
+		try {
+			// Control first: with nobody holding the lock, the assignee's page
+			// offers Edit. Without it, a page that never offers this user Edit
+			// at all would pass the withdrawn assertion below for the wrong reason.
+			await page.goto(`/index.php/apps/dossiq/cases/${contestedCase}`)
+			await dismissSupportDialog(page)
+			await expect(page.getByTestId('cn-detail-page-edit')).toBeVisible(PAGE_LOAD)
+			await expect(page.getByTestId('cn-locked-banner')).toHaveCount(0)
+
+			const taken = await api.post(lockUrl(contestedCase), {
+				headers: { requesttoken: token },
+				data: { duration: 1800 },
+			})
+			expect(taken.ok(), await taken.text()).toBeTruthy()
+
+			await page.reload()
+			await dismissSupportDialog(page)
+			const banner = page.getByTestId('cn-locked-banner')
+			await expect(banner).toBeVisible(PAGE_LOAD)
+			await expect(banner, 'the card names the holder, not only that it is held').toContainText(/Locked by admin/i)
+			await expect(banner, 'and it is the error tone: this is somebody else\'s lock').toHaveAttribute('role', 'alert')
+			await expect(
+				page.getByTestId('cn-detail-page-edit'),
+				'Edit is withdrawn while another handler holds the lock',
+			).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	/**
+	 * Leaving releases: once the holder hands the lock back (the release the
+	 * edit form's close sends, POST /unlock), a reload of the case gives the
+	 * second handler Edit again and the locked card is gone.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
+	 */
+	// @e2e case-management::leaving-releases
+	test('after the holder leaves, a reload gives the second handler Edit again', async ({
+		browser,
+		playwright,
+		baseURL,
+	}) => {
+		const api = await playwright.request.newContext({ baseURL })
+		const token = await getRequestToken(api)
+		const taken = await api.post(lockUrl(contestedCase), {
+			headers: { requesttoken: token },
+			data: { duration: 1800 },
+		})
+		expect(taken.ok(), await taken.text()).toBeTruthy()
+
+		const statePath = storageStatePath(OTHER_USER)
+		await captureStorageState(browser, { baseURL: String(baseURL), user: OTHER_USER, password: OTHER_PASS, statePath })
+		const context = await browser.newContext({ baseURL, storageState: statePath })
+		const page = await context.newPage()
+		try {
+			await page.goto(`/index.php/apps/dossiq/cases/${contestedCase}`)
+			await dismissSupportDialog(page)
+			await expect(page.getByTestId('cn-locked-banner')).toBeVisible(PAGE_LOAD)
+			await expect(page.getByTestId('cn-detail-page-edit')).toHaveCount(0)
+
+			const released = await api.post(unlockUrl(contestedCase), {
+				headers: { requesttoken: token },
+			})
+			expect(released.ok(), await released.text()).toBeTruthy()
+
+			await page.reload()
+			await dismissSupportDialog(page)
+			await expect(page.getByTestId('cn-detail-page-edit'), 'Edit is back once the lock is released').toBeVisible(PAGE_LOAD)
+			await expect(page.getByTestId('cn-locked-banner')).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
 	})
 })
