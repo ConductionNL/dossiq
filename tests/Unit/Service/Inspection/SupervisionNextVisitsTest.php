@@ -108,4 +108,22 @@ class SupervisionNextVisitsTest extends TestCase {
 			actual: $words->addTo(rows: [['profile' => 'low', 'nextVisits' => []]])
 		);
 	}//end testTheRowsReadAsTheBoardsCell()
+
+	/**
+	 * A stored visit that is no row is left out of the cell; the others still read.
+	 *
+	 * @return void
+	 */
+	public function testAVisitThatIsNoRowIsLeftOut(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, $params=[]): string => vsprintf($text, (array)$params));
+		$l10n->method('getLanguageCode')->willReturn('nl');
+		$l10n->method('getLocaleCode')->willReturn('nl_NL');
+		$words = new SupervisionNextVisitWords(l10n: $l10n, words: new BillingWords(l10n: $l10n));
+
+		$this->assertSame(
+			expected: '6 in november',
+			actual: $words->line(visits: ['2026-10', ['count' => 6, 'month' => '2026-11'], null])
+		);
+	}//end testAVisitThatIsNoRowIsLeftOut()
 }//end class
