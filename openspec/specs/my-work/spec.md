@@ -64,7 +64,6 @@ page because the stock index base-filter resolves only `@route.*` tokens, not
 the `@me` current-user token; the wrapper injects the resolved uid.
 
 #### Scenario: View assigned cases
-@e2e exclude Requires cases pre-assigned to the current user; the data-dependent
 list contents are not assertable without pre-seeded per-user data.
 
 - GIVEN user "Jan" is `assignee` on 3 cases and on 0 other cases
@@ -115,7 +114,6 @@ rendering is data-dependent.
 
 Opening a case from My Work MUST navigate to that case's detail view.
 
-@e2e exclude Requires an assigned case to click; data-dependent navigation.
 
 #### Scenario: Open a case
 - GIVEN case 2026-0118 appears in My Work

@@ -114,7 +114,6 @@ Stored as an OpenRegister object in the `dossiq` register under the `decisionTyp
 
 The system MUST support role assignment on cases.
 
-@e2e exclude Role assignment requires existing cases with access; data-dependent participant assignment flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -228,7 +227,6 @@ The system SHOULD enforce that only role types linked to the case's case type ca
 
 The system MUST provide a handler assignment shortcut.
 
-@e2e exclude Handler assignment shortcut requires existing cases in the list/detail view; data-dependent user assignment not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -289,7 +287,6 @@ The system SHOULD support controlling who can see and edit a case based on their
 
 The system MUST support case result recording.
 
-@e2e exclude Case result recording requires closing a case with a specific result type; data-dependent result flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -601,7 +598,6 @@ The system MUST validate decision data to ensure consistency and completeness.
 
 The case detail view MUST display participants grouped by role type.
 
-@e2e exclude Participant display on case detail requires an existing case with/without assigned participants; data-dependent case detail section not testable without pre-seeded cases.
 
 **Tier**: MVP
 
@@ -656,7 +652,6 @@ The case detail view MUST display all assigned participants grouped by role type
 
 The system MUST validate role assignments.
 
-@e2e exclude Role validation scenarios require submitting invalid role assignments against existing cases; data-dependent validation flows not testable without pre-seeded cases.
 
 **Tier**: MVP
 

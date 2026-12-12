@@ -76,7 +76,6 @@ The system SHALL store advice requests as `adviesAanvraag` objects in OpenRegist
 
 The system SHALL display an advice panel on the case dashboard showing all advice requests with their status and deadlines.
 
-@e2e exclude In-case-detail panel requires a seeded case with advice requests; data-dependent panel not testable without pre-seeded case context.
 
 **Feature tier**: V1
 
@@ -95,7 +94,6 @@ The system SHALL display an advice panel on the case dashboard showing all advic
 
 The system SHALL provide a form for creating advice requests from the case dashboard.
 
-@e2e exclude In-case-detail create form requires a seeded case context to open; data-dependent form not testable without pre-seeded case.
 
 **Feature tier**: V1
 
