@@ -59,6 +59,7 @@
         "In behandeling": "U obradi",
         "Betaald": "Plaćeno",
         "Vastgesteld": "Doneseno",
+        "'Valid until' must be after 'Valid from'": "'Vrijedi do' mora biti nakon 'Vrijedi od'",
         "Accept": "Prihvati",
         "Access denied": "Pristup odbijen",
         "Advies": "Savjet",

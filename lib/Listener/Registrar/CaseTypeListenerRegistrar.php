@@ -143,6 +143,8 @@ class CaseTypeListenerRegistrar {
 			// Two statuses of one case type cannot share a name (#6409). Named
 			// by string so this registrar stays within its coupling budget.
 			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\StatusTypeUniqueNameListener');
+			// A validity window that ends before it starts (CT-14f).
+			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeValidityWindowListener');
 			// A withdrawal the portal offers must be one the workflow can
 			// write, and a joint filing must have a co-applicant role type to
 			// seat the partner on, so the save that declares either is the

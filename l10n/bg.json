@@ -60,6 +60,7 @@
         "In behandeling": "В процес на обработка",
         "Betaald": "Платено",
         "Vastgesteld": "Прието",
+        "'Valid until' must be after 'Valid from'": "„Валидно до“ трябва да бъде след „Валидно от“",
         "Accept": "Приемане",
         "Access denied": "Достъпът е отказан",
         "Advies": "Съвет",

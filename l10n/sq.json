@@ -59,6 +59,7 @@
         "In behandeling": "Në trajtim",
         "Betaald": "Paguar",
         "Vastgesteld": "Përcaktuar",
+        "'Valid until' must be after 'Valid from'": "'I vlefshëm deri' duhet të jetë pas 'I vlefshëm nga'",
         "Accept": "Prano",
         "Access denied": "Qasja u refuzua",
         "Advies": "Këshillë",

@@ -113,6 +113,7 @@ OC.L10N.register(
         "%s, message box": "%s, berichtenbox",
         "%s: consent present.": "%s: toestemming aanwezig.",
         "'Valid from' date must be set": "Datum 'Geldig vanaf' moet worden ingevuld",
+        "'Valid until' must be after 'Valid from'": "'Geldig tot' moet na 'Geldig vanaf' liggen",
         "(4 weeks from receipt, extendable by 2 weeks)": "(4 weken vanaf ontvangst, verlengbaar met 2 weken)",
         "(administrators only)": "(alleen voor beheerders)",
         "(choose)": "(kies)",

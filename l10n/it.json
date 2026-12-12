@@ -58,6 +58,7 @@
         "In behandeling": "In trattamento",
         "Betaald": "Pagato",
         "Vastgesteld": "Adottato",
+        "'Valid until' must be after 'Valid from'": "'Valido fino al' deve essere successivo a 'Valido dal'",
         "Accept": "Accetta",
         "Access denied": "Accesso negato",
         "Advies": "Parere",

@@ -112,6 +112,7 @@
         "%s, message box": "%s, message box",
         "%s: consent present.": "%s: consent present.",
         "'Valid from' date must be set": "'Valid from' date must be set",
+        "'Valid until' must be after 'Valid from'": "'Valid until' must be after 'Valid from'",
         "(4 weeks from receipt, extendable by 2 weeks)": "(4 weeks from receipt, extendable by 2 weeks)",
         "(administrators only)": "(administrators only)",
         "(choose)": "(choose)",

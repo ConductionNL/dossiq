@@ -59,6 +59,7 @@
         "In behandeling": "Em tratamento",
         "Betaald": "Pago",
         "Vastgesteld": "Aprovado",
+        "'Valid until' must be after 'Valid from'": "'Válido até' tem de ser posterior a 'Válido a partir de'",
         "Accept": "Aceitar",
         "Access denied": "Acesso negado",
         "Advies": "Parecer",

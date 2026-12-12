@@ -59,6 +59,7 @@
         "In behandeling": "In Bearbeitung",
         "Betaald": "Bezahlt",
         "Vastgesteld": "Festgestellt",
+        "'Valid until' must be after 'Valid from'": "„Gültig bis“ muss nach „Gültig ab“ liegen",
         "Accept": "Annehmen",
         "Access denied": "Zugriff verweigert",
         "Advies": "Beratung",

@@ -59,6 +59,7 @@
         "In behandeling": "Σε εξέλιξη",
         "Betaald": "Πληρώθηκε",
         "Vastgesteld": "Οριστικοποιήθηκε",
+        "'Valid until' must be after 'Valid from'": "Το 'Έγκυρο έως' πρέπει να είναι μετά το 'Έγκυρο από'",
         "Accept": "Αποδοχή",
         "Access denied": "Η πρόσβαση απορρίφθηκε",
         "Assessment": "Αξιολόγηση",
