@@ -8821,7 +8821,7 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "objectionProceeding",
-				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan BeroepDossierExport builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
+				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan DossierExportPlan builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
 				"headerActions": [
 					{
 						"id": "dossier-export-plan",
@@ -14083,7 +14083,7 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "beroep",
-				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan BeroepDossierExport builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
+				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan DossierExportPlan builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
 				"headerActions": [
 					{
 						"id": "dossier-export-plan",

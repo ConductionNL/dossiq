@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Dossiq Beroep Dossier Export.
+ * Dossiq dossier export plan.
  *
- * Produces the export plan for a beroep dossier destined for the
- * bestuursrechter (administrative court). It delegates document
- * gathering and ordering to {@see DossierCompiler}, then assigns each
- * document a stable, sequentially numbered export filename
- * (`01-primair-besluit.pdf`, `02-bezwaarschrift.pdf`, ...) following the
- * AWB-conventional dossier order.
+ * Produces the numbered export plan of a case's dossier, for example the
+ * dossier of an appeal that goes to the administrative court. It delegates
+ * document gathering and ordering to {@see DossierCompiler} (which follows
+ * the case's linked cases), then gives each document a stable, sequentially
+ * numbered export filename (`01-primair-besluit.pdf`, `02-bezwaarschrift.pdf`,
+ * ...) in the order the compiler returns.
  *
  * The plan it returns is the deterministic, fully testable core of the
  * export. The actual byte-level ZIP assembly (streaming file content out
@@ -38,17 +38,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
-use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Override;
 
 /**
- * Builds the ordered, numbered export plan for a beroep dossier.
+ * Builds the ordered, numbered export plan of a case's dossier.
  *
  * @spec openspec/specs/bezwaar-beroep-workflow/spec.md
  */
-class BeroepDossierExport implements BeroepDossierExportInterface {
+class DossierExportPlan implements DossierExportPlanInterface {
 	/**
 	 * Constructor.
 	 *
@@ -64,9 +64,9 @@ class BeroepDossierExport implements BeroepDossierExportInterface {
 	}//end __construct()
 
 	/**
-	 * Build the export plan for a beroep (or bezwaar) case.
+	 * Build the export plan of a case's dossier.
 	 *
-	 * @param string $caseId UUID of the beroep case.
+	 * @param string $caseId UUID of the case.
 	 *
 	 * @return array{
 	 *     case: string,
@@ -96,7 +96,7 @@ class BeroepDossierExport implements BeroepDossierExportInterface {
 		}
 
 		if ($entries === []) {
-			$this->logger->info('BeroepDossierExport: dossier export requested for a case with no documents', ['case' => $caseId]);
+			$this->logger->info('DossierExportPlan: dossier export requested for a case with no documents', ['case' => $caseId]);
 		}
 
 		return ['case' => $caseId, 'documentCount' => count($entries), 'entries' => $entries];

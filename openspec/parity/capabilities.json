@@ -19293,7 +19293,7 @@
 						"mergedAt": "2026-09-18T14:45:00Z"
 					}
 				],
-				"evidence": "lib/Controller/DossierExportController.php; lib/Service/BeroepDossierExport.php; openregister#3885 daa74b456; openregister#3889 fe252b5c6",
+				"evidence": "lib/Controller/DossierExportController.php; lib/Service/DossierExportPlan.php; openregister#3885 daa74b456; openregister#3889 fe252b5c6",
 				"owner": "ConductionNL/openregister",
 				"note": "OpenSpec pass 2026-09-27: specified in ConductionNL/openregister openspec/changes/activity-leaf (openregister lane).",
 				"screen": {

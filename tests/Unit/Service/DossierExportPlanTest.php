@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BeroepDossierExport Unit Tests.
+ * DossierExportPlan Unit Tests.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -22,17 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service;
 
-use OCA\Dossiq\Service\BeroepDossierExport;
+use OCA\Dossiq\Service\DossierExportPlan;
 use OCA\Dossiq\Service\DossierCompiler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Unit tests for BeroepDossierExport.
+ * Unit tests for DossierExportPlan.
  *
- * @covers \OCA\Dossiq\Service\BeroepDossierExport
+ * @covers \OCA\Dossiq\Service\DossierExportPlan
  */
-class BeroepDossierExportTest extends TestCase {
+class DossierExportPlanTest extends TestCase {
 
 	/**
 	 * @var DossierCompiler|\PHPUnit\Framework\MockObject\MockObject
@@ -45,9 +45,9 @@ class BeroepDossierExportTest extends TestCase {
 	private LoggerInterface $logger;
 
 	/**
-	 * @var BeroepDossierExport
+	 * @var DossierExportPlan
 	 */
-	private BeroepDossierExport $service;
+	private DossierExportPlan $service;
 
 	/**
 	 * Set up fixtures.
@@ -57,7 +57,7 @@ class BeroepDossierExportTest extends TestCase {
 	protected function setUp(): void {
 		$this->compiler = $this->createMock(DossierCompiler::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->service = new BeroepDossierExport($this->compiler, $this->logger);
+		$this->service = new DossierExportPlan($this->compiler, $this->logger);
 	}//end setUp()
 
 	/**

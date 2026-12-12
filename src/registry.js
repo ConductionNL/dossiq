@@ -1004,7 +1004,7 @@ const registry = {
 		kind: 'modal',
 		component: DossierExportPanel,
 		propsSchema: {},
-		_note: "The Awb-ordered dossier a griffier submits to the bestuursrechter, read-only, opened by the Dossier for the court header action on BeroepDetail and BezwaarDetail. NOT the same thing as CaseDetail's Export dossier: that one is the whole case file as a zip over CaseDocumentsDownloadController, and this one is GET /api/dossier/{caseId}/export, which answers a JSON PLAN from BeroepDossierExport with every document of the bezwaar and beroep chain renamed 01-primair-besluit.pdf and so on. That route had answered since the bezwaar-beroep work shipped and no line of src/ had ever called it, so the order a court reads first was one nobody could check. The panel tells a 403 apart from an empty dossier, because both render as nothing and only one of them means the case has no documents.",
+		_note: "The Awb-ordered dossier a griffier submits to the bestuursrechter, read-only, opened by the Dossier for the court header action on BeroepDetail and BezwaarDetail. NOT the same thing as CaseDetail's Export dossier: that one is the whole case file as a zip over CaseDocumentsDownloadController, and this one is GET /api/dossier/{caseId}/export, which answers a JSON PLAN from DossierExportPlan with every document of the bezwaar and beroep chain renamed 01-primair-besluit.pdf and so on. That route had answered since the bezwaar-beroep work shipped and no line of src/ had ever called it, so the order a court reads first was one nobody could check. The panel tells a 403 apart from an empty dossier, because both render as nothing and only one of them means the case has no documents.",
 	},
 	VersionHistoryPanel: {
 		kind: 'modal',

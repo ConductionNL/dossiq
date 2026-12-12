@@ -6,7 +6,7 @@
 
 	`GET /api/dossier/{caseId}/export` has answered since the bezwaar-beroep
 	work shipped, and no line in `src/` has ever called it. It returns the
-	plan `BeroepDossierExport::buildPlan()` builds: every document of the
+	plan `DossierExportPlan::buildPlan()` builds: every document of the
 	bezwaar and beroep chain, in Awb order, renamed `01-primair-besluit.pdf`
 	and so on. A plan nobody can see is a plan nobody can check, and the
 	order is the part a court reads first.

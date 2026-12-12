@@ -9,7 +9,7 @@
  *  - GET /api/cases/{caseId}/dossier-export
  *
  * The endpoint returns the AWB-conventionally ordered, sequentially named
- * export plan built by {@see BeroepDossierExport}. Document gathering goes
+ * export plan built by {@see DossierExportPlan}. Document gathering goes
  * through the OpenRegister ObjectService, which enforces the caller's RBAC
  * — the controller never bypasses per-object access control, so a user can
  * only export documents they are permitted to read (IDOR-safe).
@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -56,7 +56,7 @@ class DossierExportController extends Controller {
 	 *
 	 * @param string $appName The app name.
 	 * @param IRequest $request The HTTP request.
-	 * @param BeroepDossierExportInterface $fileExport The export service.
+	 * @param DossierExportPlanInterface $fileExport The export service.
 	 * @param IUserSession $userSession The current session.
 	 * @param LoggerInterface $logger The logger.
 	 * @param CaseAccessQuestionInterface $caseAccessGuard Per-case authorization (fails closed).
@@ -66,7 +66,7 @@ class DossierExportController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BeroepDossierExportInterface $fileExport,
+		private readonly DossierExportPlanInterface $fileExport,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly CaseAccessQuestionInterface $caseAccessGuard,
