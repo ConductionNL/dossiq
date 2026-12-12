@@ -82,13 +82,13 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 			 * Count the read and answer it.
 			 *
 			 * @param int|string                                         $id            The id.
-			 * @param \OCA\OpenRegister\Contract\ObjectFindOptions|null $options       The options.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions|null $options       The options.
 			 * @param bool                                               $_rbac         Scoped.
 			 * @param bool                                               $_multitenancy Scoped.
 			 *
 			 * @return array<string, mixed>|null The row.
 			 */
-			public function find(int|string $id, ?\OCA\OpenRegister\Contract\ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+			public function find(int|string $id, ?\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 				$this->reads++;
 				$this->rendered[] = ($options?->render ?? true);
 				return parent::find($id, $options, $_rbac, $_multitenancy);
