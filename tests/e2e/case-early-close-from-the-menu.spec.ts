@@ -166,7 +166,7 @@ test.describe('closing a case early from the lifecycle menu', () => {
 			presets: { body: TEMPLATE_BODY },
 		})
 
-		for (const key of ['early', 'preset', 'incomplete']) {
+		for (const key of ['early', 'preset', 'incomplete', 'noResult']) {
 			// Created in the initial state, then moved: OpenRegister refuses a
 			// create that sets any other state (422).
 			const seeded = await seedCase(request, token, {
@@ -272,5 +272,40 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		const after = await showObject(request, 'case', cases.incomplete)
 		expect(String(after.endingAct ?? '')).toBe('')
 		expect(after.isFinalStatus).not.toBe(true)
+	})
+
+	/**
+	 * The close form will not post a finish that names no result: with the
+	 * reason written, Finish stays off while Result is empty, picking a result
+	 * is what turns it on. The
+	 * engine refuses the same close ("Pick a result before closing this
+	 * case.", result_type_required), but the form never lets it get that far.
+	 */
+	// @e2e case-management::finishing-without-a-result-is-refused
+	test('finishing without a result is refused: Finish stays off until a result is picked, and the case stays open', async ({
+		page,
+		request,
+	}) => {
+		await openFinish(page, cases.noResult)
+		await reasonField(page).fill('Afgehandeld.')
+
+		const confirm = page.getByTestId('case-acts-confirm')
+		const picker = page.getByTestId('case-act-result-picker')
+		// THEN refused: with everything else filled, the form cannot be sent ...
+		await expect(picker).toBeVisible({ timeout: 15_000 })
+		await expect(picker.locator('input')).toHaveValue('')
+		await expect(confirm).toBeDisabled()
+		// ... and what is missing is the result: picking one is all it takes.
+		await expect(picker.getByText('Result', { exact: true })).toBeVisible()
+		await pickResult(page, 'Verleend')
+		await expect(confirm).toBeEnabled({ timeout: 15_000 })
+
+		// Nothing ended.
+		await page.getByTestId('case-acts-dialog').getByRole('button', { name: 'Cancel' }).click()
+		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 15_000 })
+		const after = await showObject(request, 'case', cases.noResult)
+		expect(String(after.endingAct ?? '')).toBe('')
+		expect(after.isFinalStatus).not.toBe(true)
+		expect(after.status).toBe(machine.statusInProgress)
 	})
 })

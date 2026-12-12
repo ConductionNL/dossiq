@@ -455,6 +455,7 @@ test.describe('Case objects', () => {
 
 	// @e2e openspec/specs/case-management/spec.md#a-linked-object-shows-up-in-the-tab
 	// @e2e case-management::a-linked-object-shows-up-in-the-tab
+	// @e2e case-management::a-building-is-linked
 	// @e2e case-dashboard-view::cdv-05d-add-linked-object
 	test('an object linked from the case carries that case and shows up in the tab', async ({
 		page,
