@@ -3748,9 +3748,15 @@ change's tasks.
 
 #### Scenario: a case type names a change nobody recognises
 
-- **GIVEN** a case type naming a trigger outside the vocabulary
-- **WHEN** it is published
-- **THEN** publication SHALL say so rather than drop the name in silence
+- **GIVEN** the vocabulary of changes a case type may name
+- **WHEN** a case type is saved naming a change outside it
+- **THEN** the save SHALL be refused on that field rather than the name being dropped in silence
+- **AND** no case type SHALL be stored that reads as configured while behaving as the default
+
+A name can only reach a stored case type past that refusal if the
+vocabulary narrows after it was saved. Publication then warns about it
+(`UnreadTriggerService::publicationWarnings()`, unit-tested), and the
+case type behaves as the default until it is corrected.
 
 ### Requirement: A notification preference says which layer decided it (REQ-URS-05)
 
