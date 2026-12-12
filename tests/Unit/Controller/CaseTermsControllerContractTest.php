@@ -39,12 +39,15 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\CaseTermsController;
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\CaseTermsService;
 use OCA\Dossiq\Service\AanvullingsverzoekResolutionService;
 use OCA\Dossiq\Service\AanvullingsverzoekService;
 use OCA\Dossiq\Service\OpenWorkloadAgeService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -292,6 +295,34 @@ class CaseTermsControllerContractTest extends TestCase {
 		// asked, not only that something was asked.
 		self::assertSame(expected: 'open', actual: $response->getData()['request']['state']);
 	}//end testARequestThatWentOutAnswersOk()
+
+	/**
+	 * A clarification request hands its question to the ask; any other kind asks no question.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAClarificationCarriesItsQuestion(): void {
+		$this->guard->method('allowsHandle')->willReturn(true);
+		$asked = [];
+		$this->aanvullingen->method('ask')->willReturnCallback(
+			static function (mixed ...$args) use (&$asked): array {
+				$asked[] = $args[8];
+				return ['state' => 'open'];
+			}
+		);
+
+		foreach ([AanvullingsverzoekServiceInterface::KIND_CLARIFICATION, 'aanvulling'] as $kind) {
+			$body = json_encode(['kind' => $kind, 'question' => 'Welk perceel bedoelt u?', 'items' => ['Kaart']]);
+			$response = FunctionShadow::with(
+				'file_get_contents',
+				static fn (string $file): string => ($file === 'php://input' ? $body : ''),
+				fn (): JSONResponse => $this->controller->requestInformation(caseId: 'c1')
+			);
+			self::assertSame(Http::STATUS_OK, $response->getStatus());
+		}
+
+		self::assertSame(expected: ['Welk perceel bedoelt u?', null], actual: $asked);
+	}//end testOnlyAClarificationCarriesItsQuestion()
 
 	/**
 	 * Recording the aanvulling needs the mutation right as well.
