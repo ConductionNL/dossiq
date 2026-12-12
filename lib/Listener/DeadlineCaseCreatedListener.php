@@ -38,10 +38,12 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
+use OCA\Dossiq\Service\Support\AfterCommit;
 use OCA\Dossiq\Service\Term\NewCaseTermContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Binds a TermijnInstance to a freshly-created dossiq case.
@@ -78,6 +80,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 	 *        without it starts the term at creation exactly as before.
 	 * @param ReceiptMoment $receipt Tells a receipt from a draft save: a draft binds no
 	 *        term, and sending it does (decision 180).
+	 * @param AfterCommit $afterCommit Runs the binding once the case's own write has committed.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
@@ -91,6 +94,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		private readonly ?TermResolutionInterface $resolution = null,
 		?IntakeTermStartInterface $intake = null,
 		private readonly ReceiptMoment $receipt = new ReceiptMoment(),
+		private readonly AfterCommit $afterCommit = new AfterCommit(),
 	) {
 		$this->terms = new NewCaseTermBinding(
 			termService: $termService,
@@ -124,12 +128,44 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			return;
 		}
 
-		$this->terms->bind(
-			identity: $identity,
-			payload: $payload,
-			resolved: $this->resolvedTerms(caseType: $identity->caseType, context: $this->termContext(payload: $payload))
+		// After the case's transaction commits: binding writes the term instance
+		// and its start event, and holding the case's transaction open for that
+		// kept every other case create waiting on its identifier sequence.
+		$this->afterCommit->run(
+			function () use ($identity, $payload): void {
+				$this->bindAfterCommit(identity: $identity, payload: $payload);
+			}
 		);
 	}//end handle()
+
+	/**
+	 * Bind the new case's terms, once its own write has committed.
+	 *
+	 * The binding answers its own failures; anything else is logged rather
+	 * than thrown, because the case is already stored and the caller must not
+	 * be told it was not.
+	 *
+	 * @param NewCaseIdentity      $identity The case and its case type.
+	 * @param array<string, mixed> $payload  The case as stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function bindAfterCommit(NewCaseIdentity $identity, array $payload): void {
+		try {
+			$this->terms->bind(
+				identity: $identity,
+				payload: $payload,
+				resolved: $this->resolvedTerms(caseType: $identity->caseType, context: $this->termContext(payload: $payload))
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Dossiq termijn: the terms of a new case could not be bound',
+				['case' => $identity->caseId, 'caseType' => $identity->caseType, 'exception' => $e]
+			);
+		}
+	}//end bindAfterCommit()
 
 
 
