@@ -154,4 +154,18 @@ class ReportGroupFoldTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $view['items'][1]['groupCount']);
 		$this->assertSame(expected: 2, actual: $view['total']);
 	}//end testThePersonalQueueShowsTheGroupOnce()
+
+	/**
+	 * A report group stored as anything but text puts the case in no group.
+	 *
+	 * @return void
+	 */
+	public function testAGroupThatIsNoTextIsNoGroup(): void {
+		$items = [
+			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c1', title: 'Melding c1', subject: ['id' => 'c1', 'reportGroupId' => ['group-lamp']]),
+			new QueueItem(source: 'assignedCases', subjectType: 'case', subjectId: 'c2', title: 'Melding c2', subject: ['id' => 'c2', 'reportGroupId' => ' group-lamp ']),
+		];
+
+		$this->assertSame(expected: ['assignedCases:case:c2' => 'group-lamp'], actual: $this->fold()->groupsOf(items: $items));
+	}//end testAGroupThatIsNoTextIsNoGroup()
 }//end class
