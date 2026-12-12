@@ -89,6 +89,31 @@ class CommunicationChannelTest extends TestCase {
 	}//end testAZgwUrlAlwaysBecomesASlug()
 
 	/**
+	 * A stored map that is not a JSON object maps nothing: every URL is `zgw-api`, and no slug
+	 * has a URL to answer with (an empty answer).
+	 *
+	 * @return void
+	 */
+	public function testAMapThatIsNotAnObjectMapsNothing(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === CommunicationChannel::MAP_KEY ? '"email"' : $default
+		);
+		$channels = new CommunicationChannel(appConfig: $config);
+
+		// The map is read without a warning: a scalar is never walked as a map.
+		set_error_handler(static function (int $severity, string $message): never {
+			throw new \ErrorException($message, 0, $severity);
+		});
+		try {
+			$this->assertSame('zgw-api', $channels->toSlug(value: self::EMAIL_URL));
+			$this->assertSame('', $channels->toZgwUrl(slug: 'email', source: 'E-mail'));
+		} finally {
+			restore_error_handler();
+		}
+	}//end testAMapThatIsNotAnObjectMapsNothing()
+
+	/**
 	 * Outbound, a case answers with the URL it came in with, else the URL
 	 * configured for its slug, else nothing.
 	 *
