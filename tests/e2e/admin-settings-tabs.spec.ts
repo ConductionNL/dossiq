@@ -20,6 +20,20 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 const SETTINGS = '/index.php/settings/admin/dossiq'
 
 test.describe('admin settings tabs in the fragment', () => {
+	// dossiq#1292: the admin page once wedged the tab (main thread blocked,
+	// no evaluate returned, navigating away timed out). It must answer.
+	test('the page stays responsive: script runs and the reader can leave', async ({ page }) => {
+		await page.goto(SETTINGS, PAGE_LOAD)
+		await expect(page.getByRole('tab').first()).toBeVisible()
+		const nodes = await Promise.race([
+			page.evaluate(() => document.querySelectorAll('*').length),
+			new Promise<string>((resolve) => setTimeout(() => resolve('blocked'), 10_000)),
+		])
+		expect(nodes, 'the main thread answers within 10 s').not.toBe('blocked')
+		await page.goto('/index.php/apps/dashboard/', PAGE_LOAD)
+		await expect(page).toHaveURL(/apps\/dashboard/)
+	})
+
 	test('#system opens the System tab', async ({ page }) => {
 		await page.goto(`${SETTINGS}#system`, PAGE_LOAD)
 		const tabs = page.getByRole('tab')
