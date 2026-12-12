@@ -62,15 +62,21 @@ class DocumentRedactionControllerTest extends TestCase {
 	/**
 	 * The controller, for a handler or not.
 	 *
-	 * @param bool $handler Whether the signed-in user handles the case.
+	 * @param bool $handler  Whether the signed-in user handles the case.
+	 * @param bool $signedIn Whether anyone is signed in.
 	 *
 	 * @return DocumentRedactionController
 	 */
-	private function controller(bool $handler): DocumentRedactionController {
+	private function controller(bool $handler, bool $signedIn = true): DocumentRedactionController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pjansen');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$signedInUser = null;
+		if ($signedIn === true) {
+			$signedInUser = $user;
+		}
+
+		$session->method('getUser')->willReturn(value: $signedInUser);
 		$access = $this->createMock(CaseAccessQuestion::class);
 		$access->method('allowsHandle')->willReturn($handler);
 
@@ -109,6 +115,25 @@ class DocumentRedactionControllerTest extends TestCase {
 			self::assertSame('not-the-handler', $response->getData()['error']);
 		}
 	}//end testANonHandlerIsRefusedBeforeTheServiceRuns()
+
+	/**
+	 * Without a signed-in user every action answers 401 before the service runs.
+	 *
+	 * @return void
+	 */
+	public function testASignedOutCallerIsRefusedBeforeTheServiceRuns(): void {
+		$this->redactions->expects($this->never())->method($this->anything());
+		$controller = $this->controller(handler: true, signedIn: false);
+
+		foreach ([
+			$controller->index(id: 'case-1'),
+			$controller->detect(id: 'case-1', documentRef: 'doc-1'),
+			$controller->redact(id: 'case-1', documentRef: 'doc-1'),
+		] as $response) {
+			self::assertSame(expected: 401, actual: $response->getStatus());
+			self::assertSame(expected: 'Not authenticated', actual: $response->getData()['error']);
+		}
+	}//end testASignedOutCallerIsRefusedBeforeTheServiceRuns()
 
 	/**
 	 * The handler's check reaches the service with the posted list and their own uid.

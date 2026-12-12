@@ -45,17 +45,23 @@ class CaseReplyDraftControllerTest extends TestCase {
 	/**
 	 * The controller for user handler-1, who may or may not read the case.
 	 *
-	 * @param bool $read Whether the user may read the case.
+	 * @param bool $read     Whether the user may read the case.
+	 * @param bool $signedIn Whether anyone is signed in.
 	 *
 	 * @return CaseReplyDraftController
 	 */
-	private function controller(bool $read = true): CaseReplyDraftController {
+	private function controller(bool $read = true, bool $signedIn = true): CaseReplyDraftController {
 		$guard = $this->createMock(originalClassName: CaseAccessQuestion::class);
 		$guard->method('allowsRead')->willReturn(value: $read);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn(value: 'handler-1');
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(value: $user);
+		$signedInUser = null;
+		if ($signedIn === true) {
+			$signedInUser = $user;
+		}
+
+		$session->method('getUser')->willReturn(value: $signedInUser);
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			callback: fn (string $uid, string $app, string $key, mixed $default = ''): string => $this->stored[$uid.'|'.$key] ?? (string)$default
@@ -124,6 +130,21 @@ class CaseReplyDraftControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->save(id: 'case-1', text: 'x')->getStatus());
 		self::assertSame(expected: [], actual: $this->stored);
 	}//end testANonReaderIsRefusedBeforeAnythingIsReadOrWritten()
+
+	/**
+	 * Without a signed-in user nothing is read or written and the answer is 401.
+	 *
+	 * @return void
+	 */
+	public function testASignedOutCallerIsRefusedBeforeAnythingIsReadOrWritten(): void {
+		$controller = $this->controller(signedIn: false);
+
+		$shown = $controller->show(id: 'case-1');
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $shown->getStatus());
+		self::assertSame(expected: 'not-authenticated', actual: $shown->getData()['error']);
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->save(id: 'case-1', text: 'x')->getStatus());
+		self::assertSame(expected: [], actual: $this->stored);
+	}//end testASignedOutCallerIsRefusedBeforeAnythingIsReadOrWritten()
 
 	/**
 	 * A draft longer than the limit is refused, not cut.

@@ -112,4 +112,40 @@ class CaseTeamOnlyClassificationCoverageTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $mapper->writes);
 		$this->assertSame(expected: ['other' => 1, 'scale' => ['x']], actual: $schema->configuration);
 	}//end testAFailingBaselineIsLoggedAndTheWriteStands()
+
+	/**
+	 * The scale is on only when the schema's configuration carries the classification annotation.
+	 *
+	 * @return void
+	 */
+	public function testTheScaleIsOnOnlyWithTheAnnotationInTheConfiguration(): void {
+		$classification = new CaseTeamOnlyClassification();
+		$schemaWith = static function (?array $configuration): object {
+			return new class($configuration) {
+				/**
+				 * Constructor.
+				 *
+				 * @param array<string, mixed>|null $configuration The configuration.
+				 */
+				public function __construct(private readonly ?array $configuration) {
+				}//end __construct()
+
+				/**
+				 * The configuration.
+				 *
+				 * @return array<string, mixed>|null
+				 */
+				public function getConfiguration(): ?array {
+					return $this->configuration;
+				}//end getConfiguration()
+			};
+		};
+
+		$this->assertTrue(condition: $classification->isOn(schema: $schemaWith([CaseTeamOnlyScale::ANNOTATION => ['scale' => []]])));
+		$this->assertFalse(condition: $classification->isOn(schema: $schemaWith(['other' => 1])));
+		$this->assertFalse(condition: $classification->isOn(schema: $schemaWith(null)));
+		// An older OpenRegister schema without a configuration carries no scale.
+		$this->assertFalse(condition: $classification->isOn(schema: new class {
+		}));
+	}//end testTheScaleIsOnOnlyWithTheAnnotationInTheConfiguration()
 }//end class
