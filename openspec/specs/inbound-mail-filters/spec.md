@@ -388,7 +388,7 @@ selected account holds.
 - **AND** it SHALL name the account
 
 #### Scenario: dossiq does not forge a sender
-@e2e exclude Covered by tests/Unit/Service/Email/SenderIdentityPerCaseTypeTest.php; the send refusal is also asserted in tests/e2e/inbound-mail-filters.spec.ts when two Mail accounts exist.
+@e2e exclude HTTP contract: the refusal (422 sender-not-held) is the send endpoint's answer to a From no account holds; no page lets a user type a From, so a browser cannot ask for one. Asserted over HTTP in tests/e2e/inbound-mail-filters.spec.ts and in SenderIdentityPerCaseTypeTest.
 
 - **GIVEN** a From address no selected account holds
 - **WHEN** dossiq is asked to send from it

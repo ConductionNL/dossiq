@@ -2006,7 +2006,6 @@ so, and that refusal SHALL NOT be rendered as a case with no rules on it.
 - **THEN** the row SHALL name the role and the level the rule is written at
 
 #### Scenario: a verb outside the catalogue is shown as undeclared
-@e2e exclude the catalogue is read by the shaping function, and an undeclared verb needs a register that ships one. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a grant naming a verb the catalogue does not publish
 - **WHEN** the panel lists it
@@ -2037,7 +2036,6 @@ It SHALL NOT be shown as a moment at which nobody held anything.
 - **THEN** the holders of that date SHALL be listed with who set them
 
 #### Scenario: a date the trail does not reach says so
-@e2e exclude a trail shorter than the question needs a register seeded months back, which no run has. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a case whose audit trail starts after the date asked about
 - **WHEN** the panel reports that date
@@ -2058,7 +2056,6 @@ SHALL NOT decide whether such a grant still answers.
 - **THEN** the row SHALL name that date
 
 #### Scenario: a delegated administrator's area is on the row
-@e2e exclude the area is a property of the rule the panel renders, asserted on the shaping function. tests/vitest/caseAccessPanel.spec.js
 
 - **GIVEN** a manage grant confined to one register
 - **WHEN** the panel lists it
@@ -2380,7 +2377,6 @@ declaration, and SHALL NOT be readable in the portal by default.
 - **THEN** the case SHALL record the moment, both participants and the duration
 
 #### Scenario: a held conversation reads as the board draws it
-@e2e exclude {display only: tests/vitest/conversationRecordLine.spec.js and caseConversationsPanelHostProps.spec.js assert the line, the pill and the footnote}
 
 - **GIVEN** a conversation held on 4 October from 10:30 to 10:42 by Pieter Jansen and Sanne de Vries
 - **WHEN** a Dutch handler opens the case's Live conversation card
@@ -3359,7 +3355,6 @@ The case page SHALL show every enum value of the case it displays through a labe
 - **THEN** the field SHALL read "Normaal"
 
 #### Scenario: The Files tab names its files
-@e2e exclude {asserted against the library's own column normaliser in tests/vitest/filesTabColumns.spec.js}
 
 - **GIVEN** a case with two documents in its folder
 - **WHEN** the handler opens the Files tab
@@ -3378,8 +3373,6 @@ The case page SHALL show the initiator type as a translated label, and SHALL NOT
 - **GIVEN** a case with `isFinalStatus: true` whose deadline passed 24 days ago
 - **WHEN** a Dutch handler opens the case page
 - **THEN** the deadline tile SHALL read "Afgehandeld" and SHALL NOT read "24 dagen te laat"
-
-@e2e exclude Configuration over library widgets; tests/vitest/caseSettledAndInitiatorLabels.spec.js checks the declarations and the Dutch labels, and nextcloud-vue's own tests cover the rendering.
 
 ### Requirement: A case's payment state reads as words
 
@@ -3420,7 +3413,6 @@ The Cases page SHALL name the assignee value `@me` "My cases" on its own in a sa
 The Finish and Abort acts SHALL offer the results a case of this case type can close with, including those a parent case type contributes, as a picker. The lifecycle dialog SHALL NOT ask for a result as free text. A close that names a result which is not one of the case type's results SHALL be refused with HTTP 422 and a sentence in the reader's language, before the case or a result row is written.
 
 #### Scenario: Finish offers the case type's results
-@e2e exclude {the picker is asserted in tests/vitest/finishingPicksAResult.spec.js and was checked on the rehearsal instance; no e2e fixture case type carries results}
 
 - **GIVEN** a case whose case type (or its parent) declares the results "Toegewezen" and "Deels toegewezen"
 - **WHEN** the handler opens Volgende stap and chooses Afronden
@@ -3459,7 +3451,6 @@ The dialog that lists what a handler can do with a case SHALL be wide enough tha
 its title does not run under the dialog's close button.
 
 #### Scenario: The title clears the close button
-@e2e exclude {a geometry check between two library-drawn elements; the size is asserted in tests/vitest/caseTransitionOutcome.spec.js and the result is checked on the live instance with a screenshot}
 
 - **GIVEN** a case page
 - **WHEN** the handler opens Meer and then Levensloop
@@ -3586,7 +3577,6 @@ The simple profile SHALL list Objects in the Cases part of the menu, at `/object
 The Archiving tab SHALL draw each holding as a row with the unit's initials, the unit, its period (both ends for a closed holding) and a pill saying whether the unit holds the case now or handed it over.
 
 #### Scenario: a case handed from the KCC to the Woo team
-@e2e exclude covered by tests/vitest/caseCustodyPanel.spec.js; the live chain needs example holdings
 
 - **GIVEN** a case held by the KCC from 3 okt 14:10 to 14:18 and since then by Team Woo en informatie
 - **WHEN** the handler opens the Archiving tab
@@ -5341,7 +5331,6 @@ An administrator inspecting a case SHALL be able to read, per flow run on that c
 Rows: `2.22` (dossiq matrix).
 
 #### Scenario: A run's variables and steps
-@e2e exclude needs a finished flow run on a case, which the e2e seed does not make; covered by tests/vitest/caseFlowRunsDialog.spec.js and tests/vitest/caseActionsMenu.spec.js
 - **GIVEN** a case with one finished flow run
 - **WHEN** an administrator inspects its flow runs
 - **THEN** the run shows its variables and each step it took
