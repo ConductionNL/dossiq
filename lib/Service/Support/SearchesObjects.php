@@ -289,6 +289,45 @@ trait SearchesObjects {
 	}//end findObjectAsArrayUnscoped()
 
 	/**
+	 * Read one stored object as an array, without OpenRegister's render.
+	 *
+	 * The same read and the same permission checks as {@see findObjectAsArray()},
+	 * but OpenRegister hands back the stored object: no inlined relations, and a
+	 * translatable field as its language map. Cheaper, for a lookup that only
+	 * reads plain stored values (a duration, a number, a uuid, an identifier).
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param int|string $register      Register id, UUID or slug.
+	 * @param int|string $schema        Schema id, UUID or slug.
+	 * @param string     $id            The object id.
+	 * @param bool       $scoped        False reads past RBAC and tenancy, as {@see findObjectAsArrayUnscoped()}.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	protected function findStoredObjectAsArray(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+		bool $scoped = true,
+	): ?array {
+		try {
+			$object = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema, render: false),
+				_rbac: $scoped,
+				_multitenancy: $scoped
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+
+		return $this->objectToArrayOrNull(value: $object);
+	}//end findStoredObjectAsArray()
+
+	/**
 	 * Persist an object and return it as an array.
 	 *
 	 * The symmetric counterpart to findObjectAsArray(), and needed for the same

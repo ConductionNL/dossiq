@@ -72,6 +72,13 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 			public int $reads = 0;
 
 			/**
+			 * Whether each read asked for a render.
+			 *
+			 * @var array<int, bool>
+			 */
+			public array $rendered = [];
+
+			/**
 			 * Count the read and answer it.
 			 *
 			 * @param int|string                                         $id            The id.
@@ -83,6 +90,7 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 			 */
 			public function find(int|string $id, ?\OCA\OpenRegister\Contract\ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 				$this->reads++;
+				$this->rendered[] = ($options?->render ?? true);
 				return parent::find($id, $options, $_rbac, $_multitenancy);
 			}
 		};
@@ -135,6 +143,7 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 		$third = $reader->forCaseType(caseTypeId: 'ct-1');
 
 		$this->assertSame(expected: 1, actual: $this->register->reads);
+		$this->assertSame(expected: [false], actual: $this->register->rendered, message: 'The declarations are stored values: no render needed.');
 		$this->assertSame(expected: $first, actual: $third);
 		$this->assertSame(expected: 56, actual: $first['leadTimeDays']);
 		$this->assertSame(expected: 'def-1', actual: $first['statutoryTermDefinition']);
