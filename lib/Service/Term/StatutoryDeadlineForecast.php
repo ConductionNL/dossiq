@@ -31,7 +31,6 @@ namespace OCA\Dossiq\Service\Term;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
-use OCA\Dossiq\Service\Support\ReferencedUuid;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,31 +61,6 @@ class StatutoryDeadlineForecast {
 		private readonly ?IntakeTermStartInterface $intake = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * The resolution context of a new case's term.
-	 *
-	 * Which term a case gets: one case type can carry one per participating
-	 * organisation, per service and per priority, and a definition's
-	 * `whenCase` reads the case's own fields.
-	 *
-	 * @param array<string, mixed> $payload The case payload.
-	 *
-	 * @return array<string, mixed> The organisation, service, priority, case type and the case itself.
-	 *
-	 * @spec openspec/specs/termijn-binding/spec.md
-	 */
-	public static function contextOf(array $payload): array {
-		$referenced = new ReferencedUuid();
-
-		return [
-			'organisation' => $referenced->inReference(value: ($payload['competentAuthority'] ?? null)),
-			'service' => $referenced->inReference(value: ($payload['procedureType'] ?? null)),
-			'priority' => $referenced->inReference(value: ($payload['priority'] ?? null)),
-			'caseTypeId' => $referenced->inReference(value: ($payload['caseType'] ?? null)),
-			'case' => $payload,
-		];
-	}//end contextOf()
 
 	/**
 	 * The end date the statutory term of this case will have.
@@ -120,7 +94,7 @@ class StatutoryDeadlineForecast {
 				start: [
 					'caseType' => $caseType,
 					'startDate' => $this->intake?->termStartFor(case: $case),
-					'resolution' => $this->resolution?->resolve(caseType: $caseType, context: self::contextOf(payload: $case)),
+					'resolution' => $this->resolution?->resolve(caseType: $caseType, context: (new NewCaseTermContext())->contextFor(payload: $case)),
 				]
 			);
 

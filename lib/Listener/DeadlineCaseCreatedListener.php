@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
-use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
+use OCA\Dossiq\Service\Term\NewCaseTermContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -225,7 +225,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		// for five municipalities with five agreed norms. The resolution is
 		// made here, where the case's own values are in hand, and is recorded
 		// on the instance so a disputed date can be explained a year later.
-		return StatutoryDeadlineForecast::contextOf(payload: $payload);
+		return (new NewCaseTermContext())->contextFor(payload: $payload);
 	}//end termContext()
 
 
