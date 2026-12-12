@@ -745,7 +745,7 @@ added.
 them: they are what the widget goes back to the day nextcloud-vue's
 `CnObjectListWidget` grows a lifecycle column and this component is deleted.
 
-Four scenarios below press Mark task as completed, and the first of them also
+Three scenarios below press Mark task as completed, and the first of them also
 names Terminate the task and Disable the task. Those labels went with the
 schema. The pane shows Complete and Cancel, which is what
 `case-task-pane.spec.ts` already asserts, so the four are false as written.
@@ -780,10 +780,10 @@ belongs to the change that can cite one.
 
 #### Scenario: A transition the server refuses is reported, not swallowed
 
-- **GIVEN** a task assigned to another user
-- **WHEN** you press Mark task as completed
+- **GIVEN** a task in the pane that was meanwhile assigned to another user
+- **WHEN** you press Complete
 - **THEN** the pane SHALL show an error toast with the server's message
-- **AND** the task SHALL stay in the pane in its current status
+- **AND** the task SHALL keep its current status, and the pane SHALL re-read its list, so a task that is no longer yours leaves it rather than showing as finished
 
 #### Scenario: The pane adds no page
 
