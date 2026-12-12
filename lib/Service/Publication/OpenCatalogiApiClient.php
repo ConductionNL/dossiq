@@ -322,7 +322,7 @@ class OpenCatalogiApiClient {
 	}//end attachFailed()
 
 	/**
-	 * Best-effort discovery of a WOO-flagged OpenCatalogi catalog.
+	 * Best-effort discovery of an OpenCatalogi catalog that keeps a sitemap.
 	 *
 	 * Never gates publication — see design.md "Fallback". A failure here is
 	 * logged and swallowed; the caller keeps using the configured
@@ -351,7 +351,7 @@ class OpenCatalogiApiClient {
 			return null;
 		}
 
-		return $this->firstWooCatalog(catalogs: $catalogs);
+		return $this->firstSitemapCatalog(catalogs: $catalogs);
 	}//end resolveCatalog()
 
 	/**
@@ -377,7 +377,7 @@ class OpenCatalogiApiClient {
 	 *
 	 * @return array<string, mixed>|null The catalog, or null when none is flagged.
 	 */
-	private function firstWooCatalog(array $catalogs): array|null {
+	private function firstSitemapCatalog(array $catalogs): array|null {
 		foreach ($catalogs as $catalog) {
 			if (is_array($catalog) === true && ($catalog['hasWooSitemap'] ?? false) === true) {
 				return $catalog;
@@ -385,7 +385,7 @@ class OpenCatalogiApiClient {
 		}
 
 		return null;
-	}//end firstWooCatalog()
+	}//end firstSitemapCatalog()
 
 	/**
 	 * Resolve OpenRegister's ObjectService, or fail with the domain error.

@@ -176,6 +176,18 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic
       publisher namespace; what is left is the Woo wording and the Woo-only reads inside them (61, 40, 23 and 23
       mentions in the last four).
+      Done 12 Dec 2026 (ovf-c1): the four classes are generic. Every stored name and value of the publishing case
+      type (`wooSummary` as the decision marker, `wooPublicationStatus`/`Url`/`WithheldNote` on the case,
+      `wooRequest.periodeVan`/`periodeTot`/`collectionId`, `wooPublication` on the decision, `niet_openbaar` and
+      `weigeringsgronden` for the withheld list, the publication kind, the untitled prefix, the refusal reasons and
+      the three `woo_*` settings) is configuration in one class, `Service/Publication/PublishedCaseFields`
+      (case type `woo-verzoek`); the classes read through it and their wording and private names say what they do
+      (`publishableDecisionIds`, `firstSitemapCatalog`). The names stay as stored: renaming one is a data migration,
+      not this row. Left in them: `wooCategory` and `hasWooSitemap`, which are OpenCatalogi's own schema fields,
+      and the `Disclosure*Interface` contract names they implement (bound in `DisclosureContractRegistrar`).
+      `Flow/DossiqTxBesluitvormingPublishNode` and `Service/Transitions/BesluitvormingPublishHandler` carry no Woo
+      reads; their names are the `besluitvorming` package's (its flow action `besluitvormingPublish`), so they move
+      with that package, not T11. 10 Woo rows left (C06 and its core).
     - C10 request intake (3): `Controller/PortalWooRequestController`, `Woo/WooRequestIntake` (613 lines, the last
       file under `lib/Woo/`), `Service/Intake/WrittenCase`. The generic side is `Service/Intake/` and
       `FormsIntakeService`.
