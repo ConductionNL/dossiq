@@ -49,6 +49,7 @@ use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\TenantConfigurationService;
 use OCA\Dossiq\Service\TenantContext;
+use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
 use OCA\Dossiq\Service\Term\WorkingDayRoll;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -438,6 +439,82 @@ class IntakeTermStartListenerTest extends TestCase {
 	}//end testAnUpdateThatSendsNothingIsLeftAlone()
 
 	/**
+	 * A case being created carries the end its statutory term will have.
+	 *
+	 * The forecast reads the case with its term start already stamped, so
+	 * it counts from the same moment the binding will.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function testACaseBeingCreatedCarriesItsStatutoryDeadline(): void {
+		$seen = new \ArrayObject();
+		$forecast = $this->createMock(StatutoryDeadlineForecast::class);
+		$forecast->expects($this->once())->method('forCase')->willReturnCallback(
+			static function (array $case) use ($seen): string {
+				$seen->append($case);
+				return '2026-11-23';
+			}
+		);
+		$creating = self::creating(['title' => 'Bezwaar'], created: self::SUNDAY);
+
+		$this->listener(opensAt: self::MONDAY, forecast: $forecast)->handle($creating);
+
+		$case = (array)$creating->getObject()->getObject();
+		self::assertSame('2026-11-23', $case['deadline'] ?? null);
+		self::assertSame('2026-11-23', $case['statutoryDeadline'] ?? null, 'Both fields, so the term engine finds the case agreeing.');
+		self::assertSame(self::MONDAY, $seen[0]['termStartsAt'] ?? null, 'Forecast from the stamped term start.');
+		self::assertSame([], $this->saved(), 'Set in the create itself.');
+		$errors = (new RealSchemaValidator())->errors(slug: 'case', payload: $case, creating: true);
+		self::assertSame(
+			[],
+			array_values(array_filter($errors, static fn (string $error): bool => str_contains($error, 'eadline'))),
+			'The shipped case schema takes both fields on a create.'
+		);
+	}//end testACaseBeingCreatedCarriesItsStatutoryDeadline()
+
+	/**
+	 * Without a forecast the case is created as before, and the term engine copies its end.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function testNoForecastLeavesTheDeadlineToTheTermEngine(): void {
+		$forecast = $this->createMock(StatutoryDeadlineForecast::class);
+		$forecast->method('forCase')->willReturn(null);
+		$creating = self::creating(['title' => 'Melding'], created: self::SUNDAY);
+
+		$this->listener(forecast: $forecast)->handle($creating);
+
+		$case = (array)$creating->getObject()->getObject();
+		self::assertArrayNotHasKey('deadline', $case);
+		self::assertArrayNotHasKey('statutoryDeadline', $case);
+		self::assertArrayHasKey('termStartsAt', $case, 'The stamp itself is unchanged.');
+	}//end testNoForecastLeavesTheDeadlineToTheTermEngine()
+
+	/**
+	 * Sending a draft, a draft and an ordinary update get no forecast.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function testOnlyACreateIsForecast(): void {
+		$forecast = $this->createMock(StatutoryDeadlineForecast::class);
+		$forecast->expects($this->never())->method('forCase');
+
+		$begun = ['title' => 'Bezwaar', 'caseType' => self::SHIPPED_CASE_TYPE];
+		$before = self::created($begun, created: self::SUNDAY, status: 'draft', caseType: null)->getObject();
+		$after = self::created($begun, created: self::SUNDAY, status: 'active', caseType: null)->getObject();
+		$this->listener(declaresReceipt: false, forecast: $forecast)->handle(new ObjectUpdatingEvent($after, $before));
+
+		$this->listener(forecast: $forecast)->handle(self::creating(['title' => 'Concept'], created: self::SUNDAY, status: 'draft'));
+		$this->listener(slug: 'task', forecast: $forecast)->handle(self::creating(['title' => 'Taak'], created: self::SUNDAY));
+	}//end testOnlyACreateIsForecast()
+
+	/**
 	 * What a resident's send through a declared portal action writes into `case`.
 	 *
 	 * The action's own `fields` are the only answers taken, its `defaults` are
@@ -503,6 +580,7 @@ class IntakeTermStartListenerTest extends TestCase {
 	 * @param string|null $opensAt  The first working moment for anything earlier, as after a weekend; null
 	 *                              for a calendar that is always open.
 	 * @param string      $sentAt   The clock: the moment a draft is sent.
+	 * @param StatutoryDeadlineForecast|null $forecast The statutory deadline forecast, if any.
 	 *
 	 * @return IntakeTermStartListener The listener.
 	 */
@@ -513,6 +591,7 @@ class IntakeTermStartListenerTest extends TestCase {
 		bool $realZone = false,
 		?string $opensAt = null,
 		string $sentAt = self::SUNDAY,
+		?StatutoryDeadlineForecast $forecast = null,
 	): IntakeTermStartListener {
 		$calendar = $this->createMock(WorkingDayRoll::class);
 		$calendar->method('firstWorkingMomentAtOrAfter')->willReturnCallback(
@@ -634,6 +713,7 @@ class IntakeTermStartListenerTest extends TestCase {
 				receipt: new ReceiptMoment(),
 				time: $time,
 			),
+			forecast: $forecast,
 		);
 	}//end listener()
 
