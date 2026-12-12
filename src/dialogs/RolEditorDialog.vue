@@ -22,10 +22,10 @@
 				}}</label>
 				<NcTextField
 					id="rol-naam"
-					:modelValue="form.name"
-					:error="!!errors.name"
-					:helperText="errors.name"
-					@update:modelValue="(v) => (form.name = v)" />
+					:modelValue="form.roleName"
+					:error="!!errors.roleName"
+					:helperText="errors.roleName"
+					@update:modelValue="(v) => (form.roleName = v)" />
 			</div>
 
 			<div class="form-group">
@@ -35,7 +35,7 @@
 					:modelValue="selectedType"
 					:options="typeOptions"
 					:inputLabel="t('dossiq', 'Type')"
-					@update:modelValue="(v) => (form.type = v ? v.id : '')" />
+					@update:modelValue="(v) => (form.roleType = v ? v.id : 'ambtelijk')" />
 			</div>
 
 			<div class="form-group">
@@ -45,7 +45,7 @@
 					:modelValue="selectedParent"
 					:options="parentOptions"
 					:inputLabel="t('dossiq', 'Parent role')"
-					@update:modelValue="(v) => (form.parentRole = v ? v.id : '')" />
+					@update:modelValue="(v) => (form.parentRoleId = v ? v.id : '')" />
 			</div>
 
 			<div class="form-group">
@@ -137,9 +137,11 @@ export default {
 			catalogue: null,
 			catalogueState: 'loading',
 			form: {
-				name: this.role?.name || '',
-				type: this.role?.type || 'employee',
-				parentRole: this.role?.parentRole || '',
+				// The organisatieRol schema's own field names: roleName is required,
+				// roleType is one of its enum, parentRoleId points at the parent.
+				roleName: this.role?.roleName || this.role?.name || '',
+				roleType: this.role?.roleType || 'ambtelijk',
+				parentRoleId: this.role?.parentRoleId || '',
 				department: this.role?.department || '',
 				team: this.role?.team || '',
 				mandateLevel: this.role?.mandateLevel || 1,
@@ -159,19 +161,17 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		typeOptions() {
 			return [
-				{ id: 'bestuurder', label: t('dossiq', 'Director') },
-				{ id: 'manager', label: t('dossiq', 'Manager') },
-				{ id: 'teamleider', label: t('dossiq', 'Team leader') },
-				{ id: 'employee', label: t('dossiq', 'Employee') },
-				{ id: 'observer', label: t('dossiq', 'Substitute') },
+				{ id: 'bestuurlijk', label: t('dossiq', 'Governing Body') },
+				{ id: 'ambtelijk', label: t('dossiq', 'Employee') },
+				{ id: 'extern', label: t('dossiq', 'External') },
 			]
 		},
 
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		selectedType() {
 			return (
-				this.typeOptions.find((o) => o.id === this.form.type)
-				|| this.typeOptions[3]
+				this.typeOptions.find((o) => o.id === this.form.roleType)
+				|| this.typeOptions[1]
 			)
 		},
 
@@ -221,7 +221,7 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		selectedParent() {
 			return (
-				this.parentOptions.find((o) => o.id === this.form.parentRole)
+				this.parentOptions.find((o) => o.id === this.form.parentRoleId)
 				|| this.parentOptions[0]
 			)
 		},
@@ -251,7 +251,7 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		formErrors() {
 			const errs = {}
-			if (!this.form.name) errs.name = t('dossiq', 'Naam is required')
+			if (!this.form.roleName) errs.roleName = t('dossiq', 'Naam is required')
 			return errs
 		},
 	},

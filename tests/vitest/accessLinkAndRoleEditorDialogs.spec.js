@@ -127,18 +127,18 @@ describe('RolEditorDialog', () => {
 		await button(wrapper, 'Save').trigger('click')
 
 		expect(wrapper.emitted('save')).toBeUndefined()
-		expect(wrapper.vm.errors).toEqual({ name: 'Naam is required' })
+		expect(wrapper.vm.errors).toEqual({ roleName: 'Naam is required' })
 		expect(wrapper.findAllComponents({ name: 'NcTextField' })[0].props('error')).toBe(true)
 	})
 
 	it('saves what was typed and picked through the controls', async () => {
 		const wrapper = mountDialog(RolEditorDialog, { parentOptions: parents })
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
-		expect(selects[0].props('modelValue')).toEqual({ id: 'employee', label: 'Employee' })
+		expect(selects[0].props('modelValue')).toEqual({ id: 'ambtelijk', label: 'Employee' })
 		expect(selects[1].props('modelValue')).toEqual(parents[0])
 
 		await field(wrapper, 'rol-naam').setValue('Vergunningverlener')
-		selects[0].vm.$emit('update:modelValue', { id: 'teamleider', label: 'Team leader' })
+		selects[0].vm.$emit('update:modelValue', { id: 'bestuurlijk', label: 'Governing Body' })
 		selects[1].vm.$emit('update:modelValue', parents[1])
 		await field(wrapper, 'rol-afdeling').setValue('Ruimte')
 		await field(wrapper, 'rol-team').setValue('Vergunningen')
@@ -146,9 +146,9 @@ describe('RolEditorDialog', () => {
 		await button(wrapper, 'Save').trigger('click')
 
 		expect(wrapper.emitted('save')).toEqual([[{
-			name: 'Vergunningverlener',
-			type: 'teamleider',
-			parentRole: 'r-vth',
+			roleName: 'Vergunningverlener',
+			roleType: 'bestuurlijk',
+			parentRoleId: 'r-vth',
 			department: 'Ruimte',
 			team: 'Vergunningen',
 			mandateLevel: 3,
@@ -158,7 +158,7 @@ describe('RolEditorDialog', () => {
 	})
 
 	it('clears type and parent when unpicked, and a non-number level becomes 0', async () => {
-		const wrapper = mountDialog(RolEditorDialog, { role: { name: 'Jurist', type: 'manager', parentRole: 'r-vth', mandateLevel: 4 }, parentOptions: parents })
+		const wrapper = mountDialog(RolEditorDialog, { role: { roleName: 'Jurist', roleType: 'extern', parentRoleId: 'r-vth', mandateLevel: 4 }, parentOptions: parents })
 		expect(wrapper.find('h2').text()).toBe('Edit role')
 		expect(field(wrapper, 'rol-niveau').element.value).toBe('4')
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
@@ -168,8 +168,8 @@ describe('RolEditorDialog', () => {
 		await field(wrapper, 'rol-niveau').setValue('abc')
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.vm.form).toMatchObject({ type: '', parentRole: '', mandateLevel: 0 })
-		expect(selects[0].props('modelValue')).toEqual({ id: 'employee', label: 'Employee' })
+		expect(wrapper.vm.form).toMatchObject({ roleType: 'ambtelijk', parentRoleId: '', mandateLevel: 0 })
+		expect(selects[0].props('modelValue')).toEqual({ id: 'ambtelijk', label: 'Employee' })
 		expect(selects[1].props('modelValue')).toEqual(parents[0])
 	})
 

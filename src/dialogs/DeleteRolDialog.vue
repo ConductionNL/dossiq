@@ -13,7 +13,7 @@
 				if (!v) $emit('close')
 			}
 		">
-		<p>{{ t('dossiq', 'Delete role {n}?', { n: role.name || role.id }) }}</p>
+		<p>{{ t('dossiq', 'Delete role {n}?', { n: role.roleName || role.name || role.id }) }}</p>
 		<p v-if="blockedReason" class="rol-manager__warning">
 			{{ blockedReason }}
 		</p>

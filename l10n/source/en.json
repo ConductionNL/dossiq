@@ -12322,6 +12322,7 @@
         "the rights it publishes": "the rights it publishes",
         "The risk profile of the objects in this row.": "The risk profile of the objects in this row.",
         "The role a handler needs to take it. An act the handler's role forbids is shown and disabled with the reason, never hidden.": "The role a handler needs to take it. An act the handler's role forbids is shown and disabled with the reason, never hidden.",
+        "The role could not be deleted.": "The role could not be deleted.",
         "The role key.": "The role key.",
         "The role on the case that owns an action of this type. Resolved per case, so the plan survives a change of handler.": "The role on the case that owns an action of this type. Resolved per case, so the plan survives a change of handler.",
         "The role on the case that owns this milestone. The person holding the role on a case owns the milestone on that case, so the timeline survives a change of handler. A milestone naming no role has no owner rather than a guessed one.": "The role on the case that owns this milestone. The person holding the role on a case owns the milestone on that case, so the timeline survives a change of handler. A milestone naming no role has no owner rather than a guessed one.",

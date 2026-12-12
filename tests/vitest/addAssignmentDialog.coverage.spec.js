@@ -87,14 +87,14 @@ describe('AddAssignmentDialog through its template', () => {
 		await w.find('#aa-vanaf').setValue('2026-07-01')
 		await w.find('#aa-tot').setValue('2026-12-31')
 		expect(roleSelect(w).find('.current').text()).toBe('Reviewer')
-		expect(typeSelect(w).find('.current').text()).toBe('Deputy')
+		expect(typeSelect(w).find('.current').text()).toBe('Temporary')
 		await w.find('.btn-primary').trigger('click')
 		expect(w.emitted('save')).toEqual([[{
-			persoonId: 'ann@example.org',
+			userId: 'ann@example.org',
 			roleId: 'r2',
-			allocationType: 'plaatsvervanger',
-			vanaf: '2026-07-01',
-			totEnMet: '2026-12-31',
+			allocationType: 'tijdelijk',
+			validFrom: '2026-07-01',
+			validUntil: '2026-12-31',
 		}]])
 		expect(w.find('.field-error').exists()).toBe(false)
 	})
@@ -106,7 +106,7 @@ describe('AddAssignmentDialog through its template', () => {
 		await roleSelect(w).find('.clear').trigger('click')
 		await typeSelect(w).find('.clear').trigger('click')
 		expect(w.vm.form.roleId).toBe('')
-		expect(w.vm.form.allocationType).toBe('')
+		expect(w.vm.form.allocationType).toBe('primair')
 		expect(typeSelect(w).find('.current').text()).toBe('Regular assignment')
 		await w.find('#aa-person input').setValue('ann')
 		await w.find('.btn-primary').trigger('click')

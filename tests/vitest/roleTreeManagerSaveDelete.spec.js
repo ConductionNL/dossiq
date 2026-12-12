@@ -51,8 +51,8 @@ vi.mock('../../src/dialogs/DeleteRolDialog.vue', () => ({ default: { name: 'Dele
 const RoleTreeManager = (await import('../../src/views/settings/components/RoleTreeManager.vue')).default
 
 const ROLES = [
-	{ id: 'dir', name: 'Directie' },
-	{ id: 'vth/1', name: '', parentRole: 'dir' },
+	{ id: 'dir', roleName: 'Directie' },
+	{ id: 'vth/1', roleName: '', parentRoleId: 'dir' },
 ]
 
 describe('RoleTreeManager saving and deleting', () => {
@@ -151,16 +151,32 @@ describe('RoleTreeManager saving and deleting', () => {
 		expect(wrapper.emitted('reload')).toHaveLength(1)
 	})
 
-	it('still closes the dialog and reloads when the delete fails', async () => {
-		mockDelete.mockRejectedValue(new Error('409'))
+	it('keeps the dialog open with the server\'s refusal when the delete is refused', async () => {
+		const refusal = 'This role cannot be deleted while it is still referenced by 1 mandate(s)'
+		mockDelete.mockRejectedValue(Object.assign(new Error('409'), { response: { status: 409, data: { message: refusal } } }))
 		const wrapper = mount(RoleTreeManager, { props: { roles: ROLES } })
 		await wrapper.find('[data-node="vth/1"]').findAll('button')[1].trigger('click')
 
 		wrapper.findComponent({ name: 'DeleteRolDialog' }).vm.$emit('confirm')
 		await flushPromises()
 
+		expect(wrapper.findComponent({ name: 'DeleteRolDialog' }).props('blockedReason')).toBe(refusal)
+		expect(wrapper.emitted('reload')).toBeUndefined()
+
+		wrapper.findComponent({ name: 'DeleteRolDialog' }).vm.$emit('close')
+		await flushPromises()
 		expect(wrapper.findComponent({ name: 'DeleteRolDialog' }).exists()).toBe(false)
-		expect(wrapper.emitted('reload')).toHaveLength(1)
+	})
+
+	it('says the role could not be deleted when the refusal carries no message', async () => {
+		mockDelete.mockRejectedValue(new Error('network'))
+		const wrapper = mount(RoleTreeManager, { props: { roles: ROLES } })
+		await wrapper.find('[data-node="vth/1"]').findAll('button')[1].trigger('click')
+
+		wrapper.findComponent({ name: 'DeleteRolDialog' }).vm.$emit('confirm')
+		await flushPromises()
+
+		expect(wrapper.findComponent({ name: 'DeleteRolDialog' }).props('blockedReason')).toBe('The role could not be deleted.')
 	})
 
 	it('cancelling the delete dialog deletes nothing', async () => {
