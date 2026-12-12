@@ -158,7 +158,15 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
   - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+- [x] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+  - Closed 12 Dec 2026 (dossiq-c1, main 8b01068b): the tick condition holds. `lib/Woo/` is gone, and none of the
+    15 rows is left under its old name: C10 (dossiq#9588), C01 (`Service/Term/CaseTypeTerm`), C03 path 4 (dossiq#9589),
+    C09 (dossiq#9591) and C06 (dossiq#9597, #9599, #9601). What still says Woo is configuration of the `woo-verzoek`
+    case type (`Service/Publication/PublishedCaseFields`, the stored field names, the published URLs
+    `/api/portal/woo-verzoek` and `/api/cases/{id}/woo/...`, the rule scope `woo`), the `Disclosure*Interface`
+    contract names, the former intake class name kept as a container alias for pipelinq, and OpenCatalogi's own
+    fields (`wooCategory`, `hasWooSitemap`). `Flow/DossiqTxBesluitvormingPublishNode` and
+    `Service/Transitions/BesluitvormingPublishHandler` move with the `besluitvorming` package, not here.
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
   - Re-measured 12 Dec 2026 (app lane dossiq-n1, main 55961e57): the wait is gone. R1 (T02), R5 (T08) and R6 (T09)
     are ticked, and the `woo-verzoek` package ships (`lib/Settings/packages/woo-verzoek/`, package.json and flows).
