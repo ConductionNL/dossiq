@@ -59,6 +59,20 @@ class TermDefinitions {
 	private array $cache = [];
 
 	/**
+	 * Per-request definition rows keyed by case type, before today's filter.
+	 *
+	 * The search is unscoped, so the rows do not depend on who asks. A case
+	 * create resolves its terms more than once (the deadline forecast before
+	 * the store, the binding after it), and each resolution asked the store
+	 * again. Kept in a web request only, and only when not empty. Forgotten
+	 * when the definition schema is written
+	 * ({@see \OCA\Dossiq\Listener\RequestReadsForgetListener}).
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	private array $rows = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService     $settingsService Register and schema ids, and the object service.
@@ -66,12 +80,14 @@ class TermDefinitions {
 	 * @param WorkingDayRoll|null      $roll            Counts a term in working days when its definition asks.
 	 * @param TermTimerService|null $timer           The one Algemene termijnenwet roll. Absent, an end
 	 *        date is answered unrolled, which is what every build without an engine already did.
+	 * @param bool $keepsReads Keep definitions for the rest of the request; off in a CLI process.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ?WorkingDayRoll $roll = null,
 		private readonly ?TermTimerService $timer = null,
+		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
 	) {
 	}//end __construct()
 
@@ -138,6 +154,10 @@ class TermDefinitions {
 			return [];
 		}
 
+		if (array_key_exists($caseType, $this->rows) === true) {
+			return $this->activeNewestFirst(rows: $this->rows[$caseType]);
+		}
+
 		try {
 			$rows = $this->searchObjectsAsArraysUnscoped(
 				objectService: $objectService,
@@ -150,8 +170,34 @@ class TermDefinitions {
 			return [];
 		}
 
+		// Only a web request keeps them, and only when there are any: a CLI
+		// process (cron, occ) runs for minutes and sees other processes'
+		// writes, and a case type without definitions may get one later in
+		// the same run, as activeFor() already allows.
+		if ($rows !== [] && $this->keepsReads === true) {
+			$this->rows[$caseType] = $rows;
+		}
+
 		return $this->activeNewestFirst(rows: $rows);
 	}//end allActiveFor()
+
+	/**
+	 * Forget the definitions kept in this request when their schema was written.
+	 *
+	 * @param string $schemaId The written schema's id; empty forgets everything.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function forgetSchema(string $schemaId): void {
+		$schemaId   = trim($schemaId);
+		$configured = (string)$this->settingsService->getConfigValue('termijn_definitie_schema');
+		if ($schemaId === '' || $configured === '' || $configured === $schemaId) {
+			$this->rows  = [];
+			$this->cache = [];
+		}
+	}//end forgetSchema()
 
 	/**
 	 * The definitions valid today, newest validFrom first.

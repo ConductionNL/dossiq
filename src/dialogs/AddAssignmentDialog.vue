@@ -187,7 +187,7 @@ export default {
 
 .field-error {
 	display: block;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	font-size: 12px;
 }
 </style>

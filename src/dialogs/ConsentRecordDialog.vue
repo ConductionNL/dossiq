@@ -212,7 +212,7 @@ export default {
 }
 
 .consent-record__error {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 	margin: 0;
 }
 </style>

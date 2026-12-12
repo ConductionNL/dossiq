@@ -24,6 +24,8 @@ namespace OCA\Dossiq\Tests\Unit\Listener;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -116,4 +118,32 @@ class RequestReadsForgetListenerTest extends TestCase {
 		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
 		$listener->handle(new Event());
 	}//end testAnotherEventForgetsNothing()
+	/**
+	 * The term reads kept in this request are told which schema was written, or to forget everything.
+	 *
+	 * @return void
+	 */
+	public function testTheTermReadsForgetTheWrittenSchema(): void {
+		$store       = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$told        = [];
+		$definitions = $this->createMock(originalClassName: TermDefinitions::class);
+		$definitions->method('forgetSchema')->willReturnCallback(
+			static function (string $schemaId) use (&$told): void {
+				$told[] = 'definitions:'.$schemaId;
+			}
+		);
+		$declarations = $this->createMock(originalClassName: TermDeclarationReader::class);
+		$declarations->method('forgetSchema')->willReturnCallback(
+			static function (string $schemaId) use (&$told): void {
+				$told[] = 'declarations:'.$schemaId;
+			}
+		);
+
+		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes, definitions: $definitions, declarations: $declarations);
+		$listener->handle(new ObjectCreatedEvent(self::objectOf(schema: '50')));
+		$listener->handle(new ObjectCreatedEvent(self::objectOf(schema: null)));
+
+		$this->assertSame(expected: ['definitions:50', 'declarations:50', 'definitions:', 'declarations:'], actual: $told);
+	}//end testTheTermReadsForgetTheWrittenSchema()
 }//end class

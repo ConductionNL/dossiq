@@ -326,7 +326,7 @@ export default {
 .public-status-page__error {
 	text-align: center;
 	padding: 48px;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 
 .public-status-page__header {
