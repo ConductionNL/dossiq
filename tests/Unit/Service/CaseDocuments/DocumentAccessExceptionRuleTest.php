@@ -86,6 +86,19 @@ class DocumentAccessExceptionRuleTest extends TestCase {
 		}
 	}//end testOnlyWhoMayChangeACaseOfTheDocumentHandlesIt()
 
+	public function testTheVerdictIsAskedOncePerUserAndDocument(): void {
+		$store = $this->createMock(DocumentCaseIds::class);
+		$store->expects($this->exactly(2))->method('caseIdsOf')->willReturn(['case-1']);
+		$cases = $this->createMock(CaseAccessQuestion::class);
+		$cases->method('allowsHandle')->willReturnCallback(static fn (string $caseId, IUser $user): bool => $user->getUID() === 'hanna');
+		$rule = new DocumentAccessExceptionRule(caseIds: $store, cases: $cases);
+
+		$this->assertTrue($rule->handlesACaseOf(user: $this->user('hanna'), documentId: 'doc-offerte'));
+		$this->assertTrue($rule->handlesACaseOf(user: $this->user('hanna'), documentId: 'doc-offerte'));
+		$this->assertFalse($rule->handlesACaseOf(user: $this->user('anna'), documentId: 'doc-offerte'));
+		$this->assertFalse($rule->handlesACaseOf(user: $this->user('anna'), documentId: 'doc-offerte'));
+	}//end testTheVerdictIsAskedOncePerUserAndDocument()
+
 	public function testAFailingCaseLookupRefuses(): void {
 		$store = $this->createMock(DocumentCaseIds::class);
 		$store->method('caseIdsOf')->willThrowException(new RuntimeException('OpenRegister down'));
