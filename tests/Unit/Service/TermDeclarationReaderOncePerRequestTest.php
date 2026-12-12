@@ -29,6 +29,7 @@ use OCA\Dossiq\Service\TermDeclarationReader;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -216,4 +217,34 @@ class TermDeclarationReaderOncePerRequestTest extends TestCase {
 		$cli->forCaseType(caseTypeId: 'ct-1');
 		$this->assertSame(expected: 4, actual: $this->register->reads);
 	}//end testAMissAndACliProcessAreNotKept()
+
+	/**
+	 * A system operation is another reader: a row kept outside one is not handed
+	 * to a read inside it, nor the other way round, and each keeps its own.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testASystemOperationReadsForItself(): void {
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\SystemOperationContext'), message: 'this process must start without it');
+		eval(
+			'namespace OCA\\OpenRegister\\Service;'
+			. 'final class SystemOperationContext {'
+			. 'public static bool $active = false;'
+			. 'public static function isActive(): bool { return self::$active; }'
+			. 'public static function run(callable $write): mixed {'
+			. 'self::$active = true;'
+			. 'try { return $write(); } finally { self::$active = false; } } }'
+		);
+		$context = 'OCA\\OpenRegister\\Service\\SystemOperationContext';
+		$reader  = $this->reader();
+
+		$reader->forCaseType(caseTypeId: 'ct-1');
+		$context::run(static fn (): array => $reader->forCaseType(caseTypeId: 'ct-1'));
+		$this->assertSame(expected: 2, actual: $this->register->reads, message: 'The system read does not take the user\'s kept row.');
+
+		$context::run(static fn (): array => $reader->forCaseType(caseTypeId: 'ct-1'));
+		$reader->forCaseType(caseTypeId: 'ct-1');
+		$this->assertSame(expected: 2, actual: $this->register->reads, message: 'Each reader keeps its own row.');
+	}//end testASystemOperationReadsForItself()
 }//end class
