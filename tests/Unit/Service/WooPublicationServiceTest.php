@@ -724,6 +724,34 @@ class WooPublicationServiceTest extends TestCase {
 
 		$this->assertTrue($result['available']);
 	}//end testWithdrawSucceedsWithSingleSaveWriteBack()
+
+	/**
+	 * A catalogue that cannot depublish refuses the withdraw by name, and the decision is not written.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawTheCatalogueRefusesWritesNothing(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+
+		$objectService = $this->createMock(WooPublicationObjectServiceStub::class);
+		$objectService->method('find')->willReturn([
+			'id' => 'decision-001',
+			'wooPublication' => ['publicationId' => 'pub-001', 'status' => 'published'],
+		]);
+		$objectService->expects($this->never())->method('saveObject');
+
+		$this->settingsService->method('getObjectService')->willReturn($objectService);
+		$this->settingsService->method('getConfigValue')->willReturnMap([
+			['register', '', 'dossiq'],
+			['decision_schema', '', 'decision'],
+		]);
+		$this->apiClient->method('updatePublication')->willThrowException(new \RuntimeException('catalogue down'));
+
+		$result = $this->service->withdraw('decision-001');
+
+		$this->assertSame(['available' => false, 'reason' => 'opencatalogi_api_error'], $result);
+	}//end testAWithdrawTheCatalogueRefusesWritesNothing()
 	// -- the withheld list (woo-decision-records-what-was-withheld) ----------
 
 	/**
