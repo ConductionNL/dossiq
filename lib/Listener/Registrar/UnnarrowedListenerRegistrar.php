@@ -1,11 +1,12 @@
 <?php
 
 /**
- * Dossiq bezwaar / parafering listener registrar.
+ * Dossiq unnarrowed listener registrar.
  *
- * The bezwaar and parafering listeners that are deliberately NOT narrowed to a
+ * The object listeners (today the objection procedure's guards and its
+ * decision outcome) that are deliberately NOT narrowed to a
  * register/schema interest. The narrowed ones are subscribed from boot() by
- * {@see ObjectionSubscriptionRegistrar} — see that class for why the split exists.
+ * {@see NarrowedSubscriptionRegistrar} — see that class for why the split exists.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\Listener\Registrar
@@ -39,13 +40,13 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
- * Registers the unnarrowed bezwaar event listeners.
+ * Registers the object event listeners that are not narrowed to a schema.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class ObjectionListenerRegistrar {
+class UnnarrowedListenerRegistrar {
 
 	/**
 	 * The decision app's conclusion event, under both namespaces (FQN strings: the app is optional).
@@ -120,5 +121,5 @@ class ObjectionListenerRegistrar {
 			event: ObjectUpdatedEvent::class,
 			listener: ObjectionDecisionListener::class
 		);
-	}//end registerBezwaarStatusListeners()
+	}//end registerObjectionStatusListeners()
 }//end class

@@ -1,19 +1,19 @@
 <?php
 
 /**
- * Dossiq Bezwaar Lifecycle Listener
+ * Dossiq Record Lifecycle Observer
  *
- * Observes OR object events on the bezwaar/hearingSession/advisoryReport/decision
- * schemas and mirrors lifecycle-relevant signals onto the linked dossiq case
- * via the status-transition-engine. Pure observer — does NOT bypass the engine
- * with bespoke case-mutation logic. All side effects route through:
+ * Observes OR object create and update events on a procedure's records (the
+ * schemas in ObservedProcedureRecords; for the objection procedure the
+ * proceeding, hearingSession, advisoryReport and decision) and logs them.
+ * Pure observer: it does NOT bypass the status-transition-engine with
+ * bespoke case-mutation logic. All side effects route through:
  *   - OCA\Dossiq\Service\Transitions\GuardedMove (transitions)
  *   - OpenRegister object events (sister-capability hooks per REQ-BL-8)
  *
  * Guards on legal-posture transitions are declared on the seeded
- * workflowTemplate; deadline maths is declared on the bezwaar schema
- * via x-openregister-calculations (ADR-022). This listener owns
- * neither.
+ * workflowTemplate; deadline maths is declared on the schema via
+ * x-openregister-calculations (ADR-022). This listener owns neither.
  *
  * @category Listener
  * @package  OCA\Dossiq\Listener
@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
@@ -47,27 +48,14 @@ use Psr\Log\LoggerInterface;
 use Override;
 
 /**
- * Routes bezwaar/objection/hearing/advisory/decision events onto the
- * status-transition-engine without owning any transition logic itself.
+ * Observes the create and update events of a procedure's records (the
+ * schemas in ObservedProcedureRecords) without owning any transition logic.
  *
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class ObjectionLifecycleListener implements IEventListener {
-
-	/**
-	 * Schemas this listener cares about (slugs).
-	 *
-	 * @var array<int, string>
-	 */
-	private const RELEVANT_SCHEMAS = [
-		'objectionProceeding',
-		'objection',
-		'hearingSession',
-		'advisoryReport',
-		'decision',
-	];
+class RecordLifecycleObserver implements IEventListener {
 
 	/**
 	 * Constructor.
@@ -104,7 +92,7 @@ class ObjectionLifecycleListener implements IEventListener {
 		}
 
 		$schemaSlug = $this->resolveSchemaSlug(payload: $payload);
-		if (in_array($schemaSlug, self::RELEVANT_SCHEMAS, true) === false) {
+		if (in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS, true) === false) {
 			return;
 		}
 
@@ -116,7 +104,7 @@ class ObjectionLifecycleListener implements IEventListener {
 		// and REQ-BL-8 there is intentionally no bespoke transition
 		// logic here.
 		$this->logger->debug(
-			'Dossiq bezwaar-lifecycle: observed ' . $schemaSlug . ' ' . $event::class,
+			'Dossiq record-lifecycle: observed ' . $schemaSlug . ' ' . $event::class,
 			[
 				'app' => AppIdentity::APP_ID,
 				'schema' => $schemaSlug,
@@ -159,7 +147,7 @@ class ObjectionLifecycleListener implements IEventListener {
 	 * `ObjectEntity::$schema`, written as `(string) $schemaId`), and no
 	 * `schemaSlug` key exists on `@self`. Reading those keys directly — as this
 	 * method used to — yielded an id or an empty string, so the strict
-	 * `in_array()` against {@see self::RELEVANT_SCHEMAS} never matched and this
+	 * `in_array()` against {@see ObservedProcedureRecords::SCHEMAS} never matched and this
 	 * listener's body had never run. Resolution goes through the shared
 	 * {@see ObjectSchemaSlugResolver} so every listener uses one lookup.
 	 *

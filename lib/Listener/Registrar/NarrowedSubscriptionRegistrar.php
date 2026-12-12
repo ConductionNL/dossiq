@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Dossiq bezwaar subscription registrar (boot-time).
+ * Dossiq narrowed subscription registrar (boot-time).
  *
- * The bezwaar listeners that declare a register/schema interest up front.
+ * The object listeners that declare a register/schema interest up front.
  * Driven from boot() rather than register(): the OpenRegister
  * `ObjectEventSubscription` guard is only resolvable once every app's
  * register() has run, so from register() the guard is boot-order dependent and
  * every app registering before OpenRegister silently took the unfiltered
  * fallback. The deliberately unnarrowed registrations stay in
- * {@see ObjectionListenerRegistrar}.
+ * {@see UnnarrowedListenerRegistrar}.
  *
  * @category AppInfo
  * @package  OCA\Dossiq\Listener\Registrar
@@ -34,7 +34,8 @@ namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Listener\CaseLegalHoldListener;
-use OCA\Dossiq\Listener\ObjectionLifecycleListener;
+use OCA\Dossiq\Listener\RecordLifecycleObserver;
+use OCA\Dossiq\Listener\Support\ObservedProcedureRecords;
 use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -43,26 +44,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Subscribes the narrowed bezwaar listeners once every app has registered.
+ * Subscribes the narrowed object listeners once every app has registered.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/specs/bezwaar-lifecycle/spec.md
  */
-class ObjectionSubscriptionRegistrar {
-	/**
-	 * The bezwaar lifecycle observer's schema interest.
-	 *
-	 * @var array<int,string>
-	 */
-	private const LIFECYCLE_SCHEMAS = [
-		'objectionProceeding',
-		'objection',
-		'hearingSession',
-		'advisoryReport',
-		'decision',
-	];
-
+class NarrowedSubscriptionRegistrar {
 	/**
 	 * The legal-hold listener's schema interest: the records that open and
 	 * close a held proceeding ({@see HeldCaseRecords}).
@@ -99,7 +87,7 @@ class ObjectionSubscriptionRegistrar {
 	}//end __construct()
 
 	/**
-	 * Subscribe the bezwaar listeners that declare a register/schema interest.
+	 * Subscribe the object listeners that declare a register/schema interest.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 *
@@ -110,22 +98,21 @@ class ObjectionSubscriptionRegistrar {
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	public function subscribe(IEventDispatcher $dispatcher): void {
-		// Bezwaar-lifecycle observer — routes bezwaar/hearing/advice/decision
-		// events onto the status-transition-engine without duplicating
-		// transition logic. See ADR-022 + REQ-BL-8.
+		// Record lifecycle observer: logs the procedure records' events
+		// (ObservedProcedureRecords) without transition logic. See ADR-022 + REQ-BL-8.
 		//
 		// Declares its register/schema interest up front instead of re-deriving
 		// it inside every handler call. Registered globally this listener was
 		// invoked on every object write on the instance — a larpingapp character
 		// create reached `handle()` and bailed at the
-		// `in_array($schemaSlug, RELEVANT_SCHEMAS)` guard.
+		// `in_array($schemaSlug, ObservedProcedureRecords::SCHEMAS)` guard.
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
 			$this->subscribeFiltered(
 				dispatcher: $dispatcher,
 				subscription: new FilteredSubscription(
 					event: $event,
-					listener: ObjectionLifecycleListener::class,
-					schemas: self::LIFECYCLE_SCHEMAS
+					listener: RecordLifecycleObserver::class,
+					schemas: ObservedProcedureRecords::SCHEMAS
 				)
 			);
 		}

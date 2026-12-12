@@ -25,7 +25,7 @@ The cluster is seven schemas, not six: `adviceResponse` points at
 |---|---|---|---|
 | A, advice on the case | `adviesAanvraag` | `AdviceService::requestAdvice` through `AdviceRequestFiling` (`advies_aanvraag_schema`), `AdviceTransitionWriter`, `AdviceTimer` | `AdviceRepository`, `AdviceController`, the case's advice card, the personal queue |
 | B, multidisciplinary consultation | `consultation`, `advisoryBody` | `ConsultationService` (`consultation_schema`), `AdvisoryBodyService`, `ExternalConsultationLinkService` | `ConsultationRepository`, `ConsultationReports`, the consultations page, the department inbox |
-| C, objection committee advice | `bacAdviceRequest`, `advisoryReport` | `AdvisoryCommitteeService`, the seeded `Bezwaar advies` flow, `ObjectionLifecycleListener` | the bezwaar detail page, `DecisionService` |
+| C, objection committee advice | `bacAdviceRequest`, `advisoryReport` | `AdvisoryCommitteeService`, the seeded `Bezwaar advies` flow, `RecordLifecycleObserver` | the bezwaar detail page, `DecisionService` |
 
 Two schemas have no writer at all:
 

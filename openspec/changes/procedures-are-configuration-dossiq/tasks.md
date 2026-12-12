@@ -192,7 +192,11 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
     - C24 case event from a flow (bezwaar rows, 3): `ObjectionListenerRegistrar` and `ObjectionSubscriptionRegistrar`
       moved from `AppInfo/Registrar/` to `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener` is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
       the two `Dso/` notifiers) are the vth package's, not T10's.
-    Order: C14 done (dossiq#9703 legal hold, this audit PR), then the C24 and C13 wording. T10 ticks when C14 is generic and C13 is recorded as the
+      Done 12 Dec 2026 (dossiq-c1): named by what they do. `Listener/RecordLifecycleObserver` logs a procedure's record
+      events, `Listener/Registrar/NarrowedSubscriptionRegistrar` and `UnnarrowedListenerRegistrar` wire the narrowed
+      and unnarrowed object listeners; the objection procedure's observed schemas are `Listener/Support/ObservedProcedureRecords`
+      (configuration). The spec requirement title in `bezwaar-lifecycle` still names the old class.
+    Order: C14 done (dossiq#9703 legal hold, dossiq#9715 audit), C24 done; the C13 wording is left. T10 ticks when C14 is generic and C13 is recorded as the
     fallback.
 - [x] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Closed 12 Dec 2026 (dossiq-c1, main 8b01068b): the tick condition holds. `lib/Woo/` is gone, and none of the

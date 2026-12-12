@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Writes and creates of an advice request, through the listeners the app registers on OpenRegister's pre-save events.
  *
  * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
- * @covers \OCA\Dossiq\Listener\Registrar\ObjectionListenerRegistrar
+ * @covers \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
@@ -716,7 +716,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 
-		(new ObjectionListenerRegistrar())->register(context: $context);
+		(new UnnarrowedListenerRegistrar())->register(context: $context);
 
 		$this->assertArrayHasKey(key: InternalWriteMarker::class, array: $services);
 		[$factory, $shared] = $services[InternalWriteMarker::class];
@@ -911,7 +911,7 @@ class DeliberationStartGuardTest extends TestCase {
 			}
 		);
 
-		(new ObjectionListenerRegistrar())->register(context: $context);
+		(new UnnarrowedListenerRegistrar())->register(context: $context);
 
 		return $bound;
 	}//end boundListeners()
