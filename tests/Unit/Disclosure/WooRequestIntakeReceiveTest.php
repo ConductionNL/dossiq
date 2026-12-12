@@ -285,6 +285,18 @@ class WooRequestIntakeReceiveTest extends TestCase {
 	}//end testOpencatalogisAnswerKeysBecomeAWooCase()
 
 	/**
+	 * A signed-in resident's subject reference is kept on the case as its portal subject.
+	 *
+	 * @return void
+	 */
+	public function testASubjectReferenceBecomesThePortalSubject(): void {
+		$answer = $this->intake()->receive($this->answers(['subjectRef' => ' res-7 ']), '2026-11-27T10:15:00+01:00');
+
+		self::assertSame('armed', $answer['outcome'], $answer['message']);
+		self::assertSame('res-7', $this->store->row(schema: 'case', uuid: 'generated-1')['portalSubject']);
+	}//end testASubjectReferenceBecomesThePortalSubject()
+
+	/**
 	 * A request is filed on the version of the Woo case type that new cases
 	 * get: the fixed id names the first version, and a newer version that
 	 * superseded it is followed, with its own first status.
