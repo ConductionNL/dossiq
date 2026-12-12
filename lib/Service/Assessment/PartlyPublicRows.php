@@ -3,7 +3,7 @@
 /**
  * Which assessment rows judged a case's document partly public.
  *
- * Split out of {@see \OCA\Dossiq\Service\DisclosureDocumentAssessmentService}, which
+ * Split out of {@see \OCA\Dossiq\Review\DocumentAssessments}, which
  * keeps the reads. This class reads no store. A search can answer more than
  * it was asked for, so every row is checked again for its case and its
  * classification before it counts.

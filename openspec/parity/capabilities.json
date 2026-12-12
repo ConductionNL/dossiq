@@ -17441,7 +17441,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/WOOAssessmentController.php (appinfo/routes.php:858-864); lib/Service/DisclosureDocumentAssessmentService.php; src/manifest.json#CaseDetail files widget review-verdict column (:4106); lib/Service/Redaction/DocumentRedactionService.php",
+				"evidence": "lib/Controller/WOOAssessmentController.php (appinfo/routes.php:858-864); lib/Review/DocumentAssessments.php; src/manifest.json#CaseDetail files widget review-verdict column (:4106); lib/Service/Redaction/DocumentRedactionService.php",
 				"readOn": "2026-09-27",
 				"owner": "ConductionNL/dossiq",
 				"spec": "openspec/specs/woo-case-type",

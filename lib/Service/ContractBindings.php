@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service;
 
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Kernel\Contracts\SupplementRequestResolutionInterface;
 use OCA\Dossiq\Kernel\Contracts\AanvullingsverzoekServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\AccrualNoticeServiceInterface;
@@ -1311,7 +1312,7 @@ final class ContractBindings {
 		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
 		CaseTypeTermInterface::class => \OCA\Dossiq\Service\Term\CaseTypeTerm::class,
 		AssessedDecisionInterface::class => AssessedDecision::class,
-		DocumentAssessmentServiceInterface::class => DisclosureDocumentAssessmentService::class,
+		DocumentAssessmentServiceInterface::class => DocumentAssessments::class,
 		WalkthroughCompletionInterface::class => WalkthroughCompletion::class,
 		WithheldListRecorderInterface::class => WithheldListRecorder::class,
 		DisclosurePublicationServiceInterface::class => OutcomePublisher::class,

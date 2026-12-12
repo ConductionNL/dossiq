@@ -39,7 +39,7 @@ use OCA\Dossiq\Service\Redaction\RedactionOriginal;
 use OCA\Dossiq\Service\Redaction\RedactionEntities;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore;
 use OCA\Dossiq\Service\ZgwDocumentService;
 use OCA\Dossiq\Tests\Support\FakeFilinq;
@@ -66,7 +66,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\ProcessMining\ProcessMiningDataLoader
  * @uses \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Service\CaseDocuments\DocumentRecordStore
@@ -183,7 +183,7 @@ class DocumentRedactionServiceTest extends TestCase {
 		$ai->method('detectDeterministicPiiSpans')->willReturn([]);
 
 		$rootFolder = $this->rootFolder();
-		$assessments = new DisclosureDocumentAssessmentService(settingsService: $settings, userSession: $session, logger: new NullLogger());
+		$assessments = new DocumentAssessments(settingsService: $settings, userSession: $session, logger: new NullLogger());
 
 		return new DocumentRedactionService(
 			assessments: $assessments,

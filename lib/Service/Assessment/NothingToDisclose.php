@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Assessment;
 
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use Throwable;
 
 /**
@@ -46,11 +46,11 @@ class NothingToDisclose {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService $assessments   The documents under review and the outstanding ones.
+	 * @param DocumentAssessments $assessments   The documents under review and the outstanding ones.
 	 * @param DocumentSearchOutcome        $searchOutcome Whether the case records that nothing was found.
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessments,
+		private readonly DocumentAssessments $assessments,
 		private readonly DocumentSearchOutcome $searchOutcome = new DocumentSearchOutcome(),
 	) {
 	}//end __construct()

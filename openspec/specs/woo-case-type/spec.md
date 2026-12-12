@@ -235,7 +235,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** unassessed documents MUST be visually distinct (grey/pending state)
 
 #### Scenario: Mandatory weigeringsgrond for withheld documents
-@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DisclosureDocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForNietOpenbaar`, `testAnOldCodeThatNoLongerExistsIsRefused` and `testAGroupNodeCannotBeCited`.
+@e2e exclude No assessment screen posts to the bulk route yet. Covered by `DocumentAssessmentsTest::testValidateRequiresWeigeringsgrondForNietOpenbaar`, `testAnOldCodeThatNoLongerExistsIsRefused` and `testAGroupNodeCannotBeCited`.
 - **GIVEN** a document assessed as "Niet openbaar"
 - **WHEN** the case worker saves the assessment
 - **THEN** they MUST select one or more grounds from dossiq's list of Woo refusal grounds (`wooRefusalGround`, settled in woo-refusal-grounds-list design D-2)
@@ -243,7 +243,7 @@ Each document in a WOO case MUST be individually assessed for disclosure with ma
 - **AND** the weigeringsgrond MUST be stored as metadata on the document assessment
 
 #### Scenario: Weigeringsgrond for partially disclosed documents
-@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified. Covered by `DisclosureDocumentAssessmentServiceTest::testValidateRequiresWeigeringsgrondForDeelsOpenbaar`.
+@e2e exclude Unchanged by woo-refusal-grounds-list; carried whole because the requirement is modified. Covered by `DocumentAssessmentsTest::testValidateRequiresWeigeringsgrondForDeelsOpenbaar`.
 - **GIVEN** a document assessed as "Deels openbaar"
 - **THEN** the case worker MUST also select the applicable weigeringsgrond(en) for the redacted portions
 - **AND** these grounds MUST appear in the inventarislijst and decision document

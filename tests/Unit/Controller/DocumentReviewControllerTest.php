@@ -25,7 +25,7 @@ use OCA\Dossiq\Controller\Support\ReviewCaseCaller;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskGateway;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use OCA\Dossiq\Review\DocumentRelevance;
@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Review\DisclosureAssessmentValidator
  * @uses \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Review\ReviewDepth
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Disclosure\DisclosureCaseDocuments
@@ -124,7 +124,7 @@ class DocumentReviewControllerTest extends TestCase {
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key, string $default = ''): string => ($config[$key] ?? $default));
 		$logger = $this->createMock(LoggerInterface::class);
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $logger);
-		$assessments = new DisclosureDocumentAssessmentService(
+		$assessments = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->createMock(originalClassName: IUserSession::class),
 			logger: $logger,

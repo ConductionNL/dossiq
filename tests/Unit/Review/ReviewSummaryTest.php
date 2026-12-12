@@ -23,7 +23,7 @@ use OCA\Dossiq\Review\PagesSeen;
 use OCA\Dossiq\Review\ReviewConfiguration;
 use OCA\Dossiq\Review\ReviewSummary;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Disclosure\DisclosureCaseDocuments;
 use PHPUnit\Framework\TestCase;
@@ -96,7 +96,7 @@ final class ReviewSummaryTest extends TestCase {
 			->willReturn(['unmarked' => 2, 'inScope' => 1, 'outOfScope' => 0]);
 		$reviews->method('pages')->willReturn($pages);
 
-		$assessments = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$assessments = $this->createMock(originalClassName: DocumentAssessments::class);
 		$assessments->method('getOutstanding')->with('case-1')->willReturn(['count' => 1, 'documents' => ['d3']]);
 
 		$config = $this->createMock(originalClassName: ReviewConfiguration::class);

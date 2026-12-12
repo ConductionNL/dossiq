@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\DecisionDocument;
 
 use InvalidArgumentException;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 
 /**
  * The guards before an assessed decision: every document assessed, and something to decide on.
@@ -39,13 +39,13 @@ final class AssessedDecisionReadiness {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService $assessmentService The document assessments.
+	 * @param DocumentAssessments $assessmentService The document assessments.
 	 * @param LocalDecisionRecord                 $localRecord       Reads whether the case records that nothing was found.
 	 *
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessmentService,
+		private readonly DocumentAssessments $assessmentService,
 		private readonly LocalDecisionRecord $localRecord,
 	) {
 	}//end __construct()

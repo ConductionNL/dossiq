@@ -33,7 +33,7 @@ namespace OCA\Dossiq\Service\Assessment;
 use OCA\Dossiq\Kernel\Contracts\AssessedDocumentsInterface;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use Override;
 
 /**
@@ -62,12 +62,12 @@ class AssessedDocuments implements AssessedDocumentsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DisclosureDocumentAssessmentService $assessments Knows which documents of a case are under review.
+	 * @param DocumentAssessments $assessments Knows which documents of a case are under review.
 	 * @param OutstandingDocuments         $outstanding Names the documents that still wait, and titles a document.
 	 * @param SettingsService              $settings    The register and the assessment schema.
 	 */
 	public function __construct(
-		private readonly DisclosureDocumentAssessmentService $assessments,
+		private readonly DocumentAssessments $assessments,
 		private readonly OutstandingDocuments $outstanding,
 		private readonly SettingsService $settings,
 	) {

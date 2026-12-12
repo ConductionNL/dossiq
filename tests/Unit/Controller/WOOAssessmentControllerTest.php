@@ -38,7 +38,7 @@ use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
-use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Review\DocumentAssessments;
 use OCA\Dossiq\Service\Publication\OutcomePublisher;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RefusalGroundStore;
@@ -65,7 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Controller\Support\TermExtensionActs
  *
  * @uses \OCA\Dossiq\Service\Cases\HandlerActsAsSystem
- * @uses \OCA\Dossiq\Service\DisclosureDocumentAssessmentService
+ * @uses \OCA\Dossiq\Review\DocumentAssessments
  * @uses \OCA\Dossiq\Service\AssessmentBatchTarget
  * @uses \OCA\Dossiq\Service\Assessment\PartlyPublicRows
  * @uses \OCA\Dossiq\Disclosure\DisclosureRefusalGrounds
@@ -83,9 +83,9 @@ use Psr\Log\LoggerInterface;
 class WOOAssessmentControllerTest extends TestCase {
 
 	/**
-	 * @var DisclosureDocumentAssessmentService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var DocumentAssessments|\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private DisclosureDocumentAssessmentService $assessmentService;
+	private DocumentAssessments $assessmentService;
 
 	/**
 	 * @var CaseTypeTerm|\PHPUnit\Framework\MockObject\MockObject
@@ -143,7 +143,7 @@ class WOOAssessmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->assessmentService = $this->createMock(originalClassName: DisclosureDocumentAssessmentService::class);
+		$this->assessmentService = $this->createMock(originalClassName: DocumentAssessments::class);
 		$this->deadlineService = $this->createMock(originalClassName: CaseTypeTerm::class);
 		$this->decisionService = $this->createMock(originalClassName: AssessedDecision::class);
 		$this->publicationService = $this->createMock(originalClassName: OutcomePublisher::class);
@@ -280,7 +280,7 @@ class WOOAssessmentControllerTest extends TestCase {
 			static fn (string $key): string => (['register' => 'dossiq', 'woo_assessment_schema' => 'wooDocumentAssessment'][$key] ?? '')
 		);
 
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,
@@ -350,7 +350,7 @@ class WOOAssessmentControllerTest extends TestCase {
 		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 		$reviews = new DocumentRelevance(settingsService: $settings, logger: $this->logger);
-		$service = new DisclosureDocumentAssessmentService(
+		$service = new DocumentAssessments(
 			settingsService: $settings,
 			userSession: $this->userSession,
 			logger: $this->logger,

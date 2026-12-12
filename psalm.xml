@@ -160,7 +160,7 @@
                 <file name="lib/Service/ConsultationService.php"/>
                 <file name="lib/Service/DecisionDocument/FilinqTemplateEngineAdapter.php"/>
                 <file name="lib/Service/DecisionDocument/AssessedDecision.php"/>
-                <file name="lib/Service/DisclosureDocumentAssessmentService.php"/>
+                <file name="lib/Review/DocumentAssessments.php"/>
                 <file name="lib/Service/Email/BounceAction.php"/>
                 <file name="lib/Service/Email/InboundMailIntake.php"/>
                 <file name="lib/Service/Email/NextcloudMailGateway.php"/>

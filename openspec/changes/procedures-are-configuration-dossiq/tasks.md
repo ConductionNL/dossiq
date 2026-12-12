@@ -171,6 +171,13 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `Service/DisclosureAnonymisationAssistService`, `Service/DisclosureDocumentAssessmentService`. dossiq has no
       generic review core yet (`Service/ProposalReview` is the anonymisation proposal's state, not a core), so this
       group starts with that core: its own PR, before any Woo class moves onto it.
+      12 Dec 2026 (ovf-n1): the core is `lib/Review/` (relevance, batches, triage, stopping rules, outstanding
+      documents, `DocumentVerdicts`); what it lacked was the store of the verdicts themselves. Step 1:
+      `Service/DisclosureDocumentAssessmentService` is now `Review/DocumentAssessments` (bulk upsert, validate,
+      outstanding, redaction proposal and redaction on an existing verdict), still bound to
+      `DocumentAssessmentServiceInterface`; the refusal grounds it checks stay the Woo package's
+      (`Disclosure/DisclosureRefusalGrounds`). Behaviour and the routes are unchanged. Left of C06:
+      `WOOAssessmentController`, `DisclosureRefusalGroundDeleteGuard`, `DisclosureAnonymisationAssistService`.
     - C09 publication of an outcome (6): `Flow/DossiqTxBesluitvormingPublishNode`,
       `Service/Transitions/BesluitvormingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
       `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic
