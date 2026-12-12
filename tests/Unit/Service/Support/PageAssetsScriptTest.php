@@ -3,9 +3,9 @@
 /**
  * Page Assets Script Test
  *
- * With Nextcloud's script dependency class present, the Dashboard widgets and
- * the Mail listener queue their on-demand script through the funnel, and the
- * funnel hands it to `\OCP\Util::addScript()` unchanged.
+ * With Nextcloud's script dependency class present, the Dashboard widgets, the
+ * Mail listener and the Files surface queue their script through the funnel, and
+ * the funnel hands it to `\OCP\Util::addScript()` unchanged.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Support
@@ -24,12 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Support;
 
+use OCA\Dossiq\Controller\Support\SurfaceLoadEvents;
 use OCA\Dossiq\Dashboard\StartCaseWidget;
 use OCA\Dossiq\Listener\MailCreateDialogListener;
 use OCA\Dossiq\Service\Dashboard\WidgetAudience;
 use OCA\Dossiq\Service\Support\PageAssets;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -48,6 +50,7 @@ require_once __DIR__ . '/../../../Support/RecordingOcUtil.php';
  * @covers \OCA\Dossiq\Service\Support\PageAssets
  * @covers \OCA\Dossiq\Dashboard\DashboardPageWidget
  * @covers \OCA\Dossiq\Listener\MailCreateDialogListener
+ * @covers \OCA\Dossiq\Controller\Support\SurfaceLoadEvents
  */
 final class PageAssetsScriptTest extends TestCase {
 
@@ -103,6 +106,39 @@ final class PageAssetsScriptTest extends TestCase {
 		$listener->handle(event: new BeforeTemplateRenderedEvent(loggedIn: true, response: new TemplateResponse(appName: 'mail', templateName: 'main')));
 		$this->assertSame(expected: ['dossiq' => ['dossiq/js/dossiq-mail-create-dialog-l10nOnDemand']], actual: $this->queuedScripts());
 	}//end testMailsPageGetsTheDialogScript()
+
+	/**
+	 * The Files surface adds the Files app's own init script, with that app's catalogue.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testTheFilesSurfaceAddsTheFilesInitScript(): void {
+		$this->defineScriptDependency();
+		\OC::$server = new class {
+			/**
+			 * @param string $name Service name.
+			 *
+			 * @return object A language factory that answers Dutch.
+			 */
+			public function get(string $name): object {
+				return new class {
+					/**
+					 * @param string $app App id.
+					 *
+					 * @return string
+					 */
+					public function findLanguage(string $app): string {
+						return 'nl';
+					}
+				};
+			}
+		};
+
+		(new SurfaceLoadEvents(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)))->forFiles();
+
+		$this->assertSame(expected: ['files' => ['files/l10n/nl', 'files/js/init']], actual: $this->queuedScripts());
+	}//end testTheFilesSurfaceAddsTheFilesInitScript()
 
 	/**
 	 * A stand-in for the server's script dependency record.
