@@ -149,6 +149,53 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		}
 	})
 
+	// @e2e case-management::an-administrator-has-forced-a-channel-off
+	test('a notice forced off over the handler\'s own "on" renders off and locked, never on', async ({
+		page,
+		request,
+	}) => {
+		// The handler's own value is ON (real), so a forced row read as "always
+		// on" would show this cell checked: the scenario's failure is visible.
+		const on = await request.put('/index.php/apps/openregister/api/notification-preferences', {
+			headers: { requesttoken: await getRequestToken(request), 'Content-Type': 'application/json' },
+			data: { schema: 'case', notification: 'caseAssigned', enabled: true },
+		})
+		expect(on.ok(), await on.text()).toBeTruthy()
+		try {
+			expect((await storedRow(request))?.source, 'the on is the handler\'s own').toBe('user-override')
+
+			// GIVEN an administrator has forced the notice OFF.
+			await stageAnswer(page, (entry) => isCaseAssigned(entry)
+				? { ...entry, forced: { value: false, by: FORCED_BY, reason: FORCED_REASON } }
+				: entry)
+
+			// WHEN the handler opens their notification settings.
+			await page.goto(PERSONAL_SETTINGS)
+			const target = cell(page, CASE_ASSIGNED)
+			await expect(target).toBeVisible({ timeout: 30_000 })
+
+			// THEN the row renders as off and locked ...
+			const toggle = target.getByTestId('cn-nm-toggle')
+			await expect(toggle).toBeDisabled()
+			await expect(toggle).not.toBeChecked()
+			// ... says who forced it ...
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(`Set by ${FORCED_BY}: ${FORCED_REASON}`)
+			// ... and is not the handler's "on" read through.
+			await expect(target).not.toHaveAttribute('data-level', 'personal')
+
+			// A click on the locked cell switches nothing on and writes nothing.
+			let writes = 0
+			page.on('request', (req) => {
+				if (PREFERENCES.test(req.url()) && ['PUT', 'POST'].includes(req.method())) writes++
+			})
+			await toggle.click({ force: true })
+			await expect(toggle).not.toBeChecked()
+			expect(writes, 'a forced row sends no write').toBe(0)
+		} finally {
+			await handBack(request, 'caseAssigned')
+		}
+	})
+
 	// @e2e case-management::the-platform-refuses-a-channel-for-this-recipient
 	test('a channel the platform refuses for this recipient states the rule, not a missing configuration', async ({
 		page,
