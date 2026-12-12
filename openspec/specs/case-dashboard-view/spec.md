@@ -98,7 +98,6 @@ The system MUST provide a single integrated view that combines all case-related 
 - AND the URL MUST be bookmarkable: `/apps/dossiq/cases/2026-042`
 
 #### Scenario CDV-01b: Load case from different entry points
-@e2e exclude router-level: every entry point opens the same page by its address (CDV-01a); the trail goes to the Cases list (REQ-CDV-15), not back to the entry point, and the list keeps its place (REQ-CPL-01, case-page-and-list-as-a-place.spec.ts)
 
 - GIVEN the case "2026-042" exists
 - WHEN the behandelaar navigates from:
@@ -288,7 +287,6 @@ The case dashboard MUST display linked cases (parent/child, related) and linked 
 - AND the sidebar groups them by object type
 
 #### Scenario CDV-05c: Display linked BRP person
-@e2e exclude a person on a case is a party on the Parties tab (REQ-CM-08, board DqCaseParties), case-parties.spec.ts; there is no BRP row in an objects panel
 
 - GIVEN a case linked to a BRP persoon BSN "999993653" (Suzanne Moulin)
 - WHEN the behandelaar views the case dashboard

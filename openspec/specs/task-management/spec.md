@@ -269,7 +269,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: View tasks for a specific case
 
-@e2e exclude Requires case #2024-042 with 5 tasks; data-dependent task section on case detail not testable without pre-seeded data.
 
 - GIVEN case #2024-042 "Bouwvergunning Keizersgracht" has 5 tasks
 - WHEN the user views the case detail page

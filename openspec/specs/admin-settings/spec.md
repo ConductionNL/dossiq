@@ -1467,7 +1467,6 @@ After the Kadaster card the tab SHALL show one table of every statutory term (ba
 - **THEN** Indexed reads "118 cases, 7 documents", and a slug other than `case` or `document` is not named
 
 #### Scenario: Update now
-@e2e exclude Needs OpenRegister's run endpoint.
 
 - **WHEN** an administrator presses Update now
 - **THEN** dossiq asks OpenRegister to queue a maintenance run as a background job and says so, or shows OpenRegister's refusal
