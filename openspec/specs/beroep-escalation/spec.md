@@ -6,7 +6,6 @@ status: done
 
 Provides a pre-seeded "Beroep" (appeal) case type and the workflow to escalate a completed bezwaar case to the administrative court (bestuursrechter, Awb hoofdstuk 8), including court-proceedings status types, document tracking, and hoger-beroep awareness.
 
-@e2e exclude Beroep case type is V1 seed data imported via repair step; covered by PHPUnit, not Playwright.
 
 ## Requirements
 
@@ -30,6 +29,7 @@ The system SHALL provide a pre-seeded "Beroep" (appeal) case type for tracking a
 | `subject` | Beroep tegen beslissing op bezwaar |
 
 #### Scenario: Beroep case type is available after installation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a case type "Beroep" SHALL exist in the dossiq register
@@ -54,6 +54,7 @@ The system SHALL provide status types for the Beroep case type reflecting the st
 | -- | Schikking | Settled out of court |
 
 #### Scenario: Beroep status types are seeded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the repair step completes
 - **THEN** 9 status types SHALL exist for the Beroep case type
@@ -75,6 +76,7 @@ The system SHALL support creating a beroep case from a completed bezwaar case, l
 - **AND** the bezwaar case SHALL display a link to the beroep case in its timeline
 
 #### Scenario: Beroep case inherits relevant data from bezwaar
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a beroep case is created from bezwaar BZ-2026-0042
 - **THEN** the system SHALL pre-fill:
@@ -96,12 +98,14 @@ The system SHALL support tracking key court documents within the beroep case.
 **Feature tier**: V1
 
 #### Scenario: Upload verweerschrift (defense document)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the municipality prepares its defense for beroep case BR-2026-0015
 - **THEN** the behandelaar SHALL be able to upload the verweerschrift as a case document
 - **AND** the case status SHALL transition to "Verweerschrift ingediend"
 
 #### Scenario: Record court ruling
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the court issues its ruling (uitspraak) on beroep case BR-2026-0015
 - **THEN** the behandelaar SHALL record the ruling outcome: beroep_gegrond, beroep_ongegrond, deels_gegrond, niet_ontvankelijk
