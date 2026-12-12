@@ -30,9 +30,9 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 	NcButton: {
 		name: 'NcButton',
-		props: ['type'],
+		props: ['type', 'variant'],
 		emits: ['click'],
-		template: '<button :class="\'btn-\' + (type || \'default\')" @click="$emit(\'click\')"><slot /></button>',
+		template: '<button :class="\'btn-\' + (variant || type || \'default\')" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
