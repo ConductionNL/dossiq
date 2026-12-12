@@ -214,4 +214,22 @@ final class BackfillCaseTypeIdentifierTest extends TestCase {
 
 		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
 	}//end testWithoutOpenRegisterItSkips()
+
+	/**
+	 * Without the case or case type schema configured, the step says which and does nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutItsSchemasItSaysWhichAndSkips(): void {
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(new \stdClass());
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => ['register' => '23', 'case_schema' => '5'][$key] ?? $default
+		);
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('caseTypeIdentifier backfill: the case or case type schema is not configured, skipped.');
+
+		(new BackfillCaseTypeIdentifier(settingsService: $settings, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+	}//end testWithoutItsSchemasItSaysWhichAndSkips()
 }//end class
