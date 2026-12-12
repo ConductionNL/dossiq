@@ -196,7 +196,7 @@ class BezwaarAdviceRequestControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteReachesTheAction(): void {
-		$routes = (require __DIR__.'/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__.'/../../../appinfo/routes.php')['routes'];
 		$found = array_values(
 			array_filter(
 				$routes,

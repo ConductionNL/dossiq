@@ -86,7 +86,7 @@ class RenamedRouteAliasesTest extends TestCase {
 	 * @return array<string, string> Route name by verb and URL.
 	 */
 	private function routesByAddress(): array {
-		$routes = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 		$byAddress = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$byAddress[($route['verb'] ?? 'GET') . ' ' . $route['url']] = (string)$route['name'];

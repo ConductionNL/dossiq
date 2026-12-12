@@ -49,7 +49,7 @@ class ConsultationRoutesTest extends TestCase {
 	 * @return array<int, string> The route names.
 	 */
 	private function routeNames(): array {
-		$routes = require $this->root() . '/appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require $this->root() . '/appinfo/routes.php');
 		self::assertIsArray($routes, 'appinfo/routes.php must return the route table.');
 
 		$names = [];
