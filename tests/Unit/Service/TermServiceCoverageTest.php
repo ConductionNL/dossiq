@@ -180,6 +180,27 @@ final class TermServiceCoverageTest extends TestCase {
 	}//end testWithoutTheEngineTheStoreNamesTheInstance()
 
 	/**
+	 * A store that fails after the timer could not be armed has nothing to cancel,
+	 * and the refusal stands.
+	 *
+	 * @return void
+	 */
+	public function testAFailedStoreWithoutAnArmedTimerCancelsNothing(): void {
+		$store = $this->createMock(originalClassName: TermInstanceStore::class);
+		$store->method('save')->willReturn(null);
+		$this->store = $store;
+		$this->definitions->method('activeFor')->willReturn(['id' => 'def-1', 'standardDurationDays' => 10]);
+		$this->definitions->method('endDateFor')->willReturn(new DateTimeImmutable('2026-03-01'));
+		$this->timers->method('armBeslistermijn')->willReturn(null);
+		$this->timers->expects($this->never())->method('cancelForInstance');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Failed to persist TermijnInstance');
+
+		$this->service()->createTermijnInstance(caseId: 'case-1', caseType: 'x');
+	}//end testAFailedStoreWithoutAnArmedTimerCancelsNothing()
+
+	/**
 	 * A timer armed for an instance that could not be stored is cancelled, and the refusal stands.
 	 *
 	 * @return void
