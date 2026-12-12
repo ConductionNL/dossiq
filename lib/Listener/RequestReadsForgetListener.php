@@ -128,7 +128,11 @@ class RequestReadsForgetListener implements IEventListener {
 				continue;
 			}
 
-			$schema = (is_object($object) === true && method_exists($object, 'getSchema') === true) ? trim((string) $object->getSchema()) : '';
+			$schema = '';
+			if (is_object($object) === true && method_exists($object, 'getSchema') === true) {
+				$schema = trim((string) $object->getSchema());
+			}
+
 			if ($schema === '') {
 				return [];
 			}
