@@ -164,6 +164,7 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 		await expect(termsCard(page)).toContainText(/(?<!\d)6\s+(weeks|weken)/, { timeout: 30_000 })
 	})
 	// @e2e case-types::terms-card-says-a-late-decision-costs-a-penalty
+	// @e2e case-types::termijnen-card-in-board-order
 	test('a case type whose late decision costs a penalty says so on its Terms card', async ({ page }) => {
 		expect((await showObject(api, 'caseType', penaltyTypeId)).penaltyOnLateDecision).toBe(true)
 		await openPhasesTab(page, PENALTY_TITLE)
@@ -184,6 +185,14 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 		]) {
 			await expect(card).toContainText(label)
 		}
+		// ... in the board's order: term, penalty, suspending.
+		const text = await card.innerText()
+		const at = [
+			/(Beslistermijn|Decision term)/,
+			/(Dwangsom bij niet tijdig beslissen|Penalty for a late decision)/,
+			/(Opschorten|Suspension)/,
+		].map((label) => text.search(label))
+		expect(at, `board order Beslistermijn, Dwangsom, Opschorten in: ${text}`).toEqual([...at].sort((a, b) => a - b))
 
 		// The case type without the flag does not read Yes.
 		await openPhasesTab(page)
