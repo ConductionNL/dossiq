@@ -30,7 +30,6 @@ All signalering widget data is computed client-side from the same OpenRegister c
 The dashboard SHALL display a Deadline Alerts widget that lists cases approaching their processing deadline and cases already overdue, enabling proactive case management. The widget uses a configurable warning threshold (default: 3 days) to identify "at risk" cases before they become overdue. The widget RENDERS as a titled card ("Deadline Alerts") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded cases with specific dates and stay excluded per-scenario.
 
 #### Scenario: Cases approaching deadline within warning threshold
-@e2e exclude Requires 2+ cases with deadlines within 3 days plus sort assertions; data-dependent, not testable without pre-seeded cases with specific dates.
 - **WHEN** there are 2 open cases with deadlines within the next 3 days (warning threshold) and 1 case with deadline in 5 days
 - **THEN** the Deadline Alerts widget MUST display the 2 at-risk cases
 - **THEN** each case MUST show: title, identifier, case type name, days remaining, and assigned handler
@@ -38,7 +37,6 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** the case with 5 days remaining MUST NOT appear in the widget
 
 #### Scenario: Overdue cases shown above at-risk cases
-@e2e exclude Requires seeded overdue + at-risk cases and section-ordering/severity assertions; data-dependent, not testable without pre-seeded cases with specific dates.
 - **WHEN** there are 2 overdue cases (3 days overdue, 1 day overdue) and 1 at-risk case (due tomorrow)
 - **THEN** the widget MUST display overdue cases in a section above at-risk cases
 - **THEN** overdue cases MUST use a red/error severity indicator
@@ -51,12 +49,10 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 - **THEN** the widget MUST NOT show an error or empty broken state
 
 #### Scenario: Clicking a deadline alert row navigates to case detail
-@e2e exclude Requires a seeded at-risk/overdue case row to click; navigation-on-data-row is data-dependent, not testable without pre-seeded cases.
 - **WHEN** the user clicks on a case row in the Deadline Alerts widget
 - **THEN** the system MUST navigate to the case detail view for that case
 
 #### Scenario: View all link navigates to filtered case list
-@e2e exclude The "View all" link only renders when alerts are present (data-dependent) and asserts a filtered cross-view navigation; not testable without pre-seeded cases.
 - **WHEN** the user clicks "View all deadline alerts"
 - **THEN** the system MUST navigate to the Cases view filtered to show overdue and at-risk cases
 
@@ -65,14 +61,12 @@ The dashboard SHALL display a Deadline Alerts widget that lists cases approachin
 The dashboard SHALL display a Task Due Reminders widget showing the current user's tasks that are approaching or past their due date, sorted by urgency. The widget RENDERS as a titled card ("Task Due Reminders") in the in-app dashboard grid with a data-independent empty-state — these UI surfaces are browser-verifiable; the data-row/sort/navigation behaviours require pre-seeded tasks and stay excluded per-scenario.
 
 #### Scenario: Tasks approaching due date
-@e2e exclude Requires 3+ tasks with due dates within threshold plus sort assertions; data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the current user has 3 tasks with due dates within the next 3 days and 2 tasks due in 7 days
 - **THEN** the widget MUST display the 3 urgent tasks
 - **THEN** each task MUST show: title, parent case reference, days remaining or "due today", and priority badge
 - **THEN** tasks MUST be sorted by due date ascending (most urgent first)
 
 #### Scenario: Overdue tasks shown with error indicator
-@e2e exclude Requires seeded overdue tasks and ordering/severity assertions; data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the current user has 2 tasks past their due date (2 days overdue, 1 day overdue)
 - **THEN** the widget MUST display overdue tasks above upcoming tasks
 - **THEN** overdue tasks MUST show "N dagen te laat" (en "N days overdue") with a red/error visual indicator, as the board `DqNextcloudDashboard` draws "2 dagen te laat"
@@ -83,7 +77,6 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 - **THEN** the widget MUST display a message such as "No task reminders"
 
 #### Scenario: Clicking a task reminder navigates to task detail
-@e2e exclude Requires a seeded task row to click; navigation-on-data-row is data-dependent, not testable without pre-seeded tasks.
 - **WHEN** the user clicks on a task in the Task Due Reminders widget
 - **THEN** the system MUST navigate to the task detail view
 
@@ -96,7 +89,6 @@ The dashboard SHALL display a Task Due Reminders widget showing the current user
 The dashboard SHALL display a Stalled Cases widget identifying cases that have had no status change or activity for a configurable period (default: 7 days), indicating they may need attention. The widget RENDERS as a titled card ("Stalled Cases") in the in-app dashboard grid with a data-independent empty-state ("All cases active") — these UI surfaces are browser-verifiable; the stall-detection/sort/navigation behaviours require time-controlled case data and stay excluded per-scenario.
 
 #### Scenario: Cases with no recent activity
-@e2e exclude Requires 3+ cases with dateModified older than 7 days plus sort assertions; data-dependent, not testable without time-controlled case data.
 - **WHEN** there are 3 open cases with no status change in the last 7 days and 2 open cases that had a status change 2 days ago
 - **THEN** the Stalled Cases widget MUST display the 3 stalled cases
 - **THEN** each case MUST show: title, identifier, case type name, days since last activity, and assigned handler
@@ -113,7 +105,6 @@ The dashboard SHALL display a Stalled Cases widget identifying cases that have h
 - **THEN** the widget MUST display a positive message such as "All cases active"
 
 #### Scenario: Clicking a stalled case navigates to case detail
-@e2e exclude Requires a seeded stalled-case row to click; navigation-on-data-row is data-dependent, not testable without time-controlled case data.
 - **WHEN** the user clicks on a case in the Stalled Cases widget
 - **THEN** the system MUST navigate to the case detail view for that case
 

@@ -27,8 +27,10 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Service\FieldValidator;
+use OCA\Dossiq\Service\Outbound\OutboundUrlGuard;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwZtcRulesService;
+use OCA\Dossiq\Tests\Unit\Service\Outbound\OutboundFakes;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -57,9 +59,12 @@ interface ZtcObjectServiceStub {
  *
  * @uses \OCA\Dossiq\Service\FieldValidator
  * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
+ * @uses \OCA\Dossiq\Service\Outbound\HostResolver
+ * @uses \OCA\Dossiq\Service\Outbound\OutboundUrlGuard
  * @uses \OCA\Dossiq\Service\Zgw\ZgwReferenceResolver
  */
 class ZgwZtcReferenceRulesTest extends TestCase {
+	use OutboundFakes;
 
 	private const URL_UUID = '80000000-1111-2222-3333-444455556666';
 	private const BARE_UUID = '81000000-1111-2222-3333-444455556666';
@@ -121,6 +126,80 @@ class ZgwZtcReferenceRulesTest extends TestCase {
 		$this->assertSame('invalid-resource', $result['invalidParams'][0]['code']);
 
 	}//end testUnresolvableProcestypeIsRefused()
+
+	/**
+	 * Ztc-001: a selectielijstProcestype answering a procestype (it carries a nummer) passes; an
+	 * answer without one is refused.
+	 *
+	 * @return void
+	 */
+	public function testProcestypeAnsweringANummerPasses(): void {
+		$url = 'https://selectielijst.example.com/api/v1/procestypen/1';
+
+		$passed = $this->fetchingService(body: '{"nummer": 1, "naam": "Instellen"}')->rulesZaaktypenCreate(
+			body: ['selectielijstProcestype' => $url]
+		);
+		$this->assertTrue($passed['valid']);
+		$this->assertSame($url, $passed['enrichedBody']['selectielijstProcestype']);
+
+		$refused = $this->fetchingService(body: '{"naam": "Instellen"}')->rulesZaaktypenCreate(
+			body: ['selectielijstProcestype' => $url]
+		);
+		$this->assertFalse($refused['valid']);
+		$this->assertSame('invalid-resource', $refused['invalidParams'][0]['code']);
+
+	}//end testProcestypeAnsweringANummerPasses()
+
+	/**
+	 * A service whose outbound fetch reaches a public address and answers the given body.
+	 *
+	 * @param string $body The response body
+	 *
+	 * @return ZgwZtcRulesService
+	 */
+	private function fetchingService(string $body): ZgwZtcRulesService {
+		$service = new class($this->createMock(LoggerInterface::class), $this->createMock(SettingsService::class), new FieldValidator()) extends ZgwZtcRulesService {
+			/**
+			 * The guard handed to fetches.
+			 *
+			 * @var OutboundUrlGuard|null
+			 */
+			public ?OutboundUrlGuard $fakeGuard = null;
+
+			/**
+			 * The body every fetch answers.
+			 *
+			 * @var string
+			 */
+			public string $answer = '';
+
+			/**
+			 * The guard.
+			 *
+			 * @return OutboundUrlGuard
+			 */
+			protected function outboundGuard(): OutboundUrlGuard {
+				return $this->fakeGuard;
+			}//end outboundGuard()
+
+			/**
+			 * Answer the request.
+			 *
+			 * @param string               $url     The URL.
+			 * @param array<string, mixed> $options The options.
+			 *
+			 * @return string
+			 */
+			protected function httpGet(string $url, array $options): string {
+				return $this->answer;
+			}//end httpGet()
+		};
+		$service->fakeGuard = $this->guard(names: ['selectielijst.example.com' => ['93.184.216.34']]);
+		$service->answer    = $body;
+
+		return $service;
+
+	}//end fetchingService()
 
 	/**
 	 * Every reference form resolves: url to its uuid, name to every match, unmatched uuid as-is, junk dropped.

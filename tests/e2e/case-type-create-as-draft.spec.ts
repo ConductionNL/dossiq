@@ -117,8 +117,8 @@ test.describe('Creating a case type', () => {
 		const slug = TITLE.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 		expect(stored.identifier).toBe(slug)
 
-		// In the list: under Draft and not under Published, and its Is draft
-		// cell carries the tick.
+		// In the list: under Draft and not under Published, and its Status
+		// cell reads Draft (case-types CT-01e).
 		await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 		await dismissSupportDialog(page)
 		const search = page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/)
@@ -129,10 +129,10 @@ test.describe('Creating a case type', () => {
 		await search.first().fill(TITLE)
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		const column = await page.locator('thead th').evaluateAll(
-			(cells) => cells.findIndex((cell) => /^(Is draft|Concept)/i.test((cell.textContent || '').trim())),
+			(cells) => cells.findIndex((cell) => /^Status/i.test((cell.textContent || '').trim())),
 		)
-		expect(column, 'the list has an Is draft column').toBeGreaterThan(0)
-		await expect(row.locator('td').nth(column).locator('svg')).toBeVisible()
+		expect(column, 'the list has a Status column').toBeGreaterThan(0)
+		await expect(row.locator('td').nth(column)).toHaveText(/^\s*(Draft|Concept)\s*$/)
 
 		await chip(/^(Published|Gepubliceerd)\s*\d+/).click()
 		await expect(row).toHaveCount(0, { timeout: 30_000 })

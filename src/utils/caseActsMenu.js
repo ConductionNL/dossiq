@@ -187,6 +187,9 @@ function transitionEntries(transitions) {
 			kind: 'transition',
 			id: String(row.id ?? row.action ?? ''),
 			label: String(row.label ?? row.name ?? ''),
+			// The administrator's own guidance for this move, as the engine
+			// answers it (REQ-STE guidance): read beside the move while choosing.
+			explanation: String(row.explanation ?? '').trim(),
 			// A guard that refused with no sentence of its own still disables
 			// the entry: a button that stayed enabled because nobody wrote a
 			// message would send the handler into a refusal instead of telling
@@ -195,10 +198,6 @@ function transitionEntries(transitions) {
 			reason: transitionBlockReason(row),
 			toStatus: String(row.toStatus ?? ''),
 			toStatusName: String(row.toStatusName ?? ''),
-			// What the administrator wrote on the transition for the handler
-			// choosing it (REQ-TRD-02), shown on its card in the handler's
-			// own words; empty when nobody wrote one.
-			explanation: String(row.explanation ?? '').trim(),
 			// Copied from the engine's answer, never derived here: whether
 			// the move closes the case, and the results it may close with.
 			closesCase: row.closesCase === true,

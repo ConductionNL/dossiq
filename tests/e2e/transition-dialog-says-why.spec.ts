@@ -2,18 +2,20 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * status-transition-engine REQ-TRD-01, REQ-TRD-02 and the failed-actions
- * warning, in the place the handler meets them: the case page's "What you can
- * do with this case" dialog.
+ * status-transition-engine REQ-TRD-01, in the place the handler meets it: the
+ * case page's "What you can do with this case" dialog. A closing move that
+ * waits on an open dependency is shown grey with the dependency's name, and
+ * settling the dependency brings it back.
  *
  * `what-a-transition-declares.spec.ts` proves the engine's ANSWER (the move is
- * withheld with its reasons, the explanation travels). That answer is only
- * half of each scenario: a dialog that dropped `withheld`, or kept printing its
- * general sentence over the administrator's explanation, would leave the API
- * green and the handler none the wiser. These tests read the dialog.
+ * withheld with its reasons). That answer is only half of the scenario: a
+ * dialog that dropped `withheld` would leave the API green and the handler
+ * none the wiser. This test reads the dialog. The explanation and the
+ * failed-actions warning have their own specs
+ * (transition-guidance-while-choosing, transition-actions-did-not-run).
  *
  * Every locator is a data-testid, a role or a card value; the only text
- * asserted is text this file seeded, plus the failed-actions count.
+ * asserted is text this file seeded.
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -29,26 +31,19 @@ import {
 	RUN_PREFIX,
 	seedCase,
 	seedStateMachine,
-	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const USER = process.env.ADMIN_USER || 'admin'
-const EXPLANATION = `${RUN_PREFIX} Check the drawings before you send this out.`
 const ADVICE = `${RUN_PREFIX} the advice request`
-// @nextcloud/dialogs 7 renders a CSS-modules toast (role=status, hashed
-// `_toast_warning_` class); before 7 it was Toastify's `.toast-warning`.
-// Either matches a warning and never a success or an error.
-const WARNING_TOAST = '.toast-warning, [role="status"][class*="_toast_warning_"]'
 
 let api: APIRequestContext
 let token = ''
 
 /**
- * A case type with one move into handling and one closing move, the second
- * waiting on an open obligation of `kind` and the first carrying an
- * explanation, and a case of it in `at`.
+ * A case type with one move into handling and one closing move waiting on an
+ * open obligation of `kind`, and a case of it in `at`.
  *
  * @param kind The obligation kind the closing move declares.
  * @param at Which status the case is seeded in.
@@ -68,7 +63,6 @@ async function seedMachineAndCase(kind: string, at: 'received' | 'inProgress') {
 				fromStatus: machine.statusReceived,
 				toStatus: machine.statusInProgress,
 				guards: [],
-				explanation: EXPLANATION,
 			},
 			{
 				id: 't2',
@@ -169,58 +163,5 @@ test.describe('The transition dialog says why', () => {
 		list = await openActs(page, caseId)
 		await expect(list.locator(closing)).toBeEnabled({ timeout: 20_000 })
 		await expect(list).not.toContainText(ADVICE)
-	})
-
-	// @e2e status-transition-engine::the-handler-reads-the-guidance-while-choosing
-	test('the administrator\'s explanation is on the transition\'s card, in place of the general sentence', async ({ page }) => {
-		const { caseId } = await seedMachineAndCase('inspection', 'received')
-
-		await openActs(page, caseId)
-		const start = card(page, 'transition:t1')
-		await expect(start).toBeVisible({ timeout: 20_000 })
-		await expect(start).toContainText(EXPLANATION)
-	})
-
-	// @e2e status-transition-engine::the-handler-is-told-how-many-actions-did-not-run
-	test('a move whose answer lists two failed actions warns that two automatic actions did not run, and closes', async ({ page }) => {
-		const { machine, caseId } = await seedMachineAndCase('fee', 'received')
-
-		// GIVEN the answer lists two failed actions. The move itself is real
-		// and reaches the server; only its answer gains the two failures,
-		// because making two configured actions fail on demand would test the
-		// action runners, not what the dialog does with the answer.
-		let answered = 0
-		await page.route((url) => url.pathname.endsWith(`/apps/dossiq/api/case/${caseId}/transition`), async (route) => {
-			answered++
-			const response = await route.fetch()
-			const body = await response.json()
-			await route.fulfill({
-				response,
-				json: {
-					...body,
-					status: 'partial',
-					failedActions: [
-						{ type: 'createTask', error: 'no_actor' },
-						{ type: 'sendEmail', error: 'no_recipient' },
-					],
-				},
-			})
-		})
-
-		await openActs(page, caseId)
-		await card(page, 'transition:t1').click()
-		// A transition asks a reason for the case history before it is taken.
-		await page.getByTestId('case-acts-dialog').locator('#case-act-reason').fill(`${RUN_PREFIX} start`)
-		await page.getByTestId('case-acts-confirm').click()
-
-		// THEN a warning says two automatic actions did not run...
-		await expect.poll(() => answered, { timeout: 20_000 }).toBe(1)
-		await expect(page.locator(WARNING_TOAST)).toContainText('2 automatic actions did not run', { timeout: 20_000 })
-		// ...AND the dialog closes...
-		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 20_000 })
-		// ...and the move stood: the case is in the target status.
-		await expect
-			.poll(async () => (await showObject(api, 'case', caseId)).status, { timeout: 20_000 })
-			.toBe(machine.statusInProgress)
 	})
 })
