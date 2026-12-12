@@ -37,6 +37,10 @@ import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/na
 const USER = process.env.ADMIN_USER || 'admin'
 const EXPLANATION = `${RUN_PREFIX} Check the drawings before you send this out.`
 const ADVICE = `${RUN_PREFIX} the advice request`
+// @nextcloud/dialogs 7 renders a CSS-modules toast (role=status, hashed
+// `_toast_warning_` class); before 7 it was Toastify's `.toast-warning`.
+// Either matches a warning and never a success or an error.
+const WARNING_TOAST = '.toast-warning, [role="status"][class*="_toast_warning_"]'
 
 let api: APIRequestContext
 let token = ''
@@ -185,7 +189,9 @@ test.describe('The transition dialog says why', () => {
 		// and reaches the server; only its answer gains the two failures,
 		// because making two configured actions fail on demand would test the
 		// action runners, not what the dialog does with the answer.
-		await page.route(`**/apps/dossiq/api/case/${caseId}/transition`, async (route) => {
+		let answered = 0
+		await page.route((url) => url.pathname.endsWith(`/apps/dossiq/api/case/${caseId}/transition`), async (route) => {
+			answered++
 			const response = await route.fetch()
 			const body = await response.json()
 			await route.fulfill({
@@ -203,10 +209,13 @@ test.describe('The transition dialog says why', () => {
 
 		await openActs(page, caseId)
 		await card(page, 'transition:t1').click()
+		// A transition asks a reason for the case history before it is taken.
+		await page.getByTestId('case-acts-dialog').locator('#case-act-reason').fill(`${RUN_PREFIX} start`)
 		await page.getByTestId('case-acts-confirm').click()
 
 		// THEN a warning says two automatic actions did not run...
-		await expect(page.locator('.toast-warning')).toContainText('2 automatic actions did not run', { timeout: 20_000 })
+		await expect.poll(() => answered, { timeout: 20_000 }).toBe(1)
+		await expect(page.locator(WARNING_TOAST)).toContainText('2 automatic actions did not run', { timeout: 20_000 })
 		// ...AND the dialog closes...
 		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 20_000 })
 		// ...and the move stood: the case is in the target status.
