@@ -65,6 +65,22 @@ class LocalDecisionRecordCoverageTest extends TestCase {
 	}//end testAnUnreadableCaseRecordsNothing()
 
 	/**
+	 * The case the decision is assembled on carries the id it was asked by; an
+	 * unreadable case is refused.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseIsReadWithTheIdItWasAskedBy(): void {
+		$record = $this->record(cases: ['case-1' => ['id' => 'stored-id', 'title' => 'Bezwaar']]);
+
+		$this->assertSame(['id' => 'case-1', 'title' => 'Bezwaar'], $record->caseOf(caseId: 'case-1'));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('case_not_found');
+		$this->record(cases: [])->caseOf(caseId: 'case-9');
+	}//end testTheCaseIsReadWithTheIdItWasAskedBy()
+
+	/**
 	 * A record over cases held in memory.
 	 *
 	 * @param array<string, array<string, mixed>>|null $cases The cases by id, or null when OpenRegister is absent.
