@@ -717,6 +717,28 @@ namespace OCA\Dossiq\Service\Support {
 	function random_bytes(...$args): string {
 		return FunctionShadow::call('random_bytes', $args);
 	}//end random_bytes()
+
+	/**
+	 * Shadow of file_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function file_exists(...$args): bool {
+		return FunctionShadow::call('file_exists', $args);
+	}//end file_exists()
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
 }
 
 namespace OCA\Dossiq\Service\Setup {
