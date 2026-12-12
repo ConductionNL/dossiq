@@ -369,5 +369,21 @@ namespace OCA\Dossiq\Tests\Unit\Controller {
 
 			self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->open(caseId: self::CASE_ID, fileId: 42)->getStatus());
 		}
+
+		/**
+		 * A blank case id is a bad request: no access is asked and nothing is shared.
+		 *
+		 * @return void
+		 */
+		public function testRefusesABlankCaseId(): void {
+			$this->guard = $this->createMock(CaseAccessQuestionInterface::class);
+			$this->guard->expects($this->never())->method('allowsHandle');
+
+			$response = $this->controller()->open(caseId: '   ', fileId: 42);
+
+			self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			self::assertSame('A case id is required', $response->getData()['error']);
+			self::assertSame([], $this->sharing->grants);
+		}
 	}
 }

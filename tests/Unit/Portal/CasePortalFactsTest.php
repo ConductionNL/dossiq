@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The facts a resident reads on their case come from the definitions that say so.
+ *
+ * @covers \OCA\Dossiq\Portal\CasePortalFacts
  */
 class CasePortalFactsTest extends TestCase {
 
@@ -98,4 +100,53 @@ class CasePortalFactsTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $builder->factsOf(properties: self::PROPERTIES, definitions: [['name' => 'onderwerp']]));
 	}//end testNothingToShowGivesNoFacts()
+
+	/**
+	 * A title in another language only, no title or definition, a yes/no value and a number read as the portal shows them.
+	 *
+	 * @return void
+	 */
+	public function testLabelsFallBackAndValuesReadAsText(): void {
+		$facts = (new CasePortalFacts())->factsOf(
+			properties: [
+				['name' => 'aantalPaginas', 'value' => 42],
+				['name' => 'spoed', 'value' => true],
+				['name' => 'kenmerk', 'value' => 'MVZ-2026-1187'],
+			],
+			definitions: [
+				['name' => 'aantalPaginas', 'title' => ['en' => 'Pages'], 'order' => 1, 'propertyType' => 'integer', 'portalVisible' => true],
+				['name' => 'spoed', 'title' => ['nl' => 'Spoed'], 'order' => 2, 'propertyType' => 'boolean', 'portalVisible' => true],
+				['name' => 'kenmerk', 'order' => 3, 'portalVisible' => true],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['label' => 'Pages', 'value' => '42', 'render' => 'number', 'labels' => ['en' => 'Pages']],
+				['label' => 'Spoed', 'value' => 'true', 'render' => 'text'],
+				['label' => 'kenmerk', 'value' => 'MVZ-2026-1187', 'render' => 'text'],
+			],
+			actual: $facts
+		);
+	}//end testLabelsFallBackAndValuesReadAsText()
+
+	/**
+	 * A case carries at most MAX facts, the first ones in the definitions' order.
+	 *
+	 * @return void
+	 */
+	public function testACaseCarriesAtMostTheMaximumFacts(): void {
+		$definitions = [];
+		$properties  = [];
+		for ($i = 1; $i <= (CasePortalFacts::MAX + 3); $i++) {
+			$definitions[] = ['name' => 'veld'.$i, 'title' => ['nl' => 'Veld '.$i], 'order' => $i, 'portalVisible' => true];
+			$properties[]  = ['name' => 'veld'.$i, 'value' => 'waarde '.$i];
+		}
+
+		$facts = (new CasePortalFacts())->factsOf(properties: $properties, definitions: array_reverse($definitions));
+
+		$this->assertCount(expectedCount: CasePortalFacts::MAX, haystack: $facts);
+		$this->assertSame(expected: 'Veld 1', actual: $facts[0]['label']);
+		$this->assertSame(expected: 'Veld '.CasePortalFacts::MAX, actual: $facts[(CasePortalFacts::MAX - 1)]['label']);
+	}//end testACaseCarriesAtMostTheMaximumFacts()
 }//end class
