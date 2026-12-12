@@ -96,18 +96,11 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	/**
 	 * Refuse the save when a sibling status already carries its name.
 	 *
-	 * A name is compared per language: a save with a target language
-	 * (`X-Translation-Target-Language`, as the case type page sends) writes
-	 * only that language into the stored map, so `{nl: Intake, en: ontvangen}`
-	 * beside a sibling `Ontvangen` clashes in English while its Dutch text is
-	 * unchanged (case-types CT-16e). A sibling without a text in a language is
-	 * read in its default text there, as a reader of that language sees it.
-	 *
-	 * Only a language whose text changes is checked, so an update that keeps the
-	 * texts its own stored row has (a reorder or a recolour of a status stored
-	 * before this rule) still saves. The stored texts are read from the case
-	 * type's rows, not from the event's old object, which on some request paths
-	 * already holds the new name.
+	 * An update that keeps the name its own stored row has is left alone, so a
+	 * reorder or a recolour of a status stored before this rule still saves.
+	 * The stored name is read from the case type's rows, not from the event's
+	 * old object: on some request paths that object already holds the new
+	 * name, which let a rename to a sibling's name through (case-types CT-16e).
 	 *
 	 * Names are compared language by language. The page's row Edit writes the
 	 * reader's language only (`X-Translation-Target-Language`), so an English
@@ -161,12 +154,11 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * Whether the status's own stored row in this case type has the same name
 	 * in every language.
 	 *
-	 * @param mixed                            $incoming The incoming name: a string or a language map.
 	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
 	 * @param string                           $self     The status's id.
 	 * @param mixed                            $name     The incoming name: a string or a language map.
 	 *
-	 * @return string|null The clashing language ('' for the default text), or null.
+	 * @return bool
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
@@ -190,53 +182,8 @@ class StatusTypeUniqueNameListener implements IEventListener {
 			return true;
 		}
 
-		return null;
-	}//end clash()
-
-	/**
-	 * The name the status's own stored row in this case type has.
-	 *
-	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
-	 * @param string                           $self     The status's id.
-	 *
-	 * @return array{found: bool, name: mixed} Whether the row was found, and its name.
-	 *
-	 * @spec openspec/specs/case-types/spec.md
-	 */
-	private function ownName(array $siblings, string $self): array {
-		if ($self !== '') {
-			foreach ($siblings as $row) {
-				if ($this->store->rowId(row: $row) === $self) {
-					return ['found' => true, 'name' => ($row['name'] ?? null)];
-				}
-			}
-		}
-
-		return ['found' => false, 'name' => null];
-	}//end ownName()
-
-	/**
-	 * The languages to compare in: '' for the default text, plus every
-	 * language a name carries.
-	 *
-	 * @param array<int, mixed> $names Strings or language maps.
-	 *
-	 * @return list<string>
-	 *
-	 * @spec openspec/specs/case-types/spec.md
-	 */
-	private function languages(array $names): array {
-		$languages = [''];
-		foreach ($names as $name) {
-			if (is_array($name) === true) {
-				foreach (array_keys($name) as $code) {
-					$languages[] = (string)$code;
-				}
-			}
-		}
-
-		return array_values(array_unique($languages));
-	}//end languages()
+		return false;
+	}//end keepsName()
 
 	/**
 	 * The case type's stored statuses, or none when they cannot be read: a
@@ -343,24 +290,6 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	private function key(mixed $value, string $language=''): string {
 		return mb_strtolower($this->text(value: $value, language: $language));
 	}//end key()
-
-	/**
-	 * A name's text in a language: the map's own value there, else its default text.
-	 *
-	 * @param mixed  $value    A string or a language map.
-	 * @param string $language The language, or '' for the default text.
-	 *
-	 * @return string The text, or '' for no name.
-	 *
-	 * @spec openspec/specs/case-types/spec.md
-	 */
-	private function text(mixed $value, string $language=''): string {
-		if ($language !== '' && is_array($value) === true && is_string($value[$language] ?? null) === true && trim($value[$language]) !== '') {
-			return trim($value[$language]);
-		}
-
-		return (new LanguageMapText())->textOf(value: $value);
-	}//end text()
 
 	/**
 	 * Stop the save and say the name is taken.
