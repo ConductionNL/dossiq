@@ -45,7 +45,7 @@ describe('the claim-to-edit banner on the case page', () => {
 	it('offers one button that runs the declared claim action', () => {
 		const actions = widget('case-claim-banner').content.actions
 		expect(actions).toHaveLength(1)
-		expect(actions[0]).toMatchObject({ label: BUTTON, declaredAction: 'claim-as-handler', successMessage: DONE })
+		expect(actions[0]).toMatchObject({ label: BUTTON, declaredAction: 'claim', successMessage: DONE })
 	})
 
 	it('sits in the banner row', () => {
@@ -59,5 +59,15 @@ describe('the claim-to-edit banner on the case page', () => {
 		expect(nl[BUTTON]).toBe('Voeg mij toe als behandelaar')
 		expect(en[DONE]).toBe(DONE)
 		expect(nl[DONE]).toBe('Je behandelt deze zaak nu.')
+	})
+
+	it('names an action the case schema actually declares', () => {
+		// The banner shows only while `@self.can` grants this name, and
+		// OpenRegister grants only what the schema declares. A name the schema
+		// does not declare hides the banner for everyone, silently.
+		const declared = read('lib/Settings/register.d/99-case-claim-release-actions.json')
+			.components.schemas.case.configuration['x-openregister-action']
+		const name = widget('case-claim-banner').content.actions[0].declaredAction
+		expect(Object.keys(declared)).toContain(name)
 	})
 })
