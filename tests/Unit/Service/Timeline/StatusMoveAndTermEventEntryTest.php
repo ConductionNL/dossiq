@@ -368,6 +368,25 @@ class StatusMoveAndTermEventEntryTest extends TestCase {
 	}//end testAStartNamesItsDueDateAndAFreeSentenceHasNoKey()
 
 	/**
+	 * A free sentence that happens to end in the due date gets no key either.
+	 *
+	 * @return void
+	 */
+	public function testAFreeSentenceEndingInTheDueDateHasNoKey(): void {
+		$entry = new TermEventEntry(timeline: $this->timeline);
+		$entry->recordEvent(
+			instance: ['case' => 'case-1', 'endDateCurrent' => '2027-01-04'],
+			type: 'verlengd',
+			basis: '',
+			rationale: 'Verlengd op verzoek van de aanvrager, uiterlijk 2027-01-04',
+			moment: null
+		);
+
+		self::assertSame('Verlengd op verzoek van de aanvrager, uiterlijk 2027-01-04', $this->calls[0]['message']);
+		self::assertArrayNotHasKey('messageKey', $this->calls[0]['fields']);
+	}//end testAFreeSentenceEndingInTheDueDateHasNoKey()
+
+	/**
 	 * A handler's resume keys its days and reason, one day in the singular (CM-17b).
 	 *
 	 * @return void
