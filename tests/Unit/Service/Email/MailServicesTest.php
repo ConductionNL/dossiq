@@ -166,4 +166,16 @@ class MailServicesTest extends TestCase {
 		self::assertNull(actual: $services->accountWith(accountId: 1, name: 'Manager', method: 'moveMessage'));
 		self::assertNull(actual: $services->accountWith(accountId: 3, name: 'Manager', method: 'getSource'));
 	}//end testAccountsComeFromTheNamedAccountService()
+
+	/**
+	 * Without Mail's account service no account is resolved, and the lookup is never tried.
+	 *
+	 * @return void
+	 */
+	public function testNoAccountWithoutTheAccountService(): void {
+		$log = new MailCollaboratorLog();
+
+		self::assertNull(actual: $this->services(services: [], installed: false, log: $log)->account(accountId: 1));
+		self::assertNull(actual: $this->services(services: ['Accounts' => new \stdClass()], installed: true, log: $log)->account(accountId: 1));
+	}//end testNoAccountWithoutTheAccountService()
 }//end class
