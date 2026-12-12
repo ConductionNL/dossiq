@@ -215,9 +215,9 @@ The system SHALL store bezwaarschrift (objection letter) details as an OpenRegis
 
 **Listener + Seed Surface (retrofit)**
 
-### Requirement: ObjectionLifecycleListener SHALL react to lifecycle events and update bezwaar state
+### Requirement: RecordLifecycleObserver SHALL react to lifecycle events and update bezwaar state
 
-`OCA\Dossiq\Listener\ObjectionLifecycleListener` SHALL implement `OCP\EventDispatcher\IEventListener::handle($event)` and react to: bezwaar created (set initial status + assigned reviewer), bezwaar hearing scheduled (block status changes until hearing concludes), bezwaar decision made (compute decision deadline + propagate to case timeline), and bezwaar withdrawn (terminate the lifecycle). The listener SHALL be idempotent on repeated event delivery — handler effects SHALL be guarded by the bezwaar's current state so a re-played event is a no-op when the transition already occurred.
+`OCA\Dossiq\Listener\RecordLifecycleObserver` (formerly `ObjectionLifecycleListener`; the objection procedure's observed schemas are configuration in `Listener/Support/ObservedProcedureRecords`) SHALL implement `OCP\EventDispatcher\IEventListener::handle($event)` and react to: bezwaar created (set initial status + assigned reviewer), bezwaar hearing scheduled (block status changes until hearing concludes), bezwaar decision made (compute decision deadline + propagate to case timeline), and bezwaar withdrawn (terminate the lifecycle). The listener SHALL be idempotent on repeated event delivery — handler effects SHALL be guarded by the bezwaar's current state so a re-played event is a no-op when the transition already occurred.
 
 @e2e exclude Backend PHP event listener; idempotent state-machine logic covered by PHPUnit, not a UI surface.
 
