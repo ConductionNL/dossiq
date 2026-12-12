@@ -1153,6 +1153,17 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1641,6 +1652,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1850,6 +1872,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -4459,6 +4492,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -4903,6 +4947,17 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -5127,6 +5182,17 @@
 								"exec": [
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -5349,6 +5415,17 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -6874,6 +6951,17 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -6998,6 +7086,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -7922,6 +8021,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -8354,6 +8464,18 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -8412,6 +8534,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -10342,6 +10475,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -10473,6 +10617,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -11104,6 +11259,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -11458,6 +11624,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -12099,6 +12276,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -12660,6 +12848,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -12961,6 +13160,18 @@
 								"exec": [
 									"pm.test(\"answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -13674,6 +13885,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -14735,6 +14957,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -15232,6 +15465,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -16157,6 +16401,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -16863,6 +17118,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -17229,6 +17495,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -17599,6 +17876,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -17943,6 +18231,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -18442,6 +18741,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -19918,6 +20228,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -20333,6 +20654,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -21268,6 +21600,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -22266,6 +22609,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -23299,6 +23653,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -26966,6 +27324,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -27830,6 +28199,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -28493,6 +28873,12 @@
 								"exec": [
 									"pm.test(\"answers 201\", function () {",
 									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 201) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"ok\"]).to.be.a(\"boolean\");",
 									"});"
 								]
 							}
@@ -28563,6 +28949,12 @@
 								"exec": [
 									"pm.test(\"answers 201\", function () {",
 									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 201) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"ok\"]).to.be.a(\"boolean\");",
 									"});"
 								]
 							}
@@ -43607,6 +43999,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -45249,6 +45652,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -46795,6 +47209,18 @@
 								"exec": [
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"instance\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -49092,6 +49518,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -49855,6 +50292,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -55486,8 +55934,16 @@
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_wl_open'));",
 									"    pm.expect(b.isFinalStatus).to.eql(false);",
 									"});",
-									"pm.test(\"the case is started today\", function () {",
-									"    pm.expect(pm.response.json().startDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"pm.test(\"the case is started today, or on the next working day when it came in outside working hours\", function () {",
+									"    const b = pm.response.json();",
+									"    const today = new Date().toISOString().slice(0, 10);",
+									"    pm.expect(b.receivedAt.slice(0, 10)).to.eql(today);",
+									"    if (b.receivedOutsideWorkingHours === true) {",
+									"        const latest = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);",
+									"        pm.expect(b.startDate > today && b.startDate <= latest).to.eql(true);",
+									"    } else {",
+									"        pm.expect(b.startDate).to.eql(today);",
+									"    }",
 									"});"
 								]
 							}
@@ -57351,6 +57807,17 @@
 								"exec": [
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -59362,6 +59829,7 @@
 									"});",
 									"pm.test(\"the case is stored\", function () {",
 									"    pm.collectionVariables.set('flow_ir_case', pm.response.json().id);",
+									"    pm.collectionVariables.set('flow_ir_start', pm.response.json().startDate);",
 									"});"
 								]
 							}
@@ -59503,15 +59971,19 @@
 									"    pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
 									"    pm.expect(b.terms).to.have.lengthOf(1);",
 									"    const s = b.terms[0];",
+									"    pm.collectionVariables.set('flow_ir_term', s.id);",
+									"    pm.collectionVariables.set('flow_ir_end', s.endDate);",
+									"    // The clock starts on the case's start date, which is the next working day",
+									"    // when the case came in outside working hours (a weekend run).",
+									"    const today = new Date(new Date().toISOString().slice(0, 10));",
+									"    const start = new Date(pm.collectionVariables.get('flow_ir_start'));",
 									"    pm.expect(s.kind).to.eql('statutory');",
 									"    pm.expect(s.status).to.eql('lopend');",
-									"    pm.expect(s.daysLeft).to.eql(56);",
+									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((start - today) / 864e5));",
 									"    pm.expect(s.overdue).to.eql(false);",
 									"    pm.expect(s.citizenVisible).to.eql(true);",
 									"    pm.expect(b.rule.deadline).to.eql(s.endDate);",
 									"    pm.expect(b.progress.statutoryOverdue).to.eql(false);",
-									"    pm.collectionVariables.set('flow_ir_term', s.id);",
-									"    pm.collectionVariables.set('flow_ir_end', s.endDate);",
 									"});"
 								]
 							}
@@ -60760,7 +61232,8 @@
 									"    pm.expect(s.status).to.eql('paused');",
 									"    const before = new Date(pm.collectionVariables.get('flow_ir_end') + 'T00:00:00Z');",
 									"    pm.expect((new Date(s.endDate + 'T00:00:00Z') - before) / 864e5).to.eql(14);",
-									"    pm.expect(s.daysLeft).to.eql(70);",
+									"    // plus the days between today and the start: a weekend run starts on Monday",
+									"    pm.expect(s.daysLeft).to.eql(70 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -61343,7 +61816,8 @@
 									"    pm.expect(s.kind).to.eql('statutory');",
 									"    pm.expect(s.status).to.eql('lopend');",
 									"    pm.expect(s.endDate).to.eql(pm.collectionVariables.get('flow_ir_end'));",
-									"    pm.expect(s.daysLeft).to.eql(56);",
+									"    // plus the days between today and the start: a weekend run starts on Monday",
+									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -62271,6 +62745,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -68172,6 +68657,10 @@
 								"exec": [
 									"pm.test(\"answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -68461,7 +68950,11 @@
 								"exec": [
 									"const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);",
 									"pm.collectionVariables.set('flow_bs_today', day(0));",
-									"pm.collectionVariables.set('flow_bs_objection_end', day(42));"
+									"// Six weeks from today; an end on a Saturday or Sunday moves to the Monday",
+									"// (Algemene termijnenwet), which a weekend run hits.",
+									"const objectionEnd = new Date(Date.now() + 42 * 86400000);",
+									"const weekendShift = {6: 2, 0: 1}[objectionEnd.getUTCDay()] || 0;",
+									"pm.collectionVariables.set('flow_bs_objection_end', day(42 + weekendShift));"
 								]
 							}
 						},
@@ -73672,6 +74165,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -73816,6 +74324,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -77749,6 +78272,12 @@
 									"});",
 									"pm.test(\"the case is stored\", function () {",
 									"    pm.collectionVariables.set('flow_wa_case', pm.response.json().id);",
+									"    // The Woo term counts from the case's start date: the next working day",
+									"    // when the case came in outside working hours (a weekend run).",
+									"    const start = Date.parse(pm.response.json().startDate + 'T00:00:00Z');",
+									"    const day = (d) => new Date(start + d * 86400000).toISOString().slice(0, 10);",
+									"    pm.collectionVariables.set('flow_wa_due', day(28));",
+									"    pm.collectionVariables.set('flow_wa_due_ext', day(42));",
 									"});"
 								]
 							}
@@ -78937,13 +79466,13 @@
 									"});",
 									"pm.test(\"from 28 to 42 days, once, with the reason\", function () {",
 									"    const b = pm.response.json();",
+									"    pm.collectionVariables.set('flow_wa_term', b.termInstanceId);",
 									"    pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_wa_case'));",
 									"    pm.expect(b.previousDeadline).to.eql(pm.collectionVariables.get('flow_wa_due'));",
 									"    pm.expect(b.deadline).to.eql(pm.collectionVariables.get('flow_wa_due_ext'));",
 									"    pm.expect(b.extensionReason).to.eql('Many documents to assess');",
 									"    pm.expect(b.extensionCount).to.eql(1);",
 									"    pm.expect(b.noticeStatus).to.eql('not-sent');",
-									"    pm.collectionVariables.set('flow_wa_term', b.termInstanceId);",
 									"});"
 								]
 							}
@@ -79738,6 +80267,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -82935,6 +83475,10 @@
 								"exec": [
 									"pm.test(\"answers 204\", function () {",
 									"    pm.response.to.have.status(204);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -84770,6 +85314,15 @@
 								"exec": [
 									"pm.test(\"answers 201\", function () {",
 									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 201) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"case\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"duplicated\"]).to.be.a(\"boolean\");",
+									"    pm.expect(b[\"id\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"informatieobject\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -90274,6 +90827,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -90557,6 +91125,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -91536,6 +92119,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -92172,6 +92770,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -104982,7 +105591,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"name\": \"Newman approval board\", \"bodyType\": \"operational\", \"domain\": \"municipal\", \"active\": true}"
+							"raw": "{\"name\": \"Newman approval board\", \"bodyType\": \"operational\", \"domain\": \"municipal\", \"active\": true, \"sourceApp\": \"dossiq\"}"
 						}
 					},
 					"event": [
@@ -109550,6 +110159,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -110042,6 +110662,17 @@
 								"exec": [
 									"pm.test(\"answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -110157,6 +110788,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -110519,6 +111161,19 @@
 								"exec": [
 									"pm.test(\"answers 422\", function () {",
 									"    pm.response.to.have.status(422);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 422) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"code\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"error\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -110650,6 +111305,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -111891,6 +112557,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -112253,6 +112934,16 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"dispatchedActions\"]).to.be.an('array');",
+									"    pm.expect(b[\"failedActions\"]).to.be.an('array');",
+									"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"statusRecord\"]).to.be.an('object');",
+									"    pm.expect(b[\"version\"]).to.be.a(\"number\");",
 									"});"
 								]
 							}
@@ -112323,6 +113014,16 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"dispatchedActions\"]).to.be.an('array');",
+									"    pm.expect(b[\"failedActions\"]).to.be.an('array');",
+									"    pm.expect(b[\"status\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"statusRecord\"]).to.be.an('object');",
+									"    pm.expect(b[\"version\"]).to.be.a(\"number\");",
 									"});"
 								]
 							}
@@ -112394,6 +113095,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"aanvulling\");",
+									"    pm.expect(b[\"aanvullingRound\"]).to.be.a(\"number\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementDuty\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"actionFacet\");",
+									"    pm.expect(b).to.have.property(\"actionResult\");",
+									"    pm.expect(b).to.have.property(\"activity\");",
+									"    pm.expect(b).to.have.property(\"admissibility\");",
+									"    pm.expect(b).to.have.property(\"approvalRefs\");",
 									"});"
 								]
 							}
@@ -112465,6 +113181,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"aanvulling\");",
+									"    pm.expect(b[\"aanvullingRound\"]).to.be.a(\"number\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementDuty\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"actionFacet\");",
+									"    pm.expect(b).to.have.property(\"actionResult\");",
+									"    pm.expect(b).to.have.property(\"activity\");",
+									"    pm.expect(b).to.have.property(\"admissibility\");",
+									"    pm.expect(b).to.have.property(\"approvalRefs\");",
 									"});"
 								]
 							}
@@ -113298,6 +114029,17 @@
 								"exec": [
 									"pm.test(\"answers 401\", function () {",
 									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"detail\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"status\"]).to.be.a(\"number\");",
+									"    pm.expect(b[\"title\"]).to.be.a(\"string\");",
+									"    pm.expect(b[\"type\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -113654,6 +114396,21 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"@self\"]).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"abortingRole\");",
+									"    pm.expect(b).to.have.property(\"acknowledgement\");",
+									"    pm.expect(b).to.have.property(\"acknowledgementTerm\");",
+									"    pm.expect(b).to.have.property(\"admissibilityJudgement\");",
+									"    pm.expect(b).to.have.property(\"adviceDecisionTable\");",
+									"    pm.expect(b).to.have.property(\"adviceTypes\");",
+									"    pm.expect(b).to.have.property(\"aiFeatures\");",
+									"    pm.expect(b).to.have.property(\"alwaysAvailableActs\");",
+									"    pm.expect(b).to.have.property(\"approvalGates\");",
 									"});"
 								]
 							}
@@ -114082,6 +114839,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114210,6 +114971,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114273,6 +115038,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114336,6 +115105,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114464,6 +115237,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114527,6 +115304,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114590,6 +115371,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114653,6 +115438,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114716,6 +115505,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114779,6 +115572,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114842,6 +115639,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114905,6 +115706,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -114968,6 +115773,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115031,6 +115840,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115094,6 +115907,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115157,6 +115974,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115220,6 +116041,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115283,6 +116108,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115346,6 +116175,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115409,6 +116242,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115472,6 +116309,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115535,6 +116376,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115598,6 +116443,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115732,6 +116581,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115795,6 +116648,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115858,6 +116715,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -115987,6 +116848,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116050,6 +116915,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116113,6 +116982,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116178,6 +117051,15 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -116310,6 +117192,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116373,6 +117259,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116436,6 +117326,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116499,6 +117393,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116562,6 +117460,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116625,6 +117527,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116753,6 +117659,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116816,6 +117726,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116879,6 +117793,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -116942,6 +117860,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117005,6 +117927,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117068,6 +117994,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117131,6 +118061,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117194,6 +118128,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117257,6 +118195,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117320,6 +118262,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117383,6 +118329,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117446,6 +118396,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117508,6 +118462,12 @@
 								"exec": [
 									"pm.test(\"answers 200\", function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -117571,6 +118531,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117634,6 +118598,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117697,6 +118665,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117760,6 +118732,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117823,6 +118799,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117886,6 +118866,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -117949,6 +118933,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118012,6 +119000,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118075,6 +119067,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118138,6 +119134,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118201,6 +119201,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118264,6 +119268,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118327,6 +119335,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118390,6 +119402,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118453,6 +119469,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118516,6 +119536,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118579,6 +119603,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118642,6 +119670,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118705,6 +119737,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118768,6 +119804,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118831,6 +119871,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118894,6 +119938,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -118957,6 +120005,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119020,6 +120072,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -119083,6 +120139,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -119146,6 +120206,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119281,6 +120345,13 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b[\"share\"]).to.be.an('object');",
+									"    pm.expect(b[\"success\"]).to.be.a(\"boolean\");",
 									"});"
 								]
 							}
@@ -119342,6 +120413,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 404\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 404]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119403,6 +120478,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 404\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 404]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119466,6 +120545,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119529,6 +120612,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119666,6 +120753,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119729,6 +120820,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119792,6 +120887,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119855,6 +120954,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119918,6 +121021,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -119981,6 +121088,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120044,6 +121155,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120107,6 +121222,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120170,6 +121289,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120233,6 +121356,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120296,6 +121423,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120359,6 +121490,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -120422,6 +121557,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120485,6 +121624,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120548,6 +121691,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120611,6 +121758,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120674,6 +121825,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120737,6 +121892,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120800,6 +121959,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120863,6 +122026,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120926,6 +122093,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -120989,6 +122160,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121052,6 +122227,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121115,6 +122294,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121178,6 +122361,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121241,6 +122428,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121304,6 +122495,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121367,6 +122562,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121430,6 +122629,10 @@
 								"exec": [
 									"pm.test(\"answers one of 204, 200\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([204, 200]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121629,6 +122832,10 @@
 								"exec": [
 									"pm.test(\"answers 200 or 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200,204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121696,6 +122903,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -121899,6 +123110,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 404) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -121962,6 +123177,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122025,6 +123244,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122088,6 +123311,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122151,6 +123378,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122214,6 +123445,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122277,6 +123512,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122340,6 +123579,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122403,6 +123646,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122466,6 +123713,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122529,6 +123780,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122592,6 +123847,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122655,6 +123914,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122718,6 +123981,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122781,6 +124048,10 @@
 								"exec": [
 									"pm.test(\"answers one of 200, 204\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
 									"});"
 								]
 							}
@@ -122805,6 +124076,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -122870,6 +124150,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -124312,6 +125601,10 @@
 		},
 		{
 			"key": "flow_p53_ff_case",
+			"value": ""
+		},
+		{
+			"key": "flow_ir_start",
 			"value": ""
 		}
 	]
