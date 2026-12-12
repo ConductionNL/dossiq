@@ -85,6 +85,8 @@ test.describe('Creating a case type', () => {
 
 	// @e2e case-types::ct-01a-create-a-case-type
 	// @e2e case-types::ct-02a-new-case-type-defaults-to-draft
+	// @e2e admin-settings::add-a-new-case-type
+	// @e2e admin-settings::created-case-type-appears-in-list
 	test('the New case type form stores a draft with an identifier made from the title, and the list marks it Draft', async ({ page }) => {
 		const dialog = await openNewCaseType(page)
 		const field = (key: string) => dialog.locator(`[data-cn-field="${key}"]`)

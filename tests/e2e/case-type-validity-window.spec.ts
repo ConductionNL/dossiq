@@ -124,6 +124,7 @@ test.describe('A case type\'s validity window', () => {
 	})
 
 	// @e2e case-types::ct-14f-validuntil-must-be-after-validfrom
+	// @e2e admin-settings::valid-from-must-precede-valid-until
 	test('an end before the start is refused with the sentence and nothing is stored; a later end is saved', async ({ page }) => {
 		const id = await seedType()
 

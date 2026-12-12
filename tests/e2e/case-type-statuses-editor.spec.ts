@@ -302,6 +302,7 @@ test.describe('Case type statuses editor', () => {
 		}
 	})
 	// @e2e case-types::ct-04b-reorder-status-types-via-drag
+	// @e2e admin-settings::reorder-status-types-via-drag-and-drop
 	test('dragging a status before another renumbers the statuses and keeps the new order', async ({ page }) => {
 		const { id, title } = await seedCaseType('drag', FOUR)
 		const list = await openStatuses(page, title)
@@ -337,6 +338,7 @@ test.describe('Case type statuses editor', () => {
 	})
 
 	// @e2e case-types::ct-04e-cannot-delete-status-type-in-use
+	// @e2e admin-settings::delete-status-type-with-active-cases
 	test('deleting a status three open cases stand on is refused with the count', async ({ page }) => {
 		const { id, title, status } = await seedCaseType('inuse', FOUR)
 		// A case is born in its case type's initial status, and the lifecycle
@@ -400,6 +402,7 @@ test.describe('Case type statuses editor', () => {
 	})
 
 	// @e2e case-types::ct-16e-duplicate-status-name-on-one-case-type
+	// @e2e admin-settings::status-type-name-uniqueness-within-case-type
 	// Adding a clashing name is refused ON THE NAME FIELD (the form's `unique`
 	// name, checked among the case type's own statuses); renaming another
 	// status to it through the row's Edit is refused by the store. The page
@@ -465,6 +468,7 @@ test.describe('Case type statuses editor', () => {
 
 	// @e2e case-types::ct-04g-status-type-order-is-required
 	// @e2e case-types::ct-16b-add-status-type-without-order
+	// @e2e admin-settings::add-a-new-status-type
 	test('a status without an order is not saved; the form offers the next place', async ({ page }) => {
 		const { id, title } = await seedCaseType('noorder', [
 			{ name: 'Ontvangen', order: 1 },
@@ -492,6 +496,8 @@ test.describe('Case type statuses editor', () => {
 		await save(dialog)
 		await expect.poll(async () => (await stored(id)).map((row) => `${row.order} ${row.name}`), { timeout: 30_000 })
 			.toEqual(['1 Ontvangen', '2 In behandeling', '3 Afgehandeld'])
+		// A new status is not final unless it is marked so.
+		expect((await stored(id)).find((row) => row.name === 'Afgehandeld')?.isFinal).toBe(false)
 	})
 
 	// @e2e case-types::ct-04f-at-least-one-final-status-required

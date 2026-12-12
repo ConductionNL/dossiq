@@ -149,6 +149,7 @@ test.describe('Publishing a draft case type from its page', () => {
 	})
 
 	// @e2e case-types::ct-02c-publish-a-case-type-blocked-no-status-types
+	// @e2e admin-settings::publish-incomplete-case-type-no-statuses
 	test('a draft without statuses is refused: the dialog says to add one, offers no Publish, and the type stays a draft', async ({ page }) => {
 		const type = await draft('Bezwaarschrift', [])
 		const dialog = await openPublish(page, type.id)
@@ -185,6 +186,7 @@ test.describe('Publishing a draft case type from its page', () => {
 	})
 
 	// @e2e case-types::ct-02b-publish-a-case-type-success
+	// @e2e admin-settings::publish-a-complete-case-type
 	test('a complete draft publishes with a change note, and New case then offers it', async ({ page }) => {
 		const type = await draft('Subsidieaanvraag', [
 			{ name: 'Ontvangen', final: false },
@@ -216,8 +218,22 @@ test.describe('Publishing a draft case type from its page', () => {
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.fill(RUN_PREFIX)
 		await expect(page.getByRole('option').filter({ hasText: type.title })).toHaveCount(1, { timeout: 20_000 })
+
+		// The case type list reads it as published now, under the Published chip.
+		await page.goto('/apps/dossiq/settings/case-types', { timeout: 60_000 })
+		await dismissSupportDialog(page)
+		await page.getByRole('button', { name: /^(Published|Gepubliceerd)\s*\d+/ }).first().click()
+		await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(type.title)
+		const row = page.getByTestId('cn-object-row').filter({ hasText: type.title })
+		await expect(row).toHaveCount(1, { timeout: 30_000 })
+		const column = await page.locator('thead th').evaluateAll(
+			(cells) => cells.findIndex((cell) => /^Status/i.test((cell.textContent || '').trim())),
+		)
+		expect(column, 'the list has a Status column').toBeGreaterThan(0)
+		await expect(row.locator('td').nth(column)).toHaveText(/^\s*(Published|Gepubliceerd)\s*$/)
 	})
 	// @e2e case-types::ct-16a-publish-incomplete-case-type
+	// @e2e admin-settings::publish-incomplete-case-type-missing-required-general-fields
 	test('a draft with a title and a deadline but no purpose, trigger or subject is refused: the dialog lists each missing field, and the type stays a draft', async ({ page }) => {
 		const type = await draft('Onvolledig', [
 			{ name: 'Ontvangen', final: false },
