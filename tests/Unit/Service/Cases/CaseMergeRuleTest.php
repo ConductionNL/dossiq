@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Cases;
 
 use OCA\Dossiq\Service\Cases\CaseMergeRule;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -68,4 +69,34 @@ class CaseMergeRuleTest extends TestCase {
 		$cached->setValue($rule, ['x-dossiq-relink' => ['nonsense', ['schema' => 'role', 'field' => 'case'], 7]]);
 		self::assertSame([['schema' => 'role', 'field' => 'case']], $rule->relinkDeclarations());
 	}//end testAMalformedRelinkDeclarationRelinksNothing()
+
+	/**
+	 * A register that cannot be read gives no rule, says why once, and is not read again.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterGivesNoRuleAndIsReadOnce(): void {
+		require_once __DIR__ . '/../../../Support/function-shadows.php';
+		$reads = 0;
+		FunctionShadow::override(
+			'file_get_contents',
+			static function () use (&$reads): string {
+				$reads++;
+				throw new \RuntimeException('disk gone');
+			}
+		);
+
+		try {
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->expects($this->once())->method('warning')->with('Dossiq: the case merge rule could not be read: disk gone');
+
+			$rule = new CaseMergeRule(logger: $logger);
+
+			self::assertSame([], $rule->rule());
+			self::assertSame([], $rule->relinkDeclarations());
+			self::assertSame(1, $reads, 'the failed read is cached as an empty rule');
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAnUnreadableRegisterGivesNoRuleAndIsReadOnce()
 }//end class
