@@ -241,4 +241,19 @@ class CaseFederationShareGateGoldenTest extends TestCase {
 		);
 		self::assertSame(['case of fs-1'], $this->calls);
 	}//end testAShareWithoutAResolvableCaseIsNotFound()
+
+	/**
+	 * A share that resolves to a case the caller reaches but that the revoke no longer finds (revoked in between) is 404.
+	 *
+	 * @return void
+	 */
+	public function testAShareGoneAtRevokeIsNotFound(): void {
+		$response = $this->controller(uid: 'sanne', caseId: 'c-1')->revokeFederatedShare(shareId: 'missing');
+
+		self::assertSame(
+			expected: [404, ['success' => false, 'error' => 'Federated share not found']],
+			actual: [$response->getStatus(), $response->getData()]
+		);
+		self::assertSame(expected: ['case of missing', 'reach c-1 as sanne', 'revoke missing as sanne'], actual: $this->calls);
+	}//end testAShareGoneAtRevokeIsNotFound()
 }//end class
