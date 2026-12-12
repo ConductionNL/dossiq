@@ -36,6 +36,7 @@ use OCA\Dossiq\Service\Access\FieldRoleLedgerStore;
 use OCA\Dossiq\Service\Access\FieldRoleRuleDeclaration;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -335,4 +336,23 @@ class CaseFieldRoleProjectorTest extends TestCase {
 			$this->ledger()->ledgerWith(ledger: $ledger, caseTypeId: '', own: [])
 		);
 	}//end testAReapplyDoesNotChangeTheLedger()
+
+	/**
+	 * Without a readable register file the register declares no base grants.
+	 *
+	 * @return void
+	 */
+	public function testNoRegisterFileMeansNoBaseGrants(): void {
+		try {
+			FunctionShadow::override(
+				'file_exists',
+				static fn (string $path): bool => (str_ends_with($path, '/Settings/dossiq_register.json') === true ? false : \file_exists($path))
+			);
+			$this->assertSame([], $this->projector()->registerBase());
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertNotSame([], $this->projector()->registerBase(), 'with the file the shipped grants are read again.');
+	}//end testNoRegisterFileMeansNoBaseGrants()
 }//end class
