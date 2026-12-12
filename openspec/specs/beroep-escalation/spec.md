@@ -29,7 +29,7 @@ The system SHALL provide a pre-seeded "Beroep" (appeal) case type for tracking a
 | `subject` | Beroep tegen beslissing op bezwaar |
 
 #### Scenario: Beroep case type is available after installation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a case type "Beroep" SHALL exist in the dossiq register
@@ -54,7 +54,7 @@ The system SHALL provide status types for the Beroep case type reflecting the st
 | -- | Schikking | Settled out of court |
 
 #### Scenario: Beroep status types are seeded
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **WHEN** the repair step completes
 - **THEN** 9 status types SHALL exist for the Beroep case type

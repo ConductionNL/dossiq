@@ -10,7 +10,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Automatic actions is V1; action execution is backend logic (n8n webhooks, email triggers) not testable via Playwright.
 
 ## Requirements
 
@@ -47,6 +46,7 @@ Action types:
 - **THEN** the system SHALL create a new task with the configured title and description, assigned to role "Vakspecialist"
 
 #### Scenario: Webhook action delegates to n8n
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **WHEN** a transition has a `webhook` action configured with URL `https://n8n.example.com/webhook/abc123`
 - **AND** the transition is executed
@@ -67,6 +67,7 @@ The system SHALL handle action execution failures gracefully without rolling bac
 - **AND** a warning notification SHALL be created for the case handler: "Automatische e-mail kon niet worden verzonden"
 
 #### Scenario: Webhook action times out
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **WHEN** a `webhook` action does not respond within 10 seconds
 - **THEN** the action SHALL be marked as failed in the audit trail
@@ -88,6 +89,7 @@ The system SHALL handle action execution failures gracefully without rolling bac
 Every automatic-action handler SHALL implement `OCA\Dossiq\Service\Actions\ActionHandlerInterface`, exposing a `type(): string` discriminator (matching the `actionConfig.type` value in the workflow definition) and a `handle(array $actionConfig, array $case, array $transitionContext): ActionResult` method. The handler SHALL be stateless across invocations: all per-invocation state is passed via the three method arguments. It SHALL return a `ActionResult` value object containing success flag, output payload, and optional error message via `toArray()`.
 
 #### Scenario: Handler routed by type
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a workflow defines an action with `type: "sendEmail"`
 - **WHEN** the action runner asks `ActionRegistry::get('sendEmail')` for a handler
 - **THEN** an instance of `SendEmailHandler` SHALL be returned, whose `type()` SHALL equal `'sendEmail'`
@@ -97,6 +99,7 @@ Every automatic-action handler SHALL implement `OCA\Dossiq\Service\Actions\Actio
 `OCA\Dossiq\Service\Actions\ActionRegistry` SHALL accept all 7 built-in handler implementations via constructor injection, expose a `get(string $type): ActionHandlerInterface` lookup that throws when no handler matches the discriminator, and expose a `list()` method returning the available handler types for the admin Automatic-Actions settings page (`/settings/automatic-actions`). The registry SHALL be read-only: the handler set is fixed at boot.
 
 #### Scenario: Unknown action type
+@e2e exclude a PHP service call with no screen of its own
 - **WHEN** `ActionRegistry::get('unknown-type')` is called
 - **THEN** the registry SHALL throw with an error identifying the missing handler type
 
@@ -109,22 +112,26 @@ Every automatic-action handler SHALL implement `OCA\Dossiq\Service\Actions\Actio
 This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That method has never existed: `NotificatieService` is a webhook and subscription dispatcher, and `git log --all -S` finds no commit that added or removed a `sendEmail` on it. Three handlers were written against the name anyway, and each shipped a call that could not resolve. A requirement is a target, so a requirement that names a method nobody wrote is how a handler comes to be written against nothing.
 
 #### Scenario: Webhook timeout does not fail the transition
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 - **GIVEN** a `callWebhook` action whose target URL does not respond within the configured timeout
 - **WHEN** `CallWebhookHandler::handle(...)` runs
 - **THEN** the returned `ActionResult` SHALL have `success: false` and the transition SHALL continue to its next action
 
 #### Scenario: Email is handed to the mail service
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a `sendEmail` action on a case that resolves a recipient
 - **WHEN** `SendEmailHandler::handle(...)` runs outside dry-run
 - **THEN** `CaseEmailService::sendEmail()` SHALL be called with the case id, the recipient and the rendered subject and body
 - **AND** an `ActionResult` SHALL report `succeeded: true` ONLY when that call returned
 
 #### Scenario: Notify all users in role
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a case with role `behandelaar` resolving to two users
 - **WHEN** `NotifyRoleHandler::handle({type: 'notifyRole', roleSlug: 'behandelaar', messageTemplate: '...'}, $case, $ctx)` runs
 - **THEN** both users SHALL receive an in-product notification through Nextcloud's notification manager
 
 #### Scenario: A dispatched subject is a subject the notifier renders
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a handler that dispatches a notification under subject key `K`
 - **WHEN** Nextcloud asks `OCA\Dossiq\Notification\Notifier::prepare()` to render it
 - **THEN** `K` SHALL be listed in `Notifier::KNOWN_SUBJECTS` and SHALL have its own wording
@@ -137,6 +144,7 @@ This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That 
 `templateSlug` carries the template BODY on both handlers. It is passed straight to the renderer, and a document template register does not exist. A `createDocument` action SHALL also carry a `documentType`, because the dossier schema requires an `informatieobjecttype` and guessing one for a letter that goes out under the council's name is worse than refusing.
 
 #### Scenario: Create a document from a template
+@e2e exclude a PHP service call with no screen of its own
 - **WHEN** `CreateDocumentHandler::handle({type: 'createDocument', templateSlug: '<body>', outputName: 'besluit.md', documentType: '<type>'}, $case, $ctx)` runs
 - **THEN** the rendered file SHALL be filed on the case and the returned `ActionResult.output` SHALL contain the new document's id
 
@@ -150,12 +158,14 @@ This requirement named `NotificatieService::sendEmail()` until 2026-09-09. That 
 Dossiq SHALL NOT register a `scheduleReminder` action handler or flow node. The former handler queued a background job class that never existed, so no reminder ever fired. A stored `automaticAction` of that type SHALL be kept as data, reported by the upgrade repair step, and skipped by the flow migration.
 
 #### Scenario: A stored reminder action is reported, not run
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 - **GIVEN** a stored `automaticAction` whose `type` is `scheduleReminder`
 - **WHEN** the upgrade repair step runs
 - **THEN** it SHALL log a warning naming the action
 - **AND** the stored object SHALL be unchanged
 
 #### Scenario: A stored flow step of the retired node is removed and named
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 - **GIVEN** a stored flow owned by dossiq with a `dossiq.action.scheduleReminder` step
 - **WHEN** the upgrade repair step runs
 - **THEN** the step and its edges SHALL be removed from the flow

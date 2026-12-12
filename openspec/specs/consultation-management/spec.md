@@ -8,7 +8,6 @@ note: Implemented and archived 2026-06-13 (change consultation-management). Sche
 
 ## Purpose
 
-@e2e exclude Consultation management is V1; consultation lifecycle endpoints are backend-only in the current build.
 
 Provide first-class lifecycle management for inter-departmental consultations (adviesaanvragen) — separate entities linked to a parent zaak, with their own create/list/status-transition/advice-submission/overdue-detection surface — so that a casehandler can request structured advice from another department, the advising department can respond with one of four codified outcomes, and the system can highlight requests that have passed their deadline.
 
@@ -19,11 +18,13 @@ Provide first-class lifecycle management for inter-departmental consultations (a
 The system SHALL expose five `@NoAdminRequired` JSON endpoints on `ConsultationController` — `index(caseId)`, `create()`, `updateStatus(id)`, `submitResponse(id)`, `overdue()` — that wrap `\RuntimeException` payloads as HTTP 400 `{error: <message>}` and delegate all business logic to `ConsultationService`.
 
 #### Scenario: Read endpoints
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `index(caseId)` or `overdue()` is called
 - THEN the controller SHALL return `{results: [...]}` with the service's response (empty array on OpenRegister unavailable, not an error)
 
 #### Scenario: Write-endpoint envelope
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `create`, `updateStatus`, or `submitResponse` is called
 - THEN the controller SHALL read `getContent()`, JSON-decode it (falling back to `[]` on non-array), delegate, and catch `\RuntimeException` returning HTTP 400 `{error: <message>}`
@@ -34,16 +35,19 @@ The system SHALL expose five `@NoAdminRequired` JSON endpoints on `ConsultationC
 The system SHALL require both `parentZaak` (the case the consultation belongs to) and `adviesInstantie` (the department or organisation being asked) on creation, default `status` to `open`, stamp `createdAt` with ISO 8601 timestamp, and persist via OpenRegister.
 
 #### Scenario: Missing required field
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `createConsultation` is called with empty `parentZaak` or empty `adviesInstantie`
 - THEN the service SHALL throw `\RuntimeException('parentZaak is required')` or `\RuntimeException('adviesInstantie is required')` before invoking OpenRegister
 
 #### Scenario: OpenRegister unavailable
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable, the consultation schema is unconfigured, or the register id is empty
 - THEN the service SHALL throw `\RuntimeException('OpenRegister is not available')` or `\RuntimeException('Consultation schema not configured')`
 
 #### Scenario: Success shape
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN creation succeeds
 - THEN the service SHALL return `{id: <new uuid>, status: 'open'}` and log `'Consultation created: <uuid> for case <parentZaak>'`
@@ -53,6 +57,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 The system SHALL accept status transitions only to one of `open`, `in_behandeling`, `advies_uitgebracht`, `afgesloten`. When the target status is `afgesloten`, the service SHALL stamp `closedAt` with the current timestamp before persisting.
 
 #### Scenario: Reject invalid status
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `updateStatus` is called with a status outside the enum
 - THEN the service SHALL throw `\RuntimeException('Invalid status: <value>')` before contacting OpenRegister
@@ -63,6 +68,7 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 - THEN the update payload SHALL include `closedAt = date('Y-m-d\TH:i:s')` and the persisted object SHALL carry both `status` and `closedAt`
 
 #### Scenario: Other transitions update only status
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN transitioning to `open`, `in_behandeling`, or `advies_uitgebracht`
 - THEN the update payload SHALL contain only `{status: <new>}` and the service SHALL return `{id, status}`
@@ -72,16 +78,19 @@ The system SHALL accept status transitions only to one of `open`, `in_behandelin
 The system SHALL accept advice responses with `advies` constrained to `positief`, `positief_met_voorwaarden`, `negatief`, `niet_van_toepassing`, optional `toelichting` (free text), and optional `voorwaarden` (any structured payload, JSON-encoded for storage); on submission it SHALL stamp `adviesDatum` (today, date only) and transition `status` to `advies_uitgebracht`.
 
 #### Scenario: Reject invalid advies enum
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `submitResponse` is called with `advies` not in the four-value enum
 - THEN the service SHALL throw `\RuntimeException('Invalid advice type: <value>')` before contacting OpenRegister
 
 #### Scenario: Conditions get JSON-encoded
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `voorwaarden` is supplied
 - THEN the service SHALL `json_encode` it into the persisted record; absent input SHALL persist as `null`
 
 #### Scenario: Success shape and side effect
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN submission succeeds
 - THEN the service SHALL set `adviesDatum = date('Y-m-d')`, set `status = 'advies_uitgebracht'`, log `'Consultation <id> advice submitted: <advies>'`, and return `{id, advies, status: 'advies_uitgebracht'}`
@@ -91,11 +100,13 @@ The system SHALL accept advice responses with `advies` constrained to `positief`
 The system SHALL surface consultations whose `uiterlijkeReactiedatum` is before today and whose status is still `open` or `in_behandeling`.
 
 #### Scenario: Filter scope
+@e2e exclude a PHP service call with no screen of its own
 
 - WHEN `getOverdueConsultations` runs
 - THEN it SHALL fetch up to 200 consultations with `status=open` AND 200 with `status=in_behandeling`, merge them, and filter to those with non-empty `uiterlijkeReactiedatum < today (Y-m-d)`
 
 #### Scenario: OpenRegister unavailable
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable or the schema is unconfigured
 - THEN the service SHALL return an empty array (no error)
@@ -144,6 +155,7 @@ The system SHALL store consultations as first-class entities in OpenRegister wit
 The system SHALL support an independent consultation lifecycle with status progression and configurable deadline warnings, independent of the parent case.
 
 #### Scenario: Consultation lifecycle status transitions
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** consultation `ADV-2026-0015` is created with status `open`
 - **THEN** the following status transitions MUST be enforced:
   - `open` -> `ontvangen` (consulted department acknowledges receipt)
@@ -328,6 +340,7 @@ The system SHALL provide dashboard KPIs for consultations, giving coordinators a
 - **AND** departments with >20% overdue rate MUST be highlighted
 
 #### Scenario: Consultation bottleneck detection
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 - **GIVEN** 8 consultations assigned to the Welstandscommissie are overdue
 - **AND** the average response time has increased from 10 days to 25 days in the last month
 - **WHEN** the daily analytics job runs
