@@ -198,11 +198,14 @@ class CaseTypeSlugResolver implements CaseTypeSlugResolverInterface {
 		return $this->asSystemWithoutUser(
 			objectService: $scope[0],
 			userSession: $this->userSession,
-			operation: fn (): ?array => $this->findObjectAsArrayUnscoped(
+			// Stored values: the identifier and the slug are plain strings the
+			// render does not change.
+			operation: fn (): ?array => $this->findStoredObjectAsArray(
 				objectService: $scope[0],
 				register: $scope[1],
 				schema: $scope[2],
 				id: $caseTypeId,
+				scoped: false,
 			),
 		);
 	}//end readCaseTypeAsSystem()
