@@ -25,15 +25,23 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\AdvisoryCommitteeServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ChannelIntakeInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseReviewerAccessInterface;
 use OCA\Dossiq\Kernel\Contracts\ForfeitInvoiceRaiserInterface;
+use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\BulkActionRegistrationListener;
 use OCA\Dossiq\Listener\CaseReassignGuardListener;
 use OCA\Dossiq\Listener\DeliberationStartGuard;
+use OCA\Dossiq\Listener\DeliveryConcludedListener;
 use OCA\Dossiq\Listener\ForfeitInvoiceListener;
+use OCA\Dossiq\Listener\IntakeMessageRoutedListener;
+use OCA\Dossiq\Listener\PublicRestrictionRegistrationListener;
+use OCA\Dossiq\Service\Cases\PublicRestrictionRequests;
 use OCA\Dossiq\Service\InternalWriteMarker;
+use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +57,11 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Listener\BulkActionRegistrationListener
  * @covers \OCA\Dossiq\Listener\CaseReassignGuardListener
  * @covers \OCA\Dossiq\Listener\DeliberationStartGuard
+ * @covers \OCA\Dossiq\Listener\DeliveryConcludedListener
  * @covers \OCA\Dossiq\Listener\ForfeitInvoiceListener
+ * @covers \OCA\Dossiq\Listener\IntakeMessageRoutedListener
+ * @covers \OCA\Dossiq\Listener\PublicRestrictionRegistrationListener
+ * @uses   \OCA\Dossiq\Listener\Support\PublicationDeliveryProjection
  */
 class ForeignEventsAreIgnoredTest extends TestCase {
 
@@ -155,4 +167,66 @@ class ForeignEventsAreIgnoredTest extends TestCase {
 		$listener->handle(event: $this->foreignEvent());
 		$this->addToAssertionCount(1);
 	}//end testTheForfeitListenerRaisesNothingOnAnythingButAnUpdate()
+
+	/**
+	 * Only a created object can be a restriction decision to hand to integriq.
+	 *
+	 * @return void
+	 */
+	public function testTheRestrictionRegistrarIgnoresAnythingButACreate(): void {
+		$listener = new PublicRestrictionRegistrationListener(
+			slugResolver: $this->untouched(type: ObjectSchemaSlugResolverInterface::class),
+			requests: $this->untouched(type: PublicRestrictionRequests::class),
+			dispatcher: $this->untouched(type: IEventDispatcher::class),
+			logger: $this->untouched(type: LoggerInterface::class)
+		);
+
+		$listener->handle(event: $this->foreignEvent());
+		$this->addToAssertionCount(1);
+	}//end testTheRestrictionRegistrarIgnoresAnythingButACreate()
+
+	/**
+	 * An event that names no target schema is no routed intake message, even run as the service account.
+	 *
+	 * @return void
+	 */
+	public function testTheIntakeListenerIgnoresAnEventWithoutATargetSchema(): void {
+		$listener = new IntakeMessageRoutedListener(
+			intake: $this->untouched(type: ChannelIntakeInterface::class),
+			logger: $this->untouched(type: LoggerInterface::class),
+			serviceAccount: $this->runningServiceAccount()
+		);
+
+		$listener->handle(event: $this->foreignEvent());
+		$this->addToAssertionCount(1);
+	}//end testTheIntakeListenerIgnoresAnEventWithoutATargetSchema()
+
+	/**
+	 * Only integriq's delivery event projects a delivery outcome; nothing is logged for another one.
+	 *
+	 * @return void
+	 */
+	public function testTheDeliveryListenerIgnoresAnythingButADeliveryEvent(): void {
+		$listener = new DeliveryConcludedListener(
+			settingsService: $this->untouched(type: SettingsServiceInterface::class),
+			logger: $this->untouched(type: LoggerInterface::class),
+			serviceAccount: $this->runningServiceAccount()
+		);
+
+		$listener->handle(event: $this->foreignEvent());
+		$this->addToAssertionCount(1);
+	}//end testTheDeliveryListenerIgnoresAnythingButADeliveryEvent()
+
+	/**
+	 * A service account that runs the operation it is handed, once.
+	 *
+	 * @return BackgroundServiceAccount The double.
+	 */
+	private function runningServiceAccount(): BackgroundServiceAccount {
+		$account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$account->expects($this->once())->method('runAsWhenNobodyIsSignedIn')
+			->willReturnCallback(static fn (callable $operation): mixed => $operation());
+
+		return $account;
+	}//end runningServiceAccount()
 }//end class
