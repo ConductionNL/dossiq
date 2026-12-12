@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
+use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Service\CaseTypeResolver;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\LanguageMapText;
@@ -316,4 +317,57 @@ class StatusTypeLookupReadTest extends TestCase {
 		$lookup->rowFor(statusTypeId: 's-5');
 		self::assertSame(expected: [false, true, true], actual: $objectService->renders);
 	}//end testTheRenderedAndTheStoredViewAreKeptApart()
+	/**
+	 * A write to one schema forgets this lookup's own reads and tells the
+	 * store to forget that schema only.
+	 *
+	 * @return void
+	 */
+	public function testForgetSchemaDropsTheKeptReadsAndForwardsTheSchema(): void {
+		$objectService = new class {
+			/**
+			 * How often find() was asked.
+			 *
+			 * @var int
+			 */
+			public int $finds = 0;
+
+			/**
+			 * Answer a stored row and count the read.
+			 *
+			 * @param string                 $id             The id.
+			 * @param ObjectFindOptions|null $options        The find options.
+			 * @param bool                   $_rbac          Unused.
+			 * @param bool                   $_multitenancy  Unused.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->finds++;
+				return ['id' => $id, 'name' => 'Intake'];
+			}
+		};
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objectService);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key): string => (['register' => 'dossiq', 'status_type_schema' => 'statusType'][$key] ?? '')
+		);
+		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store->expects($this->once())->method('forgetSchema')->with('schema-7');
+		$store->expects($this->never())->method('forget');
+		$lookup = new StatusTypeLookup(
+			settingsService: $settings,
+			caseTypeResolver: $this->createMock(originalClassName: CaseTypeResolver::class),
+			store: $store,
+		);
+
+		$lookup->rowFor(statusTypeId: 's-1');
+		$lookup->rowFor(statusTypeId: 's-1');
+		self::assertSame(expected: 1, actual: $objectService->finds);
+
+		$lookup->forgetSchema(schemaId: 'schema-7');
+		$lookup->rowFor(statusTypeId: 's-1');
+		self::assertSame(expected: 2, actual: $objectService->finds);
+	}//end testForgetSchemaDropsTheKeptReadsAndForwardsTheSchema()
 }//end class
+
