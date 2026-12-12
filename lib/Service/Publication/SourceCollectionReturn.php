@@ -1,11 +1,12 @@
 <?php
 
 /**
- * Dossiq Woo dossier return
+ * Dossiq source dossier return
  *
  * BRINGS A PUBLISHED DECISION BACK TO THE DOSSIER THE REQUEST CAME FROM (hydra
- * woo-citizen-journey C6, journey step J5.5). A Woo request started from a
- * resident's dossier carries that dossier in `case.wooRequest.collectionId`.
+ * woo-citizen-journey C6, journey step J5.5). A request started from a
+ * resident's dossier carries that dossier in the case's request block
+ * ({@see PublishedCaseFields::REQUEST_SOURCE_COLLECTION}).
  * When the decision is published, the new publication is appended to the
  * dossier as one item with `addedBy: dossiq`, the item shape of C1. Another
  * app may append; it never changes or removes an item, so this class only
@@ -19,8 +20,8 @@
  * publish {@see self::tellTheResident()} has DisclosureDecisionNotice write them a
  * message that says the decision is published and links to it.
  *
- * @category Woo
- * @package  OCA\Dossiq\Disclosure
+ * @category Service
+ * @package  OCA\Dossiq\Service\Publication
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -52,13 +53,38 @@ use Throwable;
 use Override;
 
 /**
- * Appends a published Woo decision to its source dossier, once.
+ * Appends a published decision to its source dossier, once.
  *
  * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md#requirement-a-decision-comes-back-to-the-dossier-it-was-asked-from-req-wpi-008
  */
 class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 
 	use SearchesObjects;
+
+	/**
+	 * Stored name, see PublishedCaseFields::CASE_REQUEST.
+	 */
+	private const CASE_REQUEST = PublishedCaseFields::CASE_REQUEST;
+
+	/**
+	 * Stored name, see PublishedCaseFields::CASE_URL.
+	 */
+	private const CASE_URL = PublishedCaseFields::CASE_URL;
+
+	/**
+	 * Stored name, see PublishedCaseFields::REQUEST_SOURCE_COLLECTION.
+	 */
+	private const REQUEST_SOURCE_COLLECTION = PublishedCaseFields::REQUEST_SOURCE_COLLECTION;
+
+	/**
+	 * Stored name, see PublishedCaseFields::SETTING_COLLECTION_REGISTER.
+	 */
+	private const SETTING_COLLECTION_REGISTER = PublishedCaseFields::SETTING_COLLECTION_REGISTER;
+
+	/**
+	 * Stored name, see PublishedCaseFields::SETTING_COLLECTION_SCHEMA.
+	 */
+	private const SETTING_COLLECTION_SCHEMA = PublishedCaseFields::SETTING_COLLECTION_SCHEMA;
 
 	/**
 	 * Who added the item, in C1's `addedBy` vocabulary.
@@ -96,7 +122,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 *
 	 * Only on the first publish: a republish keeps the link the resident
 	 * already has, and a withdrawal leaves it on the case, so a case that
-	 * already carries `wooPublicationUrl` tells nobody again.
+	 * already carries its publication link tells nobody again.
 	 *
 	 * @param array<string, mixed> $case          The case, as it was before this publish.
 	 * @param string               $caseId        The case uuid.
@@ -108,7 +134,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 */
 	#[Override]
 	public function tellTheResident(array $case, string $caseId, string $publicationId): bool {
-		if ($this->decisionNotice === null || (string)($case['wooPublicationUrl'] ?? '') !== '') {
+		if ($this->decisionNotice === null || (string)($case[self::CASE_URL] ?? '') !== '') {
 			return false;
 		}
 
@@ -125,7 +151,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 * the case names, and only while its owner is still the case's requester,
 	 * the check the intake made (REQ-WRI-003).
 	 *
-	 * @param array<string, mixed> $case          The case, with `wooRequest` and `portalSubject`.
+	 * @param array<string, mixed> $case          The case, with its request block and `portalSubject`.
 	 * @param string               $publicationId The publication uuid.
 	 * @param string               $title         What the item's note says.
 	 *
@@ -135,7 +161,7 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 */
 	#[Override]
 	public function append(array $case, string $publicationId, string $title): bool {
-		$collectionId = trim((string)($case['wooRequest']['collectionId'] ?? ''));
+		$collectionId = trim((string)(($case[self::CASE_REQUEST] ?? [])[self::REQUEST_SOURCE_COLLECTION] ?? ''));
 		$objectService = $this->settingsService->getObjectService();
 		if ($this->canAppend(collectionId: $collectionId, publicationId: $publicationId, objectService: $objectService) === false) {
 			return false;
@@ -176,8 +202,8 @@ class SourceCollectionReturn implements DisclosureDossierReturnInterface {
 	 * @return array{objectService: object, register: string, schema: string, id: string}
 	 */
 	private function appendTarget(object $objectService, string $collectionId): array {
-		$register = $this->settingsService->getWooPublicationConfigValue('woo_collection_register');
-		$schema = $this->settingsService->getWooPublicationConfigValue('woo_collection_schema');
+		$register = $this->settingsService->getWooPublicationConfigValue(self::SETTING_COLLECTION_REGISTER);
+		$schema = $this->settingsService->getWooPublicationConfigValue(self::SETTING_COLLECTION_SCHEMA);
 		return ['objectService' => $objectService, 'register' => $register, 'schema' => $schema, 'id' => $collectionId];
 	}//end appendTarget()
 
