@@ -436,10 +436,10 @@ describe('the tabs', () => {
 		expect(relatedTab.widgetIds[0]).toBe('case-related-cases-card')
 		// planninq's Projecten card is the board's own, not one of the related panel's sections.
 		expect(relatedTab.widgetIds).toContain('case-projects-card')
-		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference')
+		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference' && id !== 'case-split-origin')
 		expect(sectionCards.map((id) => id.replace(/-card$/, ''))).toEqual(['case-related', 'case-sub-cases', 'case-objects', 'case-programme'])
 		// The object-type link is a link under the objects, as the board draws it.
-		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference').sort()).toEqual([...relatedSections].sort())
+		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference', 'case-split-origin').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
 		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).
@@ -625,6 +625,8 @@ describe('the tabs', () => {
 		added.push('case-failed-actions')
 		// case-management REQ-CM-50: the split note and a link to the new case, second in the Related tab of a split original.
 		added.push('case-split-reference')
+		// case-management REQ-CM-51: the split origin and a link to the original, in the Related tab of the case a split opened.
+		added.push('case-split-origin')
 		expect(others(simple)).toEqual(others(original))
 		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).
