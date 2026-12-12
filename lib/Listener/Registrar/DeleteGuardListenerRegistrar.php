@@ -31,7 +31,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CaseDeleteGuardListener;
 use OCA\Dossiq\Listener\CaseTypeDeleteGuard;
 use OCA\Dossiq\Listener\CaseTypePartDeleteGuard;
-use OCA\Dossiq\Listener\DisclosureRefusalGroundDeleteGuard;
+use OCA\Dossiq\Listener\CitedRecordDeleteGuard;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -101,11 +101,11 @@ final class DeleteGuardListenerRegistrar {
 	private function registerWooRefusalGroundDeleteGuard(IRegistrationContext $context): void {
 		$context->registerEventListener(
 			event: ObjectDeletingEvent::class,
-			listener: DisclosureRefusalGroundDeleteGuard::class
+			listener: CitedRecordDeleteGuard::class
 		);
 		$context->registerEventListener(
 			event: ObjectLeavingEvent::class,
-			listener: DisclosureRefusalGroundDeleteGuard::class
+			listener: CitedRecordDeleteGuard::class
 		);
 	}//end registerWooRefusalGroundDeleteGuard()
 

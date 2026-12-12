@@ -125,7 +125,7 @@ final class RulesFloorProposal {
 	 */
 	private function rulesOnlyFallback(array $taggedRuleSpans, HermiqAssistantException $e): array {
 		$this->logger->warning(
-			'DisclosureAnonymisationAssistService: LLM-assisted detection failed, falling back to rules-only',
+			'AnonymisationAssist: LLM-assisted detection failed, falling back to rules-only',
 			['app' => AppIdentity::APP_ID, 'error' => $e->getMessage()]
 		);
 

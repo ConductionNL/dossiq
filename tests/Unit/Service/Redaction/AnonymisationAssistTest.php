@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureAnonymisationAssistService Unit Tests.
+ * AnonymisationAssist Unit Tests.
  *
  * Covers the properties the woo-llm-anonymisation feature is built around:
  * the rules-floor merge invariant (an LLM proposal can only ADD spans, never
@@ -26,25 +26,25 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Service\Redaction;
 
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\AiService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantException;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Review\DocumentAssessments;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Service\DisclosureAnonymisationAssistService
+ * @covers \OCA\Dossiq\Service\Redaction\AnonymisationAssist
  * @uses \OCA\Dossiq\Service\Redaction\RulesFloorProposal
  *
  * @uses \OCA\Dossiq\Service\Assistant\HermiqAssistantException
  * @uses \OCA\Dossiq\Service\OversightDecision
  */
-class DisclosureAnonymisationAssistServiceTest extends TestCase {
+class AnonymisationAssistTest extends TestCase {
 	/**
 	 * @var AiService|\PHPUnit\Framework\MockObject\MockObject
 	 */
@@ -104,10 +104,10 @@ class DisclosureAnonymisationAssistServiceTest extends TestCase {
 	/**
 	 * Build the service wired to the current mocks.
 	 *
-	 * @return DisclosureAnonymisationAssistService
+	 * @return AnonymisationAssist
 	 */
-	private function service(): DisclosureAnonymisationAssistService {
-		return new DisclosureAnonymisationAssistService(
+	private function service(): AnonymisationAssist {
+		return new AnonymisationAssist(
 			aiService: $this->aiService,
 			auditService: $this->auditService,
 			hermiqClient: $this->hermiqClient,

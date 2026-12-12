@@ -13,7 +13,7 @@
  * FLEET RULE: AI functionality lives in Hermiq. This client carries NO
  * prompt-building, model selection, or LLM-calling logic of its own — it
  * only forwards an already-authorized document text + context to Hermiq's
- * endpoint and relays the result. `DisclosureAnonymisationAssistService` is the
+ * endpoint and relays the result. `AnonymisationAssist` is the
  * ONLY caller; it merges this client's proposed spans with
  * `AiService::detectDeterministicPiiSpans()`'s deterministic "rules floor"
  * and never lets the LLM component remove a rule-detected span.
@@ -81,7 +81,7 @@ class HermiqAnonymisationClient {
 
 	/**
 	 * Whether Hermiq is installed and enabled — the gate
-	 * `DisclosureAnonymisationAssistService` checks before attempting an LLM-assisted
+	 * `AnonymisationAssist` checks before attempting an LLM-assisted
 	 * proposal; absent means "fall back to rules-only", never an error.
 	 *
 	 * @return bool

@@ -4,7 +4,7 @@
  * One review of a pending redaction proposal
  *
  * The case and document the proposal is on, who reviews it, and the proposal
- * as it now stands: the state of DisclosureAnonymisationAssistService::reviewProposal().
+ * as it now stands: the state of AnonymisationAssist::reviewProposal().
  *
  * @category Service
  * @package  OCA\Dossiq\Service

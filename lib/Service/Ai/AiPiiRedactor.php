@@ -60,7 +60,7 @@ class AiPiiRedactor {
 	 *
 	 * Returns character (not byte) offsets rather than scrubbing, the same
 	 * convention hermiq's detect-pii uses, so callers (e.g.
-	 * `DisclosureAnonymisationAssistService`) can present the exact matched ranges for
+	 * `AnonymisationAssist`) can present the exact matched ranges for
 	 * human review and treat them as an immutable "rules floor" that an
 	 * LLM-assisted proposal is layered on top of, never allowed to remove
 	 * (woo-llm-anonymisation design.md).

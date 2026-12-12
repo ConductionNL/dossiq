@@ -48,7 +48,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service;
+namespace OCA\Dossiq\Service\Redaction;
 
 use OCA\Dossiq\Review\DocumentAssessments;
 use InvalidArgumentException;
@@ -56,7 +56,10 @@ use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\AnonymisationAssistServiceInterface;
 use OCA\Dossiq\Service\Ai\AiAuditService;
 use OCA\Dossiq\Service\Assistant\HermiqAnonymisationClient;
-use OCA\Dossiq\Service\Redaction\RulesFloorProposal;
+use OCA\Dossiq\Service\AiService;
+use OCA\Dossiq\Service\OversightDecision;
+use OCA\Dossiq\Service\ProposalReview;
+use OCA\Dossiq\Service\SpanProposalRequest;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Override;
@@ -67,7 +70,7 @@ use Override;
  * @spec openspec/changes/archive/2026-07-16-woo-llm-anonymisation/tasks.md#task-2-2
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
-class DisclosureAnonymisationAssistService implements AnonymisationAssistServiceInterface {
+class AnonymisationAssist implements AnonymisationAssistServiceInterface {
 	/**
 	 * Maximum accepted document text length (characters) — bounded to keep
 	 * latency/cost predictable and mirrors the cap Hermiq's endpoint itself

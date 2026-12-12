@@ -58,7 +58,7 @@ use OCA\Dossiq\Service\TermNotificationService;
 use OCA\Dossiq\Service\TermService;
 use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\TermKind;
-use OCA\Dossiq\Service\DisclosureAnonymisationAssistService;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Service\Term\CaseTypeTerm;
 use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Review\DocumentAssessments;
@@ -416,7 +416,7 @@ class StatutoryTermParityTest extends TestCase {
 				'deadlineService' => $deadlines,
 				'decisionService' => $this->createMock(originalClassName: AssessedDecision::class),
 				'publicationService' => $this->createMock(originalClassName: OutcomePublisher::class),
-				'anonymisationAssist' => $this->createMock(originalClassName: DisclosureAnonymisationAssistService::class),
+				'anonymisationAssist' => $this->createMock(originalClassName: AnonymisationAssist::class),
 				'userSession' => $this->signedIn(),
 				'caseAccessGuard' => $this->createMock(originalClassName: CaseAccessQuestion::class),
 				'logger' => $this->createMock(originalClassName: LoggerInterface::class),

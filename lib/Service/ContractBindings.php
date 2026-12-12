@@ -702,6 +702,7 @@ use OCA\Dossiq\Service\RecordTemplate\RecordTemplateReader;
 use OCA\Dossiq\Service\Recycle\CaseDestructionService;
 use OCA\Dossiq\Service\Recycle\CaseRecycleService;
 use OCA\Dossiq\Service\Recycle\RetentionClocks;
+use OCA\Dossiq\Service\Redaction\AnonymisationAssist;
 use OCA\Dossiq\Service\Redaction\DocumentRedactionService;
 use OCA\Dossiq\Service\Registry\BagObjectReader;
 use OCA\Dossiq\Service\Registry\RequesterRegistrySubscription;
@@ -1309,7 +1310,7 @@ final class ContractBindings {
 		UnmatchedMailIntakeInterface::class => UnmatchedMailIntake::class,
 		UnpaidCaseGateInterface::class => UnpaidCaseGate::class,
 		VaststellingServiceInterface::class => VaststellingService::class,
-		AnonymisationAssistServiceInterface::class => DisclosureAnonymisationAssistService::class,
+		AnonymisationAssistServiceInterface::class => AnonymisationAssist::class,
 		CaseTypeTermInterface::class => \OCA\Dossiq\Service\Term\CaseTypeTerm::class,
 		AssessedDecisionInterface::class => AssessedDecision::class,
 		DocumentAssessmentServiceInterface::class => DocumentAssessments::class,

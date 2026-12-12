@@ -219,7 +219,7 @@
     "row": "4.13",
     "matrix": "dossiq",
     "decision": "existing",
-    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Service/WOORedactionService.php; DisclosureAnonymisationAssistService.php; src/dialogs/RedactionAssistDialog.vue. built.state set to built.",
+    "reason": "Matrix corrected. Rated yes with built.state none; re-read at db27acb6e. The cited evidence holds: lib/Service/WOORedactionService.php; AnonymisationAssist.php; src/dialogs/RedactionAssistDialog.vue. built.state set to built.",
     "change": null,
     "decidedOn": "2026-09-27"
   },

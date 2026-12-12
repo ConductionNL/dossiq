@@ -178,6 +178,11 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `DocumentAssessmentServiceInterface`; the refusal grounds it checks stay the Woo package's
       (`Disclosure/DisclosureRefusalGrounds`). Behaviour and the routes are unchanged. Left of C06:
       `WOOAssessmentController`, `DisclosureRefusalGroundDeleteGuard`, `DisclosureAnonymisationAssistService`.
+      12 Dec 2026 (ovf-n1), step 2: `Listener/DisclosureRefusalGroundDeleteGuard` is `Listener/CitedRecordDeleteGuard`
+      (the guarded schema and the citing schemas stay its configuration constants, `wooRefusalGround`,
+      `woo_assessment_schema`, `decision_schema`), and `Service/DisclosureAnonymisationAssistService` is
+      `Service/Redaction/AnonymisationAssist`, still bound to `AnonymisationAssistServiceInterface`. Left of C06:
+      `WOOAssessmentController` (its routes `wOOAssessment#*` are published).
     - C09 publication of an outcome (6): `Flow/DossiqTxBesluitvormingPublishNode`,
       `Service/Transitions/BesluitvormingPublishHandler`, and under `Service/Publication/` `OpenCatalogiApiClient`,
       `OutcomePublisher`, `CasePublicationState`, `SourceCollectionReturn`. They already live in the generic

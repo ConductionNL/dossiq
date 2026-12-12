@@ -63,7 +63,7 @@ proposal with a clear signal (`llmAvailable`, `llmError`).
 
 The system MUST NOT treat a redaction proposal's spans as approved without an explicit, authenticated reviewer decision of `approve` on a proposal currently in `pending_review` status. Approving or rejecting a proposal MUST NOT write a redacted copy: the copy is written by the redaction step after an officer checked the passages filinq acts on (document-redaction REQ-DRD-002), which takes Hermiq's spans as passages of its own.
 
-@e2e exclude Hermiq is not installed in the dossiq e2e environment. Covered by DisclosureAnonymisationAssistServiceTest.
+@e2e exclude Hermiq is not installed in the dossiq e2e environment. Covered by AnonymisationAssistTest.
 
 #### Scenario: A proposal is generated but never reviewed
 
