@@ -254,6 +254,21 @@ class UnreadTriggerServiceTest extends TestCase {
 	}//end testTheWarningsAreTranslatedAndCountTheUnknownNames()
 
 	/**
+	 * A declared name that is no text is skipped: it is neither a trigger nor a name to warn about.
+	 *
+	 * @return void
+	 */
+	public function testANameThatIsNoTextIsSkipped(): void {
+		$caseType = ['unreadTriggers' => [['status'], ' status ', 7, true]];
+
+		$this->assertSame(expected: ['status'], actual: $this->service->triggersFor(caseType: $caseType));
+		$warnings = $this->service->publicationWarnings(caseType: $caseType);
+		$this->assertCount(expectedCount: 1, haystack: $warnings, message: 'Only the numeric name is unknown.');
+		$this->assertStringContainsString(needle: ': 7.', haystack: $warnings[0] . '.');
+		$this->assertStringNotContainsString(needle: 'Array', haystack: $warnings[0]);
+	}//end testANameThatIsNoTextIsSkipped()
+
+	/**
 	 * A translator that marks what it translated, so a test can tell a
 	 * translated warning from a hard-coded one.
 	 *
