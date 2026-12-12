@@ -206,6 +206,26 @@ class ZgwDrcRulesServiceTest extends TestCase {
 	}//end testConfidentialityIsDerivedOnlyWhenAbsent()
 
 	/**
+	 * Drc-005 without a context (drc-001 then checks nothing): an informatieobjecttype URL without a uuid,
+	 * or one that cannot be looked up, derives no confidentiality and the create still passes.
+	 *
+	 * @return void
+	 */
+	public function testConfidentialityIsNotDerivedFromAnUnresolvableType(): void {
+		$service = $this->buildService(objects: null);
+
+		$noUuid  = $service->rulesEnkelvoudiginformatieobjectenCreate(body: ['informatieobjecttype' => 'https://ztc.example.com/informatieobjecttypen/geen-uuid']);
+		$unknown = $service->rulesEnkelvoudiginformatieobjectenCreate(
+			body: ['informatieobjecttype' => 'https://ztc.example.com/informatieobjecttypen/99999999-9999-4999-8999-999999999999']
+		);
+
+		$this->assertTrue($noUuid['valid']);
+		$this->assertTrue($unknown['valid']);
+		$this->assertArrayNotHasKey('vertrouwelijkheidaanduiding', $noUuid['enrichedBody']);
+		$this->assertArrayNotHasKey('vertrouwelijkheidaanduiding', $unknown['enrichedBody']);
+	}//end testConfidentialityIsNotDerivedFromAnUnresolvableType()
+
+	/**
 	 * Drc-006b: with a context, indicatieGebruiksrecht true on create is refused.
 	 *
 	 * @return void
