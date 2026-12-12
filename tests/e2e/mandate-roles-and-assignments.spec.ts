@@ -17,7 +17,10 @@
  *   - ending an assignment stores the picked date as its validUntil;
  *   - deleting a role an active assignment points at is refused with the
  *     server's reason in the dialog, and the role stays; an unreferenced role
- *     does delete (so the refusal is about the reference, not about deleting).
+ *     does delete (so the refusal is about the reference, not about deleting);
+ *   - a new role takes its verbs from OpenRegister's permission catalogue and
+ *     says the deny is staged; when the catalogue cannot be read the editor
+ *     says so and saving keeps the stored verbs.
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -33,6 +36,7 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/dossiq'
 const ROLE_HELD = `${RUN_PREFIX} rol met toewijzing`
 const ROLE_FREE = `${RUN_PREFIX} rol zonder verwijzing`
 const ROLE_PICK = `${RUN_PREFIX} rol voor waarnemer`
+const ROLE_NEW = `${RUN_PREFIX} rol met rechten`
 
 let api: APIRequestContext
 let token = ''
@@ -134,6 +138,10 @@ test.describe('Mandate matrix admin: roles and assignments', () => {
 		for (const row of await storedAssignments()) {
 			await api.delete(`${OBJECTS}/medewerkerRolToewijzing/${row.id}`, { headers: writeHeaders() })
 		}
+		const roles = await (await api.get(`${MANDATE_API}/rollen`, { headers: { 'OCS-APIRequest': 'true' } })).json()
+		for (const role of roles.filter((r: any) => r.roleName === ROLE_NEW)) {
+			await api.delete(`${OBJECTS}/organisatieRol/${role.id}`, { headers: writeHeaders() })
+		}
 		for (const id of Object.values(roleIds)) {
 			await api.delete(`${OBJECTS}/organisatieRol/${id}`, { headers: writeHeaders() })
 		}
@@ -220,5 +228,51 @@ test.describe('Mandate matrix admin: roles and assignments', () => {
 		await expect(block.getByText(ROLE_FREE)).toHaveCount(0)
 		const rolesFinal = await (await api.get(`${MANDATE_API}/rollen`, { headers: { 'OCS-APIRequest': 'true' } })).json()
 		expect(rolesFinal.map((r: any) => r.id)).not.toContain(roleIds.free)
+	})
+
+	// @e2e mandaat-matrix::a-role-s-permissions-come-from-openregister-s-catalogue
+	test('a role takes its verbs from the catalogue, and keeps them when the catalogue cannot be read', async ({ page }) => {
+		let block = await openMandateSection(page, 'Roles')
+		await block.getByRole('button', { name: 'New role' }).click()
+		let dialog = page.getByRole('dialog', { name: 'New role' })
+		await expect(dialog).toBeVisible()
+		await dialog.locator('input#rol-naam, #rol-naam input').first().fill(ROLE_NEW)
+
+		// The verbs are the catalogue's, each with the app that owns it.
+		const permissions = dialog.locator('input#rol-permissions, #rol-permissions input').first()
+		await expect(permissions).toBeEnabled({ timeout: 30_000 })
+		await permissions.click()
+		await expect(page.locator('.vs__dropdown-option').filter({ hasText: /^\s*handle \(dossiq\)\s*$/ })).toHaveCount(1)
+		await page.locator('.vs__dropdown-option').filter({ hasText: /^\s*read \(openregister\)\s*$/ }).click()
+		await permissions.click()
+		await page.locator('.vs__dropdown-option').filter({ hasText: /^\s*handle \(dossiq\)\s*$/ }).click()
+		await page.keyboard.press('Escape')
+		await expect(dialog.getByTestId('rol-permissions-deny-staged')).toHaveText(
+			'Deny rules are staged on this instance: they are recorded but refuse nobody yet.',
+		)
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog, 'the schema accepts the role, so the dialog closes').toBeHidden({ timeout: 30_000 })
+
+		const stored = async () => (await (await api.get(`${MANDATE_API}/rollen`, { headers: { 'OCS-APIRequest': 'true' } })).json())
+			.find((r: any) => r.roleName === ROLE_NEW)
+		expect((await stored())?.permissions?.slice().sort()).toEqual(['handle', 'read'])
+
+		// The catalogue cannot be read: the editor says so, offers nothing, and a save keeps the verbs.
+		await page.route(/\/apps\/openregister\/api\/(v1\/)?permissions(\?|$)/, (route) => route.fulfill({ status: 500, body: '{}' }))
+		block = await openMandateSection(page, 'Roles')
+		const row = block.locator('[role="treeitem"], li, .cn-tree-view__node', { hasText: ROLE_NEW }).last()
+		await row.getByRole('button', { name: 'Edit' }).click()
+		dialog = page.getByRole('dialog', { name: 'Edit role' })
+		await expect(dialog.getByTestId('rol-permissions-unread')).toHaveText(
+			'The permission catalogue could not be read. The role keeps the permissions it has.',
+		)
+		await expect(dialog.locator('input#rol-permissions, #rol-permissions input').first()).toBeDisabled()
+		await expect(dialog.getByTestId('rol-permissions-deny-staged')).toHaveCount(0)
+		await dialog.locator('input#rol-team, #rol-team input').first().fill('Toezicht')
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+		const after = await stored()
+		expect(after?.team).toBe('Toezicht')
+		expect(after?.permissions?.slice().sort()).toEqual(['handle', 'read'])
 	})
 })
