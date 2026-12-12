@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Listener\ReceiptClock;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -493,6 +494,27 @@ class IntakeTermStartListenerTest extends TestCase {
 		self::assertArrayNotHasKey('statutoryDeadline', $case);
 		self::assertArrayHasKey('termStartsAt', $case, 'The stamp itself is unchanged.');
 	}//end testNoForecastLeavesTheDeadlineToTheTermEngine()
+
+	/**
+	 * A forecast that refuses leaves the case as it was; the create goes on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function testARefusedForecastLeavesTheCaseAsItWas(): void {
+		foreach ([new NoTermDefinitionException('none'), new \RuntimeException('store down')] as $refusal) {
+			$forecast = $this->createMock(StatutoryDeadlineForecast::class);
+			$forecast->method('forCase')->willThrowException($refusal);
+			$creating = self::creating(['title' => 'Melding'], created: self::SUNDAY);
+
+			$this->listener(forecast: $forecast)->handle($creating);
+
+			$case = (array)$creating->getObject()->getObject();
+			self::assertArrayNotHasKey('deadline', $case);
+			self::assertArrayHasKey('termStartsAt', $case, 'The stamp is still set.');
+		}
+	}//end testARefusedForecastLeavesTheCaseAsItWas()
 
 	/**
 	 * Sending a draft, a draft and an ordinary update get no forecast.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Term;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
@@ -31,7 +32,6 @@ use OCA\Dossiq\Service\Term\TermDefinitions;
 use OCA\Dossiq\Service\Term\TermInstanceStore;
 use OCA\Dossiq\Service\Term\TermStarts;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
  * The forecast is the end the stored statutory term gets.
@@ -93,7 +93,6 @@ final class StatutoryDeadlineForecastTest extends TestCase {
 		return new StatutoryDeadlineForecast(
 			starts: $starts,
 			caseTypeSlugs: $slugs,
-			logger: $this->createMock(LoggerInterface::class),
 			resolution: $resolution,
 			intake: $intake,
 		);
@@ -133,7 +132,7 @@ final class StatutoryDeadlineForecastTest extends TestCase {
 	}//end testTheResolvedDefinitionWins()
 
 	/**
-	 * No case type, an unknown case type or no definition: no forecast.
+	 * No case type or an unknown case type: no forecast. No definition refuses as the binding does.
 	 *
 	 * @return void
 	 */
@@ -141,6 +140,8 @@ final class StatutoryDeadlineForecastTest extends TestCase {
 		$withDefinition = $this->starts(active: ['id' => 'def-1', 'standardDurationDays' => 42]);
 		self::assertNull($this->forecast(starts: $withDefinition)->forCase(case: ['termStartsAt' => self::START]));
 		self::assertNull($this->forecast(starts: $withDefinition, slug: '')->forCase(case: ['caseType' => 'x', 'termStartsAt' => self::START]));
-		self::assertNull($this->forecast(starts: $this->starts(active: null))->forCase(case: ['caseType' => 'x', 'termStartsAt' => self::START]));
+
+		$this->expectException(NoTermDefinitionException::class);
+		$this->forecast(starts: $this->starts(active: null))->forCase(case: ['caseType' => 'x', 'termStartsAt' => self::START]);
 	}//end testNoTermMeansNoForecast()
 }//end class

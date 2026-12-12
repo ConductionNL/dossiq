@@ -28,11 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Term;
 
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Forecasts the statutory deadline of a case that is being created.
@@ -46,7 +45,6 @@ class StatutoryDeadlineForecast {
 	 *
 	 * @param TermStarts                    $starts        How a statutory term starts and where it ends.
 	 * @param CaseTypeSlugResolverInterface $caseTypeSlugs Case-type uuid-to-slug resolver.
-	 * @param LoggerInterface               $logger        Logger.
 	 * @param TermResolutionInterface|null  $resolution    The case type's own term per organisation,
 	 *                                                     service and priority, as the binding resolves it.
 	 * @param IntakeTermStartInterface|null $intake        When the term starts, as the binding reads it.
@@ -56,7 +54,6 @@ class StatutoryDeadlineForecast {
 	public function __construct(
 		private readonly TermStarts $starts,
 		private readonly CaseTypeSlugResolverInterface $caseTypeSlugs,
-		private readonly LoggerInterface $logger,
 		private readonly ?TermResolutionInterface $resolution = null,
 		private readonly ?IntakeTermStartInterface $intake = null,
 	) {
@@ -65,15 +62,17 @@ class StatutoryDeadlineForecast {
 	/**
 	 * The end date the statutory term of this case will have.
 	 *
-	 * Null whenever the binding would not start a statutory term from a
-	 * definition (no case type, no definition, a fixed closing date), and
-	 * whenever anything cannot be read: the case is then created without a
-	 * forecast and the term engine copies the date as it always did.
+	 * Null when the case names no case type the binding could resolve. A
+	 * case type without a definition refuses as the binding does, and the
+	 * caller then creates the case without a forecast: the term engine
+	 * copies the date as it always did.
 	 *
 	 * @param array<string, mixed> $case The case as it is about to be stored,
 	 *                                   with its term start already stamped.
 	 *
 	 * @return string|null The end date, `Y-m-d`.
+	 *
+	 * @throws NoTermDefinitionException When the case type has no statutory term definition.
 	 *
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
@@ -83,31 +82,20 @@ class StatutoryDeadlineForecast {
 			return null;
 		}
 
-		try {
-			$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
-			if ($caseType === '') {
-				return null;
-			}
-
-			$start = $this->starts->begin(
-				caseId: '',
-				start: [
-					'caseType' => $caseType,
-					'startDate' => $this->intake?->termStartFor(case: $case),
-					'resolution' => $this->resolution?->resolve(caseType: $caseType, context: (new NewCaseTermContext())->contextFor(payload: $case)),
-				]
-			);
-
-			return $this->starts->endDate(start: $start);
-		} catch (Throwable $e) {
-			// No definition is the ordinary path for a case type without a
-			// statutory term; anything else is left to the binding to report.
-			$this->logger->debug(
-				'Dossiq termijn: no statutory deadline forecast for a new case',
-				['caseType' => $caseTypeRef, 'error' => $e->getMessage()]
-			);
-
+		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
+		if ($caseType === '') {
 			return null;
-		}//end try
+		}
+
+		$start = $this->starts->begin(
+			caseId: '',
+			start: [
+				'caseType' => $caseType,
+				'startDate' => $this->intake?->termStartFor(case: $case),
+				'resolution' => $this->resolution?->resolve(caseType: $caseType, context: (new NewCaseTermContext())->contextFor(payload: $case)),
+			]
+		);
+
+		return $this->starts->endDate(start: $start);
 	}//end forCase()
 }//end class

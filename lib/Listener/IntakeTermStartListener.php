@@ -48,6 +48,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseReceiptDatesInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Exception\NoTermDefinitionException;
 use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
 use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
@@ -227,7 +228,20 @@ class IntakeTermStartListener implements IEventListener {
 	 * @spec openspec/specs/termijn-binding/spec.md
 	 */
 	private function forecastDeadline(array $case): array {
-		$deadline = $this->forecast?->forCase(case: $case);
+		try {
+			$deadline = $this->forecast?->forCase(case: $case);
+		} catch (NoTermDefinitionException) {
+			// A case type without a statutory term: the ordinary path, nothing to forecast.
+			return [];
+		} catch (Throwable $e) {
+			// The forecast only spares a write; without it the term engine copies the date.
+			$this->logger->warning(
+				'Dossiq termijn: the statutory deadline of a new case could not be forecast, the term engine copies it',
+				['caseType' => (string)($case['caseType'] ?? ''), 'error' => $e->getMessage()],
+			);
+			return [];
+		}
+
 		if ($deadline === null || $deadline === '') {
 			return [];
 		}
