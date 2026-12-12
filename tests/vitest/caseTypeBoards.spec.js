@@ -171,7 +171,6 @@ describe('card header actions (nextcloud-vue widget-header-actions)', () => {
 	it.each([
 		['case-type-statuses', 'Edit', 'statuses'],
 		['case-type-rules-summary', 'Add rule', 'rules'],
-		['case-type-terms-written', 'Edit', 'properties'],
 	])('%s carries %s, opening the %s tab', (id, label, tabId) => {
 		expect(widget(id).headerActions).toEqual([
 			expect.objectContaining({ label, action: { type: 'open-tab', tab: tabId } }),

@@ -13062,12 +13062,11 @@
 								"label": "Edit",
 								"icon": "Pencil",
 								"action": {
-									"type": "open-tab",
-									"tab": "properties"
+									"type": "edit-record"
 								}
 							}
 						],
-						"_note": "DqCaseType Termijnen (case-type-page-follows-its-boards, REQ-CTB-4): the terms as sentences from GET /api/case-types/{id}/terms, because the stored values are ISO durations and flags a facts card would show as P56D. The raw fields stay editable through the page's Edit dialog.",
+						"_note": "DqCaseType Termijnen (case-type-page-follows-its-boards, REQ-CTB-4): the terms as sentences from GET /api/case-types/{id}/terms, because the stored values are ISO durations and flags a facts card would show as P56D. Edit opens the page's Edit dialog over this tab, which carries the raw term fields, as the Afhandeling card's Edit does; it no longer switches to the overflow Properties tab (case-types spec, scenario 'Editing the raw terms').",
 						"content": {
 							"source": {
 								"url": "/apps/dossiq/api/case-types/@objectId/terms"

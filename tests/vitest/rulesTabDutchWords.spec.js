@@ -9,6 +9,8 @@
  *
  * @spec openspec/specs/case-types/spec.md
  */
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
 import { ruleRows, translatedFirstSentence } from '../../src/services/schemaRules.js'
@@ -50,5 +52,34 @@ describe('the Rules tab rows in Dutch', () => {
 		expect(translatedFirstSentence('Processing deadline. Calculated from the start date.', translate)).toBe('Behandeltermijn.')
 		expect(translatedFirstSentence('', translate)).toBe('')
 		expect(translatedFirstSentence('No entry anywhere. Second.', translate)).toBe('No entry anywhere.')
+	})
+
+	it('has a Dutch entry for every calculated case field\'s title and description, across every register fragment', () => {
+		// caseTypeName (register.d/99) shipped without one and its row read in English in a Dutch Rules tab.
+		const dir = resolve(__dirname, '../../lib/Settings')
+		const files = [resolve(dir, 'dossiq_register.json'), ...readdirSync(resolve(dir, 'register.d')).filter((f) => f.endsWith('.json')).sort().map((f) => resolve(dir, 'register.d', f))]
+		const properties = {}
+		const calculated = new Set()
+		for (const file of files) {
+			const schema = JSON.parse(readFileSync(file, 'utf8'))?.components?.schemas?.case ?? {}
+			Object.assign(properties, schema.properties ?? {})
+			Object.keys(schema.configuration?.['x-openregister-calculations'] ?? {}).forEach((key) => calculated.add(key))
+			Object.keys(schema['x-openregister-calculations'] ?? {}).forEach((key) => calculated.add(key))
+		}
+		const translate = (text) => nl.translations[text] ?? text
+		const english = [...calculated].flatMap((key) => {
+			const prop = properties[key] ?? {}
+			const out = []
+			if (prop.title && nl.translations[prop.title] === undefined) {
+				out.push(`${key}: title "${prop.title}"`)
+			}
+			const description = String(prop.description ?? '').trim()
+			if (description !== '' && translatedFirstSentence(description, translate) === translatedFirstSentence(description, (t) => t)) {
+				out.push(`${key}: description`)
+			}
+			return out
+		})
+		expect(calculated.has('caseTypeName')).toBe(true)
+		expect(english).toEqual([])
 	})
 })
