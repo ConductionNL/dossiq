@@ -64,13 +64,14 @@ class PortalReportFactsTest extends TestCase {
 	 * type that declares `$fields`.
 	 *
 	 * @param array<int, string>|null $fields The declared reporterFields, or null for none.
+	 * @param string                  $status The case's status.
 	 *
 	 * @return PortalReportFacts
 	 */
-	private function service(?array $fields): PortalReportFacts {
+	private function service(?array $fields, string $status = 's2'): PortalReportFacts {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
-		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args): array {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args) use ($status): array {
 			$query = json_encode($args);
 			if (str_contains((string)$query, 'statusType') === true) {
 				return [
@@ -83,7 +84,7 @@ class PortalReportFactsTest extends TestCase {
 				return [];
 			}
 
-			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => 's2', 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => self::REPORT]];
+			return [['id' => 'case-1', 'caseType' => 'ct-1', 'status' => $status, 'deadline' => '2026-12-30', 'title' => 'Melding', 'portalReportRef' => self::REPORT]];
 		});
 		$objects->method('find')->willReturnCallback(function ($id, ?ObjectFindOptions $options = null) use ($fields) {
 			if ($id !== 'ct-1') {
@@ -129,6 +130,18 @@ class PortalReportFactsTest extends TestCase {
 			$this->service(['status', 'deadline', 'status', 'title'])->forReport(self::REPORT)
 		);
 	}//end testTheDeclaredFieldsAreAnsweredInTheirOrder()
+
+	/**
+	 * A case on no known step has no status to show, so only its deadline is answered.
+	 *
+	 * @return void
+	 */
+	public function testACaseOnNoKnownStepAnswersNoStatus(): void {
+		$this->assertSame(
+			[['key' => 'deadline', 'label' => 'Due by', 'value' => '2026-12-30', 'kind' => 'date']],
+			$this->service(['status', 'deadline'], 'gone')->forReport(self::REPORT)
+		);
+	}//end testACaseOnNoKnownStepAnswersNoStatus()
 
 	/**
 	 * Nothing is answered when the case type declares no field, or the report opened no case.

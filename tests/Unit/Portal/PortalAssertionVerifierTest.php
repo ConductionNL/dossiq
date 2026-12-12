@@ -24,6 +24,7 @@ use OCA\Dossiq\Portal\PortalAssertionVerifier;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Mints assertions the way portaliq's PortalJwtService does and checks each refusal.
@@ -76,6 +77,20 @@ class PortalAssertionVerifierTest extends TestCase {
 
 		return $head . '.' . $body . '.' . self::b64(hash_hmac('sha256', $head . '.' . $body, $secret, true));
 	}//end mint()
+
+	/**
+	 * A token correctly signed with the test secret around a body that is not a claims object.
+	 *
+	 * @param string $raw The raw body.
+	 *
+	 * @return string
+	 */
+	public static function signedBody(string $raw): string {
+		$head = self::b64((string)json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+		$body = self::b64($raw);
+
+		return $head . '.' . $body . '.' . self::b64(hash_hmac('sha256', $head . '.' . $body, self::SECRET, true));
+	}//end signedBody()
 
 	/**
 	 * A verifier with the test secret.
@@ -133,6 +148,20 @@ class PortalAssertionVerifierTest extends TestCase {
 	public function testARefusedTokenAnswersNull(string $token): void {
 		self::assertNull($this->verifier()->verify($token));
 	}//end testARefusedTokenAnswersNull()
+
+	/**
+	 * A correctly signed token whose body is not a claims object is refused as malformed claims.
+	 *
+	 * @return void
+	 */
+	public function testSignedClaimsThatAreNotAnObjectAreRefused(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with('Dossiq: portal assertion rejected', ['reason' => 'malformed claims']);
+
+		$verifier = new PortalAssertionVerifier(config: null, secretOverride: self::SECRET, logger: $logger);
+
+		self::assertNull($verifier->verify(self::signedBody('not json')));
+	}//end testSignedClaimsThatAreNotAnObjectAreRefused()
 
 	/**
 	 * The secret is portaliq's dedicated one, read from portaliq's app config.
