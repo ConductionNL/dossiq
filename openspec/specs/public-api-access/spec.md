@@ -80,14 +80,12 @@ Dossiq SHALL name, in the administration overview, every OpenRegister API consum
 - **GIVEN** OpenRegister holds the consumer "Zaakportaal" linked to the enabled user "portal-bot"
 - **WHEN** the administrator opens the administration overview
 - **THEN** the check "Dossiq API consumers" SHALL pass
-- @e2e exclude a setup check has no dossiq page; asserted on ApiConsumerUserCheck in PHPUnit
 
 #### Scenario: A consumer without a usable user is named
 
 - **GIVEN** a consumer "Zonder" with no user and a consumer "Uit" whose user is disabled
 - **WHEN** the administrator opens the administration overview
 - **THEN** the check SHALL warn, naming "Zonder" and "Uit", and say to link an enabled user to each on the OpenRegister API keys screen
-- @e2e exclude a setup check has no dossiq page; asserted on ApiConsumerUserCheck in PHPUnit
 
 #### Scenario: OpenRegister cannot be asked
 

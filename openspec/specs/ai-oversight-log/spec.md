@@ -31,7 +31,6 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** they request the export
 - **THEN** they receive a `text/csv` download containing one row per audit entry with type, action, caseId, model, confidence, userAction, reason, userId and timestamps
 
-@e2e exclude PHPUnit covers RBAC and CSV shape; export endpoints have no browser UI beyond a link.
 
 #### Scenario: Unauthorized export denied
 

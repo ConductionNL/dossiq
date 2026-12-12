@@ -1010,14 +1010,12 @@ back any property the schema does not declare.
 - **AND** a case entering that status SHALL get a task called Check identity
 
 #### Scenario: A blank checklist row is not saved
-@e2e exclude Pure mapping, covered by tests/vitest/statusTypeForm.spec.js.
 
 - **GIVEN** a status with one filled checklist item and one empty row
 - **WHEN** the administrator saves
 - **THEN** only the filled item SHALL be stored, because a task with no title is unactionable
 
 #### Scenario: An older status opens without inventing values
-@e2e exclude Pure mapping, covered by tests/vitest/statusTypeForm.spec.js.
 
 - **GIVEN** a status saved before colour, role, hiddenInLists and checklist existed
 - **WHEN** the administrator opens it
@@ -1321,7 +1319,6 @@ from the admin settings. They steer only the deadline tier of the work queue
 specific term.
 
 #### Scenario: The editor offers both fields, empty by default
-@e2e exclude Asserted by tests/vitest/caseTypeQueueThresholds.spec.js over the General tab; a browser run needs a published case type fixture the shared rig resets.
 
 - GIVEN an administrator opens a case type's General tab
 - THEN two number fields for the queue thresholds MUST be shown
@@ -1360,7 +1357,6 @@ own for this.
 - **THEN** they SHALL be `["woo"]`
 
 #### Scenario: An administrator adds a handling team
-@e2e exclude The field's write is asserted in tests/vitest/generalTabHandlingTeams.spec.js; the e2e instance has no Nextcloud groups seeded for case types.
 - **GIVEN** an administrator on a case type's General tab
 - **WHEN** they choose "Toezicht en handhaving" under Handling teams
 - **THEN** the form SHALL hold `handling.teams` `["handhaving"]`
@@ -1657,7 +1653,6 @@ Privacy, Translations, Versions and History. The Portal tab SHALL sit under the
 tab strip's Actions menu. The Rules tab SHALL hold the case rules widget.
 
 #### Scenario: The strip reads as the board
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **WHEN** the simple profile builds the case type page
 - **THEN** the tabs in the strip SHALL be Overview, Fields, Statuses, Phases and tasks, Rules, Rights, Privacy, Translations, Versions and History
@@ -1675,7 +1670,6 @@ messages to the applicant, in that order.
   tab.
 
 #### Scenario: The canvas is one click away
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type page
 - **WHEN** the reader follows "View as flow"
@@ -1687,7 +1681,6 @@ messages to the applicant, in that order.
 Variants card SHALL list them and mark the default one.
 
 #### Scenario: A variant is listed
-@e2e exclude schema and configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type with the variants Regulier (default) and Met welstand
 - **WHEN** its Phases and tasks tab opens
@@ -1720,7 +1713,6 @@ It SHALL NOT show raw codes such as the handling model or the confidentiality
 key.
 
 #### Scenario: A shipped case type
-@e2e exclude manifest configuration, covered by tests/vitest/caseTypeBoards.spec.js
 
 - **GIVEN** a case type owned by `__system__`
 - **WHEN** its page opens
@@ -1884,7 +1876,6 @@ case type shows the field.
 - **THEN** Bouwkosten reads Eigen veld · Ja and Locatie reads Geërfd van Omgevingsvergunning, without row actions
 
 #### Scenario: An admin ticks a field into the case list (dossiq#6402)
-@e2e exclude asserted by tests/Unit/Service/CaseType/CaseTypeListColumnsTest.php and tests/vitest/caseTypeFieldsColumns.spec.js; nextcloud-vue's fieldColumns renders the column.
 
 - **GIVEN** the Fields table of a case type whose case list has no columns of its own, read by an admin
 - **WHEN** the admin ticks In de lijst on Welstandsgebied
@@ -2300,7 +2291,6 @@ A case type rights row SHALL accept department `$ownTeam`, granting its actions 
 - **AND** user A, an Intaker in team Vergunningen
 - **WHEN** A lists cases
 - **THEN** A sees the Vergunningen cases of that type and none of team Toezicht
-- @e2e exclude {access is enforced in OpenRegister; covered by PHPUnit with the real permission handler}
 
 ### Requirement: A rights row can be limited to statuses
 
@@ -2312,7 +2302,6 @@ A rights row SHALL accept `statuses`. Its edit verbs SHALL apply only while the 
 - **WHEN** A edits a case in Ontvangen and one in In behandeling
 - **THEN** the first edit succeeds and the second is refused
 - **AND** A still reads the case in In behandeling
-- @e2e exclude {covered by PHPUnit with the real permission handler}
 
 ### Requirement: Documents have their own rights per role
 
@@ -2323,7 +2312,6 @@ A rights row SHALL accept `documentActions` (`read`, `add`, `delete`), enforced 
 - **GIVEN** a row Toezichthouder, `*`, read, documents read
 - **WHEN** an inspector lists a case's files and then uploads one
 - **THEN** the files are listed and the upload is refused
-- @e2e exclude {enforced in OpenRegister's file access; covered by PHPUnit through its FilesController}
 
 ### Requirement: The Overview reads decisions from the mandate register
 
@@ -2333,7 +2321,6 @@ The Overview's Rights card SHALL show per role the decision right from the activ
 
 - **GIVEN** the rows above and an active mandate for Vergunningverlener with ceiling 5,000,000 cents for this case type
 - **THEN** the card reads Intaker · Eigen team · Fase 1 · Nee · Toevoegen; Vergunningverlener · Alle · Alle fasen · Tot € 50.000 · Alles; Toezichthouder · Alle · Nee · Nee · Lezen
-- @e2e exclude {projection covered by PHPUnit and the card by vitest; the board pixel pass checks the drawn card}
 
 ### Requirement: The Overview shows a case type's rights per role
 
@@ -2345,7 +2332,6 @@ handles and decides, and what it may do with documents. The full matrix SHALL st
 - **GIVEN** a matrix granting Vergunningverlener read, update and delete in Vergunningen and list in Toezicht, and no mandate for Vergunningverlener
 - **THEN** its row reads Vergunningen, Toezicht · Alle fasen · Nee · Alles
 - **AND** Bewerken opens the Rights tab with the department x confidentiality matrix
-- @e2e exclude {projection covered by PHPUnit tests/Unit/Service/CaseType/CaseTypeRightsByRoleTest.php and the card by vitest tests/vitest/caseTypeRightsByRole.spec.js; the board pixel pass checks the drawn card}
 
 ### Requirement: A procedure ships as a package on disk (REQ-CT-46)
 
@@ -2782,7 +2768,6 @@ The `CaseTypes` page SHALL show the case types in sections by `package`, each he
 - **WHEN** an employee opens the case types overview
 - **THEN** the page shows a section per package with 5, 9 and 7 case types
 - **AND** the row of a registration case type reads its steps and a fee of € 85,15
-- @e2e exclude needs the on-request packages installed; covered by the manifest config and nextcloud-vue's unit tests
 
 ### Requirement: Every user can read the names of the shipped packages
 
@@ -2811,7 +2796,6 @@ SHALL keep the moment, channel and message category its edit does not name, and 
 - **GIVEN** the template "Besluit" with moment decision-made
 - **WHEN** an administrator saves it with the moment set to nothing (an explicit null)
 - **THEN** the new version has no moment and is only sent by hand
-- @e2e exclude covered by `EmailTemplateMomentChannelTest` and `emailTemplateMomentChannel.spec.js`
 
 ### Requirement: The case type page lists its messages
 
@@ -2824,7 +2808,6 @@ SHALL stay reachable on a Message templates tab under the tab strip's Actions me
 
 - **WHEN** an administrator opens Phases and tasks
 - **THEN** "Berichten aan de aanvrager" reads Zaak ontvangen · Berichtenbox, anders e-mail · Ontvangstbevestiging, and so on
-- @e2e exclude covered by `caseTypeMessagesTable.spec.js`
 
 ### Requirement: A message template goes out on its moment
 

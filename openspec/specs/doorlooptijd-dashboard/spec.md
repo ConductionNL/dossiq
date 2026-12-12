@@ -176,7 +176,6 @@ The doorlooptijd dashboard SHALL provide a date range filter that controls which
 
 The main dashboard SHALL provide navigation to the doorlooptijd analytics view.
 
-@e2e exclude Navigation from the Dossiq in-app dashboard requires the dashboard to render its widget grid; the dashboard is marked fixme in pages.spec.ts due to a CI rendering issue.
 
 #### Scenario: Link from main dashboard
 - **WHEN** the user views the main Dossiq dashboard

@@ -58,7 +58,6 @@ Dossiq MUST NOT add a second Talk surface to the case page. One already shipped:
 Dossiq MUST add an optional `intakeFormRef` string property to the `caseType` schema, and a Forms submission listener + `FormsIntakeService` (`lib/Service/FormsIntakeService.php`) that, for submissions of a bound form, creates a `case` of that `caseType` with the caseType's initial status and `intakeChannel: "forms"`. The case MUST be created through `FormsIntakeService`, never by a raw `ObjectService` insert from the frontend. Submissions of forms not bound by any `caseType.intakeFormRef` MUST create nothing.
 
 #### Scenario: Bound form submission opens a case
-@e2e exclude no Forms app is installed on the e2e rig, so a submission cannot be made; covered by `tests/Unit/Service/FormsIntakeServiceTest.php::testABoundFormOpensACaseOfThatType` and `::testTheClockStartsAtTheSubmission`
 
 - **WHEN** a citizen submits the Forms form whose hash matches a caseType's `intakeFormRef`
 - **THEN** a case of that caseType SHALL exist with the caseType's initial status and `intakeChannel` = "forms"

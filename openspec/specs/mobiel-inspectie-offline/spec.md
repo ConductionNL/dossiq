@@ -408,7 +408,6 @@ The system SHALL offer `POST /apps/dossiq/api/conflict-records/{id}/resolve` wit
 
 #### Scenario: The office changed the text again
 
-@e2e exclude needs a second concurrent office edit between showing the card and choosing; SIG covers it with a PHPUnit test of the service.
 
 - **GIVEN** an open conflict whose `serverVersion` holds "Bijgebouw circa 24 m², zonder vergunning."
 - **AND** a colleague has since changed the finding to "Bijgebouw 24 m², vergunning aangevraagd."
