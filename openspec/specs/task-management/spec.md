@@ -399,8 +399,6 @@ Task cards MUST display key information following a consistent card anatomy acro
 
 The system MUST provide a kanban board view for tasks.
 
-@e2e exclude Kanban board is V1; drag-and-drop canvas interactions are not testable in the current Playwright-testable build.
-
 The system MUST provide a kanban board view for tasks, with columns corresponding to CMMN task statuses. The board MUST support drag-and-drop to change task status.
 
 **Tier**: V1
