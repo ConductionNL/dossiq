@@ -15,7 +15,10 @@
  * a notification, the shipped default underneath is not in the answer, and
  * writing the effective value into `appDefault` would put a made-up value on a
  * layer the screen displays. It is left false and corrected by the next read,
- * which is what happens the moment anybody clears their own value.
+ * which is what happens the moment anybody clears their own value. When the
+ * platform sends its `layers` (each layer it stacked, with the value after
+ * it), the shipped default and the team default are read from there, so the
+ * screen can show the team default under a person's own value.
  *
  * 🔴 THE CHANNEL AXIS IS THE PLATFORM'S, NOT THIS FILE'S. Each entry says
  * which channels its rule can deliver on (`availableChannels`, the default
@@ -39,6 +42,37 @@ export const SOURCE_PERSONAL = 'user-override'
 
 /** What the platform calls a value a team lead set. */
 export const SOURCE_GROUP = 'group-default'
+
+/** What the platform calls the shipped default in an entry's `layers`. */
+const LAYER_DEFAULT = 'schema-default'
+
+/**
+ * One of the layers the platform recorded under an entry, read as an entry
+ * of its own: its on/off and channels, with the entry's channel axis.
+ *
+ * The platform lists every layer it stacked (`layers`: the schema default,
+ * a group value, the person's own), each with the value as it stood after
+ * that layer. Only the global record counts: a domain-scoped layer answers a
+ * narrower question.
+ *
+ * @param {object} entry - One entry.
+ * @param {string} name - The layer, as the platform names it.
+ * @return {?object} The layer as an entry, or null when the platform did not send it.
+ */
+function layerOf(entry, name) {
+	const layers = Array.isArray(entry?.layers) ? entry.layers : []
+	const found = layers.find((layer) => layer?.layer === name && (layer?.scope ?? 'global') === 'global')
+	if (found === undefined) {
+		return null
+	}
+
+	return {
+		enabled: found.enabled === true,
+		channels: Array.isArray(found.channels) ? found.channels : null,
+		optInChannels: entry?.optInChannels,
+		availableChannels: entry?.availableChannels,
+	}
+}
 
 /**
  * A call's options with its defaults filled in: a default applies to an
@@ -233,6 +267,12 @@ function appDefaultOf(entry) {
 		return entry.appDefault
 	}
 
+	// The platform's own record of the shipped default, when it sent one.
+	const shipped = layerOf(entry, LAYER_DEFAULT)
+	if (shipped !== null) {
+		return shipped.enabled === true
+	}
+
 	// The effective value IS the default when no layer above it decided.
 	const source = String(entry?.source ?? '')
 	if (source !== SOURCE_PERSONAL && source !== SOURCE_GROUP) {
@@ -251,6 +291,12 @@ function appDefaultOf(entry) {
  * @return {object} `{ [channelId]: boolean }`.
  */
 function appDefaultPerChannel(entry, channelIds) {
+	const shipped = layerOf(entry, LAYER_DEFAULT)
+	if (shipped !== null) {
+		const on = channelsOnFor(shipped)
+		return perChannel(channelIds, (id) => on.includes(id))
+	}
+
 	const optIn = Array.isArray(entry?.optInChannels) ? entry.optInChannels : []
 	const available = Array.isArray(entry?.availableChannels) ? entry.availableChannels : []
 	const on = appDefaultOf(entry)
@@ -320,6 +366,14 @@ function keepOn(run, row) {
 	const kept = VALUES_BY_SOURCE.get(source)
 	if (kept !== undefined) {
 		run.values[kept][row.id] = on
+	}
+
+	// A person's own value hides the team default in the effective answer;
+	// the platform's layers still carry it, and the screen shows it under
+	// "Your choice".
+	const group = source === SOURCE_PERSONAL ? layerOf(row.entry, SOURCE_GROUP) : null
+	if (group !== null) {
+		run.values.groupValues[row.id] = onPerColumn(run, group)
 	}
 }
 

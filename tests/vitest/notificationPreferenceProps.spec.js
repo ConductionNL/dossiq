@@ -180,6 +180,49 @@ describe('the layers', () => {
 		expect(personalValues['case-caseHandoffIntake']).toBeUndefined()
 	})
 
+	it('keeps the team default a person overrules, from the platform layers', () => {
+		// The effective answer is the person's own; the layers still carry
+		// the team default, which the screen shows under "Your choice".
+		const entry = {
+			schema: 'case',
+			notification: 'caseAssigned',
+			enabled: true,
+			source: 'user-override',
+			layers: [
+				{ layer: 'schema-default', scope: 'global', enabled: true, channels: null },
+				{ layer: 'group-default', group: 'team-a', scope: 'global', enabled: false, channels: null },
+				{ layer: 'user-override', scope: 'global', enabled: true, channels: null },
+			],
+		}
+		const { groupValues, personalValues } = valuesFrom({ entries: [entry] })
+		const [event] = eventsFrom({ entries: [entry] })
+
+		expect(personalValues['case-caseAssigned']).toEqual({ [SINGLE_CHANNEL_ID]: true })
+		expect(groupValues['case-caseAssigned']).toEqual({ [SINGLE_CHANNEL_ID]: false })
+		expect(event.appDefault).toBe(true)
+	})
+
+	it('reads a layer per channel, and ignores a domain-scoped one', () => {
+		const entry = {
+			schema: 'case',
+			notification: 'caseAssigned',
+			enabled: true,
+			channels: ['notification', 'email'],
+			source: 'user-override',
+			availableChannels: ['notification', 'email'],
+			optInChannels: ['email'],
+			layers: [
+				{ layer: 'schema-default', scope: 'global', enabled: true, channels: ['notification'] },
+				{ layer: 'group-default', scope: 'vergunningen', enabled: false, channels: [] },
+			],
+		}
+		const { groupValues } = valuesFrom({ entries: [entry], channelIds: ['notification', 'email'] })
+		const [event] = eventsFrom({ entries: [entry], channelIds: ['notification', 'email'] })
+
+		expect(groupValues['case-caseAssigned']).toBeUndefined()
+		expect(event.appDefault).toEqual({ notification: true, email: false })
+	})
+
 	it('leaves both layers empty for a value nobody changed', () => {
 		// It has to fall through to the app default. A false on either layer
 		// would render as somebody's choice and lock the row's explanation to

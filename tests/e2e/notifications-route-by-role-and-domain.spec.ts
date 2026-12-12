@@ -167,4 +167,67 @@ test.describe('notifications routed by role and domain', () => {
 			'one switch stored in two places that can disagree is the drift this change removes',
 		).toBe(routed)
 	})
+
+	/**
+	 * A team default that switched a notification off, as the person meets it.
+	 *
+	 * The admin is a member of the `admin` group, so a group default written
+	 * there is the layer that decides for them once they hold no value of their
+	 * own. The cell must then read off AND say the group decided it, which is
+	 * the difference between "you are not told" and "you are not told, and this
+	 * is why". The person's own value is handed back first, so the group layer
+	 * really is the one deciding, and the group default is cleared again after.
+	 */
+	// @e2e case-management::a-person-sees-why-they-are-not-being-told
+	test('a group default that switches a notification off is shown as off and as the group\'s', async ({
+		page,
+		request,
+	}) => {
+		const target = cell(page, CASE_ASSIGNED)
+		// Control: before the group says anything, the app default decides.
+		await handBack(request, 'case', 'caseAssigned')
+		await page.reload()
+		await expect(target).toBeVisible({ timeout: 30_000 })
+		await expect(target).not.toHaveAttribute('data-level', 'group')
+
+		try {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', { enabled: false })
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'group', { timeout: 30_000 })
+			await expect(
+				target.getByTestId('cn-nm-toggle'),
+				'the team switched it off, so the person reads it off',
+			).not.toBeChecked()
+			await expect(
+				target.getByTestId('cn-nm-source'),
+				'and the layer that decided it is named beside the value',
+			).toHaveText('Follows your group')
+		} finally {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', { reset: true })
+		}
+	})
 })
+
+/**
+ * Record or clear one group default, as a group administrator does.
+ *
+ * @param api A request context signed in as an administrator.
+ * @param group The group id.
+ * @param schema The schema the rule lives on.
+ * @param notification The rule's own key.
+ * @param value `{ enabled }` to record a default, `{ reset: true }` to clear it.
+ * @return Nothing; the default is written when it resolves.
+ */
+async function groupDefault(
+	api: APIRequestContext,
+	group: string,
+	schema: string,
+	notification: string,
+	value: { enabled?: boolean, reset?: boolean },
+): Promise<void> {
+	const res = await api.put('/index.php/apps/openregister/api/notification-group-preferences', {
+		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
+		data: { group, schema, notification, ...value },
+	})
+	expect(res.ok(), await res.text()).toBeTruthy()
+}

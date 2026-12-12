@@ -243,4 +243,51 @@ test.describe('Objects as the hinge between cases', () => {
 		expect(inherited.properties._fromObject).toBe(objectUuid)
 		expect(inherited.properties._relationLabel).toBe('Linked object')
 	})
+
+	/**
+	 * The reverse view as a handler reads it: OpenRegister's own object page,
+	 * its Referenced by tab. Two more cases are linked to the seeded building,
+	 * so with the beforeAll link it carries three, and each row must read the
+	 * title of its case (the caseObject name written by its first save).
+	 */
+	// @e2e case-management::a-building-with-three-cases-on-it
+	test('the building\'s Referenced by tab lists its three cases by title', async ({
+		request,
+		page,
+	}) => {
+		const caseType = await ensureCaseType(request, token)
+		const titles = [`${RUN_PREFIX} Handhaving Kerkstraat`]
+		for (const suffix of ['Bouwvergunning Kerkstraat', 'Melding Kerkstraat']) {
+			const title = `${RUN_PREFIX} ${suffix}`
+			const other = objectId(await seedCase(request, token, { title, caseType: caseType.id }))
+			await createObject(request, token, 'caseObject', {
+				case: other,
+				objectType: 'pand',
+				objectIdentification: '0363010000000001',
+				objectUrl: targetUrl(),
+			})
+			titles.push(title)
+		}
+
+		await page.goto(
+			`/index.php/apps/openregister/objects/${REGISTER}/${TARGET_SCHEMA}/${objectUuid}`,
+			PAGE_LOAD,
+		)
+		// OpenRegister greets a fresh instance with its setup wizard, which
+		// covers the page; it is not what this test is about, so it is closed.
+		const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
+		if (await wizard.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) {
+			await page.keyboard.press('Escape')
+			await expect(wizard).toBeHidden()
+		}
+		await page.getByRole('tab', { name: /^Referenced by/ }).click(PAGE_LOAD)
+		const tab = page.locator('.referenced-by-tab')
+		const group = tab.locator('.referenced-by-tab__group').filter({
+			has: page.locator('.referenced-by-tab__heading', { hasText: /case object/i }),
+		})
+		await expect(group.locator('.referenced-by-tab__count'), 'three records point at the building').toHaveText('3', PAGE_LOAD)
+		for (const title of titles) {
+			await expect(group.getByText(title, { exact: true }), `a row carries the case title ${title}`).toBeVisible()
+		}
+	})
 })
