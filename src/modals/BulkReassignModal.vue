@@ -472,7 +472,7 @@ export default {
 }
 
 .bulk-reassign__results .fail {
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 
 @include form.form-errors;

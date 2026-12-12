@@ -13,7 +13,7 @@
 
 	.form-group label.required::after {
 		content: ' *';
-		color: var(--color-error);
+		color: var(--color-error-text, var(--color-error));
 	}
 }
 
@@ -27,7 +27,7 @@
 @mixin field-error {
 	.field-error {
 		display: block;
-		color: var(--color-error);
+		color: var(--color-error-text, var(--color-error));
 		font-size: 12px;
 		margin-top: 4px;
 	}

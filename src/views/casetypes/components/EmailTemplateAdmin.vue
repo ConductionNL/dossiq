@@ -533,7 +533,7 @@ export default {
 }
 
 .email-template-admin__warning {
-	color: var(--color-error, #e9322d);
+	color: var(--color-error-text, var(--color-error, #e9322d));
 	font-size: 0.85em;
 }
 

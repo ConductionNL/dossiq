@@ -317,6 +317,6 @@ export default {
 
 .file-request-dialog__error {
 	margin: 0;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 </style>
