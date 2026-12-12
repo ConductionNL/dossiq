@@ -154,4 +154,32 @@ final class PortalAnswerReadTest extends TestCase {
 			))->read(subjectRef: 'bsn-1')
 		);
 	}//end testTooManyOrTooLargeFilesAreNoSubmission()
+
+	/**
+	 * A readable upload whose read fails is skipped, the others are kept.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadWhoseReadFailsIsSkipped(): void {
+		$good = $this->tempFile(content: 'inhoud');
+		$bad = $this->tempFile(content: 'verdwijnt');
+		$read = new PortalAnswerRead(
+			request: $this->request(
+				params: [['requestId', '', 'req-1'], ['antwoord', '', 'Ja']],
+				uploaded: ['name' => ['brief.pdf', 'kapot.pdf'], 'tmp_name' => [$good, $bad], 'size' => [6, 9]]
+			)
+		);
+
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'file_get_contents',
+				static fn (string $path, mixed ...$rest): string|false => ($path === $bad ? false : \file_get_contents($path, ...$rest))
+			);
+			$attachments = $read->read(subjectRef: 'bsn-1')?->attachments;
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame(expected: [['name' => 'brief.pdf', 'content' => 'inhoud']], actual: $attachments);
+	}//end testAnUploadWhoseReadFailsIsSkipped()
 }//end class
