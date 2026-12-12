@@ -68,15 +68,16 @@ class TermDefinitionsLookupTest extends TestCase {
 	 * @param object|null         $objectService The object service, null when OpenRegister has none.
 	 * @param array<string,string> $config       Config values by key.
 	 * @param WorkingDayRoll|null $roll          The working-day roll.
+	 * @param bool                $keepsReads    Keep definitions for the request, as a web request does.
 	 *
 	 * @return TermDefinitions The subject.
 	 */
-	private function definitions(?object $objectService, array $config=['register' => '4', 'termijn_definitie_schema' => '9'], ?WorkingDayRoll $roll=null): TermDefinitions {
+	private function definitions(?object $objectService, array $config=['register' => '4', 'termijn_definitie_schema' => '9'], ?WorkingDayRoll $roll=null, bool $keepsReads=false): TermDefinitions {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($objectService);
 		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ($config[$key] ?? ''));
 
-		return new TermDefinitions(settingsService: $settings, logger: $this->logger, roll: $roll);
+		return new TermDefinitions(settingsService: $settings, logger: $this->logger, roll: $roll, keepsReads: $keepsReads);
 	}//end definitions()
 
 	/**
@@ -266,4 +267,89 @@ class TermDefinitionsLookupTest extends TestCase {
 
 		$this->assertSame('2026-04-29', $end->format('Y-m-d'));
 	}//end testAWorkingDayTermEndsWhereTheRollSays()
+	/**
+	 * One request searches a case type's definitions once, however often it resolves a term.
+	 *
+	 * @return void
+	 */
+	public function testTheDefinitionsOfACaseTypeAreSearchedOncePerRequest(): void {
+		$service     = $this->answering([['id' => 'd-1', 'caseType' => 'ct-1', 'validFrom' => '2020-01-01']]);
+		$definitions = $this->definitions(objectService: $service, keepsReads: true);
+
+		$first = $definitions->allActiveFor(caseType: 'ct-1');
+		$definitions->allActiveFor(caseType: 'ct-1');
+		$definitions->allActiveFor(caseType: 'ct-2');
+
+		$this->assertSame(['d-1'], array_column($first, 'id'));
+		$this->assertCount(2, $service->queries);
+	}//end testTheDefinitionsOfACaseTypeAreSearchedOncePerRequest()
+
+	/**
+	 * A write to the definition schema forgets what was kept; a write elsewhere does not.
+	 *
+	 * @return void
+	 */
+	public function testAWriteToTheDefinitionSchemaForgetsTheKeptRows(): void {
+		$service     = $this->answering([['id' => 'd-1', 'caseType' => 'ct-1', 'validFrom' => '2020-01-01']]);
+		$definitions = $this->definitions(objectService: $service, keepsReads: true);
+
+		$definitions->allActiveFor(caseType: 'ct-1');
+		$definitions->forgetSchema(schemaId: '7');
+		$definitions->allActiveFor(caseType: 'ct-1');
+		$this->assertCount(1, $service->queries);
+
+		$definitions->forgetSchema(schemaId: '9');
+		$definitions->allActiveFor(caseType: 'ct-1');
+		$definitions->forgetSchema(schemaId: '');
+		$definitions->allActiveFor(caseType: 'ct-1');
+		$this->assertCount(3, $service->queries);
+	}//end testAWriteToTheDefinitionSchemaForgetsTheKeptRows()
+
+	/**
+	 * A failed search is not kept: the next resolution asks again.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSearchIsNotKept(): void {
+		$service = new class {
+			/**
+			 * How often the store was asked.
+			 *
+			 * @var int
+			 */
+			public int $asked = 0;
+
+			/**
+			 * @param array<string, mixed> $query The query.
+			 * @return never
+			 */
+			public function searchObjects(array $query = [], bool $_rbac = true, bool $_multitenancy = true): never {
+				$this->asked++;
+				throw new RuntimeException('store down');
+			}
+		};
+		$definitions = $this->definitions(objectService: $service, keepsReads: true);
+
+		$this->assertSame([], $definitions->allActiveFor(caseType: 'ct-1'));
+		$this->assertSame([], $definitions->allActiveFor(caseType: 'ct-1'));
+		$this->assertSame(2, $service->asked);
+	}//end testAFailedSearchIsNotKept()
+	/**
+	 * A case type without definitions is asked again, and a CLI process keeps nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoDefinitionsAndACliProcessAreNotKept(): void {
+		$empty = $this->answering([]);
+		$web   = $this->definitions(objectService: $empty, keepsReads: true);
+		$web->allActiveFor(caseType: 'ct-1');
+		$web->allActiveFor(caseType: 'ct-1');
+		$this->assertCount(2, $empty->queries);
+
+		$rows = $this->answering([['id' => 'd-1', 'caseType' => 'ct-1', 'validFrom' => '2020-01-01']]);
+		$cli  = $this->definitions(objectService: $rows);
+		$cli->allActiveFor(caseType: 'ct-1');
+		$cli->allActiveFor(caseType: 'ct-1');
+		$this->assertCount(2, $rows->queries);
+	}//end testNoDefinitionsAndACliProcessAreNotKept()
 }//end class
