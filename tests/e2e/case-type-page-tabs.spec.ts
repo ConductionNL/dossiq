@@ -132,4 +132,39 @@ test.describe('Case type page tabs', () => {
 		const panel = page.locator('[role="tabpanel"]:visible').first()
 		await expect(panel.locator('table').first().locator('tbody tr')).toHaveCount(statuses.length)
 	})
+
+	// @e2e case-types::the-strip-reads-as-the-board
+	test('the strip carries the board\'s tabs in the board\'s order, and Portal is an overflow tab', async ({ page }) => {
+		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
+		await dismissSupportDialog(page)
+		await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
+
+		// The tabs in the strip, the More tab itself left out.
+		const strip = (await page.getByRole('tab').allInnerTexts())
+			.map((text) => text.split('\n')[0].trim())
+			.filter((text) => text !== '' && !MORE.test(text))
+
+		// Every board tab is offered, and in the board's order: Overview,
+		// Fields, Statuses, Phases and tasks, Rules, Rights, Privacy,
+		// Translations, Versions, History.
+		const offered = await offeredTabs(page)
+		const positions = Object.entries(BOARD_TABS).map(([name, label]) => {
+			const at = offered.findIndex((text) => label.test(text))
+			expect(at, `${name} is offered (got ${offered.join(', ')})`).toBeGreaterThanOrEqual(0)
+			return at
+		})
+		expect(positions, `the board's order (got ${offered.join(', ')})`).toEqual([...positions].sort((a, b) => a - b))
+
+		// AND Portal is an overflow tab: neither in the strip nor in its More
+		// menu, but in the overflow menu beside the strip (`overflow: true`
+		// under `overflowMenu: separate`), and choosing it opens its panel.
+		expect(strip.some((text) => /^Portal\b/.test(text)), `Portal is not in the strip (got ${strip.join(', ')})`).toBe(false)
+		expect(offered.some((text) => /^Portal\b/.test(text)), `Portal is not under More (got ${offered.join(', ')})`).toBe(false)
+		const panels = page.getByRole('group', { name: 'case-type-panels' })
+		await panels.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+		const portal = page.getByRole('menuitem', { name: /^Portal\b/ })
+		await expect(portal).toBeVisible()
+		await portal.click()
+		await expect(page.getByRole('tabpanel', { name: /^Portal\b/ })).toBeVisible({ timeout: 30_000 })
+	})
 })
