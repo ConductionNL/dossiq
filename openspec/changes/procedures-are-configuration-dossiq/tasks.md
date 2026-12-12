@@ -181,6 +181,11 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       `Objection/ObjectionAuditTrail` (76), `Objection/ObjectionEntryNotWrittenException` (9). The targets exist
       (OpenRegister LegalHold, OpenRegister's audit trail); the work is the generic read with the objection case
       type and its statuses as configuration, the same shape as `PublishedCaseFields` in T11 C09.
+      Legal hold done 12 Dec 2026 (dossiq-c1): `Listener/CaseLegalHoldListener` holds a case while a proceeding
+      against it runs; the opening and closing schemas, the status that closes a proceeding, the link from a
+      closing record to its proceeding and the hold reasons are `Service/Archival/HeldCaseRecords` (configuration
+      of the objection and appeal procedure), which the subscription filter reads too. Left of C14:
+      `ObjectionAuditTrail` and `ObjectionEntryNotWrittenException`.
     - C24 case event from a flow (bezwaar rows, 3): `ObjectionListenerRegistrar` and `ObjectionSubscriptionRegistrar`
       moved from `AppInfo/Registrar/` to `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener` is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
       the two `Dso/` notifiers) are the vth package's, not T10's.

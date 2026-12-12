@@ -1,15 +1,16 @@
 <?php
 
 /**
- * Dossiq Bezwaar/Beroep Legal-Hold Listener.
+ * Dossiq case legal-hold listener.
  *
- * Places an OpenRegister legal hold on a case when an Awb bezwaar/beroep
- * proceeding is registered against it, and releases the hold when the
- * proceeding reaches its final outcome. This replaces the retired
+ * Places an OpenRegister legal hold on a case when a proceeding is opened
+ * against it, and releases the hold when the proceeding ends. Which records
+ * open and close a proceeding is configuration ({@see HeldCaseRecords}, today
+ * the objection and appeal procedure). This replaces the retired
  * ArchivalTriggerService `opgeschort-juridische-procedure` trigger status:
- * dossiq owns only the Awb domain signal (a proceeding opened/closed); the
- * hold storage and its enforcement (OR's retention evaluator and destruction
- * jobs skip held objects) belong to OpenRegister per ADR-022.
+ * dossiq owns only the signal (a proceeding opened or closed); the hold
+ * storage and its enforcement (OR's retention evaluator and destruction jobs
+ * skip held objects) belong to OpenRegister per ADR-022.
  *
  * The OpenRegister LegalHoldService and object mapper are resolved lazily by
  * FQN so dossiq carries no compile-time dependency on the optional
@@ -39,6 +40,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\Dossiq\Support\OptionalService;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -49,13 +51,13 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Translates Awb bezwaar/beroep lifecycle events into OpenRegister legal holds.
+ * Turns the records that open and close a proceeding against a case into OpenRegister legal holds.
  *
  * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/archief-edepot-handover/spec.md
  */
-class ObjectionLegalHoldListener implements IEventListener {
+class CaseLegalHoldListener implements IEventListener {
 
 	/**
 	 * OpenRegister LegalHoldService FQN (resolved lazily).
@@ -70,50 +72,6 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 * @var string
 	 */
 	private const OBJECT_MAPPER = 'OCA\OpenRegister\Db\MagicMapper';
-
-	/**
-	 * Schemas whose creation opens an Awb proceeding (places a hold).
-	 *
-	 * `beroep` (appeal, Awb hoofdstuk 8) opens a proceeding exactly as
-	 * `bezwaar`/`objection` do, and its terminal artefact `appealDecision` is
-	 * already listed in {@see PROCEEDING_CLOSED_SCHEMAS}. It was missing here,
-	 * so a case under appeal was never held and stayed destruction-eligible
-	 * while the appeal was still running — the release side was wired up and
-	 * the place side was not.
-	 *
-	 * @var array<int, string>
-	 */
-	private const PROCEEDING_OPENED_SCHEMAS = ['objection', 'objectionProceeding', 'beroep'];
-
-	/**
-	 * Schemas whose creation ends an Awb proceeding (releases a hold).
-	 *
-	 * `bezwaarDecision` (beslissing op bezwaar) and `appealDecision`
-	 * (beroepsbeslissing) are the Awb-specific terminal artefacts.
-	 *
-	 * @var array<int, string>
-	 */
-	private const PROCEEDING_CLOSED_SCHEMAS = ['bezwaarDecision', 'appealDecision'];
-
-	/**
-	 * The proceeding schema whose own status can end it.
-	 *
-	 * @var string
-	 */
-	private const PROCEEDING_SCHEMA = 'objectionProceeding';
-
-	/**
-	 * Statuses of an objection proceeding that end it.
-	 *
-	 * A proceeding that is withdrawn, or found inadmissible without a decision
-	 * record, never produces a `bezwaarDecision`; releasing only on that record
-	 * kept such a case on legal hold forever, so it could never be destroyed at
-	 * the end of its retention (decision 29 Nov 2026: release on any final
-	 * status, as this listener always promised).
-	 *
-	 * @var array<int, string>
-	 */
-	private const PROCEEDING_FINAL_STATUSES = ['Handled', 'Inadmissible', 'Withdrawn'];
 
 	/**
 	 * Constructor.
@@ -181,8 +139,8 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-29-a-finished-objection-releases-its-hold/tasks.md
 	 */
 	private function directionFor(string $schemaSlug, array $payload, bool $created): ?bool {
-		if ($schemaSlug === self::PROCEEDING_SCHEMA
-			&& in_array((string)($payload['status'] ?? ''), self::PROCEEDING_FINAL_STATUSES, true) === true
+		if ($schemaSlug === HeldCaseRecords::STATUS_SCHEMA
+			&& in_array((string)($payload['status'] ?? ''), HeldCaseRecords::FINAL_STATUSES, true) === true
 		) {
 			return false;
 		}
@@ -202,11 +160,11 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 * @return bool|null
 	 */
 	private function holdDirection(string $schemaSlug): ?bool {
-		if (in_array($schemaSlug, self::PROCEEDING_OPENED_SCHEMAS, true) === true) {
+		if (in_array($schemaSlug, HeldCaseRecords::OPENING_SCHEMAS, true) === true) {
 			return true;
 		}
 
-		if (in_array($schemaSlug, self::PROCEEDING_CLOSED_SCHEMAS, true) === true) {
+		if (in_array($schemaSlug, HeldCaseRecords::CLOSING_SCHEMAS, true) === true) {
 			return false;
 		}
 
@@ -223,10 +181,10 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 */
 	private function holdReason(string $schemaSlug, bool $place): string {
 		if ($place === true) {
-			return 'Awb-procedure (' . $schemaSlug . ') geregistreerd — archivering opgeschort';
+			return sprintf(HeldCaseRecords::REASON_PLACED, $schemaSlug);
 		}
 
-		return 'Awb-procedure (' . $schemaSlug . ') afgehandeld — archivering hervat';
+		return sprintf(HeldCaseRecords::REASON_RELEASED, $schemaSlug);
 	}//end holdReason()
 
 	/**
@@ -350,7 +308,7 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 */
 	private function findCaseObject(object $objectMapper, string $caseId): ?object {
 		// MagicMapper has no findByUuid(); calling it raised a fatal Error that
-		// the \Throwable catch in resolveCaseObject() swallowed on EVERY invocation, so no Awb
+		// the \Throwable catch in resolveCaseObject() swallowed on EVERY invocation, so no
 		// legal hold was ever placed. RBAC and multitenancy are disabled because
 		// this runs inside an event handler where there is no session user or
 		// active organisation to filter by — an organisation-scoped read would
@@ -398,43 +356,47 @@ class ObjectionLegalHoldListener implements IEventListener {
 	}//end resolveOr()
 
 	/**
-	 * Resolve the case UUID a proceeding object relates to.
+	 * Resolve the case UUID a proceeding record relates to.
 	 *
-	 * `objection`/`appealDecision` carry the case directly; `bezwaarDecision`
-	 * links to its `bezwaar` (objection), whose `case` is resolved via the
-	 * object mapper.
+	 * Most records name their case in `case`; a closing record listed in
+	 * {@see HeldCaseRecords::CASE_VIA_PROCEEDING} names its proceeding instead,
+	 * whose `case` is read through the object mapper. Reading only the older key
+	 * once left every decided proceeding holding its case (found live 29 Nov 2026).
 	 *
-	 * @param string $schemaSlug The proceeding schema slug.
-	 * @param array<string, mixed> $payload The proceeding object payload.
+	 * @param string $schemaSlug The record's schema slug.
+	 * @param array<string, mixed> $payload The record payload.
 	 *
 	 * @return string The case UUID, or '' when it cannot be resolved.
 	 */
 	private function resolveCaseId(string $schemaSlug, array $payload): string {
-		if ($schemaSlug === 'bezwaarDecision') {
-			// The decision names its proceeding in `bezwaar` (the schema's
-			// required `$ref` to objectionProceeding). Only `objectionProceeding`
-			// was read, which no decision carries, so a decided objection never
-			// released its hold and the case could never be removed (found live
-			// 29 Nov 2026). The old key stays as a fallback.
-			$objectionId = (string)($payload['bezwaar'] ?? $payload['objectionProceeding'] ?? '');
-			if ($objectionId === '') {
-				return '';
-			}
-
-			return $this->caseIdOfObjection(objectionId: $objectionId);
+		$links = (HeldCaseRecords::CASE_VIA_PROCEEDING[$schemaSlug] ?? null);
+		if ($links === null) {
+			return (string)($payload['case'] ?? '');
 		}
 
-		return (string)($payload['case'] ?? '');
+		$proceedingId = '';
+		foreach ($links as $field) {
+			$proceedingId = (string)($payload[$field] ?? '');
+			if ($proceedingId !== '') {
+				break;
+			}
+		}
+
+		if ($proceedingId === '') {
+			return '';
+		}
+
+		return $this->caseIdOfProceeding(proceedingId: $proceedingId);
 	}//end resolveCaseId()
 
 	/**
-	 * Resolve the case UUID an objection belongs to via the OR object mapper.
+	 * Resolve the case UUID a proceeding belongs to via the OR object mapper.
 	 *
-	 * @param string $objectionId The objection (bezwaar) UUID.
+	 * @param string $proceedingId The proceeding UUID.
 	 *
 	 * @return string The linked case UUID, or '' when unresolvable.
 	 */
-	private function caseIdOfObjection(string $objectionId): string {
+	private function caseIdOfProceeding(string $proceedingId): string {
 		$objectMapper = $this->resolveOr(fqn: self::OBJECT_MAPPER);
 		if ($objectMapper === null) {
 			return '';
@@ -442,39 +404,39 @@ class ObjectionLegalHoldListener implements IEventListener {
 
 		try {
 			// See resolveCaseObject(): findByUuid() does not exist on MagicMapper.
-			$objection = $objectMapper->find(
-				identifier: $objectionId,
+			$proceeding = $objectMapper->find(
+				identifier: $proceedingId,
 				_rbac: false,
 				_multitenancy: false
 			);
 
-			return $this->caseIdIn(objection: $objection);
+			return $this->caseIdIn(proceeding: $proceeding);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'Dossiq legal-hold: could not resolve objection for case linkage',
+				'Dossiq legal-hold: could not resolve proceeding for case linkage',
 				[
 					'app' => AppIdentity::APP_ID,
-					'bezwaarId' => $objectionId,
+					'proceedingId' => $proceedingId,
 					'error' => $e->getMessage(),
 				]
 			);
 			return '';
 		}//end try
-	}//end caseIdOfObjection()
+	}//end caseIdOfProceeding()
 
 	/**
-	 * The case UUID an objection object carries, '' when it carries none.
+	 * The case UUID a proceeding object carries, '' when it carries none.
 	 *
-	 * @param mixed $objection The objection as the object mapper found it.
+	 * @param mixed $proceeding The proceeding as the object mapper found it.
 	 *
-	 * @return string
+	 * @return string The case UUID, or ''.
 	 */
-	private function caseIdIn(mixed $objection): string {
-		if ($objection === null || method_exists($objection, 'getObject') === false) {
+	private function caseIdIn(mixed $proceeding): string {
+		if ($proceeding === null || method_exists($proceeding, 'getObject') === false) {
 			return '';
 		}
 
-		$data = $objection->getObject();
+		$data = $proceeding->getObject();
 		if (is_array($data) === false) {
 			return '';
 		}
@@ -505,7 +467,7 @@ class ObjectionLegalHoldListener implements IEventListener {
 	 * `ObjectEntity::$schema`, written as `(string) $schemaId`), and `@self`
 	 * has no `schemaSlug` key. Reading those keys directly — as this method
 	 * used to — returned an id or an empty string, so the strict `in_array()`
-	 * checks below never matched and no Awb legal hold has ever been placed.
+	 * checks below never matched and no legal hold has ever been placed.
 	 * Resolution goes through the shared {@see ObjectSchemaSlugResolver}.
 	 *
 	 * @param array<string, mixed> $payload Object payload.

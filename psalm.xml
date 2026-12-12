@@ -130,7 +130,7 @@
                 <file name="lib/Listener/CaseTypeParentCycleListener.php"/>
                 <file name="lib/Listener/DeadlineCaseCreatedListener.php"/>
                 <file name="lib/Listener/DecisionConcludedListener.php"/>
-                <file name="lib/Listener/ObjectionLegalHoldListener.php"/>
+                <file name="lib/Listener/CaseLegalHoldListener.php"/>
                 <file name="lib/Listener/TermTimerFiredListener.php"/>
                 <file name="lib/Repair/BackfillInformatieobjectMetadata.php"/>
                 <file name="lib/Repair/CaseFlowSeedDataRepairStep.php"/>

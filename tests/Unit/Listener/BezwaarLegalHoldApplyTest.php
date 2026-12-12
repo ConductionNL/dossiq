@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Listener;
 
-use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
+use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Service\ObjectSchemaSlugResolver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -35,7 +35,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\Dossiq\Listener\ObjectionLegalHoldListener
+ * @covers \OCA\Dossiq\Listener\CaseLegalHoldListener
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
@@ -198,7 +198,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 			$event = new ObjectUpdatedEvent($entity);
 		}
 
-		$listener = new ObjectionLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
+		$listener = new CaseLegalHoldListener(container: $container, slugResolver: $resolver, logger: $logger);
 		$listener->handle(event: $event);
 	}//end created()
 
@@ -271,7 +271,7 @@ class BezwaarLegalHoldApplyTest extends TestCase {
 				'find objection-text false false',
 				'find objection-2 false false',
 				'find objection-boom false false',
-				'warning Dossiq legal-hold: could not resolve objection for case linkage {"app":"dossiq","bezwaarId":"objection-boom","error":"mapper down"}',
+				'warning Dossiq legal-hold: could not resolve proceeding for case linkage {"app":"dossiq","proceedingId":"objection-boom","error":"mapper down"}',
 			],
 			$this->calls
 		);
