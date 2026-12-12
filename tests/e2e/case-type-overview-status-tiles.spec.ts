@@ -85,7 +85,7 @@ test.describe('The Overview draws the statuses as coloured tiles', () => {
 		await api.dispose()
 	})
 
-	// @e2e case-types::a-permit-case-type
+	// @e2e case-types::overview-status-tiles-mark-start-and-end
 	test('the intake tile ends in Start, the last two in End, each in its status colour', async ({ page }) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
