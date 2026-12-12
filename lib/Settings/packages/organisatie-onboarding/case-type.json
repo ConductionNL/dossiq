@@ -2,12 +2,18 @@
   "caseType": {
     "id": "20a2df1a-202e-5e1f-a716-16fcb279025f",
     "identifier": "organisatie-onboarding",
-    "title": "Onboarding organisatie",
+    "title": {
+      "nl": "Onboarding organisatie",
+      "en": "Organisation onboarding"
+    },
     "shortName": "Onboarding",
     "category": "Onboarding",
     "colour": "blue",
     "icon": "OfficeBuildingOutline",
-    "description": "Een organisatie sluit aan op de gedeelde werkplek: aanvraag, intake, inrichten, oplevering en akkoord.",
+    "description": {
+      "nl": "Een organisatie sluit aan op de gedeelde werkplek: aanvraag, intake, inrichten, oplevering en akkoord.",
+      "en": "An organisation joins the shared workplace: request, intake, set-up, delivery and approval."
+    },
     "purpose": "De organisatie werkt binnen de norm op een ingerichte werkplek.",
     "trigger": "Een aanvraag van een organisatie voor een gedeelde werkplek.",
     "subject": "Aansluiting van een organisatie",
@@ -137,8 +143,14 @@
     {
       "id": "2dfc2e73-0342-5824-a26b-db9ae2b151d7",
       "phase": "Aanvraag",
-      "name": "Aanvraag ontvangen",
-      "description": "De aanvraag van de organisatie is binnen.",
+      "name": {
+        "nl": "Aanvraag ontvangen",
+        "en": "Request received"
+      },
+      "description": {
+        "nl": "De aanvraag van de organisatie is binnen.",
+        "en": "The organisation's request has come in."
+      },
       "order": 1,
       "isFinal": false,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
@@ -148,8 +160,14 @@
     {
       "id": "c10125fd-52c4-526e-9bd2-40859fcd9d8a",
       "phase": "Intake",
-      "name": "In behandeling",
-      "description": "Intakegesprek met de organisatie: contactpersoon, aantallen, verwerkersovereenkomst, domein, identiteit en planning.",
+      "name": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "description": {
+        "nl": "Intakegesprek met de organisatie: contactpersoon, aantallen, verwerkersovereenkomst, domein, identiteit en planning.",
+        "en": "Intake meeting with the organisation: contact person, numbers, data processing agreement, domain, identity and planning."
+      },
       "order": 2,
       "isFinal": false,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
@@ -159,8 +177,14 @@
     {
       "id": "a53de3e3-15ea-51fa-ba8c-7f5f8c5a1844",
       "phase": "Inrichten tenant",
-      "name": "In uitvoering",
-      "description": "De werkplekken, de identiteitskoppeling en de chatruimte worden ingericht.",
+      "name": {
+        "nl": "In uitvoering",
+        "en": "Being set up"
+      },
+      "description": {
+        "nl": "De werkplekken, de identiteitskoppeling en de chatruimte worden ingericht.",
+        "en": "The workplaces, the identity link and the chat room are set up."
+      },
       "order": 3,
       "isFinal": false,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
@@ -170,8 +194,14 @@
     {
       "id": "1a74a11b-20e9-5f47-98bb-4c797e16b5c9",
       "phase": "Oplevering",
-      "name": "Ter goedkeuring",
-      "description": "De omgeving is opgeleverd en wacht op het akkoord van de organisatie.",
+      "name": {
+        "nl": "Ter goedkeuring",
+        "en": "Awaiting approval"
+      },
+      "description": {
+        "nl": "De omgeving is opgeleverd en wacht op het akkoord van de organisatie.",
+        "en": "The environment is delivered and awaits the organisation's approval."
+      },
       "order": 4,
       "isFinal": false,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
@@ -181,8 +211,14 @@
     {
       "id": "d869452c-7b01-5de7-b7b9-454cae126e65",
       "phase": "Afgerond",
-      "name": "Afgerond",
-      "description": "De organisatie heeft de omgeving geaccepteerd.",
+      "name": {
+        "nl": "Afgerond",
+        "en": "Completed"
+      },
+      "description": {
+        "nl": "De organisatie heeft de omgeving geaccepteerd.",
+        "en": "The organisation has accepted the environment."
+      },
       "order": 5,
       "isFinal": true,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
@@ -192,8 +228,14 @@
     {
       "id": "c9a60ec7-2ddd-5b88-a690-2c3b884c23de",
       "phase": "Afgebroken",
-      "name": "Beëindigd",
-      "description": "De onboarding is afgebroken.",
+      "name": {
+        "nl": "Beëindigd",
+        "en": "Ended"
+      },
+      "description": {
+        "nl": "De onboarding is afgebroken.",
+        "en": "The onboarding was stopped."
+      },
       "order": 6,
       "isFinal": true,
       "caseType": "20a2df1a-202e-5e1f-a716-16fcb279025f",
