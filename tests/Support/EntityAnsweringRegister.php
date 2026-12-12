@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister's ObjectService as ObjectionAuditTrail sees it.
+ * OpenRegister's ObjectService as RecordEntryTrail sees it.
  *
  * `ObjectService::find()` answers an ObjectEntity, never an array, and the
  * audit mapper takes that entity. This adapter answers one for every row the

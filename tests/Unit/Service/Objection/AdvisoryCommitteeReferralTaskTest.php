@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -145,7 +145,7 @@ class AdvisoryCommitteeReferralTaskTest extends TestCase {
 			settingsService: $settings,
 			logger: $logger,
 			adviceDelegation: $this->createMock(originalClassName: AdviceDelegationService::class),
-			auditTrail: $this->createMock(originalClassName: ObjectionAuditTrail::class),
+			auditTrail: $this->createMock(originalClassName: RecordEntryTrail::class),
 			independence: $this->createMock(originalClassName: PanelIndependenceChecker::class),
 			adviceTasks: $tasks,
 		);

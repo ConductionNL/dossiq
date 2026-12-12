@@ -17,18 +17,19 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
-use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
+use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
+use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
- * @covers \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses   \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses   \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses   \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
 class BezwaarAuditWriteOrUndoTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -52,7 +53,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 			objectUuid: 'session-1',
 			event: 'hearing-scheduled',
 			payload: ['case' => 'case-1'],
-			tag: ObjectionAuditTrail::TAG_SCHEDULED,
+			tag: StatutoryEntryTags::TAG_SCHEDULED,
 		);
 
 		self::assertSame('case-1', $this->store->row('hearingSession', 'session-1')['case']);
@@ -73,7 +74,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 				payload: [],
 			);
 			self::fail('the act must be refused');
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
+		} catch (EntryNotWrittenException $notWritten) {
 			self::assertSame('dossiq.bezwaar.hearing-scheduled', $notWritten->logContext()['action']);
 		}
 
@@ -102,12 +103,12 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 			}
 		};
 
-		$this->expectException(exception: ObjectionEntryNotWrittenException::class);
+		$this->expectException(exception: EntryNotWrittenException::class);
 		try {
 			$this->bezwaarAuditTrail()->recordForNewRecord(objectService: $objects, register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
 		} finally {
 			self::assertSame(
-				['Dossiq bezwaar: the record without an entry could not be deleted', ['object' => 'session-1', 'exception' => 'locked']],
+				['Dossiq: the record without an entry could not be deleted', ['object' => 'session-1', 'exception' => 'locked']],
 				$this->auditErrors[1]
 			);
 		}
@@ -121,7 +122,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 			objectUuid: 'session-1',
 			event: 'hearing-waived',
 			payload: ['reason' => 'afgezien'],
-			tag: ObjectionAuditTrail::TAG_WAIVER,
+			tag: StatutoryEntryTags::TAG_WAIVER,
 			apply: function () use (&$order): string {
 				$order[] = $this->trail->actionsOn('session-1');
 				return 'applied';
@@ -143,13 +144,13 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 				objectUuid: 'session-1',
 				event: 'hearing-waived',
 				payload: [],
-				tag: ObjectionAuditTrail::TAG_WAIVER,
+				tag: StatutoryEntryTags::TAG_WAIVER,
 				apply: static function () use (&$applied): void {
 					$applied = true;
 				},
 			);
 			self::fail('must throw');
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
+		} catch (EntryNotWrittenException $notWritten) {
 			self::assertFalse($applied);
 		}
 
@@ -164,7 +165,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 				objectUuid: 'session-1',
 				event: 'verslag-recorded',
 				payload: ['summary' => 'x'],
-				tag: ObjectionAuditTrail::TAG_VERSLAG,
+				tag: StatutoryEntryTags::TAG_VERSLAG,
 				apply: static function (): void {
 					throw new RuntimeException('save failed');
 				},
@@ -177,7 +178,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 		self::assertSame(['dossiq.bezwaar.verslag-recorded', 'dossiq.bezwaar.verslag-recorded-not-applied'], $this->trail->actionsOn('session-1'));
 		$context = $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.verslag-recorded-not-applied');
 		self::assertSame(['summary' => 'x', 'error' => 'save failed'], $context['payload']);
-		self::assertSame(expected: ObjectionAuditTrail::TAG_VERSLAG, actual: $context['tag']);
+		self::assertSame(expected: StatutoryEntryTags::TAG_VERSLAG, actual: $context['tag']);
 	}//end testAFailedChangeIsRecordedAsNotAppliedAndRethrown()
 
 	public function testARefusalAnswersWhetherItsEntryWasWritten(): void {
@@ -185,7 +186,7 @@ class BezwaarAuditWriteOrUndoTest extends TestCase {
 
 		self::assertTrue($trail->recordRefusal(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'audio-upload-denied', payload: []));
 		self::assertFalse($trail->recordRefusal(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-ghost', event: 'audio-upload-denied', payload: []));
-		self::assertSame('Dossiq bezwaar: entry not written', $this->auditErrors[0][0]);
+		self::assertSame('Dossiq: entry not written', $this->auditErrors[0][0]);
 		self::assertSame('session-ghost', $this->auditErrors[0][1]['object']);
 	}//end testARefusalAnswersWhetherItsEntryWasWritten()
 }//end class

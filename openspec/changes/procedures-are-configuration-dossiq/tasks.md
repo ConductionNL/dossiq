@@ -184,12 +184,15 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
       Legal hold done 12 Dec 2026 (dossiq-c1): `Listener/CaseLegalHoldListener` holds a case while a proceeding
       against it runs; the opening and closing schemas, the status that closes a proceeding, the link from a
       closing record to its proceeding and the hold reasons are `Service/Archival/HeldCaseRecords` (configuration
-      of the objection and appeal procedure), which the subscription filter reads too. Left of C14:
-      `ObjectionAuditTrail` and `ObjectionEntryNotWrittenException`.
+      of the objection and appeal procedure), which the subscription filter reads too.
+      Audit done 12 Dec 2026 (dossiq-c1): `Service/Audit/RecordEntryTrail` (with `RecordEntryTrailInterface`,
+      `EntryNotWrittenException` and `RecordEntryCommand`) writes any procedure's entry onto the record's
+      OpenRegister audit trail; the objection procedure's action prefix `dossiq.bezwaar.` and its Awb / AVG tags
+      are `Service/Audit/StatutoryEntryTags` (configuration). Stored rows are unchanged. C14 is generic.
     - C24 case event from a flow (bezwaar rows, 3): `ObjectionListenerRegistrar` and `ObjectionSubscriptionRegistrar`
       moved from `AppInfo/Registrar/` to `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener` is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
       the two `Dso/` notifiers) are the vth package's, not T10's.
-    Order: C14 next (one PR), then the C13 wording. T10 ticks when C14 is generic and C13 is recorded as the
+    Order: C14 done (dossiq#9703 legal hold, this audit PR), then the C24 and C13 wording. T10 ticks when C14 is generic and C13 is recorded as the
     fallback.
 - [x] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Closed 12 Dec 2026 (dossiq-c1, main 8b01068b): the tick condition holds. `lib/Woo/` is gone, and none of the

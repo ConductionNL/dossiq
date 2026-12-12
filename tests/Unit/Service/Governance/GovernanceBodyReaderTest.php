@@ -38,11 +38,11 @@ use OCA\Dossiq\Tests\Support\FunctionShadow;
  * @covers \OCA\Dossiq\Service\Governance\GovernanceBodyReader
  *
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
 class GovernanceBodyReaderTest extends TestCase {
 	use MakesBezwaarAuditTrail;

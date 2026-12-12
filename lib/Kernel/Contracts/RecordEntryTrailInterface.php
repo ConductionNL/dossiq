@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of ObjectionAuditTrail
+ * Contract of RecordEntryTrail
  *
- * The public surface of ObjectionAuditTrail that other components call, so they depend
+ * The public surface of RecordEntryTrail that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
+use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 
 /**
- * Contract of ObjectionAuditTrail.
+ * Contract of RecordEntryTrail.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,12 +35,7 @@ use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface ObjectionAuditTrailInterface {
-
-	/**
-	 * The action prefix of every bezwaar entry.
-	 */
-	public const ACTION_PREFIX = 'dossiq.bezwaar.';
+interface RecordEntryTrailInterface {
 
 	/**
 	 * Write a prepared context as a row on a record's audit trail.
@@ -57,7 +52,7 @@ interface ObjectionAuditTrailInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
+	 * @throws EntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
