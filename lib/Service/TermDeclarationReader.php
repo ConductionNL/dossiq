@@ -43,6 +43,8 @@ use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeResolverInterface;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Support\SystemOperation;
+use OCP\IUserSession;
 
 /**
  * The term declarations on a case type and on its phases.
@@ -53,18 +55,54 @@ class TermDeclarationReader {
 	use SearchesObjects;
 
 	/**
+	 * The case type rows read in this request, by reader and id.
+	 *
+	 * A case create asks for the same case type's declarations several times
+	 * (the deadline forecast, the term resolution, the binding), so the row is
+	 * read once in a web request. The key carries the signed-in user and
+	 * whether a system operation runs, so a reader never gets a row it could
+	 * not read itself.
+	 * Forgotten when the case type schema is written
+	 * ({@see \OCA\Dossiq\Listener\RequestReadsForgetListener}).
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $caseTypeRows = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService $settingsService Bridge to OpenRegister and the configured schemas.
 	 * @param LanguageMapText $text A translatable title or name as one string.
 	 * @param CaseTypeResolverInterface|null $types The statuses a derived case type inherits from its parent.
+	 * @param IUserSession|null $userSession Who reads, so a kept row is only handed to the same reader.
+	 * @param bool $keepsReads Keep case type rows for the rest of the request; off in a CLI process.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LanguageMapText $text = new LanguageMapText(),
 		private readonly ?CaseTypeResolverInterface $types = null,
+		private readonly ?IUserSession $userSession = null,
+		private readonly bool $keepsReads = PHP_SAPI !== 'cli',
 	) {
 	}//end __construct()
+
+	/**
+	 * Forget the case type rows kept in this request when their schema was written.
+	 *
+	 * @param string $schemaId The written schema's id; empty forgets everything.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function forgetSchema(string $schemaId): void {
+		$schemaId   = trim($schemaId);
+		$configured = (string)$this->settingsService->getConfigValue(key: 'case_type_schema');
+		if ($schemaId === '' || $configured === '' || $configured === $schemaId) {
+			$this->caseTypeRows = [];
+		}
+	}//end forgetSchema()
 
 	/**
 	 * Every term declaration on one case type.
@@ -85,7 +123,7 @@ class TermDeclarationReader {
 	 * @spec openspec/specs/complaint-management/spec.md#requirement-a-case-type-can-pick-a-second-statutory-term-req-cmp-ct-03
 	 */
 	public function forCaseType(string $caseTypeId): array {
-		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId);
+		$row = $this->caseTypeRow(caseTypeId: $caseTypeId);
 
 		return [
 			'leadTimeDays' => $this->days(value: ($row['processingDeadline'] ?? null)),
@@ -393,6 +431,47 @@ class TermDeclarationReader {
 	private function flag(mixed $value): bool {
 		return in_array($value, [true, 1, '1', 'true'], true);
 	}//end flag()
+
+	/**
+	 * One case type row, read once per reader in this request.
+	 *
+	 * A refused read is not kept: it throws, as {@see findRow()} does. A miss
+	 * is not kept either, and a CLI process keeps nothing.
+	 *
+	 * @param string $caseTypeId The case type UUID.
+	 *
+	 * @return array<string, mixed> The row, empty when unresolvable.
+	 */
+	private function caseTypeRow(string $caseTypeId): array {
+		$key = $this->readerKey().'|'.$caseTypeId;
+		if (array_key_exists($key, $this->caseTypeRows) === true) {
+			return $this->caseTypeRows[$key];
+		}
+
+		$row = $this->findRow(schemaKey: 'case_type_schema', id: $caseTypeId);
+		// A CLI process (cron, occ) runs for minutes and sees other processes'
+		// writes, and a miss may be created later in the same run: neither is kept.
+		if ($row !== [] && $this->keepsReads === true) {
+			$this->caseTypeRows[$key] = $row;
+		}
+
+		return $row;
+	}//end caseTypeRow()
+
+	/**
+	 * Who reads: the signed-in user and whether a system operation runs.
+	 *
+	 * @return string The reader's key.
+	 */
+	private function readerKey(): string {
+		$uid = (string)($this->userSession?->getUser()?->getUID() ?? '');
+		$system = '0';
+		if ((new SystemOperation())->isActive() === true) {
+			$system = '1';
+		}
+
+		return $uid.'|'.$system;
+	}//end readerKey()
 
 	/**
 	 * Read one row of a configured schema by id.

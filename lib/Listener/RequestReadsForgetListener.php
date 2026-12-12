@@ -32,6 +32,8 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTypeStoreInterface;
 use OCA\Dossiq\Kernel\Contracts\StatusTypeLookupInterface;
+use OCA\Dossiq\Service\Term\TermDefinitions;
+use OCA\Dossiq\Service\TermDeclarationReader;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -58,10 +60,14 @@ class RequestReadsForgetListener implements IEventListener {
 	 *
 	 * @param CaseTypeStoreInterface     $store       The case type store.
 	 * @param StatusTypeLookupInterface $statusTypes The status type reads.
+	 * @param TermDefinitions|null     $definitions  The term definitions read in this request.
+	 * @param TermDeclarationReader|null $declarations The case type declarations read in this request.
 	 */
 	public function __construct(
 		private readonly CaseTypeStoreInterface $store,
 		private readonly StatusTypeLookupInterface $statusTypes,
+		private readonly ?TermDefinitions $definitions = null,
+		private readonly ?TermDeclarationReader $declarations = null,
 	) {
 	}//end __construct()
 
@@ -100,12 +106,16 @@ class RequestReadsForgetListener implements IEventListener {
 		if ($schemas === []) {
 			$this->store->forget();
 			$this->statusTypes->forget();
+			$this->definitions?->forgetSchema(schemaId: '');
+			$this->declarations?->forgetSchema(schemaId: '');
 			return;
 		}
 
 		foreach ($schemas as $schemaId) {
 			$this->store->forgetSchema(schemaId: $schemaId);
 			$this->statusTypes->forgetSchema(schemaId: $schemaId);
+			$this->definitions?->forgetSchema(schemaId: $schemaId);
+			$this->declarations?->forgetSchema(schemaId: $schemaId);
 		}
 	}//end forgetWritten()
 
