@@ -107,4 +107,26 @@ class ComplaintCaseRowsTest extends TestCase {
 			actual: $dispositions
 		);
 	}//end testAClosedCaseCarriesItsLatestVerdict()
+
+	/**
+	 * A property answered with a list reads as no value, not as "Array".
+	 *
+	 * @return void
+	 */
+	public function testAListValuedPropertyReadsAsNone(): void {
+		$rows = (new ComplaintCaseRows())->complaints(
+			cases: [
+				[
+					'id' => 'c1',
+					'properties' => [
+						['name' => 'klachtCategorie', 'value' => ['Wachttijd balie', 'Bejegening']],
+						['name' => 'afdeling', 'value' => 'Publiekszaken'],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(expected: '', actual: $rows[0]['category']);
+		$this->assertSame(expected: 'Publiekszaken', actual: $rows[0]['involvedDepartment']);
+	}//end testAListValuedPropertyReadsAsNone()
 }//end class
