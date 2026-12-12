@@ -182,4 +182,33 @@ class StoppingRuleMetTest extends TestCase {
 		$this->expectException(RefusedException::class);
 		$met->record(caseId: 'case-x', rule: self::RULE, sample: self::sample(lowerBound: 0.8892, estimate: 0.9615), userId: 'reviewer-a');
 	}//end testAnEntryTheAuditTrailRefusesIsARefusal()
+
+	/**
+	 * Without the audit trail (OpenRegister's mapper absent) the met rule cannot be recorded:
+	 * the recorder refuses before it reads the case, and writes no timeline entry.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheAuditTrailTheRuleIsNotRecorded(): void {
+		$timeline = $this->createMock(CaseTimeline::class);
+		$timeline->expects($this->never())->method('record');
+		$objects = $this->createMock(InMemoryRegister::class);
+		$objects->expects($this->never())->method('find');
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getOpenRegisterClass')->willReturn(null);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? $default)
+		);
+		$met = new StoppingRuleMet(settingsService: $settings, timeline: $timeline, logger: $this->createMock(LoggerInterface::class));
+
+		try {
+			$met->record(caseId: 'case-x', rule: self::RULE, sample: self::sample(lowerBound: 0.8892, estimate: 0.9615), userId: 'reviewer-a');
+			$this->fail('a rule that cannot be recorded was answered as recorded');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: 'review-stopping-rule-met-not-recorded', actual: $refused->getRule());
+			$this->assertNull($refused->getPrevious());
+		}
+	}//end testWithoutTheAuditTrailTheRuleIsNotRecorded()
 }//end class
