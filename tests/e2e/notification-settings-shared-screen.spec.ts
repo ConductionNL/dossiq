@@ -233,4 +233,28 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		expect(after?.channels).toEqual(before?.channels)
 		expect(after?.source).toBe(before?.source)
 	})
+
+	// @e2e case-management::a-layer-nobody-answered-for
+	test('a value the handler set over a default nobody reported does not show the effective value as that default', async ({
+		page,
+	}) => {
+		// GIVEN the platform says the handler's own override decided, and sends
+		// no record of the layers underneath.
+		await stageAnswer(page, (entry) => isCaseAssigned(entry)
+			? { ...entry, enabled: true, channels: [IN_APP], source: 'user-override', layers: [] }
+			: entry)
+
+		await page.goto(PERSONAL_SETTINGS)
+		const target = cell(page, CASE_ASSIGNED)
+		await expect(target).toBeVisible({ timeout: 30_000 })
+
+		// The value is the handler's own, and on.
+		await expect(target).toHaveAttribute('data-level', 'personal')
+		await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+		await expect(target.getByTestId('cn-nm-toggle')).toBeChecked()
+		// THEN the shipped default underneath is not made up from that value:
+		// "Default: on" would be the effective value copied onto a layer the
+		// platform never answered for.
+		await expect(target.getByTestId('cn-nm-underneath')).not.toHaveText('Default: on')
+	})
 })
