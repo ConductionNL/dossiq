@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ObjectionAuditTrail writes each Awb entry onto OpenRegister's trail of its record.
+ * RecordEntryTrail writes each Awb entry onto OpenRegister's trail of its record.
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service\Objection
@@ -20,20 +20,21 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Objection;
+namespace OCA\Dossiq\Tests\Unit\Service\Audit;
 
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
-use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
+use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
+use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @covers \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @covers \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
  */
-class ObjectionAuditTrailTest extends TestCase {
+class RecordEntryTrailTest extends TestCase {
 	use MakesBezwaarAuditTrail;
 
 	protected function setUp(): void {
@@ -54,7 +55,7 @@ class ObjectionAuditTrailTest extends TestCase {
 			objectUuid: 'session-1',
 			event: 'hearing-scheduled',
 			payload: ['case' => 'case-1'],
-			tag: ObjectionAuditTrail::TAG_SCHEDULED,
+			tag: StatutoryEntryTags::TAG_SCHEDULED,
 		);
 
 		$this->assertSame(['dossiq.bezwaar.hearing-scheduled'], $this->trail->actionsOn('session-1'));
@@ -76,7 +77,7 @@ class ObjectionAuditTrailTest extends TestCase {
 			objectUuid: 'session-1',
 			event: 'hearing-waived',
 			payload: [],
-			tag: ObjectionAuditTrail::TAG_WAIVER
+			tag: StatutoryEntryTags::TAG_WAIVER
 		);
 		$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'panel-member-added', payload: []);
 
@@ -115,7 +116,7 @@ class ObjectionAuditTrailTest extends TestCase {
 			objectUuid: 'session-1',
 			event: 'verslag-recorded',
 			payload: ['actor' => 'someone-else'],
-			tag: ObjectionAuditTrail::TAG_VERSLAG,
+			tag: StatutoryEntryTags::TAG_VERSLAG,
 		);
 		$this->bezwaarAuditTrail(uid: null)->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-waived', payload: []);
 
@@ -137,7 +138,7 @@ class ObjectionAuditTrailTest extends TestCase {
 			try {
 				$trail->record(register: 'dossiq', schema: 'hearingSession', objectUuid: $uuid, event: 'hearing-scheduled', payload: []);
 				$this->fail($label.': record() must throw');
-			} catch (ObjectionEntryNotWrittenException $notWritten) {
+			} catch (EntryNotWrittenException $notWritten) {
 				$this->assertInstanceOf(RuntimeException::class, $notWritten);
 				$this->assertSame('dossiq.bezwaar.hearing-scheduled', $notWritten->logContext()['action']);
 			}
@@ -146,7 +147,7 @@ class ObjectionAuditTrailTest extends TestCase {
 		$this->assertSame([], $this->trail->rows, 'a refused write must leave no row');
 
 		$this->trail->failsAll = true;
-		$this->expectException(exception: ObjectionEntryNotWrittenException::class);
+		$this->expectException(exception: EntryNotWrittenException::class);
 		$this->bezwaarAuditTrail()->record(register: 'dossiq', schema: 'hearingSession', objectUuid: 'session-1', event: 'hearing-scheduled', payload: []);
 	}
 }

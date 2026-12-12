@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ObjectionAuditTrail::recordThenApply() golden tests.
+ * RecordEntryTrail::recordThenApply() golden tests.
  *
  * Pins the real writer's entry-first rule: the entry is written before the
  * change, a failed entry stops the change and is logged, a failed change gets
@@ -25,17 +25,18 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
-use OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
+use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
+use OCA\Dossiq\Service\Audit\EntryNotWrittenException;
 use OCA\Dossiq\Tests\Support\MakesBezwaarAuditTrail;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @covers \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  */
 class BezwaarRecordThenApplyGoldenTest extends TestCase {
 	use MakesBezwaarAuditTrail;
@@ -64,7 +65,7 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 			'session-1',
 			'hearing-held',
 			['case' => 'case-1'],
-			ObjectionAuditTrail::TAG_SCHEDULED,
+			StatutoryEntryTags::TAG_SCHEDULED,
 			function () use (&$seenAtApply): string {
 				$seenAtApply = $this->trail->actionsOn('session-1');
 				return 'applied';
@@ -76,7 +77,7 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 		$this->assertSame(['dossiq.bezwaar.hearing-held'], $this->trail->actionsOn('session-1'));
 		$context = $this->rowContext(uuid: 'session-1', action: 'dossiq.bezwaar.hearing-held');
 		$this->assertSame(['case' => 'case-1'], $context['payload']);
-		$this->assertSame(expected: ObjectionAuditTrail::TAG_SCHEDULED, actual: $context['tag']);
+		$this->assertSame(expected: StatutoryEntryTags::TAG_SCHEDULED, actual: $context['tag']);
 		$this->assertSame([], $this->auditErrors);
 	}//end testTheEntryComesFirstAndTheChangesAnswerIsReturned()
 
@@ -92,14 +93,14 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 				$applied = true;
 			});
 			$this->fail('A failed entry must be raised.');
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
+		} catch (EntryNotWrittenException $notWritten) {
 			$this->assertSame('dossiq.bezwaar.hearing-held', $notWritten->logContext()['action']);
 		}
 
 		$this->assertFalse($applied);
 		$this->assertSame([], $this->trail->rows);
 		$this->assertCount(1, $this->auditErrors);
-		$this->assertSame('Dossiq bezwaar: entry not written, so the change it records is not made', $this->auditErrors[0][0]);
+		$this->assertSame('Dossiq: entry not written, so the change it records is not made', $this->auditErrors[0][0]);
 	}//end testAFailedEntryStopsTheChange()
 
 	/**
@@ -144,7 +145,7 @@ class BezwaarRecordThenApplyGoldenTest extends TestCase {
 
 		$this->assertSame(['dossiq.bezwaar.hearing-held'], $this->trail->actionsOn('session-1'));
 		$this->assertCount(1, $this->auditErrors);
-		$this->assertSame('Dossiq bezwaar: entry not written', $this->auditErrors[0][0]);
+		$this->assertSame('Dossiq: entry not written', $this->auditErrors[0][0]);
 		$this->assertSame('dossiq.bezwaar.hearing-held-not-applied', $this->auditErrors[0][1]['action']);
 	}//end testAnUnwrittenNotAppliedEntryIsLogged()
 }//end class

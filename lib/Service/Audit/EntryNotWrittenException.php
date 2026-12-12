@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Dossiq Bezwaar Entry Not Written Exception.
+ * Dossiq Entry Not Written Exception.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Objection
+ * @package  OCA\Dossiq\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,21 +20,21 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Objection;
+namespace OCA\Dossiq\Service\Audit;
 
 use RuntimeException;
 use Throwable;
 
 /**
- * A bezwaar entry could not be written to OpenRegister's audit trail.
+ * A statutory entry could not be written to OpenRegister's audit trail.
  *
  * It carries the entry it could not write, so whoever catches it can log the
- * full entry at error level: an Awb record that is lost must at least leave
+ * full entry at error level: a statutory record that is lost must at least leave
  * its content in the log.
  *
  * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
  */
-class ObjectionEntryNotWrittenException extends RuntimeException {
+class EntryNotWrittenException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *

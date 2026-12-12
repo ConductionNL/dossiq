@@ -45,6 +45,8 @@ use OCA\Dossiq\Service\Advice\AdviceTaskStore;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
 use OCA\Dossiq\Service\Advice\AdviceTransitionWriter;
 use OCA\Dossiq\Service\AdviceDelegationService;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
+use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Service\SettingsService;
@@ -115,7 +117,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 * @param SettingsService $settingsService Schema/register bridge
 	 * @param LoggerInterface $logger Logger
 	 * @param AdviceDelegationService $adviceDelegation Advice delegation to decidesk (ADR-019)
-	 * @param ObjectionAuditTrail $auditTrail Writes each entry onto OpenRegister's audit trail
+	 * @param RecordEntryTrail $auditTrail Writes each entry onto OpenRegister's audit trail
 	 * @param PanelIndependenceChecker $independence Awb Art. 7:13 lid 3 panel check
 	 * @param GovernanceBodyReader|null $governanceBodies Reads the committee back from decidiq, falling back locally
 	 * @param InternalWriteMarker $internalWrites Marks the transition's own save for DeliberationStartGuard
@@ -125,7 +127,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
 		AdviceDelegationService $adviceDelegation,
-		private readonly ObjectionAuditTrail $auditTrail,
+		private readonly RecordEntryTrail $auditTrail,
 		PanelIndependenceChecker $independence,
 		private readonly ?GovernanceBodyReader $governanceBodies = null,
 		InternalWriteMarker $internalWrites = new InternalWriteMarker(),
@@ -667,7 +669,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException A ObjectionEntryNotWrittenException when the entry could not be written; the caller logs it with the entry.
+	 * @throws RuntimeException A EntryNotWrittenException when the entry could not be written; the caller logs it with the entry.
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-24-case-management/tasks.md
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
@@ -703,7 +705,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException A ObjectionEntryNotWrittenException when the entry could not be written.
+	 * @throws RuntimeException A EntryNotWrittenException when the entry could not be written.
 	 */
 	private function recordDeviationEntry(array $store, array $entry): void {
 		$this->auditTrail->record(
@@ -715,7 +717,7 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 				'decision' => $entry['decision'],
 				'motivatie' => $entry['motivatie'],
 			],
-			tag: ObjectionAuditTrail::TAG_BAC_REFERRAL,
+			tag: StatutoryEntryTags::TAG_BAC_REFERRAL,
 		);
 	}//end recordDeviationEntry()
 

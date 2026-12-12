@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Dossiq ObjectionEntryCommand.
+ * Dossiq RecordEntryCommand.
  *
- * One Awb / AVG entry an act on a bezwaar record writes: the record it is
+ * One statutory entry an act on a record writes: the record it is
  * about (register, schema, uuid), the event, its payload and its tag.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Objection
+ * @package  OCA\Dossiq\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,17 +25,17 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Objection;
+namespace OCA\Dossiq\Service\Audit;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
- * The entry ObjectionAuditTrail writes for one act.
+ * The entry RecordEntryTrail writes for one act.
  *
  * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
  */
-final class ObjectionEntryCommand {
+final class RecordEntryCommand {
 
 	/**
 	 * Constructor.
@@ -43,9 +43,9 @@ final class ObjectionEntryCommand {
 	 * @param string               $register   The register the record lives in.
 	 * @param string               $schema     The record's schema.
 	 * @param string               $objectUuid The record's uuid.
-	 * @param string               $event      Event slug; the action is `dossiq.bezwaar.<event>`.
+	 * @param string               $event      Event slug; the action is StatutoryEntryTags::ACTION_PREFIX followed by it.
 	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Awb / AVG tag, or '' for an untagged entry.
+	 * @param string               $tag        Statutory tag, or '' for an untagged entry.
 	 *
 	 * @return void
 	 */

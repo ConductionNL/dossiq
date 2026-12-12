@@ -29,7 +29,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 use DateTimeImmutable;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\SettingsService;
@@ -178,7 +178,7 @@ class AdvisoryCommitteeServiceGoldenTest extends TestCase {
 		);
 		$delegation = $this->double(AdviceDelegationService::class, ['raiseAdviceDecision' => ($world['raise'] ?? 'decision-1')]);
 		$audit = $this->double(
-			ObjectionAuditTrail::class,
+			RecordEntryTrail::class,
 			($world['audit'] ?? []) + [
 				'recordForNewRecord' => null,
 				'record' => null,

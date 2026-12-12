@@ -66,8 +66,8 @@ interface ConcludedObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\CaseObjectReference
  * @uses \OCA\Dossiq\Service\Support\FlowDecisionSubject
  * @uses \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
- * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses \OCA\Dossiq\Service\DecisionDocument\ConcludedDecisionRecord
  * @uses \OCA\Dossiq\Service\Flow\WaitingRunResumer
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
@@ -736,7 +736,7 @@ class DecisionConcludedListenerTest extends TestCase {
 	/**
 	 * A deviating decision writes an Awb art. 7:13 row on the advice request (REQ-BAT-001).
 	 *
-	 * Through the listener, on the real AdvisoryCommitteeService and ObjectionAuditTrail.
+	 * Through the listener, on the real AdvisoryCommitteeService and RecordEntryTrail.
 	 *
 	 * @return void
 	 */

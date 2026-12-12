@@ -1,18 +1,18 @@
 <?php
 
 /**
- * Dossiq Bezwaar Audit Trail.
+ * Dossiq Record Entry Trail.
  *
- * The single writer of the bezwaar procedure's Awb and AVG entries. Every
- * entry is one row on OpenRegister's hash-chained audit trail of the record
- * it describes, a `hearingSession` or a `bacAdviceRequest`, written through
- * `AuditTrailMapper::recordObjectEvent()`. It used to be appended to an
- * `auditTrail` array on that same record, which anyone who could write the
- * record could edit, and which was not part of the hash chain (gate 23 rule 2).
+ * The single writer of a procedure's statutory entries. Every entry is one
+ * row on OpenRegister's hash-chained audit trail of the record it describes
+ * (for the objection procedure a `hearingSession` or a `bacAdviceRequest`),
+ * written through `AuditTrailMapper::recordObjectEvent()`. Entries used to be
+ * appended to an `auditTrail` array on that same record, which anyone who
+ * could write the record could edit, and which was not part of the hash chain
+ * (gate 23 rule 2).
  *
- * This class also owns the canonical Awb / AVG tag vocabulary (REQ-BH-8).
- * Every downstream consumer reads these exact values, so they are declared
- * once here and re-exported from HearingService for backwards compatibility.
+ * The writer is generic; the objection procedure's action prefix and Awb / AVG
+ * tags are configuration in StatutoryEntryTags.
  *
  * Entry shape, the row's context: an untagged entry is
  * `{event, actor, at, payload}`; a tagged entry is
@@ -21,7 +21,7 @@
  * IUserSession, never from the caller, and is `system` without a session.
  *
  * @category Service
- * @package  OCA\Dossiq\Service\Objection
+ * @package  OCA\Dossiq\Service\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -39,9 +39,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service\Objection;
+namespace OCA\Dossiq\Service\Audit;
 
-use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\RecordEntryTrailInterface;
 use OCA\Dossiq\Service\Support\ObjectAuditEvents;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\App\IAppManager;
@@ -52,51 +52,18 @@ use Throwable;
 use Override;
 
 /**
- * Writes bezwaar entries onto OpenRegister's audit trail of their record.
+ * Writes a procedure's entries onto OpenRegister's audit trail of their record.
  *
  * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
  */
-class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
+class RecordEntryTrail implements RecordEntryTrailInterface {
 
-	/**
-	 * Awb art. 7:2 — hearing scheduled / invitation sent.
-	 */
-	public const TAG_SCHEDULED = 'awb-art-7:2';
 
-	/**
-	 * Awb art. 7:2 — invitation dispatched to an invitee.
-	 */
-	public const TAG_INVITATION_SENT = 'awb-art-7:2';
 
-	/**
-	 * Awb art. 7:3 — bezwaarmaker waived the hoorrecht.
-	 */
-	public const TAG_WAIVER = 'awb-art-7:3';
 
-	/**
-	 * Awb art. 7:4 — inspection of the file (inzage).
-	 */
-	public const TAG_INSPECTION = 'awb-art-7:4';
 
-	/**
-	 * Awb art. 7:6 — a confidential document was withheld.
-	 */
-	public const TAG_CONFIDENTIAL_WITHELD = 'awb-art-7:6';
 
-	/**
-	 * Awb art. 7:7 — verslaglegging (minutes / attendance record).
-	 */
-	public const TAG_VERSLAG = 'awb-art-7:7';
 
-	/**
-	 * Awb art. 7:13 — referral to the bezwaaradviescommissie.
-	 */
-	public const TAG_BAC_REFERRAL = 'awb-art-7:13';
-
-	/**
-	 * AVG art. 6 — consent basis for an audio recording.
-	 */
-	public const TAG_RECORDING_CONSENT = 'avg-art-6';
 
 	/**
 	 * Constructor.
@@ -121,7 +88,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @param string               $event   Event slug.
 	 * @param array<string, mixed> $payload Structured payload.
-	 * @param string               $tag     Awb / AVG tag, or '' for an untagged entry.
+	 * @param string               $tag     Statutory tag, or '' for an untagged entry.
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
@@ -148,13 +115,13 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * @param string               $register   The register the record lives in.
 	 * @param string               $schema     The record's schema.
 	 * @param string               $objectUuid The record's uuid.
-	 * @param string               $event      Event slug; the action is `dossiq.bezwaar.<event>`.
+	 * @param string               $event      Event slug; the action is StatutoryEntryTags::ACTION_PREFIX followed by it.
 	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Awb / AVG tag, or '' for an untagged entry.
+	 * @param string               $tag        Statutory tag, or '' for an untagged entry.
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
+	 * @throws EntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
@@ -170,7 +137,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 			register: $register,
 			schema: $schema,
 			objectUuid: $objectUuid,
-			action: self::ACTION_PREFIX.$event,
+			action: StatutoryEntryTags::ACTION_PREFIX.$event,
 			context: $this->entry(event: $event, payload: $payload, tag: $tag),
 		);
 	}//end record()
@@ -190,7 +157,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
+	 * @throws EntryNotWrittenException When OpenRegister is absent, the record does not resolve, or the write fails.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
@@ -216,17 +183,17 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When OpenRegister is absent.
+	 * @throws EntryNotWrittenException When OpenRegister is absent.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
 	private function assertOpenRegister(array $row): void {
 		if (in_array('openregister', (array)$this->appManager->getInstalledApps(), true) === false) {
-			throw new ObjectionEntryNotWrittenException(
+			throw new EntryNotWrittenException(
 				action: $row['action'],
 				objectUuid: $row['objectUuid'],
 				entry: $row['context'],
-				reason: 'OpenRegister is not available, so the bezwaar entry '.$row['action'].' cannot be written',
+				reason: 'OpenRegister is not available, so the entry '.$row['action'].' cannot be written',
 			);
 		}
 	}//end assertOpenRegister()
@@ -238,7 +205,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @return object The found record.
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the record does not resolve.
+	 * @throws EntryNotWrittenException When the record does not resolve.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
@@ -253,11 +220,11 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 		}
 
 		if (is_object($object) === false) {
-			throw new ObjectionEntryNotWrittenException(
+			throw new EntryNotWrittenException(
 				action: $row['action'],
 				objectUuid: $row['objectUuid'],
 				entry: $row['context'],
-				reason: 'The bezwaar record '.$row['objectUuid'].' could not be resolved for '.$row['action'],
+				reason: 'The record '.$row['objectUuid'].' could not be resolved for '.$row['action'],
 				previous: $cause,
 			);
 		}
@@ -273,7 +240,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the write fails.
+	 * @throws EntryNotWrittenException When the write fails.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 *
@@ -292,11 +259,11 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 					)
 				);
 		} catch (Throwable $e) {
-			throw new ObjectionEntryNotWrittenException(
+			throw new EntryNotWrittenException(
 				action: $action,
 				objectUuid: $row['objectUuid'],
 				entry: $row['context'],
-				reason: 'The bezwaar entry '.$action.' could not be written',
+				reason: 'The entry '.$action.' could not be written',
 				previous: $e,
 			);
 		}
@@ -315,11 +282,11 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * @param string               $objectUuid    The record just created.
 	 * @param string               $event         Event slug.
 	 * @param array<string, mixed> $payload       Structured payload.
-	 * @param string               $tag           Awb / AVG tag, or ''.
+	 * @param string               $tag           Statutory tag, or ''.
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written; the record is deleted first.
+	 * @throws EntryNotWrittenException When the entry could not be written; the record is deleted first.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
 	 */
@@ -332,7 +299,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 		array $payload,
 		string $tag = '',
 	): void {
-		$command = new ObjectionEntryCommand(
+		$command = new RecordEntryCommand(
 			register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag
 		);
 
@@ -343,27 +310,27 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * Write the entry of a record just created; on a failed entry delete the record and raise.
 	 *
 	 * @param object              $objectService OpenRegister's ObjectService, the one the record was saved through.
-	 * @param ObjectionEntryCommand $command       The entry of the record just created.
+	 * @param RecordEntryCommand $command       The entry of the record just created.
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written; the record is deleted first.
+	 * @throws EntryNotWrittenException When the entry could not be written; the record is deleted first.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
-	private function recordOrDelete(object $objectService, ObjectionEntryCommand $command): void {
+	private function recordOrDelete(object $objectService, RecordEntryCommand $command): void {
 		try {
 			$this->recordCommand(command: $command);
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
+		} catch (EntryNotWrittenException $notWritten) {
 			$this->logger->error(
-				'Dossiq bezwaar: entry not written, so the record it describes is deleted and the act refused',
+				'Dossiq: entry not written, so the record it describes is deleted and the act refused',
 				$notWritten->logContext()
 			);
 			try {
 				$objectService->deleteObject($command->recordDeletion());
 			} catch (Throwable $e) {
 				$this->logger->error(
-					'Dossiq bezwaar: the record without an entry could not be deleted',
+					'Dossiq: the record without an entry could not be deleted',
 					['object' => $command->objectUuid, 'exception' => $e->getMessage()]
 				);
 			}
@@ -375,13 +342,13 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	/**
 	 * Write one entry as {@see self::record()} does.
 	 *
-	 * @param ObjectionEntryCommand $command The entry.
+	 * @param RecordEntryCommand $command The entry.
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written.
+	 * @throws EntryNotWrittenException When the entry could not be written.
 	 */
-	private function recordCommand(ObjectionEntryCommand $command): void {
+	private function recordCommand(RecordEntryCommand $command): void {
 		$this->record(
 			register: $command->register,
 			schema: $command->schema,
@@ -405,12 +372,12 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * @param string               $objectUuid The record.
 	 * @param string               $event      Event slug.
 	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Awb / AVG tag, or ''.
+	 * @param string               $tag        Statutory tag, or ''.
 	 * @param callable             $apply      Makes the change; its return value is returned.
 	 *
 	 * @return mixed What $apply returned.
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written; nothing is changed.
+	 * @throws EntryNotWrittenException When the entry could not be written; nothing is changed.
 	 * @throws Throwable The change's own failure, after the not-applied entry.
 	 *
 	 * @spec openspec/specs/bezwaar-awb-audit-trail/spec.md
@@ -424,7 +391,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 		string $tag,
 		callable $apply,
 	): mixed {
-		$command = new ObjectionEntryCommand(
+		$command = new RecordEntryCommand(
 			register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag
 		);
 
@@ -434,15 +401,15 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	/**
 	 * Write the entry first, then make the change, as recordThenApply() describes.
 	 *
-	 * @param ObjectionEntryCommand $command The entry.
+	 * @param RecordEntryCommand $command The entry.
 	 * @param callable            $apply   Makes the change; its return value is returned.
 	 *
 	 * @return mixed What $apply returned.
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written; nothing is changed.
+	 * @throws EntryNotWrittenException When the entry could not be written; nothing is changed.
 	 * @throws Throwable The change's own failure, after the not-applied entry.
 	 */
-	private function applyAfterEntry(ObjectionEntryCommand $command, callable $apply): mixed {
+	private function applyAfterEntry(RecordEntryCommand $command, callable $apply): mixed {
 		$this->recordOrRefuseTheChange(command: $command);
 
 		try {
@@ -457,18 +424,18 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	/**
 	 * Write the entry of a change; a failed entry is logged and refuses the change.
 	 *
-	 * @param ObjectionEntryCommand $command The entry.
+	 * @param RecordEntryCommand $command The entry.
 	 *
 	 * @return void
 	 *
-	 * @throws ObjectionEntryNotWrittenException When the entry could not be written.
+	 * @throws EntryNotWrittenException When the entry could not be written.
 	 */
-	private function recordOrRefuseTheChange(ObjectionEntryCommand $command): void {
+	private function recordOrRefuseTheChange(RecordEntryCommand $command): void {
 		try {
 			$this->recordCommand(command: $command);
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
+		} catch (EntryNotWrittenException $notWritten) {
 			$this->logger->error(
-				'Dossiq bezwaar: entry not written, so the change it records is not made',
+				'Dossiq: entry not written, so the change it records is not made',
 				$notWritten->logContext()
 			);
 
@@ -479,12 +446,12 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	/**
 	 * Record that a change whose entry was written did not happen.
 	 *
-	 * @param ObjectionEntryCommand $command The entry of the change.
+	 * @param RecordEntryCommand $command The entry of the change.
 	 * @param Throwable           $failure Why the change failed.
 	 *
 	 * @return void
 	 */
-	private function recordNotApplied(ObjectionEntryCommand $command, Throwable $failure): void {
+	private function recordNotApplied(RecordEntryCommand $command, Throwable $failure): void {
 		$this->recordRefusal(
 			register: $command->register,
 			schema: $command->schema,
@@ -506,7 +473,7 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	 * @param string               $objectUuid The record.
 	 * @param string               $event      Event slug.
 	 * @param array<string, mixed> $payload    Structured payload.
-	 * @param string               $tag        Awb / AVG tag, or ''.
+	 * @param string               $tag        Statutory tag, or ''.
 	 *
 	 * @return bool Whether the entry was written.
 	 *
@@ -522,8 +489,8 @@ class ObjectionAuditTrail implements ObjectionAuditTrailInterface {
 	): bool {
 		try {
 			$this->record(register: $register, schema: $schema, objectUuid: $objectUuid, event: $event, payload: $payload, tag: $tag);
-		} catch (ObjectionEntryNotWrittenException $notWritten) {
-			$this->logger->error('Dossiq bezwaar: entry not written', $notWritten->logContext());
+		} catch (EntryNotWrittenException $notWritten) {
+			$this->logger->error('Dossiq: entry not written', $notWritten->logContext());
 			return false;
 		}
 

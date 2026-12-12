@@ -60,7 +60,7 @@ use OCA\Dossiq\Kernel\Contracts\BesluitMaterialisationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitMigrationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\BesluitvormingPublishHandlerInterface;
 use OCA\Dossiq\Kernel\Contracts\BewijsstukServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ObjectionAuditTrailInterface;
+use OCA\Dossiq\Kernel\Contracts\RecordEntryTrailInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectionDecisionDelegationInterface;
 use OCA\Dossiq\Kernel\Contracts\BounceActionInterface;
 use OCA\Dossiq\Kernel\Contracts\BoundFormsCheckInterface;
@@ -511,7 +511,7 @@ use OCA\Dossiq\Service\Assistant\HermiqAiFeatureClient;
 use OCA\Dossiq\Service\Assistant\HermiqAssistantClient;
 use OCA\Dossiq\Service\Consultation\MandatoryAdviceRequests;
 use OCA\Dossiq\Service\Objection\AdvisoryCommitteeService;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
 use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Board\CaseChangesFeed;
@@ -907,7 +907,7 @@ final class ContractBindings {
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
 		BewijsstukServiceInterface::class => BewijsstukService::class,
-		ObjectionAuditTrailInterface::class => ObjectionAuditTrail::class,
+		RecordEntryTrailInterface::class => RecordEntryTrail::class,
 		ObjectionDecisionDelegationInterface::class => BezwaarDecisionDelegationService::class,
 		BounceActionInterface::class => BounceAction::class,
 		BoundFormsCheckInterface::class => BoundFormsCheck::class,

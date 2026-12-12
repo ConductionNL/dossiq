@@ -26,7 +26,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Advice;
 
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
-use OCA\Dossiq\Service\Objection\ObjectionAuditTrail;
+use OCA\Dossiq\Service\Audit\RecordEntryTrail;
 use OCA\Dossiq\Service\Objection\PanelIndependenceChecker;
 use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,9 +49,9 @@ class AdviceTransitionGuardsTest extends TestCase {
 	private AdviceDelegationService&MockObject $delegation;
 
 	/**
-	 * @var ObjectionAuditTrail&MockObject
+	 * @var RecordEntryTrail&MockObject
 	 */
-	private ObjectionAuditTrail&MockObject $auditTrail;
+	private RecordEntryTrail&MockObject $auditTrail;
 
 	/**
 	 * @var PanelIndependenceChecker&MockObject
@@ -66,7 +66,7 @@ class AdviceTransitionGuardsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->delegation   = $this->createMock(originalClassName: AdviceDelegationService::class);
-		$this->auditTrail   = $this->createMock(originalClassName: ObjectionAuditTrail::class);
+		$this->auditTrail   = $this->createMock(originalClassName: RecordEntryTrail::class);
 		$this->independence = $this->createMock(originalClassName: PanelIndependenceChecker::class);
 	}//end setUp()
 

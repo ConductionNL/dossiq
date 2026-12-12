@@ -30,12 +30,12 @@ use RuntimeException;
 /**
  * @covers \OCA\Dossiq\Service\Objection\AdvisoryCommitteeService
  *
- * @uses \OCA\Dossiq\Service\Objection\ObjectionAuditTrail
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryNotWrittenException
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryTrail
+ * @uses \OCA\Dossiq\Service\Audit\EntryNotWrittenException
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
  * @uses \OCA\Dossiq\Service\InternalWriteMarker
  * @uses \OCA\Dossiq\Service\Support\ObjectAuditEvents
- * @uses \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @uses \OCA\Dossiq\Service\Audit\RecordEntryCommand
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionGuards
  * @uses \OCA\Dossiq\Service\Advice\AdviceTransitionWriter
  * @uses \OCA\Dossiq\Service\Objection\ReadsPanelMembers

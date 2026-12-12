@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ObjectionEntryCommand Unit Tests
+ * RecordEntryCommand Unit Tests
  *
  * The deletion of the record an entry describes names that record's uuid,
  * register and schema.
@@ -23,17 +23,17 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Objection;
+namespace OCA\Dossiq\Tests\Unit\Service\Audit;
 
-use OCA\Dossiq\Service\Objection\ObjectionEntryCommand;
+use OCA\Dossiq\Service\Audit\RecordEntryCommand;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Unit tests for ObjectionEntryCommand.
+ * Unit tests for RecordEntryCommand.
  *
- * @covers \OCA\Dossiq\Service\Objection\ObjectionEntryCommand
+ * @covers \OCA\Dossiq\Service\Audit\RecordEntryCommand
  */
-final class ObjectionEntryCommandTest extends TestCase {
+final class RecordEntryCommandTest extends TestCase {
 
 	/**
 	 * The deletion names the record's uuid, register and schema.
@@ -41,7 +41,7 @@ final class ObjectionEntryCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRecordDeletionNamesTheRecord(): void {
-		$command = new ObjectionEntryCommand(
+		$command = new RecordEntryCommand(
 			register: 'dossiq',
 			schema: 'hearingSession',
 			objectUuid: 'session-1',
