@@ -356,4 +356,19 @@ class CaseTypeRuleProjectorTest extends TestCase {
 		$this->assertSame([], $plan['flows']);
 		$this->assertSame([], $plan['unprojected']);
 	}//end testRequireDocumentOnAStatusIsAnEntryRequirement()
+
+	/**
+	 * A switched-off rule and a rule that is no row require nothing.
+	 *
+	 * @return void
+	 */
+	public function testADisabledRuleIsNoEntryRequirement(): void {
+		$on = ['id' => 'aan', 'when' => ['event' => 'statusEntered', 'status' => 'status-besluit'], 'actions' => [['action' => 'requireDocument', 'documentType' => 'welstandsadvies']]];
+		$off = ['enabled' => false, 'id' => 'uit'] + $on;
+		$projector = $this->projector(rules: [$on, $off]);
+
+		$requirements = $projector->entryRequirements(caseType: ['id' => 'type-1', 'rules' => ['geen regel', $off, $on]]);
+
+		$this->assertSame(['status-besluit' => [['documentType' => 'welstandsadvies', 'rule' => 'aan']]], $requirements);
+	}//end testADisabledRuleIsNoEntryRequirement()
 }//end class
