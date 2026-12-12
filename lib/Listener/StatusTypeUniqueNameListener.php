@@ -90,24 +90,26 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		$check = new PreSaveCheck(logger: $this->logger);
-		$check->inspectWithPrevious(event: $event, inspect: $this->inspect(...));
+		$check->inspect(event: $event, inspect: $this->inspect(...));
 	}//end handle()
 
 	/**
 	 * Refuse the save when a sibling status already carries its name.
 	 *
-	 * An update that keeps the stored name is left alone, so a reorder or a
-	 * recolour of a status stored before this rule still saves.
+	 * An update that keeps the name its own stored row has is left alone, so a
+	 * reorder or a recolour of a status stored before this rule still saves.
+	 * The stored name is read from the case type's rows, not from the event's
+	 * old object: on some request paths that object already holds the new
+	 * name, which let a rename to a sibling's name through (case-types CT-16e).
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The stoppable event.
-	 * @param ObjectEntity                            $entity   The entity being written.
-	 * @param ObjectEntity|null                       $previous The stored entity it replaces, null on a create.
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The stoppable event.
+	 * @param ObjectEntity                            $entity The entity being written.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity, ?ObjectEntity $previous): void {
+	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
 		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
 		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
@@ -116,12 +118,17 @@ class StatusTypeUniqueNameListener implements IEventListener {
 
 		$caseType = $this->store->referenceId(value: ($payload['caseType'] ?? null));
 		$name = $this->key(value: ($payload['name'] ?? null));
-		if ($caseType === '' || $name === '' || $this->keepsName(previous: $previous, name: $name, caseType: $caseType) === true) {
+		if ($caseType === '' || $name === '') {
 			return;
 		}
 
 		$self = (string)($entity->getUuid() ?? '');
-		foreach ($this->siblings(caseTypeId: $caseType) as $row) {
+		$siblings = $this->siblings(caseTypeId: $caseType);
+		if ($this->keepsName(siblings: $siblings, self: $self, name: $name) === true) {
+			return;
+		}
+
+		foreach ($siblings as $row) {
 			if ($this->store->rowId(row: $row) !== $self && $this->key(value: ($row['name'] ?? null)) === $name) {
 				$this->refuse(event: $event, name: (new LanguageMapText())->textOf(value: $payload['name']));
 				$this->logger->info(
@@ -134,25 +141,28 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	}//end inspect()
 
 	/**
-	 * Whether an update keeps the name and case type the status already had.
+	 * Whether the status's own stored row in this case type already has the name.
 	 *
-	 * @param ObjectEntity|null $previous The stored status, null on a create.
-	 * @param string            $name     The incoming name key.
-	 * @param string            $caseType The incoming case type id.
+	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
+	 * @param string                           $self     The status's id.
+	 * @param string                           $name     The incoming name key.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function keepsName(?ObjectEntity $previous, string $name, string $caseType): bool {
-		if ($previous === null) {
+	private function keepsName(array $siblings, string $self, string $name): bool {
+		if ($self === '') {
 			return false;
 		}
 
-		$stored = (new PreSaveCheck(logger: $this->logger))->read(entity: $previous, check: 'status name check');
-		return $stored !== null
-			&& $this->key(value: ($stored['name'] ?? null)) === $name
-			&& $this->store->referenceId(value: ($stored['caseType'] ?? null)) === $caseType;
+		foreach ($siblings as $row) {
+			if ($this->store->rowId(row: $row) === $self) {
+				return $this->key(value: ($row['name'] ?? null)) === $name;
+			}
+		}
+
+		return false;
 	}//end keepsName()
 
 	/**
