@@ -6272,7 +6272,7 @@
 							"actions": [
 								{
 									"label": "Add me as handler",
-									"declaredAction": "claim-as-handler",
+									"declaredAction": "claim",
 									"successMessage": "You are now handling this case."
 								}
 							]
