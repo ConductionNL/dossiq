@@ -5741,6 +5741,35 @@
 									}
 								},
 								{
+									"widget": {
+										"id": "case-split-origin",
+										"type": "banner",
+										"title": "Split",
+										"_note": "case-management REQ-CM-51 'Both cases name each other': the Related tab of the case a split opened says it came from a split, as case-split-reference does on the original. Decided on the record alone (splitFrom, written by CaseSplitExecutor on the new case); a case never split off another draws nothing.",
+										"content": {
+											"variant": "info",
+											"icon": "CallSplit",
+											"lead": "This case was split off another case.",
+											"text": "The material in it moved here from the original case.",
+											"visibleWhen": {
+												"field": "splitFrom",
+												"op": "notEmpty"
+											},
+											"actions": [
+												{
+													"label": "Open the original case",
+													"route": {
+														"name": "CaseDetail",
+														"params": {
+															"id": "@subject.splitFrom"
+														}
+													}
+												}
+											]
+										}
+									}
+								},
+								{
 									"label": "Related cases",
 									"widget": {
 										"id": "case-related",
