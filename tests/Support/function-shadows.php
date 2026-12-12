@@ -422,6 +422,22 @@ namespace OCA\Dossiq\Support {
 	}//end interface_exists()
 }
 
+namespace OCA\Dossiq\Repair {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
 namespace OCA\Dossiq\Listener\Registrar {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
