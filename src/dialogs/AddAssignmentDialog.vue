@@ -79,7 +79,7 @@
 			<NcButton @click="$emit('close')">
 				{{ t('dossiq', 'Cancel') }}
 			</NcButton>
-			<NcButton type="primary" @click="save">
+			<NcButton variant="primary" @click="save">
 				{{ t('dossiq', 'Add') }}
 			</NcButton>
 		</template>
@@ -154,6 +154,7 @@ export default {
 			if (!payload.validUntil) delete payload.validUntil
 			this.$emit('save', payload)
 		},
+
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		formErrors() {
 			const errs = {}
