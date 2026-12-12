@@ -48,7 +48,9 @@ use OCA\Dossiq\Kernel\Contracts\CaseReceiptDatesInterface;
 use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Service\Support\SearchesObjects;
+use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -75,6 +77,9 @@ class IntakeTermStartListener implements IEventListener {
 	 * @param SettingsServiceInterface          $settingsService Bridge to OpenRegister.
 	 * @param LoggerInterface          $logger          Records a case that went unstamped.
 	 * @param ReceiptClock $clock The receipt dates, the receipt moment and the time factory.
+	 * @param StatutoryDeadlineForecast|null $forecast The end the case's statutory term will have, set
+	 *        on a case being created so the term engine need not save it again to copy the date.
+	 *        Optional: without it the case is created as before and the engine copies the date.
 	 *
 	 * @spec openspec/specs/burger-notifications/spec.md
 	 * @spec openspec/specs/burger-notifications/spec.md
@@ -86,6 +91,7 @@ class IntakeTermStartListener implements IEventListener {
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly ReceiptClock $clock,
+		private readonly ?StatutoryDeadlineForecast $forecast = null,
 	) {
 	}//end __construct()
 
@@ -205,6 +211,31 @@ class IntakeTermStartListener implements IEventListener {
 	}//end receivedPayload()
 
 	/**
+	 * The deadline and the statutory term end a case is created with.
+	 *
+	 * The term binding stores the term right after the case and then copies
+	 * its end onto the case (deadline and statutoryDeadline). A case that
+	 * already carries that end is left alone by the copy, which saves a whole
+	 * second save of every new case. The forecast uses the same resolution
+	 * and the same count and roll as the binding; when the two still differ,
+	 * or the binding finds no term, the copy writes the case exactly as before.
+	 *
+	 * @param array<string, mixed> $case The case as it is about to be stored.
+	 *
+	 * @return array<string, string> The two fields, or nothing when there is no forecast.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	private function forecastDeadline(array $case): array {
+		$deadline = $this->forecast?->forCase(case: $case);
+		if ($deadline === null || $deadline === '') {
+			return [];
+		}
+
+		return ['deadline' => $deadline, CaseDeadlineMirrorInterface::FIELD => $deadline];
+	}//end forecastDeadline()
+
+	/**
 	 * Set the stamp and the dates on a case that is about to be stored.
 	 *
 	 * @param ObjectEntity $entity The case being saved.
@@ -229,6 +260,10 @@ class IntakeTermStartListener implements IEventListener {
 		$changes = $this->changesFor(case: $payload, sentAt: $sentAt);
 		if ($changes === []) {
 			return;
+		}
+
+		if ($sentAt === '') {
+			$changes = array_merge($changes, $this->forecastDeadline(case: array_merge($payload, $changes)));
 		}
 
 		$entity->setObject(array_merge($entity->getObject(), $changes));

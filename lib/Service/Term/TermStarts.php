@@ -139,6 +139,25 @@ final class TermStarts {
 	}//end store()
 
 	/**
+	 * The end of a term that starts here: counted and rolled, as the stored instance carries it.
+	 *
+	 * The one place the end of a new statutory term is worked out, so the
+	 * forecast a case is created with ({@see StatutoryDeadlineForecast}) and
+	 * the instance stored a moment later cannot disagree.
+	 *
+	 * @param TermStart $start The term start.
+	 *
+	 * @return string The end date, `Y-m-d`.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function endDate(TermStart $start): string {
+		return $this->definitions
+			->endDateFor(start: $start->startDate, days: $start->durationDays, definitie: $start->definitie)
+			->format('Y-m-d');
+	}//end endDate()
+
+	/**
 	 * The new instance: its definition, its kind, and its end counted and rolled.
 	 *
 	 * @param TermStart $start The term start.
@@ -152,9 +171,7 @@ final class TermStarts {
 		// sit here, one line below the count, and the two always ran together.
 		// They live together now, on the class that reads what the definition
 		// declares, so no caller can take the count without the roll.
-		$endDate = $this->definitions
-			->endDateFor(start: $start->startDate, days: $start->durationDays, definitie: $start->definitie)
-			->format('Y-m-d');
+		$endDate = $this->endDate(start: $start);
 
 		$instance = [
 			'case' => $start->caseId,

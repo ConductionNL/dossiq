@@ -38,7 +38,7 @@ use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TermResolutionInterface;
 use OCA\Dossiq\Listener\Support\NewCaseTermBinding;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
-use OCA\Dossiq\Service\Support\ReferencedUuid;
+use OCA\Dossiq\Service\Term\StatutoryDeadlineForecast;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -99,19 +99,6 @@ class DeadlineCaseCreatedListener implements IEventListener {
 			intake: $intake,
 		);
 	}//end __construct()
-
-	/**
-	 * The uuid behind a reference, bare or extended.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string The uuid, empty when there is none.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
-	 */
-	private function referenced(mixed $value): string {
-		return (new ReferencedUuid())->inReference(value: $value);
-	}//end referenced()
 
 	/**
 	 * Handle a case-created event.
@@ -238,14 +225,7 @@ class DeadlineCaseCreatedListener implements IEventListener {
 		// for five municipalities with five agreed norms. The resolution is
 		// made here, where the case's own values are in hand, and is recorded
 		// on the instance so a disputed date can be explained a year later.
-		return [
-			'organisation' => $this->referenced(value: ($payload['competentAuthority'] ?? null)),
-			'service' => $this->referenced(value: ($payload['procedureType'] ?? null)),
-			'priority' => $this->referenced(value: ($payload['priority'] ?? null)),
-			'caseTypeId' => $this->referenced(value: ($payload['caseType'] ?? null)),
-			// A definition's `whenCase` reads the case's own fields.
-			'case' => $payload,
-		];
+		return StatutoryDeadlineForecast::contextOf(payload: $payload);
 	}//end termContext()
 
 
