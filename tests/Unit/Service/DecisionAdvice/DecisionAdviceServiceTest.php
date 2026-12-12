@@ -235,6 +235,17 @@ class DecisionAdviceServiceTest extends TestCase {
 		$this->assertSame([], $this->store->saved);
 	}
 
+	public function testATableEvaluationWithoutAnAnswerMeansOpenRegisterIsUnavailable(): void {
+		$this->caseOfTypeNaming(table: 'dossiq.lhs-intervention');
+		$this->tables->method('find')->willReturn(self::TABLE);
+		$this->tables->expects($this->once())->method('evaluate')->willReturn(null);
+
+		[$status, $message] = $this->refusal(fn () => $this->service->recommend(caseId: 'case-1', inputs: ['behaviour' => 'A', 'consequence' => '1'], userId: 'h'));
+
+		$this->assertSame([503, 'OpenRegister is niet beschikbaar'], [$status, $message]);
+		$this->assertSame([], $this->store->saved);
+	}
+
 	public function testAcceptingRecordsTheRecommendationAsTheOutcome(): void {
 		$this->store->rows['advice-1'] = ['id' => 'advice-1', 'case' => 'case-1', 'recommendation' => 'Bestuurlijke sanctie'];
 
