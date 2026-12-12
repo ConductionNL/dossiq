@@ -116,7 +116,6 @@ Guard types:
 A transition's `label` SHALL be either a plain string or a language map keyed by language code, the same shape as the other translatable names. Where a person reads a label (Next step, the bulk status dialog, the workflow editor) it SHALL read in that person's language, falling back to Dutch and then to the first text the map holds. A move SHALL be recorded with the label's source text, because a recorded label names an act that other rules (four-eyes) look up. The packages, templates and example sets dossiq ships SHALL give every transition label in Dutch and in English.
 
 #### Scenario: An English reader sees the English label
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a transition labelled `{"nl": "In behandeling nemen", "en": "Take on"}`
 - **WHEN** a handler whose language is English opens Next step on a case where it applies
@@ -124,7 +123,6 @@ A transition's `label` SHALL be either a plain string or a language map keyed by
 - **AND** after the move the status record SHALL carry "In behandeling nemen"
 
 #### Scenario: The workflow editor edits the label in the reader's language
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a transition labelled `{"nl": "Afwijzen", "en": "Reject"}`
 - **WHEN** an English administrator types "Refuse" in the editor's label field
@@ -165,7 +163,7 @@ The workflow template SHALL include workflow steps for each status phase:
 | Beslissing op bezwaar | Neem beslissing, Stel besluit op, Verstuur besluit met rechtsmiddelenclausule |
 
 #### Scenario: Bezwaar workflow template is seeded after repair
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Bezwaar case type
@@ -198,7 +196,7 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 | Any active | Schikking | Schikking treffen | requiredField: settlement details |
 
 #### Scenario: Beroep workflow template is seeded after repair
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Beroep case type
@@ -235,7 +233,6 @@ Several routes MAY be active on one case type at the same time. That is what a r
 `getActiveDefinitionFor($caseTypeId)` called without a route SHALL return the case type's default route, so every existing caller keeps reading what it read before.
 
 #### Scenario: Existing case keeps its bound version after a new one is published
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** case C bound to workflow version v1
 - **WHEN** v2 is published for the same case type
 - **THEN** `getDefinitionForCase(C.id)` SHALL still return v1 and only newly-created cases SHALL be bound to v2
@@ -265,7 +262,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 `OCA\Dossiq\Repair\MigrateWorkflowDefinitions` SHALL run as a Nextcloud repair step that detects legacy inline workflow definitions on case-type records and lifts them into stand-alone workflow definition entities. The repair step SHALL be idempotent: on a fully-migrated dataset it SHALL be a no-op, and re-running it SHALL NOT duplicate definitions.
 
 #### Scenario: Idempotent re-run
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call with no screen of its own
 - **GIVEN** a dossiq instance where MigrateWorkflowDefinitions has already run
 - **WHEN** `MigrateWorkflowDefinitions::run($output)` runs again
 - **THEN** no new workflow definitions SHALL be created and the output SHALL log the no-op
