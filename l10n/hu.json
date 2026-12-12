@@ -60,6 +60,7 @@
         "In behandeling": "Folyamatban",
         "Betaald": "Kifizetve",
         "Vastgesteld": "Elfogadva",
+        "'Valid until' must be after 'Valid from'": "Az 'Érvényes eddig' dátumnak az 'Érvényes ettől' utáninak kell lennie",
         "Accept": "Elfogadás",
         "Access denied": "Hozzáférés megtagadva",
         "Advies": "Tanács",

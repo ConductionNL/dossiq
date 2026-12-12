@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "«Gyldig til» må være etter «Gyldig fra»",
         "Accept": "Godta",
         "Access denied": "Tilgang nektet",
         "Add": "Legg til",

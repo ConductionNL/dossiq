@@ -59,6 +59,7 @@
         "In behandeling": "W trakcie realizacji",
         "Betaald": "Zapłacono",
         "Vastgesteld": "Przyjęto",
+        "'Valid until' must be after 'Valid from'": "„Ważne do” musi przypadać po „Ważne od”",
         "Accept": "Zaakceptuj",
         "Access denied": "Odmowa dostępu",
         "Assessment": "Ocena",

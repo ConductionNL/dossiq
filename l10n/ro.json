@@ -59,6 +59,7 @@
         "In behandeling": "În curs de soluționare",
         "Betaald": "Plătit",
         "Vastgesteld": "Adoptat",
+        "'Valid until' must be after 'Valid from'": "„Valabil până la” trebuie să fie după „Valabil de la”",
         "Accept": "Acceptați",
         "Access denied": "Acces refuzat",
         "Advies": "Aviz",

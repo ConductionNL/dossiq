@@ -104,6 +104,7 @@ test.describe('REQ-CM-22: a deadline extension is audited', () => {
 	test.setTimeout(240_000)
 
 	// @e2e case-management::cm-22c-deadline-extension-audit-entry
+	// @e2e case-management::cm-02d-update-deadline-manually
 	test('extending the term records who, when, the old and new end date and the reason', async ({ page }) => {
 		const before = await showObject(api, 'case', caseId)
 		const oldEnd = String(before.plannedEndDate ?? '').slice(0, 10)

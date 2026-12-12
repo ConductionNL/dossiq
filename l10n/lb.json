@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "'Gëlteg bis' muss no 'Gëlteg vu' leien",
         "Accept": "Akzeptéieren",
         "Access denied": "Zougang verweigert",
         "Add": "Bäisetzen",

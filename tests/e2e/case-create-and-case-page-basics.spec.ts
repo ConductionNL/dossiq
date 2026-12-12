@@ -287,6 +287,36 @@ test.describe('REQ-CM-19: confidentiality on the case page', () => {
 		return page.getByRole('option')
 	}
 
+	// @e2e case-management::cm-19a-inherit-confidentiality-from-case-type
+	test('a case created without a level takes its case type\'s level', async ({ page }) => {
+		const typeTitle = `${RUN_PREFIX} Vertrouwelijk type`
+		const type = await createObject(api, token, 'caseType', {
+			title: typeTitle,
+			identifier: `${RUN_PREFIX.toLowerCase()}-vertrouwelijk`,
+			isDraft: false,
+			confidentiality: 'vertrouwelijk',
+		})
+		await updateObject(api, token, 'caseType', objectId(type), { initialStatus: sm.statusReceived })
+
+		const dialog = await openDialog(page)
+		const combo = dialog.getByRole('combobox', { name: /Case type/ })
+		await combo.click()
+		await combo.pressSequentially(typeTitle, { delay: 30 })
+		await page.getByRole('option').filter({ hasText: typeTitle }).click()
+
+		const title = `${RUN_PREFIX} Vertrouwelijkheid overgenomen`
+		await dialog.getByRole('textbox', { name: /^\s*Title\b/ }).first().fill(title)
+		await dialog.getByRole('button', { name: /^\s*Create case\s*$/ }).click()
+
+		await page.waitForURL(/\/apps\/dossiq\/cases\/[0-9a-f-]{36}/, { timeout: 30_000 })
+		const id = page.url().match(/cases\/([0-9a-f-]{36})/)![1]
+		trackCreatedObject('case', id)
+
+		await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+		await expect(coreField(page, 'Confidentiality')).toContainText('Confidential')
+		expect((await showObject(api, 'case', id)).confidentiality).toBe('vertrouwelijk')
+	})
+
 	// @e2e case-management::cm-19c-confidentiality-level-options
 	test('all eight levels are offered, least restrictive first', async ({ page }) => {
 		const dialog = await openDialog(page)

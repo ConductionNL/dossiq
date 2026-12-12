@@ -59,6 +59,7 @@
         "In behandeling": "Under handläggning",
         "Betaald": "Betald",
         "Vastgesteld": "Fastställd",
+        "'Valid until' must be after 'Valid from'": "'Giltig till' måste vara efter 'Giltig från'",
         "Accept": "Acceptera",
         "Access denied": "Åtkomst nekad",
         "Advies": "Råd",

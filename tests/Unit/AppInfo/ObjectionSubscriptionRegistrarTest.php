@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
+use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\ObjectionLifecycleListener;
 use OCA\Dossiq\Listener\Registrar\ObjectionSubscriptionRegistrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -62,8 +62,8 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 			[
 				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
 				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class, ['dossiq'], self::LIFECYCLE],
-				[ObjectCreatedEvent::class, ObjectionLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
-				[ObjectUpdatedEvent::class, ObjectionLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectCreatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
+				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class, ['dossiq'], self::LEGAL_HOLD],
 			],
 			\OCA\OpenRegister\Event\ObjectEventSubscription::$calls
 		);
@@ -99,14 +99,14 @@ class ObjectionSubscriptionRegistrarTest extends TestCase {
 			[
 				[ObjectCreatedEvent::class, ObjectionLifecycleListener::class],
 				[ObjectUpdatedEvent::class, ObjectionLifecycleListener::class],
-				[ObjectCreatedEvent::class, ObjectionLegalHoldListener::class],
-				[ObjectUpdatedEvent::class, ObjectionLegalHoldListener::class],
+				[ObjectCreatedEvent::class, CaseLegalHoldListener::class],
+				[ObjectUpdatedEvent::class, CaseLegalHoldListener::class],
 			],
 			$added
 		);
 		self::assertCount(expectedCount: 4, haystack: $warnings);
 		self::assertSame(
-			'OpenRegister ObjectEventSubscription unavailable: ' . ObjectionLegalHoldListener::class
+			'OpenRegister ObjectEventSubscription unavailable: ' . CaseLegalHoldListener::class
 			. ' fell back to an UNFILTERED registration for ' . ObjectCreatedEvent::class
 			. ' and will be invoked on every object write instance-wide.',
 			$warnings[2][0]

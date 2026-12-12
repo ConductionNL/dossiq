@@ -60,6 +60,7 @@
         "In behandeling": "Menetluses",
         "Betaald": "Makstud",
         "Vastgesteld": "Vastu võetud",
+        "'Valid until' must be after 'Valid from'": "'Kehtiv kuni' peab olema pärast 'Kehtiv alates'",
         "Accept": "Nõustu",
         "Access denied": "Juurdepääs keelatud",
         "Advies": "Nõuanne",

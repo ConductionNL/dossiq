@@ -60,6 +60,7 @@
         "In behandeling": "Nagrinėjama",
         "Betaald": "Apmokėta",
         "Vastgesteld": "Patvirtinta",
+        "'Valid until' must be after 'Valid from'": "„Galioja iki“ turi būti vėlesnė nei „Galioja nuo“",
         "Accept": "Priimti",
         "Access denied": "Prieiga uždrausta",
         "Advies": "Patarimas",

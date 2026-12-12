@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "'Дзейнічае да' павінна быць пазней за 'Дзейнічае з'",
         "Accept": "Прыняць",
         "Access denied": "Доступ забаронены",
         "Add": "Дадаць",

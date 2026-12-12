@@ -1,5 +1,6 @@
 {
     "translations": {
+        "'Valid until' must be after 'Valid from'": "'Geçerlilik bitişi', 'Geçerlilik başlangıcı'ndan sonra olmalıdır",
         "Accept": "Kabul et",
         "Access denied": "Erişim reddedildi",
         "Add": "Ekle",
