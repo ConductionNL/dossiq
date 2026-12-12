@@ -206,6 +206,41 @@ test.describe('notifications routed by role and domain', () => {
 			await groupDefault(request, 'admin', 'case', 'caseAssigned', { reset: true })
 		}
 	})
+
+	/**
+	 * The person switches back on what their team switched off. Their own
+	 * value decides, and the team default stays readable under it, so handing
+	 * it back holds no surprise (nextcloud-vue CnNotificationMatrix
+	 * `cn-nm-underneath`; the team default comes from the platform's layers).
+	 */
+	// @e2e case-management::a-person-overrules-the-team-default
+	test('a person who overrules the team default still sees the team default underneath', async ({
+		page,
+		request,
+	}) => {
+		const target = cell(page, CASE_ASSIGNED)
+		await handBack(request, 'case', 'caseAssigned')
+		try {
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', { enabled: false })
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'group', { timeout: 30_000 })
+
+			await target.getByTestId('cn-nm-toggle').click()
+			await expect(target).toHaveAttribute('data-level', 'personal')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+
+			// The underneath line comes from a fresh read of the layers.
+			await page.reload()
+			await expect(target).toHaveAttribute('data-level', 'personal', { timeout: 30_000 })
+			await expect(
+				target.getByTestId('cn-nm-underneath'),
+				'the team default stays visible underneath the person own value',
+			).toHaveText('Your group: off')
+		} finally {
+			await handBack(request, 'case', 'caseAssigned')
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', { reset: true })
+		}
+	})
 })
 
 /**
