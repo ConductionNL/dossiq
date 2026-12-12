@@ -134,7 +134,7 @@ test.describe('Case type page tabs', () => {
 	})
 
 	// @e2e case-types::the-strip-reads-as-the-board
-	test('the strip carries the board\'s tabs in the board\'s order, and Portal sits under More', async ({ page }) => {
+	test('the strip carries the board\'s tabs in the board\'s order, and Portal is an overflow tab', async ({ page }) => {
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`)
 		await dismissSupportDialog(page)
 		await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
@@ -155,10 +155,16 @@ test.describe('Case type page tabs', () => {
 		})
 		expect(positions, `the board's order (got ${offered.join(', ')})`).toEqual([...positions].sort((a, b) => a - b))
 
-		// AND Portal is an overflow tab: not in the strip, but in the More menu.
+		// AND Portal is an overflow tab: neither in the strip nor in its More
+		// menu, but in the overflow menu beside the strip (`overflow: true`
+		// under `overflowMenu: separate`), and choosing it opens its panel.
 		expect(strip.some((text) => /^Portal\b/.test(text)), `Portal is not in the strip (got ${strip.join(', ')})`).toBe(false)
-		await page.getByRole('tab', { name: MORE }).first().click()
-		await expect(page.getByRole('menuitem', { name: /^Portal\b/ })).toBeVisible()
-		await page.keyboard.press('Escape')
+		expect(offered.some((text) => /^Portal\b/.test(text)), `Portal is not under More (got ${offered.join(', ')})`).toBe(false)
+		const panels = page.getByRole('group', { name: 'case-type-panels' })
+		await panels.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
+		const portal = page.getByRole('menuitem', { name: /^Portal\b/ })
+		await expect(portal).toBeVisible()
+		await portal.click()
+		await expect(page.getByRole('tabpanel', { name: /^Portal\b/ })).toBeVisible({ timeout: 30_000 })
 	})
 })
