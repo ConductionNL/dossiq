@@ -223,4 +223,19 @@ class CiSeedScriptTest extends TestCase {
 				. 'missing in silence.'
 		);
 	}//end testTheSchemaGateNamesASlugOnlyAFullImportProduces()
+	/**
+	 * The reader account is provisioned and enrolled in the admin's active
+	 * organisation, so reader specs see case types (cov-pw-d2, 12 Dec).
+	 *
+	 * @return void
+	 */
+	public function testTheReaderJoinsTheAdminsActiveOrganisation(): void {
+		$script = $this->script();
+
+		self::assertStringContainsString(needle: 'E2E_READER_NAME:-e2ereader', haystack: $script);
+		self::assertStringContainsString(needle: 'api/organisations/active', haystack: $script);
+		self::assertMatchesRegularExpression(pattern: '/organisations\/\$\{READER_ORG\}\/join/', string: $script);
+		self::assertMatchesRegularExpression(pattern: '/organisations\/\$\{READER_ORG\}\/set-active/', string: $script);
+	}//end testTheReaderJoinsTheAdminsActiveOrganisation()
+
 }//end class

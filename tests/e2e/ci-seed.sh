@@ -424,6 +424,42 @@ if ! php occ group:adduser dossiq-background-service "${BG_USER}" \
 fi
 echo "[ci-seed] ${BG_USER} is dossiq's background service account."
 
+# ── 2e. A reader: an organisation member with no admin rights ───────────────
+# `e2euser` above has no organisation, so multitenancy hides every case type
+# from it: a spec asserting "a reader may read but not edit a case type" would
+# see an empty list and pass for the wrong reason (cov-pw-d2, 12 Dec). This
+# account joins the admin's active organisation, so it sees the case types and
+# still holds no admin group. helpers/principals.ts#readerContext signs in as it.
+#
+# Tolerant on purpose: only the reader specs need it, so a failure here is a
+# ::warning naming the step, never a seed abort for the whole suite.
+READER_NAME="${E2E_READER_NAME:-e2ereader}"
+READER_PASS="${E2E_READER_PASS:-e2e-reader-pass}"
+if OC_PASS="${READER_PASS}" php occ user:add --password-from-env \
+	--display-name="E2E Reader" "${READER_NAME}"; then
+	echo "[ci-seed] created the reader ${READER_NAME}."
+else
+	echo "[ci-seed] reader ${READER_NAME} already exists (or could not be created); continuing."
+fi
+READER_ORG="$(curl -sS -u "${USER_NAME}:${USER_PASS}" -H 'OCS-APIRequest: true' \
+	"${BASE}/index.php/apps/openregister/api/organisations/active" \
+	| php -r '$d = json_decode(stream_get_contents(STDIN), true); echo $d["activeOrganisation"]["uuid"] ?? "";' || true)"
+if [ -z "${READER_ORG}" ]; then
+	echo "::warning::the admin has no active organisation, so ${READER_NAME} joins none and the reader specs will see no case types."
+else
+	JOIN_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${USER_NAME}:${USER_PASS}" \
+		-H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -X POST \
+		--data "{\"userId\":\"${READER_NAME}\"}" \
+		"${BASE}/index.php/apps/openregister/api/organisations/${READER_ORG}/join" || echo 000)"
+	ACTIVE_CODE="$(curl -sS -o /dev/null -w '%{http_code}' -u "${READER_NAME}:${READER_PASS}" \
+		-H 'OCS-APIRequest: true' -X POST \
+		"${BASE}/index.php/apps/openregister/api/organisations/${READER_ORG}/set-active" || echo 000)"
+	echo "[ci-seed] ${READER_NAME} joins organisation ${READER_ORG} -> HTTP ${JOIN_CODE}, set-active -> HTTP ${ACTIVE_CODE}"
+	if [ "${ACTIVE_CODE}" != "200" ]; then
+		echo "::warning::${READER_NAME} could not make ${READER_ORG} its active organisation; the reader specs will see no case types."
+	fi
+fi
+
 # ── 3. Warm the SPA so the first spec doesn't pay the cold start ─────────────
 # The shared workflow serves Nextcloud with `php -S 0.0.0.0:8080`. It sets
 # PHP_CLI_SERVER_WORKERS=8, but the first hit still pays a cold opcache and the
