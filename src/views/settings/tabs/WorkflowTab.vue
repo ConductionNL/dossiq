@@ -699,7 +699,7 @@ export default {
 
 .workflow-tab__errors {
 	background: var(--color-error-light, rgba(var(--color-error-rgb), 0.1));
-	border: 1px solid var(--color-error);
+	border: 1px solid var(--color-element-error, var(--color-error));
 	border-radius: var(--border-radius);
 	padding: 12px;
 	margin-bottom: 12px;

@@ -214,6 +214,6 @@ export default {
 
 .starting-document-dialog__error {
 	margin: 0;
-	color: var(--color-error);
+	color: var(--color-error-text, var(--color-error));
 }
 </style>

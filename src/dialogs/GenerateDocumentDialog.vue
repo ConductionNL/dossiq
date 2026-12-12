@@ -475,7 +475,7 @@ export default {
 }
 
 .generate-document__fills-grid > .generate-document__fill--missing {
-	border-block-end-color: var(--color-error);
+	border-block-end-color: var(--color-element-error, var(--color-error));
 }
 
 .generate-document__fill-note {
