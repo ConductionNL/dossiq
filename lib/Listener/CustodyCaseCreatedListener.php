@@ -38,6 +38,7 @@ namespace OCA\Dossiq\Listener;
 use OCA\Dossiq\Kernel\Contracts\CaseCustodyChainInterface;
 use OCA\Dossiq\Kernel\Contracts\ObjectSchemaSlugResolverInterface;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\Dossiq\Service\Support\AfterCommit;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -67,6 +68,7 @@ class CustodyCaseCreatedListener implements IEventListener {
 	 * @param CaseCustodyChainInterface         $custody      The chain the holding is written into.
 	 * @param ObjectSchemaSlugResolverInterface $slugResolver Schema id-to-slug resolver.
 	 * @param LoggerInterface          $logger       Records a chain that could not be started.
+	 * @param AfterCommit              $afterCommit  Starts the chain once the case's own write has committed.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
@@ -74,6 +76,7 @@ class CustodyCaseCreatedListener implements IEventListener {
 		private readonly CaseCustodyChainInterface $custody,
 		private readonly ObjectSchemaSlugResolverInterface $slugResolver,
 		private readonly LoggerInterface $logger,
+		private readonly AfterCommit $afterCommit = new AfterCommit(),
 	) {
 	}//end __construct()
 
@@ -93,7 +96,15 @@ class CustodyCaseCreatedListener implements IEventListener {
 			return;
 		}
 
-		$this->beginHolding(caseId: $this->caseIdOf(payload: $payload), payload: $payload);
+		// After the case's transaction commits: the opening holding is a write
+		// of its own, and holding the case's transaction open for it kept every
+		// other case create waiting on its identifier sequence.
+		$caseId = $this->caseIdOf(payload: $payload);
+		$this->afterCommit->run(
+			function () use ($caseId, $payload): void {
+				$this->beginHolding(caseId: $caseId, payload: $payload);
+			}
+		);
 	}//end handle()
 
 	/**
