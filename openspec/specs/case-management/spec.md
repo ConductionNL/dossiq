@@ -2805,6 +2805,7 @@ reader who asks for it.
 - **AND** it SHALL NOT be empty
 
 #### Scenario: a case linked to nothing
+@e2e tests/e2e/case-objects-linked-to-nothing.spec.ts
 
 - **GIVEN** a case object whose link resolves to no record
 - **WHEN** the handler opens the Objects tab
