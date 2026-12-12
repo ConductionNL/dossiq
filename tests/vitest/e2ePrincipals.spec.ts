@@ -24,6 +24,8 @@ import { describe, expect, it } from 'vitest'
 import {
 	anonymousRequestOptions,
 	CREDENTIAL_OPTIONS,
+	readerContext,
+	readerCredentials,
 	unprivilegedRequestOptions,
 } from '../e2e/helpers/principals.ts'
 
@@ -91,5 +93,33 @@ describe('the ordinary account', () => {
 		const options = unprivilegedRequestOptions(BASE_URL, 'e2euser', 'pass')
 
 		expect(options.storageState).toEqual({ cookies: [], origins: [] })
+	})
+})
+
+describe('the reader', () => {
+	it('is the account ci-seed.sh enrols in the organisation, not the ordinary one', () => {
+		const [username, password] = readerCredentials()
+
+		expect(username).toBe('e2ereader')
+		expect(password).toBe('e2e-reader-pass')
+		expect(username).not.toBe('e2euser')
+	})
+
+	it('signs in with its own credentials and no session', async () => {
+		let seen: Record<string, unknown> = {}
+		const factory = {
+			request: {
+				newContext: async (options: Record<string, unknown>) => {
+					seen = options
+					return {} as never
+				},
+			},
+		}
+
+		await readerContext(factory, BASE_URL)
+
+		const basic = Buffer.from('e2ereader:e2e-reader-pass').toString('base64')
+		expect((seen.extraHTTPHeaders as Record<string, string>).Authorization).toBe(`Basic ${basic}`)
+		expect(seen.storageState).toEqual({ cookies: [], origins: [] })
 	})
 })
