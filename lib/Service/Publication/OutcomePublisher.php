@@ -3,7 +3,7 @@
 /**
  * Dossiq WOO Publication Service
  *
- * Bridges an assembled WOO besluit ({@see DisclosureDecisionService}) to
+ * Bridges an assembled WOO besluit ({@see AssessedDecision}) to
  * OpenCatalogi's publication model. Builds a disclosure-safe publication
  * payload (redacted documents only, never unredacted originals or withheld
  * documents), creates/updates the publication via

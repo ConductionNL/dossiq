@@ -24,7 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Service\DisclosureDecisionSubject;
 use OCA\Dossiq\Disclosure\DisclosureRefusalGrounds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -177,7 +177,7 @@ class LocalDecisionRecordTest extends TestCase {
 		$this->assertSame(expected: 'decision-1', actual: $decisionId);
 		[$saved, $options] = $objectService->saves[0];
 		$this->assertSame(expected: 'case-1', actual: $saved['case']);
-		$this->assertSame(expected: DisclosureDecisionService::DECISION_TYPE_ID, actual: $saved['decisionType']);
+		$this->assertSame(expected: AssessedDecision::DECISION_TYPE_ID, actual: $saved['decisionType']);
 		$this->assertSame(expected: 'Besluit op het Woo-verzoek "Brug"', actual: $saved['description']);
 		$this->assertSame(expected: '2026-11-01', actual: $saved['decisionDate']);
 		$this->assertSame(expected: 'j.dejong', actual: $saved['decidedBy']);

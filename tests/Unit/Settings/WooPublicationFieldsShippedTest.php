@@ -13,7 +13,7 @@
  *     dropped it. `withdraw()` then read no `publicationId` and answered
  *     `no_publication`, and a second publish created a second publication
  *     instead of updating the first;
- *   - `DisclosureDecisionService::assembleDecision()` wrote `wooSummary`,
+ *   - `AssessedDecision::assembleDecision()` wrote `wooSummary`,
  *     `weigeringsgronden`, `assessmentCount` and `decidedBy`, and all four were
  *     dropped the same way.
  *

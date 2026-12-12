@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
 use PHPUnit\Framework\TestCase;
 
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for DisclosurePublicationSummary.
  *
  * @covers \OCA\Dossiq\Disclosure\DisclosurePublicationSummary
- * @uses \OCA\Dossiq\Service\DisclosureDecisionService
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  */
 class DisclosurePublicationSummaryTest extends TestCase {
 	/**
@@ -64,7 +64,7 @@ class DisclosurePublicationSummaryTest extends TestCase {
 	public function testTheDecisionServiceAnswersTheSameLine(): void {
 		$this->assertSame(
 			expected: (new DisclosurePublicationSummary())->forTitle(caseTitle: 'Brug'),
-			actual: DisclosureDecisionService::publicationSummary(caseTitle: 'Brug')
+			actual: AssessedDecision::publicationSummary(caseTitle: 'Brug')
 		);
 	}//end testTheDecisionServiceAnswersTheSameLine()
 }//end class

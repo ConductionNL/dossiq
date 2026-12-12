@@ -1,15 +1,17 @@
 <?php
 
 /**
- * Dossiq WOO Decision Service
+ * A decision assembled from a case's document assessments
  *
- * Service for assembling the formal WOO besluit. Aggregates all document
- * assessments and writes a decision object linked to the case. Guards besluit
- * creation until every document has a classification with (where needed)
- * weigeringsgrond per WOO Art. 5.1/5.2.
+ * Aggregates all document assessments and writes a decision object linked to
+ * the case. Guards the decision until every document has a classification with
+ * (where needed) a refusal ground, and asks the decision-document core to
+ * approve it before it is raised, so a case is decided once. The Woo request
+ * package is the procedure that configures it (refusal grounds per Woo Art.
+ * 5.1/5.2); the class holds no procedure of its own.
  *
  * @category Service
- * @package  OCA\Dossiq\Service
+ * @package  OCA\Dossiq\Service\DecisionDocument
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,6 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
+ * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,13 +28,16 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Service;
+namespace OCA\Dossiq\Service\DecisionDocument;
 
+use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\Dossiq\Kernel\Contracts\AssessedDecisionInterface;
 use OCA\Dossiq\Kernel\Contracts\PagesSeenInterface;
-use OCA\Dossiq\Kernel\Contracts\DisclosureDecisionServiceInterface;
-use OCA\Dossiq\Service\DecisionDocument\DecisionRaiser;
-use OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord;
+use OCA\Dossiq\Service\ContractDecisionDelegationService;
+use OCA\Dossiq\Service\DisclosureDecisionSubject;
+use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
+use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Service\Support\NamesTheSessionUser;
 use OCA\Dossiq\Disclosure\DisclosurePublicationSummary;
@@ -39,14 +45,15 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
- * Service for assembling the formal WOO besluit.
+ * Assembles the decision of a case from its document assessments.
  *
  * @psalm-suppress UnusedClass
  *
  * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
  */
-class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
+class AssessedDecision implements AssessedDecisionInterface {
 
 	use NamesTheSessionUser {
 		sessionActor as private resolveDecidedBy;
@@ -102,6 +109,8 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 * @param PagesSeenInterface|null $pagesSeen The pages seen per document; the decision waits for the required ones.
 	 * @param ContractDecisionDelegationService|null $decisionDelegation Raises the decision in decidiq;
 	 *        without it no decision is assembled (fail closed, REQ-DDTD-001).
+	 * @param AssessedDecisionStatusMoves|null $statusMoves The decision kind on the decision-document core;
+	 *        it approves the decision before it is raised, so a decided case is refused.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
@@ -113,17 +122,19 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 		private readonly ?CaseDocumentDrafts $drafts = null,
 		private readonly ?PagesSeenInterface $pagesSeen = null,
 		?ContractDecisionDelegationService $decisionDelegation = null,
+		private readonly ?AssessedDecisionStatusMoves $statusMoves = null,
 	) {
 		$this->localRecord = new LocalDecisionRecord(settingsService: $settingsService, logger: $logger);
 		$this->raiser      = new DecisionRaiser(settingsService: $settingsService, logger: $logger, decisionDelegation: $decisionDelegation);
 	}//end __construct()
 
 	/**
-	 * Assemble the formal WOO besluit for a case.
+	 * Assemble the decision of a case from its document assessments.
 	 *
 	 * Validates that all documents are assessed and every required page of an
 	 * in-scope document was seen (refused with 409 otherwise, woo-review-triage),
-	 * then writes a decision object
+	 * asks the decision-document core to approve the case's decision (refused
+	 * with 409 when the case is decided already), then writes a decision object
 	 * linked to the case referencing all assessments and weigeringsgronden.
 	 *
 	 * @param string $caseId The case UUID
@@ -135,8 +146,10 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 	 *
 	 * @throws \RuntimeException If OpenRegister unavailable or case not found
 	 * @throws \InvalidArgumentException If any document has not been assessed
+	 * @throws \OCA\Dossiq\Exception\RefusedException If a page is unseen or the case is decided already
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-woo-case-type/tasks.md#task-7
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
 	 * @spec openspec/specs/case-document-drafts/spec.md#requirement-the-draft-is-asked-of-filinq-and-filed-on-the-case-req-cdd-003
 	 * @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
@@ -161,6 +174,9 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 		);
 
 		$userId = $this->resolveDecidedBy();
+
+		// The core approves the decision first: a case decided already is refused before anything is raised.
+		$this->statusMoves?->approve(case: $this->localRecord->caseOf(caseId: $caseId), actor: $userId, now: new DateTimeImmutable());
 
 		// The decision itself is raised in decidiq; nothing is recorded locally when that fails.
 		$decisionRef = $this->raiser->raise(subject: $subject, actorId: $userId);

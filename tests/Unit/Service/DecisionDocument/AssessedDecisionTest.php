@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DisclosureDecisionService Unit Tests
+ * AssessedDecision Unit Tests
  *
  * @category Tests
  * @package  OCA\Dossiq\Tests\Unit\Service
@@ -20,13 +20,15 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service;
+namespace OCA\Dossiq\Tests\Unit\Service\DecisionDocument;
 
 use OCA\Dossiq\Service\Drafts\CaseDocumentDrafts;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\DisclosureDecisionService;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecision;
+use OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\DisclosureDocumentAssessmentService;
 use OCA\Dossiq\Review\PagesSeen;
 use OCP\IUserSession;
@@ -72,12 +74,22 @@ interface WOODecisionObjectServiceStub {
 	 * @return array<int,mixed>|int
 	 */
 	public function searchObjects(array $query = []): array|int;
+
+	/**
+	 * Read one object (real ObjectService::find()).
+	 *
+	 * @param string            $id      Object id.
+	 * @param ObjectFindOptions $options Register and schema.
+	 *
+	 * @return mixed
+	 */
+	public function find(string $id, ObjectFindOptions $options = new ObjectFindOptions());
 }//end interface
 
 /**
- * Unit tests for DisclosureDecisionService.
+ * Unit tests for AssessedDecision.
  *
- * @covers \OCA\Dossiq\Service\DisclosureDecisionService
+ * @covers \OCA\Dossiq\Service\DecisionDocument\AssessedDecision
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer
  * @uses \OCA\Dossiq\Service\DecisionDocument\PublicationReadiness
  * @uses \OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink
@@ -87,11 +99,12 @@ interface WOODecisionObjectServiceStub {
  * @uses \OCA\Dossiq\Service\AssembledDecision
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionRaiser
  * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionStatusMoves
  * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
  * @uses \OCA\Dossiq\Service\DossierCompiler
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
-class DisclosureDecisionServiceTest extends TestCase {
+class AssessedDecisionTest extends TestCase {
 
 	/**
 	 * @var SettingsService|\PHPUnit\Framework\MockObject\MockObject
@@ -119,9 +132,9 @@ class DisclosureDecisionServiceTest extends TestCase {
 	private ContractDecisionDelegationService $delegation;
 
 	/**
-	 * @var DisclosureDecisionService
+	 * @var AssessedDecision
 	 */
-	private DisclosureDecisionService $service;
+	private AssessedDecision $service;
 
 	/**
 	 * Set up test fixtures.
@@ -138,7 +151,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 		// A case with a document under review, so the no-documents guard (#5389) lets the other guards speak.
 		$this->assessmentService->method('getDocumentsUnderReview')->willReturn([['id' => 'doc-under-review']]);
 
-		$this->service = new DisclosureDecisionService(
+		$this->service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -179,7 +192,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$assessments->method('getDocumentsUnderReview')->willReturn([]);
 		$this->settingsService->method('getObjectService')->willReturn(null);
 		$this->delegation->expects($this->never())->method('raiseDecision');
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $assessments,
 			userSession: $this->userSession,
@@ -206,7 +219,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 			new RefusedException(rule: 'review-pages-unseen', sentence: 'The decision waits until every required page has been seen.', status: 409)
 		);
 		$this->settingsService->expects($this->never())->method('getObjectService');
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -321,7 +334,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$drafts->expects($this->exactly(2))->method('draft')->willReturnCallback(
 			static fn (string $caseId, string $purpose): array => array_merge($drafted, ['reason' => $caseId . '/' . $purpose])
 		);
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -333,8 +346,8 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$result = $service->assembleDecision('case-uuid-002');
 
 		$this->assertSame('decision-uuid-002', $result['decisionId'], 'a draft that failed does not undo the decision');
-		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::DRAFT_PURPOSE, actual: $result['draft']['reason']);
-		$this->assertSame(expected: 'case-uuid-002/' . DisclosureDecisionService::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . AssessedDecision::DRAFT_PURPOSE, actual: $result['draft']['reason']);
+		$this->assertSame(expected: 'case-uuid-002/' . AssessedDecision::INVENTORY_PURPOSE, actual: $result['inventoryDraft']['reason']);
 		$this->assertSame('failed', $result['draft']['status']);
 	}//end testTheDecisionCarriesTheDraftStatus()
 
@@ -371,7 +384,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 	public function testTheDecisionSummaryNamesTheRequestByItsTitle(): void {
 		$this->assertSame(
 			expected: 'Besluit op het Woo-verzoek "Raadsstukken over de nieuwe brug"',
-			actual: DisclosureDecisionService::publicationSummary(caseTitle: 'Raadsstukken over de nieuwe brug'),
+			actual: AssessedDecision::publicationSummary(caseTitle: 'Raadsstukken over de nieuwe brug'),
 		);
 	}//end testTheDecisionSummaryNamesTheRequestByItsTitle()
 
@@ -383,8 +396,8 @@ class DisclosureDecisionServiceTest extends TestCase {
 	 * @spec openspec/specs/woo-publication-via-opencatalogi/spec.md
 	 */
 	public function testTheDecisionSummaryWithoutATitleStaysReadable(): void {
-		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: DisclosureDecisionService::publicationSummary(caseTitle: ''));
-		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: DisclosureDecisionService::publicationSummary(caseTitle: '   '));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: AssessedDecision::publicationSummary(caseTitle: ''));
+		$this->assertSame(expected: 'Besluit op een Woo-verzoek', actual: AssessedDecision::publicationSummary(caseTitle: '   '));
 	}//end testTheDecisionSummaryWithoutATitleStaysReadable()
 
 	/**
@@ -636,7 +649,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 			)
 			->willReturn('decidiq-decision-7');
 
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -663,7 +676,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$delegation = $this->createMock(ContractDecisionDelegationService::class);
 		$delegation->method('raiseDecision')->willThrowException(new \RuntimeException('decidiq is not installed'));
 
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -687,7 +700,7 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$objectServiceMock = $this->assessedCase();
 		$objectServiceMock->expects($this->never())->method('saveObject');
 
-		$service = new DisclosureDecisionService(
+		$service = new AssessedDecision(
 			settingsService: $this->settingsService,
 			assessmentService: $this->assessmentService,
 			userSession: $this->userSession,
@@ -698,4 +711,64 @@ class DisclosureDecisionServiceTest extends TestCase {
 		$this->expectExceptionMessage('Decision service unavailable: the decision seam is not wired');
 		$service->assembleDecision('case-uuid-001');
 	}//end testWithoutTheSeamNothingIsRecorded()
+	/**
+	 * A case whose decision is assembled already is refused by the core: nothing is raised or saved twice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
+	 */
+	public function testADecidedCaseIsNotDecidedTwice(): void {
+		$objectServiceMock = $this->assessedCase();
+		$objectServiceMock->method('find')->willReturn(['id' => 'case-uuid-001', 'title' => 'Verzoek', 'wooPublicationStatus' => 'ready']);
+		$objectServiceMock->expects($this->never())->method('saveObject');
+		$this->delegation->expects($this->never())->method('raiseDecision');
+
+		$service = new AssessedDecision(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $this->delegation,
+			statusMoves: new AssessedDecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
+		);
+
+		try {
+			$service->assembleDecision('case-uuid-001');
+			$this->fail('A decided case must be refused.');
+		} catch (RefusedException $refused) {
+			$this->assertSame('decision-document-transition', $refused->getRule());
+			$this->assertSame(409, $refused->getStatus());
+			$this->assertSame('A decision cannot move from approved to approved.', $refused->getSentence());
+		}
+	}//end testADecidedCaseIsNotDecidedTwice()
+
+	/**
+	 * A case without a decision passes the core and is raised and recorded once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T11
+	 */
+	public function testAnUndecidedCasePassesTheCore(): void {
+		$objectServiceMock = $this->assessedCase();
+		$objectServiceMock->method('find')->willReturn(['id' => 'case-uuid-001', 'title' => 'Verzoek']);
+		$objectServiceMock->expects($this->atLeastOnce())->method('saveObject')->willReturn(new class {
+			public function getUuid(): string {
+				return 'decision-uuid-001';
+			}
+		});
+		$this->delegation->expects($this->once())->method('raiseDecision');
+
+		$service = new AssessedDecision(
+			settingsService: $this->settingsService,
+			assessmentService: $this->assessmentService,
+			userSession: $this->userSession,
+			logger: $this->logger,
+			decisionDelegation: $this->delegation,
+			statusMoves: new AssessedDecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
+		);
+
+		$this->assertSame('decision-uuid-001', $service->assembleDecision('case-uuid-001')['decisionId']);
+	}//end testAnUndecidedCasePassesTheCore()
 }//end class
