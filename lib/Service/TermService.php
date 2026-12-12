@@ -168,7 +168,12 @@ class TermService implements TermServiceInterface {
 		$start = $this->starts->begin(caseId: $caseId, start: ['caseType' => $caseType, 'startDate' => $startDate, 'resolution' => $resolution]);
 
 		$instance = $this->armedAtStart(instance: $this->starts->instance(start: $start), definitie: $start->definitie);
-		$saved = $this->storeArmed(start: $start, instance: $instance);
+		try {
+			$saved = $this->starts->store(start: $start, instance: $instance);
+		} catch (RuntimeException $e) {
+			$this->cancelUnstored(instance: $instance);
+			throw $e;
+		}
 
 		$this->recordStart(
 			saved: $saved,
@@ -218,29 +223,22 @@ class TermService implements TermServiceInterface {
 	}//end armedAtStart()
 
 	/**
-	 * Store the new instance; a timer armed for it is cancelled when it cannot be stored.
+	 * Cancel the timer armed for an instance that could not be stored.
 	 *
 	 * The timer was armed before the instance existed, so a failed store would
 	 * otherwise leave a timer running for a term that was never written.
 	 *
-	 * @param TermStart            $start    The term start.
 	 * @param array<string, mixed> $instance The instance, as armedAtStart() answered it.
 	 *
-	 * @return array<string, mixed> The stored instance.
-	 *
-	 * @throws RuntimeException When the instance could not be persisted.
+	 * @return void
 	 */
-	private function storeArmed(TermStart $start, array $instance): array {
-		try {
-			return $this->starts->store(start: $start, instance: $instance);
-		} catch (\Throwable $e) {
-			if ((string)($instance['engineTimerId'] ?? '') !== '' && $this->timerService !== null) {
-				$this->timerService->cancelForInstance(instanceId: (string)$instance['id'], reason: 'The term instance could not be stored');
-			}
-
-			throw $e;
+	private function cancelUnstored(array $instance): void {
+		if ((string)($instance['engineTimerId'] ?? '') === '' || $this->timerService === null) {
+			return;
 		}
-	}//end storeArmed()
+
+		$this->timerService->cancelForInstance(instanceId: (string)$instance['id'], reason: 'The term instance could not be stored');
+	}//end cancelUnstored()
 
 	/**
 	 * A random (version 4) uuid.
