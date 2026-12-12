@@ -62,6 +62,29 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	private array $incoming = [];
 
 	/**
+	 * Per case uuid, the statutory instance the case was last found or made to agree with.
+	 *
+	 * One save of a term instance is followed twice: by
+	 * TermInstanceMovesCaseDeadlineListener inside the save, and by
+	 * TermService right after it (which has to, because the after-save event
+	 * is withheld inside a system operation). The second follow would read the
+	 * terms and the case again to find what the first one just settled. An
+	 * entry is dropped as soon as anything saves the case (its save asks
+	 * deadlineFor()) or a term instance is followed before it is stored, so a
+	 * skipped follow never hides a change.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $settled = [];
+
+	/**
+	 * Whether the last follow() left the case agreeing with its statutory term.
+	 *
+	 * @var boolean
+	 */
+	private bool $lastFollowSettled = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settingsService Register and schema ids, and the object service.
@@ -158,8 +181,45 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 			return false;
 		}
 
-		return $this->follow(caseId: trim((string)($instance['case'] ?? '')));
+		$caseId = trim((string)($instance['case'] ?? ''));
+		$mark = self::settledMark(instance: $instance);
+		if ($caseId !== '' && $mark !== null && ($this->settled[$caseId] ?? null) === $mark) {
+			// Followed for this very instance, and the case was not saved since.
+			return false;
+		}
+
+		$written = $this->follow(caseId: $caseId);
+		if ($this->lastFollowSettled === true && $caseId !== '' && $mark !== null) {
+			$this->settled[$caseId] = $mark;
+		}
+
+		return $written;
 	}//end followInstance()
+
+	/**
+	 * What identifies an instance as saved, for the settled memo: its uuid and every field that decides.
+	 *
+	 * @param array<string, mixed> $instance The instance as stored.
+	 *
+	 * @return string|null The mark, or null when the instance carries no uuid.
+	 */
+	private static function settledMark(array $instance): ?string {
+		$uuid = trim((string)($instance['id'] ?? ($instance['uuid'] ?? '')));
+		if ($uuid === '') {
+			return null;
+		}
+
+		return implode(
+			"\n",
+			[
+				$uuid,
+				(string)($instance['kind'] ?? ''),
+				(string)($instance['status'] ?? ''),
+				(string)($instance['startDate'] ?? ''),
+				self::endOf(instance: $instance),
+			]
+		);
+	}//end settledMark()
 
 	/**
 	 * Bring the case in line with an instance that is being saved, before it is stored.
@@ -183,6 +243,9 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		if ($caseId === '' || $this->isStatutory(instance: $instance) === false) {
 			return false;
 		}
+
+		// A term of this case is changing outside the after-save path: what was settled no longer holds.
+		unset($this->settled[$caseId]);
 
 		try {
 			$deciding = self::decidingInstance(instances: $this->withIncoming(caseId: $caseId, instance: $instance, uuid: $uuid));
@@ -266,6 +329,22 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	#[Override]
 	public function deadlineFor(string $caseId): ?string {
+		// Asked from inside a save of the case: the case is changing, so what was settled no longer holds.
+		unset($this->settled[trim($caseId)]);
+
+		return $this->decidedDeadline(caseId: $caseId);
+	}//end deadlineFor()
+
+	/**
+	 * The deadline a case's statutory term decides, or null, without touching the settled memo.
+	 *
+	 * @param string $caseId The case uuid.
+	 *
+	 * @return string|null The `Y-m-d` deadline, or null.
+	 *
+	 * @throws RefusedException When the terms of the case could not be read.
+	 */
+	private function decidedDeadline(string $caseId): ?string {
 		if (trim($caseId) === '') {
 			return null;
 		}
@@ -285,7 +364,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		}
 
 		return self::endOf(instance: $deciding);
-	}//end deadlineFor()
+	}//end decidedDeadline()
 
 	/**
 	 * Bring the stored case in line with its statutory term.
@@ -301,8 +380,9 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	#[Override]
 	public function follow(string $caseId): bool {
+		$this->lastFollowSettled = false;
 		try {
-			$deadline = $this->deadlineFor(caseId: $caseId);
+			$deadline = $this->decidedDeadline(caseId: $caseId);
 			$case = $this->storedCase(caseId: $caseId);
 		} catch (Throwable $e) {
 			// The term itself is saved, and it is the source. A case whose copy
@@ -320,10 +400,14 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 		}
 
 		if ($this->agrees(case: $case, deadline: $deadline) === true) {
+			$this->lastFollowSettled = true;
 			return false;
 		}
 
-		return $this->write(caseId: $caseId, deadline: $deadline);
+		$written = $this->write(caseId: $caseId, deadline: $deadline);
+		$this->lastFollowSettled = $written;
+
+		return $written;
 	}//end follow()
 
 	/**
