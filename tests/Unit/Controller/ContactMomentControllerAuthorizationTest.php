@@ -202,6 +202,46 @@ class ContactMomentControllerAuthorizationTest extends TestCase {
 	}//end testContactHistoryIsServedToKccHandler()
 
 	/**
+	 * A limit outside 1..500 is clamped instead of reaching the framework's
+	 * own range check, which answered a bare 500 page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T11
+	 */
+	public function testContactHistoryClampsTheLimit(): void {
+		$asked = [];
+		$this->contactMomentService->method('listForBurger')
+			->willReturnCallback(static function (string $burgerId, int $limit) use (&$asked): array {
+				$asked[] = $limit;
+				return [];
+			});
+
+		$controller = $this->controllerWithGuard(allowed: true);
+		foreach (['0', '1000', '25', ' 7 '] as $limit) {
+			$this->assertSame(Http::STATUS_OK, $controller->index(burgerId: 'BSN-999999999', limit: $limit)->getStatus());
+		}
+
+		$this->assertSame(expected: [1, 500, 25, 7], actual: $asked);
+	}//end testContactHistoryClampsTheLimit()
+
+	/**
+	 * A limit that is not a whole number is a 400, and nothing is read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T11
+	 */
+	public function testContactHistoryRefusesALimitThatIsNoNumber(): void {
+		$this->contactMomentService->expects($this->never())->method('listForBurger');
+
+		$controller = $this->controllerWithGuard(allowed: true);
+		foreach (['abc', '-1', '2.5'] as $limit) {
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->index(burgerId: 'BSN-999999999', limit: $limit)->getStatus());
+		}
+	}//end testContactHistoryRefusesALimitThatIsNoNumber()
+
+	/**
 	 * Logging a contactmoment against an arbitrary citizen is refused, and no
 	 * write happens.
 	 *

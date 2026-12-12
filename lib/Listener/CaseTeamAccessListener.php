@@ -14,6 +14,16 @@
  * store, and a rule computed from the row as it was before the save would be
  * one save behind.
  *
+ * Only a save that can change the rules projects. The projection reads every
+ * case type, so running it on each save made a case type create cost more
+ * the more case types there were. What a row adds is its id, its handling
+ * teams, its team-only switch and whether it is deleted: an update that
+ * leaves those as they were changes nothing, and a new case type without
+ * teams or the switch changes nothing unless the team-only scale is on,
+ * because the scale lists every case type id.
+ * {@see \OCA\Dossiq\BackgroundJob\CaseTeamAccessProjectionJob} still
+ * projects every quarter of an hour.
+ *
  * @category Listener
  * @package  OCA\Dossiq\Listener
  *
@@ -36,9 +46,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\CaseTeamAccessProjectorInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTypeHandlingInterface;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Dossiq\Listener\Support\ReadsSavedEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Override;
@@ -58,10 +70,12 @@ class CaseTeamAccessListener implements IEventListener {
 	 *
 	 * @param SettingsServiceInterface         $settingsService Knows which schema holds the case types.
 	 * @param CaseTeamAccessProjectorInterface $projector       Writes the rules onto the case schema.
+	 * @param CaseTypeHandlingInterface        $handling        Reads a case type's handling teams.
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
 		private readonly CaseTeamAccessProjectorInterface $projector,
+		private readonly CaseTypeHandlingInterface $handling,
 	) {
 	}//end __construct()
 
@@ -81,8 +95,60 @@ class CaseTeamAccessListener implements IEventListener {
 			return;
 		}
 
+		if ($this->canChangeTheRules(event: $event, saved: $entity) === false) {
+			return;
+		}
+
 		$this->projector->reapply();
 	}//end handle()
+
+	/**
+	 * Whether this save can change the rules the projector writes.
+	 *
+	 * An update whose state before the save is unknown, or is the saved
+	 * object itself, projects: nothing can be compared.
+	 *
+	 * @param Event        $event The OpenRegister event.
+	 * @param ObjectEntity $saved The saved case type.
+	 *
+	 * @return bool True when the rules must be projected again.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	private function canChangeTheRules(Event $event, ObjectEntity $saved): bool {
+		$facts = $this->accessFacts(caseType: $saved);
+		if ($event instanceof ObjectUpdatedEvent === true) {
+			$before = $event->getOldObject();
+			if ($before === null || $before === $saved) {
+				return true;
+			}
+
+			return ($this->accessFacts(caseType: $before) !== $facts);
+		}
+
+		if ($facts['teams'] !== [] || $facts['teamOnly'] === true) {
+			return true;
+		}
+
+		return $this->projector->hasTeamOnlyScale();
+	}//end canChangeTheRules()
+
+	/**
+	 * What a case type adds to the rules: its handling teams, its team-only switch and whether it is deleted.
+	 *
+	 * @param ObjectEntity $caseType The case type row.
+	 *
+	 * @return array{teams: array<int, string>, teamOnly: bool, deleted: bool} The facts.
+	 */
+	private function accessFacts(ObjectEntity $caseType): array {
+		$row = $caseType->getObject();
+
+		return [
+			'teams' => $this->handling->block(caseType: $row)['teams'],
+			'teamOnly' => (($row['handlingTeamOnly'] ?? false) === true),
+			'deleted' => $caseType->isSoftDeleted(),
+		];
+	}//end accessFacts()
 
 	/**
 	 * Whether the entity is a row of the configured case type schema.
