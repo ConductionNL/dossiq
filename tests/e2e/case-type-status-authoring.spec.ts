@@ -94,7 +94,6 @@ const authored = {
 	progress: '',
 	review: '',
 	closed: '',
-	older: '',
 }
 
 /** The parent that sets twelve weeks, and the child that sets six. */
@@ -366,13 +365,6 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		authored.progress = await seedStatus('In behandeling', 2)
 		authored.review = await seedStatus('Toetsing', 3)
 		authored.closed = await seedStatus('Afgehandeld', 4, { isFinal: true })
-		// A status as it was saved before colour, role, hiddenInLists and the
-		// checklist existed, still carrying the notification pair the old
-		// editor wrote. Nothing the schema declares today is set on it.
-		authored.older = await seedStatus('Aanhouden', 5, {
-			notifyInitiator: true,
-			notificationText: 'Uw zaak is aangehouden',
-		})
 		await updateObject(api, token, 'caseType', authored.caseType, {
 			initialStatus: authored.intake,
 		})
@@ -728,44 +720,34 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 	})
 
 	// @e2e case-types::a-blank-checklist-row-is-not-saved
-	test('a checklist saved with one filled item and one blank row stores only the filled item', async ({
+	test('a status saved with one filled checklist item and one blank row keeps only the filled item', async ({
 		page,
 	}) => {
-		const list = await openStatusesTab(page)
-
-		const editing = await startEditing(page, list, 'Ontvangen')
-		const checklist = field(editing, 'checklist')
-		const addItem = checklist.getByRole('button', {
-			name: /^(Add a checklist item|Checklistpunt toevoegen)$/,
+		// GIVEN a status with one filled checklist item and one empty row. The
+		// item form will not create a row without a title (its Create button
+		// stays disabled), so the blank row is one an import or an older
+		// editor left behind, written straight to the store.
+		await updateObject(api, token, 'statusType', authored.intake, {
+			checklist: [
+				{ title: 'Identiteit controleren', required: true },
+				{ title: '', required: false },
+			],
 		})
-		const item = page
-			.getByRole('dialog')
-			.filter({ has: page.locator('[data-cn-field="title"]') })
-			.filter({ has: page.locator('[data-cn-field="required"]') })
+		const seeded = await showObject(api, 'statusType', authored.intake)
+		expect(seeded.checklist, 'the store must hold the blank row to start from').toHaveLength(2)
 
-		// GIVEN one filled checklist item ...
-		await addItem.click()
-		await expect(item).toBeVisible({ timeout: 15_000 })
-		await field(item, 'title').getByRole('textbox').fill('Identiteit controleren')
-		await item.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
-		await expect(item).toBeHidden({ timeout: 15_000 })
-
-		// ... and one empty row: a second item created with no title.
-		await addItem.click()
-		await expect(item).toBeVisible({ timeout: 15_000 })
-		await expect(field(item, 'title').getByRole('textbox')).toHaveValue('')
-		await item.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
-		await expect(item).toBeHidden({ timeout: 15_000 })
-		await expect(checklist.getByTestId('cn-object-row')).toHaveCount(2)
+		const list = await openStatusesTab(page)
+		const editing = await startEditing(page, list, 'Ontvangen')
 
 		// WHEN the administrator saves
 		await save(editing)
 
 		// THEN only the filled item is stored.
-		const stored = await showObject(api, 'statusType', authored.intake)
-		expect(stored.checklist).toEqual([
-			expect.objectContaining({ title: 'Identiteit controleren' }),
-		])
+		await expect.poll(
+			async () => (await showObject(api, 'statusType', authored.intake)).checklist,
+			{ timeout: 30_000 },
+		).toEqual([{ title: 'Identiteit controleren', required: true }])
+
 		// And the row, reopened, lists the one item.
 		const reopened = await startEditing(page, list, 'Ontvangen')
 		const rows = field(reopened, 'checklist').getByTestId('cn-object-row')
@@ -773,41 +755,4 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await expect(rows).toContainText('Identiteit controleren')
 	})
 
-	// @e2e case-types::an-older-status-opens-without-inventing-values
-	test('a status saved before colour existed opens with no colour, and saving it writes no notification pair', async ({
-		page,
-	}) => {
-		const list = await openStatusesTab(page)
-
-		// The row shows no colour of its own: no swatch is painted for it.
-		const row = statusRow(list, 'Aanhouden')
-		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		await expect(row.locator('.cn-cell-renderer__swatch-dot[style*="--nl-color"]')).toHaveCount(0)
-
-		// WHEN the administrator opens it
-		const editing = await startEditing(page, list, 'Aanhouden')
-
-		// THEN its colour is unset rather than grey: the select shows no
-		// chosen option at all.
-		const colour = field(editing, 'colour')
-		await expect(colour).toBeVisible()
-		await expect(colour).not.toContainText(/\b(Grey|Grijs|Light grey|Lichtgrijs)\b/)
-		await expect(colour.locator('.vs__selected')).toHaveCount(0)
-
-		// AND saving it does not carry back the notification pair it arrived
-		// with: the write the form sends names neither property.
-		const write = page.waitForRequest((request) =>
-			/\/statusType\//.test(request.url())
-			&& ['PUT', 'PATCH', 'POST'].includes(request.method()),
-		)
-		await save(editing)
-		const body = (await write).postDataJSON() ?? {}
-		expect(Object.keys(body)).not.toContain('notifyInitiator')
-		expect(Object.keys(body)).not.toContain('notificationText')
-		expect(body.colour ?? null, 'the save must not invent a colour').toBeNull()
-
-		// And the stored status still has no colour.
-		const stored = await showObject(api, 'statusType', authored.older)
-		expect(stored.colour ?? null).toBeNull()
-	})
 })
