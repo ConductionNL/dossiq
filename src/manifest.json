@@ -3634,7 +3634,7 @@
 						"key": "status",
 						"label": "Status",
 						"formatter": "statusTypeName",
-						"widget": "badge",
+						"widget": "case-status-quick",
 						"widgetProps": {
 							"resolve": {
 								"register": "dossiq",
@@ -3642,6 +3642,7 @@
 								"colorField": "colour"
 							}
 						},
+						"_widgetNote": "REQ-CM-05, quick status change from the list. `case-status-quick` (src/cellWidgets.js) draws the same library `badge` with the same `resolve`, and a menu beside it: opening it asks the engine which statuses this case can move to (/available-transitions), lists the current status first and ticked, greys a status a guard holds with the guard's sentence, asks for the result first on a closing move, and posts the TRANSITION, never the field (see this page's `_note`: a status is the output of a transition). The list reads the cases again after a move.",
 						"_note": "The Status column reads the status's own colour. `statusTypeName` resolves the $ref to the status name, and the library `badge` with `resolve` reads the referenced status type's `colour` (an NL Design System hue) and draws the pill in that hue's tone, so five different statuses never read as one grey column. The name is always the text; the colour only repeats it."
 					},
 					{

@@ -205,7 +205,7 @@ describe('statusBadgeStyle', () => {
 		const status = manifest.pages.find((p) => p.id === 'Cases').config.columns.find(
 			(c) => typeof c === 'object' && c.key === 'status',
 		)
-		expect(status.widget).toBe('badge')
+		expect(status.widget).toBe('case-status-quick')
 		expect(status.widgetProps.resolve).toEqual({ register: 'dossiq', schema: 'statusType', colorField: 'colour' })
 	})
 })

@@ -183,8 +183,8 @@ describe('the Cases index', () => {
 		expect(chip('Closed').filter.isFinalStatus).toBe(true)
 	})
 
-	it('draws the Status column through the library badge in the status colour', () => {
-		expect(casesColumn('status').widget).toBe('badge')
+	it('draws the Status column through the library badge in the status colour, inside the quick status cell (REQ-CM-05)', () => {
+		expect(casesColumn('status').widget).toBe('case-status-quick')
 		expect(casesColumn('status').widgetProps.resolve.colorField).toBe('colour')
 	})
 

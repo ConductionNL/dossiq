@@ -30,6 +30,7 @@ import { generateUrl } from '@nextcloud/router'
 import { computed, createApp, h, markRaw, shallowRef, watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
+import cellWidgets from './cellWidgets.js'
 import { servedLayoutDetailPage } from './components/case/ServedLayoutDetailPage.js'
 import appIcons from './icons.js'
 import logger from './logger.js'
@@ -412,6 +413,7 @@ const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDa
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }
+const cellWidgetsProp = { ...cellWidgets }
 
 const app = createApp({
 	// This root uses a native Vue-3 render() (h from 'vue'). @vue/compat would
@@ -445,6 +447,7 @@ const app = createApp({
 			pageTypes: pageTypesProp,
 			mapFormatters: mapFormattersProp,
 			formatters: formattersProp,
+			cellWidgets: cellWidgetsProp,
 		})
 	},
 })
