@@ -150,6 +150,35 @@ class CaseTeamAccessProjector implements CaseTeamAccessProjectorInterface {
 	}//end reapply()
 
 	/**
+	 * Whether the case schema carries the team-only classification scale.
+	 *
+	 * Without OpenRegister or a case schema there is nothing to project, so
+	 * the answer is false. A lookup that fails answers true: the caller then
+	 * projects, which is what it did before it asked.
+	 *
+	 * @return bool True when the scale is on the schema, or when that could not be read.
+	 *
+	 * @spec openspec/specs/case-access-control/spec.md
+	 */
+	public function hasTeamOnlyScale(): bool {
+		if ($this->container->has(self::SCHEMA_MAPPER) === false) {
+			return false;
+		}
+
+		try {
+			$schema = $this->slugs->resolve(schemaMapper: $this->container->get(self::SCHEMA_MAPPER), slug: self::CASE_SCHEMA_SLUG);
+		} catch (Throwable) {
+			return true;
+		}
+
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->teamOnly->isOn(schema: $schema);
+	}//end hasTeamOnlyScale()
+
+	/**
 	 * Every case type with its handling teams, and whether only those teams read its cases.
 	 *
 	 * @return array<int, array{id: string, teams: array<int, string>, teamOnly: bool}> The case types.

@@ -103,6 +103,26 @@ class CaseTeamOnlyClassification {
 	}//end apply()
 
 	/**
+	 * Whether the schema carries the scale.
+	 *
+	 * A schema object without a configuration (an older OpenRegister) carries none.
+	 *
+	 * @param object $schema The case schema.
+	 *
+	 * @return bool True when the scale is on the schema.
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md#requirement-a-case-type-can-require-a-special-category-classification-and-keep-cases-to-its-team-req-sdc-safe-01
+	 */
+	public function isOn(object $schema): bool {
+		if (method_exists($schema, 'getConfiguration') === false) {
+			return false;
+		}
+
+		$configuration = ($schema->getConfiguration() ?? []);
+		return (is_array($configuration) === true && isset($configuration[CaseTeamOnlyScale::ANNOTATION]) === true);
+	}//end isOn()
+
+	/**
 	 * The configuration with the scale set, or removed when there is none.
 	 *
 	 * @param array<string, mixed>      $configuration The stored configuration.
