@@ -210,6 +210,25 @@ class PrimaryTeamServiceTest extends TestCase {
 	}//end testATeamMayIncludeItsSubTeamsInItsQueue()
 
 	/**
+	 * A flagged team role without an id has no sub-teams to name, so its queue holds its own group alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/my-team/spec.md#requirement-a-team-may-include-its-sub-teams-in-its-queue
+	 */
+	public function testAFlaggedTeamWithoutAnIdHoldsItsOwnGroupAlone(): void {
+		$roles = [
+			['roleName' => 'Team zonder id', 'ncGroupId' => 'g-noid', 'queueIncludesSubTeams' => true],
+			['id' => 'child', 'roleName' => 'Onderteam', 'ncGroupId' => 'g-child', 'parentRoleId' => ''],
+		];
+
+		$this->assertSame(
+			expected: [['groupId' => 'g-noid', 'name' => 'Team zonder id']],
+			actual: PrimaryTeamService::teams(roles: $roles, userGroupIds: ['g-noid'])
+		);
+	}//end testAFlaggedTeamWithoutAnIdHoldsItsOwnGroupAlone()
+
+	/**
 	 * Two teams of the same name at the same depth tie: both are teams, in the order the roles are listed.
 	 *
 	 * @return void
