@@ -123,4 +123,41 @@ class ZgwBusinessRulesServiceDestroyGuardTest extends TestCase {
 		$this->assertSame([409, 'destroy_requires_confirmation'], [$asked['status'], $asked['code']]);
 		$this->assertTrue($this->destroy(verdict: $closed, body: ['_confirm' => true])['valid']);
 	}//end testActiveAndClosedCasesKeepTheirAnswers()
+
+	/**
+	 * A stored case type without an id, or a mapping without a source register, has nothing the
+	 * delete check could count, so the check is not asked and the delete goes on to the rules.
+	 *
+	 * @return void
+	 */
+	public function testADeleteWithoutKeysIsNotChecked(): void {
+		foreach ([[['id' => ''], ['sourceRegister' => 'reg']], [['id' => 'ct-1'], []]] as [$stored, $mapping]) {
+			$ztc = $this->createMock(ZgwZtcRulesService::class);
+			$ztc->method('checkConceptProtection')->willReturn(null);
+			$ztc->expects($this->never())->method('validateDeletion');
+
+			$dispatcher = $this->createMock(ZgwRulesDispatcher::class);
+			$dispatcher->expects($this->once())->method('dispatch')->willReturn(
+				['valid' => true, 'status' => 200, 'detail' => '', 'enrichedBody' => []]
+			);
+
+			$rules = new ZgwBusinessRulesService(
+				ztcRules: $ztc,
+				dispatcher: $dispatcher,
+				results: new ZgwRuleResults(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			);
+
+			$answer = $rules->validate(write: ZgwWriteCheckArguments::check(
+				zgwApi: 'catalogi',
+				resource: 'zaaktypen',
+				action: 'destroy',
+				body: [],
+				existingObject: $stored,
+				objectService: new \stdClass(),
+				mappingConfig: $mapping
+			));
+
+			$this->assertTrue($answer['valid']);
+		}//end foreach
+	}//end testADeleteWithoutKeysIsNotChecked()
 }//end class

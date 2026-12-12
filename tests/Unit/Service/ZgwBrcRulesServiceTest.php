@@ -254,6 +254,23 @@ class ZgwBrcRulesServiceTest extends TestCase {
 	}//end testUnknownZaakSkipsTheRelationCheck()
 
 	/**
+	 * Brc-007: a zaak whose zaaktype no longer exists cannot list the besluittype, so a
+	 * besluittype that does not list the zaaktype either is refused.
+	 *
+	 * @return void
+	 */
+	public function testUnknownZaaktypeIsRefusedWhenTheBesluittypeDoesNotListIt(): void {
+		$world = $this->caseWorld(besluittype: ['caseTypes' => ['https://ztc.example.com/zaaktypen/'.self::OTHER_ZT_UUID]]);
+		unset($world[self::ZT_UUID]);
+
+		$result = $this->createBesluit(service: $this->buildService(objects: $world));
+
+		$this->assertFalse($result['valid']);
+		$this->assertSame('zaaktype-mismatch', $result['invalidParams'][0]['code']);
+
+	}//end testUnknownZaaktypeIsRefusedWhenTheBesluittypeDoesNotListIt()
+
+	/**
 	 * Brc-001: a draft besluittype is refused before the relation check runs.
 	 *
 	 * @return void
