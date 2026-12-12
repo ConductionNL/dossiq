@@ -83,6 +83,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Term\DayCount
  * @uses \OCA\Dossiq\Service\Term\EngineTimerCalls
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Controller\Support\CaseAccessRefusal
  */
 class TermijnControllerContractTest extends TestCase {
 	use MakesCaseDateNormaliser;

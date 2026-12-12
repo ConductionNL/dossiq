@@ -47,6 +47,13 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  * @uses   \OCA\Dossiq\Service\Grant\GrantService
  * @uses   \OCA\Dossiq\Service\Grant\StaatssteunClassifier
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class BeschikkingSignAndDraftTest extends TestCase {
 

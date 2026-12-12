@@ -50,6 +50,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @uses \OCA\Dossiq\Service\Flow\OccurrenceRows
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  * @uses \OCA\Dossiq\Service\Flow\PlannedFlowQuery
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class CaseFlowActionsTest extends TestCase {
 

@@ -26,6 +26,10 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\Dossiq\Repair\MoveDecisionStatusOntoCurrentStatus
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class MoveDecisionStatusOntoCurrentStatusTest extends TestCase {
 

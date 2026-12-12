@@ -98,6 +98,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\DecisionDocument\LocalDecisionRecord
  * @uses \OCA\Dossiq\Service\DisclosureDecisionSubject
  * @uses \OCA\Dossiq\Service\Publication\DisclosableDocumentCheck
+ * @uses \OCA\Dossiq\Service\DecisionDocument\AssessedDecisionReadiness
  */
 class WooWritesMatchTheRealSchemasTest extends TestCase {
 

@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
  * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
 class DecisionDocumentArchiveTest extends TestCase {
 

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/consultation-management/spec.md#requirement-dashboard-must-show-consultation-kpis
  */
 #[CoversClass(AdviceRequestBoard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Term\DayCount::class)]
 class AdviceRequestBoardCoverageTest extends TestCase {
 
 	/**

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * An authorised caller on case-1, and what each verb answers.
  *
  * @covers \OCA\Dossiq\Controller\AccruingAmountController
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class AccruingAmountControllerVerbsTest extends TestCase {
 

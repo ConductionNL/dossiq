@@ -50,6 +50,13 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Dossiq\Service\Objection\DecisionService
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Objection\DecisionStatusMoves
  */
 class DecisionServiceGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

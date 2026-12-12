@@ -81,6 +81,9 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/subsidieverlening-keten/spec.md
  * @uses \OCA\Dossiq\Service\Support\RowList
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
 class SubsidyGuardsAreConsultedTest extends TestCase {
 

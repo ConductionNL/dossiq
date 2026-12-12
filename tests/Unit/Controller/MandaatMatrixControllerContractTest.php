@@ -73,6 +73,7 @@ use RuntimeException;
  *
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
  * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class MandaatMatrixControllerContractTest extends TestCase {
 
