@@ -55934,8 +55934,16 @@
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_wl_open'));",
 									"    pm.expect(b.isFinalStatus).to.eql(false);",
 									"});",
-									"pm.test(\"the case is started today\", function () {",
-									"    pm.expect(pm.response.json().startDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"pm.test(\"the case is started today, or on the next working day when it came in outside working hours\", function () {",
+									"    const b = pm.response.json();",
+									"    const today = new Date().toISOString().slice(0, 10);",
+									"    pm.expect(b.receivedAt.slice(0, 10)).to.eql(today);",
+									"    if (b.receivedOutsideWorkingHours === true) {",
+									"        const latest = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);",
+									"        pm.expect(b.startDate > today && b.startDate <= latest).to.eql(true);",
+									"    } else {",
+									"        pm.expect(b.startDate).to.eql(today);",
+									"    }",
 									"});"
 								]
 							}
@@ -59821,6 +59829,7 @@
 									"});",
 									"pm.test(\"the case is stored\", function () {",
 									"    pm.collectionVariables.set('flow_ir_case', pm.response.json().id);",
+									"    pm.collectionVariables.set('flow_ir_start', pm.response.json().startDate);",
 									"});"
 								]
 							}
@@ -59962,15 +59971,19 @@
 									"    pm.expect(b.case).to.eql(pm.collectionVariables.get('flow_ir_case'));",
 									"    pm.expect(b.terms).to.have.lengthOf(1);",
 									"    const s = b.terms[0];",
+									"    pm.collectionVariables.set('flow_ir_term', s.id);",
+									"    pm.collectionVariables.set('flow_ir_end', s.endDate);",
+									"    // The clock starts on the case's start date, which is the next working day",
+									"    // when the case came in outside working hours (a weekend run).",
+									"    const today = new Date(new Date().toISOString().slice(0, 10));",
+									"    const start = new Date(pm.collectionVariables.get('flow_ir_start'));",
 									"    pm.expect(s.kind).to.eql('statutory');",
 									"    pm.expect(s.status).to.eql('lopend');",
-									"    pm.expect(s.daysLeft).to.eql(56);",
+									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((start - today) / 864e5));",
 									"    pm.expect(s.overdue).to.eql(false);",
 									"    pm.expect(s.citizenVisible).to.eql(true);",
 									"    pm.expect(b.rule.deadline).to.eql(s.endDate);",
 									"    pm.expect(b.progress.statutoryOverdue).to.eql(false);",
-									"    pm.collectionVariables.set('flow_ir_term', s.id);",
-									"    pm.collectionVariables.set('flow_ir_end', s.endDate);",
 									"});"
 								]
 							}
@@ -61219,7 +61232,8 @@
 									"    pm.expect(s.status).to.eql('paused');",
 									"    const before = new Date(pm.collectionVariables.get('flow_ir_end') + 'T00:00:00Z');",
 									"    pm.expect((new Date(s.endDate + 'T00:00:00Z') - before) / 864e5).to.eql(14);",
-									"    pm.expect(s.daysLeft).to.eql(70);",
+									"    // plus the days between today and the start: a weekend run starts on Monday",
+									"    pm.expect(s.daysLeft).to.eql(70 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -61802,7 +61816,8 @@
 									"    pm.expect(s.kind).to.eql('statutory');",
 									"    pm.expect(s.status).to.eql('lopend');",
 									"    pm.expect(s.endDate).to.eql(pm.collectionVariables.get('flow_ir_end'));",
-									"    pm.expect(s.daysLeft).to.eql(56);",
+									"    // plus the days between today and the start: a weekend run starts on Monday",
+									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -68935,7 +68950,11 @@
 								"exec": [
 									"const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);",
 									"pm.collectionVariables.set('flow_bs_today', day(0));",
-									"pm.collectionVariables.set('flow_bs_objection_end', day(42));"
+									"// Six weeks from today; an end on a Saturday or Sunday moves to the Monday",
+									"// (Algemene termijnenwet), which a weekend run hits.",
+									"const objectionEnd = new Date(Date.now() + 42 * 86400000);",
+									"const weekendShift = {6: 2, 0: 1}[objectionEnd.getUTCDay()] || 0;",
+									"pm.collectionVariables.set('flow_bs_objection_end', day(42 + weekendShift));"
 								]
 							}
 						},
@@ -78253,6 +78272,12 @@
 									"});",
 									"pm.test(\"the case is stored\", function () {",
 									"    pm.collectionVariables.set('flow_wa_case', pm.response.json().id);",
+									"    // The Woo term counts from the case's start date: the next working day",
+									"    // when the case came in outside working hours (a weekend run).",
+									"    const start = Date.parse(pm.response.json().startDate + 'T00:00:00Z');",
+									"    const day = (d) => new Date(start + d * 86400000).toISOString().slice(0, 10);",
+									"    pm.collectionVariables.set('flow_wa_due', day(28));",
+									"    pm.collectionVariables.set('flow_wa_due_ext', day(42));",
 									"});"
 								]
 							}
@@ -79441,13 +79466,13 @@
 									"});",
 									"pm.test(\"from 28 to 42 days, once, with the reason\", function () {",
 									"    const b = pm.response.json();",
+									"    pm.collectionVariables.set('flow_wa_term', b.termInstanceId);",
 									"    pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_wa_case'));",
 									"    pm.expect(b.previousDeadline).to.eql(pm.collectionVariables.get('flow_wa_due'));",
 									"    pm.expect(b.deadline).to.eql(pm.collectionVariables.get('flow_wa_due_ext'));",
 									"    pm.expect(b.extensionReason).to.eql('Many documents to assess');",
 									"    pm.expect(b.extensionCount).to.eql(1);",
 									"    pm.expect(b.noticeStatus).to.eql('not-sent');",
-									"    pm.collectionVariables.set('flow_wa_term', b.termInstanceId);",
 									"});"
 								]
 							}
@@ -105566,7 +105591,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"name\": \"Newman approval board\", \"bodyType\": \"operational\", \"domain\": \"municipal\", \"active\": true}"
+							"raw": "{\"name\": \"Newman approval board\", \"bodyType\": \"operational\", \"domain\": \"municipal\", \"active\": true, \"sourceApp\": \"dossiq\"}"
 						}
 					},
 					"event": [
@@ -125576,6 +125601,10 @@
 		},
 		{
 			"key": "flow_p53_ff_case",
+			"value": ""
+		},
+		{
+			"key": "flow_ir_start",
 			"value": ""
 		}
 	]
