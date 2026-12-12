@@ -200,6 +200,24 @@ class RetiredActionRunnerTest extends TestCase {
 
 	}//end testWithoutAnOpenRegisterCatalogueTheActionFailsAndTheGapIsLogged()
 
+	public function testWithoutTheCatalogueClassTheContainerIsNeverAsked(): void {
+		$this->container->expects($this->never())->method('get');
+
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'class_exists',
+				static fn (string $class, bool $autoload = true): bool => (str_ends_with(ltrim($class, '\\'), 'FlowNodeRegistry') ? false : \class_exists($class, $autoload))
+			);
+			$result = $this->runner()->run(type: 'setField', action: ['field' => 'status'], case: ['id' => 'c'], context: []);
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame(['type' => 'setField', 'ok' => false, 'error' => 'retired_action_needs_openregister'], $result);
+		$this->assertSame([], $this->logs, 'an absent OpenRegister is no failure to log.');
+
+	}//end testWithoutTheCatalogueClassTheContainerIsNeverAsked()
+
 	public function testSomethingElseThanTheCatalogueIsNoCatalogue(): void {
 		$this->container->method('get')->willReturn(new \stdClass());
 

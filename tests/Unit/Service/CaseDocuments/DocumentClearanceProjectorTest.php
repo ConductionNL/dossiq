@@ -185,6 +185,25 @@ class DocumentClearanceProjectorTest extends TestCase {
 	}//end testTheShippedBlockIsReadFromTheRegister()
 
 	/**
+	 * A register file that is not a JSON object ships no block.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterShipsNoBlock(): void {
+		foreach (['{not json' => 'not JSON', '"a string"' => 'not an object'] as $body => $why) {
+			try {
+				\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+					'file_get_contents',
+					static fn (string $path, mixed ...$rest): string|false => (str_ends_with($path, '/dossiq_register.json') === true ? $body : \file_get_contents($path, ...$rest))
+				);
+				$this->assertNull($this->projector(doubles: [])->shippedBlock(), $why);
+			} finally {
+				\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+			}
+		}
+	}//end testAnUnreadableRegisterShipsNoBlock()
+
+	/**
 	 * The tenant's map and default replace the shipped ones; the rest of the block stays.
 	 *
 	 * @return void

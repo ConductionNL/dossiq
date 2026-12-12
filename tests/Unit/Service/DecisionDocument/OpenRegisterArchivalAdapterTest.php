@@ -112,4 +112,20 @@ class OpenRegisterArchivalAdapterTest extends TestCase {
 		// Either way the term is computed locally: the container yields no TmloService here.
 		$this->assertSame('2022-01-01', $result['destructionDate']);
 	}//end testWithoutOpenRegisterTheContainerIsNotConsulted()
+
+	public function testWithoutTheTmloServiceClassTheContainerIsNeverAsked(): void {
+		$this->container->expects($this->never())->method('get');
+
+		try {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::override(
+				'class_exists',
+				static fn (string $class, bool $autoload = true): bool => (ltrim($class, '\\') === 'OCA\\OpenRegister\\Service\\TmloService' ? false : \class_exists($class, $autoload))
+			);
+			$result = $this->adapter()->ingest('b-8', 'f-8', ['bewaartermijn' => 'P3Y', 'creatieDatum' => '2020-01-01']);
+		} finally {
+			\OCA\Dossiq\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame('2023-01-01', $result['destructionDate']);
+	}//end testWithoutTheTmloServiceClassTheContainerIsNeverAsked()
 }//end class
