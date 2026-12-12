@@ -171,6 +171,21 @@ class MyOpenWorkWidgetTest extends TestCase {
 	}//end testCountsCasesHeldAsSubstitute()
 
 	/**
+	 * A case held as substitute still counts as one when the queue hands it as a serialized row.
+	 *
+	 * @return void
+	 */
+	public function testASerializedSubstituteRowKeepsWhoItIsFor(): void {
+		$covered = new QueueItem(source: 'covered', subjectType: 'case', subjectId: 'c-9', title: 'Subsidie', coveredFor: 'esra');
+		$queue = $this->createMock(PersonalQueueService::class);
+		$queue->method('forPerson')->willReturn(['items' => [$covered->jsonSerialize()], 'unavailable' => [], 'total' => 1]);
+
+		$items = $this->widget(queue: $queue)->getItemsV2('handler')->getItems();
+
+		$this->assertSame(expected: '1 as substitute', actual: $items[0]->getSubtitle());
+	}//end testASerializedSubstituteRowKeepsWhoItIsFor()
+
+	/**
 	 * An empty queue answers no items and the empty message.
 	 *
 	 * @return void
