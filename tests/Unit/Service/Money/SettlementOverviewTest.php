@@ -120,6 +120,26 @@ class SettlementOverviewTest extends TestCase {
 	}//end testEachSettlementCarriesWhatTheCardShows()
 
 	/**
+	 * A settlement whose stored id is not a string is named by its uuid, so the card still links it.
+	 *
+	 * @return void
+	 */
+	public function testASettlementWithoutAStringIdIsNamedByItsUuid(): void {
+		$this->register->seed(
+			schema: 'subsidieVaststelling',
+			id: 'settlement-numbered',
+			row: ['subsidieuitvoering' => 'execution-1', 'actualCostTotal' => 5, 'status' => 'determined']
+		);
+		$this->register->rows['subsidieVaststelling']['settlement-numbered']['id'] = 7;
+
+		$ids = array_column($this->overview()->forCase(caseId: 'case-1')['settlements'], 'id');
+
+		$this->assertContains('settlement-numbered', $ids);
+		$this->assertNotContains(7, $ids);
+		$this->assertNotContains('', $ids);
+	}//end testASettlementWithoutAStringIdIsNamedByItsUuid()
+
+	/**
 	 * A case without an application, or with one not yet settled, has none.
 	 *
 	 * @return void
