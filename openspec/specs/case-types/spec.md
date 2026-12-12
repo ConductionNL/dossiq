@@ -227,13 +227,18 @@ The system MUST support a draft/published lifecycle for case types. Draft case t
 - THEN the system MUST reject the publication
 - AND display: "Cannot publish case type: 'Valid from' date must be set"
 
-#### Scenario CT-02f: Unpublish a case type
+#### Scenario CT-02f: Withdraw a published case type
+
+A published case type does not go back to draft: its cases point at a version
+that is in force. It is withdrawn instead (dossiq#5834, amended 12 Dec 2026 to
+the shipped product).
 
 - GIVEN a published case type "Klacht behandeling" with 3 active cases
-- WHEN the admin sets `isDraft = true` (unpublish)
-- THEN the system MUST warn: "Unpublishing this case type will prevent new cases from being created. 3 existing cases will continue to function."
-- AND if confirmed, the case type MUST revert to draft
+- WHEN the admin chooses Withdraw on the case type
+- THEN the case type MUST no longer appear under New case
+- AND the system MUST say: "Withdrawn. The case type no longer appears under New case; its running cases stay readable and can be finished."
 - AND existing cases MUST NOT be affected
+- AND Restore on the withdrawn case type MUST bring it back under New case
 
 ---
 
@@ -307,8 +312,12 @@ The system MUST support defining ordered status types for each case type. Status
 
 #### Scenario CT-04c: Edit a status type
 
+A status type carries no notification switch of its own (amended 12 Dec 2026 to
+the shipped product): what the applicant reads about a status is its public
+label and description.
+
 - GIVEN a status type "In behandeling" (order 2) on case type "Omgevingsvergunning"
-- WHEN the admin changes `notifyInitiator` from false to true and sets `notificationText` to "Uw zaak is in behandeling genomen"
+- WHEN the admin sets its `publicLabel` to "Uw zaak is in behandeling genomen"
 - THEN the status type MUST be updated
 - AND the change MUST apply to future status transitions (not retroactive)
 
@@ -350,13 +359,17 @@ The system MUST support defining ordered status types for each case type. Status
 - THEN the system MUST reject the submission
 - AND display: "Status type name is required"
 
-#### Scenario CT-04i: Status type notification fields
+#### Scenario CT-04i: Status type fields for the applicant
 
-- GIVEN a status type with `notifyInitiator = true`
-- WHEN displayed in the admin edit view
-- THEN the notification checkbox MUST be checked
-- AND the notification text field MUST be visible and editable
-- AND the notification text SHOULD be displayed below the status name in the ordered list
+Amended 12 Dec 2026 to the shipped product: the status type has no
+`notifyInitiator` or `notificationText`; the words the applicant sees are
+`publicLabel` and `publicDescription`.
+
+- GIVEN a status type with a `publicLabel`
+- WHEN it is opened in the admin edit view
+- THEN the edit view MUST show a section "For the applicant" with the public label and the public description
+- AND both MUST be editable
+- AND an empty public label MUST show the status name as its placeholder
 
 ---
 
@@ -407,12 +420,17 @@ The system MUST support configuring extension and suspension rules on case types
 - WHEN the admin sets `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - THEN cases of this type MUST allow one deadline extension of 28 days
 
-#### Scenario CT-06b: Extension period required when extension allowed
+#### Scenario CT-06b: Extension allowed without a period
+
+Amended 12 Dec 2026 to the shipped product: refusing the save would refuse
+CT-06a's own flow, where the admin switches extension on and then types the
+period, each saved inline. The period is required where it is used instead.
 
 - GIVEN a case type with `extensionAllowed = true`
 - WHEN the admin leaves `extensionPeriod` empty
-- THEN the system MUST reject the save
-- AND display: "Extension period is required when extension is allowed"
+- THEN the save MUST be accepted
+- AND extending a case of this type without a named new end date MUST be refused with `extension_period_not_configured`
+- AND extending it with a named new end date after the current one MUST still be accepted
 
 #### Scenario CT-06c: Disable extension
 
@@ -757,11 +775,13 @@ The system MUST enforce validation rules when creating or modifying case types.
 - WHEN the admin sets `validUntil = "2025-12-31"` (before validFrom)
 - THEN the system MUST reject with error: "'Valid until' must be after 'Valid from'"
 
-#### Scenario CT-14g: Extension period required when extension allowed
+#### Scenario CT-14g: Extension period checked where it is used
 
-- GIVEN a case type with `extensionAllowed = true`
-- WHEN the admin leaves `extensionPeriod` empty
-- THEN the system MUST reject with error: "Extension period is required when extension is allowed"
+Amended 12 Dec 2026 to the shipped product, as CT-06b.
+
+- GIVEN a case type with `extensionAllowed = true` and no `extensionPeriod`
+- WHEN a handler extends a case of this type without naming a new end date
+- THEN the extension MUST be refused with `extension_period_not_configured`
 
 ---
 
@@ -831,10 +851,14 @@ The system MUST handle error scenarios gracefully for case type operations.
 
 #### Scenario CT-16d: Delete case type with closed cases
 
-- GIVEN a case type "Subsidieaanvraag" with 5 closed cases and 0 active cases
+Amended 12 Dec 2026 to REQ-CT-DEL-1 and the shipped CaseTypeDeleteGuard: a
+closed case still needs its case type (its terms, retention and archive
+decision are read from it), so closed cases count as use.
+
+- GIVEN a draft case type "Subsidieaanvraag" with 5 closed cases and 0 active cases
 - WHEN the admin attempts to delete the case type
-- THEN the system MUST warn: "This case type is referenced by 5 closed cases. Deleting it will remove the type reference from those cases."
-- AND if confirmed, the deletion SHOULD proceed
+- THEN the delete MUST be refused with "Cases use this case type, so it cannot be deleted."
+- AND the case type and its status types MUST remain
 
 ### Requirement: Case Type Pre-Seeded Data
 
@@ -1489,14 +1513,15 @@ properties.
 
 ### Requirement: A case type's statuses and fields are edited from its page (REQ-CT-PARTS-1)
 
-The CaseTypeDetail page MUST open a status or a field of the case type on a
-page of its own from its list, where the record is edited, and MUST offer
-deleting a row from the list.
+The CaseTypeDetail page MUST let the admin edit a status or a field of the
+case type from its list, and MUST offer deleting a row from the list. Amended
+12 Dec 2026 to the shipped product: a status is edited in a dialog from its
+row on the Statuses card; there is no StatusTypeDetail page.
 
 #### Scenario: open a status
 - GIVEN a case type with statuses
-- WHEN the admin clicks a status in the Statuses list
-- THEN the StatusTypeDetail page opens for that status
+- WHEN the admin chooses Edit on a status's row in the Statuses card
+- THEN the status's edit dialog opens with its fields filled in
 
 #### Scenario: delete a field
 - GIVEN a case type with a field
