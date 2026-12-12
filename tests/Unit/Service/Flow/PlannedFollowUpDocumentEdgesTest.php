@@ -270,4 +270,22 @@ class PlannedFollowUpDocumentEdgesTest extends TestCase {
 
 		(new PlannedFollowUpDocument())->knownCaseType(caseTypeId: ' ');
 	}//end testAnEmptyPlannedCaseTypeIsRefused()
+	/**
+	 * Without an injected clock the server's today decides: yesterday is refused, today and tomorrow are not.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAClockTheServersTodayDecidesWhatIsPast(): void {
+		$today = new \DateTimeImmutable('today');
+
+		$this->assertSame($today->format('Y-m-d'), $this->document->upcomingDueDate(date: $today->format('Y-m-d'))->format('Y-m-d'));
+		$this->assertSame(
+			$today->modify('+1 day')->format('Y-m-d'),
+			$this->document->upcomingDueDate(date: $today->modify('+1 day')->format('Y-m-d'))->format('Y-m-d')
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('date_in_past');
+		$this->document->upcomingDueDate(date: $today->modify('-1 day')->format('Y-m-d'));
+	}//end testWithoutAClockTheServersTodayDecidesWhatIsPast()
 }//end class
