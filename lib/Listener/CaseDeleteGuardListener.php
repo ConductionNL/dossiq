@@ -6,7 +6,7 @@
  * REQ-CM-35: a case is deleted only when nothing holds it, and when something
  * does, the refusal names every rule that holds rather than the first one it
  * hit. Two guards existed before this one and both were narrow:
- * {@see ObjectionLegalHoldListener} places an OpenRegister legal hold while an
+ * {@see CaseLegalHoldListener} places an OpenRegister legal hold while an
  * Awb bezwaar or beroep runs, and the beschikking schema (`refusesDelete` on its signed states)
  * refuses a delete on a signed beschikking. Neither looked at the case itself,
  * so a case with a running beslistermijn, with sub-cases hanging off it, or
@@ -18,7 +18,7 @@
  * cannot stop the delete it objects to (ADR-078).
  *
  * Every rule is one bounded read and none of them writes (ADR-058). The legal
- * hold is READ here and set elsewhere: `ObjectionLegalHoldListener` keeps that
+ * hold is READ here and set elsewhere: `CaseLegalHoldListener` keeps that
  * job, and this guard only reports the hold it placed.
  *
  * @category Listener
