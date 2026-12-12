@@ -85,6 +85,13 @@ class IntakeRequirementsListenerTest extends TestCase {
 	private array $caseType = [];
 
 	/**
+	 * The configured case schema; '' while the app is not set up.
+	 *
+	 * @var string
+	 */
+	private string $caseSchema = self::CASE_SCHEMA;
+
+	/**
 	 * The listener under test.
 	 *
 	 * @var IntakeRequirementsListener
@@ -107,9 +114,9 @@ class IntakeRequirementsListenerTest extends TestCase {
 
 		$settings = $this->createMock(originalClassName: SettingsService::class);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static function (string $key, string $default = ''): string {
+			function (string $key, string $default = ''): string {
 				if ($key === 'case_schema') {
-					return self::CASE_SCHEMA;
+					return $this->caseSchema;
 				}
 
 				return $default;
@@ -352,6 +359,40 @@ class IntakeRequirementsListenerTest extends TestCase {
 
 		$this->assertFalse($event->isPropagationStopped());
 	}//end testAnUnresolvableCaseTypeLeavesTheSaveAlone()
+
+	/**
+	 * A case type named as an object (`{id}` or `{@self: {id}}`) is read as its id, so the declarations still hold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-case-intake/spec.md#requirement-a-case-type-declares-what-must-be-answered-before-a-case-exists-req-triage-01
+	 */
+	public function testACaseTypeNamedAsAnObjectIsStillEnforced(): void {
+		foreach ([['id' => 'ct-1'], ['@self' => ['id' => 'ct-1']]] as $caseType) {
+			$event = new ObjectCreatingEvent($this->entity(payload: ['caseType' => $caseType, 'confidentiality' => 'openbaar']));
+
+			$this->listener->handle($event);
+
+			$this->assertTrue(condition: $event->isPropagationStopped());
+			$this->assertSame(expected: IntakeRequirements::RULE_MISSING_FIELD, actual: $event->getErrors()['error']);
+		}
+	}//end testACaseTypeNamedAsAnObjectIsStillEnforced()
+
+	/**
+	 * Before the case schema is configured no save is recognised as a case, so nothing is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-case-intake/spec.md
+	 */
+	public function testWithoutAConfiguredCaseSchemaNothingIsRefused(): void {
+		$this->caseSchema = '';
+		$event = new ObjectCreatingEvent($this->entity(payload: ['caseType' => 'ct-1', 'confidentiality' => 'openbaar']));
+
+		$this->listener->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}//end testWithoutAConfiguredCaseSchemaNothingIsRefused()
 
 	/**
 	 * A case type that declared nothing refuses nothing.
