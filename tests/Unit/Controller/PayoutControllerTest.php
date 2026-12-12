@@ -123,4 +123,25 @@ class PayoutControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller('case-1', true, $payouts, $body)->prepare('calc-1')->getStatus());
 	}//end testAnAuthorisedCallerPreparesThePayout()
+
+	/**
+	 * The old path answers as prepare() does: 201 with the payable, and 403 for a caller without mutation access.
+	 *
+	 * @return void
+	 */
+	public function testTheLegacyPathPreparesThePayoutToo(): void {
+		$body = ['accountHolderName' => 'J. Burger', 'iban' => 'NL91ABNA0417164300', 'receiptDate' => '2026-04-01'];
+		$payouts = $this->createMock(originalClassName: PayoutService::class);
+		$payouts->expects($this->once())->method('preparePayoutFrom')
+			->with('calc-1', $body)
+			->willReturn(value: ['id' => 'u-1', 'payableId' => 'p-1']);
+
+		$created = $this->controller('case-1', true, $payouts, $body)->prepareLegacyPath(id: 'calc-1');
+		self::assertSame(expected: Http::STATUS_CREATED, actual: $created->getStatus());
+		self::assertSame(expected: 'p-1', actual: $created->getData()['payableId']);
+		self::assertSame(
+			expected: Http::STATUS_FORBIDDEN,
+			actual: $this->controller('case-1', false, $payouts)->prepareLegacyPath(id: 'calc-1')->getStatus()
+		);
+	}//end testTheLegacyPathPreparesThePayoutToo()
 }//end class
