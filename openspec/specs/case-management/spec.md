@@ -3885,6 +3885,7 @@ a follow with notifications off (one-follow-control).
 The Objects page SHALL be an `index` page over the case object schema with the All cases page's parts: search, the object-type folder list, saved views, the sidebar's count line, export and a fixed add label.
 
 #### Scenario: The schema cannot be read
+@e2e tests/e2e/case-objects-add-label-without-schema.spec.ts
 
 - **GIVEN** OpenRegister does not answer the schema request
 - **WHEN** a user opens Objects
