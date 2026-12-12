@@ -463,6 +463,37 @@ class TermijnControllerContractTest extends TestCase {
 	}//end testCreateAsksTheCaseWriteRight()
 
 	/**
+	 * A case type reference that resolves to no slug is a 400 and no term starts.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableCaseTypeIsRefusedWith400(): void {
+		$this->signIn();
+		$slugs = $this->createMock(originalClassName: CaseTypeSlugResolver::class);
+		$slugs->method('toSlug')->willReturn(value: '');
+		$controller = new TermijnController(
+			appName: 'dossiq',
+			request: $this->request,
+			term: $this->term,
+			pause: $this->pause,
+			extension: $this->extension,
+			dates: $this->caseDates(),
+			caseTypeSlugs: $slugs,
+			userSession: $this->userSession,
+			logger: $this->logger,
+		);
+		$this->term->expects($this->never())->method('createTermijnInstance');
+
+		$response = PhpInputStream::with(
+			(string)json_encode(['caseId' => 'case-own', 'caseType' => 'ct-unknown']),
+			static fn () => $controller->create()
+		);
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'zaaktype could not be resolved'], actual: $response->getData());
+	}//end testAnUnresolvableCaseTypeIsRefusedWith400()
+
+	/**
 	 * A case that already runs its statutory term gets no second one.
 	 *
 	 * @return void
