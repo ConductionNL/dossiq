@@ -176,6 +176,9 @@ final class OwningCaseResolverTest extends TestCase {
 				'c-1' => ['case' => 'case-9'],
 				'a-2' => ['toB' => 'b-2'],
 				'b-2' => ['toC' => ''],
+				'a-3' => ['toB' => 'b-3'],
+				'b-3' => ['toC' => 'c-3'],
+				'c-3' => ['title' => 'names no case'],
 			],
 			config: $config
 		);
@@ -185,5 +188,7 @@ final class OwningCaseResolverTest extends TestCase {
 		$this->assertSame(expected: [['a-1', 5, 30], ['b-1', 5, 31], ['c-1', 5, 32]], actual: $this->finds);
 		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'a-2', hops: $hops, schemaKey: 'c_schema'));
 		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'missing', hops: $hops, schemaKey: 'c_schema'));
+		// The last object is found but names no case: no case, not an empty id.
+		$this->assertNull(actual: $resolver->resolveAlong(objectId: 'a-3', hops: $hops, schemaKey: 'c_schema'));
 	}//end testAChainOfAnyLengthReachesItsCase()
 }//end class
