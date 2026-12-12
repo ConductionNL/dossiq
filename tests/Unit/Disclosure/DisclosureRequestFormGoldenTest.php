@@ -89,6 +89,12 @@ class DisclosureRequestFormGoldenTest extends TestCase {
 		);
 	}//end testAFullRequestIsKeptInItsOwnOrder()
 
+	public function testABlankDocumentKindIsSkippedNotRefused(): void {
+		$kept = (new DisclosureRequestForm())->normalise(self::VALID + ['documentSoorten' => ['', ' besluiten ', '  ']]);
+
+		self::assertSame(['besluiten'], $kept['documentSoorten']);
+	}//end testABlankDocumentKindIsSkippedNotRefused()
+
 	public function testAMinimalRequestLeavesThePeriodsOut(): void {
 		$kept = (new DisclosureRequestForm())->normalise(self::VALID + ['subjectRef' => ['not', 'text'], 'periodeVan' => '']);
 
