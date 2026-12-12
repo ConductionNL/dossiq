@@ -7,6 +7,10 @@
  * above the variants (case-types "Variant toevoegen sits in the Varianten
  * title row", scenario "Adding a variant").
  *
+ * A second case type carries two variants, Regulier (the default) and Met
+ * welstand, and its card lists both with Regulier marked Default (case-types
+ * "A variant is listed").
+ *
  * Only the browser acts: the API seeds one run case type (removed afterwards)
  * and pins the simple menu structure, which carries the tab, restored after.
  */
@@ -14,7 +18,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, seedStateMachine } from './helpers/fixtures.ts'
+import { cleanupRunObjects, getRequestToken, seedStateMachine, updateObject } from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -82,5 +86,39 @@ test.describe('Adding a variant from the Variants title row', () => {
 		const emptyBox = await empty.boundingBox()
 		expect(nameBox!.y, 'the fields open above the variants').toBeLessThan(emptyBox!.y)
 		expect(nameBox!.y, 'and below the title row').toBeGreaterThan(titleBox!.y)
+	})
+
+	// @e2e case-types::a-variant-is-listed
+	test('the Variants card lists Regulier and Met welstand, with Regulier marked as the default', async ({ page }) => {
+		test.setTimeout(120_000)
+		const listed = (await seedStateMachine(api, token)).caseTypeId
+		await updateObject(api, token, 'caseType', listed, {
+			variants: [
+				{ name: 'Regulier', description: 'De gewone route', isDefault: true },
+				{ name: 'Met welstand', description: 'Met advies van de welstandscommissie', isDefault: false },
+			],
+		})
+
+		await page.goto(`/apps/dossiq/settings/case-types/${listed}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		const more = page.getByRole('tab', { name: /^(More|Meer)$/ })
+		await expect(more).toBeVisible({ timeout: 30_000 })
+		await more.click()
+		await page.getByRole('menuitem', { name: /^(Phases and tasks|Fasen en taken)\b/ }).click()
+
+		const card = page.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByRole('heading', { name: /^(Variants|Varianten)$/, level: 2 }) })
+		await expect(card).toBeVisible({ timeout: 30_000 })
+		await expect(card.getByText(/^(This case type has one route, no variants|Dit zaaktype heeft één route, geen varianten)$/)).toHaveCount(0)
+
+		const regulier = card.getByTestId('cn-field-list-row-Regulier')
+		const welstand = card.getByTestId('cn-field-list-row-Met welstand')
+		await expect(regulier).toBeVisible({ timeout: 30_000 })
+		await expect(welstand).toBeVisible()
+		await expect(card.getByTestId(/^cn-field-list-row-/)).toHaveCount(2)
+		await expect(regulier).toContainText(/(Default|Standaard)/)
+		await expect(welstand).not.toContainText(/(Default|Standaard)/)
+		await expect(welstand).toContainText(/(Rule|Regel)/)
+		await expect(welstand).toContainText('Met advies van de welstandscommissie')
 	})
 })
