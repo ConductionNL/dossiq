@@ -69,9 +69,13 @@ export function caseCreateFormProps() {
 				},
 			},
 		},
-		// Both stay editable, and a case type carrying a defaultAssignee still
-		// wins through x-openregister-prefill: the type knows who handles it.
-		createDefaults: { assignee: '@me', confidentiality: 'vertrouwelijk' },
+		// No confidentiality here: the chosen case type fills it through
+		// x-openregister-prefill (CM-19a), and the server falls back to
+		// zaakvertrouwelijk for a type that sets none. A create default would
+		// win, since prefill only writes empty fields; the same holds for the
+		// assignee, so a type's defaultAssignee applies only once '@me' is
+		// cleared.
+		createDefaults: { assignee: '@me' },
 		formSize: 'large',
 		formColumns: 2,
 		createSuccessRoute: 'CaseDetail',

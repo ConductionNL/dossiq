@@ -707,8 +707,7 @@
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
-							"assignee": "@me",
-							"confidentiality": "vertrouwelijk"
+							"assignee": "@me"
 						}
 					}
 				],
@@ -1644,8 +1643,7 @@
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
-							"assignee": "@me",
-							"confidentiality": "vertrouwelijk"
+							"assignee": "@me"
 						}
 					}
 				],
@@ -3328,7 +3326,7 @@
 					"requester": { "widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }], "label": "Requester" },
 					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } }
 				},
-				"createDefaults": { "assignee": "@me", "confidentiality": "vertrouwelijk" },
+				"createDefaults": { "assignee": "@me" },
 				"createSuccessRoute": "CaseDetail",
 				"createSuccessMessage": "Case created.",
 				"formSize": "normal",

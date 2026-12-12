@@ -47,6 +47,16 @@ use OCA\Dossiq\Service\CaseType\CaseTypeHandling;
 final class CaseOpeningDefaults {
 
 	/**
+	 * The level a case gets when neither the caller nor its case type sets one.
+	 *
+	 * Same value as the create form's DEFAULT_CASE_CONFIDENTIALITY: it keeps
+	 * the case to the people working on it.
+	 *
+	 * @var string
+	 */
+	public const FALLBACK_CONFIDENTIALITY = 'zaakvertrouwelijk';
+
+	/**
 	 * The one reader of a case type's handling block.
 	 *
 	 * @var CaseTypeHandling
@@ -97,6 +107,12 @@ final class CaseOpeningDefaults {
 			if ($value !== '' && $this->isEmpty(value: ($case[$field] ?? null)) === true) {
 				$case[$field] = $value;
 			}
+		}
+
+		// A type without a level still gives the case one, erring closed:
+		// the ZGW filters read a missing level as openbaar.
+		if ($this->isEmpty(value: ($case['confidentiality'] ?? null)) === true) {
+			$case['confidentiality'] = self::FALLBACK_CONFIDENTIALITY;
 		}
 
 		return $case;
