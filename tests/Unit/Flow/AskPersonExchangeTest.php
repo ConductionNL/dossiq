@@ -181,6 +181,22 @@ class AskPersonExchangeTest extends TestCase {
 	}//end testAnOutstandingTaskSuspendsAgainAndCreatesNothing()
 
 	/**
+	 * A step without a question still explains its pause: it waits for "a task".
+	 *
+	 * @return void
+	 */
+	public function testAPauseWithoutAQuestionSaysItWaitsForATask(): void {
+		$this->stored['task-1'] = ['status' => 'available'];
+
+		try {
+			$this->exchange()->run(call: self::call(resume: self::slot(values: ['taskId' => 'task-1']), config: ['question' => '   ']));
+			self::fail('An outstanding task must suspend the run.');
+		} catch (FlowSuspension $suspension) {
+			self::assertSame('waiting for a person: a task', $suspension->getMessage());
+		}
+	}//end testAPauseWithoutAQuestionSaysItWaitsForATask()
+
+	/**
 	 * A completed task is the answer even without a signal.
 	 *
 	 * @return void
