@@ -2357,6 +2357,7 @@ its own.
 - **AND** it SHALL use the same conversation mechanism
 
 #### Scenario: no Talk, no affordance
+@e2e tests/e2e/live-conversation-without-talk.spec.ts
 
 - **GIVEN** an instance without the Talk app
 - **WHEN** a handler opens a case
