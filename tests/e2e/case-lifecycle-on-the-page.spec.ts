@@ -517,6 +517,7 @@ test.describe('Case lifecycle on the case page', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#required-document-guard-evaluation
+	// @e2e status-transition-engine::a-failed-guard-keeps-the-case-where-it-is
 	test('a failed guard disables the button and names what is missing', async ({
 		page,
 		request,

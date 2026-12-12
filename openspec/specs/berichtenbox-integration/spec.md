@@ -160,7 +160,7 @@ message on the case, writing a timeline entry. dossiq SHALL NOT poll the
 provider itself.
 
 #### Scenario: A delivered letter updates the case
-@e2e exclude Backend listener, covered by PHPUnit.
+@e2e exclude external system: the delivery event comes from integriq's Berichtenbox dispatch; asserted by PHPUnit
 
 - **GIVEN** a message sent through the integriq adapter
 - **WHEN** integriq dispatches its delivery event for that reference

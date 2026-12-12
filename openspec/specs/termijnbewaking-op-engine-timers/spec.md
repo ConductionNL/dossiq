@@ -52,7 +52,7 @@ deadline plus C days.
 - **WHEN** the helper timer's rung fires
 - **THEN** a `pause-expired` TermijnGebeurtenis (basis `AWB 4:5`) MUST be recorded
 - **AND** a fire arriving after the instance already resumed MUST be ignored
-- @e2e exclude covered by TermTimerFiredListener unit tests
+- @e2e exclude background job: the engine timer's rung fires without a user session; asserted by TermTimerFiredListener unit tests
 
 ### Requirement: REQ-TOT-003 — Escalation is the engine ladder, bookkeeping stays case data
 
@@ -71,7 +71,7 @@ ignored.
 - **WHEN** the listener handles the event
 - **THEN** threshold 7 MUST be dispatched once and recorded in `notificatiesVerstuurd`
 - **AND** a second fire of the same rung MUST dispatch nothing
-- @e2e exclude covered by TermTimerFiredListener unit tests
+- @e2e exclude background job: the engine timer's rung fires without a user session; asserted by TermTimerFiredListener unit tests
 
 #### Scenario: The breach rung flips the instance
 
@@ -79,7 +79,7 @@ ignored.
 - **WHEN** the listener handles the event
 - **THEN** the instance status MUST become `exceeded`
 - **AND** an `exceeded` TermijnGebeurtenis MUST be recorded with basis `AWB 4:13`
-- @e2e exclude covered by TermTimerFiredListener unit tests
+- @e2e exclude background job: the engine timer's rung fires without a user session; asserted by TermTimerFiredListener unit tests
 
 #### Scenario: The handler is told on the rungs the term definition names
 

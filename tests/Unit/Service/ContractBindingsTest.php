@@ -156,6 +156,26 @@ class ContractBindingsTest extends TestCase {
 	}//end testAContainerWithoutAliasesGetsThemThroughTheContext()
 
 	/**
+	 * A container that takes aliases gets them on first use, never through
+	 * the context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	public function testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext(): void {
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->expects($this->never())->method('registerServiceAlias');
+		$aliases = [];
+
+		(new ContractBindings())->register(context: $context, container: $this->recordingContainer(aliases: $aliases));
+		$this->assertSame(expected: [], actual: $aliases, message: 'nothing is bound before a contract is loaded');
+
+		interface_exists(interface: ContractBindings::CONTRACT_NAMESPACE . 'RegisteredMissingContractForContractBindingsTest');
+		$this->assertGreaterThan(expected: 400, actual: count(value: $aliases), message: 'the first contract binds every contract into the container');
+	}//end testAContainerWithAliasesIsBoundOnFirstUseNotThroughTheContext()
+
+	/**
 	 * A container that records every alias written into it.
 	 *
 	 * @param array<int, array{0: string, 1: string}> $aliases The recorded aliases.

@@ -158,7 +158,48 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T10** R7 bezwaar and beroep package on C11 to C14 and C24
   - Open (5 Dec 2026): hydra R7; C13 waits on `migrate-committees-to-decidiq` (lane dossiq-3), the decision on R5 (T08).
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+  - Re-measured 12 Dec 2026 (app lane dossiq-c1, main c75dd2e4): the wait is gone. T08 is ticked (R5),
+    `migrate-committees-to-decidiq` is archived (10 Dec), and the `bezwaar-beroep` package ships
+    (`lib/Settings/packages/bezwaar-beroep/`). Of the 25 rows inventory.md lists under `## bezwaar`, 14 are gone
+    (`BezwaarHearingController`, `BezwaarObjectionController`, `ComplaintHearingController`,
+    `BeroepEscalationListener`, `ObjectionHearingScheduledListener`, `ObjectionPeriodArchiveTrigger`,
+    `Objection/BeroepService`, `Objection/BezwaarCreationHook`, `Objection/HearingMinutesRecorder`,
+    `Objection/HearingSchedulePlanner`, `Objection/HearingService`, `DwangsomBezwaarService`,
+    `HearingCalendarService`, `Service/HearingService`) and 11 are left:
+    - C11 linked case (3): `Controller/SubCaseController` and `Service/SubCaseService` carry no procedure read or
+      word (sub-cases of any case type, constrained by `caseType.subCaseTypes`), so they need no move, as
+      `Intake/WrittenCase` in T11. `Service/BeroepDossierExport` was generic code under a procedure name.
+      Done 12 Dec 2026 (dossiq-c1): it is `Service/DossierExportPlan` behind
+      `Kernel/Contracts/DossierExportPlanInterface` (the numbered export plan of a case's dossier, over
+      `DossierCompiler`); the route `GET /api/dossier/{caseId}/export` and its answer are unchanged. **C11 is done.**
+    - C13 advisory body (5): `Flow/DossiqEnsureCommitteeNode`, `Listener/ObjectionAdviceRequestedListener`,
+      `Objection/AdvisoryCommitteeService`, `Objection/CommitteeDelegationService`,
+      `Objection/PanelIndependenceChecker`. Committees are decidiq's when it is installed and stay local when it is
+      not (Ruben, 8 Dec, CQ 11071; `migrate-committees-to-decidiq` REQ-MCD-003, a permanent fallback). So, as the
+      Mandaat* classes in T12, these stay with that fallback instead of moving; what is left is wording, not a move.
+    - C14 legal hold and audit (3): `Listener/ObjectionLegalHoldListener` (46 procedure words),
+      `Objection/ObjectionAuditTrail` (76), `Objection/ObjectionEntryNotWrittenException` (9). The targets exist
+      (OpenRegister LegalHold, OpenRegister's audit trail); the work is the generic read with the objection case
+      type and its statuses as configuration, the same shape as `PublishedCaseFields` in T11 C09.
+      Legal hold done 12 Dec 2026 (dossiq-c1): `Listener/CaseLegalHoldListener` holds a case while a proceeding
+      against it runs; the opening and closing schemas, the status that closes a proceeding, the link from a
+      closing record to its proceeding and the hold reasons are `Service/Archival/HeldCaseRecords` (configuration
+      of the objection and appeal procedure), which the subscription filter reads too. Left of C14:
+      `ObjectionAuditTrail` and `ObjectionEntryNotWrittenException`.
+    - C24 case event from a flow (bezwaar rows, 3): `ObjectionListenerRegistrar` and `ObjectionSubscriptionRegistrar`
+      moved from `AppInfo/Registrar/` to `Listener/Registrar/`, and `Listener/ObjectionLifecycleListener` is left. They go with C14, whose listeners they subscribe. The other C24 rows (`VergunningStatusChangedEvent`,
+      the two `Dso/` notifiers) are the vth package's, not T10's.
+    Order: C14 next (one PR), then the C13 wording. T10 ticks when C14 is generic and C13 is recorded as the
+    fallback.
+- [x] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
+  - Closed 12 Dec 2026 (dossiq-c1, main 8b01068b): the tick condition holds. `lib/Woo/` is gone, and none of the
+    15 rows is left under its old name: C10 (dossiq#9588), C01 (`Service/Term/CaseTypeTerm`), C03 path 4 (dossiq#9589),
+    C09 (dossiq#9591) and C06 (dossiq#9597, #9599, #9601). What still says Woo is configuration of the `woo-verzoek`
+    case type (`Service/Publication/PublishedCaseFields`, the stored field names, the published URLs
+    `/api/portal/woo-verzoek` and `/api/cases/{id}/woo/...`, the rule scope `woo`), the `Disclosure*Interface`
+    contract names, the former intake class name kept as a container alias for pipelinq, and OpenCatalogi's own
+    fields (`wooCategory`, `hasWooSitemap`). `Flow/DossiqTxBesluitvormingPublishNode` and
+    `Service/Transitions/BesluitvormingPublishHandler` move with the `besluitvorming` package, not here.
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
   - Re-measured 12 Dec 2026 (app lane dossiq-n1, main 55961e57): the wait is gone. R1 (T02), R5 (T08) and R6 (T09)
     are ticked, and the `woo-verzoek` package ships (`lib/Settings/packages/woo-verzoek/`, package.json and flows).

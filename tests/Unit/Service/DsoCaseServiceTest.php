@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Support\AssigneeOrAdminGuard
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Support\SessionUid
+ * @uses \OCA\Dossiq\Service\Dso\DsoUnmappedActivities
  */
 class DsoCaseServiceTest extends TestCase {
 

@@ -220,4 +220,22 @@ class KccContactMomentCrudTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $invalid->getStatus());
 		$this->assertSame(['error' => 'The property case is required'], $invalid->getData());
 	}//end testARefusedCallerIs403AndAnInvalidMomentIs400()
+
+	/**
+	 * Any other failure is not a refusal: it is thrown on, not answered as one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsThrownOn(): void {
+		$failure = new \RuntimeException('database gone');
+		$this->moments = $this->createMock(ContactMomentService::class);
+		$this->moments->method('create')->willThrowException($failure);
+
+		try {
+			$this->controller(params: ['channel' => 'balie'])->create();
+			$this->fail('the failure was answered instead of thrown');
+		} catch (\RuntimeException $thrown) {
+			$this->assertSame($failure, $thrown);
+		}
+	}//end testAnUnexpectedFailureIsThrownOn()
 }//end class

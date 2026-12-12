@@ -340,6 +340,21 @@ final class CaseLinkSharesTest extends TestCase {
 	}
 
 	/**
+	 * Without a share schema configured, a pause still switches the link and
+	 * writes no share record, without logging a failed write.
+	 *
+	 * @return void
+	 */
+	public function testPauseWithoutAShareSchemaSwitchesTheLinkOnly(): void {
+		$shares = $this->shares(objects: $this->objects(), config: ['register' => '5'], links: $this->links());
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame(['id' => 7, 'disabled' => true], $shares->pauseLink(linkId: 7, userId: 'ann', paused: true));
+		$this->assertSame([], $this->callsOf(kind: 'findAll'));
+		$this->assertSame([], $this->callsOf(kind: 'saveObject'));
+	}
+
+	/**
 	 * A record write that fails is logged; the switched link is still answered.
 	 *
 	 * @return void

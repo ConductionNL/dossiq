@@ -144,6 +144,8 @@ test.describe('REQ-DT-30 the report says which clock it counted on', () => {
 		)
 	})
 
+	// @e2e doorlooptijd-dashboard::the-page-says-which-clock-it-counted-on
+	// @e2e doorlooptijd-dashboard::the-page-names-the-clock
 	test('the page prints the clock in the column header', async ({ page }) => {
 		const body = await report()
 		const expected: Record<string, string> = {

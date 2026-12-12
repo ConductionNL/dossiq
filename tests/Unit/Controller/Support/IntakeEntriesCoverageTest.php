@@ -145,4 +145,18 @@ class IntakeEntriesCoverageTest extends TestCase {
 		$this->assertSame(expected: 'a@b.nl', actual: $message->from);
 		$this->assertSame(expected: '', actual: $message->source);
 	}//end testMessageWithoutOriginal()
+
+	/**
+	 * An entry that kept the original source answers the message with that source.
+	 *
+	 * @return void
+	 */
+	public function testMessageWithOriginal(): void {
+		$source = "Subject: Aanvraag\r\nFrom: a@b.nl\r\n\r\nGraag een vergunning.";
+		$message = $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: true)
+			->messageOf(entry: ['accountId' => 3, 'mailbox' => 'INBOX', 'uid' => 12, 'subject' => 'Aanvraag', 'sender' => 'a@b.nl', 'original' => $source]);
+
+		$this->assertSame(expected: $source, actual: $message->source);
+		$this->assertSame(expected: 12, actual: $message->uid);
+	}//end testMessageWithOriginal()
 }//end class

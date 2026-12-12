@@ -29,7 +29,6 @@ describe('the card head buttons', () => {
 	})
 
 	it.each([
-		['case-type-terms-written', 'Bewerken', 'properties'],
 		['case-type-statuses', 'Bewerken', 'statuses'],
 		['case-type-rules-summary', 'Regel toevoegen', 'rules'],
 	])('%s opens a tab the page has', (id, label, tab) => {
@@ -37,5 +36,11 @@ describe('the card head buttons', () => {
 		expect(nl[button.label]).toBe(label)
 		expect(button.action).toEqual({ type: 'open-tab', tab })
 		expect(tabIds).toContain(tab)
+	})
+
+	it('case-type-terms-written opens the page\'s Edit dialog, not the Properties tab', () => {
+		const [button] = caseTypeCard('case-type-terms-written').headerActions
+		expect(nl[button.label]).toBe('Bewerken')
+		expect(button.action).toEqual({ type: 'edit-record' })
 	})
 })

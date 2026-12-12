@@ -44,11 +44,12 @@ class MailOutboxDeliveryTest extends TestCase {
 	 *
 	 * @param mixed $save What saveMessage throws, or null to save.
 	 * @param mixed $send The status the sent row carries, or a Throwable sendMessage throws.
+	 * @param int   $id   The id Mail gives the saved row.
 	 *
 	 * @return object
 	 */
-	private static function outbox(mixed $save, mixed $send): object {
-		return new class($save, $send) {
+	private static function outbox(mixed $save, mixed $send, int $id = 9): object {
+		return new class($save, $send, $id) {
 			/** @var array<int, mixed> */
 			public array $saved = [];
 
@@ -57,8 +58,9 @@ class MailOutboxDeliveryTest extends TestCase {
 			 *
 			 * @param mixed $save The save.
 			 * @param mixed $send The send.
+			 * @param int   $id   The row id.
 			 */
-			public function __construct(private mixed $save, private mixed $send) {
+			public function __construct(private mixed $save, private mixed $send, private int $id) {
 			}
 
 			/**
@@ -78,14 +80,22 @@ class MailOutboxDeliveryTest extends TestCase {
 				}
 
 				$this->saved = [$local, $to, $attachments];
-				return new class() {
+				return new class($this->id) {
+					/**
+					 * Constructor.
+					 *
+					 * @param int $id The row id.
+					 */
+					public function __construct(private int $id) {
+					}
+
 					/**
 					 * Stand-in for Mail's getId().
 					 *
 					 * @return int
 					 */
 					public function getId(): int {
-						return 9;
+						return $this->id;
 					}
 				};
 			}
@@ -177,6 +187,20 @@ class MailOutboxDeliveryTest extends TestCase {
 		);
 		self::assertSame(expected: ['warning', 'warning'], actual: array_column($log->records, 0));
 	}//end testARefusedOrUnsentMessage()
+
+	/**
+	 * A saved row Mail gave no id is still sent, and answered without an outbox id.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnIdHasNoOutboxId(): void {
+		$answer = self::delivery(log: new MailCollaboratorLog())->deliver(
+			through: [4, new \stdClass(), self::outbox(save: null, send: 12, id: 0)],
+			message: ['to' => ['a@b.nl'], 'subject' => 'Hi']
+		);
+
+		self::assertSame(expected: ['state' => OutboundState::SENT, 'outboxId' => null], actual: $answer);
+	}//end testARowWithoutAnIdHasNoOutboxId()
 
 	/**
 	 * Mail's status numbers map to the delivery states.

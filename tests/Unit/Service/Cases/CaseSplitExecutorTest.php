@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/case-management/spec.md
  * @uses \OCA\Dossiq\Service\Custody\DossierRegister
+ * @uses \OCA\Dossiq\Service\Relation\CaseRelationCodec
  */
 class CaseSplitExecutorTest extends TestCase {
 

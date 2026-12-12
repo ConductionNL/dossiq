@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Dossiq\Controller\Support\RequestBodyFields
+ * @uses \OCA\Dossiq\Controller\Support\JsonRequestBody
  */
 class RequestBodyFieldsTest extends TestCase {
 

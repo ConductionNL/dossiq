@@ -21,6 +21,11 @@ use Psr\Log\NullLogger;
  * Whether a case records that its document search found nothing, through LocalDecisionRecord.
  */
 #[CoversClass(LocalDecisionRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Assessment\DocumentSearchOutcome::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\DecisionDocument\CaseDecisionLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\DecisionDocument\DecisionRecordComposer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\DecisionDocument\PublicationReadiness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Service\Support\CaseReadAndPatch::class)]
 class LocalDecisionRecordCoverageTest extends TestCase {
 
 	/**

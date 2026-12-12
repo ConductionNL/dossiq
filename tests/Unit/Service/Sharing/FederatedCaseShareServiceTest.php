@@ -476,6 +476,14 @@ final class FederatedCaseShareServiceTest extends TestCase {
 			['error' => 'Federated share not found'],
 			$this->service(objects: $objects, federation: $this->federation())->revokeFederatedShare(shareId: 'fshare-9', userId: 'ann')
 		);
+		// OpenRegister answering an unknown id by throwing, as its mapper does, is the same not-found.
+		$this->assertSame(
+			['error' => 'Federated share not found'],
+			$this->service(
+				objects: $this->objects(found: ['fshare-1' => new \OCP\AppFramework\Db\DoesNotExistException('no such share')]),
+				federation: $this->federation()
+			)->revokeFederatedShare(shareId: 'fshare-1', userId: 'ann')
+		);
 
 		$this->logger->expects($this->once())->method('error')->with(
 			'CaseSharingService: OR federated-share revoke failed',

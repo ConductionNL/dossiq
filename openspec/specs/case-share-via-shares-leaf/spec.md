@@ -11,7 +11,6 @@ Dossiq SHALL create, list, and revoke public share links for a case through Open
 `shares` integration leaf (ADR-019). Dossiq SHALL NOT generate share tokens of its own after this
 migration.
 
-@e2e exclude Token mint / revoke / public resolution are owned by OpenRegister's `shares` integration leaf (cross-app, ADR-019): mint runs through OR's `SharesProvider::create({type:'public-token'})` / `CaseTokenService::mint`, revoke through the leaf `delete(token:)`, and anonymous resolution through OR's `#[PublicPage]` `GET /api/public/case-tokens/{token}` (RBAC-respecting). None is a dossiq-only browser UI surface drivable without the OR shares leaf installed; the dossiq side is the in-process consumer wiring (verified by PHPUnit + code review). Mirrors the case-map-via-maps-leaf / inspection-forms-via-forms-leaf precedent.
 
 #### Scenario: Creating a share link uses the shares leaf
 

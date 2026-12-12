@@ -140,6 +140,7 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 		$this->access->method('declarationFor')->willReturnCallback(
 			static fn (array $caseType): array => ['records' => match ($caseType['id']) {
 				'type-open' => [],
+				'type-unconfigured' => [['schemaKey' => 'k-unset']],
 				'type-b' => [['schemaKey' => 'k2'], ['schemaKey' => 'k']],
 				default => [['schemaKey' => 'k']],
 			}]
@@ -283,6 +284,18 @@ class CaseRecordGrantsBackfillTest extends TestCase {
 			'once, narrowed to this register and the schemas the case types keep private'
 		);
 	}//end testTheServiceGroupIsGivenTheSpecialRightOnTheDeclaredSchemasOnlyBeforeTheWalk()
+
+	public function testAPrivateRecordWithoutAConfiguredSchemaGivesNoRightAndAnIdlessCaseTypeIsSkipped(): void {
+		unset($this->register->rows['caseType']['type-a'], $this->register->rows['caseType']['type-b'], $this->register->rows['caseType']['type-open']);
+		$this->register->seed('caseType', 'type-unconfigured', ['title' => 'its private record has no schema here']);
+		$this->register->rows['caseType']['no-id'] = ['title' => 'a row without an id'];
+
+		$answer = $this->backfill->run();
+
+		self::assertSame([], $this->given, 'no schema is configured for its private record, so no right is asked for');
+		self::assertSame('reconciled', $answer['status']);
+		self::assertSame(0, $answer['cases']);
+	}//end testAPrivateRecordWithoutAConfiguredSchemaGivesNoRightAndAnIdlessCaseTypeIsSkipped()
 
 	public function testASignedInPersonIsPutBackAfter(): void {
 		$this->signedIn = 'handler';

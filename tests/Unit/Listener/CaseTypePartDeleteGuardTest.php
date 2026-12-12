@@ -27,6 +27,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  *
  * @spec openspec/specs/case-types/spec.md
+ * @uses \OCA\Dossiq\Service\Support\LanguageMapText
  */
 class CaseTypePartDeleteGuardTest extends TestCase {
 

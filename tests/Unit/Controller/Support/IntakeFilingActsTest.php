@@ -50,17 +50,18 @@ final class IntakeFilingActsTest extends TestCase {
 	/**
 	 * Log entries over a log double, with a caller "intaker" who holds the intake role.
 	 *
-	 * @param IntakeLogInterface $log The log.
+	 * @param IntakeLogInterface $log    The log.
+	 * @param bool               $mayRun Whether the caller holds the intake role.
 	 *
 	 * @return IntakeEntries
 	 */
-	private function entries(IntakeLogInterface $log): IntakeEntries {
+	private function entries(IntakeLogInterface $log, bool $mayRun = true): IntakeEntries {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('intaker');
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$policy = $this->createMock(originalClassName: IntakePolicyInterface::class);
-		$policy->method('mayRunIntake')->willReturn(true);
+		$policy->method('mayRunIntake')->willReturn($mayRun);
 
 		return new IntakeEntries(
 			log: $log,
@@ -117,4 +118,21 @@ final class IntakeFilingActsTest extends TestCase {
 		self::assertSame(expected: ['message' => 'reason_required'], actual: $acts->requireFiling(caseId: 'c-1', reason: '')?->getData());
 		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: 'c-1', reason: 'r')?->getStatus());
 	}//end testAFilingNeedsACaseAReasonAndReadAccess()
+
+	/**
+	 * A caller without the intake role is refused before the case or the reason is looked at.
+	 *
+	 * @return void
+	 */
+	public function testAFilingNeedsTheIntakeRoleFirst(): void {
+		$this->caseAccessGuard = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$this->caseAccessGuard->expects($this->never())->method('allowsRead');
+		$acts = new IntakeFilingActs(
+			entries: $this->entries(log: $this->createMock(originalClassName: IntakeLogInterface::class), mayRun: false),
+			intake: $this->createMock(originalClassName: InboundMailIntakeInterface::class),
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+		);
+
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $acts->requireFiling(caseId: '', reason: '')?->getStatus());
+	}//end testAFilingNeedsTheIntakeRoleFirst()
 }//end class

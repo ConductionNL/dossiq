@@ -1098,7 +1098,6 @@ than a refusal.
 - **WHEN** the page renders
 - **THEN** it SHALL show no Add widget button and no in-page Edit button
 
-@e2e exclude Pinned by tests/vitest/layoutIsBuildiqs.spec.js (no page declares userLayout) and tests/vitest/dashboardUserLayout.spec.js (no page declares allowEdit true).
 
 ### Requirement: REQ-DASH-029 Your team's queue is the unclaimed work of the reader's own teams
 

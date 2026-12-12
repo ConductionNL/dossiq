@@ -83,6 +83,29 @@ final class ZrcClosedCaseStateTest extends TestCase {
 	}//end testAnOpenZaakNeedsNoForcedScope()
 
 	/**
+	 * A closed zaak asks for the forced-update scope, and answers whether the caller holds it.
+	 *
+	 * @return void
+	 */
+	public function testAClosedZaakAsksForTheForcedScope(): void {
+		foreach ([true, false] as $holdsScope) {
+			$zgw = $this->zgw(store: $this->store(row: ['id' => 'u-1']));
+			$zgw->method('loadMappingConfig')->willReturn(['sourceRegister' => '7', 'sourceSchema' => '8']);
+			$parentState = $this->createMock(originalClassName: ZgwParentStateResolver::class);
+			$parentState->method('resolveZaakClosed')->willReturn(true);
+			$request = $this->createMock(originalClassName: IRequest::class);
+			$this->authOf($zgw)->expects($this->once())->method('hasScope')
+				->with($request, 'zrc', 'zaken.geforceerd-bijwerken')->willReturn($holdsScope);
+
+			$this->assertSame(
+				expected: [true, $holdsScope],
+				actual: (new ZrcClosedCaseState(zgwService: $zgw, request: $request, parentState: $parentState, logger: $this->createMock(originalClassName: LoggerInterface::class), openRegister: $this->bridgeOf($zgw)))
+					->resolveCaseClosedForExisting(resource: 'statussen', uuid: 'u-1')
+			);
+		}
+	}//end testAClosedZaakAsksForTheForcedScope()
+
+	/**
 	 * A read that fails denies: closed, without the forced-update scope.
 	 *
 	 * @return void

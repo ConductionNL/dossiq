@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * Without OpenRegister or a configured case schema no case is stalled, and nothing is read.
  *
  * @covers \OCA\Dossiq\Service\Milestone\StalledCaseDetector
+ * @uses \OCA\Dossiq\Service\Milestone\MilestoneSchedule
+ * @uses \OCA\Dossiq\Service\WorkingDayCalculator
  */
 final class StalledCaseDetectorTest extends TestCase {
 

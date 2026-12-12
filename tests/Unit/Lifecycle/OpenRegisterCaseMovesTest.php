@@ -36,6 +36,7 @@ use RuntimeException;
  * The move, the system move, the off-edge move and the offered moves.
  *
  * @covers \OCA\Dossiq\Lifecycle\OpenRegisterCaseMoves
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class OpenRegisterCaseMovesTest extends TestCase {
 

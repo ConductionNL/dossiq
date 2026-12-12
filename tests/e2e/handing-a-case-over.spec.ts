@@ -234,6 +234,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/people-on-the-case/spec.md#requirement-a-case-carries-a-handler-and-a-coordinator-req-hand-05
 	 */
+	// @e2e people-on-the-case::behandelaar-and-casemanager-are-two-people
 	test('a case carries a handler and a coordinator, and the People tab shows both', async ({
 		page,
 	}) => {

@@ -150,6 +150,10 @@ class ObjectNamingStore {
  * @uses \OCA\Dossiq\Service\Support\ConfiguredSchemaRows
  * @uses \OCA\Dossiq\Service\Support\RowList
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Objection\DecisionStatusMoves
+ * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
 class CreatesIgnoreCallerIdentityTest extends TestCase {
 	use MakesCaseDateNormaliser;

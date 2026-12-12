@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Dossiq\Controller\OrganisatieRolController
+ * @uses \OCA\Dossiq\Controller\Support\RegistryObjectWrite
  */
 class OrganisatieRolControllerCoverageTest extends TestCase {
 

@@ -141,4 +141,14 @@ class PlannedSeriesCalendarTest extends TestCase {
 		$this->assertSame('', $this->calendar->dateOfCron('0 9 12 * *'));
 		$this->assertSame('', $this->calendar->dateOfCron(''));
 	}//end testACronWithoutAFixedDayAndMonthGivesNoDate()
+
+	/**
+	 * A series with a token the calendar does not step is read as a one-off: past its anchor it has no next date.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsteppedSeriesPastItsAnchorHasNoNextDate(): void {
+		$this->assertSame('', $this->calendar->nextDate(['anchor' => '2026-01-15', 'recurrence' => 'weekly'], '', $this->day('2026-06-01')));
+		$this->assertSame('2026-09-01', $this->calendar->nextDate(['anchor' => '2026-09-01', 'recurrence' => 'weekly'], '', $this->day('2026-06-01')));
+	}//end testAnUnsteppedSeriesPastItsAnchorHasNoNextDate()
 }//end class

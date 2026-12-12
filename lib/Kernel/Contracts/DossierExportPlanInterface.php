@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of BeroepDossierExport
+ * Contract of DossierExportPlan
  *
- * The public surface of BeroepDossierExport that other components call, so they depend
+ * The public surface of DossierExportPlan that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ namespace OCA\Dossiq\Kernel\Contracts;
 use RuntimeException;
 
 /**
- * Contract of BeroepDossierExport.
+ * Contract of DossierExportPlan.
  *
  * @category Kernel
  * @package  OCA\Dossiq\Kernel\Contracts
@@ -35,12 +35,12 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface BeroepDossierExportInterface {
+interface DossierExportPlanInterface {
 
 	/**
-	 * Build the export plan for a beroep (or bezwaar) case.
+	 * Build the export plan of a case's dossier.
 	 *
-	 * @param string $caseId UUID of the beroep case.
+	 * @param string $caseId UUID of the case.
 	 *
 	 * @return array{
 	 *     case: string,

@@ -30,6 +30,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 use OCA\Dossiq\Controller\Support\GuardedCaseActions;
 use OCA\Dossiq\Controller\Support\CooperationRequestActions;
 use OCA\Dossiq\Kernel\Contracts\BeschikkingGenerationServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoDoorsturenNotifierInterface;
 use OCA\Dossiq\Kernel\Contracts\DsoObjectRepositoryInterface;
@@ -215,4 +216,39 @@ final class GuardedCaseActionsTest extends TestCase {
 		$this->assertTrue(condition: $this->samenwerkingen->answerSamenwerking(samenwerkId: 'sw-1', body: ['accept' => 1])['accepted']);
 		$this->writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b'], userId: 'anna');
 	}//end testEachWriteHandsTheBodysFieldsToItsService()
+
+	/**
+	 * A forward is recorded on the case's history, naming the authority and the trimmed reason;
+	 * without a reason the message names the authority only.
+	 *
+	 * @return void
+	 */
+	public function testAForwardIsRecordedWithItsReason(): void {
+		$messages = [];
+		$timeline = $this->createMock(originalClassName: CaseTimelineInterface::class);
+		$timeline->expects($this->exactly(2))->method('record')->willReturnCallback(
+			static function (string $caseId, string $kind, string $message, array $fields) use (&$messages): string {
+				$messages[] = [$caseId, $message, $fields['counterpart']];
+				return 'entry';
+			}
+		);
+		$writes = new GuardedCaseActions(
+			repository: $this->repository,
+			dsoCaseService: $this->cases,
+			decisionService: $this->decisions,
+			doorsturenNotifier: $this->notifier,
+			timeline: $timeline,
+		);
+
+		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  niet bevoegd '], userId: 'anna');
+		$writes->forward(case: ['id' => 'case-1'], caseId: 'case-1', body: ['targetBevoegdGezag' => 'gemeente-b', 'reason' => '  '], userId: 'anna');
+
+		$this->assertSame(
+			expected: [
+				['case-1', 'Forwarded through the DSO to gemeente-b: niet bevoegd', 'gemeente-b'],
+				['case-1', 'Forwarded through the DSO to gemeente-b', 'gemeente-b'],
+			],
+			actual: $messages
+		);
+	}//end testAForwardIsRecordedWithItsReason()
 }//end class

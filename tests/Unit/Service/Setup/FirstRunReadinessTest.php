@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Setup;
 
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Setup\FirstRunReadiness;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -346,4 +347,22 @@ class FirstRunReadinessTest extends TestCase {
 		self::assertSame([], $this->readiness()->brokenTourSteps(manifest: ['pages' => [['id' => 'cases']]]));
 		self::assertSame([], $this->readiness()->brokenTourSteps(manifest: []));
 	}//end testAManifestWithoutToursHasNoBrokenSteps()
+
+	/**
+	 * A shipped item list that is not a list declares no items.
+	 *
+	 * @return void
+	 */
+	public function testAnItemListThatIsNoListDeclaresNothing(): void {
+		$readiness = $this->readiness();
+
+		$declared = FunctionShadow::with(
+			'file_get_contents',
+			static fn (string $file): string|false => (str_ends_with($file, 'first_run_readiness.json') === true ? '{"items":"none"}' : \file_get_contents($file)),
+			static fn (): array => $readiness->declared()
+		);
+
+		$this->assertSame([], $declared);
+		$this->assertNotSame([], $readiness->declared(), 'the shipped file declares items');
+	}//end testAnItemListThatIsNoListDeclaresNothing()
 }//end class

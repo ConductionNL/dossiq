@@ -52,6 +52,13 @@ class GeneratedDocumentFilerTest extends TestCase {
 	private ?DocumentTypeResolver $types = null;
 
 	/**
+	 * Whether a user is signed in.
+	 *
+	 * @var bool
+	 */
+	private bool $signedIn = true;
+
+	/**
 	 * The filer over a dossier that records, a root folder holding one file and a signed-in user.
 	 *
 	 * @param array<int, mixed> $nodes What the root folder answers for the file id.
@@ -74,7 +81,7 @@ class GeneratedDocumentFilerTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('Jan Behandelaar');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn(($this->signedIn === true) ? $user : null);
 
 		$writer = $this->createMock(CorrespondentWriter::class);
 		$writer->method('addressedParties')->willReturn(['party-aanvrager']);
@@ -181,4 +188,24 @@ class GeneratedDocumentFilerTest extends TestCase {
 
 		$this->filer([])->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't']);
 	}//end testAMissingFileIsAFailure()
+
+	/**
+	 * A listed addressee set is filed without its blanks, an addressee value
+	 * that is neither `case` nor a list files nobody, and without a signed-in
+	 * user the author is left empty rather than made up.
+	 *
+	 * @return void
+	 */
+	public function testListedAddresseesAndNoSignedInUser(): void {
+		$this->signedIn = false;
+		$filer = $this->filer([$this->file()]);
+
+		$filer->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => ['party-1', '', 7]]);
+		self::assertSame(['party-1', '7'], $this->uploaded[3]['recipients']);
+		self::assertSame('', $this->uploaded[3]['auteur']);
+
+		$filer->file(caseId: 'case-1', fileId: 41, title: 'B', mime: 'application/pdf', metadata: ['informatieobjecttype' => 't', 'addressees' => 'everyone']);
+		self::assertSame([], $this->uploaded[3]['recipients']);
+	}//end testListedAddresseesAndNoSignedInUser()
 }//end class
+

@@ -213,7 +213,6 @@ Restore action MUST be disabled when informatieobject status = `definitief`.
 - **AND** each version MUST have a "Downloaden" link
 - **AND** versions 1 and 2 MUST have an active "Herstellen" button
 
-@e2e exclude The blocker has MOVED and shrunk, which is why this is not simply "#764". A document with more than one Nextcloud file version was the missing piece, and it is missing no longer: `case-documents.spec.ts#seedVersionedDocument` writes the file twice and its docblock carries the storage path. What is left is one leg on the DRAFT side. `case-documents.spec.ts` opens the version panel for a `final` document and proves REQ-ZAK-006b's refusal; the same panel on a `draft` document, asserting the Herstellen button is ACTIVE and that pressing it issues the MOVE, is the honest home for this scenario. Restore the citation there once that leg exists and its enabled-restore assertion has been mutation checked, rather than on a body that never runs.
 
 #### Scenario: REQ-ZAK-006b Restore is disabled for definitief documents
 

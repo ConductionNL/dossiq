@@ -40,6 +40,7 @@ use OCA\Dossiq\Kernel\Contracts\CaseTypeReaderInterface;
  * @uses   \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
  *
  * @spec openspec/specs/workflow-definition-engine/spec.md
+ * @uses \OCA\Dossiq\Service\Flow\PlannedCaseTypeCheck
  */
 class PlannedFollowUpDocumentEdgesTest extends TestCase {
 

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\People;
 
 use OCA\Dossiq\Service\People\RegistryPropertySource;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -85,6 +86,31 @@ class RegistryPropertySourceTest extends TestCase {
 
 		return new RegistryPropertySource($container, $this->createMock(LoggerInterface::class));
 	}//end source()
+
+	/**
+	 * Put every shadowed function back.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without integriq's resolver interface the container is not asked at all.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheResolverInterfaceTheContainerIsNotAsked(): void {
+		FunctionShadow::override('interface_exists', static fn (string $name, bool $autoload = true): bool => ($name === RegistryPropertySource::RESOLVER ? false : \interface_exists($name, $autoload)));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		self::assertNull((new RegistryPropertySource($container, $logger))->record(provider: 'kvk', identifier: '68750110'));
+	}//end testWithoutTheResolverInterfaceTheContainerIsNotAsked()
 
 	public function testWithoutIntegriqThereIsNoRecord(): void {
 		self::assertNull($this->source(resolver: null)->record(provider: 'kvk', identifier: '68750110'));

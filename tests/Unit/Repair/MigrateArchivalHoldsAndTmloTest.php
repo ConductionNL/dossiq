@@ -239,6 +239,43 @@ class MigrateArchivalHoldsAndTmloTest extends TestCase {
 	}//end testTmloIsEnabledOnceAndUnreadableRegistersAreLeftAlone()
 
 	/**
+	 * Without OpenRegister's register mapper class, TMLO is left alone and the
+	 * container is not asked for it, even when it would answer.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRegisterMapperClassTmloIsLeftAlone(): void {
+		self::assertFalse(class_exists('OCA\\OpenRegister\\Db\\RegisterMapper'));
+		$test = $this;
+		$mapper = new class($test) {
+			/**
+			 * @param MigrateArchivalHoldsAndTmloTest $test The test.
+			 */
+			public function __construct(private readonly MigrateArchivalHoldsAndTmloTest $test) {
+			}//end __construct()
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return mixed
+			 */
+			public function find(string $register): mixed {
+				$this->test->calls[] = 'find ' . $register;
+				return null;
+			}
+		};
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+
+		$this->call($this->step(services: ['RegisterMapper' => $mapper], store: null, config: []), 'enableTmlo', ['r-1', $output]);
+
+		$this->assertSame([], $this->calls);
+	}//end testWithoutTheRegisterMapperClassTmloIsLeftAlone()
+
+	/**
 	 * Every suspended trigger's case gets a hold unless it has one; the count is of new holds only.
 	 *
 	 * @runInSeparateProcess

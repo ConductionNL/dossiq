@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Service\Money\ObjectionRun
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 class AmountObjectionServiceTest extends TestCase {
 	use MakesCaseDateNormaliser;

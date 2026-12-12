@@ -103,6 +103,19 @@ class DeclaredAccessExceptionListenerTest extends TestCase {
 	}//end testAnUpdatedDocumentIsHandedOverWithItsFormerSelf()
 
 	/**
+	 * An update that carries no former object hands the document over with no former self.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAFormerObjectHandsOverNoFormerSelf(): void {
+		$this->listener()->handle(event: new ObjectUpdatedEvent($this->entity(record: ['fileId' => 752])));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->applied);
+		$this->assertSame(expected: 752, actual: $this->applied[0][0]['fileId']);
+		$this->assertNull(actual: $this->applied[0][1]);
+	}//end testAnUpdateWithoutAFormerObjectHandsOverNoFormerSelf()
+
+	/**
 	 * @return void
 	 */
 	public function testAnotherSchemaIsIgnoredAndAFailureDoesNotEscape(): void {

@@ -64,8 +64,12 @@
 				t('dossiq', 'This instance routes no dossiq notifications yet.')
 			" />
 
+		<!-- Keyed on the refused writes: a re-read that returns what was
+		     already on screen changes no prop, so without a new key the
+		     checkbox would keep the click the platform refused. -->
 		<CnNotificationMatrix
 			v-else
+			:key="refusedWrites"
 			v-bind="preferenceProps"
 			data-testid="notification-routing-preferences"
 			@change="onChange" />
@@ -185,6 +189,7 @@ export default {
 			selectedGroupEntry: null,
 			groupMessage: '',
 			message: '',
+			refusedWrites: 0,
 		}
 	},
 
@@ -407,6 +412,11 @@ export default {
 								'An administrator decides this one, so it is not yours to change.',
 							)
 						: t('dossiq', 'That setting was not saved.')
+				// The re-read below may hand back exactly what the screen
+				// held before the click, which re-renders nothing: the
+				// switch would stay where the click put it. Drawing the
+				// screen afresh shows what the platform stored.
+				this.refusedWrites++
 			}
 
 			await this.load()

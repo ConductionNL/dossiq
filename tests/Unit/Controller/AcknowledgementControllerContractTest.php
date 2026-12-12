@@ -239,6 +239,27 @@ class AcknowledgementControllerContractTest extends TestCase {
 	}//end testRecordMetRefusesAUserWithoutMutationAccess()
 
 	/**
+	 * A caller who is not signed in gets 401 on recording, and neither the guard nor the
+	 * service is asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	public function testRecordMetRefusesAnAnonymousCaller(): void {
+		$anonymous = $this->createMock(originalClassName: IUserSession::class);
+		$anonymous->method('getUser')->willReturn(null);
+		$this->userSession = $anonymous;
+
+		$this->guard->expects($this->never())->method('allowsHandle');
+		$this->acknowledgement->expects($this->never())->method('recordMetAnotherWay');
+
+		$response = $this->controller()->recordMet(caseId: 'case-1');
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+	}//end testRecordMetRefusesAnAnonymousCaller()
+
+	/**
 	 * The signed-in user is the one recorded as having said so, and the
 	 * reason comes off the request.
 	 *

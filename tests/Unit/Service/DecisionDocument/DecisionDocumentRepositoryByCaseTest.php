@@ -27,6 +27,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
+ * @uses \OCA\Dossiq\Service\Support\SerialisedResult
  */
 class DecisionDocumentRepositoryByCaseTest extends TestCase {
 

@@ -23,6 +23,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Service\Mandate\RoleHolders
  *
  * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 class RoleHoldersTest extends TestCase {
 

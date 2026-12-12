@@ -187,6 +187,9 @@ function transitionEntries(transitions) {
 			kind: 'transition',
 			id: String(row.id ?? row.action ?? ''),
 			label: String(row.label ?? row.name ?? ''),
+			// The administrator's own guidance for this move, as the engine
+			// answers it (REQ-STE guidance): read beside the move while choosing.
+			explanation: String(row.explanation ?? '').trim(),
 			// A guard that refused with no sentence of its own still disables
 			// the entry: a button that stayed enabled because nobody wrote a
 			// message would send the handler into a refusal instead of telling

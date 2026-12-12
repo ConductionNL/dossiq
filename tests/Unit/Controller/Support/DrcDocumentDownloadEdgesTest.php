@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\Dossiq\Controller\Support\MapsAndStoresDocumentContent
  * @uses   \OCA\Dossiq\Service\Zgw\MappedObjectCalls
  * @uses   \OCA\Dossiq\Support\NormalisesObjectRows
+ * @uses \OCA\Dossiq\Http\RangeStreamResponse
  */
 class DrcDocumentDownloadEdgesTest extends TestCase {
 

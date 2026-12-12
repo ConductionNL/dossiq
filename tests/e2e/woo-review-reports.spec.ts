@@ -248,6 +248,7 @@ test.describe('Review reports', () => {
 		expect((await after.json()).error).toBe('woo-report-off')
 	})
 
+	// @e2e woo-review-reports::a-reviewer-cannot-read-their-colleagues-numbers
 	test('somebody outside the reader group gets no throughput and no screen (REQ-WRR-002)', async ({
 		page,
 	}) => {

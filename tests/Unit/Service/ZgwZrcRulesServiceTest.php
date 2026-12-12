@@ -47,7 +47,7 @@ interface ObjectServiceStub {
 
 	public function buildSearchQuery(array $requestParams, string $register, string $schema): array;
 
-	public function searchObjectsPaginated(array $query): array;
+	public function searchObjectsPaginated(array $query, bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface
 
 /**
@@ -299,4 +299,38 @@ class ZgwZrcRulesServiceTest extends TestCase {
 		$this->assertSame('intern', $enrichedBody['vertrouwelijkheidaanduiding']);
 
 	}//end testVertrouwelijkheidaanduidingFallsBackToIncomingWhenZaaktypeHasNone()
+
+	/**
+	 * Zrc-002: a zaak whose identificatie and bronorganisatie are already taken is refused.
+	 *
+	 * @return void
+	 */
+	public function testTakenIdentificatieIsRefusedOnCreate(): void {
+		$zaaktypeUuid  = 'aabbccdd-1111-2222-3333-444455556666';
+		$objectService = $this->createMock(ObjectServiceStub::class);
+		$objectService->method('find')->willReturn(['id' => $zaaktypeUuid, 'isDraft' => false]);
+		$objectService->expects($this->once())->method('searchObjectsPaginated')->willReturn(
+			['results' => [['identifier' => 'ZAAK-1', 'sourceOrganisation' => '000000000']], 'total' => 1]
+		);
+		$this->settingsService->method('getConfigValue')->willReturn('schema-x');
+		$this->service->setContext(
+			objectService: $objectService,
+			mappingConfig: ['sourceRegister' => '1', 'sourceSchema' => '2']
+		);
+
+		$result = $this->service->rulesZakenCreate(
+			[
+				'caseType'        => "http://example.com/zaaktypen/{$zaaktypeUuid}",
+				'identificatie'   => 'ZAAK-1',
+				'bronorganisatie' => '000000000',
+			]
+		);
+
+		$this->assertFalse($result['valid']);
+		$this->assertSame('identificatie', $result['invalidParams'][0]['name']);
+		$this->assertSame('identificatie-niet-uniek', $result['invalidParams'][0]['code']);
+		$this->assertSame(400, $result['status']);
+
+	}//end testTakenIdentificatieIsRefusedOnCreate()
+
 }//end class

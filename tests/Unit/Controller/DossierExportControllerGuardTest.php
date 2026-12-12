@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DossierExportController;
-use OCA\Dossiq\Service\BeroepDossierExport;
+use OCA\Dossiq\Service\DossierExportPlan;
 use OCA\Dossiq\Service\Access\CaseAccessQuestion;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,12 +46,12 @@ use Psr\Log\LoggerInterface;
  * Tests that a caller unrelated to the case gets a status and no plan.
  *
  * @covers \OCA\Dossiq\Controller\DossierExportController
- * @uses \OCA\Dossiq\Service\BeroepDossierExport
+ * @uses \OCA\Dossiq\Service\DossierExportPlan
  * @uses \OCA\Dossiq\Service\Access\CaseAccessQuestion
  */
 class DossierExportControllerGuardTest extends TestCase {
 	/**
-	 * @var BeroepDossierExport|MockObject
+	 * @var DossierExportPlan|MockObject
 	 */
 	private $fileExport;
 
@@ -71,7 +71,7 @@ class DossierExportControllerGuardTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fileExport = $this->getMockBuilder(BeroepDossierExport::class)
+		$this->fileExport = $this->getMockBuilder(DossierExportPlan::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['buildPlan'])
 			->getMock();

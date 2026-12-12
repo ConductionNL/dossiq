@@ -38,6 +38,13 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Signing\SigningConclusionRecorder
  * @uses   \OCA\Dossiq\Service\Signing\SigningConclusion
+ * @uses \OCA\Dossiq\Exception\RefusedException
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentDefinition
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentStatuses
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSteps
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentMove
  */
 class SigningConclusionRecorderCoverageTest extends TestCase {
 	use BuildsDecisionDocumentSteps;

@@ -235,6 +235,17 @@ class DecisionAdviceServiceTest extends TestCase {
 		$this->assertSame([], $this->store->saved);
 	}
 
+	public function testATableEvaluationWithoutAnAnswerMeansOpenRegisterIsUnavailable(): void {
+		$this->caseOfTypeNaming(table: 'dossiq.lhs-intervention');
+		$this->tables->method('find')->willReturn(self::TABLE);
+		$this->tables->expects($this->once())->method('evaluate')->willReturn(null);
+
+		[$status, $message] = $this->refusal(fn () => $this->service->recommend(caseId: 'case-1', inputs: ['behaviour' => 'A', 'consequence' => '1'], userId: 'h'));
+
+		$this->assertSame([503, 'OpenRegister is niet beschikbaar'], [$status, $message]);
+		$this->assertSame([], $this->store->saved);
+	}
+
 	public function testAcceptingRecordsTheRecommendationAsTheOutcome(): void {
 		$this->store->rows['advice-1'] = ['id' => 'advice-1', 'case' => 'case-1', 'recommendation' => 'Bestuurlijke sanctie'];
 
@@ -352,6 +363,23 @@ class DecisionAdviceServiceTest extends TestCase {
 		$this->assertSame(
 			[409, 'De beslistabel "gone" is niet gevonden'],
 			$this->refusal(fn () => $this->service->form(caseId: 'case-1'))
+		);
+	}
+
+	/**
+	 * A case-type relation that is neither an id nor an expanded object reads as no case type,
+	 * so the case names no table.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeRelationThatIsNoIdReadsAsNoCaseType(): void {
+		$this->cases->method('fetchCaseById')->with('case-1')->willReturn(['id' => 'case-1', 'caseType' => 42]);
+		$this->cases->expects($this->once())->method('loadCaseType')->with('')->willReturn(null);
+		$this->tables->expects($this->never())->method('find');
+
+		$this->assertSame(
+			['available' => false, 'decisionTable' => '', 'inputs' => [], 'outcomes' => []],
+			$this->service->form(caseId: 'case-1')
 		);
 	}
 }

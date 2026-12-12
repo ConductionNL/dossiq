@@ -16,6 +16,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -35,6 +36,7 @@ import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/na
 const APP_URL = `/apps/${REGISTER}/`
 const ORIGINAL_TITLE = `${RUN_PREFIX} Twee klachten op een formulier`
 const NEW_TITLE = `${RUN_PREFIX} Klacht over de groenvoorziening`
+const SECOND_TITLE = `${RUN_PREFIX} Klacht over de straatverlichting`
 
 let api: APIRequestContext
 let token: string
@@ -97,6 +99,26 @@ async function expectDocumentsListed(page: Page, listed: string[], missing: stri
 	}
 	await page.getByTestId('case-split-cancel').click()
 	await expect(page.getByTestId('case-split-dialog')).toBeHidden()
+}
+
+/**
+ * A case named on the Related tab's related-cases card, whichever relation
+ * group it sits in: the group holding it is opened first.
+ *
+ * @param page  The page, on the Related tab.
+ * @param title The other case's title.
+ */
+async function expectRelated(page: Page, title: string): Promise<void> {
+	const widget = page.locator('.cn-related-objects-widget').first()
+	await expect(widget.getByRole('tab').first()).toBeVisible(PAGE_LOAD)
+	const row = widget.locator('.cn-related-objects-widget__row').filter({ hasText: title })
+	for (const tab of await widget.getByRole('tab').all()) {
+		await tab.click()
+		if (await row.isVisible()) {
+			return
+		}
+	}
+	await expect(row, `no relation group on the Related tab names ${title}`).toBeVisible()
 }
 
 test.describe('splitting a case from the case page', () => {
@@ -196,5 +218,53 @@ test.describe('splitting a case from the case page', () => {
 		await dismissSupportDialog(page)
 		await expect(page.getByRole('heading', { name: ORIGINAL_TITLE }).first()).toBeVisible(PAGE_LOAD)
 		await expectDocumentsListed(page, [names[2], names[3]], [names[0], names[1]])
+	})
+
+	// @e2e case-management::both-cases-name-each-other
+	test('after a split, each half\'s Related tab names the other, and the original says it was split', async ({
+		page,
+	}) => {
+		// GIVEN a case split in two (through the dialog, one document moving).
+		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await clickHeaderAction(page, 'cn-action-case-split')
+		const dialog = page.getByTestId('case-split-dialog')
+		await expect(dialog.getByTestId('case-split-documents')).toBeVisible(PAGE_LOAD)
+		await dialog.getByRole('textbox', { name: 'What the new case is called' }).fill(SECOND_TITLE)
+		const remaining = await documentsOn(caseId)
+		await tick(dialog.getByTestId(`case-split-document-${remaining[0]}`))
+		const answered = page.waitForResponse(
+			(res) => res.url().includes(`/api/case/${caseId}/split`) && res.request().method() === 'POST',
+		)
+		await dialog.getByTestId('case-split-confirm').click()
+		expect((await answered).ok()).toBeTruthy()
+		await expect(dialog).toBeHidden(PAGE_LOAD)
+		const newId = String((await showObject(api, 'case', caseId)).splitInto ?? '')
+		expect(newId).not.toBe('')
+		trackCreatedObject('case', newId)
+
+		// WHEN the original is opened, THEN its Related tab says part of it
+		// moved by a split, and names the new case.
+		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await openCaseTab(page, /^Related/)
+		await expect(page.getByText('Part of this case moved.')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByText(/Split off to .*1 documents/)).toBeVisible()
+		await expect(page.getByText('This case was split off another case.')).toHaveCount(0)
+		await expectRelated(page, SECOND_TITLE)
+
+		// WHEN the new case is opened, THEN its Related tab says it was split
+		// off, and names the original.
+		await page.goto(`${APP_URL}cases/${newId}`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await openCaseTab(page, /^Related/)
+		await expect(page.getByText('This case was split off another case.')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByText('Part of this case moved.')).toHaveCount(0)
+		await expectRelated(page, ORIGINAL_TITLE)
+
+		// The banner leads back to the original.
+		await page.getByRole('button', { name: 'Open the original case' })
+			.or(page.getByRole('link', { name: 'Open the original case' })).first().click()
+		await expect(page).toHaveURL(new RegExp(`/cases/${caseId}`), PAGE_LOAD)
 	})
 })

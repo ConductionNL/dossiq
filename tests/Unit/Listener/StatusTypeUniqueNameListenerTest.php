@@ -44,9 +44,21 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		'ct-1' => [
 			['id' => 's-1', 'name' => 'Ontvangen', 'caseType' => 'ct-1'],
 			['id' => 's-2', 'name' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'caseType' => 'ct-1'],
+			['id' => 's-dup', 'name' => 'Ontvangen', 'caseType' => 'ct-1'],
 		],
 		'ct-2' => [
 			['id' => 's-9', 'name' => 'Ontvangen', 'caseType' => 'ct-2'],
+		],
+		'ct-blank' => [
+			['id' => 's-b', 'name' => '', 'caseType' => 'ct-blank'],
+		],
+		'ct-lang' => [
+			['id' => 's-in', 'name' => ['nl' => 'Intake'], 'caseType' => 'ct-lang'],
+			['id' => 's-on', 'name' => ['nl' => 'Ontvangen'], 'caseType' => 'ct-lang'],
+		],
+		'ct-noid' => [
+			['name' => 'Afgerond', 'caseType' => 'ct-noid'],
+			['id' => 's-a', 'name' => 'Afgerond', 'caseType' => 'ct-noid'],
 		],
 	];
 
@@ -170,6 +182,22 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 	}//end testOtherCaseTypesNewNamesAndItselfSave()
 
 	/**
+	 * A rename to a sibling's name is refused even when the event's old object
+	 * already carries the new name: the stored row decides (case-types CT-16e).
+	 *
+	 * @return void
+	 */
+	public function testARenameIsRefusedWhenTheOldObjectAlreadyHoldsTheNewName(): void {
+		$event = new ObjectUpdatingEvent(
+			newObject: $this->entity(uuid: 's-2', payload: ['name' => 'ontvangen', 'caseType' => 'ct-1']),
+			oldObject: $this->entity(uuid: 's-2', payload: ['name' => 'ontvangen', 'caseType' => 'ct-1'])
+		);
+		$this->listener()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+	}//end testARenameIsRefusedWhenTheOldObjectAlreadyHoldsTheNewName()
+
+	/**
 	 * An update that keeps a stored duplicate name (a reorder) still saves.
 	 *
 	 * @return void
@@ -199,4 +227,74 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$this->listener(broken: true)->handle($broken);
 		$this->assertFalse(condition: $broken->isPropagationStopped());
 	}//end testOtherSchemasAndAnUnreadableStoreNeverBlock()
+
+	/**
+	 * A status without a name is not compared at all: a blank name never
+	 * clashes with a sibling whose name is blank too.
+	 *
+	 * @return void
+	 */
+	public function testABlankNameIsNeverCompared(): void {
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => '   ', 'caseType' => 'ct-blank']));
+		$this->listener()->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [], actual: $event->getErrors());
+	}//end testABlankNameIsNeverCompared()
+
+	/**
+	 * A status without an id has no stored row of its own: a stored row that
+	 * lacks an id too is not mistaken for it, so a sibling's name still clashes.
+	 *
+	 * @return void
+	 */
+	public function testAStatusWithoutAnIdDoesNotKeepAnIdlessRowsName(): void {
+		$event = new ObjectCreatingEvent(object: $this->entity(uuid: '', payload: ['name' => 'Afgerond', 'caseType' => 'ct-noid']));
+		$this->listener()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: [StatusTypeUniqueNameListener::ERROR_CODE], actual: $event->getErrors()['codes']);
+	}//end testAStatusWithoutAnIdDoesNotKeepAnIdlessRowsName()
+
+	/**
+	 * A rename written into the reader's language only (the page's row Edit
+	 * sends X-Translation-Target-Language) is refused when that reader would
+	 * see a sibling's name: the Dutch text staying 'Intake' is not "keeps its
+	 * name" (case-types CT-16e).
+	 *
+	 * @return void
+	 */
+	public function testARenameInTheReadersLanguageOnlyIsRefused(): void {
+		$event = new ObjectUpdatingEvent(
+			newObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'ontvangen'], 'caseType' => 'ct-lang']),
+			oldObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'ontvangen'], 'caseType' => 'ct-lang'])
+		);
+		$this->listener()->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'This case type already has a status called ontvangen; choose another name.', actual: $event->getErrors()['message']);
+	}//end testARenameInTheReadersLanguageOnlyIsRefused()
+
+	/**
+	 * A translation that reads differently from every sibling saves, and so
+	 * does an update that leaves every language of the name as stored.
+	 *
+	 * @return void
+	 */
+	public function testAUniqueTranslationAndAnUnchangedMapSave(): void {
+		$cases = [
+			new ObjectUpdatingEvent(
+				newObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'Intake form'], 'caseType' => 'ct-lang']),
+				oldObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake'], 'caseType' => 'ct-lang'])
+			),
+			new ObjectUpdatingEvent(
+				newObject: $this->entity(uuid: 's-2', payload: ['name' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'caseType' => 'ct-1', 'order' => 2]),
+				oldObject: $this->entity(uuid: 's-2', payload: self::STORED['ct-1'][1])
+			),
+		];
+		foreach ($cases as $event) {
+			$this->listener()->handle($event);
+			$this->assertFalse(condition: $event->isPropagationStopped());
+		}
+	}//end testAUniqueTranslationAndAnUnchangedMapSave()
 }//end class

@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @uses \OCA\Dossiq\Service\Mandate\MandateDelegationProjection
  * @uses \OCA\Dossiq\Service\Support\SearchesObjects
+ * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  */
 final class MandateCopyToDecidiqCoverageTest extends TestCase {
 

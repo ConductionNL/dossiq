@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Controller\Support\CaseStepReroute
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+ * @uses \OCA\Dossiq\Exception\RefusedException
  */
 final class CaseStepRerouteTest extends TestCase {
 

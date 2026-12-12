@@ -228,7 +228,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		await api.dispose()
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-declared-in-advance
+	// @e2e document-review::declared-in-advance
 	test('the handler declares a stopping rule on the page before any document is marked (REQ-WRS-001)', async ({ page }) => {
 		await openReview(page, caseId)
 		await expect(page.getByTestId('document-review-no-rule')).toBeVisible()
@@ -249,7 +249,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect(recall.reviewStarted).toBe(false)
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-not-changeable-once-review-started
+	// @e2e document-review::not-changeable-once-review-started
 	test('once a document is marked the rule is locked, on the page and at the route (REQ-WRS-001)', async ({ page }) => {
 		const marked = await api.post(review(caseId, `/documents/${documents[0]}/relevance`), {
 			headers: writeHeaders(token),
@@ -274,8 +274,8 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect(recall.rule.targetRecall).toBe(0.75)
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-no-estimate-before-the-sample-is-judged
-	// @e2e openspec/specs/document-review/spec.md#scenario-met
+	// @e2e document-review::no-estimate-before-the-sample-is-judged
+	// @e2e document-review::met
 	test('a sample of 20 with nothing relevant gives the estimate and meets the rule (REQ-WRS-002, REQ-WRS-003)', async ({ page }) => {
 		test.setTimeout(10 * 60_000)
 		// The rest of the review: found 20 in scope (the first is already marked), a null set of 40.
@@ -320,7 +320,7 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect(JSON.stringify(entries[0])).toContain('0.7823')
 	})
 
-	// @e2e openspec/specs/document-review/spec.md#scenario-not-met
+	// @e2e document-review::not-met
 	test('a sample of 20 with two relevant is below the target and records nothing (REQ-WRS-002, REQ-WRS-003)', async ({ page }) => {
 		test.setTimeout(10 * 60_000)
 		await openReview(page, caseId)

@@ -1847,6 +1847,10 @@
         "version": "",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
+    "lib/Settings/register.d/99-case-data-subject-discoverable.json::case": {
+        "version": "1.97.0",
+        "digest": "2967c5bd1a87e55ed77e2f9f607f0676b0f879b4f1a64fa44aab530b1bb8d4d1"
+    },
     "lib/Settings/register.d/99-case-deadline-anchored.json::case": {
         "version": "1.66.0",
         "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"

@@ -154,6 +154,27 @@ class BrcDocumentLinkRulesTest extends TestCase {
 	}//end testABesluitDecidiqHoldsIsCheckedAgainstItsBesluittype()
 
 	/**
+	 * A decidiq record that names no besluittype is not taken as one: the
+	 * local besluit's type is read instead, and brc-008 still refuses.
+	 *
+	 * @return void
+	 */
+	public function testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit(): void {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('readsBeside')->willReturn(true);
+		$records->expects($this->once())->method('find')->with(self::BESLUIT)->willReturn(['decisionType' => '']);
+
+		$rules = $this->ruleGroup(class: BrcDocumentLinkRules::class, objects: $this->world(allowed: ['Notitie']));
+		$rules->readDecidiqBesluiten(records: $records);
+		$refused = $rules->rulesBesluitinformatieobjectenCreate(
+			body: ['besluit' => 'https://brc.example.com/besluiten/' . self::BESLUIT, 'informatieobject' => 'https://drc.example.com/eio/' . self::DOCUMENT]
+		);
+
+		$this->assertFalse(condition: $refused['valid']);
+		$this->assertSame(expected: 'missing-informatieobjecttype', actual: $refused['invalidParams'][0]['code']);
+	}//end testADecidiqRecordWithABlankBesluittypeFallsBackToTheLocalBesluit()
+
+	/**
 	 * Brc-003 refuses a URL that is none, or names no document, before anything is looked up.
 	 *
 	 * @return void

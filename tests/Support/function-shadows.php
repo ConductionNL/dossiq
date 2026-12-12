@@ -422,6 +422,38 @@ namespace OCA\Dossiq\Support {
 	}//end interface_exists()
 }
 
+namespace OCA\Dossiq\Service\People {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of interface_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function interface_exists(...$args): bool {
+		return FunctionShadow::call('interface_exists', $args);
+	}//end interface_exists()
+}
+
+namespace OCA\Dossiq\Repair {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return bool
+	 */
+	function class_exists(...$args): bool {
+		return FunctionShadow::call('class_exists', $args);
+	}//end class_exists()
+}
+
 namespace OCA\Dossiq\Listener\Registrar {
 
 	use OCA\Dossiq\Tests\Support\FunctionShadow;
@@ -669,4 +701,47 @@ namespace OCA\Dossiq\Service\Transitions {
 	function class_exists(...$args): bool {
 		return FunctionShadow::call('class_exists', $args);
 	}//end class_exists()
+}
+
+namespace OCA\Dossiq\Service\Support {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of random_bytes().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string
+	 */
+	function random_bytes(...$args): string {
+		return FunctionShadow::call('random_bytes', $args);
+	}//end random_bytes()
+}
+
+namespace OCA\Dossiq\Service\Setup {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+
+	/**
+	 * Shadow of filemtime().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return int|false
+	 */
+	function filemtime(...$args): int|false {
+		return FunctionShadow::call('filemtime', $args);
+	}//end filemtime()
 }

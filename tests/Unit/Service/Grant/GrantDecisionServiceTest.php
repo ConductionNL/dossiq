@@ -43,6 +43,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Grant\GrantService
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-09
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
+ * @uses \OCA\Dossiq\Service\Grant\DecisionStatusMoves
  */
 class GrantDecisionServiceTest extends TestCase {
 

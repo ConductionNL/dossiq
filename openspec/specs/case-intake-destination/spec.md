@@ -30,7 +30,7 @@ Once the case exists, dossiq SHALL link it to the dossier named by the answer `d
 A draft SHALL get none of this. A case type without `portalIntake` SHALL be left alone. An unreadable case type SHALL leave the save alone.
 
 #### Scenario: A resident's Woo request
-@e2e exclude PHPUnit CaseTypeIntakeTest and CaseTypeIntakeListenerTest
+@e2e exclude no screen in dossiq: the case is created through portaliq's portal intake; asserted by PHPUnit CaseTypeIntakeTest and CaseTypeIntakeListenerTest
 - GIVEN the Woo request case type declares `portalIntake: {answersAt: wooRequest, origin: portal, party: true, properties: true, dossierAnswer: collectionId}`
 - WHEN Sanne's request is created through the portal with `wooRequest: {verzoekerNaam: "Sanne de Vries", collectionId: <her dossier>}`
 - THEN the stored case has `wooRequest.origin: portal`, `portalParty: subject:<her uid>` and a `verzoekerNaam` property entry, and it is linked to her dossier
@@ -43,7 +43,7 @@ A draft SHALL get none of this. A case type without `portalIntake` SHALL be left
 - AND a case whose `onderwerp` is empty keeps `Woo-verzoek`
 
 #### Scenario: A saved draft
-@e2e exclude PHPUnit CaseTypeIntakeListenerTest
+@e2e exclude no screen in dossiq: the draft is saved through portaliq's portal intake; asserted by PHPUnit CaseTypeIntakeListenerTest
 - GIVEN the same request saved as a draft
 - WHEN it is stored
 - THEN none of the intake changes are made until it is sent

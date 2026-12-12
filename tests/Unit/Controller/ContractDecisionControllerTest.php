@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
  * The endpoint that asks decidiq for a contract's renewal or termination.
  */
 #[CoversClass(ContractDecisionController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ContractDecisionControllerTest extends TestCase {
 
 	/**

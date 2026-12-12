@@ -84,6 +84,23 @@ class PartyTicketControllerTest extends TestCase {
 	}//end testCountsArePerMasterEntity()
 
 	/**
+	 * A single key sent as a plain value (?keys=m1) is read as a list of one.
+	 *
+	 * @return void
+	 */
+	public function testASingleKeyIsAListOfOne(): void {
+		$asked = [];
+		$response = $this->controller(
+			tickets: ['m1' => [['id' => 't1']]],
+			params: ['keys' => ' m1 '],
+			asked: $asked
+		)->openTicketCounts();
+
+		$this->assertSame(expected: ['available' => true, 'values' => ['m1' => 1]], actual: $response->getData());
+		$this->assertSame(expected: [['m1']], actual: $asked);
+	}//end testASingleKeyIsAListOfOne()
+
+	/**
 	 * Without pipelinq the list hears that, so it can leave the column out.
 	 *
 	 * @return void

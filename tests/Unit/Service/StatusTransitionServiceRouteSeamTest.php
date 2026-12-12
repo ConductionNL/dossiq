@@ -104,6 +104,7 @@ interface RouteSeamObjectServiceStub {
  * @uses \OCA\Dossiq\Service\Support\JsonEncodedStringProperties
  * @uses \OCA\Dossiq\Service\Transitions\ActingUser
  * @uses \OCA\Dossiq\Service\Transitions\TransitionLabel
+ * @uses \OCA\Dossiq\Service\CaseType\RowOrigins
  */
 class StatusTransitionServiceRouteSeamTest extends TestCase {
 

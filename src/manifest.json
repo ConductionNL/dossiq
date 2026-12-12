@@ -707,8 +707,7 @@
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
-							"assignee": "@me",
-							"confidentiality": "vertrouwelijk"
+							"assignee": "@me"
 						}
 					}
 				],
@@ -1644,8 +1643,7 @@
 						"onSuccessRoute": "CaseDetail",
 						"successMessage": "Case created.",
 						"props": {
-							"assignee": "@me",
-							"confidentiality": "vertrouwelijk"
+							"assignee": "@me"
 						}
 					}
 				],
@@ -3328,7 +3326,7 @@
 					"requester": { "widget": "party", "placeholder": "Name, BSN, trade name or KvK number", "testid": "initiator-picker-search", "sources": [{ "id": "person", "register": "dossiq", "schema": "brpPerson", "lookup": { "url": "/apps/dossiq/api/people/lookup", "when": "^[0-9]{9}$" }, "label": "Resident", "title": "{displayName}", "secondary": "{residence.street} {residence.houseNumber}" }, { "id": "company", "register": "dossiq", "schema": "kvkCompany", "lookup": { "url": "/apps/dossiq/api/companies/lookup", "when": "^[0-9]{8}$" }, "label": "Organisation", "title": "{tradeName}", "secondary": "CoC {kvkNumber}" }], "label": "Requester" },
 					"confidentiality": { "enumLabels": { "openbaar": "Public", "beperkt_openbaar": "Restricted public", "intern": "Internal", "zaakvertrouwelijk": "Case confidential", "vertrouwelijk": "Confidential", "confidentieel": "Classified confidential", "geheim": "Secret", "zeer_geheim": "Top secret" } }
 				},
-				"createDefaults": { "assignee": "@me", "confidentiality": "vertrouwelijk" },
+				"createDefaults": { "assignee": "@me" },
 				"createSuccessRoute": "CaseDetail",
 				"createSuccessMessage": "Case created.",
 				"formSize": "normal",
@@ -5733,6 +5731,35 @@
 														"name": "CaseDetail",
 														"params": {
 															"id": "@subject.splitInto"
+														}
+													}
+												}
+											]
+										}
+									}
+								},
+								{
+									"widget": {
+										"id": "case-split-origin",
+										"type": "banner",
+										"title": "Split",
+										"_note": "case-management REQ-CM-51 'Both cases name each other': the Related tab of the case a split opened says it came from a split, as case-split-reference does on the original. Decided on the record alone (splitFrom, written by CaseSplitExecutor on the new case); a case never split off another draws nothing.",
+										"content": {
+											"variant": "info",
+											"icon": "CallSplit",
+											"lead": "This case was split off another case.",
+											"text": "The material in it moved here from the original case.",
+											"visibleWhen": {
+												"field": "splitFrom",
+												"op": "notEmpty"
+											},
+											"actions": [
+												{
+													"label": "Open the original case",
+													"route": {
+														"name": "CaseDetail",
+														"params": {
+															"id": "@subject.splitFrom"
 														}
 													}
 												}
@@ -8821,7 +8848,7 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "objectionProceeding",
-				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan BeroepDossierExport builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
+				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan DossierExportPlan builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
 				"headerActions": [
 					{
 						"id": "dossier-export-plan",
@@ -14083,7 +14110,7 @@
 			"config": {
 				"register": "dossiq",
 				"schema": "beroep",
-				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan BeroepDossierExport builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
+				"_dossierExportNote": "four-unreachable-surfaces: GET /api/dossier/{caseId}/export answers the Awb-ordered plan DossierExportPlan builds, and no line of src/ had ever called it. It is NOT CaseDetail's Export dossier, which downloads the whole case file as a zip; this one is the submission ORDER, which is the part a court reads first. An api-call cannot host it, because the route answers JSON and would have handed the reader a file called dossier.zip holding JSON, which is the reason document-acts-reach-a-surface left it alone. So it is an open-modal onto DossierExportPanel, read-only: it renames nothing and writes nothing, and shows what the export would contain so the mistake is found before the submission.",
 				"headerActions": [
 					{
 						"id": "dossier-export-plan",
@@ -15570,7 +15597,12 @@
 						}
 					},
 					"confidentiality",
-					"isDraft",
+					{
+						"key": "isDraft",
+						"label": "Status",
+						"widgetProps": { "trueLabel": "Draft", "falseLabel": "Published", "pill": true },
+						"_widgetPropsNote": "case-types CT-01e: a row reads Published or Draft in words, and a draft carries a pill. Without the labels the cell drew a bare check for a draft and a dash for a published type."
+					},
 					{
 						"key": "shipped",
 						"label": "Origin",
@@ -15833,7 +15865,7 @@
 				"register": "dossiq",
 				"schema": "caseType",
 				"_editFormNote": "#5842: the Edit dialog asked all 115 caseType properties in one column, among them what publishing, versioning and retiring write (version, previousVersion, supersededBy, versionDate, the lifecycle act fields, package, contributedBy, origin) and configuration that has its own tab (rules, field rights, rights, variants, workflow, overview and side cards). It now asks the create form's fields in the create form's order, two columns and large, without isDraft (publishing sets it) and origin (written by the package install). Everything left out is still on its own card or tab.",
-				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "isDefault", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "notificationDomain", "publicRestrictionType", "colour", "icon"],
+				"includeFields": ["title", "shortName", "identifier", "category", "handlingModel", "confidentiality", "processingDeadline", "validFrom", "isDefault", "parentCaseType", "description", "purpose", "trigger", "subject", "responsibleUnit", "handling.defaultGroup", "handling.teams", "handling.defaultHandler", "handling.automaticMessages", "handling.intakeScreen", "serviceTarget", "suspensionAllowed", "extensionAllowed", "penaltyOnLateDecision", "penaltyMaxAmount", "notificationDomain", "publicRestrictionType", "colour", "icon"],
 				"formSize": "large",
 				"formColumns": 2,
 				"_fieldOverridesNote": "case-type-colour-icon: the colour is a select over the NL Design System hues with a swatch per option, the icon a select over the case type icons the app registers (src/icons.js), each shown before its name. Both are the same as on the create form.",

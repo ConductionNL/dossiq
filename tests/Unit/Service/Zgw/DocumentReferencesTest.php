@@ -158,6 +158,32 @@ final class DocumentReferencesTest extends TestCase {
 	}//end testTheFirstSchemaWithARelationAnswersExactBeforeFullText()
 
 	/**
+	 * An exact match answers at once: no full-text fallback, no later schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	public function testAnExactMatchSkipsTheFullTextSearch(): void {
+		$service = new SearchTableObjectService(answers: [
+			self::key(register: '1', schema: '10', params: ['document' => self::DOC, '_limit' => 1]) => ['results' => [['@self' => ['id' => 'oio-1']]]],
+			self::key(register: '1', schema: '10', params: ['_search' => self::DOC, '_limit' => 1]) => ['results' => [['id' => 'full-text-hit']]],
+		]);
+		$schemas = [
+			['register' => '1', 'schema' => '10'],
+			['register' => '2', 'schema' => '20'],
+		];
+
+		$ids = $this->references()->relationIds(objectService: $service, schemas: $schemas, eioUuid: self::DOC);
+
+		self::assertSame(expected: ['oio-1'], actual: $ids);
+		self::assertSame(
+			expected: [['1', ['document' => self::DOC, '_limit' => 1]]],
+			actual: array_map(static fn (array $q): array => [$q['register'], $q['params']], $service->searches)
+		);
+	}//end testAnExactMatchSkipsTheFullTextSearch()
+
+	/**
 	 * No relation anywhere answers [].
 	 *
 	 * @return void

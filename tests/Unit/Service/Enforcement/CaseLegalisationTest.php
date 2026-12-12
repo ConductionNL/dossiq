@@ -48,6 +48,8 @@ class LegalisationObjects {
 /**
  * @covers \OCA\Dossiq\Service\Enforcement\CaseLegalisation
  * @covers \OCA\Dossiq\Service\Enforcement\ViolationFacts
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionLetter
+ * @uses \OCA\Dossiq\Service\People\CoordinatorRequirement
  */
 class CaseLegalisationTest extends TestCase {
 

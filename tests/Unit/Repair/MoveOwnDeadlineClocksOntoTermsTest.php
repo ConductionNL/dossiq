@@ -145,6 +145,60 @@ final class MoveOwnDeadlineClocksOntoTermsTest extends TestCase {
 	}//end testOpenCasesAreMovedAndTheLeadsRetire()
 
 	/**
+	 * A case that binds no statutory term is named in a warning, and a lead
+	 * set to zero or below counts as the default, so no lead warning follows.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundCaseIsWarnedAndANonPositiveLeadIsTheDefault(): void {
+		$objects = new class {
+			/**
+			 * Search by slug.
+			 *
+			 * @param string               $register The register.
+			 * @param string               $schema   The schema.
+			 * @param array<string, mixed> $filters  The filters.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = []): array {
+				return [['identifier' => '2027-0009', 'caseType' => 'ct']];
+			}
+		};
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$settings->method('getObjectService')->willReturn($objects);
+		$settings->method('getOpenRegisterClass')->willReturn(null);
+		$settings->method('getConfigValue')->willReturnCallback(static fn (string $key): string => ['register' => 'dossiq', 'case_schema' => 'case'][$key] ?? '');
+
+		$terms = $this->createMock(TermServiceInterface::class);
+		$terms->expects($this->never())->method('createTermijnInstance');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => ($key === 'dso_deadline_warning_weeks_warning') ? '0' : '-2'
+		);
+
+		$warnings = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(static function (string $line) use (&$warnings): void {
+			$warnings[] = $line;
+		});
+
+		(new MoveOwnDeadlineClocksOntoTerms(
+			settingsService: $settings,
+			terms: $terms,
+			resolution: $this->createMock(TermResolutionInterface::class),
+			slugs: $this->createMock(CaseTypeSlugResolverInterface::class),
+			intake: $this->createMock(IntakeTermStartInterface::class),
+			appConfig: $appConfig,
+			logger: $this->createMock(LoggerInterface::class),
+		))->run(output: $output);
+
+		$this->assertSame(['Case 2027-0009: its case type declares no statutory term, so none was bound.'], $warnings);
+	}//end testAnUnboundCaseIsWarnedAndANonPositiveLeadIsTheDefault()
+
+	/**
 	 * Without OpenRegister it warns and touches neither cases nor settings.
 	 *
 	 * @return void

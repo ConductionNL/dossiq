@@ -5,7 +5,7 @@
  * DqCaseTypeFields draws the Fields tab as the fields editor and the field
  * rights only. The case type form, the raw terms and the case list columns
  * stay on the page, on a Properties tab under the tab strip's Actions menu,
- * and the written terms' Edit opens that tab.
+ * and the written terms' Edit opens the page's Edit dialog over the tab.
  *
  * @spec openspec/specs/case-types/spec.md
  */
@@ -40,12 +40,23 @@ describe('the case type Fields tab (DqCaseTypeFields)', () => {
 		expect(idsOf(tab('properties'))).toEqual(['case-type-core', 'case-type-terms', 'case-type-collection', 'case-type-list-layout', 'case-type-decisions'])
 	})
 
-	it('opens the Properties tab from the written terms\' Edit', () => {
-		expect(widget('case-type-terms-written').headerActions[0].action).toEqual({ type: 'open-tab', tab: 'properties' })
+	it('opens the page\'s Edit dialog from the written terms\' Edit, not the Properties tab (scenario Editing the raw terms)', () => {
+		expect(widget('case-type-terms-written').headerActions).toEqual([
+			expect.objectContaining({ label: 'Edit', action: { type: 'edit-record' } }),
+		])
 	})
 
 	it('draws the versions and data cards beside the Properties tab', () => {
 		const beside = detail.config.sideColumn.filter((card) => (card.tabs || []).includes('properties')).map((card) => card.id)
 		expect(beside).toEqual(['side-case-type-versions', 'side-case-type-facts'])
+	})
+})
+
+describe('the written terms\' Edit (scenario Editing the raw terms)', () => {
+	it('asks every value the Terms card\'s sentences read in the page\'s Edit dialog', () => {
+		const { includeFields } = detail.config
+		for (const key of ['processingDeadline', 'serviceTarget', 'suspensionAllowed', 'extensionAllowed', 'penaltyOnLateDecision', 'penaltyMaxAmount']) {
+			expect(includeFields).toContain(key)
+		}
 	})
 })

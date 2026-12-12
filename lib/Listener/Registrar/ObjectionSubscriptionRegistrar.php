@@ -33,8 +33,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Kernel\AppIdentity;
-use OCA\Dossiq\Listener\ObjectionLegalHoldListener;
+use OCA\Dossiq\Listener\CaseLegalHoldListener;
 use OCA\Dossiq\Listener\ObjectionLifecycleListener;
+use OCA\Dossiq\Service\Archival\HeldCaseRecords;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -63,17 +64,14 @@ class ObjectionSubscriptionRegistrar {
 	];
 
 	/**
-	 * The legal-hold listener's schema interest — the union of its
-	 * PROCEEDING_OPENED_SCHEMAS and PROCEEDING_CLOSED_SCHEMAS.
+	 * The legal-hold listener's schema interest: the records that open and
+	 * close a held proceeding ({@see HeldCaseRecords}).
 	 *
 	 * @var array<int,string>
 	 */
 	private const LEGAL_HOLD_SCHEMAS = [
-		'objection',
-		'objectionProceeding',
-		'beroep',
-		'bezwaarDecision',
-		'appealDecision',
+		...HeldCaseRecords::OPENING_SCHEMAS,
+		...HeldCaseRecords::CLOSING_SCHEMAS,
 	];
 
 	/**
@@ -144,7 +142,7 @@ class ObjectionSubscriptionRegistrar {
 				dispatcher: $dispatcher,
 				subscription: new FilteredSubscription(
 					event: $event,
-					listener: ObjectionLegalHoldListener::class,
+					listener: CaseLegalHoldListener::class,
 					schemas: self::LEGAL_HOLD_SCHEMAS
 				)
 			);

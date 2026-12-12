@@ -90,24 +90,31 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 */
 	public function handle(Event $event): void {
 		$check = new PreSaveCheck(logger: $this->logger);
-		$check->inspectWithPrevious(event: $event, inspect: $this->inspect(...));
+		$check->inspect(event: $event, inspect: $this->inspect(...));
 	}//end handle()
 
 	/**
 	 * Refuse the save when a sibling status already carries its name.
 	 *
-	 * An update that keeps the stored name is left alone, so a reorder or a
-	 * recolour of a status stored before this rule still saves.
+	 * An update that keeps the name its own stored row has is left alone, so a
+	 * reorder or a recolour of a status stored before this rule still saves.
+	 * The stored name is read from the case type's rows, not from the event's
+	 * old object: on some request paths that object already holds the new
+	 * name, which let a rename to a sibling's name through (case-types CT-16e).
 	 *
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The stoppable event.
-	 * @param ObjectEntity                            $entity   The entity being written.
-	 * @param ObjectEntity|null                       $previous The stored entity it replaces, null on a create.
+	 * Names are compared language by language. The page's row Edit writes the
+	 * reader's language only (`X-Translation-Target-Language`), so an English
+	 * reader's rename lands in `name.en` and leaves `name.nl` as it was; reading
+	 * one language only took that rename for "keeps its name" (CT-16e, again).
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The stoppable event.
+	 * @param ObjectEntity                            $entity The entity being written.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity, ?ObjectEntity $previous): void {
+	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
 		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
 		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
 		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
@@ -115,15 +122,25 @@ class StatusTypeUniqueNameListener implements IEventListener {
 		}
 
 		$caseType = $this->store->referenceId(value: ($payload['caseType'] ?? null));
-		$name = $this->key(value: ($payload['name'] ?? null));
-		if ($caseType === '' || $name === '' || $this->keepsName(previous: $previous, name: $name, caseType: $caseType) === true) {
+		$name = ($payload['name'] ?? null);
+		if ($caseType === '' || $this->key(value: $name) === '') {
 			return;
 		}
 
 		$self = (string)($entity->getUuid() ?? '');
-		foreach ($this->siblings(caseTypeId: $caseType) as $row) {
-			if ($this->store->rowId(row: $row) !== $self && $this->key(value: ($row['name'] ?? null)) === $name) {
-				$this->refuse(event: $event, name: (new LanguageMapText())->textOf(value: $payload['name']));
+		$siblings = $this->siblings(caseTypeId: $caseType);
+		if ($this->keepsName(siblings: $siblings, self: $self, name: $name) === true) {
+			return;
+		}
+
+		foreach ($siblings as $row) {
+			if ($this->store->rowId(row: $row) === $self) {
+				continue;
+			}
+
+			$clash = $this->clash(name: $name, other: ($row['name'] ?? null));
+			if ($clash !== '') {
+				$this->refuse(event: $event, name: $clash);
 				$this->logger->info(
 					'Dossiq: refused a status save whose name the case type already has',
 					['caseType' => $caseType, 'status' => $self]
@@ -134,25 +151,38 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	}//end inspect()
 
 	/**
-	 * Whether an update keeps the name and case type the status already had.
+	 * Whether the status's own stored row in this case type has the same name
+	 * in every language.
 	 *
-	 * @param ObjectEntity|null $previous The stored status, null on a create.
-	 * @param string            $name     The incoming name key.
-	 * @param string            $caseType The incoming case type id.
+	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
+	 * @param string                           $self     The status's id.
+	 * @param mixed                            $name     The incoming name: a string or a language map.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function keepsName(?ObjectEntity $previous, string $name, string $caseType): bool {
-		if ($previous === null) {
+	private function keepsName(array $siblings, string $self, mixed $name): bool {
+		if ($self === '') {
 			return false;
 		}
 
-		$stored = (new PreSaveCheck(logger: $this->logger))->read(entity: $previous, check: 'status name check');
-		return $stored !== null
-			&& $this->key(value: ($stored['name'] ?? null)) === $name
-			&& $this->store->referenceId(value: ($stored['caseType'] ?? null)) === $caseType;
+		foreach ($siblings as $row) {
+			if ($this->store->rowId(row: $row) !== $self) {
+				continue;
+			}
+
+			$stored = ($row['name'] ?? null);
+			foreach ($this->languages(left: $name, right: $stored) as $language) {
+				if ($this->key(value: $name, language: $language) !== $this->key(value: $stored, language: $language)) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		return false;
 	}//end keepsName()
 
 	/**
@@ -178,16 +208,87 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	}//end siblings()
 
 	/**
-	 * A name as the key two statuses clash on: its text, trimmed, any case.
+	 * The text of a name two statuses clash on, in the language either one
+	 * reads the same in, or '' when they read differently in every language.
 	 *
-	 * @param mixed $value A string or a language map.
+	 * @param mixed $name  The incoming name: a string or a language map.
+	 * @param mixed $other A sibling's stored name.
+	 *
+	 * @return string The incoming name's text in the clashing language, or ''.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function clash(mixed $name, mixed $other): string {
+		foreach ($this->languages(left: $name, right: $other) as $language) {
+			$key = $this->key(value: $name, language: $language);
+			if ($key !== '' && $key === $this->key(value: $other, language: $language)) {
+				return $this->text(value: $name, language: $language);
+			}
+		}
+
+		return '';
+	}//end clash()
+
+	/**
+	 * The languages two names are compared in: every language either map
+	 * carries, or one unnamed language when both are plain strings.
+	 *
+	 * @param mixed $left  A string or a language map.
+	 * @param mixed $right A string or a language map.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function languages(mixed $left, mixed $right): array {
+		$languages = [];
+		foreach ([$left, $right] as $value) {
+			if (is_array($value) === true) {
+				foreach (array_keys($value) as $language) {
+					$languages[(string)$language] = true;
+				}
+			}
+		}
+
+		if ($languages === []) {
+			return [''];
+		}
+
+		return array_map('strval', array_keys($languages));
+	}//end languages()
+
+	/**
+	 * A name as a reader of one language sees it: that language's text, else
+	 * the name's fallback text.
+	 *
+	 * @param mixed  $value    A string or a language map.
+	 * @param string $language The reader's language, '' for the fallback.
+	 *
+	 * @return string The text, trimmed, or '' for no name.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function text(mixed $value, string $language=''): string {
+		if ($language !== '' && is_array($value) === true && is_string($value[$language] ?? null) === true && trim($value[$language]) !== '') {
+			return trim($value[$language]);
+		}
+
+		return (new LanguageMapText())->textOf(value: $value);
+	}//end text()
+
+	/**
+	 * A name as the key two statuses clash on: its text in one language,
+	 * trimmed, any case.
+	 *
+	 * @param mixed  $value    A string or a language map.
+	 * @param string $language The language read, '' for the fallback text.
 	 *
 	 * @return string The key, or '' for no name.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function key(mixed $value): string {
-		return mb_strtolower((new LanguageMapText())->textOf(value: $value));
+	private function key(mixed $value, string $language=''): string {
+		return mb_strtolower($this->text(value: $value, language: $language));
 	}//end key()
 
 	/**

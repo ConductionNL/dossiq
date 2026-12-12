@@ -9,7 +9,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude App scaffold plumbing (PHP classes, build system, repair step); covered by PHPUnit and smoke tests.
 
 Define the Nextcloud app scaffolding, build system, translation setup, and admin settings for the Dossiq case management app. This capability establishes the foundational structure that all other capabilities build upon, including the Application class, DashboardController, Vue SPA entry, routing, navigation, repair steps, and settings infrastructure.
 
@@ -22,6 +21,7 @@ Dossiq is a case management (zaakgericht werken) app for Nextcloud built by Cond
 The Dossiq app MUST be installable as a standard Nextcloud app with proper `info.xml` metadata, PHP namespace, and dependency declarations.
 
 #### Scenario 1.1: App registration in Nextcloud app list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the Dossiq app directory exists in `apps-extra/dossiq/`
 - WHEN Nextcloud scans for available apps
 - THEN the app MUST appear in the apps list with id `dossiq`, name "Dossiq" (with translations for en/nl), and namespace `OCA\Dossiq`
@@ -44,6 +44,7 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 - AND the button MUST only be visible to admin users (checked via `settingsStore.getIsAdmin`)
 
 #### Scenario 1.4: App categories and license
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `info.xml` file
 - WHEN the Nextcloud app store reads the metadata
 - THEN the app MUST be categorized under "organization", "tools", and "workflow"
@@ -51,6 +52,7 @@ The Dossiq app MUST be installable as a standard Nextcloud app with proper `info
 - AND PHP file headers MUST declare EUPL-1.2
 
 #### Scenario 1.5: Application class bootstrap
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the `Application` class at `lib/AppInfo/Application.php`
 - WHEN the app boots
 - THEN `register()` MUST register the `DeepLinkRegistrationListener` for `DeepLinkRegistrationEvent`
@@ -68,6 +70,7 @@ The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#c
 - AND it MUST call `Util::addStyle('dossiq', 'dossiq-main')` if a separate CSS bundle exists
 
 #### Scenario 2.2: Vue app initialization sequence in main.js
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `src/main.js` entry point
 - WHEN the script executes
 - THEN it MUST import and register `PiniaVuePlugin` before creating the Vue instance
@@ -78,6 +81,7 @@ The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#c
 - AND it MUST call `initializeStores()` after mounting to trigger settings fetch and type registration
 
 #### Scenario 2.3: App shell component with three states
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the root `App.vue` component
 - WHEN it renders
 - THEN it MUST show `NcLoadingIcon` while `storesReady === false`
@@ -96,6 +100,7 @@ The app MUST serve a Vue 2 SPA from a DashboardController that mounts to the `#c
 The app MUST use Vue Router in history mode with routes for all primary views, detail views, and settings.
 
 #### Scenario 3.1: Route definitions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the router at `src/router/index.js`
 - WHEN the app initializes
 - THEN the router MUST use history mode with base URL `generateUrl('/apps/dossiq')`
@@ -103,6 +108,7 @@ The app MUST use Vue Router in history mode with routes for all primary views, d
 - AND it MUST include a catch-all route (`*`) that redirects to `/`
 
 #### Scenario 3.2: Route props for detail views
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the CaseDetail route at `/cases/:id`
 - WHEN the route is matched
 - THEN it MUST pass `caseId: route.params.id` as a prop to the CaseDetail component
@@ -110,6 +116,7 @@ The app MUST use Vue Router in history mode with routes for all primary views, d
 - AND the TaskNew route MUST pass `taskId: 'new'` and `caseIdProp: route.query.caseId || null`
 
 #### Scenario 3.3: Route-based code splitting (future)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the router configuration
 - WHEN the app grows in size
 - THEN routes MAY use dynamic imports (`() => import(...)`) for code splitting
@@ -126,18 +133,21 @@ The build system MUST extend `@nextcloud/webpack-vue-config` with multiple entry
 - AND it MUST produce `js/dossiq-casesOverviewWidget.js`, `js/dossiq-overdueCasesWidget.js`, and `js/dossiq-myTasksWidget.js` for Nextcloud Dashboard widgets
 
 #### Scenario 4.2: Webpack alias configuration for deduplication
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN `@conduction/nextcloud-vue` imports `vue`, `pinia`, and `@nextcloud/vue`
 - WHEN webpack resolves these imports
 - THEN `webpack.config.js` MUST configure resolve aliases to ensure a single copy of each shared dependency
 - AND this MUST prevent "multiple Vue instances" errors at runtime
 
 #### Scenario 4.3: Development build with watch mode
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the developer runs `npm run dev`
 - WHEN source files are modified
 - THEN webpack MUST rebuild the affected bundles automatically
 - AND source maps MUST be generated for debugging
 
 #### Scenario 4.4: CSS extraction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN Vue components with `<style scoped>` blocks
 - WHEN the production build runs
 - THEN scoped CSS MUST be extracted and bundled correctly
@@ -159,6 +169,7 @@ All user-facing strings MUST be wrapped in translation functions with English as
 - AND form labels MUST show "Titel", "Beschrijving", "Status"
 
 #### Scenario 5.3: Translation function usage in Vue templates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN any Vue component with user-facing text
 - WHEN the component renders
 - THEN all strings MUST use `t('dossiq', 'key')` for simple strings
@@ -166,11 +177,13 @@ All user-facing strings MUST be wrapped in translation functions with English as
 - AND plural strings MUST use `n('dossiq', '{count} task', '{count} tasks', count)`
 
 #### Scenario 5.4: Translation function usage in PHP
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN any PHP class that returns user-facing messages
 - WHEN the code constructs a response
 - THEN it MUST inject `IL10N $l` via constructor and use `$this->l->t('key')` for translated strings
 
 #### Scenario 5.5: Global mixin registration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN `src/main.js`
 - WHEN the Vue app is configured
 - THEN `Vue.mixin({ methods: { t, n } })` MUST be called with `t` and `n` imported from `@nextcloud/l10n`
@@ -194,6 +207,7 @@ The app MUST register an admin settings section for register/schema configuratio
 - AND it MUST include a "Reload configuration" button to re-import from `dossiq_register.json`
 
 #### Scenario 6.3: In-app settings views
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the Settings route at `/apps/dossiq/settings`
 - WHEN the `AdminRoot.vue` component renders
 - THEN it MUST provide tabs or sub-routes for: General settings (`GeneralTab.vue`), Statuses configuration (`StatusesTab.vue`), Case type administration (`CaseTypeAdmin.vue`), ZGW mapping settings (`ZgwMappingSettings.vue`)
@@ -209,12 +223,14 @@ The app MUST register an admin settings section for register/schema configuratio
 The backend MUST provide a RESTful settings endpoint for reading and writing app configuration.
 
 #### Scenario 7.1: GET /api/settings returns full configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN the app is configured with register and schema IDs
 - WHEN a GET request is made to `/apps/dossiq/api/settings`
 - THEN `SettingsController::index()` MUST return a JSON response with keys: `config` (all config keys from `SettingsService::getSettings()`), `openRegisters` (boolean from `isOpenRegisterAvailable()`), `isAdmin` (boolean)
 - AND each config key MUST be one of the keys defined in `SettingsService::CONFIG_KEYS` (register, case_schema, task_schema, status_schema, etc.)
 
 #### Scenario 7.2: POST /api/settings saves configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN an admin user
 - WHEN a POST request is made to `/apps/dossiq/api/settings` with JSON body containing config keys
 - THEN `SettingsController::create()` MUST call `SettingsService::updateSettings()` to persist the values
@@ -222,11 +238,13 @@ The backend MUST provide a RESTful settings endpoint for reading and writing app
 - AND the response status MUST be 200
 
 #### Scenario 7.3: Settings key completeness
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `SettingsService::CONFIG_KEYS` array
 - WHEN all keys are listed
 - THEN it MUST include at minimum: `register`, `case_schema`, `task_schema`, `status_schema`, `role_schema`, `result_schema`, `decision_schema`, `case_type_schema`, `status_type_schema`, `result_type_schema`, `role_type_schema`, `property_definition_schema`, `document_type_schema`, `decision_type_schema`, `case_property_schema`, `case_document_schema`, `document_schema`, `customer_contact_schema`
 
 #### Scenario 7.4: SLUG_TO_CONFIG_KEY mapping
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN the `SettingsService::SLUG_TO_CONFIG_KEY` constant
 - WHEN the register is imported and `autoConfigureAfterImport()` runs
 - THEN each schema slug from `dossiq_register.json` MUST have a corresponding entry in this mapping
@@ -236,6 +254,7 @@ The backend MUST provide a RESTful settings endpoint for reading and writing app
 The app MUST include repair steps that run on install and upgrade to configure the data layer.
 
 #### Scenario 8.1: InitializeSettings repair step
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the app is being installed or upgraded
 - WHEN the `InitializeSettings` repair step runs
 - THEN it MUST call `SettingsService::loadConfiguration()` to import `dossiq_register.json`
@@ -243,18 +262,21 @@ The app MUST include repair steps that run on install and upgrade to configure t
 - AND if the import succeeds, it MUST auto-configure all schema IDs via `autoConfigureAfterImport()`
 
 #### Scenario 8.2: LoadDefaultZgwMappings repair step
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the app is being installed for the first time
 - WHEN the `LoadDefaultZgwMappings` repair step runs
 - THEN it MUST seed default ZGW field mappings (e.g., case.title -> zaak.omschrijving)
 - AND these mappings MUST be usable by `ZgwMappingService` for API translation
 
 #### Scenario 8.3: Register configuration JSON structure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the file `lib/Settings/dossiq_register.json`
 - WHEN the register is imported
 - THEN the JSON MUST follow OpenAPI 3.0.0 format with `info.title: "Dossiq"`, `info.version`, and schema definitions
 - AND each schema MUST include `x-schema-org` annotations (e.g., case -> `schema:Project`, task -> `schema:Action`)
 
 #### Scenario 8.4: Version-based import skipping
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the register was previously imported at version 1.0.0
 - WHEN the repair step runs again with the same version
 - THEN `ConfigurationService::importFromApp()` MUST skip the import (no work done)
@@ -264,6 +286,7 @@ The app MUST include repair steps that run on install and upgrade to configure t
 The app source code MUST be hosted at `ConductionNL/dossiq` on GitHub.
 
 #### Scenario 9.1: Repository exists and is public
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the ConductionNL GitHub organization
 - WHEN checking for the dossiq repository
 - THEN `https://github.com/ConductionNL/dossiq` MUST exist and be public
@@ -271,11 +294,13 @@ The app source code MUST be hosted at `ConductionNL/dossiq` on GitHub.
 - AND the repository URL MUST be referenced in `info.xml`
 
 #### Scenario 9.2: Repository structure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the repository root
 - WHEN listing the contents
 - THEN it MUST contain: `appinfo/info.xml`, `appinfo/routes.php`, `lib/AppInfo/Application.php`, `lib/Controller/DashboardController.php`, `lib/Controller/SettingsController.php`, `lib/Service/SettingsService.php`, `lib/Repair/InitializeSettings.php`, `src/main.js`, `src/App.vue`, `src/router/index.js`, `webpack.config.js`, `package.json`, `composer.json`
 
 #### Scenario 9.3: CI workflow runs quality checks
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a pull request is opened
 - WHEN the CI workflow runs
 - THEN it MUST execute `composer check:strict` covering PHPCS, PHPMD, Psalm level 4, and PHPStan level 5
@@ -291,6 +316,7 @@ The app navigation MUST include menu items for all primary views and settings us
 - AND each item MUST use `NcAppNavigationItem` with `:to` binding for internal routes
 
 #### Scenario 10.2: Footer navigation with settings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the navigation component
 - WHEN the footer section renders within `NcAppNavigationSettings`
 - THEN it MUST include: Case Types (ShapeOutline icon, route `CaseTypes`) and Configuration (Cog icon, route `Settings`)
@@ -311,6 +337,7 @@ The app navigation MUST include menu items for all primary views and settings us
 The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a separate entry point.
 
 #### Scenario 11.1: Widget PHP classes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `lib/Dashboard/` directory
 - WHEN the widgets are registered
 - THEN `CasesOverviewWidget.php` MUST implement `IWidget` showing case statistics
@@ -318,6 +345,7 @@ The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a se
 - AND `MyTasksWidget.php` MUST implement `IWidget` showing the current user's tasks
 
 #### Scenario 11.2: Widget JavaScript entry points
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `src/` directory
 - WHEN webpack builds the app
 - THEN `casesOverviewWidget.js` MUST create and mount `CasesOverviewWidget.vue`
@@ -335,18 +363,21 @@ The app MUST provide dashboard widgets for the Nextcloud Dashboard, each as a se
 The app MUST register ZGW authentication middleware and deep links for cross-app integration.
 
 #### Scenario 12.1: ZGW auth middleware registration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `Application::register()` method
 - WHEN the app boots
 - THEN `ZgwAuthMiddleware` MUST be registered via `$context->registerMiddleware()`
 - AND it MUST intercept requests to ZGW API controllers (ZrcController, ZtcController, BrcController, DrcController) for token-based authentication
 
 #### Scenario 12.2: Deep link registration listener
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN OpenRegister dispatches a `DeepLinkRegistrationEvent`
 - WHEN the event is handled
 - THEN `DeepLinkRegistrationListener` MUST register deep links so OpenRegister can link directly to Dossiq case and task detail views
 - AND the deep links MUST map object types (case, task) to Dossiq routes
 
 #### Scenario 12.3: ZGW exception handling
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a ZGW API request with invalid authentication
 - WHEN `ZgwAuthMiddleware` intercepts the request
 - THEN it MUST throw a `ZgwAuthException` with appropriate HTTP status code (401 or 403)
@@ -361,6 +392,7 @@ The app MUST register ZGW authentication middleware and deep links for cross-app
 - NEVER propagate exceptions back to the repair runner — a Dossiq install must succeed even when the import partially fails (per the canonical Repair-step pattern documented in MEMORY.md).
 
 #### Scenario: OpenRegister missing -> graceful warning
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the `openregister` app is not installed
 - **WHEN** `InitializeSettings::run()` executes during `occ app:enable dossiq`
 - **THEN** the step SHALL emit a `$output->warning("OpenRegister is not installed...")`
@@ -368,12 +400,14 @@ The app MUST register ZGW authentication middleware and deep links for cross-app
 - **AND** SHALL return without invoking `SettingsService::loadConfiguration()`
 
 #### Scenario: Successful import reports version
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** OpenRegister is available and `dossiq_register.json` is valid
 - **WHEN** the repair step runs
 - **THEN** `loadConfiguration(force: true)` SHALL be invoked
 - **AND** on `success: true` the step SHALL emit `Dossiq configuration imported successfully (version: <X>)`
 
 #### Scenario: Uncaught throwable does not break the repair runner
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `loadConfiguration()` raises `\Throwable` mid-import
 - **WHEN** `InitializeSettings::run()` runs
 - **THEN** the step SHALL catch the throwable, emit `$output->warning('Could not auto-configure Dossiq: ...')`, log an error, and return — never propagate.

@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  * The status a beschikking is stored in.
  *
  * @covers \OCA\Dossiq\Service\Grant\DecisionStatusMoves
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentLifecycle
+ * @uses \OCA\Dossiq\Service\DecisionDocument\DecisionDocumentValidator
  */
 class DecisionStatusMovesTest extends TestCase {
 

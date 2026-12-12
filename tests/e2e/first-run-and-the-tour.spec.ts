@@ -233,6 +233,7 @@ test.describe('the first run names the minimum', () => {
 	 * the System tab must open from its top (its tab strip in view), not at
 	 * the offset the reader had scrolled to on Advanced.
 	 */
+	// @e2e first-time-setup::an-item-leads-somewhere
 	test('the mail account item followed from the card opens the System tab from its top', async ({
 		page,
 	}) => {

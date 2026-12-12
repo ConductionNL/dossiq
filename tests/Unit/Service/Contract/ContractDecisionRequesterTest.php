@@ -25,6 +25,7 @@ use RuntimeException;
  * A contract asks decidiq for its renewal or termination, and waits on it (#6041).
  */
 #[CoversClass(ContractDecisionRequester::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Dossiq\Exception\RefusedException::class)]
 class ContractDecisionRequesterTest extends TestCase {
 
 	/**

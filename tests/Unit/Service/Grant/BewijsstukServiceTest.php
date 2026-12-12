@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Dossiq\Service\Grant\BewijsstukService
  *
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-21
+ * @uses \OCA\Dossiq\Service\Grant\GrantSchemaLookup
  */
 class BewijsstukServiceTest extends TestCase {
 

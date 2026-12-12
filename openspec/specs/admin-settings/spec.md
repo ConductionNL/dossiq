@@ -89,7 +89,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: List all case types
 
-@e2e exclude Requires pre-seeded case types to be visible in the list; data-dependent scenario tested via the empty state scenario instead.
 
 - GIVEN the following case types exist:
   | title                | isDraft | processingDeadline | statusCount | resultTypeCount | validFrom  | validUntil | isDefault |
@@ -108,7 +107,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: Draft types visually distinguished
 
-@e2e exclude Requires a draft case type to exist in the list; data-dependent visual distinction not testable without pre-seeded data.
 
 - GIVEN case type "Bezwaarschrift" has `isDraft = true`
 - WHEN the admin views the case type list
@@ -117,7 +115,6 @@ The admin settings MUST display a list of all case types with key metadata, foll
 
 #### Scenario: Click to edit case type
 
-@e2e exclude Requires a published case type in the list to click; data-dependent navigation tested via create flow instead.
 
 - GIVEN the case type list is displayed
 - WHEN the admin clicks on "Omgevingsvergunning" or its "Edit" button
@@ -159,7 +156,6 @@ The admin MUST be able to create new case types that start in draft status, foll
 
 #### Scenario: Duplicate case type title warning
 
-@e2e exclude Duplicate title warning requires a case type "Omgevingsvergunning" to already exist; data-dependent scenario not testable without pre-seeded data.
 
 - GIVEN a case type "Omgevingsvergunning" already exists
 - WHEN the admin creates a new case type with the same title "Omgevingsvergunning"
@@ -198,7 +194,6 @@ The case type detail view MUST use a tabbed interface for organizing the various
 
 The General tab MUST allow editing all core case type fields, as implemented in `GeneralTab.vue`.
 
-@e2e exclude General tab field editing requires an existing case type to navigate into; data-dependent CRUD scenarios not testable without pre-seeded case types.
 
 #### Scenario: Display and edit general fields
 - GIVEN the admin is on the General tab for "Omgevingsvergunning"
@@ -232,7 +227,6 @@ The General tab MUST allow editing all core case type fields, as implemented in 
 
 The Statuses tab MUST allow managing the ordered list of status types for a case type, as implemented in `StatusesTab.vue`. Status types correspond to ZGW `StatusType` and CMMN Milestone concepts.
 
-@e2e exclude Status type management requires an existing case type to navigate into; data-dependent CRUD and reorder scenarios not testable without pre-seeded case types.
 
 #### Scenario: List status types
 - GIVEN case type "Omgevingsvergunning" has the following status types:
@@ -278,7 +272,6 @@ The Statuses tab MUST allow managing the ordered list of status types for a case
 
 The admin pages MUST NOT offer a default case type, as boards DqCaseTypes and DqNewCase draw it. A person creating a case MUST choose its case type.
 
-@e2e exclude The list needs published case types to exist; data-dependent interaction not testable without pre-seeded case types.
 
 #### Scenario: The case type list marks no default
 - GIVEN published case types "Omgevingsvergunning", "Subsidieaanvraag" and "Klacht behandeling"
@@ -295,7 +288,6 @@ The admin pages MUST NOT offer a default case type, as boards DqCaseTypes and Dq
 
 The admin MUST be able to publish a draft case type after validating its completeness. This corresponds to the ZGW Catalogi concept of activating a `ZaakType`.
 
-@e2e exclude Publish action requires a draft case type with/without statuses; data-dependent validation flow not testable without pre-seeded data.
 
 #### Scenario: Publish a complete case type
 - GIVEN draft case type "Bezwaarschrift" with:
@@ -541,7 +533,6 @@ The Decisions tab SHALL allow managing decision type definitions per case type. 
 
 The admin settings MUST enforce validation rules on case type configuration, with validation logic implemented in `src/utils/caseTypeValidation.js`.
 
-@e2e exclude Validation rules require editing an existing case type with specific data states; data-dependent flows not testable without pre-seeded case types.
 
 #### Scenario: Processing deadline format validation
 - GIVEN the admin enters a processing deadline
