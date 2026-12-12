@@ -321,6 +321,7 @@ test.describe('handing a case over', () => {
 	 * @spec openspec/specs/case-management/spec.md#requirement-a-case-may-be-homed-in-another-application-req-hand-04
 	 */
 	// @e2e case-management::one-list-answers-for-both-kinds
+	// @e2e case-management::the-externally-homed-case-points-at-its-home
 	test('an externally homed case is in the same list and points at its home', async ({
 		page,
 	}) => {
