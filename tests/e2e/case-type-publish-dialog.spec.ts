@@ -217,6 +217,7 @@ test.describe('Publishing a draft case type from its page', () => {
 		await picker.fill(RUN_PREFIX)
 		await expect(page.getByRole('option').filter({ hasText: type.title })).toHaveCount(1, { timeout: 20_000 })
 	})
+	// @e2e admin-settings::publish-incomplete-case-type-missing-required-general-fields
 	// @e2e case-types::ct-16a-publish-incomplete-case-type
 	test('a draft with a title and a deadline but no purpose, trigger or subject is refused: the dialog lists each missing field, and the type stays a draft', async ({ page }) => {
 		const type = await draft('Onvolledig', [
