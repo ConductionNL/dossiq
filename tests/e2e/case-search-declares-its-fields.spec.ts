@@ -224,6 +224,7 @@ test.describe('The case declares how each of its fields is searched', () => {
 	})
 
 	// @e2e case-search-and-lists::a-term-the-page-could-read-draws-no-hint
+	// @e2e case-search-via-or-unified-search::a-plain-term-is-unchanged
 	test('the Cases page shows no hint for a term it could read', async ({
 		page,
 	}) => {
