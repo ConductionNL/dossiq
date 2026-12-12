@@ -111,7 +111,7 @@ class DisclosureContractRegistrarTest extends TestCase {
 	}//end aliasesOf()
 
 	/**
-	 * The component's own registrar binds the intake and the two reports, in order.
+	 * The component's own registrar binds the intake, the intake's former service name and the two reports, in order.
 	 *
 	 * @return void
 	 *
@@ -119,8 +119,8 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	public function testTheComponentRegistrarBindsTheIntakeAndTheReports(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 0, length: 3),
-			actual: $this->aliasesOf(registrar: new DisclosureContractRegistrar(), expected: 3)
+			expected: array_slice(array: self::EXPECTED, offset: 0, length: 4),
+			actual: $this->aliasesOf(registrar: new DisclosureContractRegistrar(), expected: 4)
 		);
 	}//end testTheComponentRegistrarBindsTheIntakeAndTheReports()
 
@@ -133,7 +133,7 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	public function testTheCollectionRegistrarBindsOnlyItsSix(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 3, length: 6),
+			expected: array_slice(array: self::EXPECTED, offset: 4, length: 6),
 			actual: $this->aliasesOf(registrar: new DocumentCollectionContractRegistrar(), expected: 6)
 		);
 	}//end testTheCollectionRegistrarBindsOnlyItsSix()
@@ -147,7 +147,7 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	public function testTheDeliveryRegistrarBindsOnlyItsFive(): void {
 		self::assertSame(
-			expected: array_slice(array: self::EXPECTED, offset: 9),
+			expected: array_slice(array: self::EXPECTED, offset: 10),
 			actual: $this->aliasesOf(registrar: new DocumentDeliveryContractRegistrar(), expected: 5)
 		);
 	}//end testTheDeliveryRegistrarBindsOnlyItsFive()
@@ -159,6 +159,11 @@ class DisclosureContractRegistrarTest extends TestCase {
 	 */
 	public function testEachImplementationFulfilsItsContract(): void {
 		foreach (self::EXPECTED as [$contract, $implementation]) {
+			if ($contract === DisclosureContractRegistrar::FORMER_INTAKE_NAME) {
+				// A former service name kept for old callers, not a contract.
+				continue;
+			}
+
 			self::assertTrue(
 				condition: is_subclass_of(object_or_class: $implementation, class: $contract),
 				message: $implementation . ' implements ' . $contract
