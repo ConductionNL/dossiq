@@ -116,6 +116,31 @@ class CaseAccessQuestionTest extends TestCase {
 	}//end testAssertMayHandleRefuses()
 
 	/**
+	 * Asking by uid asks OpenRegister the handle verb about that uid, and a
+	 * permitted handle passes the assert without a refusal.
+	 *
+	 * @return void
+	 */
+	public function testAUidAsksTheHandleVerbAndAPermittedAssertPasses(): void {
+		$asked = [];
+		$right = $this->createMock(ObjectActionRight::class);
+		$right->method('permits')->willReturnCallback(
+			static function (object $object, string $schema, string $action, ?string $userId) use (&$asked): bool {
+				$asked[] = [$action, $userId];
+				return ($userId === 'bob');
+			}
+		);
+		$question = $this->question(objectService: $this->finding(result: new stdClass()), right: $right);
+
+		$this->assertTrue($question->allowsUserToHandle('case-1', 'bob'));
+		$this->assertFalse($question->allowsUserToHandle('case-1', 'eve'));
+		$question->assertAllowsHandle('case-1', $this->user(uid: 'bob'));
+
+		$this->assertSame([[$asked[0][0], 'bob'], [$asked[0][0], 'eve'], [$asked[0][0], 'bob']], $asked);
+		$this->assertNotSame('read', $asked[0][0], 'handling is not asked as a read');
+	}//end testAUidAsksTheHandleVerbAndAPermittedAssertPasses()
+
+	/**
 	 * The question over an object service and a right.
 	 *
 	 * @param object|null       $objectService The object service, null for OpenRegister absent.
