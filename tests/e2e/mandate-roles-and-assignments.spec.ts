@@ -230,7 +230,7 @@ test.describe('Mandate matrix admin: roles and assignments', () => {
 		expect(rolesFinal.map((r: any) => r.id)).not.toContain(roleIds.free)
 	})
 
-	// @e2e mandaat-matrix::a-role-s-permissions-come-from-openregister-s-catalogue
+	// @e2e mandaat-matrix::a-roles-permissions-come-from-openregisters-catalogue
 	test('a role takes its verbs from the catalogue, and keeps them when the catalogue cannot be read', async ({ page }) => {
 		let block = await openMandateSection(page, 'Roles')
 		await block.getByRole('button', { name: 'New role' }).click()
