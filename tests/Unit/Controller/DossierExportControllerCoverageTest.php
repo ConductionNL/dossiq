@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\DossierExportController;
-use OCA\Dossiq\Kernel\Contracts\BeroepDossierExportInterface;
+use OCA\Dossiq\Kernel\Contracts\DossierExportPlanInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -46,9 +46,9 @@ class DossierExportControllerCoverageTest extends TestCase {
 	/**
 	 * The export service.
 	 *
-	 * @var BeroepDossierExportInterface&MockObject
+	 * @var DossierExportPlanInterface&MockObject
 	 */
-	private BeroepDossierExportInterface $fileExport;
+	private DossierExportPlanInterface $fileExport;
 
 	/**
 	 * The access question.
@@ -77,7 +77,7 @@ class DossierExportControllerCoverageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fileExport = $this->createMock(originalClassName: BeroepDossierExportInterface::class);
+		$this->fileExport = $this->createMock(originalClassName: DossierExportPlanInterface::class);
 		$this->guard      = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
 		$this->session    = $this->createMock(originalClassName: IUserSession::class);
 		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
