@@ -82,7 +82,7 @@ class FrankendeskCaseListRowsTest extends TestCase {
 			}
 
 			foreach ($document['statusTypes'] as $status) {
-				$statuses[$byId[$status['caseType']]][$status['name']] = $status['isFinal'];
+				$statuses[$byId[$status['caseType']]][$status['name']['nl']] = $status['isFinal'];
 			}
 		}
 
@@ -114,6 +114,48 @@ class FrankendeskCaseListRowsTest extends TestCase {
 			$this->assertTrue(condition: $type['stepProgress'], message: $type['identifier']);
 		}
 	}//end testEveryCaseTypeStartsAtItsFirstStatusAndEndsClosed()
+
+	/**
+	 * The office works in English: every case type and status of both packages reads in Dutch and
+	 * English, and no case of the set carries a Dutch case type name in its title.
+	 *
+	 * @return void
+	 */
+	public function testTheCaseTypesStatusesAndCasesReadInEnglish(): void {
+		$dutch = [];
+		foreach (['organisatie-onboarding', 'werkplek-beheer'] as $package) {
+			$document = $this->json(path: "packages/$package/case-type.json");
+			$types    = [$document['caseType']];
+			if (array_is_list($document['caseType']) === true) {
+				$types = $document['caseType'];
+			}
+
+			foreach ($types as $type) {
+				foreach (['title', 'description'] as $field) {
+					$this->assertSame(expected: ['nl', 'en'], actual: array_keys($type[$field]), message: $type['identifier'].' '.$field);
+				}
+
+				$dutch[] = $type['title']['nl'];
+			}
+
+			foreach ($document['statusTypes'] as $status) {
+				foreach (['name', 'description'] as $field) {
+					$this->assertSame(expected: ['nl', 'en'], actual: array_keys($status[$field]), message: $status['id'].' '.$field);
+					$this->assertNotSame(expected: '', actual: trim($status[$field]['en']), message: $status['id'].' '.$field);
+				}
+			}
+		}
+
+		foreach ($this->json(path: 'example-sets/frankendesk.json')['objects'] as $object) {
+			if ($object['schema'] !== 'case') {
+				continue;
+			}
+
+			foreach ($dutch as $name) {
+				$this->assertStringNotContainsStringIgnoringCase(needle: $name, haystack: $object['data']['title'], message: $object['key']);
+			}
+		}
+	}//end testTheCaseTypesStatusesAndCasesReadInEnglish()
 
 	public function testEveryCaseLooksUpAStatusItsCaseTypeHas(): void {
 		$types = $this->caseTypes();

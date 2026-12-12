@@ -141,7 +141,7 @@
 			"data": {
 				"identifier": "2026-0412",
 				"title": "Onboarding {{cast:stadtfreiburg.name}}",
-				"description": "Aanvraag van Mathilde Lefèvre, projectleider digitale werkplek. Intake vandaag om 11:00 via Element.",
+				"description": "Request from Mathilde Lefèvre, digital workplace project lead. Intake today at 11:00 on Element.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-intake}}",
 				"initiatorType": "company",
@@ -237,7 +237,7 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:fd-onboarding-freiburg.id}}",
 				"participant": "{{cast:mathilde.email}}",
-				"description": "Stadt Freiburg, projectleider digitale werkplek."
+				"description": "Stadt Freiburg, digital workplace project lead."
 			}
 		},
 		{
@@ -264,7 +264,7 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:fd-onboarding-freiburg.id}}",
 				"participant": "{{cast:ines.uid}}",
-				"description": "Joint Office, adviseur gedeelde werkplekken."
+				"description": "Joint Office, adviser on shared workplaces."
 			}
 		},
 		{
@@ -291,7 +291,7 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:fd-onboarding-freiburg.id}}",
 				"participant": "{{cast:jonas.uid}}",
-				"description": "Joint Office, beheerder identiteit."
+				"description": "Joint Office, identity administrator."
 			}
 		},
 		{
@@ -454,8 +454,8 @@
 			},
 			"data": {
 				"identifier": "2026-0398",
-				"title": "SLA-wijziging Région Occitanie",
-				"description": "Région Occitanie vraagt een kortere hersteltijd voor storingen buiten kantoortijd.",
+				"title": "SLA change Région Occitanie",
+				"description": "Région Occitanie asks for a shorter recovery time for outages outside office hours.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-beoordelen-wijziging}}",
 				"initiatorType": "company",
@@ -510,8 +510,8 @@
 			},
 			"data": {
 				"identifier": "2026-0405",
-				"title": "Gedeelde werkplek Ministério da Mobilidade",
-				"description": "Zestig extra werkplekken voor de regionale kantoren. De offerte ligt bij het ministerie.",
+				"title": "Shared workplace Ministério da Mobilidade",
+				"description": "Sixty extra workplaces for the regional offices. The quote is with the ministry.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-offerte}}",
 				"initiatorType": "company",
@@ -573,8 +573,8 @@
 			},
 			"data": {
 				"identifier": "2026-0377",
-				"title": "Toegangsaudit Joint Office",
-				"description": "Halfjaarlijkse controle van de beheeraccounts van de eigen omgeving.",
+				"title": "Access audit Joint Office",
+				"description": "Half-yearly check of the administrator accounts of the office's own environment.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-rapport}}",
 				"initiatorType": "company",
@@ -633,8 +633,8 @@
 			},
 			"data": {
 				"identifier": "2026-0401",
-				"title": "Uitbreiding licenties {{cast:stadtfreiburg.name}}",
-				"description": "40 Euro-Office-licenties voor de afdeling Bürgerservice.",
+				"title": "Licence extension {{cast:stadtfreiburg.name}}",
+				"description": "40 Euro-Office licences for the Bürgerservice department.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-bestellen}}",
 				"initiatorType": "company",
@@ -698,7 +698,7 @@
 			"data": {
 				"identifier": "2026-0388",
 				"title": "Onboarding Comune di Trento",
-				"description": "Comune di Trento sluit aan met 180 werkplekken. De tenant wordt ingericht.",
+				"description": "Comune di Trento joins with 180 workplaces. The tenant is being set up.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-in-uitvoering}}",
 				"initiatorType": "company",
@@ -764,8 +764,8 @@
 			},
 			"data": {
 				"identifier": "2026-0391",
-				"title": "Beëindiging werkplek Gemeente Westervoorde",
-				"description": "Westervoorde stopt per 1 februari. De gegevens zijn overgedragen, de accounts gaan dicht.",
+				"title": "Workplace termination Gemeente Westervoorde",
+				"description": "Westervoorde leaves on 1 February. The data has been handed over, the accounts are closing.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-afsluiten}}",
 				"initiatorType": "company",
@@ -831,8 +831,8 @@
 			},
 			"data": {
 				"identifier": "2026-0380",
-				"title": "Verlenging gedeelde werkplek Région Occitanie",
-				"description": "Verlenging van 250 werkplekken met een jaar.",
+				"title": "Shared workplace renewal Région Occitanie",
+				"description": "Renewal of 250 workplaces for one year.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-afgerond}}",
 				"initiatorType": "company",
@@ -906,8 +906,8 @@
 			},
 			"data": {
 				"identifier": "2026-0352",
-				"title": "Toegangsaudit Comune di Trento",
-				"description": "Controle van de toegang na de reorganisatie van de afdeling ICT.",
+				"title": "Access audit Comune di Trento",
+				"description": "Access check after the reorganisation of the IT department.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-afgerond}}",
 				"initiatorType": "company",
@@ -964,8 +964,8 @@
 			},
 			"data": {
 				"identifier": "2026-0420",
-				"title": "Gedeelde werkplek {{cast:stadtfreiburg.name}}",
-				"description": "Aanvraag voor 20 extra werkplekken. Wacht op de intake van de onboarding.",
+				"title": "Shared workplace {{cast:stadtfreiburg.name}}",
+				"description": "Request for 20 extra workplaces. Waiting for the onboarding intake.",
 				"caseType": "{{lookup:caseType}}",
 				"status": "{{lookup:status-aanvraag-ontvangen}}",
 				"initiatorType": "company",
@@ -993,7 +993,7 @@
 			"schema": "aanvullingsverzoek",
 			"data": {
 				"case": "{{object:fd-werkplek-mobilidade.id}}",
-				"summary": "Geef akkoord op de offerte voor zestig extra werkplekken",
+				"summary": "Approve the quote for sixty extra workplaces",
 				"missingItems": [
 					{
 						"item": "Getekende offerte",
