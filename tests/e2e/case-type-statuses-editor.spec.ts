@@ -399,14 +399,12 @@ test.describe('Case type statuses editor', () => {
 		expect((await stored(id)).map((row) => row.name)).toEqual(['Ontvangen'])
 	})
 
-	// NOT cited to case-types::ct-16e-duplicate-status-name-on-one-case-type.
-	// Adding a clashing name is refused ON THE NAME FIELD now (the form's
-	// `unique` name, checked among the case type's own statuses), and that is
-	// pinned here. But the scenario also wants a RENAME refused, and renaming
-	// another status to "ontvangen" through the row's Edit is saved: the page
-	// PATCHes {name} to /api/v1/objects/... and gets 200, while the same PATCH
-	// from curl gets StatusTypeUniqueNameListener's 422 (queued as a NOTE, 12
-	// Dec). The anchor goes on once the rename is refused on the page too.
+	// @e2e case-types::ct-16e-duplicate-status-name-on-one-case-type
+	// Adding a clashing name is refused ON THE NAME FIELD (the form's `unique`
+	// name, checked among the case type's own statuses); renaming another
+	// status to it through the row's Edit is refused by the store. The page
+	// saves with X-Translation-Target-Language, so only that language of the
+	// name changes; the store compares the name per language.
 	test('a second status of the same name is refused on the name field, and accepted on another case type', async ({ page }) => {
 		const { id, title } = await seedCaseType('samename', [{ name: 'Ontvangen', order: 1 }])
 		const other = await seedCaseType('samename-other', [{ name: 'Intake', order: 1 }])
@@ -433,6 +431,38 @@ test.describe('Case type statuses editor', () => {
 		await expect(statusRow(otherList, 'Ontvangen')).toHaveCount(1, { timeout: 30_000 })
 		expect((await stored(other.id)).map((row) => row.name)).toEqual(['Intake', 'Ontvangen'])
 	})
+	// @e2e case-types::ct-16e-duplicate-status-name-on-one-case-type
+	test('renaming a status to a name its case type already has is refused; keeping the name saves', async ({ page }) => {
+		const { id, title } = await seedCaseType('samerename', [
+			{ name: 'Ontvangen', order: 1 },
+			{ name: 'Intake', order: 2 },
+		])
+		const list = await openStatuses(page, title)
+
+		await rowAction(page, list, 'Intake', /^(Edit|Bewerken)$/)
+		const dialog = statusForm(page)
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+		await field(dialog, 'name').getByRole('textbox').fill(`${RUN_PREFIX} ontvangen`)
+		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
+		await expect(dialog).toContainText(new RegExp(
+			`(already has a status called|heeft al een status met de naam) ${escape(RUN_PREFIX)} ontvangen`,
+		), { timeout: 30_000 })
+		await expect(dialog).toBeVisible()
+		const after = await listObjects(api, 'statusType', { caseType: id, _limit: 100, _lang: 'en' })
+		expect(after.map((row: any) => String(row.name ?? '').replace(`${RUN_PREFIX} `, '')).sort()).toEqual(['Intake', 'Ontvangen'])
+		await page.keyboard.press('Escape')
+		await expect(dialog).toBeHidden()
+
+		// An edit that keeps the name (here the order) still saves.
+		await rowAction(page, list, 'Intake', /^(Edit|Bewerken)$/)
+		const keep = statusForm(page)
+		await expect(keep).toBeVisible({ timeout: 30_000 })
+		await field(keep, 'order').locator('input').fill('3')
+		await save(keep)
+		await expect.poll(async () => (await stored(id)).map((row) => `${row.order} ${row.name}`), { timeout: 30_000 })
+			.toEqual(['1 Ontvangen', '3 Intake'])
+	})
+
 	// @e2e case-types::ct-04g-status-type-order-is-required
 	// @e2e case-types::ct-16b-add-status-type-without-order
 	test('a status without an order is not saved; the form offers the next place', async ({ page }) => {
