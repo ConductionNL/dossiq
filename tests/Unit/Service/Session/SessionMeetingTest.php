@@ -123,6 +123,28 @@ class SessionMeetingTest extends TestCase {
 	}//end testTheModeFollowsWhereTheSessionIsHeld()
 
 	/**
+	 * A field stored as anything but text is sent empty, and the meeting is still requested.
+	 *
+	 * @return void
+	 */
+	public function testAFieldThatIsNoTextIsSentEmpty(): void {
+		$meetings = new SessionMeeting(
+			eventDispatcher: $this->dispatcher(meetingId: 'meeting-9'),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$opened = $meetings->open(
+			session: ['title' => ['nl' => 'Hoorzitting'], 'videoCallUrl' => 42] + self::SESSION,
+			location: ['dossiq', 'hearingSession']
+		);
+
+		self::assertSame(expected: 'meeting-9', actual: $opened);
+		self::assertSame(expected: '', actual: $this->dispatched[0]->getMeeting()['title']);
+		self::assertSame(expected: 'Room 2', actual: $this->dispatched[0]->getMeeting()['location']);
+		self::assertArrayNotHasKey(key: 'meetingMode', array: $this->dispatched[0]->getMeeting(), message: 'A video link that is no text is no video link.');
+	}//end testAFieldThatIsNoTextIsSentEmpty()
+
+	/**
 	 * Without the decision app, unhandled, failing or without a session id: no meeting, nothing thrown.
 	 *
 	 * @return void
