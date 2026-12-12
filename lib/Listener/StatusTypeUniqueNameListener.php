@@ -109,6 +109,11 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * type's rows, not from the event's old object, which on some request paths
 	 * already holds the new name.
 	 *
+	 * Names are compared language by language. The page's row Edit writes the
+	 * reader's language only (`X-Translation-Target-Language`), so an English
+	 * reader's rename lands in `name.en` and leaves `name.nl` as it was; reading
+	 * one language only took that rename for "keeps its name" (CT-16e, again).
+	 *
 	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The stoppable event.
 	 * @param ObjectEntity                            $entity The entity being written.
 	 *
@@ -124,51 +129,65 @@ class StatusTypeUniqueNameListener implements IEventListener {
 		}
 
 		$caseType = $this->store->referenceId(value: ($payload['caseType'] ?? null));
-		$incoming = ($payload['name'] ?? null);
-		if ($caseType === '' || $this->key(value: $incoming) === '') {
+		$name = ($payload['name'] ?? null);
+		if ($caseType === '' || $this->key(value: $name) === '') {
 			return;
 		}
 
 		$self = (string)($entity->getUuid() ?? '');
 		$siblings = $this->siblings(caseTypeId: $caseType);
-		$clash = $this->clash(incoming: $incoming, siblings: $siblings, self: $self);
-		if ($clash !== null) {
-			$this->refuse(event: $event, name: $this->text(value: $incoming, language: $clash));
-			$this->logger->info(
-				'Dossiq: refused a status save whose name the case type already has',
-				['caseType' => $caseType, 'status' => $self, 'language' => $clash]
-			);
+		if ($this->keepsName(siblings: $siblings, self: $self, name: $name) === true) {
+			return;
+		}
+
+		foreach ($siblings as $row) {
+			if ($this->store->rowId(row: $row) === $self) {
+				continue;
+			}
+
+			$clash = $this->clash(name: $name, other: ($row['name'] ?? null));
+			if ($clash !== '') {
+				$this->refuse(event: $event, name: $clash);
+				$this->logger->info(
+					'Dossiq: refused a status save whose name the case type already has',
+					['caseType' => $caseType, 'status' => $self]
+				);
+				return;
+			}
 		}
 	}//end inspect()
 
 	/**
-	 * The first language in which the incoming name changes and a sibling
-	 * already carries it, or null when the name is free.
+	 * Whether the status's own stored row in this case type has the same name
+	 * in every language.
 	 *
 	 * @param mixed                            $incoming The incoming name: a string or a language map.
 	 * @param array<int, array<string, mixed>> $siblings The case type's stored statuses.
-	 * @param string                           $self     The status's id, or '' for a new one.
+	 * @param string                           $self     The status's id.
+	 * @param mixed                            $name     The incoming name: a string or a language map.
 	 *
 	 * @return string|null The clashing language ('' for the default text), or null.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	private function clash(mixed $incoming, array $siblings, string $self): ?string {
-		$own = $this->ownName(siblings: $siblings, self: $self);
-		$others = array_filter($siblings, fn (array $row): bool => $self === '' || $this->store->rowId(row: $row) !== $self);
-		$others = array_map(static fn (array $row): mixed => ($row['name'] ?? null), $others);
+	private function keepsName(array $siblings, string $self, mixed $name): bool {
+		if ($self === '') {
+			return false;
+		}
 
-		foreach ($this->languages(names: array_merge([$incoming], array_column($siblings, 'name'))) as $language) {
-			$name = $this->key(value: $incoming, language: $language);
-			if ($name === '' || ($own['found'] === true && $this->key(value: $own['name'], language: $language) === $name)) {
+		foreach ($siblings as $row) {
+			if ($this->store->rowId(row: $row) !== $self) {
 				continue;
 			}
 
-			foreach ($others as $other) {
-				if ($this->key(value: $other, language: $language) === $name) {
-					return $language;
+			$stored = ($row['name'] ?? null);
+			foreach ($this->languages(left: $name, right: $stored) as $language) {
+				if ($this->key(value: $name, language: $language) !== $this->key(value: $stored, language: $language)) {
+					return false;
 				}
 			}
+
+			return true;
 		}
 
 		return null;
@@ -242,11 +261,80 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	}//end siblings()
 
 	/**
-	 * A name as the key two statuses clash on: its text in a language (its own
-	 * text there, else its default text), trimmed, any case.
+	 * The text of a name two statuses clash on, in the language either one
+	 * reads the same in, or '' when they read differently in every language.
+	 *
+	 * @param mixed $name  The incoming name: a string or a language map.
+	 * @param mixed $other A sibling's stored name.
+	 *
+	 * @return string The incoming name's text in the clashing language, or ''.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function clash(mixed $name, mixed $other): string {
+		foreach ($this->languages(left: $name, right: $other) as $language) {
+			$key = $this->key(value: $name, language: $language);
+			if ($key !== '' && $key === $this->key(value: $other, language: $language)) {
+				return $this->text(value: $name, language: $language);
+			}
+		}
+
+		return '';
+	}//end clash()
+
+	/**
+	 * The languages two names are compared in: every language either map
+	 * carries, or one unnamed language when both are plain strings.
+	 *
+	 * @param mixed $left  A string or a language map.
+	 * @param mixed $right A string or a language map.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function languages(mixed $left, mixed $right): array {
+		$languages = [];
+		foreach ([$left, $right] as $value) {
+			if (is_array($value) === true) {
+				foreach (array_keys($value) as $language) {
+					$languages[(string)$language] = true;
+				}
+			}
+		}
+
+		if ($languages === []) {
+			return [''];
+		}
+
+		return array_map('strval', array_keys($languages));
+	}//end languages()
+
+	/**
+	 * A name as a reader of one language sees it: that language's text, else
+	 * the name's fallback text.
 	 *
 	 * @param mixed  $value    A string or a language map.
-	 * @param string $language The language, or '' for the default text.
+	 * @param string $language The reader's language, '' for the fallback.
+	 *
+	 * @return string The text, trimmed, or '' for no name.
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	private function text(mixed $value, string $language=''): string {
+		if ($language !== '' && is_array($value) === true && is_string($value[$language] ?? null) === true && trim($value[$language]) !== '') {
+			return trim($value[$language]);
+		}
+
+		return (new LanguageMapText())->textOf(value: $value);
+	}//end text()
+
+	/**
+	 * A name as the key two statuses clash on: its text in one language,
+	 * trimmed, any case.
+	 *
+	 * @param mixed  $value    A string or a language map.
+	 * @param string $language The language read, '' for the fallback text.
 	 *
 	 * @return string The key, or '' for no name.
 	 *

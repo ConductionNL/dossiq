@@ -145,6 +145,19 @@ class CaseDeleteGuardListenerEdgesTest extends TestCase {
 	}//end testAnUnreadableDisposalDateHoldsNothing()
 
 	/**
+	 * A closed case with no disposal date at all holds nothing, and logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testAClosedCaseWithoutADisposalDateHoldsNothing(): void {
+		$this->logger->expects($this->never())->method('debug');
+		$event = $this->deleteEventFor(entity: $this->entity(payload: ['endDate' => '2006-01-31', 'archiveActionDate' => '  ']));
+		$this->listener(settings: $this->settings(objectService: null))->handle($event);
+
+		$this->assertFalse(condition: $event->isPropagationStopped());
+	}//end testAClosedCaseWithoutADisposalDateHoldsNothing()
+
+	/**
 	 * An entity whose payload cannot be read is let through, and the failure logged.
 	 *
 	 * @return void

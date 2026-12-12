@@ -365,4 +365,21 @@ class DecisionAdviceServiceTest extends TestCase {
 			$this->refusal(fn () => $this->service->form(caseId: 'case-1'))
 		);
 	}
+
+	/**
+	 * A case-type relation that is neither an id nor an expanded object reads as no case type,
+	 * so the case names no table.
+	 *
+	 * @return void
+	 */
+	public function testACaseTypeRelationThatIsNoIdReadsAsNoCaseType(): void {
+		$this->cases->method('fetchCaseById')->with('case-1')->willReturn(['id' => 'case-1', 'caseType' => 42]);
+		$this->cases->expects($this->once())->method('loadCaseType')->with('')->willReturn(null);
+		$this->tables->expects($this->never())->method('find');
+
+		$this->assertSame(
+			['available' => false, 'decisionTable' => '', 'inputs' => [], 'outcomes' => []],
+			$this->service->form(caseId: 'case-1')
+		);
+	}
 }

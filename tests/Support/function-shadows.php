@@ -702,3 +702,46 @@ namespace OCA\Dossiq\Service\Transitions {
 		return FunctionShadow::call('class_exists', $args);
 	}//end class_exists()
 }
+
+namespace OCA\Dossiq\Service\Support {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of random_bytes().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string
+	 */
+	function random_bytes(...$args): string {
+		return FunctionShadow::call('random_bytes', $args);
+	}//end random_bytes()
+}
+
+namespace OCA\Dossiq\Service\Setup {
+
+	use OCA\Dossiq\Tests\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(...$args): string|false {
+		return FunctionShadow::call('file_get_contents', $args);
+	}//end file_get_contents()
+
+	/**
+	 * Shadow of filemtime().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return int|false
+	 */
+	function filemtime(...$args): int|false {
+		return FunctionShadow::call('filemtime', $args);
+	}//end filemtime()
+}

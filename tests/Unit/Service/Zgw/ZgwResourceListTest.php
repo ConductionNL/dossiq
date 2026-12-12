@@ -193,6 +193,37 @@ final class ZgwResourceListTest extends TestCase {
 	}//end testWithRecordsBothStoresArePaged()
 
 	/**
+	 * A listed entity is mapped from what it serialises to.
+	 *
+	 * @return void
+	 */
+	public function testAListedEntityIsMappedFromItsSerialisedForm(): void {
+		$records = $this->createMock(originalClassName: DecidiqBesluitRecords::class);
+		$records->method('pageOverBothStores')->willReturn(
+			[
+				'results' => [
+					new class implements \JsonSerializable {
+						/**
+						 * @return array<string, string>
+						 */
+						public function jsonSerialize(): array {
+							return ['id' => 'entity'];
+						}
+					},
+				],
+			]
+		);
+
+		$response = $this->lister()->page(
+			route: $this->route(params: []),
+			mappingConfig: ['sourceRegister' => '5', 'sourceSchema' => '50'],
+			records: $records
+		);
+
+		self::assertSame(expected: [['url' => 'entity', 'via' => 'out']], actual: $response->getData()['results']);
+	}//end testAListedEntityIsMappedFromItsSerialisedForm()
+
+	/**
 	 * A disabled mapping is a 404 naming the route, and neither store is read.
 	 *
 	 * @return void

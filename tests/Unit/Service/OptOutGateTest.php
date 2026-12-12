@@ -205,4 +205,25 @@ class OptOutGateTest extends TestCase {
 
 		$this->assertFalse($decision['send']);
 	}//end testAnUnknownCategoryIsNeverExempt()
+
+	/**
+	 * A class under the decision event's name that is no event is never dispatched:
+	 * a case update is refused, naming why, and nothing reaches the dispatcher.
+	 *
+	 * @return void
+	 */
+	public function testAClassThatIsNoEventIsNeverDispatched(): void {
+		if (class_exists('OCA\\Integriq\\Event\\NotADecisionEvent') === false) {
+			eval('namespace OCA\\Integriq\\Event; final class NotADecisionEvent { public function __construct(mixed ...$args) {} }');
+		}
+
+		$decision = $this->gate(eventRelative: 'Event\\NotADecisionEvent')
+			->ask(recipient: 'burger@example.nl', category: 'case-update', caseRef: 'case-1');
+
+		$this->assertFalse($decision['send']);
+		$this->assertSame(OptOutGate::CODE_UNAVAILABLE, $decision['code']);
+		$this->assertSame([], $this->dispatcher->dispatched);
+		$this->assertCount(1, $this->warnings);
+		$this->assertStringContainsString('the decision event is not an event', json_encode($this->warnings[0]));
+	}//end testAClassThatIsNoEventIsNeverDispatched()
 }//end class

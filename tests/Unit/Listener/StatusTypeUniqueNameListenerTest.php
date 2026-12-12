@@ -53,8 +53,8 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 			['id' => 's-b', 'name' => '', 'caseType' => 'ct-blank'],
 		],
 		'ct-lang' => [
-			['id' => 's-x', 'name' => ['nl' => 'Aanvraag', 'en' => 'Received'], 'caseType' => 'ct-lang'],
-			['id' => 's-y', 'name' => 'Received', 'caseType' => 'ct-lang'],
+			['id' => 's-in', 'name' => ['nl' => 'Intake'], 'caseType' => 'ct-lang'],
+			['id' => 's-on', 'name' => ['nl' => 'Ontvangen'], 'caseType' => 'ct-lang'],
 		],
 		'ct-noid' => [
 			['name' => 'Afgerond', 'caseType' => 'ct-noid'],
@@ -255,62 +255,46 @@ class StatusTypeUniqueNameListenerTest extends TestCase {
 		$this->assertTrue(condition: $event->isPropagationStopped());
 		$this->assertSame(expected: [StatusTypeUniqueNameListener::ERROR_CODE], actual: $event->getErrors()['codes']);
 	}//end testAStatusWithoutAnIdDoesNotKeepAnIdlessRowsName()
+
 	/**
-	 * A rename written in one language only (the page sends a target language,
-	 * so the stored map becomes {nl: old, en: new}) is refused when the new
-	 * text is a sibling's name in that language (case-types CT-16e).
+	 * A rename written into the reader's language only (the page's row Edit
+	 * sends X-Translation-Target-Language) is refused when that reader would
+	 * see a sibling's name: the Dutch text staying 'Intake' is not "keeps its
+	 * name" (case-types CT-16e).
 	 *
 	 * @return void
 	 */
-	public function testARenameInOneLanguageToASiblingsNameIsRefused(): void {
+	public function testARenameInTheReadersLanguageOnlyIsRefused(): void {
 		$event = new ObjectUpdatingEvent(
-			newObject: $this->entity(uuid: 's-2', payload: ['name' => ['nl' => 'In behandeling', 'en' => 'ontvangen'], 'caseType' => 'ct-1']),
-			oldObject: $this->entity(uuid: 's-2', payload: ['name' => ['nl' => 'In behandeling', 'en' => 'ontvangen'], 'caseType' => 'ct-1'])
+			newObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'ontvangen'], 'caseType' => 'ct-lang']),
+			oldObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'ontvangen'], 'caseType' => 'ct-lang'])
 		);
 		$this->listener()->handle($event);
 
 		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertSame(
-			expected: 'This case type already has a status called ontvangen; choose another name.',
-			actual: $event->getErrors()['message']
-		);
-	}//end testARenameInOneLanguageToASiblingsNameIsRefused()
+		$this->assertSame(expected: 'This case type already has a status called ontvangen; choose another name.', actual: $event->getErrors()['message']);
+	}//end testARenameInTheReadersLanguageOnlyIsRefused()
 
 	/**
-	 * A new text in one language that no sibling has saves, and an update that
-	 * keeps every stored text saves even where one language already clashes.
+	 * A translation that reads differently from every sibling saves, and so
+	 * does an update that leaves every language of the name as stored.
 	 *
 	 * @return void
 	 */
-	public function testANewTranslationAndKeptTextsSave(): void {
+	public function testAUniqueTranslationAndAnUnchangedMapSave(): void {
 		$cases = [
 			new ObjectUpdatingEvent(
-				newObject: $this->entity(uuid: 's-2', payload: ['name' => ['nl' => 'In behandeling', 'en' => 'Working on it'], 'caseType' => 'ct-1']),
-				oldObject: $this->entity(uuid: 's-2', payload: self::STORED['ct-1'][1])
+				newObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake', 'en' => 'Intake form'], 'caseType' => 'ct-lang']),
+				oldObject: $this->entity(uuid: 's-in', payload: ['name' => ['nl' => 'Intake'], 'caseType' => 'ct-lang'])
 			),
 			new ObjectUpdatingEvent(
-				newObject: $this->entity(uuid: 's-x', payload: ['name' => ['nl' => 'Aanvraag', 'en' => 'Received'], 'caseType' => 'ct-lang', 'order' => 2]),
-				oldObject: $this->entity(uuid: 's-x', payload: self::STORED['ct-lang'][0])
+				newObject: $this->entity(uuid: 's-2', payload: ['name' => ['nl' => 'In behandeling', 'en' => 'In progress'], 'caseType' => 'ct-1', 'order' => 2]),
+				oldObject: $this->entity(uuid: 's-2', payload: self::STORED['ct-1'][1])
 			),
 		];
 		foreach ($cases as $event) {
 			$this->listener()->handle($event);
 			$this->assertFalse(condition: $event->isPropagationStopped());
 		}
-	}//end testANewTranslationAndKeptTextsSave()
-
-	/**
-	 * A new status whose English text is a sibling's default text clashes:
-	 * an English reader sees that sibling's default text.
-	 *
-	 * @return void
-	 */
-	public function testANewStatusClashesWithASiblingsDefaultTextInAnotherLanguage(): void {
-		$name = ['nl' => 'Nieuw', 'en' => 'ontvangen'];
-		$event = new ObjectCreatingEvent(object: $this->entity(uuid: 'new', payload: ['name' => $name, 'caseType' => 'ct-1']));
-		$this->listener()->handle($event);
-
-		$this->assertTrue(condition: $event->isPropagationStopped());
-	}//end testANewStatusClashesWithASiblingsDefaultTextInAnotherLanguage()
+	}//end testAUniqueTranslationAndAnUnchangedMapSave()
 }//end class
-
