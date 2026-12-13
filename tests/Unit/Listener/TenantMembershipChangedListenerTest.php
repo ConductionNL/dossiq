@@ -80,6 +80,24 @@ class TenantMembershipChangedListenerTest extends TestCase {
 	}//end testATenantUserChangeDropsTheUsersItNames()
 
 	/**
+	 * An update that carries no old row drops only the user the new row names.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAnOldRowDropsTheNewUserOnly(): void {
+		$forgotten = [];
+		$cache = $this->createMock(originalClassName: TenantMembershipCache::class);
+		$cache->method('forget')->willReturnCallback(static function (string $userId) use (&$forgotten): void {
+			$forgotten[] = $userId;
+		});
+		$listener = new TenantMembershipChangedListener(memberships: $cache);
+
+		$listener->handle(new ObjectUpdatedEvent($this->objectWith(data: ['tenantRef' => 't-1', 'userRef' => 'carol']), null));
+
+		$this->assertSame(expected: ['carol'], actual: $forgotten);
+	}//end testAnUpdateWithoutAnOldRowDropsTheNewUserOnly()
+
+	/**
 	 * A row without a tenant reference, without a user, or another event drops nothing.
 	 *
 	 * @return void
