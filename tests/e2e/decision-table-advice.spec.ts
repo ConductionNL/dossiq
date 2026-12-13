@@ -303,6 +303,40 @@ test.describe("Advice from the case type's decision table", () => {
 		expect(stored.every((row: any) => String(row.outcome ?? '') === ''), 'no outcome was recorded').toBe(true)
 	})
 
+	// @e2e vth-module::lhs-matrix-application
+	test('the handler classifies the case, sees the suggested intervention and overrides it with a reason that is audited', async ({ page }) => {
+		const caseId = await enforcementCase('override with reason')
+		// Behaviour and consequence are classified in the dialog; the table suggests rule C:3's intervention.
+		const dialog = await askOnThePage(page, caseId)
+
+		await choose(page, dialog.getByTestId('decision-advice-outcome'), OTHER)
+		const reason = `${RUN_PREFIX} de overtreder heeft al hersteld`
+		await dialog.getByRole('textbox', { name: 'Reason for the deviation' }).fill(reason)
+		const save = dialog.getByTestId('decision-advice-save')
+		await expect(save).toHaveText(/Record the deviation/)
+		await save.click()
+		await expect(dialog.getByTestId('decision-advice-saved')).toBeVisible({ timeout: 20_000 })
+
+		const stored = await listObjects(api, 'decisionAdvice', { case: caseId })
+		stored.forEach((row: any) => trackCreatedObject('decisionAdvice', objectId(row)))
+		expect(stored, 'one advice is stored').toHaveLength(1)
+		const advice = stored[0]
+		expect(advice.recommendation, 'the suggestion stays on record').toBe(RECOMMENDED)
+		expect(advice.outcome, 'the handler chose another intervention').toBe(OTHER)
+		expect(advice.accepted).toBe(false)
+		expect(advice.reason).toBe(reason)
+
+		// The override is in the object's audit trail: an update that wrote the outcome.
+		const trail = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/decisionAdvice/${objectId(advice)}/audit-trails`)
+		expect(trail.ok(), `audit trail -> ${trail.status()}`).toBeTruthy()
+		const body: any = await trail.json()
+		const entries: any[] = Array.isArray(body) ? body : (body.results ?? [])
+		expect(
+			entries.some((entry) => entry.action === 'update' && JSON.stringify(entry.changed ?? {}).includes(OTHER)),
+			`an audit entry records the override: ${JSON.stringify(entries.map((entry) => entry.action))}`,
+		).toBe(true)
+	})
+
 	// @e2e openspec/specs/enforcement-lhs/spec.md#a-case-type-without-a-decision-table-shows-no-action
 	test('a case whose type names no decision table shows no advice action', async ({ page }) => {
 		const caseType = await createObject(api, token, 'caseType', {
