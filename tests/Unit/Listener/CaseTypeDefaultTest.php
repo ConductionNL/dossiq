@@ -409,4 +409,18 @@ class CaseTypeDefaultTest extends TestCase {
 
 		$this->assertSame(expected: 'ct-new', actual: $this->config['default_case_type']);
 	}//end testAFailedUnmarkIsLogged()
+
+	/**
+	 * A case type that is not marked default is never refused, draft or not.
+	 *
+	 * @return void
+	 */
+	public function testANonDefaultCaseTypeIsNeverRefused(): void {
+		$guard = $this->guard();
+
+		$this->assertNull(actual: $guard->refusal(caseType: ['isDraft' => true]));
+		$this->assertNull(actual: $guard->refusal(caseType: ['isDefault' => false, 'isDraft' => true]));
+		$this->assertNull(actual: $guard->refusal(caseType: ['isDefault' => 'yes']));
+		$this->assertNotNull(actual: $guard->refusal(caseType: ['isDefault' => '1']));
+	}//end testANonDefaultCaseTypeIsNeverRefused()
 }//end class
