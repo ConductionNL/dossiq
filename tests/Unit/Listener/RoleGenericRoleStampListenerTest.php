@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,13 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $readThrows = false;
+
+	/**
+	 * Whether the fake store answers that the role type no longer exists.
+	 *
+	 * @var bool
+	 */
+	private bool $roleTypeGone = false;
 
 	/**
 	 * Role type reads made with RBAC or tenancy applied.
@@ -144,8 +152,13 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @throws RuntimeException When the store is set up to fail or the row is unknown.
+	 * @throws DoesNotExistException When the store is set up to have lost the role type.
 	 */
 	public function roleTypeRow(string $id, string $schema): array {
+		if ($this->roleTypeGone === true) {
+			throw new DoesNotExistException('role type ' . $id . ' is gone');
+		}
+
 		if ($this->readThrows === true || $schema !== '13' || isset($this->roleTypes[$id]) === false) {
 			throw new RuntimeException('cannot read ' . $id);
 		}
@@ -254,6 +267,22 @@ class RoleGenericRoleStampListenerTest extends TestCase {
 
 		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
 	}//end testAnUnreadableRoleTypeFailsClosed()
+
+	/**
+	 * A role type that no longer exists leaves the row without a generic role,
+	 * quietly: a deleted role type is not a read failure.
+	 *
+	 * @return void
+	 */
+	public function testADeletedRoleTypeClearsTheGenericRoleWithoutAWarning(): void {
+		$this->roleTypeGone = true;
+		$event = new ObjectCreatingEvent($this->entity(payload: ['case' => 'case-1', 'roleType' => 'rt-co', 'genericRole' => 'co_initiator']));
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(expected: ['genericRole' => null], actual: $event->getModifiedData());
+	}//end testADeletedRoleTypeClearsTheGenericRoleWithoutAWarning()
 
 	/**
 	 * The role type is read without RBAC or tenancy: on a portal filing the
