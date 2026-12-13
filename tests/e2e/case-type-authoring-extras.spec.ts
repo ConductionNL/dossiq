@@ -480,10 +480,15 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		// authored hue NAME onto the variants CnStatusBadge accepts: orange is
 		// `warning`. The exact `var(--nl-color-orange)` token and the six
 		// `-light` tints, which fold onto their full hue, are what is lost.
+		// The case page now draws status as a header PILL
+		// (`cn-detail-page-pill-status`, the CnStatusBadge itself) where it
+		// used to be a chip under the title; accept either.
 		await expect(
 			page
 				.getByTestId('cn-detail-header-chip-status')
-				.locator('.cn-status-badge'),
+				.locator('.cn-status-badge')
+				.or(page.getByTestId('cn-detail-page-pill-status'))
+				.first(),
 		).toHaveClass(/cn-status-badge--warning/, { timeout: 30_000 })
 	})
 
