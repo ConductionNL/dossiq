@@ -51,6 +51,6 @@ class BootRegistrar {
 	 */
 	public function boot(IEventDispatcher $dispatcher, $server): void {
 		(new NarrowedSubscriptionRegistrar(container: $server))->subscribe(dispatcher: $dispatcher);
-		(new MapCspRegistrar())->register(server: $server);
+		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
 	}//end boot()
 }//end class
