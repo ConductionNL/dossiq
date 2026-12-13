@@ -3301,10 +3301,9 @@
 									"widgetIds": [
 										"case-decisions-panel",
 										"case-decision-letter",
-										"case-decision-chain",
 										"case-advice-requests"
 									],
-									"_note": "DqCaseDecisions: the decisions from decidiq, then the decision letter, the case's decision letters in issue order, and the advice on the case as cards."
+									"_note": "DqCaseDecisions: the decisions from decidiq, then the decision letter and the advice on the case as cards. The case's decision letters in issue order are a section of case-decisions-panel (manifest.json), so the chain is not listed here again: listed twice, the tab drew the card twice."
 								},
 								{
 									"id": "case-related-cases-card",

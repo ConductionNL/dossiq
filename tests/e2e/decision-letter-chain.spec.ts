@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The decision letters of a case as a chain: the card "Decision letters on
- * this case" on the Decisions tab (board DqCaseDecisions, "Beschikkingen van
+ * The decision letters of a case as a chain: the Decision letters section
+ * of the Decisions card on the Decisions tab (board DqCaseDecisions, "Beschikkingen van
  * deze zaak") lists a beschikking and its two corrections in issue order, the
  * first two replaced by the next one's number and the last in force, and
  * offers Start a correction on the one in force only.
@@ -121,12 +121,14 @@ test.describe('the decision letters of a case', () => {
 		expect(results.map((row: any) => row.replacedBy)).toEqual([numbers[1], numbers[2], ''])
 	})
 
+	// @e2e beschikking-generatie::the-case-shows-which-beschikking-was-served
 	test('a case with a beschikking and two corrections lists all three, in force or replaced', async ({ page }) => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(`${APP_URL}cases/${caseId}#case-decisions-panel`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		// The first visit after the menu switch renders the page cold.
-		await expect(page.getByText(/Decision letters on this case|Beschikkingen van deze zaak/).first()).toBeVisible({ timeout: 30_000 })
+		// The first visit after the menu switch renders the page cold. The chain
+		// is the Decision letters section of the Decisions card, drawn once.
+		await expect(page.getByText(numbers[0]).first()).toBeVisible({ timeout: 30_000 })
 		const card = page.locator('[data-testid="cn-record-list"]').filter({ hasText: numbers[0] })
 		const rows = card.locator('[data-testid="cn-record-list-item"]')
 		await expect(rows).toHaveCount(3)
@@ -147,6 +149,7 @@ test.describe('the decision letters of a case', () => {
 		expect(errors).toHaveLength(0)
 	})
 
+	// @e2e beschikking-generatie::a-correction-can-be-started-from-a-signed-beschikking
 	test('a correction started from the one in force is a draft, and the original reads as replaced', async ({ page }) => {
 		await page.goto(`${APP_URL}cases/${caseId}#case-decisions-panel`, PAGE_LOAD)
 		await dismissSupportDialog(page)
