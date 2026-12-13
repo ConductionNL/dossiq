@@ -123,4 +123,22 @@ class ExtensionEndDateTest extends TestCase {
 			actual: $endDates->asked(current: '2027-03-01', asked: ['named' => '2027-03-20', 'period' => 'P12D'])
 		);
 	}//end testTheAskedEndIsNotRolled()
+
+	/**
+	 * Without a named date and without a period, the asked end is refused as
+	 * not configured, before the calendar is consulted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheAskedEndWithoutAPeriodIsRefused(): void {
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer->expects($this->never())->method('rollTermEndFor');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('extension_period_not_configured');
+
+		(new ExtensionEndDate(timer: $timer))->asked(current: '2027-03-01', asked: ['named' => '', 'period' => '']);
+	}//end testTheAskedEndWithoutAPeriodIsRefused()
 }//end class
