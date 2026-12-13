@@ -48,8 +48,6 @@ The system MUST register a settings page in the Nextcloud admin panel under the 
 
 #### Scenario: Group admin access
 
-@e2e exclude Requires creating a group-admin user and verifying settings section visibility; setup complexity exceeds headless Playwright test scope.
-
 - GIVEN a Nextcloud group admin (not full admin)
 - WHEN they attempt to access Dossiq admin settings
 - THEN the system MUST deny access (only full Nextcloud admins may configure case types)
