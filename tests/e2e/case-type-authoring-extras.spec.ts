@@ -34,7 +34,7 @@
  * broken before: every status resolved to grey.
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { openCaseTab } from './helpers/case-panels.ts'
@@ -201,17 +201,62 @@ async function narrowToThisRun(page: Page): Promise<void> {
 			`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
 		),
 	})
-	await expect(
-		facet,
-		`the sidebar should offer a case-type filter named ${title}`,
-	).toBeVisible({ timeout: 30_000 })
-	await facet.click()
+	await pickFilterValue(page, facet, /^(Case type|Zaaktype)$/, title)
 
 	// The list must have answered before anything is asserted, or the first
 	// assertion races the fetch this click started.
 	await expect(
 		page.getByRole('row').filter({ hasText: RUN_PREFIX }).first(),
 	).toBeVisible({ timeout: 30_000 })
+}
+
+/**
+ * Narrow an index page to one value of one filter, on either layout.
+ *
+ * Older pages drew each facet value as a button in a sidebar that was always
+ * open. The index pages now keep their filters in a side panel behind the
+ * Filter button, one select per filter (CnIndexSidebar
+ * `cn-index-sidebar__filter-group`), so the value is picked from that select.
+ * The facet button is used when the page still draws it.
+ *
+ * @param page   The page, on an index.
+ * @param facet  The facet value button of the older layout.
+ * @param label  The filter's label in the panel.
+ * @param value  The value to pick, matched from its start (a count may follow).
+ */
+async function pickFilterValue(
+	page: Page,
+	facet: Locator,
+	label: RegExp,
+	value: string,
+): Promise<void> {
+	const filterButton = page.getByRole('button', { name: /^Filter\b/ }).first()
+	await expect(facet.or(filterButton).first()).toBeVisible({ timeout: 30_000 })
+	if (await facet.isVisible()) {
+		await facet.click()
+		return
+	}
+	const group = page
+		.locator('.cn-index-sidebar__filter-group')
+		.filter({
+			has: page.locator('.cn-index-sidebar__filter-label', { hasText: label }),
+		})
+		.first()
+	if (!(await group.isVisible())) {
+		await filterButton.click()
+	}
+	await expect(
+		group,
+		`the filter panel should offer a ${label} filter`,
+	).toBeVisible({ timeout: 30_000 })
+	const box = group.getByRole('combobox')
+	await box.click()
+	await box.fill(value)
+	const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+	await page
+		.getByRole('option', { name: new RegExp(`^${escaped}(\\s+\\d+)?$`) })
+		.first()
+		.click({ timeout: 30_000 })
 }
 
 /**
@@ -702,7 +747,12 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		}
 
 		await openCaseTypes(page)
-		await page.getByRole('button', { name: CATEGORY }).click()
+		await pickFilterValue(
+			page,
+			page.getByRole('button', { name: CATEGORY }),
+			/^(Category|Categorie)$/,
+			CATEGORY,
+		)
 
 		await expect(
 			page.getByText(`${RUN_PREFIX} Bezwaar`, { exact: true }),
