@@ -262,7 +262,6 @@ Sent and delivered SHALL be told apart on the case, because a letter in
 flight and a letter received are different answers to what a citizen knows.
 
 #### Scenario: A failed delivery is shown as failed
-@e2e exclude a cross-app event with no browser gesture; covered by DigitalPostDeliveredListenerTest
 
 - **GIVEN** a message recorded as sent
 - **WHEN** integriq reports its status as failed

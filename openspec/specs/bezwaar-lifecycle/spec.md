@@ -43,7 +43,6 @@ approximation.
 
 The system SHALL provide a pre-seeded "Bezwaar" (objection) case type with AWB chapter 6/7 compliant configuration. The case type SHALL be imported via the repair step alongside existing case types.
 
-@e2e exclude Bezwaar lifecycle is V1 seed data + case type config; imported via repair step, covered by PHPUnit.
 
 **Feature tier**: V1
 **ZGW mapping**: `zaaktype` with `omschrijving` "Bezwaar"
@@ -62,6 +61,7 @@ The system SHALL provide a pre-seeded "Bezwaar" (objection) case type with AWB c
 | `subject` | Bezwaar tegen besluit |
 
 #### Scenario: Bezwaar case type is available after installation
+@e2e exclude seed data written by the install repair step; nothing for a browser to do, the case type's settings are asserted by PHPUnit
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a case type "Bezwaar" SHALL exist in the dossiq register
@@ -73,7 +73,6 @@ The system SHALL provide a pre-seeded "Bezwaar" (objection) case type with AWB c
 
 The system SHALL provide pre-seeded status types for the Bezwaar case type that reflect the AWB-mandated process phases. Status types SHALL be ordered to enforce the legal process sequence.
 
-@e2e exclude V1 seed/config — bezwaar status types imported via repair step, covered by PHPUnit.
 
 **Feature tier**: V1
 **ZGW mapping**: `statustype` linked to bezwaar `zaaktype`
@@ -92,6 +91,7 @@ The system SHALL provide pre-seeded status types for the Bezwaar case type that 
 | -- | Ingetrokken | Bezwaar is ingetrokken door indiener | Art. 6:21 |
 
 #### Scenario: All bezwaar status types are seeded
+@e2e exclude seed data written by the install repair step; nothing for a browser to do, asserted by PHPUnit
 
 - **WHEN** the repair step completes
 - **THEN** 10 status types SHALL exist for the Bezwaar case type
@@ -107,7 +107,6 @@ The system SHALL provide pre-seeded status types for the Bezwaar case type that 
 
 The system SHALL provide pre-seeded role types for the Bezwaar case type covering all participants in the objection process.
 
-@e2e exclude V1 seed/config — bezwaar role types imported via repair step, covered by PHPUnit.
 
 **Feature tier**: V1
 **ZGW mapping**: `roltype` linked to bezwaar `zaaktype`
@@ -123,6 +122,7 @@ The system SHALL provide pre-seeded role types for the Bezwaar case type coverin
 | Primair beslisser | advisor | Ambtenaar die het oorspronkelijke besluit nam |
 
 #### Scenario: All bezwaar role types are seeded
+@e2e exclude seed data written by the install repair step; nothing for a browser to do, asserted by PHPUnit
 
 - **WHEN** the repair step completes
 - **THEN** 7 role types SHALL exist for the Bezwaar case type
@@ -132,7 +132,6 @@ The system SHALL provide pre-seeded role types for the Bezwaar case type coverin
 
 The system SHALL automatically calculate legal deadlines when a bezwaar case is created, based on AWB articles 6:7, 6:8, 7:10, and 7:24.
 
-@e2e exclude AWB deadline math is a backend service; covered by PHPUnit, not a UI surface.
 
 **Feature tier**: V1
 
@@ -145,6 +144,7 @@ Algemene wet bestuursrecht art. 6:7, 6:8, 7:10, 7:24). See OR's
 computed-fields capability (`RenderObject.php:1418`).
 
 #### Scenario: Standard deadline calculation on case creation
+@e2e exclude a computed-field rule (x-openregister-calculations) stored on the case object; the date arithmetic is asserted by PHPUnit
 
 - **WHEN** a bezwaar case is created with `ontvangstdatum` 2026-03-01 (Monday)
 - **THEN** the system SHALL calculate:
@@ -168,6 +168,7 @@ computed-fields capability (`RenderObject.php:1418`).
 - **AND** when the bezwaarmaker provides the information, the deadline clock SHALL resume with the remaining days added
 
 #### Scenario: Deadline warning notification
+@e2e exclude background job: the warning is created by a timed job without a user gesture
 
 - **WHEN** a bezwaar case is within 5 working days of its `afhandelDeadline`
 - **AND** the case status is not "Afgehandeld", "Niet-ontvankelijk", or "Ingetrokken"
@@ -178,7 +179,6 @@ computed-fields capability (`RenderObject.php:1418`).
 
 The system SHALL store bezwaarschrift (objection letter) details as an OpenRegister object linked to the bezwaar case. This captures the formal objection content separately from the case metadata.
 
-@e2e exclude Schema definition (V1 seed); covered by PHPUnit + OpenRegister schema validation, not a UI surface.
 
 **Feature tier**: V1
 **Schema.org mapping**: `schema:Message` with `schema:about` referencing the contested decision
