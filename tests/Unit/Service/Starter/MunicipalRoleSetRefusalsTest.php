@@ -169,4 +169,31 @@ final class MunicipalRoleSetRefusalsTest extends TestCase {
 		self::assertSame(expected: ['Coordinator'], actual: $offer['rolesInUse']);
 		self::assertCount(expectedCount: 2, haystack: $offer['roles']);
 	}//end testARoleWithoutAnIdIsNotReportedInUse()
+
+	/**
+	 * An undo skips a role without an id: it cannot hold a grant, so even an
+	 * unreadable grant store does not report it in use, and the set goes back
+	 * to dormant.
+	 *
+	 * @return void
+	 */
+	public function testAnUndoSkipsARoleWithoutAnId(): void {
+		$harness = new StarterStoreHarness(test: $this, unconfigured: [MunicipalRoleSetService::ROLES]);
+		$harness->seed(
+			schema: 'roleType',
+			uuid: '',
+			row: ['name' => 'Behandelaar', 'shippedSet' => ShippedSets::MUNICIPAL_ROLES, 'dormant' => false]
+		);
+		$harness->seed(
+			schema: 'starterSetAdoption',
+			uuid: 'adoption-1',
+			row: ['set' => ShippedSets::MUNICIPAL_ROLES, 'adoptedBy' => 'admin']
+		);
+		$service = $this->serviceOver(harness: $harness);
+
+		$undone = $service->undoAdoption();
+
+		self::assertSame(expected: ['ok' => true, 'reason' => '', 'roleInUse' => ''], actual: $undone);
+		self::assertNotSame(expected: '', actual: (string)($harness->register->rows['starterSetAdoption']['adoption-1']['reversedAt'] ?? ''));
+	}//end testAnUndoSkipsARoleWithoutAnId()
 }//end class
