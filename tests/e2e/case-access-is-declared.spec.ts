@@ -148,14 +148,14 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 		expect(PASSED(await handleStatus(who, parentId)), 'handler handle').toBe(true)
 	})
 
-	// @e2e case-access-control::a-team-reads-but-does-not-handle
+	// @e2e case-access-control::a-team-member-acts-only-after-claiming
 	test('a member of the handling team reads the case but does not handle it', async () => {
 		const who = contexts[USERS.team]
 		expect(PASSED(await readStatus(who, parentId)), 'team read').toBe(true)
 		expect(REFUSED(await handleStatus(who, parentId)), 'team handle').toBe(true)
 	})
 
-	// @e2e case-access-control::a-team-reads-but-does-not-handle
+	// @e2e case-access-control::a-member-of-the-cases-group-reads-it-and-only-reads-it
 	test('a member of the assigned group reads the case but does not handle it', async () => {
 		const who = contexts[USERS.group]
 		expect(PASSED(await readStatus(who, parentId)), 'assignedGroup read').toBe(true)
