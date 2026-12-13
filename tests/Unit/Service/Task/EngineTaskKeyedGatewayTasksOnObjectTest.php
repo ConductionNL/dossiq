@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Task\EngineTaskKeyedGateway;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
+use OCA\OpenRegister\Contract\ObjectTaskFields;
 use OCA\OpenRegister\Contract\ObjectTaskRecord;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -70,27 +71,27 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 		$reader = $this->createMock(originalClassName: ObjectTaskReaderInterface::class);
 		$reader->expects($this->once())->method('tasksOnObject')->with('case-1')->willReturn(
 			[
-				new ObjectTaskRecord(
-					uuid: 't-1',
-					title: 'Welstand',
-					workflowStepId: null,
-					state: 'available',
-					isTerminal: false,
-					assignee: 'lars',
-					createdAt: new DateTimeImmutable(datetime: '2026-11-01T09:00:00+00:00'),
-					kind: 'advice',
-					dueAt: new DateTimeImmutable(datetime: '2026-11-20T00:00:00+00:00'),
-					metadata: ['legacyRef' => 'adviesAanvraag/row-1']
-				),
-				new ObjectTaskRecord(
-					uuid: 't-2',
-					title: 'Check',
-					workflowStepId: null,
-					state: 'completed',
-					isTerminal: true,
-					outcome: 'done',
-					decidedAt: new DateTimeImmutable(datetime: '2026-11-10T12:00:00+00:00')
-				),
+				self::record(fields: [
+					'uuid' => 't-1',
+					'title' => 'Welstand',
+					'workflowStepId' => null,
+					'state' => 'available',
+					'isTerminal' => false,
+					'assignee' => 'lars',
+					'createdAt' => new DateTimeImmutable(datetime: '2026-11-01T09:00:00+00:00'),
+					'kind' => 'advice',
+					'dueAt' => new DateTimeImmutable(datetime: '2026-11-20T00:00:00+00:00'),
+					'metadata' => ['legacyRef' => 'adviesAanvraag/row-1'],
+				]),
+				self::record(fields: [
+					'uuid' => 't-2',
+					'title' => 'Check',
+					'workflowStepId' => null,
+					'state' => 'completed',
+					'isTerminal' => true,
+					'outcome' => 'done',
+					'decidedAt' => new DateTimeImmutable(datetime: '2026-11-10T12:00:00+00:00'),
+				]),
 			]
 		);
 
@@ -115,4 +116,20 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 		$this->assertNull(actual: $this->gateway(reader: null)->tasksOnObject(objectUuid: 'case-1'));
 		$this->assertNull(actual: $this->gateway(reader: null)->tasksOnObject(objectUuid: '  '));
 	}//end testNotAskedIsNull()
+
+	/**
+	 * A task record built the way OpenRegister builds one: from its fields.
+	 *
+	 * @param array<string, mixed> $fields The fields to set.
+	 *
+	 * @return ObjectTaskRecord The record.
+	 */
+	private static function record(array $fields): ObjectTaskRecord {
+		$values = new ObjectTaskFields();
+		foreach ($fields as $name => $value) {
+			$values->$name = $value;
+		}
+
+		return new ObjectTaskRecord($values);
+	}//end record()
 }//end class

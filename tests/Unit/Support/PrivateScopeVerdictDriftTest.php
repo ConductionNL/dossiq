@@ -266,12 +266,7 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 					$this->createStub(originalClassName: ContainerInterface::class),
 					new NullLogger()
 				),
-				new ($bundle . 'PermissionRuleServices')(
-					$this->createStub(originalClassName: 'OCA\\OpenRegister\\Service\\ConditionMatcher'),
-					null,
-					new (self::SCOPE_RESOLVER)(),
-					$grants
-				),
+				$this->ruleServices(bundle: $bundle, grants: $grants),
 				new ($bundle . 'PermissionGrantServices')(new ($bundle . 'PermissionDenyServices')(), new ($bundle . 'PermissionDerivedGrantServices')())
 			);
 		}
@@ -293,6 +288,31 @@ final class PrivateScopeVerdictDriftTest extends TestCase {
 
 		return $instance;
 	}//end handlerWith()
+
+	/**
+	 * OpenRegister's rule collaborators, in whichever shape this OpenRegister builds them.
+	 *
+	 * The scope resolver and the grant resolver moved into a
+	 * PermissionScopeServices bundle (openregister refactor wave, Dec 2026);
+	 * before that they were PermissionRuleServices' third and fourth argument.
+	 *
+	 * @param string $bundle The collaborator bundle namespace prefix.
+	 * @param object $grants The grant resolver.
+	 *
+	 * @return object The PermissionRuleServices.
+	 */
+	private function ruleServices(string $bundle, object $grants): object {
+		$matcher = $this->createStub(originalClassName: 'OCA\\OpenRegister\\Service\\ConditionMatcher');
+		if (class_exists(class: $bundle . 'PermissionScopeServices') === true) {
+			return new ($bundle . 'PermissionRuleServices')(
+				$matcher,
+				null,
+				new ($bundle . 'PermissionScopeServices')(new (self::SCOPE_RESOLVER)(), $grants)
+			);
+		}
+
+		return new ($bundle . 'PermissionRuleServices')($matcher, null, new (self::SCOPE_RESOLVER)(), $grants);
+	}//end ruleServices()
 
 	/**
 	 * The comparison is against OpenRegister's file, not against a stub of it.
