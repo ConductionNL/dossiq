@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Tests\Unit\Service\Settings;
 use OCA\Dossiq\Service\Settings\RegisterFragmentMerger;
 use OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,6 +35,8 @@ use RuntimeException;
 
 /**
  * Tests for SchemaAnnotationReconciler.
+ *
+ * @covers \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
  */
 class SchemaAnnotationReconcilerTest extends TestCase {
 	/**
@@ -190,4 +193,37 @@ class SchemaAnnotationReconcilerTest extends TestCase {
 		self::assertSame(0, $this->reconciler(null, $this->schema([]))->reconcile());
 		self::assertSame(['Dossiq: Could not access OpenRegister SchemaMapper for declarative reconcile'], $this->errors);
 	}//end testNoSchemaMapperAnswersZero()
+
+	/**
+	 * Without the shipped register JSON nothing is reconciled, no schema is
+	 * written, and no reconcile is reported as having run.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRegisterJsonNothingIsReconciled(): void {
+		$schema = $this->schema(['own' => 'kept']);
+		$mapper = $this->mapper();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($mapper);
+		$fragments = $this->createMock(RegisterFragmentMerger::class);
+		$fragments->expects($this->never())->method('merge');
+		$slugResolver = $this->createMock(SchemaSlugResolver::class);
+		$slugResolver->method('resolve')->willReturn($schema);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+		$reconciler = new SchemaAnnotationReconciler($container, $fragments, $logger, $slugResolver);
+
+		FunctionShadow::override(
+			'file_exists',
+			static fn (string $path): bool => (str_ends_with($path, '/Settings/dossiq_register.json') === true ? false : \file_exists($path))
+		);
+		try {
+			self::assertSame(0, $reconciler->reconcile());
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		self::assertSame(0, $mapper->updates);
+		self::assertSame(['own' => 'kept'], $schema->configuration);
+	}//end testWithoutTheRegisterJsonNothingIsReconciled()
 }//end class
