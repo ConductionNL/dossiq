@@ -100,4 +100,27 @@ class ExtensionEndDateTest extends TestCase {
 			actual: $endDates->resolve(current: '2027-03-01', asked: ['named' => '2027-03-13', 'period' => 'P12D'])
 		);
 	}//end testTheCalendarRollsTheEndOfAPeriodOnly()
+	/**
+	 * The asked end is the period's end before the calendar moves it, and a
+	 * named date as named.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheAskedEndIsNotRolled(): void {
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		$timer->expects($this->never())->method('rollTermEndFor');
+
+		$endDates = new ExtensionEndDate(timer: $timer);
+
+		$this->assertSame(
+			expected: '2027-03-13',
+			actual: $endDates->asked(current: '2027-03-01', asked: ['named' => '', 'period' => 'P12D'])
+		);
+		$this->assertSame(
+			expected: '2027-03-20',
+			actual: $endDates->asked(current: '2027-03-01', asked: ['named' => '2027-03-20', 'period' => 'P12D'])
+		);
+	}//end testTheAskedEndIsNotRolled()
 }//end class

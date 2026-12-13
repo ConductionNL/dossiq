@@ -39,12 +39,14 @@ final class TermExtension {
 	 *
 	 * @param string $caseId Case UUID.
 	 * @param string $reason Why the term is extended.
-	 * @param string $newEnd The new end date (Y-m-d).
+	 * @param string $newEnd The new end date (Y-m-d), rolled by the calendar.
+	 * @param string $askedEnd The end date as asked, before the roll; '' when it is $newEnd.
 	 */
 	public function __construct(
 		public readonly string $caseId,
 		public readonly string $reason,
 		public readonly string $newEnd,
+		public readonly string $askedEnd = '',
 	) {
 	}//end __construct()
 }//end class
