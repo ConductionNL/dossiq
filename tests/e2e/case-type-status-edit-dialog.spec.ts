@@ -257,4 +257,38 @@ test.describe('A status is edited in a dialog from its row', () => {
 		await expect(field(again, 'name').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Ontvangen`)
 		await expect(field(again, 'order').locator('input').first()).toHaveValue('1')
 	})
+
+	// @e2e case-types::ct-04i-status-type-fields-for-the-applicant
+	test('the dialog has a For the applicant section whose empty public label shows the status name', async ({ page }) => {
+		const list = await openStatusesCard(page)
+		const dialog = await editRow(page, list, 'Afgehandeld')
+		// The section, with both fields under its heading and before the next one.
+		const heading = dialog.getByText(/^(For the applicant|Voor de aanvrager)$/)
+		await expect(heading).toBeVisible()
+		const label = field(dialog, 'publicLabel').getByRole('textbox')
+		const description = field(dialog, 'publicDescription').locator('textarea').first()
+		const top = (await heading.boundingBox())!.y
+		const next = (await dialog.getByText(/^Planning$/).first().boundingBox())!.y
+		for (const input of [label, description]) {
+			const y = (await input.boundingBox())!.y
+			expect(y, 'under For the applicant').toBeGreaterThan(top)
+			expect(y, 'before the next section').toBeLessThan(next)
+		}
+
+		// An empty public label shows the status name as its placeholder.
+		await expect(label).toHaveValue('')
+		await expect(label).toHaveAttribute('placeholder', `${RUN_PREFIX} Afgehandeld`)
+
+		// Both are editable: written here, read back after a reload.
+		await expect(label).toBeEditable()
+		await expect(description).toBeEditable()
+		await label.fill(`${RUN_PREFIX} Uw aanvraag is afgehandeld`)
+		await description.fill(`${RUN_PREFIX} U ontvangt het besluit per post`)
+		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+		await page.reload()
+		const again = await editRow(page, await openStatusesCard(page), 'Afgehandeld')
+		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Uw aanvraag is afgehandeld`)
+		await expect(field(again, 'publicDescription').locator('textarea').first()).toHaveValue(`${RUN_PREFIX} U ontvangt het besluit per post`)
+	})
 })
