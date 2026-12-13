@@ -4322,24 +4322,6 @@ the browser-verifiable rendered shell.
 - **AND** an "Actions" control MUST be present
 - **AND** the page MUST NOT show an Internal Server Error
 
-### REQ-CM-UI-02: The Voorstellen page SHALL render its shell on navigation
-
-The Voorstellen page (route `/voorstellen`, the consolidated B&W-voorstel surface
-folded into the case lifecycle per ADR-022) SHALL mount and render its page shell —
-the page heading and a create entry point — independently of whether any voorstel
-cases exist. Voorstel lifecycle transitions and per-row data remain covered by the
-case lifecycle scenarios; this scenario asserts only the browser-verifiable
-rendered shell.
-
-#### Scenario: Voorstellen page renders heading and create control
-- **GIVEN** an authenticated user on the Dossiq app
-- **WHEN** they navigate to the Voorstellen page
-- **THEN** the main content MUST render a page heading
-- **AND** a create / "Nieuw voorstel" entry point MUST be present
-- **AND** the page MUST NOT show an Internal Server Error
-
----
-
 ### Requirement: A handler links an object to a case from its page (REQ-CRS-26)
 
 The Objects tab of a case SHALL offer Link object. It SHALL ask the object type, the identification and a description, and SHALL save a caseObject on the open case.
