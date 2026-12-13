@@ -120,6 +120,7 @@
 <script>
 import { CnChoiceCards, CnDialog, CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { emit } from '@nextcloud/event-bus'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -381,6 +382,8 @@ export default {
 				)
 				this.generated = data
 				this.$emit('generated', data)
+				// The new letter sits in the case folder now: an open Files tab reads it again.
+				emit('cn:page:refresh', {})
 			} catch (failure) {
 				this.error = serverSentence(failure, this.t('dossiq', 'The document could not be generated.'))
 			} finally {
