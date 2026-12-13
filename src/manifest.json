@@ -15702,6 +15702,8 @@
 				"requiredFields": ["title", "purpose", "processingDeadline", "responsibleUnit"],
 				"formTitle": { "create": "New case type" },
 				"formConfirmLabel": { "create": "Create as draft" },
+				"createSuccessRoute": "CaseTypeDetail",
+				"_createSuccessRouteNote": "admin-settings 'Created case type appears in list': after Create as draft the admin lands on the new type's page to add its statuses and other type definitions; the list keeps the row as Draft.",
 				"_formNote": "The Add dialog on this page asked all 41 of caseType's properties, in one column, at default dialog width. Nothing was wrong with the dialog: CnFormDialog has taken `size` and `columns` since two-column forms shipped, but CnIndexPage passed neither, so the built-in Add form had no way to ask. The `case` create form on the Dashboard and the two contact pages is two columns already because it is an `open-form` HEADER ACTION, and CnActionButtons did forward both keys. Same app, same kind of record, two different forms, and no manifest key that explained the difference. nextcloud-vue 2.46.0 adds `formSize`/`formColumns` to CnIndexPage, CnDetailPage, CnObjectListWidget and CnObjectDataWidget, which is what these two keys reach.",
 				"includeFields": [
 					"title",
