@@ -750,6 +750,12 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		page,
 	}) => {
 		await openCaseType(page, parent.caseType)
+		// The simple profile keeps the editable personal data card on its own
+		// Privacy tab; the Overview's summary leaves the processing activity
+		// out. The full profile has no strip and the block is on the page.
+		if ((await page.locator('.cn-tabs-widget').count()) > 0) {
+			await openCaseTab(page, /^Privacy\b/)
+		}
 
 		// The block is a `data` widget, so it renders the schema's own fields
 		// and their values; the values are what this asserts, because a widget
