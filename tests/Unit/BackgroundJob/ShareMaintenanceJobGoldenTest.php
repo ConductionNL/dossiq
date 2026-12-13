@@ -102,6 +102,51 @@ class ShareMaintenanceJobGoldenTest extends TestCase {
 	}//end testRunAcrossWorlds()
 
 	/**
+	 * OpenRegister's findAll answers entities: a share is read through its
+	 * jsonSerialize(), so an entity expiring soon is reported like an array row.
+	 *
+	 * @return void
+	 */
+	public function testAShareAnsweredAsAnEntityIsReadThroughItsSerialisation(): void {
+		$soon = (new DateTime('+1 day'))->format('c');
+		$entity = new class(['id' => 'share-entity', 'expiresAt' => $soon, 'createdBy' => 'bob']) implements \JsonSerializable {
+			/**
+			 * The entity.
+			 *
+			 * @param array<string, mixed> $data What it serialises to.
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * The serialised share.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+
+		$this->runIn(
+			world: [
+				'installed' => ['openregister'],
+				'service' => 'ok',
+				'config' => ['register' => '7', 'case_share_schema' => '12'],
+				'shares' => [$entity],
+			]
+		);
+
+		$this->assertSame(
+			[
+				'findAll {"filters":{"register":7,"schema":12}}',
+				'info: Dossiq: Share expiring soon ' . json_encode(['shareId' => 'share-entity', 'expiresAt' => $soon, 'createdBy' => 'bob']),
+			],
+			$this->events
+		);
+	}//end testAShareAnsweredAsAnEntityIsReadThroughItsSerialisation()
+
+	/**
 	 * Run the job once in one world.
 	 *
 	 * @param array<string, mixed> $world The world.
