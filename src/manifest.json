@@ -8451,7 +8451,8 @@
 						"visibleWhen": {
 							"all": [
 								{ "field": "caseTypeIdentifier", "op": "eq", "value": "woo-verzoek" },
-								{ "field": "@self.archived", "op": "empty" }
+								{ "field": "@self.archived", "op": "empty" },
+								{ "field": "decisionSentOn", "op": "notEmpty" }
 							]
 						}
 					},

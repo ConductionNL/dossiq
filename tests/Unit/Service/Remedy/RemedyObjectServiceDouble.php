@@ -28,6 +28,13 @@ class RemedyObjectServiceDouble {
 	public array $decisions = [];
 
 	/**
+	 * The decided case find answers; its decision was made known unless a test clears decisionSentOn.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $case = ['id' => 'woo-1', 'title' => 'Verlichting fietspad Lindelaan', 'decisionSentOn' => '2026-11-07'];
+
+	/**
 	 * Saved objects, as [schema, object].
 	 *
 	 * @var list<array{0: string, 1: array<string, mixed>}>
@@ -72,7 +79,7 @@ class RemedyObjectServiceDouble {
 	 */
 	public function find(mixed ...$arguments): array {
 		$arguments = LegacyObjectArgs::flatten(args: $arguments);
-		return ['id' => 'woo-1', 'title' => 'Verlichting fietspad Lindelaan'];
+		return $this->case;
 	}//end find()
 
 	/**

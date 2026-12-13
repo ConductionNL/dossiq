@@ -48,6 +48,7 @@ import {
 	showObject,
 	trackCreatedObject,
 	tryDeleteObject,
+	updateObject,
 } from './helpers/fixtures.ts'
 import { clickHeaderAction, dismissSupportDialog, journeyBudget, navToRoute, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -176,6 +177,9 @@ test.describe('An objection against a Woo decision', () => {
 			caseType: WOO_CASE_TYPE,
 			[HANDLER_FIELD]: ADMIN,
 			startDate: new Date().toISOString().slice(0, 10),
+			// An address a transport can take the besluit to: since decision
+			// 148 a beschikking no transport took stays signed, unsent.
+			initiatorSourceId: 'woo-bezwaar@example.nl',
 		})
 		const caseId = objectId(seeded)
 		const document = await seedDocument(api, token, { title: `${title} bijlage` })
@@ -202,6 +206,32 @@ test.describe('An objection against a Woo decision', () => {
 			data: { decision: {} },
 		})
 		expect(decision.ok(), `decide -> ${decision.status()} ${await decision.text()}`).toBeTruthy()
+
+		// Made known: an objection runs against a decision that went out, the day
+		// CaseRemedy::recordSent stamps on the case as decisionSentOn (dossiq #5387:
+		// the menu entry and the lodge route both wait for it). Straight to sent
+		// through the stored state, as decision-outcomes-on-the-case.spec.ts does:
+		// draft -> approved -> signed, then verzend.
+		const composed = await api.post('/index.php/apps/dossiq/api/beschikkingen', {
+			headers: writeHeaders(token),
+			data: { caseId: decidedCase, templateId: 'tpl-default', rationale: `${RUN_PREFIX} motivering` },
+		})
+		expect(composed.status(), `compose -> ${await composed.text()}`).toBe(201)
+		const beschikking = objectId(await composed.json())
+		serverMade.push(['beschikking', beschikking])
+		await updateObject(api, token, 'beschikking', beschikking, { currentStatus: 'approved' })
+		await updateObject(api, token, 'beschikking', beschikking, { currentStatus: 'signed' })
+		const sent = await api.patch(`/index.php/apps/dossiq/api/beschikkingen/${beschikking}/verzend`, {
+			headers: writeHeaders(token),
+		})
+		expect(sent.status(), `verzend -> ${await sent.text()}`).toBe(200)
+		const terms = await (await api.get(caseRoute(decidedCase, '/terms'), { headers: { 'OCS-APIRequest': 'true' } })).json()
+		for (const term of (terms.terms ?? terms ?? []) as any[]) {
+			if (term?.kind === 'remedy' && term?.id) {
+				serverMade.push(['deadlineInstance', String(term.id)])
+			}
+		}
+		expect(String((await showObject(api, 'case', decidedCase))?.decisionSentOn ?? ''), 'decision made known').not.toBe('')
 
 		undecidedCase = (await wooCase(`${RUN_PREFIX} Woo-verzoek zonder besluit`)).caseId
 	})
