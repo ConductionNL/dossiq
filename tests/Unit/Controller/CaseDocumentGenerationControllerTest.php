@@ -212,7 +212,7 @@ class CaseDocumentGenerationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGenerateRouteIsRegistered(): void {
-		$routes = (require __DIR__ . '/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php')['routes'];
 
 		$match = array_values(
 			array_filter(

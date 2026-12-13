@@ -75,7 +75,7 @@ class OpenApiDocumentTest extends TestCase {
 		}
 
 		$routed   = [];
-		$declared = require dirname(__DIR__, 4).'/appinfo/routes.php';
+		$declared = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
 		$urls     = array_map(static fn (array $route): string => self::shape(path: '/'.ltrim((string) $route['url'], '/')), $declared['routes']);
 		$this->assertSame(expected: [], actual: array_values(array_diff($protocol, $urls)), message: 'documented protocol paths without a route');
 		foreach ($declared['routes'] as $route) {

@@ -93,7 +93,7 @@ class CitizenManifestTest extends TestCase {
 			$this->assertSame(['field' => 'bijlagen', 'max' => 5, 'maxBytes' => 10485760], $action['files']);
 		}
 
-		$routes = include __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: include __DIR__ . '/../../../appinfo/routes.php');
 		$answerRoute = array_values(array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => ($route['name'] ?? '') === 'portalWooAnswer#answer' && str_starts_with($route['url'], '/api/v1/') === false

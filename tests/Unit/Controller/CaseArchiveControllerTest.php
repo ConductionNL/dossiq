@@ -46,7 +46,7 @@ class CaseArchiveControllerTest extends TestCase {
 	 * @return array<string, array<string, string>> Prefix => method => URL.
 	 */
 	private function routes(): array {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$found  = [];
 		foreach ($routes['routes'] as $route) {
 			[$controller, $method] = explode('#', $route['name']);

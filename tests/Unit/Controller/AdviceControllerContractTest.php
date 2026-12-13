@@ -710,7 +710,7 @@ class AdviceControllerContractTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-25-advice-and-consultation-on-the-case/specs/advice-management/spec.md#requirement-a-handler-asks-for-advice-from-the-case-req-adv-case-01
 	 */
 	public function testTheGenericAddressCarriesTheCanonicalRouteNames(): void {
-		$routes = (require __DIR__ . '/../../../appinfo/routes.php')['routes'];
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php')['routes'];
 		$byName = [];
 		foreach ($routes as $route) {
 			$byName[$route['name'] . ' ' . $route['verb']] = $route['url'];

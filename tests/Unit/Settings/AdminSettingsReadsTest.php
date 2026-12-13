@@ -167,7 +167,7 @@ class AdminSettingsReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryPathIsTheGetRouteOfItsAction(): void {
-		$routes = require __DIR__.'/../../../appinfo/routes.php';
+		$routes = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__.'/../../../appinfo/routes.php');
 		$gets   = [];
 		foreach ($routes['routes'] as $route) {
 			if (($route['verb'] ?? 'GET') === 'GET') {

@@ -222,7 +222,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function shippedRoutes(): array {
-		$declared = require dirname(__DIR__, 4).'/appinfo/routes.php';
+		$declared = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
 
 		return $declared['routes'];
 	}//end shippedRoutes()

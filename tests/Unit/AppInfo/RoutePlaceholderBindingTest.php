@@ -51,7 +51,7 @@ class RoutePlaceholderBindingTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The `routes` list.
 	 */
 	private function routes(): array {
-		$declared = require __DIR__ . '/../../../appinfo/routes.php';
+		$declared = (new \OCA\Dossiq\Middleware\Support\ApiPathAliases())->expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$this->assertIsArray($declared, 'appinfo/routes.php did not return an array.');
 		$this->assertArrayHasKey('routes', $declared);
 

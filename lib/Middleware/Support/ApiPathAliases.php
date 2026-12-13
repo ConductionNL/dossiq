@@ -79,6 +79,30 @@ final class ApiPathAliases {
 	private const VERSIONED = '#^/api/(?:[a-z0-9-]+/)*v[0-9]{1,3}(?:/|$)#i';
 
 	/**
+	 * The route variable a folded route carries its version in: empty or `/v1`.
+	 *
+	 * Nextcloud's router drops `action` from the parameters before the
+	 * controller runs, so controllers receive the same parameters as before.
+	 *
+	 * @var string
+	 */
+	public const VERSION_VARIABLE = 'action';
+
+	/**
+	 * The start of a folded route's url, which answers `/api/...` and `/api/v1/...`.
+	 *
+	 * @var string
+	 */
+	public const FOLDED_PREFIX = '/api{action}';
+
+	/**
+	 * What the version variable of a folded route matches: nothing or `/v1`.
+	 *
+	 * @var string
+	 */
+	private const VERSION_REQUIREMENT = '(?:/v1)?';
+
+	/**
 	 * Whether a path is an unversioned API path, deprecated in favour of its `/api/v1/` alias.
 	 *
 	 * @param string $path An app-relative path or a request path under the app root.
@@ -153,6 +177,194 @@ final class ApiPathAliases {
 
 		return $routes;
 	}//end withVersionedAliases()
+
+	/**
+	 * The same declaration as withVersionedAliases(), with fewer routes.
+	 *
+	 * Nextcloud unserializes the compiled route table of every enabled app on
+	 * every request, so each route costs every request. Here an unversioned
+	 * route and its `/api/v1/` alias become one route, `/api{action}/<path>`,
+	 * whose `action` matches nothing or `/v1`, wherever that answers exactly
+	 * the requests the pair answered:
+	 *
+	 * - a route declared before the last `/api/v1/` route keeps its alias at
+	 *   the insertion point, so the declared versioned routes keep answering;
+	 * - a route at or after the first route that could match a `/api/v1/`
+	 *   path (a placeholder as its first segment, or right after `/api/`, such
+	 *   as the SPA catch-all) keeps its alias, placed right before that route;
+	 * - every route between them is folded: only routes that cannot match a
+	 *   `/api/v1/` path sit between the insertion point and the folded route,
+	 *   so its versioned form is answered in the same order as its alias was.
+	 *
+	 * Readers that list paths read the declaration through expanded().
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes The declaration.
+	 *
+	 * @return array<string,array<array-key,mixed>> The declaration with folded routes and the remaining aliases.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function withVersionedPaths(array $routes): array {
+		$declared  = $this->declaredKeys(routes: $routes);
+		$original  = array_values($routes['routes'] ?? []);
+		$insertAt  = $this->insertionPoint(routes: $routes);
+		$capturing = $this->firstVersionCapturing(routes: $original, from: $insertAt);
+
+		$early = [];
+		$late  = [];
+		$table = [];
+		foreach ($original as $index => $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias === null || isset($declared[$this->key(route: $alias)]) === true) {
+				$table[] = $route;
+				continue;
+			}
+
+			if ($index < $insertAt) {
+				$early[] = $alias;
+				$table[] = $route;
+				continue;
+			}
+
+			if ($index < $capturing) {
+				$table[] = $this->folded(route: $route);
+				continue;
+			}
+
+			$late[]  = $alias;
+			$table[] = $route;
+		}
+
+		$routes['routes'] = array_merge(
+			array_slice($table, 0, $insertAt),
+			$early,
+			array_slice($table, $insertAt, ($capturing - $insertAt)),
+			$late,
+			array_slice($table, $capturing)
+		);
+
+		return $routes;
+	}//end withVersionedPaths()
+
+	/**
+	 * The declaration withVersionedPaths() folded, as withVersionedAliases() gives it.
+	 *
+	 * For readers that list paths (tests, documentation): every folded route
+	 * is its unversioned route again, and its alias is back at the insertion point.
+	 *
+	 * @param array<string,array<array-key,mixed>> $routes A declaration from withVersionedPaths().
+	 *
+	 * @return array<string,array<array-key,mixed>> The declaration with one route per path.
+	 *
+	 * @spec openspec/specs/api-contract/spec.md
+	 */
+	public function expanded(array $routes): array {
+		$aliases = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$alias = $this->aliasOf(route: $route);
+			if ($alias !== null && $this->isFolded(route: $route) === false) {
+				$aliases[serialize($alias)] = true;
+			}
+		}
+
+		$plain = [];
+		foreach (array_values($routes['routes'] ?? []) as $route) {
+			if ($this->isFolded(route: $route) === true) {
+				$plain[] = $this->unfolded(route: $route);
+				continue;
+			}
+
+			if (isset($aliases[serialize($route)]) === false) {
+				$plain[] = $route;
+			}
+		}
+
+		$routes['routes'] = $plain;
+
+		return $this->withVersionedAliases(routes: $routes);
+	}//end expanded()
+
+	/**
+	 * Whether a route is a folded route.
+	 *
+	 * @param array<array-key,mixed> $route The route.
+	 *
+	 * @return bool True when its url starts with the folded prefix.
+	 */
+	private function isFolded(array $route): bool {
+		return str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::FOLDED_PREFIX) === true;
+	}//end isFolded()
+
+	/**
+	 * The position of the first route at or after a position that could match a `/api/v1/` path.
+	 *
+	 * Such a route has a placeholder as its first segment, or right after `/api/`.
+	 *
+	 * @param array<int,array<array-key,mixed>> $routes The routes, in order.
+	 * @param int                               $from   The first position to look at.
+	 *
+	 * @return int The position, or the number of routes when there is none.
+	 */
+	private function firstVersionCapturing(array $routes, int $from): int {
+		$count = count($routes);
+		for ($index = $from; $index < $count; $index++) {
+			$segments = explode('/', ltrim((string) ($routes[$index]['url'] ?? ''), '/'));
+			$first    = $segments[0];
+			$second   = ($segments[1] ?? '');
+			if (str_contains($first, '{') === true || ($first === 'api' && str_contains($second, '{') === true)) {
+				return $index;
+			}
+		}
+
+		return $count;
+	}//end firstVersionCapturing()
+
+	/**
+	 * One route answering both the unversioned path and its `/api/v1/` form.
+	 *
+	 * @param array<array-key,mixed> $route An unversioned API route.
+	 *
+	 * @return array<array-key,mixed> The folded route.
+	 */
+	private function folded(array $route): array {
+		$url   = (string) ($route['url'] ?? '');
+		$slash = '';
+		if (str_starts_with($url, '/') === true) {
+			$slash = '/';
+		}
+
+		$route['url']          = $slash.ltrim(self::FOLDED_PREFIX, '/').substr(ltrim($url, '/'), strlen('api'));
+		$route['requirements'] = (($route['requirements'] ?? []) + [self::VERSION_VARIABLE => self::VERSION_REQUIREMENT]);
+		$route['defaults']     = (($route['defaults'] ?? []) + [self::VERSION_VARIABLE => '']);
+
+		return $route;
+	}//end folded()
+
+	/**
+	 * The unversioned route a folded route came from.
+	 *
+	 * @param array<array-key,mixed> $route A folded route.
+	 *
+	 * @return array<array-key,mixed> The unversioned route.
+	 */
+	private function unfolded(array $route): array {
+		$url   = (string) $route['url'];
+		$slash = '';
+		if (str_starts_with($url, '/') === true) {
+			$slash = '/';
+		}
+
+		$route['url'] = $slash.'api'.substr(ltrim($url, '/'), (strlen(self::FOLDED_PREFIX) - 1));
+		unset($route['requirements'][self::VERSION_VARIABLE], $route['defaults'][self::VERSION_VARIABLE]);
+
+		foreach (['requirements', 'defaults'] as $part) {
+			if (($route[$part] ?? null) === []) {
+				unset($route[$part]);
+			}
+		}
+
+		return $route;
+	}//end unfolded()
 
 	/**
 	 * The key of every route the declaration already holds.
