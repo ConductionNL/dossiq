@@ -198,6 +198,21 @@ class PackageAdminTabsTest extends TestCase {
 	}//end testAPackageWithoutATabIsNeverAskedAbout()
 
 	/**
+	 * A package whose manifest does not decode declares no tab, and the
+	 * ledger is never asked about it.
+	 *
+	 * @return void
+	 */
+	public function testAPackageWithAnUnreadableManifestHasNoTab(): void {
+		mkdir($this->root . '/garbled');
+		file_put_contents($this->root . '/garbled/package.json', '{"id": "garbled", "adminTab": ');
+		$store = $this->createMock(StarterStore::class);
+		$store->expects($this->never())->method('rows');
+
+		$this->assertSame([], $this->tabs($store)->installed());
+	}//end testAPackageWithAnUnreadableManifestHasNoTab()
+
+	/**
 	 * Every package that declares a tab is read from the ledger in one request,
 	 * rows of a package without a tab are ignored, and the slugs are read once.
 	 *
