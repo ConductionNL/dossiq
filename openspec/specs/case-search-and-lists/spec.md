@@ -237,7 +237,7 @@ agree.
 The Cases page SHALL offer, in this order, sorting by deadline, case title, handler and last change (newest first),
 followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" as the chosen order.
 
-#### Scenario: DqCasesSort
+#### Scenario: DqCasesSort Sorteren op reads the order in words
 
 - GIVEN the Cases cards sorted by deadline, ascending, with the side panel open
 - THEN "Sorteren op" reads "Termijn" and the line under the direction reads the order in words, not the field name
@@ -247,7 +247,7 @@ followed by urgency and newest. A list sorted by deadline SHALL show "Termijn" a
 In the board look dossiq's index pages SHALL set the card track minimum to 232px, so the case cards fit three beside the
 open side panel and four at full width.
 
-#### Scenario: DqCasesSort
+#### Scenario: DqCasesSort three cards in a row with the side panel open
 
 - GIVEN the Cases cards with the side panel open
 - THEN three cards of about 240px stand in a row
@@ -260,7 +260,7 @@ opened. A reader in no team SHALL get no team filter. When the address carries f
 views SHALL still hide closed cases (`heldDefaultFilters: ["isFinalStatus"]`) unless the address names `isFinalStatus`
 itself (Ruben, 29 October).
 
-#### Scenario: DqCases
+#### Scenario: DqCases opened from the menu lists my team's running cases
 
 - GIVEN /apps/dossiq/cases opened from the menu
 - THEN no closed case and no other team's case is listed, and the Active line reads "Status: lopend" and "Team: Woo en informatie"
@@ -275,7 +275,7 @@ itself (Ruben, 29 October).
 In the simple profile the Cases list SHALL show its first three lenses (All, Mine, Due this week) as chips on the row and
 every other lens, in its order, behind the More chip.
 
-#### Scenario: DqCases
+#### Scenario: DqCases quick filter row
 
 - GIVEN the Cases list
 - THEN the row reads "Alles · Mijn zaken · Termijn deze week · ⋯"

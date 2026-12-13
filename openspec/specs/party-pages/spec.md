@@ -27,7 +27,7 @@ their first row.
 The contact and organisation pages' Zaken cards SHALL colour a finished case's status pill green and an open case's
 purple.
 
-#### Scenario: DqContact
+#### Scenario: DqContact finished case pill is green
 
 - **GIVEN** Sanne's finished case "Kapotte lantaarnpaal Lindelaan"
 - **THEN** its "Afgehandeld" pill is green
@@ -36,7 +36,7 @@ purple.
 
 The contact and organisation pages' case pills SHALL take the colour of the case's status type.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation case status pill colours
 
 - **THEN** "Besluitvorming" is teal and "Afgehandeld" green
 
@@ -81,7 +81,7 @@ The contact and organisation side cards SHALL show the address as two lines of o
 
 A contact page SHALL show the contact's account owner, the colleague who manages the contact, with the contact's other facts. It mirrors pipelinq `unify-client-contact` REQ-PUCC-008 (decision 305). Ownership SHALL NOT restrict who may read or edit the contact.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Accounteigenaar names the managing colleague
 
 - **GIVEN** Sanne de Vries, managed by Pieter Jansen
 - **THEN** her facts read "Accounteigenaar" with "Pieter Jansen, de collega die dit contact beheert"
@@ -154,7 +154,7 @@ A contact's identity block SHALL show a BRP lookup that fails as one of two mess
 
 An organisation page SHALL offer to create a contact person when mail arrives from an address that belongs to the organisation but is no contact person yet. It mirrors pipelinq `email-calendar-sync` Email-to-contact matching rule (decision 305).
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation offers a contact person for an unknown address
 
 - **GIVEN** mail today at 09:14 from info@buurtoost.nl, an address of Buurtvereniging Oost without a contact person
 - **THEN** the organisation page asks "Contactpersoon aanmaken voor info@buurtoost.nl?" with Contactpersoon aanmaken and Negeren
@@ -351,7 +351,7 @@ The contact page's Identity card SHALL draw the BSN row as one line across the c
 The Overview tab of a contact page and of an organisation page SHALL show, in this order, the contact or
 organisation card, the cases, the tickets, and the latest contact moments.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Overview sections
 
 - **GIVEN** Sanne de Vries's contact page
 - **THEN** the Overview reads Contact, Zaken, Tickets, Laatste contactmomenten
@@ -362,7 +362,7 @@ With pipelinq installed, the organisation page's side column SHALL show "Open ti
 with the organisation's first open ticket: its title, type, status pill and term. Without pipelinq it SHALL NOT show
 the card.
 
-#### Scenario: DqOrganisation
+#### Scenario: DqOrganisation Open tickets in the side column
 
 - **GIVEN** Buurtvereniging Oost with the open ticket "Aanvraag collectevergunning buurtfeest"
 - **THEN** the side column shows "Open tickets" with that ticket under "Lopende zaken"
@@ -372,7 +372,7 @@ the card.
 The Tickets card on a contact page and on an organisation page SHALL carry a header link "Alle <n> tickets bekijken"
 that opens pipelinq's ticket list on that party's tickets.
 
-#### Scenario: DqContact
+#### Scenario: DqContact all tickets link
 
 - **GIVEN** Sanne de Vries with two open tickets
 - **WHEN** the reader follows "Alle 2 tickets bekijken"
@@ -444,7 +444,7 @@ A contact page SHALL receive a person's BSN masked, SHALL fetch the number from 
 presses Tonen, and SHALL say that showing the BSN is logged. A masked number SHALL never be stored as a case's
 initiator number.
 
-#### Scenario: DqContact
+#### Scenario: DqContact masked BSN with Tonen
 
 - **GIVEN** Pieter (dossiq-sensitive) opens Sanne de Vries
 - **THEN** Identiteit reads "BSN *****7609 [Tonen]" and "Het tonen van het BSN wordt gelogd."
@@ -476,7 +476,7 @@ A contact page SHALL show, for a reader who may read the person, the person's po
 person has an active portal account, the newest contact moment, and that phone and e-mail are not in the base
 registration.
 
-#### Scenario: DqContact
+#### Scenario: DqContact Bereikbaar via
 
 - **GIVEN** Sanne de Vries has an active DigiD portal account and wrote through the portal on 4 October
 - **THEN** Bereikbaar via reads "Mijn Zuiddrecht, berichtenbox" and "Laatst contact op 4 oktober, via webformulier"

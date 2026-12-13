@@ -302,7 +302,7 @@ days to its deadline ("Woo-verzoek, termijn over 4 dagen"; "termijn vandaag"; "N
 oudste zaak in de wachtrij" when that case has no type or no deadline. The team queue's "Wacht het langst" tile SHALL
 show it as its caption in the error tone.
 
-#### Scenario: DqTeamQueue
+#### Scenario: DqTeamQueue oldest unassigned tile
 
 - GIVEN the oldest unassigned case is a Woo-verzoek waiting 6 days with its deadline in 4 days
 - THEN the tile reads "6 dagen" over "Woo-verzoek, termijn over 4 dagen" in red
@@ -327,7 +327,7 @@ a handler whose team is one of the reader's teams. A reader's teams SHALL be the
 reader's groups and are no ancestor of another such role; the admin group SHALL never be a team. For a reader in no
 team all three SHALL count without a team filter.
 
-#### Scenario: DqTeamQueue
+#### Scenario: DqTeamQueue my teams and one number
 
 - GIVEN Pieter in the groups admin, zuiddrecht-medewerkers, zuiddrecht-woo-en-informatie and zuiddrecht-vergunningen
 - THEN his teams are Woo en informatie and Vergunningen, and the tile, the list total and the badge read the same number
