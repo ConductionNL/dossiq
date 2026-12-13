@@ -136,8 +136,8 @@ class ExtensionEndDateTest extends TestCase {
 		$timer = $this->createMock(originalClassName: TermTimerService::class);
 		$timer->expects($this->never())->method('rollTermEndFor');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('extension_period_not_configured');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'extension_period_not_configured');
 
 		(new ExtensionEndDate(timer: $timer))->asked(current: '2027-03-01', asked: ['named' => '', 'period' => '']);
 	}//end testTheAskedEndWithoutAPeriodIsRefused()
