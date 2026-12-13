@@ -89,6 +89,29 @@ class RequestReadsForgetListenerTest extends TestCase {
 	}//end testAnUpdateForgetsTheOldAndTheNewSchema()
 
 	/**
+	 * An update without an old row forgets the new row's schema only, not everything.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAnOldRowForgetsTheNewSchemaOnly(): void {
+		$forgotten = [];
+		$store = $this->createMock(originalClassName: CaseTypeStoreInterface::class);
+		$store->method('forgetSchema')->willReturnCallback(
+			static function (string $schemaId) use (&$forgotten): void {
+				$forgotten[] = $schemaId;
+			}
+		);
+		$store->expects($this->never())->method('forget');
+		$statusTypes = $this->createMock(originalClassName: StatusTypeLookupInterface::class);
+		$statusTypes->expects($this->never())->method('forget');
+
+		$listener = new RequestReadsForgetListener(store: $store, statusTypes: $statusTypes);
+		$listener->handle(new ObjectUpdatedEvent(self::objectOf(schema: '43'), null));
+
+		$this->assertSame(expected: ['43'], actual: $forgotten);
+	}//end testAnUpdateWithoutAnOldRowForgetsTheNewSchemaOnly()
+
+	/**
 	 * An object whose schema cannot be told forgets everything, as before.
 	 *
 	 * @return void
