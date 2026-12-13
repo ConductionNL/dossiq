@@ -24,7 +24,7 @@ When the server answers that a document's assessment is saved, the assessment di
 - **WHEN** a reader of the case asks for its verdicts
 - **THEN** the answer reads 7 documents, 4 assessed, 3 remaining, the counts per verdict, and ground 5.1.2.e with both documents, the partly public one marked
 
-#### Scenario: a reader without access
+#### Scenario: A reader without access asks for verdicts
 - **GIVEN** a user who may not read the case
 - **WHEN** they ask for its verdicts
 - **THEN** the answer is a refusal and no assessment is read
@@ -49,7 +49,7 @@ Nothing in this capability names a procedure. Which case types assess documents 
 - **WHEN** a handler who may read the case asks for the outstanding documents
 - **THEN** the answer SHALL carry `count` 2 and the two documents with their titles
 
-#### Scenario: A reader without access
+#### Scenario: A reader without access asks for outstanding documents
 - **GIVEN** a user without read access to the case
 - **WHEN** they ask for the outstanding documents
 - **THEN** the answer SHALL be 403 and SHALL carry no documents

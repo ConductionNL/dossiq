@@ -40,7 +40,7 @@ The system SHALL require both `parentZaak` (the case the consultation belongs to
 - WHEN `createConsultation` is called with empty `parentZaak` or empty `adviesInstantie`
 - THEN the service SHALL throw `\RuntimeException('parentZaak is required')` or `\RuntimeException('adviesInstantie is required')` before invoking OpenRegister
 
-#### Scenario: OpenRegister unavailable
+#### Scenario: OpenRegister unavailable on creation
 @e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable, the consultation schema is unconfigured, or the register id is empty
@@ -105,7 +105,7 @@ The system SHALL surface consultations whose `uiterlijkeReactiedatum` is before 
 - WHEN `getOverdueConsultations` runs
 - THEN it SHALL fetch up to 200 consultations with `status=open` AND 200 with `status=in_behandeling`, merge them, and filter to those with non-empty `uiterlijkeReactiedatum < today (Y-m-d)`
 
-#### Scenario: OpenRegister unavailable
+#### Scenario: OpenRegister unavailable on overdue detection
 @e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - WHEN OpenRegister is unavailable or the schema is unconfigured

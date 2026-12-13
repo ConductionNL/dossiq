@@ -338,6 +338,7 @@ test.describe('Integrations', () => {
 	// @e2e admin-settings::kvk-reads-not-available-and-says-why
 	// @e2e admin-settings::kvk-reads-not-available-because-nothing-calls-it
 	// @e2e admin-settings::brp-reads-not-configured-and-names-the-key-that-wakes-it
+	// @e2e admin-settings::the-declared-brp-row-reads-not-configured-and-names-the-key-that-wakes-it
 	test('reads KvK as Not available and BRP as Not configured, each saying why on its row', async ({
 		page,
 	}) => {

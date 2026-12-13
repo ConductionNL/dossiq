@@ -170,7 +170,7 @@ menu opens.
 
 The app config key `menu_overlay` SHALL hold a JSON object shaped like a structure profile file, and the frontend SHALL apply it over the profile the instance picked before it builds a route. A value that is not a JSON object SHALL read as no overlay.
 
-#### Scenario: no overlay
+#### Scenario: No overlay keeps the profile navigation
 - GIVEN `menu_overlay` is unset, empty or not a JSON object
 - WHEN a user opens dossiq
 - THEN the navigation is exactly the profile's
@@ -205,7 +205,7 @@ An instance overlay (`menu_overlay`) SHALL be able to append a seeded saved view
 - AND Onderneming and KVK-nummer show the case's own answers `handelsnaam` and `kvkNummer`
 - AND its tabs are Open, Termijn deze week, Wacht op ondernemer and Afgesloten, each with its count
 
-#### Scenario: no overlay
+#### Scenario: No overlay keeps Queue on the team pool
 - GIVEN `menu_overlay` is unset
 - WHEN a user opens Queue
 - THEN it opens the unclaimed pool of the user's team, as before
@@ -224,7 +224,7 @@ page template is expanded, keeping the template's cards. Without the overlay bot
 - AND its header shows the pill Actief, the KVK number 90733105 and the line "ingeschreven" with the registration date
 - AND the cards Kerngegevens, Vestigingen, Functionarissen and UBO's are drawn as the template draws them
 
-#### Scenario: no overlay
+#### Scenario: No overlay keeps the organisation breadcrumb and header
 - GIVEN `menu_overlay` is unset
 - WHEN a user opens an organisation
 - THEN the breadcrumb reads Organisations and the header is the shipped one

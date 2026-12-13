@@ -123,7 +123,8 @@ test.describe('a case whose type lists its cards', () => {
 	// The spec carries this slug twice: once for `sideCards` (the side
 	// column) and once for `overviewCards` (the Overview tab). This test
 	// asserts both outcomes.
-	// @e2e case-page::a-case-type-with-the-setting
+	// @e2e case-page::a-case-type-with-side-cards
+	// @e2e case-page::a-case-type-with-overview-cards
 	test('draws the listed cards in order and no generic card', async ({ page }) => {
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)

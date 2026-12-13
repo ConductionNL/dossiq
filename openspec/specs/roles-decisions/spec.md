@@ -773,7 +773,7 @@ A generic `roleType` Gemachtigde with `genericRole: gemachtigde` and no
 case type after the type's own role types. When a type declares its own
 `gemachtigde` role, the generic one SHALL NOT be listed twice.
 
-#### Scenario: A representative on a permit case
+#### Scenario: A representative on a permit case gets the seeded Gemachtigde role
 @e2e tests/e2e/case-parties.spec.ts
 
 - **GIVEN** a case of a type that declares no Gemachtigde role
@@ -843,7 +843,7 @@ and location. A generic role whose key a role type already claims SHALL
 NOT be listed twice. The labels SHALL be translated, so a reader sees them
 in their own language.
 
-#### Scenario: A representative on a permit case
+#### Scenario: A representative on a permit case from the generic party roles
 @e2e tests/e2e/case-parties.spec.ts
 
 - **GIVEN** a case of a type that declares no representative role type

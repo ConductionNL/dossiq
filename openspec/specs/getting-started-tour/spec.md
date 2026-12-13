@@ -18,7 +18,7 @@ foldout, the task SHALL say to open Advanced first.
 - **WHEN** the tour reaches the cases step
 - **THEN** the task reads "Klik op Alle zaken in het menu" (en "Click All cases in the menu"), as board DqTour draws it
 
-#### Scenario: The case types step
+#### Scenario: The case types step names the menu label
 
 - **GIVEN** either menu structure, with Case types in the Advanced foldout
 - **WHEN** the tour reaches the case types step
@@ -36,7 +36,7 @@ A step of the `dossiq:getting-started` tour SHALL NOT state a count the
 instance does not hold, SHALL name a page the way the page names itself, and
 SHALL describe the list it points at as that list describes itself.
 
-#### Scenario: The case types step
+#### Scenario: The case types step names no count
 - **WHEN** the tour reaches the case types step
 - **THEN** its text names no number of case types
 

@@ -32,7 +32,7 @@ their own above the segment switch.
 The frankendesk example set's `my-caseload` view SHALL hide the bulk band until a selection, the view switch
 and the Filter button, as board DqCases draws none of them.
 
-#### Scenario: Opening My cases
+#### Scenario: Opening my cases shows no bulk band, view switch or Filter
 - GIVEN the frankendesk example set is installed
 - WHEN a reader opens My cases (`savedView=default:my-caseload`)
 - THEN no bulk band, no view switch and no Filter button show above the table
@@ -45,7 +45,7 @@ and the Filter button, as board DqCases draws none of them.
 The frankendesk example set's `my-caseload` view SHALL name the table as the only view switch segment, so the
 board look draws no switch with disabled cards, board and map segments.
 
-#### Scenario: Opening My cases
+#### Scenario: Opening my cases shows no disabled view segments
 - GIVEN the frankendesk example set is installed
 - WHEN a reader opens My cases (`savedView=default:my-caseload`)
 - THEN no view switch shows above the table, neither enabled nor disabled segments
@@ -54,7 +54,7 @@ board look draws no switch with disabled cards, board and map segments.
 The frankendesk example set's `my-caseload` view SHALL declare the header buttons of board DqCases: an export
 button labelled Export with the upload icon, and the add button as the primary button.
 
-#### Scenario: Opening My cases
+#### Scenario: Opening my cases shows Export and New case beside the title
 - GIVEN the frankendesk example set is installed
 - WHEN a Dutch reader opens My cases (`savedView=default:my-caseload`)
 - THEN Exporteren and Nieuwe zaak show beside the title
@@ -64,7 +64,7 @@ button labelled Export with the upload icon, and the add button as the primary b
 The frankendesk example set's `my-caseload` view SHALL declare, beside the title and in this order, the column chooser
 and the export button as text buttons (variant tertiary) and the add button as the primary button.
 
-#### Scenario: Opening My cases
+#### Scenario: Opening my cases shows Kolommen and Exporteren as text buttons
 - GIVEN the frankendesk example set is installed
 - WHEN a Dutch reader opens My cases (`savedView=default:my-caseload`)
 - THEN Kolommen, Exporteren and Nieuwe zaak show beside the title in that order

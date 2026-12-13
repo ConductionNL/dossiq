@@ -712,8 +712,8 @@ test.describe('Case detail — the Parties tab', () => {
 	// rather than fails: the route 404s there, and a red on an older
 	// OpenRegister would say this app is broken when it is not.
 
-	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case
-	// @e2e roles-decisions::a-representative-on-a-permit-case
+	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case-from-the-generic-party-roles
+	// @e2e roles-decisions::a-representative-on-a-permit-case-from-the-generic-party-roles
 	//
 	// BREAKS IF: `CaseRoleVocabulary::sync()` stops appending the generic
 	// party roles, or the case schema stops carrying `partyKinds`. Both are
@@ -793,8 +793,8 @@ test.describe('Case detail — the Parties tab', () => {
 	// no Playwright runner on the build host. Each one names what would break
 	// it, so the citation can be checked the first time the suite runs.
 
-	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case
-	// @e2e roles-decisions::a-representative-on-a-permit-case
+	// @e2e openspec/specs/roles-decisions/spec.md#a-representative-on-a-permit-case-gets-the-seeded-gemachtigde-role
+	// @e2e roles-decisions::a-representative-on-a-permit-case-gets-the-seeded-gemachtigde-role
 	//
 	// BREAKS IF: SeedGemachtigdeRoleType stops writing the row, or writes it
 	// with a `caseType`. The seeded case type in this spec declares a handler
