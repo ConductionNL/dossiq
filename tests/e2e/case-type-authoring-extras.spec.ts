@@ -792,7 +792,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		await openCaseType(page, parent.caseType)
 
 		const download = page.waitForEvent('download', { timeout: 30_000 })
-		await clickHeaderAction(page, 'cn-action-case-type-export')
+		// The simple profile lists Export as a quick action
+		// (`quickActions` in src/menu-layout.simple.json): an always visible
+		// "Download" button in the header, and then it is not in the More
+		// menu. The full profile keeps it in the menu.
+		const quick = page.getByTestId('cn-detail-page-quick-case-type-export')
+		if ((await quick.count()) > 0) {
+			await quick.click()
+		} else {
+			await clickHeaderAction(page, 'cn-action-case-type-export')
+		}
 
 		const file = await download
 		// The endpoint names the file after the case type; asserting only that
@@ -914,6 +923,12 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		// The page's cards mount as they near the viewport, and Versions sits
 		// below the fold: scroll down in steps until the note is on the page.
 		const note = `${RUN_PREFIX} Eerste versie`
+		// The simple profile puts the Versions list (case-type-versions, whose
+		// description column carries the note) on its own Versions tab; the
+		// side card of that name shows version numbers and dates only.
+		if ((await page.locator('.cn-tabs-widget').count()) > 0) {
+			await openCaseTab(page, /^(Versions|Versies)\b/)
+		}
 		for (let i = 0; i < 15; i++) {
 			if ((await page.locator('.cn-detail-page').innerText()).includes(note)) {
 				break
