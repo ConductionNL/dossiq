@@ -365,6 +365,27 @@ class RefusalReplacesTheEmptyAnswerTest extends TestCase {
 	}//end testAnUnreadableMandateMatrixRefusesInsteadOfAnsweringNull()
 
 	/**
+	 * The matrix check passes an unreadable matrix's refusal through, rather
+	 * than folding it into "not allowed" like any other failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/quality-gates/spec.md
+	 */
+	public function testTheMatrixCheckPassesTheRefusalThrough(): void {
+		try {
+			$decision = $this->tenantAuth(throws: true)->validateMandateMatrix(tenantId: 'tenant-1', userId: 'anna', action: 'case.close');
+			self::fail(
+				message: 'validateMandateMatrix() answered ' . json_encode($decision) . '. An unreadable '
+				. 'matrix then reads as a role that may not act.'
+			);
+		} catch (RefusedException $e) {
+			self::assertSame(expected: 'tenant-mandate-matrix-unreadable', actual: $e->getRule());
+			self::assertSame(expected: 503, actual: $e->getStatus());
+		}
+	}//end testTheMatrixCheckPassesTheRefusalThrough()
+
+	/**
 	 * A matrix store that reads and holds nothing answers null, and refuses nothing.
 	 *
 	 * The pair: "the tenant has no matrix" and "the matrix could not be read"
