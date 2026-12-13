@@ -37,6 +37,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -115,9 +116,32 @@ async function seedStatus(
 async function openCaseType(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/settings/case-types/${id}`)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
+	await showBlueprint(page)
+}
+
+/**
+ * Bring the blueprint panel on screen, on either structure profile.
+ *
+ * The `full` profile lays the blueprint out as a cell of the page. The
+ * `simple` profile, the default on a fresh instance
+ * (src/utils/structureProfile.js), draws the page as a tab strip and puts the
+ * blueprint on the Statuses tab (`case-type-panels` in
+ * src/menu-layout.simple.json). Tab panels are lazy, so on that profile the
+ * blueprint is not in the DOM at all until the tab is opened: waiting for it
+ * on the Overview times out as if the widget were gone.
+ *
+ * @param page The Playwright page, on a case type.
+ */
+async function showBlueprint(page: Page): Promise<void> {
+	const blueprint = page.getByTestId('case-type-blueprint')
+	const strip = page.locator('.cn-tabs-widget')
+	await expect(blueprint.or(strip.getByRole('tab').first())).toBeVisible({
 		timeout: 30_000,
 	})
+	if (!(await blueprint.isVisible())) {
+		await openCaseTab(page, /^(Statuses|Statussen)\b/)
+	}
+	await expect(blueprint).toBeVisible({ timeout: 30_000 })
 	await unfoldBlueprint(page)
 }
 
@@ -803,9 +827,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		)
 		await expect(page).toHaveURL(/settings\/case-types\/[^/]+$/)
 
-		await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
-			timeout: 30_000,
-		})
+		await showBlueprint(page)
 		await expect(
 			page
 				.getByTestId('case-type-statuses')
