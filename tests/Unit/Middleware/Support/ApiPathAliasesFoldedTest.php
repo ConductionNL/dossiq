@@ -119,4 +119,32 @@ class ApiPathAliasesFoldedTest extends TestCase {
 			$this->assertStringNotContainsString(needle: '{action}', haystack: (string) $route['url']);
 		}
 	}//end testTheShippedDeclarationFolds()
+
+	/**
+	 * Without a route that could take a `/api/v1/` request (no placeholder first
+	 * segment, none right after `/api/`), every unversioned route after the
+	 * declared versioned ones folds, through to the end of the table.
+	 *
+	 * @return void
+	 */
+	public function testEveryLaterRouteFoldsWhenNoRouteCapturesAVersion(): void {
+		$folded = (new ApiPathAliases())->withVersionedPaths(
+			routes: [
+				'routes' => [
+					['name' => 'things#versioned', 'url' => '/api/v1/other/x', 'verb' => 'GET'],
+					['name' => 'things#index', 'url' => '/api/things', 'verb' => 'GET'],
+					['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
+					['name' => 'late#show', 'url' => '/api/late', 'verb' => 'GET'],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['GET /api/v1/other/x', 'GET /api{action}/things', 'GET /', 'GET /api{action}/late'],
+			actual: array_map(
+				static fn (array $route): string => $route['verb'].' '.$route['url'],
+				$folded['routes']
+			)
+		);
+	}//end testEveryLaterRouteFoldsWhenNoRouteCapturesAVersion()
 }//end class
