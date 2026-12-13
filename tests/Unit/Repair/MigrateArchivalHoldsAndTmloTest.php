@@ -239,6 +239,32 @@ class MigrateArchivalHoldsAndTmloTest extends TestCase {
 	}//end testTmloIsEnabledOnceAndUnreadableRegistersAreLeftAlone()
 
 	/**
+	 * A container entry that is not an object counts as no collaborator: TMLO is left alone, nothing is logged.
+	 *
+	 * @return void
+	 */
+	public function testANonObjectContainerEntryIsNoCollaborator(): void {
+		$this->declareOpenRegisterClasses();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn('not a service');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$step = new MigrateArchivalToOpenRegister(
+			$this->createMock(SettingsService::class),
+			$container,
+			$this->createMock(IAppConfig::class),
+			$logger
+		);
+
+		$this->assertNull($this->call($step, 'resolveOr', ['OCA\\OpenRegister\\Db\\RegisterMapper']));
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$this->call($step, 'enableTmlo', ['5', $output]);
+	}//end testANonObjectContainerEntryIsNoCollaborator()
+
+	/**
 	 * Without OpenRegister's register mapper class, TMLO is left alone and the
 	 * container is not asked for it, even when it would answer.
 	 *
