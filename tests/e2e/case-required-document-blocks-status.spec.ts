@@ -29,6 +29,11 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
+// The case's own fields: 'Core case data' in the full structure profile,
+// 'Case details' in the simple profile a fresh instance starts with
+// (tests/e2e/helpers/case-panels.ts, CASE_PANELS.data).
+const CASE_DATA_CARD = /^(Core case data|Case details)$/
+
 let api: APIRequestContext
 let token = ''
 let sm: StateMachine
@@ -45,7 +50,7 @@ const REQUIRED_DOC = `${RUN_PREFIX} Welstandsadvies`
 async function openCase(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
 }
 
 /**

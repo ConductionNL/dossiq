@@ -46,6 +46,11 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
+// The case's own fields: 'Core case data' in the full structure profile,
+// 'Case details' in the simple profile a fresh instance starts with
+// (tests/e2e/helpers/case-panels.ts, CASE_PANELS.data).
+const CASE_DATA_CARD = /^(Core case data|Case details)$/
+
 const ADMIN = process.env.ADMIN_USER ?? 'admin'
 /** The non-admin account ci-seed.sh creates; the handler a case is handed to. */
 const OTHER_HANDLER = process.env.E2E_USER_NAME ?? 'e2euser'
@@ -66,7 +71,7 @@ let sm: StateMachine
 async function openCase(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
 }
 
 /**

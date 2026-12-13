@@ -35,6 +35,11 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
+// The case's own fields: 'Core case data' in the full structure profile,
+// 'Case details' in the simple profile a fresh instance starts with
+// (tests/e2e/helpers/case-panels.ts, CASE_PANELS.data).
+const CASE_DATA_CARD = /^(Core case data|Case details)$/
+
 let api: APIRequestContext
 let token = ''
 let sm: StateMachine
@@ -102,7 +107,7 @@ async function searchCaseTypes(page: Page, dialog: Locator): Promise<Locator> {
 async function openCase(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -163,7 +168,7 @@ test.describe('REQ-CM-01 / REQ-CM-20: creating a case from the New case dialog',
 		const id = page.url().match(/cases\/([0-9a-f-]{36})/)![1]
 		trackCreatedObject('case', id)
 
-		await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible()
 		// The case starts in the first status of its type.
 		await expect(page.getByRole('list', { name: 'Case progress' }).locator('[aria-current="step"]'))
@@ -312,7 +317,7 @@ test.describe('REQ-CM-19: confidentiality on the case page', () => {
 		const id = page.url().match(/cases\/([0-9a-f-]{36})/)![1]
 		trackCreatedObject('case', id)
 
-		await expect(page.getByText('Core case data')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
 		await expect(coreField(page, 'Confidentiality')).toContainText('Confidential')
 		expect((await showObject(api, 'case', id)).confidentiality).toBe('vertrouwelijk')
 	})
