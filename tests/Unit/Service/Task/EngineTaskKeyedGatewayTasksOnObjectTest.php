@@ -118,6 +118,24 @@ class EngineTaskKeyedGatewayTasksOnObjectTest extends TestCase {
 	}//end testNotAskedIsNull()
 
 	/**
+	 * An OpenRegister whose task records carry no `kind` cannot tell one kind
+	 * of work from another, so the listing answers null rather than rows.
+	 *
+	 * @return void
+	 */
+	public function testRecordsWithoutAKindAreNotAnAnswer(): void {
+		$older = new \stdClass();
+		$older->uuid = 't-1';
+		$older->title = 'Welstand';
+		$older->state = 'available';
+		$older->isTerminal = false;
+		$reader = $this->createMock(originalClassName: ObjectTaskReaderInterface::class);
+		$reader->method('tasksOnObject')->willReturn([$older]);
+
+		$this->assertNull(actual: $this->gateway(reader: $reader)->tasksOnObject(objectUuid: 'case-1'));
+	}//end testRecordsWithoutAKindAreNotAnAnswer()
+
+	/**
 	 * A task record built the way OpenRegister builds one: from its fields.
 	 *
 	 * @param array<string, mixed> $fields The fields to set.
