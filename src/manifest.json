@@ -4415,6 +4415,95 @@
 											"refreshMatch": "caseId"
 										}
 									}
+								},
+								{
+									"label": "DSO request",
+									"widget": {
+										"id": "case-dso-request",
+										"type": "facts",
+										"title": "DSO request",
+										"_note": "dso-omgevingsloket 'Dossiq zaak references DSO data': the omgevingsvergunning request a case came in with, read through the case's stored permitApplicationRef from OpenRegister (GET /apps/dossiq/api/dso/cases/{id}/request, DsoRequestController, under the reader's own rights on the case and on the request). On the Overview stack and not a tab of its own: the case tab strip is capped at 17. Only on a case that has a reference; a reference whose record cannot be read shows the error text rather than an empty card.",
+										"visibleWhen": {
+											"field": "permitApplicationRef",
+											"op": "notEmpty"
+										},
+										"content": {
+											"endpointSource": {
+												"url": "/apps/dossiq/api/dso/cases/@objectId/request"
+											},
+											"errorText": "The DSO request this case came in with could not be read.",
+											"fields": [
+												{
+													"label": "Request number",
+													"path": "identifier"
+												},
+												{
+													"label": "Submitted",
+													"path": "submitted",
+													"format": "date"
+												},
+												{
+													"label": "Location",
+													"path": "location"
+												},
+												{
+													"label": "Applicant",
+													"path": "applicant"
+												},
+												{
+													"label": "Applicant type",
+													"path": "applicantType",
+													"map": {
+														"particulier": "Private person",
+														"bedrijf": "Company"
+													}
+												},
+												{
+													"label": "Competent authority",
+													"path": "competentAuthority"
+												},
+												{
+													"label": "Request status",
+													"path": "status"
+												}
+											]
+										}
+									}
+								},
+								{
+									"label": "DSO activities",
+									"widget": {
+										"id": "case-dso-activities",
+										"type": "record-list",
+										"title": "DSO activities",
+										"_note": "The activities of the same DSO request, each with its activity group and rule qualification (regelkwalificatie), so a behandelaar sees which permit regime applies.",
+										"visibleWhen": {
+											"field": "permitApplicationRef",
+											"op": "notEmpty"
+										},
+										"content": {
+											"endpointSource": {
+												"url": "/apps/dossiq/api/dso/cases/@objectId/request",
+												"responsePath": "activities"
+											},
+											"presentation": "table",
+											"columns": [
+												{
+													"label": "Activity",
+													"value": "{name}"
+												},
+												{
+													"label": "Activity group",
+													"value": "{group}"
+												},
+												{
+													"label": "Rule qualification",
+													"value": "{ruleQualification}"
+												}
+											],
+											"emptyText": "The request names no activities"
+										}
+									}
 								}
 							]
 						}

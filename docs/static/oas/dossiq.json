@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Dossiq",
-        "version": "0.4.93-unstable.20261210100326",
+        "version": "0.5.0-dev.0",
         "description": "The JSON API of Dossiq, the case management app for Nextcloud: cases and their tasks, deadlines, decisions, documents, mandates, work queues, intake and the settings behind them. The case objects themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Dossiq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -18125,6 +18125,48 @@
                         "in": "path",
                         "required": true,
                         "description": "The UUID of the case to forward.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/dso/cases/{caseId}/request": {
+            "get": {
+                "operationId": "dso-request",
+                "summary": "The DSO request a case came in with",
+                "description": "The DSO request a case came in with: its number, submission date, location, applicant, competent authority and status, and its activities with their activity group and rule qualification (regelkwalificatie). Read through the case's permitApplicationRef, under the reader's own rights on the case and on the request: a case or request the reader may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "dso"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The UUID of the case.",
                         "schema": {
                             "type": "string"
                         }
