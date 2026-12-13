@@ -126,6 +126,15 @@ class CaseTeamAccessProjectorEdgeTest extends TestCase {
 	}//end testNoCaseSchemaWritesNothing()
 
 	/**
+	 * No case schema means no team-only scale, not the "cannot tell" answer a failed lookup gives.
+	 *
+	 * @return void
+	 */
+	public function testNoCaseSchemaHasNoTeamOnlyScale(): void {
+		$this->assertFalse($this->projector(mapper: new \stdClass())->hasTeamOnlyScale());
+	}//end testNoCaseSchemaHasNoTeamOnlyScale()
+
+	/**
 	 * A write that throws is logged as an error with its cause and answers false.
 	 *
 	 * @return void
