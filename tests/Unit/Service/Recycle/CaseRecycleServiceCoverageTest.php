@@ -251,4 +251,51 @@ class CaseRecycleServiceCoverageTest extends TestCase {
 
 		$this->assertNull(actual: $service->findDeleted(caseId: 'case-9'));
 	}//end testRowWithoutSchemaIsNotACase()
+
+	/**
+	 * When OpenRegister's mapper goes away between the lookup and the
+	 * restore, the restore refuses with `openregister_unavailable` instead
+	 * of calling a missing mapper, and nothing is restored or recorded.
+	 *
+	 * @return void
+	 */
+	public function testMapperGoneBeforeRestoreRefuses(): void {
+		$mapper = $this->mapper(row: self::deletedCase());
+		$magicReads = 0;
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => match ($key) {
+				'register' => 'dossiq',
+				'case_schema' => 'case',
+				default => $default,
+			}
+		);
+		$settings->method('getOpenRegisterClass')->willReturnCallback(
+			static function (string $class) use ($mapper, &$magicReads): ?object {
+				if ($class !== CaseRecycleService::MAGIC_MAPPER) {
+					return null;
+				}
+
+				$magicReads++;
+				return ($magicReads === 1) ? $mapper : null;
+			}
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$service = new CaseRecycleService(
+			settingsService: $settings,
+			windowReader: new DeletionWindowReader(settingsService: $settings, logger: $logger),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $logger,
+		);
+
+		try {
+			$service->restore(caseId: 'case-9');
+			$this->fail(message: 'A restore without a mapper must refuse.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'openregister_unavailable', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: '', actual: $mapper->restored);
+		$this->assertSame(expected: 2, actual: $magicReads);
+	}//end testMapperGoneBeforeRestoreRefuses()
 }//end class
