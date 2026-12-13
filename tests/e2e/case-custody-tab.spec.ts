@@ -90,7 +90,7 @@ async function askFor(caseId: string, reason: string): Promise<string> {
 async function openCustody(page: Page, caseId: string): Promise<Locator> {
 	await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await openCaseTab(page, /^(Custody|Bewaring|Beheer)\b/)
+	await openCaseTab(page, /^(Custody|Bewaring|Beheer|Archiving|Archivering)\b/)
 	const pane = page.getByTestId('case-custody')
 	await expect(pane).toBeVisible({ timeout: 60_000 })
 	return pane
