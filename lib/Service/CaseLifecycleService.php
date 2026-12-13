@@ -345,15 +345,17 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 		$caseType = $this->extendableCaseType(case: $case);
 
 		$current = (string)($case['plannedEndDate'] ?? ($case['deadline'] ?? ''));
-		$newEnd = $this->endDates->resolve(
-			current: $current,
-			asked: [
-				'named' => $newEndDate,
-				'period' => (string)$caseType['extensionPeriod'],
-			]
-		);
+		$wanted = [
+			'named' => $newEndDate,
+			'period' => (string)$caseType['extensionPeriod'],
+		];
+		$newEnd = $this->endDates->resolve(current: $current, asked: $wanted);
+		$askedEnd = $this->endDates->asked(current: $current, asked: $wanted);
 
-		return $this->applyExtension(extension: new TermExtension(caseId: $caseId, reason: $reason, newEnd: $newEnd), case: $case);
+		return $this->applyExtension(
+			extension: new TermExtension(caseId: $caseId, reason: $reason, newEnd: $newEnd, askedEnd: $askedEnd),
+			case: $case
+		);
 	}//end extend()
 
 	/**
@@ -406,6 +408,13 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function requestExtension(TermExtension $extension): ?array {
+		// The date AS ASKED: the statutory route rolls it itself and measures
+		// the declared period to it (ExtensionLimits).
+		$asked = $extension->askedEnd;
+		if ($asked === '') {
+			$asked = $extension->newEnd;
+		}
+
 		return $this->onTermInstance(
 			caseId: $extension->caseId,
 			act: [
@@ -413,7 +422,7 @@ class CaseLifecycleService implements CaseLifecycleServiceInterface {
 				'apply' => fn (string $instanceId): array => $this->deadlines->extensionService->requestExtension(
 					termInstanceId: $instanceId,
 					rationale: $extension->reason,
-					newEndDate: $extension->newEnd,
+					newEndDate: $asked,
 				),
 			]
 		);

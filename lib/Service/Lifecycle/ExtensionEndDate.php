@@ -80,6 +80,38 @@ final class ExtensionEndDate {
 	}//end resolve()
 
 	/**
+	 * The end date the extension asks for, before the calendar rolls it.
+	 *
+	 * The statutory route ({@see \OCA\Dossiq\Service\DeadlineExtensionService})
+	 * rolls the end itself and measures the case type's declared extension
+	 * period to the day ASKED FOR, not the day the roll lands on. A six week
+	 * extension that ends on a Sunday is still six weeks; handing it the
+	 * rolled Monday made it 43 days and the case type refused it
+	 * (extension-beyond-declared-period).
+	 *
+	 * @param string                               $current The current end date (Y-m-d), possibly empty
+	 * @param array{named: string, period: string} $asked   As {@see resolve()}.
+	 *
+	 * @return string The asked end date as Y-m-d, not rolled
+	 *
+	 * @throws RuntimeException As {@see resolve()}
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function asked(string $current, array $asked): string {
+		[$named, $period] = [$asked['named'], $asked['period']];
+		if ($named !== '') {
+			return $this->requireLaterDate(current: $current, candidate: $named);
+		}
+
+		if ($period === '') {
+			throw new RuntimeException('extension_period_not_configured');
+		}
+
+		return $this->periodEnd(date: $current, period: $period)->format('Y-m-d');
+	}//end asked()
+
+	/**
 	 * An explicit new end date, normalised, having checked it is later than
 	 * the current one.
 	 *
@@ -129,6 +161,26 @@ final class ExtensionEndDate {
 	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	private function addPeriod(string $date, string $period): string {
+		// The extended end date is the one a handler is judged on, so the
+		// organisation's calendar decides the day it lands on (Awt art. 1).
+		$end = $this->periodEnd(date: $date, period: $period);
+
+		return ($this->timer?->rollTermEndFor(date: $end) ?? $end)->format('Y-m-d');
+	}//end addPeriod()
+
+	/**
+	 * A date plus an ISO 8601 duration, not rolled.
+	 *
+	 * @param string $date   The current end date (Y-m-d); today when empty
+	 * @param string $period An ISO 8601 duration such as P14D
+	 *
+	 * @return DateTimeImmutable The end before the calendar moves it
+	 *
+	 * @throws RuntimeException When the period is not a duration this can read
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	private function periodEnd(string $date, string $period): DateTimeImmutable {
 		try {
 			$start = new DateTimeImmutable($date);
 		} catch (\Throwable $e) {
@@ -141,10 +193,6 @@ final class ExtensionEndDate {
 			throw new RuntimeException('extension_period_unreadable');
 		}
 
-		// The extended end date is the one a handler is judged on, so the
-		// organisation's calendar decides the day it lands on (Awt art. 1).
-		$end = $start->add($interval);
-
-		return ($this->timer?->rollTermEndFor(date: $end) ?? $end)->format('Y-m-d');
-	}//end addPeriod()
+		return $start->add($interval);
+	}//end periodEnd()
 }//end class

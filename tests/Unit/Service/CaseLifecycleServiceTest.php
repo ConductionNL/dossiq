@@ -31,6 +31,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use DateTimeImmutable;
+use OCA\Dossiq\Service\TermTimerService;
 use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 
 /**
@@ -51,6 +53,13 @@ class CaseLifecycleServiceTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $case;
+
+	/**
+	 * The end date the statutory term was last asked for.
+	 *
+	 * @var string
+	 */
+	private string $askedOfTheTerm = '';
 
 	/**
 	 * The store.
@@ -513,7 +522,7 @@ class CaseLifecycleServiceTest extends TestCase {
 	 *
 	 * @return CaseLifecycleService The service, wired to the mirroring fakes.
 	 */
-	private function serviceWithTheDeadlineMirror(array $notice = []): CaseLifecycleService {
+	private function serviceWithTheDeadlineMirror(array $notice = [], ?TermTimerService $timer = null): CaseLifecycleService {
 		$this->case['deadline'] = '2026-09-01';
 		$this->case['statutoryDeadline'] = '2026-09-01';
 
@@ -548,7 +557,10 @@ class CaseLifecycleServiceTest extends TestCase {
 
 		$extensionService = $this->createMock(DeadlineExtensionService::class);
 		$extensionService->method('requestExtension')->willReturnCallback(
-			fn (string $termInstanceId, string $rationale, string $newEndDate): array => ($mirror($newEndDate) + $notice)
+			function (string $termInstanceId, string $rationale, string $newEndDate) use ($mirror, $notice): array {
+				$this->askedOfTheTerm = $newEndDate;
+				return ($mirror($newEndDate) + $notice);
+			}
 		);
 
 		return new CaseLifecycleService(
@@ -558,6 +570,7 @@ class CaseLifecycleServiceTest extends TestCase {
 				termService: $termService,
 				pauseService: $pauseService,
 				extensionService: $extensionService,
+				timerService: $timer,
 			),
 			logger: $this->createMock(LoggerInterface::class),
 			endings: $this->createMock(originalClassName: CaseEndingActs::class),
@@ -606,6 +619,34 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->assertSame('2026-09-15', $this->case['statutoryDeadline']);
 		$this->assertStringContainsString('"type":"extend"', (string)$this->case['activity']);
 	}//end testExtendOnATermSavesTheCaseTheMirrorWrote()
+
+	/**
+	 * The statutory term is asked for the extension BEFORE the calendar rolls
+	 * it: the term rolls the end itself and measures the case type's declared
+	 * period to the day asked for. Handing it the rolled day made a period
+	 * that ends on a Sunday one day too long, and the case type refused its
+	 * own period (extension-beyond-declared-period, seen live 13 Dec 2026).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/termijn-pause-extension/spec.md
+	 */
+	public function testTheTermIsAskedForTheDateBeforeTheRoll(): void {
+		$timer = $this->createMock(originalClassName: TermTimerService::class);
+		// The calendar moves the Sunday end to the Monday.
+		$timer->expects($this->once())
+			->method('rollTermEndFor')
+			->with($this->callback(callback: static fn (DateTimeImmutable $date): bool => $date->format('Y-m-d') === '2026-09-20'))
+			->willReturn(new DateTimeImmutable('2026-09-21'));
+		$service = $this->serviceWithTheDeadlineMirror(timer: $timer);
+		// 2026-09-06 + P14D is Sunday 2026-09-20; the calendar moves it to the Monday.
+		$this->case['plannedEndDate'] = '2026-09-06';
+
+		$service->extend(caseId: 'case-1', reason: 'Meer onderzoek nodig');
+
+		$this->assertSame(expected: '2026-09-20', actual: $this->askedOfTheTerm, message: 'the term gets the date as asked and rolls it itself');
+		$this->assertSame(expected: '2026-09-21', actual: $this->case['plannedEndDate'], message: 'the case keeps the rolled end');
+	}//end testTheTermIsAskedForTheDateBeforeTheRoll()
 
 	/**
 	 * A case type that states how often its term may be extended is held to
