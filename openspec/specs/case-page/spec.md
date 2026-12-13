@@ -28,12 +28,12 @@ following its own condition. A case of a type that lists none SHALL show the
 default column: deadline, requester, handling and work instruction, then the
 domain cards whose conditions hold.
 
-#### Scenario: A case type without the setting
+#### Scenario: A case type without side cards
 - GIVEN a case of a case type with no `sideCards`
 - WHEN the case page opens
 - THEN the side column starts with deadline, requester, handling and work instruction
 
-#### Scenario: A case type with the setting
+#### Scenario: A case type with side cards
 - GIVEN a Melding Jeugdwet case, whose case type lists the banner stack, consent and who
 - WHEN the case page opens
 - THEN the side column shows those cards in that order and no generic card
@@ -113,7 +113,7 @@ label-left facts (purpose, given by, recorded with date and channel, valid
 until), and Who SHALL show each person on the case behind their initials with
 their name and role on one line.
 
-#### Scenario: the Oosthaven case
+#### Scenario: The Oosthaven case side column
 - GIVEN the Melding Jeugdwet case of the Oosthaven family with a written consent by both parents for "Onderzoek naar jeugdhulp" and no end date
 - WHEN the case page opens
 - THEN the side column reads Bijzondere persoonsgegevens, Toestemming, Wie, Status in that order
@@ -288,12 +288,12 @@ show no generic Overview card (request, case data, priority, locations, plan,
 term and payment, flows, hours); a case of a type that lists none SHALL show
 them as before. A domain card SHALL follow its own condition either way.
 
-#### Scenario: A case type without the setting
+#### Scenario: A case type without overview cards
 - GIVEN a case of a case type with no `overviewCards`
 - WHEN the Overview tab opens
 - THEN it shows the request and case data cards as before
 
-#### Scenario: A case type with the setting
+#### Scenario: A case type with overview cards
 - GIVEN a Melding Jeugdwet case, whose case type lists `case-summary`
 - WHEN the Overview tab opens
 - THEN it shows the summary card and no generic card
@@ -333,7 +333,7 @@ Melding Jeugdwet SHALL carry a sensitive list-of-records field
 those steps from the case as the reader received it, and counts them; a reader
 who does not receive sensitive answers SHALL see no steps.
 
-#### Scenario: the Oosthaven case
+#### Scenario: The Oosthaven case investigation steps
 - GIVEN the Oosthaven example case with two investigation steps
 - WHEN a dossiq-sensitive reader opens it
 - THEN the tab reads "Onderzoek 2" and lists "Gesprek met de ouders..." and "Informatie opgevraagd bij school..."

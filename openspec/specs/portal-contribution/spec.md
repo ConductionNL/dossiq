@@ -1098,7 +1098,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - WHEN shillinq is asked to raise the request
 - THEN the request carries that `returnUrl`, so the payment provider sends the resident back to that page (shillinq REQ-RPL-008)
 
-#### Scenario: someone else's case is not found
+#### Scenario: Someone elses case is not found when paying
 
 - GIVEN case 2026-0042 belongs to another subject
 - WHEN `subject-ref-anna` asks to pay reference `2026-0042`
@@ -1117,7 +1117,7 @@ Dossiq MUST declare the endpoint action `payFee` for the `citizen` and `client` 
 - WHEN the resident asks to pay
 - THEN the answer is 503 `payment_unavailable`
 
-#### Scenario: a session below substantial is refused
+#### Scenario: A session below substantial is refused when paying
 
 - GIVEN a portal session at trust `low`
 - WHEN it forwards `payFee`
@@ -1140,13 +1140,13 @@ Dossiq MUST declare the endpoint action `feeStatus` for the `citizen` and `clien
 - WHEN portaliq asks `feeStatus`
 - THEN the answer is 200 with `paymentState` `stale`
 
-#### Scenario: someone else's case is not found
+#### Scenario: Someone elses case is not found when reading the fee status
 
 - GIVEN case 2026-0042 belongs to another subject
 - WHEN `subject-ref-anna` asks `feeStatus` for reference `2026-0042`
 - THEN the answer is 404 and shillinq is not asked
 
-#### Scenario: a session below substantial is refused
+#### Scenario: A session below substantial is refused when reading the fee status
 
 - GIVEN a portal session at trust `low`
 - WHEN it asks `feeStatus`

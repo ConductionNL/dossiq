@@ -114,7 +114,8 @@ test.describe('a case whose type declares no cards', () => {
 	// The spec carries this slug twice: once for `sideCards` (the side
 	// column) and once for `overviewCards` (the Overview tab). This test
 	// asserts both outcomes.
-	// @e2e case-page::a-case-type-without-the-setting
+	// @e2e case-page::a-case-type-without-side-cards
+	// @e2e case-page::a-case-type-without-overview-cards
 	test('draws the generic Overview cards and side column', async ({ page }) => {
 		await openCase(page)
 

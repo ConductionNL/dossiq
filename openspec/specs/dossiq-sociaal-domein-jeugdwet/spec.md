@@ -287,7 +287,7 @@ Saving a goal, closing a goal, saving an intervention and recording a review SHA
 that the caller may change the case the plan (or the goal) belongs to. A write that names an existing goal or
 intervention by id SHALL also need the right to change that record's case. A plan without a case SHALL NOT be written.
 
-#### Scenario: A caller without access to the case
+#### Scenario: A caller who may not change the case writes a family plan
 
 - **GIVEN** a family plan of case A and a signed-in user who may not change case A
 - **WHEN** they `POST /api/family-plans/{planId}/goals`, `/interventions` or `/reviews`, or close one of its goals
@@ -306,7 +306,7 @@ intervention by id SHALL also need the right to change that record's case. A pla
 `GET /api/cases/{caseId}/family-plan` only when the caller may read that case, checked before any plan, goal or
 intervention is read. A plan without a case SHALL NOT be answered.
 
-#### Scenario: A caller without access to the case
+#### Scenario: A caller who may not read the case reads a family plan
 
 - **GIVEN** a family plan of case A and a signed-in user who may not read case A
 - **WHEN** they ask `/api/family-plans/{planId}` or `/api/cases/A/family-plan`

@@ -201,7 +201,7 @@ The General tab MUST allow editing all core case type fields, as implemented in 
 - AND the Gegevens card MUST show Domein, Herkomst, Behandelende teams, Lopende zaken, Iv3-taakveld, Kleur en pictogram and Wachtrij
 - AND "Bewerken" MUST open the core fields for editing, among them Behandeltermijn, Geldig vanaf, Geldig tot, Verlenging toegestaan and Verlengingstermijn
 
-#### Scenario: Processing deadline format validation
+#### Scenario: Processing deadline format validation on the General tab
 - GIVEN the admin enters "abc" in the processing deadline field
 - WHEN they try to save
 - THEN the system MUST display a validation error indicating the deadline must be a valid duration
@@ -534,7 +534,7 @@ The Decisions tab SHALL allow managing decision type definitions per case type. 
 The admin settings MUST enforce validation rules on case type configuration, with validation logic implemented in `src/utils/caseTypeValidation.js`.
 
 
-#### Scenario: Processing deadline format validation
+#### Scenario: Processing deadline is stored as an ISO 8601 duration
 - GIVEN the admin enters a processing deadline
 - THEN the system MUST validate it as a valid ISO 8601 duration (e.g., "P56D", "P8W", "P2M")
 - AND if using a simplified input (number + unit), the system MUST convert to ISO 8601 on save
@@ -1003,7 +1003,7 @@ promise holds on the registry.
 - **WHEN** integriq resolves the Berichtenbox row
 - **THEN** the row SHALL read Simulated, not Configured
 
-#### Scenario: BRP reads Not configured and names the key that wakes it
+#### Scenario: The declared BRP row reads not configured and names the key that wakes it
 @e2e tests/e2e/integrations-page.spec.ts
 
 - **GIVEN** the declaration integriq synced

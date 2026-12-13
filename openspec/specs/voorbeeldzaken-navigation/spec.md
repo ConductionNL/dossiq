@@ -35,7 +35,7 @@ MUST list only `case-overview-sections` and `case-documents-list` in its overvie
 - AND it MUST show Kern van de nota with its three points
 - AND it MUST NOT show the generic case data, priority, locations, case plan, term and flows cards
 
-#### Scenario: Other case types unchanged
+#### Scenario: Other case types keep the generic Overview cards
 - GIVEN a case type that declares no overview cards
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST show the generic cards as before
@@ -102,7 +102,7 @@ reader sees only the documents that tab shows them.
 - WHEN the user presses Add document in the Documenten card
 - THEN the Files tab MUST open
 
-#### Scenario: Other case types unchanged
+#### Scenario: Other case types show no Documenten card
 - GIVEN a case type that does not list `case-documents-list`
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST NOT show the Documenten card
@@ -133,7 +133,7 @@ enabled before decidiq (workspace-demo's ministry order).
 - THEN the endpoint MUST answer `routed: false` with no steps and the card MUST say the case is not on a sign-off route
 - AND the voorbeeldzaken example set MUST install without the route on an instance without decidiq
 
-#### Scenario: Other case types unchanged
+#### Scenario: Other case types show no Parafen card
 - GIVEN a case type that does not list `case-approval-route`
 - WHEN a user opens a case of that type
 - THEN its Overview tab MUST NOT show the Parafen card
