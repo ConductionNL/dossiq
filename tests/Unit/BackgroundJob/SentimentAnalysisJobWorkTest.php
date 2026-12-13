@@ -87,6 +87,13 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 	private bool $hasObjectService = true;
 
 	/**
+	 * The stored sentiment_trigger_words setting.
+	 *
+	 * @var string
+	 */
+	private string $triggerWordSetting = '["advocaat", 7]';
+
+	/**
 	 * The contact moment service.
 	 *
 	 * @var ContactMomentService&MockObject
@@ -127,7 +134,7 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturnCallback(fn () => ($this->hasObjectService === true ? $this->register : null));
 		$settings->method('getConfigValue')->willReturnCallback(fn (string $key, string $default = ''): string => ($this->config[$key] ?? $default));
-		$settings->method('getKccConfigValue')->willReturn('["advocaat", 7]');
+		$settings->method('getKccConfigValue')->willReturnCallback(fn (): string => $this->triggerWordSetting);
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturnCallback(fn (): array => $this->apps);
 
@@ -206,6 +213,27 @@ class SentimentAnalysisJobWorkTest extends TestCase {
 			$activities
 		);
 	}//end testUnscoredContactsAreScoredAndEscalationsReachTheCases()
+
+	/**
+	 * A trigger word setting that is no JSON list scores with no trigger words
+	 * instead of stopping the run.
+	 *
+	 * @return void
+	 */
+	public function testAGarbledTriggerWordSettingScoresWithoutTriggerWords(): void {
+		$this->triggerWordSetting = 'advocaat, rechter';
+		$this->logger->expects($this->never())->method('error');
+
+		$this->runJob();
+
+		$sentiments = $this->newSentiments();
+		$this->assertSame(['cm-angry', 'cm-calm'], array_keys($sentiments));
+		$service = new SentimentService();
+		$transcript = 'Ik ben woedend en bel mijn advocaat.';
+		$this->assertSame($service->analyzeSentiment($transcript, [])['triggers'], $sentiments['cm-angry']['triggerWoorden']);
+		$this->assertNotContains('advocaat', $sentiments['cm-angry']['triggerWoorden']);
+		$this->assertContains('advocaat', $service->analyzeSentiment($transcript, ['advocaat'])['triggers'], 'the word is a trigger once configured');
+	}//end testAGarbledTriggerWordSettingScoresWithoutTriggerWords()
 
 	/**
 	 * A failing contact is logged and the run goes on with the next one.
