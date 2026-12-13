@@ -41,8 +41,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service;
 
 use OCA\Dossiq\Kernel\Contracts\CasePlanProjectionServiceInterface;
-use OCA\Dossiq\Service\Support\SearchesObjects;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Case\AppPlanWrite;
 use OCA\OpenRegister\Service\Case\CaseAnchor;
 use OCP\IUserSession;
@@ -62,8 +60,6 @@ use UnexpectedValueException;
  * @spec openspec/specs/retire-cmmn-caseplanstate/spec.md#requirement-req-rcmn-001-case-semantics-are-consumed-from-openregister
  */
 class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * OpenRegister's case layer, resolved by name.
@@ -136,18 +132,29 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	private readonly CaseModelSearchHits $hits;
 
 	/**
+	 * The case-type read shared with the other readers of this request.
+	 *
+	 * @var StoredCaseTypeReader
+	 */
+	private readonly StoredCaseTypeReader $caseTypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SettingsService   $settingsService Bridge to OpenRegister and config.
-	 * @param LoggerInterface   $logger          Logger.
-	 * @param IUserSession|null $userSession     Who is signed in; nobody means a background
-	 *                                           run, which reads as the system.
+	 * @param SettingsService           $settingsService Bridge to OpenRegister and config.
+	 * @param LoggerInterface           $logger          Logger.
+	 * @param IUserSession|null         $userSession     Who is signed in; nobody means a background
+	 *                                                   run, which reads as the system.
+	 * @param StoredCaseTypeReader|null $caseTypes       The request's shared case-type read; one of
+	 *                                                   its own when none is given.
 	 */
 	public function __construct(
 		private readonly SettingsService $settingsService,
 		private readonly LoggerInterface $logger,
-		private readonly ?IUserSession $userSession = null,
+		?IUserSession $userSession = null,
+		?StoredCaseTypeReader $caseTypes = null,
 	) {
+		$this->caseTypes = ($caseTypes ?? new StoredCaseTypeReader(settingsService: $settingsService, userSession: $userSession));
 		$this->sentries = new SentryConverter();
 		$this->converter = new CaseModelConverter(sentries: $this->sentries);
 		$this->hits = new CaseModelSearchHits();
@@ -332,31 +339,23 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 	}//end configuredId()
 
 	/**
-	 * Read one caseType object.
+	 * Read one caseType object: its stored values, through the request's shared read.
+	 *
+	 * The projection needs only `handlingModel` and the id, both plain stored
+	 * values, so the stored read the slug resolver makes serves it too. The
+	 * id the case names is kept when the stored values carry none.
 	 *
 	 * @param string $caseTypeId The caseType uuid.
 	 *
 	 * @return array<string, mixed>|null The caseType, or null when it cannot be read.
 	 */
 	private function findCaseType(string $caseTypeId): ?array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = $this->settingsService->getConfigValue(key: 'register');
-		$schema = $this->settingsService->getConfigValue(key: 'case_type_schema');
-		if ($objectService === null || $caseTypeId === '' || $register === '' || $schema === '') {
+		if ($caseTypeId === '') {
 			return null;
 		}
 
 		try {
-			$caseType = $this->asSystemWithoutUser(
-				objectService: $objectService,
-				userSession: $this->userSession,
-				operation: fn (): mixed => $objectService->find(
-					$caseTypeId,
-					new ObjectFindOptions(register: $register, schema: $schema),
-					_rbac: false,
-					_multitenancy: false
-				),
-			);
+			$caseType = $this->caseTypes->read(caseTypeId: $caseTypeId);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'CasePlanProjectionService: caseType lookup failed',
@@ -365,7 +364,11 @@ class CasePlanProjectionService implements CasePlanProjectionServiceInterface {
 			return null;
 		}
 
-		return $this->hits->firstAsArray(value: [$caseType]);
+		if ($caseType === null) {
+			return null;
+		}
+
+		return $caseType + ['id' => $caseTypeId];
 	}//end findCaseType()
 
 	/**
