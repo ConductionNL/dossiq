@@ -137,20 +137,22 @@ class AssessedDocumentsTest extends TestCase {
 	/**
 	 * The service under test, over the seeded register.
 	 *
+	 * @param array<string, string> $overrides Config values that replace the defaults.
+	 *
 	 * @return AssessedDocuments
 	 */
-	private function service(): AssessedDocuments {
+	private function service(array $overrides = []): AssessedDocuments {
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getObjectService')->willReturn($this->store);
 		$settings->method('getConfigValue')->willReturnCallback(
-			static fn (string $key, string $default = ''): string => ([
+			static fn (string $key, string $default = ''): string => (array_merge([
 				'register' => 'dossiq',
 				'document_schema' => 'document',
 				'woo_assessment_schema' => 'assessment',
 				'woo_exclusion_schema' => 'exclusion',
 				'dossier_informatieobject_schema' => 'informatieobject',
 				'dossier_zaakinformatieobject_schema' => 'zaakinformatieobject',
-			][$key] ?? $default)
+			], $overrides)[$key] ?? $default)
 		);
 
 		$assessments = new DocumentAssessments(
@@ -254,4 +256,17 @@ class AssessedDocumentsTest extends TestCase {
 	public function testACaseWithoutDocumentsAnswersAnEmptyList(): void {
 		$this->assertSame(['count' => 0, 'outstanding' => 0, 'documents' => []], $this->service()->forCase(caseId: 'case-none'));
 	}//end testACaseWithoutDocumentsAnswersAnEmptyList()
+
+	/**
+	 * Without a configured assessment schema no assessment is read, so none is answered.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAssessmentSchemaNoAssessmentIsAnswered(): void {
+		// OpenRegister cannot resolve an empty schema slug: a read there would throw.
+		$this->store->missingSchemas = [''];
+		$answer = $this->service(overrides: ['woo_assessment_schema' => ''])->forCase(caseId: 'case-1');
+
+		$this->assertSame([], array_filter(array_column($answer['documents'], 'assessment')));
+	}//end testWithoutAnAssessmentSchemaNoAssessmentIsAnswered()
 }//end class
