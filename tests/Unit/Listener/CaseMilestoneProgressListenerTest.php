@@ -21,6 +21,7 @@ use OCA\Dossiq\Service\CaseFieldWriter;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,6 +32,43 @@ class CaseMilestoneProgressListenerTest extends TestCase {
 	 * @var CaseFieldWriter&MockObject
 	 */
 	private CaseFieldWriter&MockObject $writer;
+
+	/**
+	 * With OpenRegister's ReadOnlyStamp present, the line is written inside a
+	 * stamp that lifts the readOnly check for milestoneProgress on this case only.
+	 *
+	 * Runs in its own process: it defines a stand-in for the stamp, which no
+	 * other test may see.
+	 *
+	 * @return void
+	 */
+	#[RunInSeparateProcess]
+	public function testTheLineIsWrittenInsideAReadOnlyStampForThisCaseAndField(): void {
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Service\\ReadOnlyStamp'), message: 'this process must start without it');
+		eval(
+			'namespace OCA\\OpenRegister\\Service;'
+			. 'final class ReadOnlyStamp {'
+			. 'public static array $frames = [];'
+			. 'public static array $seen = [];'
+			. 'public static function run(string $uuid, array $properties, callable $operation) {'
+			. 'self::$frames[] = [$uuid, $properties];'
+			. 'try { return $operation(); } finally { array_pop(self::$frames); } }'
+			. 'public static function active(): array { return self::$frames; } }'
+		);
+
+		$this->milestones->method('getCaseProgressForCase')->willReturn(['milestones' => [], 'reached' => 0, 'total' => 3]);
+		$inside = null;
+		$this->writer->expects($this->once())->method('write')->willReturnCallback(
+			static function () use (&$inside): void {
+				$inside = \OCA\OpenRegister\Service\ReadOnlyStamp::active();
+			}
+		);
+
+		$this->listener()->handle(event: new ObjectCreatedEvent($this->record()));
+
+		$this->assertSame(expected: [['case-1', ['milestoneProgress']]], actual: $inside, message: 'written inside one stamp for this case and field');
+		$this->assertSame(expected: [], actual: \OCA\OpenRegister\Service\ReadOnlyStamp::active(), message: 'the stamp ends with the write');
+	}//end testTheLineIsWrittenInsideAReadOnlyStampForThisCaseAndField()
 
 	/**
 	 * @var MilestoneServiceInterface&MockObject
