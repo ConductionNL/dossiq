@@ -75,6 +75,38 @@ class MigrateAiOversightToHermiqTest extends TestCase {
 	}//end testEntriesAreReadFromTheEntriesKey()
 
 	/**
+	 * A full page is followed by the next one, read from where it ended, and
+	 * every page's decisions are counted.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageIsFollowedByTheNextOne(): void {
+		$full = array_fill(0, 200, ['userAction' => 'accepted', 'caseId' => 'c-1']);
+		$offsets = [];
+		$audit = $this->createMock(AiAuditLog::class);
+		$audit->method('list')->willReturnCallback(
+			static function (array $filters, int $limit, int $offset) use ($full, &$offsets): array {
+				$offsets[] = $offset;
+				$entries = match ($offset) {
+					0 => $full,
+					200 => [['userAction' => 'accepted', 'caseId' => 'c-2']],
+					default => [],
+				};
+
+				return ['entries' => $entries, 'total' => null, 'limit' => $limit, 'offset' => $offset];
+			}
+		);
+		$oversight = $this->createMock(AiOversightDelegationService::class);
+		$oversight->method('delegate')->willReturn(true);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with($this->stringContains('201 decision(s) sent'));
+
+		(new MigrateAiOversightToHermiq($audit, $oversight))->run($output);
+
+		$this->assertSame([0, 200], $offsets);
+	}//end testAFullPageIsFollowedByTheNextOne()
+
+	/**
 	 * An empty log says so rather than claiming a migration happened.
 	 *
 	 * @return void
