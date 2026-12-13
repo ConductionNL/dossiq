@@ -27,10 +27,12 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo\Registrar;
 use OCA\Dossiq\AppInfo\Registrar\BootRegistrar;
 use OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar;
 use OCA\Dossiq\Search\CaseSearchProvider;
+use OCA\Dossiq\Service\Map\MapLayerHosts;
 use OCA\Dossiq\SetupCheck\ApiConsumerUserCheck;
 use OCA\Dossiq\SetupCheck\BackgroundServiceAccountCheck;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\Security\IContentSecurityPolicyManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -67,8 +69,9 @@ class PlatformHookRegistrarTest extends TestCase {
 	}//end testSetupChecksAndSearchProviderAreRegistered()
 
 	/**
-	 * Boot subscribes the objection listeners and asks for the CSP manager,
-	 * and a missing CSP manager does not fail the boot.
+	 * Boot subscribes the objection listeners and the map policy, and reads
+	 * neither the CSP manager nor the map layer hosts: a request that builds no
+	 * page must not pay for them.
 	 *
 	 * @return void
 	 */
@@ -89,9 +92,12 @@ class PlatformHookRegistrarTest extends TestCase {
 		$proxyLoaded = class_exists('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription');
 		$dispatcher  = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->expects($this->exactly(count: ($proxyLoaded === true ? 0 : 4)))->method('addServiceListener');
+		$dispatcher->expects($this->once())->method('addListener')
+			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
 
 		(new BootRegistrar())->boot(dispatcher: $dispatcher, server: $server);
 
-		$this->assertContains(needle: IContentSecurityPolicyManager::class, haystack: $asked);
+		$this->assertNotContains(needle: IContentSecurityPolicyManager::class, haystack: $asked);
+		$this->assertNotContains(needle: MapLayerHosts::class, haystack: $asked);
 	}//end testBootRunsTheObjectionAndMapRegistrars()
 }//end class
