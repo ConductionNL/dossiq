@@ -344,6 +344,12 @@ deleting a case stays with administrators.
 - **WHEN** bea reads it
 - **THEN** the read SHALL be allowed
 
+#### Scenario: The assignee handles the case
+- **GIVEN** a case assigned to `bea`
+- **WHEN** bea, or an administrator, reads the case and acts on it
+- **THEN** OpenRegister SHALL allow both `read` and `handle`
+- **AND** `handle` SHALL name only the assignee and administrators (`register.d/99-case-handle-and-posture.json`), never a handling team or the case's group
+
 ### Requirement: The dossiq register is closed to anybody outside its staff group (REQ-ACC-11)
 
 The dossiq register SHALL declare a register level `authorization` block that
