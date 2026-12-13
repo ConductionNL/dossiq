@@ -80,6 +80,17 @@ final class LinkableObjectTypesTest extends TestCase {
 	}
 
 	/**
+	 * With no register configured, no register is read and nothing is left out.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRegisterLeavesNothingOut(): void {
+		$types = new LinkableObjectTypes($this->settings(register: '', own: ['1'], schemas: [self::schema(id: 1, title: 'Case', slug: 'case')]));
+
+		$this->assertSame([['value' => 'Case', 'label' => 'Case']], $types->list());
+	}
+
+	/**
 	 * Without OpenRegister the read fails, so the caller answers 503.
 	 *
 	 * @return void
