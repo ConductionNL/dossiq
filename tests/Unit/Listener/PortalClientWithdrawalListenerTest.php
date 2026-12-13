@@ -117,6 +117,41 @@ class PortalClientWithdrawalListenerTest extends TestCase {
 	}//end testTheWithdrawalReachesTheRecorder()
 
 	/**
+	 * An event that carries only the case and status (no reason, no moment)
+	 * still reaches the recorder, with those two left empty.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawalWithoutReasonOrMomentReachesTheRecorder(): void {
+		$this->acts->expects($this->once())
+			->method('recordWithdrawal')
+			->with('case-2', 'status-withdrawn', '', '')
+			->willReturn(true);
+
+		$this->listener()->handle(
+			new class extends Event {
+				/**
+				 * The case.
+				 *
+				 * @return string
+				 */
+				public function getCaseId(): string {
+					return 'case-2';
+				}
+
+				/**
+				 * The status.
+				 *
+				 * @return string
+				 */
+				public function getStatus(): string {
+					return 'status-withdrawn';
+				}
+			}
+		);
+	}//end testAWithdrawalWithoutReasonOrMomentReachesTheRecorder()
+
+	/**
 	 * An event of another shape is left alone.
 	 *
 	 * @return void
