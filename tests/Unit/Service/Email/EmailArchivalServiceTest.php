@@ -257,6 +257,32 @@ class EmailArchivalServiceTest extends TestCase {
 	}//end testMarkFailedIsFalseWhenNothingCanBeUpdated()
 
 	/**
+	 * When OpenRegister goes away after the record was read, marking the
+	 * failure is false, nothing is saved and no failed write is logged.
+	 *
+	 * @return void
+	 */
+	public function testMarkFailedIsFalseWhenTheStoreGoesAwayBeforeTheWrite(): void {
+		$store = $this->store([['archivalId' => 'a-1', 'pdfAttempts' => 1]]);
+		$reads = 0;
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturnCallback(
+			static function () use ($store, &$reads): ?object {
+				$reads++;
+				return ($reads <= 2) ? $store : null;
+			}
+		);
+		$settings->method('getConfigValue')->willReturnCallback(fn (string $key) => (['register' => '5', 'case_document_schema' => '7'][$key] ?? ''));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$service = new EmailArchivalService($settings, $logger, $this->createMock(CorrespondentWriter::class), $this->createMock(InboundMessageDocument::class));
+
+		$this->assertFalse($service->markFailed('a-1', 'e'));
+		$this->assertSame(3, $reads);
+		$this->assertSame([], $store->saved);
+	}//end testMarkFailedIsFalseWhenTheStoreGoesAwayBeforeTheWrite()
+
+	/**
 	 * Failed archivals are searched by status and limit, and rows tried three times are left out.
 	 *
 	 * @return void
