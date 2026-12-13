@@ -99,6 +99,30 @@ final class NewCaseTermBindingTest extends TestCase {
 	}//end testTheTermStartsAtReceiptAndTheOtherClocksFollow()
 
 	/**
+	 * Without the case terms service only the statutory term binds, and
+	 * nothing is warned about the clocks that are not there.
+	 *
+	 * @return void
+	 */
+	public function testWithoutCaseTermsOnlyTheStatutoryTermBinds(): void {
+		$day = new DateTimeImmutable('2026-11-02');
+		$terms = $this->createMock(originalClassName: TermServiceInterface::class);
+		$terms->expects($this->once())->method('createTermijnInstance')
+			->with('case-1', 'omgevingsvergunning', $day, ['definition' => ['id' => 'def-1']])
+			->willReturn(['id' => 'inst-1']);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->never())->method('error');
+
+		$binding = new NewCaseTermBinding(termService: $terms, logger: $logger, intake: $this->intake(day: $day));
+		$binding->bind(
+			identity: $this->identity(),
+			payload: ['plannedStartDate' => '2026-12-01'],
+			resolved: ['statutory' => ['definition' => ['id' => 'def-1']], 'planned' => ['id' => 'planned-1']]
+		);
+	}//end testWithoutCaseTermsOnlyTheStatutoryTermBinds()
+
+	/**
 	 * A case type without a definition is warned about, and its other clocks still bind.
 	 *
 	 * @return void
