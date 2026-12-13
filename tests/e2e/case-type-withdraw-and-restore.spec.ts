@@ -64,7 +64,16 @@ async function rowAct(page: Page, title: string, act: RegExp): Promise<void> {
 	const row = page.getByTestId('cn-object-row').filter({ hasText: title })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	await row.getByRole('button', { name: /^(Actions for|Acties voor)/ }).click()
+	// Wait for the server's answer before reading the notice: on a cold
+	// instance the first retire/restore took longer than the notice's own
+	// 30 s wait, and the run read an absent toast as a broken Withdraw.
+	const answered = page.waitForResponse(
+		(response) => response.request().method() === 'POST' && /\/api\/starter\/case-types\/[^/]+\/(retire|restore)$/.test(new URL(response.url()).pathname),
+		{ timeout: 120_000 },
+	)
 	await page.getByRole('menuitem', { name: act }).click()
+	const response = await answered
+	expect(response.status(), `${title}: the server took the act (${await response.text()})`).toBe(200)
 }
 
 /**

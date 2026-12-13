@@ -13,9 +13,12 @@
  *
  * Wording: CT-01e asks for "number of statuses"; the list draws the Steps
  * column, the status names in order, so the count is read off the names. The
- * number of result types is not a column on board DqCaseTypes (the board
- * shows the Lead time, the steps and the validity per row), so the scenario
- * was amended to the board.
+ * list is drawn as board DqCaseTypes draws it (src/menu-layout.simple.json):
+ * the title under "Case type", the processing deadline under "Lead time" in
+ * weeks, a Status pill on every row (Published green, Draft amber) and a
+ * Version column where the validity used to be. Neither the number of result
+ * types nor the validity window is a column on the board, so the scenario was
+ * amended to the board.
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -157,14 +160,14 @@ test.describe('One row of the Case types list', () => {
 		}
 
 		const expected = [
-			{ type: permit, status: /^(Published|Gepubliceerd)$/i, deadline: /56/, steps: ['Ontvangen', 'In behandeling', 'Besluitvorming', 'Afgehandeld'] },
-			{ type: grant, status: /^(Published|Gepubliceerd)$/i, deadline: /8/, steps: ['Ontvangen', 'Beoordeling', 'Afgehandeld'] },
-			{ type: complaint, status: /^(Published|Gepubliceerd)$/i, deadline: /6/, steps: ['Ontvangen', 'Afgehandeld'] },
-			{ type: objection, status: /^(Draft|Concept)$/i, deadline: /12/, steps: ['Ontvangen', 'Hoorzitting', 'Afgehandeld'] },
+			{ type: permit, status: /^(Published|Gepubliceerd)$/i, deadline: /^8\s*(weeks|weken)$/i, steps: ['Ontvangen', 'In behandeling', 'Besluitvorming', 'Afgehandeld'] },
+			{ type: grant, status: /^(Published|Gepubliceerd)$/i, deadline: /^8\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Beoordeling', 'Afgehandeld'] },
+			{ type: complaint, status: /^(Published|Gepubliceerd)$/i, deadline: /^6\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Afgehandeld'] },
+			{ type: objection, status: /^(Draft|Concept)$/i, deadline: /^12\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Hoorzitting', 'Afgehandeld'] },
 		]
 		for (const want of expected) {
 			const row = rowOf(want.type.title)
-			expect(await cellUnder(page, row, /^(Title|Titel|Name|Naam)$/i)).toContain(want.type.title)
+			expect(await cellUnder(page, row, /^(Case type|Zaaktype|Title|Titel)$/i)).toContain(want.type.title)
 			expect(await cellUnder(page, row, /^Status$/i), `${want.type.title} reads its status`).toMatch(want.status)
 			expect(await cellUnder(page, row, /^(Processing deadline|Lead time|Doorlooptijd|Behandeltermijn)/i)).toMatch(want.deadline)
 			// The steps cell names every status, in order, and no other.
@@ -179,8 +182,6 @@ test.describe('One row of the Case types list', () => {
 				from = at
 			}
 			expect(steps.split(/\s*[,·\n]\s*/).filter((part) => part.trim() !== '')).toHaveLength(want.steps.length)
-			expect(await cellUnder(page, row, /^(Valid from|Geldig vanaf)$/i)).toMatch(/Jan 1|1 jan/i)
-			expect(await cellUnder(page, row, /^(Valid until|Geldig tot)/i)).toMatch(/Dec 31|31 dec/i)
 		}
 
 		// The default case type carries the star; the others do not.
@@ -190,12 +191,13 @@ test.describe('One row of the Case types list', () => {
 			await expect(rowOf(other.title).getByTestId('cn-row-indicator-default')).toHaveCount(0)
 		}
 
-		// The draft is set apart by a pill the published rows do not carry.
-		// A published row reads its status as plain words, without the badge.
+		// Every row carries its status as a pill; the draft's is the warning
+		// colour, which no published row carries.
 		const pill = (row: Locator): Locator => row.locator('.cn-status-badge')
-		await expect(pill(rowOf(objection.title)).filter({ hasText: /^\s*(Draft|Concept)\s*$/i })).toBeVisible()
+		await expect(pill(rowOf(objection.title)).filter({ hasText: /^\s*(Draft|Concept)\s*$/i })).toHaveClass(/cn-status-badge--warning/)
 		for (const published of [permit, grant, complaint]) {
-			await expect(pill(rowOf(published.title)).filter({ hasText: /(Draft|Concept|Published|Gepubliceerd)/i })).toHaveCount(0)
+			await expect(pill(rowOf(published.title)).filter({ hasText: /^\s*(Published|Gepubliceerd)\s*$/i })).toBeVisible()
+			await expect(pill(rowOf(published.title)).and(page.locator('.cn-status-badge--warning'))).toHaveCount(0)
 		}
 	})
 })
