@@ -29,6 +29,7 @@ use OCA\Dossiq\Repair\CaseFlowSeedDataRepairStep;
 use OCA\Dossiq\Repair\CaseFlowSeedIndex;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Transitions\StatusTypeLookup;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -540,4 +541,81 @@ class CaseFlowSeedDataRepairStepTest extends TestCase {
 
 		$step->run($output);
 	}//end testAvailableOpenRegisterWithNoObjectServiceStillSkips()
+
+	/**
+	 * The shipped seed with its case type reshaped by $edit, as file_get_contents answers it.
+	 *
+	 * @param callable $edit Receives the first case type and returns it changed.
+	 *
+	 * @return string The seed JSON.
+	 */
+	private function seedWith(callable $edit): string {
+		$seed = json_decode((string)\file_get_contents(__DIR__ . '/../../../lib/Settings/case_flow_seed_data.json'), true);
+		$seed['caseTypes'][0] = $edit($seed['caseTypes'][0]);
+
+		return (string)json_encode($seed);
+	}//end seedWith()
+
+	/**
+	 * A seed file that cannot be read stops the run before anything is written.
+	 */
+	public function testAnUnreadableSeedFileWritesNothing(): void {
+		$step = $this->step($this->store());
+
+		$warnings = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(static function (string $m) use (&$warnings): void {
+			$warnings[] = $m;
+		});
+		$output->expects($this->never())->method('info');
+
+		FunctionShadow::with('is_readable', static fn (): bool => false, static fn () => $step->run($output));
+
+		$this->assertSame([], $this->saved);
+		$this->assertStringContainsString('seed file not found', implode("\n", $warnings));
+	}//end testAnUnreadableSeedFileWritesNothing()
+
+	/**
+	 * A seed case type without a slug is looked up by its title instead.
+	 */
+	public function testASeedCaseTypeWithoutASlugIsFoundByItsTitle(): void {
+		$step = $this->step($this->store(), caseType: ['id' => 'ct-by-title']);
+		$seed = $this->seedWith(static function (array $caseType): array {
+			unset($caseType['slug']);
+			return $caseType;
+		});
+
+		FunctionShadow::with(
+			'file_get_contents',
+			static fn (): string => $seed,
+			fn () => $step->run($this->createMock(IOutput::class))
+		);
+
+		$this->assertSame([], $this->savedTo('case_type_schema'), 'the title lookup found it, so it is not created again');
+		$statuses = $this->savedTo('status_type_schema');
+		$this->assertNotSame([], $statuses);
+		$this->assertSame('ct-by-title', (string)$statuses[0]['caseType']);
+	}//end testASeedCaseTypeWithoutASlugIsFoundByItsTitle()
+
+	/**
+	 * A seed status that is not an object is skipped; the others are still written.
+	 */
+	public function testANonObjectSeedStatusIsSkipped(): void {
+		$step = $this->step($this->store());
+		$names = [];
+		$seed = $this->seedWith(static function (array $caseType) use (&$names): array {
+			$names = array_map(static fn (array $s): string => (string)$s['name'], $caseType['statusTypes']);
+			array_unshift($caseType['statusTypes'], 'not-a-status');
+			return $caseType;
+		});
+
+		FunctionShadow::with(
+			'file_get_contents',
+			static fn (): string => $seed,
+			fn () => $step->run($this->createMock(IOutput::class))
+		);
+
+		$written = array_map(static fn (array $s): string => (string)$s['name'], $this->savedTo('status_type_schema'));
+		$this->assertSame($names, $written);
+	}//end testANonObjectSeedStatusIsSkipped()
 }//end class
