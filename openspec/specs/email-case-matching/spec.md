@@ -187,7 +187,7 @@ message the poller cannot place SHALL be counted in the run's log.
 **Feature tier**: V1
 
 #### Scenario: A reply carrying a case tag reaches its case
-@e2e exclude Background poller over IMAP; covered by tests/Unit/BackgroundJob/InboundEmailJobTest.php.
+@e2e exclude Background poller over IMAP; the tag is read by tests/Unit/Service/Email/SubjectTagTest.php and the sweep pinned by tests/Unit/BackgroundJob/InboundEmailJobSweepGoldenTest.php.
 
 - **GIVEN** a mail whose subject reads `Re: [ZAAK-2026-000142] uw aanvraag`
 - **WHEN** the poller reads it

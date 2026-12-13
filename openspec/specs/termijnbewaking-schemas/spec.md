@@ -425,7 +425,6 @@ log the fall back. Phase terms, remedies and information requests keep the
 counting their declarations name.
 
 #### Scenario: A ten working day internal target spans a holiday
-@e2e exclude a calendar count with no screen; covered by tests/Unit/Service/CaseTermsServiceTest.php
 
 - **GIVEN** an administered calendar that works Monday to Friday and closes on Monday 2026-12-28
 - **AND** a case type whose `internalTargetDays` is 10
