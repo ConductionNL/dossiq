@@ -84,7 +84,9 @@ export const CASE_PANELS = {
 	},
 	conversations: {
 		tab: /^Contact\b/,
-		section: 'cn-section-case-conversations',
+		// The simple layout draws it as a card in the Contact tab's widget
+		// stack, the full layout as a section.
+		section: ['cn-section-case-conversations', 'cn-tabs-widget-stack-case-conversations-card'],
 	},
 	customerRecord: {
 		tab: /^Contact\b/,
