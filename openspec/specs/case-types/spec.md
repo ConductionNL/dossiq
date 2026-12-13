@@ -236,7 +236,7 @@ the shipped product).
 - GIVEN a published case type "Klacht behandeling" with 3 active cases
 - WHEN the admin chooses Withdraw on the case type
 - THEN the case type MUST no longer appear under New case
-- AND the system MUST say: "Withdrawn. The case type no longer appears under New case; its running cases stay readable and can be finished."
+- AND the system MUST say: "Klacht behandeling is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished."
 - AND existing cases MUST NOT be affected
 - AND Restore on the withdrawn case type MUST bring it back under New case
 

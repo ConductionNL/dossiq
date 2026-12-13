@@ -236,4 +236,25 @@ test.describe('A status is edited in a dialog from its row', () => {
 		const after = await showObject(api, 'statusType', seeded.older)
 		expect(after.colour ?? null).toBeNull()
 	})
+
+	// @e2e case-types::ct-04c-edit-a-status-type
+	test('the public label is edited in the dialog and the stored status reads it after a reload', async ({ page }) => {
+		const list = await openStatusesCard(page)
+		const dialog = await editRow(page, list, 'Ontvangen')
+		const label = field(dialog, 'publicLabel').getByRole('textbox')
+		await label.fill(`${RUN_PREFIX} Uw zaak is in behandeling genomen`)
+		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+		// Read back after a fresh load. Not from the API: `publicLabel` is
+		// translatable and the dialog writes the reader's language only, so a
+		// read in the source language keeps the old label by design. Opened
+		// again, the dialog reads the new label, and the status kept its own
+		// name and order: only the label changed.
+		await page.reload()
+		const again = await editRow(page, await openStatusesCard(page), 'Ontvangen')
+		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Uw zaak is in behandeling genomen`)
+		await expect(field(again, 'name').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Ontvangen`)
+		await expect(field(again, 'order').locator('input').first()).toHaveValue('1')
+	})
 })
