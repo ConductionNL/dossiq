@@ -548,6 +548,23 @@ class FilinqTemplateEngineAdapterTest extends TestCase {
 	}//end testAFilinqThatCannotSayFallsBackToTheTemplatesOwnVersion()
 
 	/**
+	 * An effective date that is no calendar day is not asked about: the
+	 * template's own version is reported and filinq is never queried.
+	 *
+	 * @return void
+	 */
+	public function testAnImpossibleEffectiveDateIsNotAskedAbout(): void {
+		$templates = $this->templateDouble(['@self' => ['version' => '0.0.9']]);
+		$versions = $this->versionChainDouble(answer: 2);
+		$this->bindFilinq(documents: null, templates: $templates, versions: $versions);
+
+		$version = $this->adapter()->resolveVersion('tpl-abc', '2026-02-30');
+
+		$this->assertSame(expected: [], actual: $versions->asked);
+		$this->assertSame(expected: '0.0.9', actual: $version['version']);
+	}//end testAnImpossibleEffectiveDateIsNotAskedAbout()
+
+	/**
 	 * Without a chain, the template's own OpenRegister version is read.
 	 *
 	 * 🔴 THE BUG THIS PINS. The adapter read `$template['version']`, which
