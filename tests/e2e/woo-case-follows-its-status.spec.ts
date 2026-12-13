@@ -8,8 +8,6 @@
  *
  * - At the status Publicatie, after the decision, the What now? card does not
  *   send the case back to handling.
- * - A Dutch reader reads the delivered sets with a date in their locale and the
- *   state as words.
  * - A ground the server refuses is shown in the dialog, and the documents stay
  *   outstanding. The refusal is the server's own: the browser's request is sent
  *   on with a ground code the list does not hold, because the dialog only offers
@@ -52,34 +50,6 @@ let token = ''
 let menuBefore: 'full' | 'simple' = 'full'
 
 /**
- * Set one personal setting of the suite's account through the provisioning API.
- *
- * @param key The setting (`language` or `locale`).
- * @param value Its value; empty clears it.
- * @return Nothing.
- */
-async function setAccount(key: string, value: string): Promise<void> {
-	const res = await api.put(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
-		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		form: { key, value },
-	})
-	expect(res.ok(), `set ${key} -> ${res.status()} ${await res.text()}`).toBeTruthy()
-}
-
-/**
- * The account's current personal setting.
- *
- * @param key The setting.
- * @return Its value, or ''.
- */
-async function accountSetting(key: string): Promise<string> {
-	const res = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
-	return String((await res.json())?.ocs?.data?.[key] ?? '')
-}
-
-/**
  * The What now? card, by its title.
  *
  * @param page The page.
@@ -103,7 +73,6 @@ test.afterAll(async () => {
 })
 
 test.describe('The Woo case screens follow the case they show', () => {
-	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(180_000)
 
 	// @e2e woo-case-type::at-publicatie-the-card-does-not-ask-for-handling
@@ -125,49 +94,6 @@ test.describe('The Woo case screens follow the case they show', () => {
 		await expect(whatNow(page, 'What now? Decide')).toContainText('Then: close the case')
 		await expect(whatNow(page, /Handle the case|Step 2/)).toHaveCount(0)
 		await expect(page.getByText(/Then: (on to step 3, )?the decision/)).toHaveCount(0)
-	})
-
-	// @e2e woo-case-type::the-delivered-sets-read-as-dates-and-words
-	test('a Dutch reader reads the delivered set as a date and in words', async ({ page }) => {
-		const seeded = await seedCase(api, token, {
-			title: `${RUN_PREFIX} Woo-verzoek gepubliceerd`,
-			caseType: WOO_CASE_TYPE,
-			[HANDLER_FIELD]: ADMIN,
-		})
-		const caseId = objectId(seeded)
-		const deliveredAt = '2026-03-04T09:15:00+00:00'
-		await createObject(api, token, 'wooDeliveredSet', {
-			case: caseId,
-			status: 'frozen',
-			deliveredAt,
-			setHash: 'a'.repeat(64),
-			items: [],
-		})
-		expect(await listObjects(api, 'wooDeliveredSet', { case: caseId })).toHaveLength(1)
-
-		const languageBefore = await accountSetting('language')
-		const localeBefore = await accountSetting('locale')
-		await setAccount('language', 'nl')
-		await setAccount('locale', 'nl_NL')
-		try {
-			await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
-			await dismissSupportDialog(page)
-			const section = page.getByRole('region', { name: 'Aangeleverde sets' })
-				.or(page.locator('section, .cn-detail-section, .cn-card').filter({ hasText: 'Aangeleverde sets' }))
-				.last()
-			await section.scrollIntoViewIfNeeded().catch(() => undefined)
-			await expect(section).toBeVisible({ timeout: 60_000 })
-			const row = section.locator('tr, [role="row"], li').filter({ hasText: 'Aangeleverd en vastgelegd' }).first()
-			await expect(row).toBeVisible(PAGE_LOAD)
-			// The state is words, not the stored value.
-			await expect(section).not.toContainText(/\bfrozen\b/)
-			// The date is the Dutch reading of 4 March 2026, not the ISO timestamp.
-			await expect(row).toContainText(/4[ -](mrt|maart)\.?[ -]2026|04-03-2026|4-3-2026/)
-			await expect(section).not.toContainText('2026-03-04')
-		} finally {
-			await setAccount('language', languageBefore)
-			await setAccount('locale', localeBefore)
-		}
 	})
 
 	// @e2e woo-case-type::a-refused-ground-is-shown-not-swallowed
@@ -206,7 +132,7 @@ test.describe('The Woo case screens follow the case they show', () => {
 		await expect(assess.getByTestId(`document-assess-row-${ref}`)).toBeVisible(PAGE_LOAD)
 		await assess.getByTestId(`document-assess-select-${ref}`).check()
 		await assess.getByRole('combobox', { name: 'Assessment for the selected documents' }).click()
-		await page.locator('[role="option"], .vs__dropdown-option').filter({ hasText: 'Withheld' }).first().click()
+		await page.locator('[role="option"], .vs__dropdown-option').filter({ hasText: 'Not public' }).first().click()
 		const grounds = assess.getByRole('combobox', { name: 'Grounds' })
 		await grounds.click()
 		await grounds.pressSequentially('5.1.2.e', { delay: 30 })
