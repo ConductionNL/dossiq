@@ -466,6 +466,53 @@ test.describe('Case type statuses editor', () => {
 			.toEqual(['1 Ontvangen', '3 Intake'])
 	})
 
+	// @e2e case-types::ct-04c-edit-a-status-type
+	// @e2e case-types::ct-04i-status-type-fields-for-the-applicant
+	test('a status\'s Edit form has a "For the applicant" section; a public label typed there is stored', async ({ page }) => {
+		const { id, title, status } = await seedCaseType('applicant', [
+			{ name: 'Ontvangen', order: 1 },
+			{ name: 'In behandeling', order: 2 },
+			{ name: 'Afgehandeld', order: 3, isFinal: true },
+		])
+		const list = await openStatuses(page, title)
+
+		await rowAction(page, list, 'In behandeling', /^(Edit|Bewerken)$/)
+		const dialog = statusForm(page)
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+
+		// CT-04i: the section, both fields editable, the name as the label's placeholder.
+		await expect(dialog.getByText(/^(For the applicant|Voor de aanvrager)$/).first()).toBeVisible()
+		const label = field(dialog, 'publicLabel').getByRole('textbox')
+		const description = field(dialog, 'publicDescription').getByRole('textbox')
+		await expect(label).toBeEditable()
+		await expect(description).toBeEditable()
+		await expect(label).toHaveValue('')
+		await expect(label).toHaveAttribute('placeholder', `${RUN_PREFIX} In behandeling`)
+
+		// CT-04c: the public label is set and stored; nothing else about the status changes.
+		await label.fill('Uw zaak is in behandeling genomen')
+		await description.fill('Een behandelaar bekijkt uw aanvraag.')
+		await save(dialog)
+		await expect.poll(async () => {
+			const rows = await listObjects(api, 'statusType', { caseType: id, _limit: 100 })
+			const row: any = rows.find((r: any) => objectId(r) === status['In behandeling'])
+			return row === undefined ? null : [row.publicLabel, row.publicDescription, row.name, Number(row.order), row.isFinal === true]
+		}, { timeout: 30_000 }).toEqual([
+			'Uw zaak is in behandeling genomen',
+			'Een behandelaar bekijkt uw aanvraag.',
+			`${RUN_PREFIX} In behandeling`,
+			2,
+			false,
+		])
+		expect((await stored(id)).map((row) => `${row.order} ${row.name}`)).toEqual(['1 Ontvangen', '2 In behandeling', '3 Afgehandeld'])
+
+		// The form reads the stored label back.
+		await rowAction(page, list, 'In behandeling', /^(Edit|Bewerken)$/)
+		const again = statusForm(page)
+		await expect(again).toBeVisible({ timeout: 30_000 })
+		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue('Uw zaak is in behandeling genomen')
+	})
+
 	// @e2e case-types::ct-04g-status-type-order-is-required
 	// @e2e case-types::ct-16b-add-status-type-without-order
 	// @e2e admin-settings::add-a-new-status-type
