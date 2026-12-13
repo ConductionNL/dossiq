@@ -4179,7 +4179,7 @@ it. With the setting off, or without a declaration, the document SHALL be the sh
 
 ### Requirement: The public status page opens without a session (REQ-CM-84)
 
-The citizen's "track your case" page (`/public/status/:token`) SHALL be declared public in dossiq's manifest (`config.mode: "public"` under a `/public/` route), so OpenRegister's AppHost serves it through `dashboard#publicPage` to a visitor with no account; every other dossiq page SHALL keep its login. The page SHALL read the case through an OpenRegister access link (`GET /apps/openregister/api/public/links/{anchor}`), and a case token minted before access links SHALL keep resolving through `GET /apps/openregister/api/public/case-tokens/{token}`. Origin: openregister `public-pages-open-without-a-session` 6.1.
+The citizen's "track your case" page (`/public/status/:token`) SHALL be declared public in dossiq's manifest (`config.mode: "public"` under a `/public/` route), so OpenRegister's AppHost serves it through `dashboard#publicPage` to a visitor with no account; every other dossiq page SHALL keep its login. The page SHALL read the case through an OpenRegister access link (`GET /apps/openregister/api/public/links/{anchor}`), and a case token minted before access links SHALL keep resolving through `GET /apps/openregister/api/public/case-tokens/{token}` where the public group may read the case. A case token is an address, not a grant: it SHALL NOT open a case the public group may not read; such a case is shared through an access link. Origin: openregister `public-pages-open-without-a-session` 6.1.
 
 #### Scenario: A citizen with a link and no account reads the status
 @e2e tests/e2e/public-status-page-without-a-session.spec.ts
@@ -4188,9 +4188,17 @@ The citizen's "track your case" page (`/public/status/:token`) SHALL be declared
 - **THEN** the dossiq page is served, not the login, and it shows the case's public status read through the access link
 
 #### Scenario: An older case token keeps its page
-- **GIVEN** a case token minted before access links
+@e2e exclude No dossiq case can carry a resolvable case token on a stock install: OpenRegister resolves a case token as an address, never as a grant (integration-leaf-foundation, "Resolve a public case token RBAC-respecting"), and dossiq's case schema grants the public group no read, so the token read answers 404 by design. The fallback order is proven by tests/vitest/publicStatusLoadGolden.spec.js.
+- **GIVEN** a case token minted before access links, on a case whose schema lets the public group read it
 - **WHEN** the page is opened with it
 - **THEN** the access link read misses and the case-token read answers the status
+
+#### Scenario: A case token is no grant
+@e2e exclude Same reason as the scenario above: the refusal is OpenRegister's (CaseTokenService::resolve reads with RBAC as the public group) and is proven by CaseTokenServiceTest::testResolveRbacDeniedReturnsNull; dossiq only shows the page's not-found state.
+- **GIVEN** a case token on a case the public group may not read
+- **WHEN** the page is opened with it
+- **THEN** both reads miss and the page says the status is unavailable
+- **AND** the token is not turned into a read of the case
 
 #### Scenario: Other pages keep the login
 @e2e tests/e2e/public-status-page-without-a-session.spec.ts
