@@ -17,6 +17,8 @@
  * - CT-06a: Extension allowed on, Extension period P28D, one extension: the
  *   case's Extend act is offered, moves the planned end date by 28 days, and
  *   a second extension is refused with its reason.
+ * - CT-14g: Extension allowed switched on with no period saves; extending a
+ *   case of it is refused with the case type's reason and moves nothing.
  * - CT-06c: Extension allowed switched off: the case's Extend act is greyed
  *   out with the case type's reason and the end date stays where it was.
  *   Not built: the scenario's first THEN, that the Extension period field is
@@ -255,6 +257,29 @@ test.describe('REQ-CT-06: extension and suspension switched on the case type pag
 		await openMenu(page, caseId)
 		await expect(caseActOption(page, 'extend')).toBeDisabled()
 		await expect(caseActReason(page, 'extend')).toContainText(/already extended as often as its case type allows|al zo vaak verlengd/i)
+	})
+
+	// @e2e case-types::ct-14g-extension-period-checked-where-it-is-used
+	test('extension switched on without a period saves, and extending a case of it is refused where it is used', async ({ page }) => {
+		const { caseTypeId, caseId } = await seedTypeAndCase({ extensionAllowed: false, suspensionAllowed: false })
+
+		// The switch saves on its own: no period is asked for at the save.
+		const card = await openTerms(page, caseTypeId)
+		await flip(page, card, 'extensionAllowed', caseTypeId, true)
+		const stored = await showObject(api, 'caseType', caseTypeId)
+		expect(stored.extensionAllowed).toBe(true)
+		expect(String(stored.extensionPeriod ?? '')).toBe('')
+
+		// Extend is offered, and the server refuses it with the case type's
+		// reason in words; the end date stays where it was.
+		await openMenu(page, caseId)
+		await expect(caseActOption(page, 'extend')).toBeEnabled()
+		await caseActReason(page, 'extend').click()
+		const dialog = page.getByTestId('case-acts-dialog')
+		await dialog.getByTestId('case-act-reason-input').fill(`${RUN_PREFIX} wachten op advies`)
+		await page.getByTestId('case-acts-confirm').click()
+		await expect(page.getByTestId('case-act-error')).toContainText(/This case type states no extension period\.|Dit zaaktype noemt geen verlengingstermijn/, { timeout: 25_000 })
+		expect(String((await showObject(api, 'case', caseId)).plannedEndDate ?? '').slice(0, 10)).toBe(startEnd)
 	})
 
 	// @e2e case-types::ct-06c-disable-extension
