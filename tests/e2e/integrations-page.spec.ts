@@ -866,6 +866,7 @@ test.describe('Integrations', () => {
 		await expect(berichtenbox).not.toContainText(STATUS_LABEL.simulated)
 	})
 
+	// @e2e admin-settings::a-missing-dependency-is-listed
 	test('lists a missing required app', async ({ page }) => {
 		// REQ-ADMIN-021 (dossiq#2452): the Required apps section sits in the
 		// page's footer slot under the connections, through the registry's
@@ -894,7 +895,7 @@ test.describe('Integrations', () => {
 			// footer included, and that screen is what names integriq.
 			await page.goto('/apps/dossiq/settings/integrations?app=dossiq')
 			await dismissSupportDialog(page)
-			const gate = page.getByTestId('cn-dependency-missing')
+			const gate = page.getByTestId(/^cn-(page-)?dependency-missing$/)
 			await expect(gate).toBeVisible({ timeout: 30_000 })
 			await expect(gate).toContainText(/integriq/i)
 			await expect(page.getByTestId('required-apps-section')).toHaveCount(0)
