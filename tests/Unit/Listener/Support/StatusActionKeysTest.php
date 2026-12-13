@@ -103,4 +103,23 @@ class StatusActionKeysTest extends TestCase {
 
 		$this->assertSame(expected: self::BUTTON, actual: $keyed['st-behandeling']);
 	}//end testTheUuidKeyFollowsItsRole()
+
+	/**
+	 * A blank action key names no status, not even one without a role.
+	 *
+	 * A role-less status reads its role as ''; a blank key must not match it
+	 * and put the button on that status.
+	 *
+	 * @return void
+	 */
+	public function testABlankKeyNamesNoStatus(): void {
+		$statuses = [
+			['id' => 'st-roleless', 'name' => 'Afgehandeld', 'order' => 1],
+			...self::STATUSES,
+		];
+
+		$keyed = (new StatusActionKeys())->keyed(actions: [' ' => self::BUTTON, '' => self::BUTTON], statuses: $statuses);
+
+		$this->assertSame(expected: [' ', ''], actual: array_keys(array: $keyed));
+	}//end testABlankKeyNamesNoStatus()
 }//end class
