@@ -28,6 +28,15 @@ describe('the enforcement strategy card (DqVthSettings)', () => {
 		expect(nl['Earlier versions']).toBe('Eerdere versies')
 	})
 
+	it('warns when more than one matrix is active (dossiq#6031)', () => {
+		expect(section).toMatch(/<NcNoteCard v-if="activeMatrixCount > 1" type="warning" data-testid="enforcement-two-active">/)
+		expect(admin).toMatch(/loadActiveMatrixCount\(\) \{[\s\S]*?lhsMatrix'\)[\s\S]*?params: \{ active: true, _limit: 2 \}/)
+		expect(admin).toMatch(/handler\(tab\) \{\s*if \(tab === 'vth'\) \{\s*this\.loadActiveMatrixCount\(\)/)
+		const key = 'More than one enforcement matrix is active, and the recommendation reads only one of them. Earlier versions lists them all: keep only one active.'
+		expect(section).toContain(key)
+		expect(nl[key]).toMatch(/^Er is meer dan één handhavingsmatrix actief/)
+	})
+
 	it('drops the description the board does not draw', () => {
 		expect(section).not.toContain('The matrix that recommends an intervention')
 	})
