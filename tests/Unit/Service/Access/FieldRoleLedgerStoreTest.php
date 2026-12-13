@@ -65,6 +65,17 @@ class FieldRoleLedgerStoreTest extends TestCase {
 		$store = $this->createMock(originalClassName: CaseTypeStore::class);
 		$store->method('everyCaseType')->willReturn($caseTypes);
 		$store->method('rowId')->willReturnCallback(static fn (array $row): string => (string)($row['id'] ?? ''));
+		$store->method('readCaseType')->willReturnCallback(
+			static function (string $caseTypeId) use ($caseTypes): array {
+				foreach ($caseTypes as $caseType) {
+					if (($caseType['id'] ?? '') === $caseTypeId) {
+						return $caseType;
+					}
+				}
+
+				return [];
+			}
+		);
 
 		return new FieldRoleLedgerStore(appConfig: $appConfig, store: $store, declaration: new FieldRoleRuleDeclaration());
 	}//end store()
@@ -114,6 +125,27 @@ class FieldRoleLedgerStoreTest extends TestCase {
 			actual: $store->rebuilt()
 		);
 	}//end testARebuildReadsOnlyPublishedCaseTypesWithRules()
+
+	/**
+	 * What one case type declares is read from that case type alone; one
+	 * that declares nothing, or is not there, declares no blocks.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredByReadsThatCaseTypesBlocks(): void {
+		$store = $this->store(caseTypes: [
+			['id' => 'ct-1', 'fieldRoleRules' => [['field' => 'zzTestNotes', 'rule' => 'hidden', 'heldBy' => ['dossiq-quality']]]],
+			['id' => 'ct-2', 'fieldRoleRules' => [['field' => 'other', 'rule' => 'hidden', 'heldBy' => ['someone']]]],
+			['id' => 'ct-none'],
+		]);
+
+		$this->assertSame(
+			expected: ['zzTestNotes' => ['update' => [['group' => 'dossiq-quality']], 'read' => [['group' => 'dossiq-quality']]]],
+			actual: $store->declaredBy(caseTypeId: 'ct-1')
+		);
+		$this->assertSame(expected: [], actual: $store->declaredBy(caseTypeId: 'ct-none'));
+		$this->assertSame(expected: [], actual: $store->declaredBy(caseTypeId: 'ct-gone'));
+	}//end testDeclaredByReadsThatCaseTypesBlocks()
 
 	/**
 	 * The unrecorded grants are every property grant the register does not declare.
