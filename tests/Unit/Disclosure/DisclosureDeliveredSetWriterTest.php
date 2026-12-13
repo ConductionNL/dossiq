@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Disclosure;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
 use OCA\Dossiq\Tests\Support\RealSchemaValidator;
@@ -228,6 +229,65 @@ class DisclosureDeliveredSetWriterTest extends TestCase {
 
 		$this->assertFalse($sent);
 	}//end testDeliverFreezesOrDiscardsAroundTheSend()
+
+	/**
+	 * A save that answers no id is no written set: the open refuses, and nothing is sent.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAnIdIsNoWrittenSet(): void {
+		$store = new class {
+			/**
+			 * Answer the row without the id OpenRegister should have given it.
+			 *
+			 * @param array<string, mixed> $object  The row.
+			 * @param ObjectSaveOptions    $options The target.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				return $object;
+			}
+
+			/**
+			 * Find nothing: no earlier set exists.
+			 *
+			 * @param string               $register The register.
+			 * @param string               $schema   The schema.
+			 * @param array<string, mixed> $filters  The filters.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function searchObjectsBySlug(string $register, string $schema, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return [];
+			}
+		};
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getObjectService')->willReturn($store);
+		$settings->method('getConfigValue')->willReturnCallback(
+			static fn (string $key, string $default = ''): string => (['register' => 'dossiq'][$key] ?? $default)
+		);
+
+		$sent = false;
+		try {
+			(new DisclosureDeliveredSetWriter(settings: $settings))->deliver(
+				caseId: 'case-4',
+				decisionId: 'dec-4',
+				delivered: [],
+				send: static function () use (&$sent): string {
+					$sent = true;
+					return 'pub-4';
+				}
+			);
+			$this->fail('an id-less save must refuse the delivery');
+		} catch (\RuntimeException $e) {
+			$this->assertSame(expected: DisclosureDeliveredSetWriter::SET_NOT_WRITTEN, actual: $e->getMessage());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+			$this->assertSame(expected: DisclosureDeliveredSetWriter::SET_NOT_WRITTEN, actual: $e->getPrevious()->getMessage());
+		}
+
+		$this->assertFalse($sent);
+	}//end testASaveWithoutAnIdIsNoWrittenSet()
 
 	/**
 	 * The delivered bytes are kept in the set's own folder and frozen with it (REQ-WDS-002 with OpenRegister REQ-OAS-007).
