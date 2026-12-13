@@ -53,6 +53,13 @@ class PortalReportRevealRecorderTest extends TestCase {
 	private array $recorded = [];
 
 	/**
+	 * How often the case search ran.
+	 *
+	 * @var int
+	 */
+	private int $searches = 0;
+
+	/**
 	 * The recorder over a register holding one case for the report, of a case
 	 * type whose custodian group is `$custodianGroup`.
 	 *
@@ -63,7 +70,8 @@ class PortalReportRevealRecorderTest extends TestCase {
 	private function recorder(string $custodianGroup = 'vertrouwenspersonen'): PortalReportRevealRecorder {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
-		$objects->method('searchObjectsBySlug')->willReturnCallback(static function (...$args): array {
+		$objects->method('searchObjectsBySlug')->willReturnCallback(function (...$args): array {
+			$this->searches++;
 			if (str_contains((string)json_encode($args), self::REPORT) === false) {
 				return [];
 			}
@@ -162,6 +170,18 @@ class PortalReportRevealRecorderTest extends TestCase {
 		$this->assertSame('', $this->recorder()->record($this->reveal(reportId: 'report-unknown')));
 		$this->assertSame([], $this->recorded);
 	}//end testAReportWithoutACaseWritesNothing()
+
+	/**
+	 * A reveal naming no report writes nothing and never searches for a case.
+	 *
+	 * @return void
+	 */
+	public function testARevealWithoutAReportIdWritesNothingAndSearchesNothing(): void {
+		$this->assertSame('', $this->recorder()->record($this->reveal(reportId: '')));
+
+		$this->assertSame([], $this->recorded);
+		$this->assertSame(0, $this->searches);
+	}//end testARevealWithoutAReportIdWritesNothingAndSearchesNothing()
 
 	/**
 	 * The listener reads portaliq's event by its getters and ignores anything else.
