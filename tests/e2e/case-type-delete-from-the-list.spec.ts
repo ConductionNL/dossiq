@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Dossiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Deleting a case type from the Case types list (case-types CT-01c, CT-01d,
+ * Deleting a case type from the Case types list (case-types CT-01c, CT-01d, CT-16d,
  * REQ-CT-DEL-1). The row's Actions menu offers Delete; a confirmation is asked
  * first; an unused draft goes with its status types, and a published type or
  * one that cases use stays, with the server's reason on screen.
@@ -27,6 +27,8 @@ import {
 	objectId,
 	RUN_PREFIX,
 	seedCase,
+	seedStateMachine,
+	showObject,
 	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
@@ -181,5 +183,39 @@ test.describe('Deleting a case type from the Case types list', () => {
 			.toBeVisible({ timeout: 30_000 })
 		await expect(row).toHaveCount(1)
 		expect(await exists('caseType', type.id)).toBe(true)
+	})
+
+	// @e2e case-types::ct-16d-delete-case-type-with-closed-cases
+	test('a draft whose only case is closed is not deleted: closed cases count as use, and the type and its statuses stay', async ({ page }) => {
+		// A machine with a lifecycle, so the case can be closed the way an
+		// administrator closes it.
+		const sm = await seedStateMachine(api, token)
+		const type = { id: sm.caseTypeId, title: sm.caseTypeTitle, statuses: [sm.statusReceived, sm.statusInProgress, sm.statusDone] }
+		const result = await createObject(api, token, 'resultType', {
+			name: `${RUN_PREFIX} Toegekend`,
+			caseType: type.id,
+			archivalAction: 'vernietigen',
+			archivalPeriod: 'P10Y',
+		})
+		const resultTypeId = trackCreatedObject('resultType', objectId(result))
+		const closed = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Zaak afgesloten`,
+			caseType: type.id,
+			status: sm.statusDone,
+			resultTypeId,
+		})
+		expect((await showObject(api, 'case', objectId(closed))).isFinalStatus, 'the only case is closed').toBe(true)
+		await updateObject(api, token, 'caseType', type.id, { isDraft: true })
+
+		const row = await deleteFromList(page, type.title)
+		await confirmDelete(page)
+
+		await expect(page.getByText(/Cases use this case type, so it cannot be deleted\.|Zaken gebruiken dit zaaktype/).first())
+			.toBeVisible({ timeout: 30_000 })
+		await expect(row).toHaveCount(1)
+		expect(await exists('caseType', type.id)).toBe(true)
+		for (const status of type.statuses) {
+			expect(await exists('statusType', status)).toBe(true)
+		}
 	})
 })
