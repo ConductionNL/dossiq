@@ -442,8 +442,9 @@ describe('the tabs', () => {
 		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference', 'case-split-origin').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
-		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).
-		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-decision-chain', 'case-advice-requests'])
+		// The Besluiten tab: the decisions, then the decision letter and the advice on the case (DqCaseDecisions). The case's beschikkingen in
+		// issue order are a section of case-decisions-panel, so the chain card is not listed on the tab again (#9840: listed twice, drawn twice).
+		expect(strip.tabs.find((tab) => tab.label === 'Decisions').widgetIds).toEqual(['case-decisions-panel', 'case-decision-letter', 'case-advice-requests'])
 		// The chain reads dossiq's chain route and starts a wijzigingsbeschikking on the one in force only (beschikking-chain-on-the-case).
 		const chain = simple.widgets.find((widget) => widget.id === 'case-decision-chain')
 		expect(chain.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/decision-letters', responsePath: 'results' })
