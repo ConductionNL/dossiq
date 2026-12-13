@@ -28,6 +28,8 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Tests for {@see ShippedAnnotationBaseline}.
+ *
+ * @covers \OCA\Dossiq\Service\Settings\ShippedAnnotationBaseline
  */
 class ShippedAnnotationBaselineTest extends TestCase {
 
@@ -153,4 +155,22 @@ class ShippedAnnotationBaselineTest extends TestCase {
 		$this->assertFalse(condition: $baseline->align(container: $this->container(store: $aligned), target: $target));
 		$this->assertNull(actual: $aligned->recorded);
 	}//end testTheAnnotationIsRecordedNestedOnce()
+
+	/**
+	 * A baseline whose configuration is not a map is rewritten with the
+	 * annotation as its only configuration key, not refused.
+	 *
+	 * @return void
+	 */
+	public function testAConfigurationThatIsNotAMapStartsEmpty(): void {
+		$baseline = new ShippedAnnotationBaseline();
+		$store    = $this->store(definition: ['properties' => ['p' => []], 'configuration' => 'broken']);
+		$target   = ['slug' => 's', 'annotation' => 'x', 'block' => ['b' => 2]];
+
+		$this->assertTrue(condition: $baseline->align(container: $this->container(store: $store), target: $target));
+		$this->assertSame(
+			expected: ['properties' => ['p' => []], 'configuration' => ['x' => ['b' => 2]]],
+			actual: $store->recorded
+		);
+	}//end testAConfigurationThatIsNotAMapStartsEmpty()
 }//end class
