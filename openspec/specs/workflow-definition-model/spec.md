@@ -31,14 +31,13 @@ The system SHALL store workflow definitions as OpenRegister objects in the `doss
 | `updatedAt` | datetime | -- | Last modification timestamp |
 
 #### Scenario: Create workflow template for a zaaktype
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** an administrator creates a new workflow template for zaaktype "Omgevingsvergunning"
 - **THEN** the template SHALL be stored as an OpenRegister object with `isDraft: true` and `version: 1`
 - **AND** the template SHALL reference the zaaktype UUID in `caseType`
 
 #### Scenario: Workflow template references existing status types
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (referential check on save that every transition status is a StatusType of the linked zaaktype) a browser cannot provoke, since the editor only offers the case type's own statuses
 
 - **WHEN** a workflow template defines transitions between statuses
 - **THEN** each status referenced in transitions SHALL correspond to a StatusType defined on the linked zaaktype
@@ -63,14 +62,12 @@ The system SHALL define workflow steps as embedded objects within a workflow tem
 | `automaticActions` | array of ActionRef | -- | Actions triggered on step completion |
 
 #### Scenario: Step belongs to a status phase
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a step is created with `status` referencing StatusType "In behandeling"
 - **THEN** the step SHALL appear in the workflow editor under that status phase
 - **AND** the step SHALL be ordered by its `order` property relative to sibling steps
 
 #### Scenario: Required step blocks status transition
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a step with `isRequired: true` is not yet completed
 - **THEN** the status transition that exits that step's status phase SHALL be blocked
@@ -99,7 +96,6 @@ Guard types:
 - `customExpression`: JSONPath expression that must evaluate to true
 
 #### Scenario: Transition with all guards met
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a case handler triggers transition "Goedkeuren" from "In behandeling" to "Afgehandeld"
 - **AND** all guards (checklist complete, required documents uploaded, handler has role "behandelaar") are satisfied
@@ -163,7 +159,7 @@ The workflow template SHALL include workflow steps for each status phase:
 | Beslissing op bezwaar | Neem beslissing, Stel besluit op, Verstuur besluit met rechtsmiddelenclausule |
 
 #### Scenario: Bezwaar workflow template is seeded after repair
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude a repair step (seeding the published Bezwaar workflow template at install/upgrade) a browser cannot run, with no screen of its own
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Bezwaar case type
@@ -196,7 +192,7 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 | Any active | Schikking | Schikking treffen | requiredField: settlement details |
 
 #### Scenario: Beroep workflow template is seeded after repair
-@e2e exclude a repair step or migration run at install/upgrade, no screen
+@e2e exclude a repair step (seeding the published Beroep workflow template at install/upgrade) a browser cannot run, with no screen of its own
 
 - **WHEN** the Dossiq app repair step runs
 - **THEN** a workflow template SHALL exist for the Beroep case type
@@ -212,13 +208,13 @@ The system SHALL provide a pre-seeded workflow template for the Beroep case type
 `active($caseTypeId)` SHALL return the case type's default route. A clone SHALL carry its source definition's `variant`, so cloning a route produces a draft of that route and not of the default one.
 
 #### Scenario: Publish a draft
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/publish auto-deprecating only the same route's active version) with no screen of its own; the API check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/publish` is called on a draft definition
 - **THEN** the definition's status SHALL flip to active and any previously-active version **of the same route on the same case type** SHALL be auto-deprecated
 - **AND** an active definition on a different route of that case type SHALL be left published and active
 
 #### Scenario: A clone stays on its own route
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (POST /api/workflow-definitions/{id}/clone keeping the source's variant) with no screen of its own; the API check is Newman's job
 - **WHEN** `POST /api/workflow-definitions/{id}/clone` is called on a definition of the `spoedeisend` route
 - **THEN** the resulting draft SHALL be on the `spoedeisend` route
 
@@ -238,21 +234,19 @@ Several routes MAY be active on one case type at the same time. That is what a r
 - **THEN** `getDefinitionForCase(C.id)` SHALL still return v1 and only newly-created cases SHALL be bound to v2
 
 #### Scenario: Publishing a route deprecates only that route
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (publishing one route deprecates only that route's version); no screen exists yet for workflow routes (variant)
 - **GIVEN** a case type with an active `regulier` v1 and an active `spoedeisend` v1
 - **WHEN** `regulier` v2 is published
 - **THEN** `regulier` v1 SHALL be deprecated
 - **AND** `spoedeisend` v1 SHALL still be published and active
 
 #### Scenario: One route per case type behaves as before
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a case type whose definitions all carry no `variant`
 - **WHEN** a new version is published
 - **THEN** the previously active version SHALL be deprecated
 - **AND** the case type SHALL have exactly one active definition
 
 #### Scenario: A case type may not be left without a route
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a case type with open cases and exactly one published definition
 - **WHEN** that definition is deprecated
 - **THEN** the deprecation SHALL be refused and the reason SHALL be logged
@@ -262,7 +256,7 @@ Several routes MAY be active on one case type at the same time. That is what a r
 `OCA\Dossiq\Repair\MigrateWorkflowDefinitions` SHALL run as a Nextcloud repair step that detects legacy inline workflow definitions on case-type records and lifts them into stand-alone workflow definition entities. The repair step SHALL be idempotent: on a fully-migrated dataset it SHALL be a no-op, and re-running it SHALL NOT duplicate definitions.
 
 #### Scenario: Idempotent re-run
-@e2e exclude a PHP service call with no screen of its own
+@e2e exclude a repair step (MigrateWorkflowDefinitions::run re-run is a logged no-op) a browser cannot run, with no screen of its own
 - **GIVEN** a dossiq instance where MigrateWorkflowDefinitions has already run
 - **WHEN** `MigrateWorkflowDefinitions::run($output)` runs again
 - **THEN** no new workflow definitions SHALL be created and the output SHALL log the no-op
