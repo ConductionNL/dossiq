@@ -257,4 +257,25 @@ class CaseTeamAccessListenerTest extends TestCase {
 
 		$this->listener(runs: 1)->handle(new ObjectUpdatedEvent($saved, $saved));
 	}//end testAnUpdateWithoutADistinctBeforeStateProjects()
+
+	/**
+	 * Without a configured case type schema nothing is a case type.
+	 *
+	 * An unconfigured schema reads as ''; an object without a schema must not
+	 * then count as a case type and reproject every team rule.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsACaseTypeWhileTheSchemaIsUnconfigured(): void {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getConfigValue')->willReturn('');
+
+		$projector = $this->createMock(CaseTeamAccessProjector::class);
+		$projector->expects($this->never())->method('reapply');
+		$projector->method('hasTeamOnlyScale')->willReturn(true);
+
+		$listener = new CaseTeamAccessListener(settingsService: $settings, projector: $projector, handling: new CaseTypeHandling());
+		$listener->handle(new ObjectCreatedEvent($this->entity(schema: '')));
+		$listener->handle(new ObjectUpdatedEvent($this->entity(schema: '')));
+	}//end testNothingIsACaseTypeWhileTheSchemaIsUnconfigured()
 }//end class
