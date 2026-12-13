@@ -244,4 +244,30 @@ class CaseIncompletenessTest extends TestCase {
 		$answer = $incompleteness->record(caseId: 'case-1', missing: ['description']);
 		$this->assertSame(expected: ['description'], actual: $answer['missingFields']);
 	}//end testAnUndeclaredFieldIsRefused()
+
+	/**
+	 * A case whose declared fields cannot be read is not refused: any name is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAnUnreadableDeclarationRefusesNothing(): void {
+		$declared = $this->createMock(originalClassName: CaseDeclaredFields::class);
+		$declared->method('namesFor')->willReturn(null);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('ahmed');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$incompleteness = new CaseIncompleteness(
+			store: $this->store,
+			journal: new CaseJournal(userSession: $session),
+			declared: $declared,
+		);
+
+		$answer = $incompleteness->record(caseId: 'case-1', missing: ['anyField']);
+
+		$this->assertSame(expected: ['anyField'], actual: $answer['missingFields']);
+		$this->assertTrue(condition: $this->case['isIncomplete']);
+	}//end testAnUnreadableDeclarationRefusesNothing()
 }//end class
