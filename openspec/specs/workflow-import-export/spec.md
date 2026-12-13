@@ -58,7 +58,9 @@ You export a case type and import one from the case type page. The page
 SHALL offer Export, Import and Duplicate as header actions over
 `CaseDefinitionController`. Export SHALL download the bundle the API
 already produces; Import SHALL take a bundle file; Duplicate SHALL open the
-copy.
+copy, a draft titled "Copy of <title>" (REQ-ZV-15 says what it carries). The
+prefix is the same untranslated "Copy of " a copied case gets, which the case
+copy dialog reads to avoid "Copy of Copy of".
 
 **Feature tier**: MVP
 
@@ -67,7 +69,8 @@ copy.
 
 - **GIVEN** the type Bezwaar
 - **WHEN** you choose Duplicate
-- **THEN** you SHALL land on a type titled Bezwaar (kopie) with the same statuses
+- **THEN** you SHALL land on a draft type titled "Copy of Bezwaar" with the same statuses
+- **AND** the type Bezwaar SHALL be unchanged
 
 #### Scenario: Export downloads the bundle
 @e2e tests/e2e/case-type-authoring-extras.spec.ts
