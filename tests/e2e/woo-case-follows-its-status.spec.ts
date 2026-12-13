@@ -8,6 +8,9 @@
  *
  * - At the status Publicatie, after the decision, the What now? card does not
  *   send the case back to handling.
+ * - A Dutch reader reads the delivered sets with a date in their locale and the
+ *   state as words. Needs nextcloud-vue#3556 (the preview title cell kept the
+ *   stored ISO timestamp).
  * - A ground the server refuses is shown in the dialog, and the documents stay
  *   outstanding. The refusal is the server's own: the browser's request is sent
  *   on with a ground code the list does not hold, because the dialog only offers
@@ -17,6 +20,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -48,6 +52,34 @@ const UNKNOWN_GROUND = '9.9.9.z'
 let api: APIRequestContext
 let token = ''
 let menuBefore: 'full' | 'simple' = 'full'
+
+/**
+ * Set one personal setting of the suite's account through the provisioning API.
+ *
+ * @param key The setting (`language` or `locale`).
+ * @param value Its value; empty clears it.
+ * @return Nothing.
+ */
+async function setAccount(key: string, value: string): Promise<void> {
+	const res = await api.put(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		form: { key, value },
+	})
+	expect(res.ok(), `set ${key} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+}
+
+/**
+ * The account's current personal setting.
+ *
+ * @param key The setting.
+ * @return Its value, or ''.
+ */
+async function accountSetting(key: string): Promise<string> {
+	const res = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	return String((await res.json())?.ocs?.data?.[key] ?? '')
+}
 
 /**
  * The What now? card, by its title.
@@ -94,6 +126,54 @@ test.describe('The Woo case screens follow the case they show', () => {
 		await expect(whatNow(page, 'What now? Decide')).toContainText('Then: close the case')
 		await expect(whatNow(page, /Handle the case|Step 2/)).toHaveCount(0)
 		await expect(page.getByText(/Then: (on to step 3, )?the decision/)).toHaveCount(0)
+	})
+
+	// @e2e woo-case-type::the-delivered-sets-read-as-dates-and-words
+	test('a Dutch reader reads the delivered set as a date and in words', async ({ page }) => {
+		const seeded = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Woo-verzoek gepubliceerd`,
+			caseType: WOO_CASE_TYPE,
+			[HANDLER_FIELD]: ADMIN,
+		})
+		const caseId = objectId(seeded)
+		const deliveredAt = '2026-03-04T09:15:00+00:00'
+		await createObject(api, token, 'wooDeliveredSet', {
+			case: caseId,
+			// The set names the decision it delivered; this one stands for any.
+			decision: crypto.randomUUID(),
+			status: 'frozen',
+			deliveredAt,
+			setHash: 'a'.repeat(64),
+			items: [],
+		})
+		expect(await listObjects(api, 'wooDeliveredSet', { case: caseId })).toHaveLength(1)
+
+		const languageBefore = await accountSetting('language')
+		const localeBefore = await accountSetting('locale')
+		await setAccount('language', 'nl')
+		await setAccount('locale', 'nl_NL')
+		try {
+			await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
+			await dismissSupportDialog(page)
+			// The Publicatie tab holds the publication, its delivered sets under their own heading.
+			await openCaseTab(page, /^Publicatie/)
+			const section = page.locator('section, .cn-detail-section, .cn-card, [class*="section"]')
+				.filter({ has: page.getByText('Aangeleverde sets', { exact: true }) })
+				.filter({ hasText: 'Aangeleverd en vastgelegd' })
+				.last()
+			await expect(section).toBeVisible({ timeout: 30_000 })
+			const row = section.locator('tr, [role="row"], li').filter({ hasText: 'Aangeleverd en vastgelegd' }).first()
+			await expect(row).toBeVisible(PAGE_LOAD)
+			// The state is words, not the stored value.
+			await expect(section).not.toContainText(/\bfrozen\b/)
+			// The date is the Dutch reading of 4 March 2026, not the ISO timestamp.
+			await expect(row).toContainText(/4[ -](mrt|maart)\.?[ -]2026|04-03-2026|4-3-2026/)
+			await expect(section).not.toContainText('2026-03-04')
+		} finally {
+			// An account without its own setting reads English here, as before.
+			await setAccount('language', languageBefore || 'en')
+			await setAccount('locale', localeBefore || 'en')
+		}
 	})
 
 	// @e2e woo-case-type::a-refused-ground-is-shown-not-swallowed
