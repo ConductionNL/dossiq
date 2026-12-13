@@ -516,6 +516,12 @@
 				<CnSettingsSection
 					id="section-enforcement-strategy"
 					:name="t('dossiq', 'Enforcement strategy')">
+					<!-- The lhs-matrix package keeps one active matrix; an instance
+					     that already holds two (dossiq#6031) says so here, as the
+					     facts above show only one of them. -->
+					<NcNoteCard v-if="activeMatrixCount > 1" type="warning" data-testid="enforcement-two-active">
+						{{ t('dossiq', 'More than one enforcement matrix is active, and the recommendation reads only one of them. Earlier versions lists them all: keep only one active.') }}
+					</NcNoteCard>
 					<CnFactsWidget :content="enforcementMatrixFacts" />
 					<CnFactsWidget data-testid="enforcement-decision-table" :content="enforcementDecisionTableFacts" />
 					<p>
@@ -1147,6 +1153,8 @@ export default {
 			tabCounts: {},
 			/** Whether the enforcement strategy card shows every matrix version. */
 			showEarlierMatrices: false,
+			/** How many enforcement matrices are active, read up to 2 (dossiq#6031). */
+			activeMatrixCount: 0,
 			ownerApps: loadState('dossiq', 'ownerApps', {
 				integriq: true,
 				shillinq: true,
@@ -1904,6 +1912,24 @@ export default {
 		},
 	},
 
+	watch: {
+		activeTab: {
+			/**
+			 * Count the active enforcement matrices when the VTH tab opens.
+			 *
+			 * @param {string} tab The tab now open.
+			 * @spec openspec/specs/admin-settings/spec.md
+			 */
+			handler(tab) {
+				if (tab === 'vth') {
+					this.loadActiveMatrixCount()
+				}
+			},
+
+			immediate: true,
+		},
+	},
+
 	/**
 	 *
 	 * @spec openspec/changes/archive/2026-05-31-retrofit-2026-05-25-admin-settings/tasks.md
@@ -1926,6 +1952,26 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * How many enforcement matrices are active, read up to two: one is the
+		 * rule, two is an instance the lhs-matrix seed once gave a second one
+		 * (dossiq#6031). A failed read shows no warning.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		async loadActiveMatrixCount() {
+			try {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/lhsMatrix'), {
+					params: { active: true, _limit: 2 },
+				})
+				const rows = Array.isArray(data?.results) ? data.results : []
+				this.activeMatrixCount = rows.filter((row) => row?.active === true).length
+			} catch {
+				this.activeMatrixCount = 0
+			}
+		},
+
 		/**
 		 * Open the checklist editor on a new checklist. The checklist card sits
 		 * in a package tab drawn per package, so its ref is a list.

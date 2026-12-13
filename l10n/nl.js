@@ -6227,6 +6227,7 @@ OC.L10N.register(
         "More in My work": "Meer in Mijn werk",
         "More options": "Meer opties",
         "More tabs": "Meer tabbladen",
+        "More than one enforcement matrix is active, and the recommendation reads only one of them. Earlier versions lists them all: keep only one active.": "Er is meer dan één handhavingsmatrix actief, en het advies leest er maar één van. Eerdere versies toont ze allemaal: houd er maar één actief.",
         "Most the penalty can come to": "Hoogste bedrag van de dwangsom",
         "Motion": "Motie",
         "Motivatie": "Motivatie",
