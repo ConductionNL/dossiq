@@ -269,6 +269,8 @@ export default {
 }
 
 .case-type-blueprint__fact dt {
+	/* server.css draws every dt 130px wide; the label column is as wide as the longest label. */
+	width: auto;
 	color: var(--color-text-maxcontrast);
 	text-align: start;
 }
