@@ -251,4 +251,34 @@ class PublicationDeliveryProjectionTest extends TestCase {
 		$this->objects->expects($this->never())->method('find');
 		$this->projection(withObjectService: false)->project(delivery: $this->delivered());
 	}//end testWithoutAKeyOrOpenRegisterNothingIsRead()
+
+	/**
+	 * Channels sharing one correlation id (the case uuid): only the delivery's
+	 * own channel takes the outcome.
+	 *
+	 * @return void
+	 */
+	public function testASharedCorrelationIdOnlyMovesTheDeliveredChannel(): void {
+		$this->objects->method('find')->willReturn(
+			[
+				'id' => 'c1',
+				'publications' => [
+					['channel' => 'staatscourant', 'delivery' => ['status' => 'requested', 'correlationId' => 'corr-2']],
+					['channel' => 'gemeenteblad', 'delivery' => ['status' => 'requested', 'correlationId' => 'corr-2']],
+				],
+			]
+		);
+		$saved = null;
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): array {
+				$saved = $object;
+				return $object;
+			}
+		);
+
+		$this->projection()->project(delivery: $this->delivered());
+
+		$this->assertSame(expected: ['status' => 'requested', 'correlationId' => 'corr-2'], actual: $saved['publications'][0]['delivery']);
+		$this->assertSame(expected: 'delivered', actual: $saved['publications'][1]['delivery']['status']);
+	}//end testASharedCorrelationIdOnlyMovesTheDeliveredChannel()
 }//end class
