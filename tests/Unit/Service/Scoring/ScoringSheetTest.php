@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Scoring\ScoringRecords;
 use OCA\Dossiq\Service\Scoring\ScoringSheet;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Tests\Support\AnonymousRefusingRegister;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
@@ -315,6 +316,100 @@ class ScoringSheetTest extends TestCase {
 	}//end testACaseWithoutAdmissibleBidsSaysSo()
 
 	/**
+	 * A saved evaluation that comes back as an OpenRegister entity is handed in under its uuid.
+	 *
+	 * OpenRegister's saveObject answers an ObjectEntity whose getObject() holds the
+	 * stored fields without an id; the id lives on the entity. The hand-in must
+	 * patch that uuid, not an empty id.
+	 *
+	 * @return void
+	 */
+	public function testAnEvaluationSavedAsAnEntityIsHandedInUnderItsUuid(): void {
+		$entityRegister = new class($this->register) {
+			/**
+			 * The proxy.
+			 *
+			 * @param AnonymousRefusingRegister $inner The fake register every other call goes to.
+			 */
+			public function __construct(private AnonymousRefusingRegister $inner) {
+			}
+
+			/**
+			 * Save like the fake, answer like OpenRegister: an entity without an id in its data.
+			 *
+			 * @param array<string, mixed> $object  The fields.
+			 * @param ObjectSaveOptions    $options Where to save.
+			 *
+			 * @return object
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): object {
+				$row  = $this->inner->saveObject(object: $object, options: $options);
+				$data = $row;
+				unset($data['id'], $data['uuid']);
+
+				return new class((string)$row['id'], $data) {
+					/**
+					 * The entity.
+					 *
+					 * @param string               $uuid The uuid.
+					 * @param array<string, mixed> $data The stored fields.
+					 */
+					public function __construct(private string $uuid, private array $data) {
+					}
+
+					/**
+					 * The uuid.
+					 *
+					 * @return string
+					 */
+					public function getUuid(): string {
+						return $this->uuid;
+					}
+
+					/**
+					 * The stored fields.
+					 *
+					 * @return array<string, mixed>
+					 */
+					public function getObject(): array {
+						return $this->data;
+					}
+				};
+			}
+
+			/**
+			 * The hand-in goes to the fake.
+			 *
+			 * @param mixed ...$arguments The patch.
+			 *
+			 * @return mixed
+			 */
+			public function patchObject(mixed ...$arguments): mixed {
+				return $this->inner->patchObject(...$arguments);
+			}
+
+			/**
+			 * Every other call goes to the fake.
+			 *
+			 * @param string       $name      The method.
+			 * @param array<mixed> $arguments The arguments.
+			 *
+			 * @return mixed
+			 */
+			public function __call(string $name, array $arguments): mixed {
+				return $this->inner->$name(...$arguments);
+			}
+		};
+
+		$result = $this->sheet(objectService: $entityRegister)->score(caseId: 'tender-1', submissionId: 'bid-b', scores: ['quality' => 70], userId: 'eva');
+
+		$this->assertNotSame('', $result['evaluationId']);
+		$evaluation = $this->register->row(schema: 'evaluation', id: $result['evaluationId']);
+		$this->assertSame('bid-b', $evaluation['bid']);
+		$this->assertSame('submitted', $evaluation['state'], 'handed in under the entity uuid');
+	}//end testAnEvaluationSavedAsAnEntityIsHandedInUnderItsUuid()
+
+	/**
 	 * Seed one bid on tender-1.
 	 *
 	 * @param string $id    The bid id.
@@ -335,11 +430,13 @@ class ScoringSheetTest extends TestCase {
 	/**
 	 * The sheet over the fake register and the cases of this test.
 	 *
+	 * @param object|null $objectService The object service, the fake register when null.
+	 *
 	 * @return ScoringSheet
 	 */
-	private function sheet(): ScoringSheet {
+	private function sheet(?object $objectService = null): ScoringSheet {
 		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getObjectService')->willReturn($this->register);
+		$settings->method('getObjectService')->willReturn($objectService ?? $this->register);
 
 		$cases = $this->createMock(CaseObjectReaderInterface::class);
 		$cases->method('fetchCaseById')->willReturnCallback(fn (string $caseUuid): ?array => ($this->cases[$caseUuid] ?? null));
