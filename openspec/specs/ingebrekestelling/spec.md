@@ -33,3 +33,15 @@ A notice whose accruing amount is definitive SHALL offer "Uitbetaling voorbereid
 - **WHEN** the handler prepares the payout
 - **THEN** the payout SHALL be raised with the finance app and the row SHALL read "Betaalsignaal verstuurd"
 - @e2e tests/e2e/notice-of-default.spec.ts
+
+### Requirement: One penalty calculation per term (REQ-ING-CASE-03)
+
+Only the first valid notice of default on a decision term SHALL start the penalty calculation; the term records that notice as its basis (`relevantIngbrekes`). A later valid notice on the same term SHALL still be stored, for the record, but SHALL NOT start a second calculation.
+
+#### Scenario: A second notice on the same term starts no second calculation
+
+- **GIVEN** a term whose first valid notice already started a penalty calculation
+- **WHEN** a second valid notice is registered on that term
+- **THEN** the second notice SHALL be stored as valid
+- **AND** no second penalty calculation SHALL be created, and the first notice stays the basis
+- @unit tests/Unit/Service/Money/AccrualNoticeServiceTest.php
