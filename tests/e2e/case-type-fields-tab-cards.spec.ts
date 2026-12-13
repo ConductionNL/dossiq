@@ -113,3 +113,59 @@ test.describe('The Fields tab shows the fields, their rights, the pick list and 
 		await expect(card(page, /^(Check|Controle)$/)).toHaveCount(0)
 	})
 })
+
+test.describe('The parent type card counts inherited and overridden fields', () => {
+	test.setTimeout(240_000)
+	const PARENT_14 = `${RUN_PREFIX} Omgevingsvergunning (14)`
+	const CHILD_14 = `${RUN_PREFIX} Omgevingsvergunning regulier (14)`
+	const PARENT_FIELDS = ['locatie', 'bouwkosten', 'perceel', 'gemeente', 'aanvrager', 'gebruiksfunctie']
+	const OWN_FIELDS = ['welstandsgebied', 'soortBouwwerk', 'bouwlagen', 'nokhoogte', 'oppervlakte', 'monument', 'sloop', 'kap']
+
+	test.beforeAll(async ({ browser, playwright, baseURL }) => {
+		const context = await browser.newContext()
+		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		await context.close()
+		token = await getRequestToken(api)
+		profileBefore = await pinMenuStructure(api, token, 'simple')
+
+		const parent = objectId(await createObject(api, token, 'caseType', {
+			title: PARENT_14,
+			identifier: `${RUN_PREFIX.toLowerCase()}-fields-count-parent`,
+			description: 'Throwaway parent caseType for the inherited field counts.',
+			isDraft: false,
+		}))
+		for (const name of PARENT_FIELDS) {
+			await createObject(api, token, 'propertyDefinition', { name, caseType: parent, propertyType: 'string' })
+		}
+		const child = objectId(await createObject(api, token, 'caseType', {
+			title: CHILD_14,
+			identifier: `${RUN_PREFIX.toLowerCase()}-fields-count-child`,
+			description: 'Throwaway caseType for the inherited field counts.',
+			isDraft: false,
+			parentCaseType: parent,
+		}))
+		for (const name of OWN_FIELDS) {
+			await createObject(api, token, 'propertyDefinition', { name, caseType: child, propertyType: 'string' })
+		}
+	})
+
+	test.afterAll(async () => {
+		await saveMenuStructure(api, token, profileBefore)
+		await cleanupRunObjects(api, token)
+		await api.dispose()
+	})
+
+	// @e2e case-types::fields-tab-counts-inherited-and-overridden-fields
+	test('a child with 14 fields of which 6 come from its parent reads Inherits from, 6 of 14, and none overridden', async ({ page }) => {
+		await openFieldsTab(page, CHILD_14)
+		const parentCard = card(page, /^(Parent type|Bovenliggend type|Oudertype)$/)
+		await expect(parentCard).toBeVisible({ timeout: 30_000 })
+		const value = (label: RegExp): Locator => parentCard.locator('.cn-facts-widget__row')
+			.filter({ has: page.locator('.cn-facts-widget__label', { hasText: label }) })
+			.locator('.cn-facts-widget__value')
+		await expect(value(/^(Inherits from|Erft van)$/)).toHaveText(PARENT_14, { timeout: 30_000 })
+		await expect(value(/^(Inherited fields|Geërfde velden)$/)).toHaveText(/^6 (of|van) 14$/, { timeout: 30_000 })
+		// No own field shares a parent's name: nothing is overridden.
+		await expect(value(/^(Overridden|Overschreven)$/)).toHaveText(/^(0|None|Geen)$/)
+	})
+})
