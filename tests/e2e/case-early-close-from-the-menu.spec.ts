@@ -251,6 +251,9 @@ test.describe('closing a case early from the lifecycle menu', () => {
 	})
 
 	// @e2e case-management::an-act-that-needs-the-field-is-refused
+	// The case sits in phase two of five, so this Finish is an early close:
+	// the incompleteness guard still runs and refuses it in its own words.
+	// @e2e case-management::the-guards-still-run
 	test('finishing an incomplete case is refused in the close form, naming the missing field', async ({
 		page,
 		request,
