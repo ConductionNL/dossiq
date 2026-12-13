@@ -82,5 +82,13 @@ test.describe('A live conversation without Talk', () => {
 		await expect(
 			page.getByRole('button', { name: 'Start a conversation' }),
 		).toHaveCount(0)
+		// Nor in the card's title row, where the simple profile draws the
+		// widget's headerActions (gated on appInstalled spreed).
+		await expect(
+			page.getByRole('button', { name: 'Start conversation', exact: true }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: 'Report a major incident' }),
+		).toHaveCount(0)
 	})
 })
