@@ -358,6 +358,28 @@ class CaseSharingControllerAccessLinkTest extends TestCase {
 	}//end testPauseLinkReportsARefusalAs502()
 
 	/**
+	 * A link switched back on answers 200 with the link as OpenRegister now
+	 * holds it, switched for the caller who asked.
+	 *
+	 * @return void
+	 */
+	public function testPauseLinkSwitchesALinkBackOnAndAnswersIt(): void {
+		$this->signIn(uid: 'anja');
+		$this->withParams(['caseId' => 'case-A', 'disabled' => false]);
+		$this->caseSharingService->method('canUserAccessCase')->willReturn(true);
+		$this->linkShares->method('belongsToCase')->willReturn(true);
+		$this->linkShares->expects($this->once())
+			->method('pauseLink')
+			->with(7, 'anja', false)
+			->willReturn(['id' => 7, 'disabled' => false]);
+
+		$response = $this->controller->pause(linkId: '7');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['success' => true, 'link' => ['id' => 7, 'disabled' => false]], $response->getData());
+	}//end testPauseLinkSwitchesALinkBackOnAndAnswersIt()
+
+	/**
 	 * A preview of a link belonging to another case is 403, and the preview
 	 * is never assembled.
 	 *
