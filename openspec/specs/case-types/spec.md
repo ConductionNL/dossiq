@@ -178,9 +178,9 @@ The system MUST support creating, reading, updating, and deleting case types. Ca
 
 - GIVEN case types: "Omgevingsvergunning" (published, default), "Subsidieaanvraag" (published), "Klacht behandeling" (published), "Bezwaarschrift" (draft)
 - WHEN the admin views the case type list
-- THEN each case type MUST display: title, status (Published/Draft, in words), deadline, its steps (the status types in order, so their number reads off the row), validity period (board DqCaseTypes carries no result-type count per row)
+- THEN each case type MUST display, as board DqCaseTypes draws the row: its title (under "Case type"), its status as a pill in words (Published or Draft), its processing deadline (under "Lead time", in weeks), its steps (the status types in order, so their number reads off the row) and its version (the board carries no result-type count and no validity window per row)
 - AND the default case type MUST be visually indicated (e.g., star icon)
-- AND draft types MUST be visually distinct (e.g., warning badge)
+- AND draft types MUST be visually distinct (the Draft pill is the warning colour, the Published pill is not)
 
 ---
 
