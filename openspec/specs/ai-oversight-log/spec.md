@@ -13,7 +13,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** a behandelaar requests `GET /api/ai/audit?caseId=<case-a>`
 - **THEN** only case A's entries return, newest first, with paging metadata
 
-@e2e exclude Covered by PHPUnit with mocked ObjectService; no stable UI fixture for AI entries in e2e env.
+@e2e exclude the HTTP contract of GET /api/ai/audit (filter, order, paging; PHPUnit); the page over the same entries is scenario 'Oversight page lists AI activity'
 
 #### Scenario: Stub removed
 
@@ -38,7 +38,7 @@ Record what the AI assistance did on a case, so an overseer can query the entrie
 - **WHEN** they request the export
 - **THEN** the response is 403 and no data is returned
 
-@e2e exclude Same rationale.
+@e2e exclude an HTTP status (403) of GET /api/ai/audit/export for a user outside the allowed groups; the page offers no export to that user
 
 ### Requirement: Oversight surface
 
