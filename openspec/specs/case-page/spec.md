@@ -313,7 +313,7 @@ an icon that dossiq registers, so the menu draws it in front of the label.
 The report card of a case SHALL show the handler by display name and team, not by user id, under the case type's
 handler label (`case-type-handler-label`: "Behandelaar" when the case type declares none).
 
-#### Scenario: DqSocialDomain
+#### Scenario: DqSocialDomain De melding names the Regisseur
 
 - **GIVEN** a youth case of the Melding Jeugdwet case type, whose handler label is "Regisseur", handled by Fatma Kaya of the jeugdteam
 - **THEN** De melding's field Regisseur reads "Fatma Kaya, jeugdteam", as board DqSocialDomain draws it
@@ -368,7 +368,7 @@ button SHALL bring that card into view.
 
 The case page's side card "Who" SHALL list its people as a stacked list (`density: "stacked"`), with no rule above a row.
 
-#### Scenario: DqSocialDomain
+#### Scenario: DqSocialDomain Wie lists the people without a rule
 
 - **GIVEN** the case "Melding Jeugdwet gezin Oosthaven"
 - **THEN** "Wie" lists Fatma Kaya and Pieter Jansen 10px apart, with no rule between them
