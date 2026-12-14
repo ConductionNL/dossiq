@@ -46,6 +46,7 @@ import {
 	showObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
+import { provisioningContext } from './helpers/auth.ts'
 
 /** The status both doors answer a case delete with. */
 const REFUSED = 403
@@ -165,5 +166,49 @@ test.describe('A case is never deleted, held or not, and it is still there after
 
 		// And the store door refuses the same case too.
 		await expectStoreRefuses(openId, 'an open case is archival from its first day')
+	})
+
+	// @e2e case-management::an-administrator-tries-to-delete-a-case
+	//
+	// The administrator is named here, not inherited from the suite's session:
+	// a basic-auth context with an empty cookie jar (provisioningContext), so
+	// the request is the admin's own and not a handler's session riding along.
+	// "Any case" is taken literally: an open one and a closed one past its
+	// retention date, which is the case an administrator would most expect to
+	// be allowed to remove.
+	test("an administrator's delete is refused for any case, open or closed", async ({ playwright, baseURL }) => {
+		const admin = await provisioningContext(playwright, String(baseURL))
+		try {
+			const whoami = await admin.get('/ocs/v2.php/cloud/user?format=json')
+			expect(whoami.status()).toBe(200)
+			const uid = (await whoami.json())?.ocs?.data?.id
+			const groups = await admin.get(`/ocs/v2.php/cloud/users/${uid}/groups?format=json`)
+			expect((await groups.json())?.ocs?.data?.groups, 'the caller is an administrator').toContain('admin')
+
+			const open = await seedCase(api, token, {
+				title: `${RUN_PREFIX} open, the admin asks to delete`,
+				caseType: caseTypeId,
+				archiveActionDate: '2046-01-31',
+			})
+			const closed = await seedCase(api, token, {
+				title: `${RUN_PREFIX} closed, the admin asks to delete`,
+				caseType: caseTypeId,
+				endDate: '2006-01-31',
+				archiveActionDate: '2016-01-31',
+			})
+
+			for (const id of [objectId(open), objectId(closed)]) {
+				const before = await showObject(api, 'case', id)
+				const response = await admin.post(`/index.php/apps/${REGISTER}/api/case/${id}/delete`)
+				expect(response.status(), `admin delete of ${id}`).toBe(REFUSED)
+				expect((await response.json()).code).toBe(APP_REFUSAL)
+
+				const after = await showObject(api, 'case', id)
+				expect(objectId(after)).toBe(id)
+				expect(after.title).toBe(before.title)
+			}
+		} finally {
+			await admin.dispose()
+		}
 	})
 })

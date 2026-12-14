@@ -265,6 +265,7 @@ test.describe('a live conversation on the case', () => {
 	 * @e2e Scenario: a recording becomes a case document
 	 * @e2e Scenario: a constatering ter plaatse is a photo and a voice note
 	 */
+	// @e2e case-management::a-constatering-ter-plaatse-is-a-photo-and-a-voice-note
 	test('a capture on a toezichtzaak becomes a document on the case', async ({
 		request,
 	}) => {

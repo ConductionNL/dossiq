@@ -192,6 +192,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 	/**
 	 * @e2e REQ-CM-25 a number you supply is kept and pushes the counter on
 	 */
+	// @e2e case-management::a-number-you-supply-is-kept-and-pushes-the-counter-on
 	test('a supplied number is kept, and the next case is not numbered below it', async () => {
 		const year = new Date().getFullYear()
 		const supplied = `${year}-9120`
@@ -303,6 +304,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 	/**
 	 * @e2e REQ-CM-40 following leaves the case untouched
 	 */
+	// @e2e case-management::following-leaves-the-case-untouched
 	test('following cuts no version and writes no audit entry', async () => {
 		const before = await showObject(api, 'case', cases.unstarred)
 		const versionBefore = before['@self']?.version

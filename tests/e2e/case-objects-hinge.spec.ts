@@ -191,6 +191,7 @@ test.describe('Objects as the hinge between cases', () => {
 		expect(after['@self'].updated).toBe(before['@self'].updated)
 	})
 
+	// @e2e case-management::a-lens-is-refused-on-write
 	test('refuses a write that names a lens property', async ({ request }) => {
 		const read = await showObject(request, 'caseObject', linkId)
 		const response = await request.put(
@@ -243,6 +244,7 @@ test.describe('Objects as the hinge between cases', () => {
 		])
 	})
 
+	// @e2e case-management::a-case-about-an-address-shows-the-address-point
 	test('inherits the object geometry onto the case location, marked inherited', async ({
 		request,
 	}) => {
