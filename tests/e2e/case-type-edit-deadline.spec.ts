@@ -39,7 +39,10 @@ let seq = 0
  * @param fields Extra fields to store.
  * @return Its id and title.
  */
-async function seedType(label: string, fields: Record<string, unknown>): Promise<{ id: string, title: string }> {
+async function seedType(
+	label: string,
+	fields: Record<string, unknown>,
+): Promise<{ id: string; title: string }> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
 	const row = await createObject(api, token, 'caseType', {
@@ -75,19 +78,27 @@ async function seedType(label: string, fields: Record<string, unknown>): Promise
 async function openEdit(page: Page, id: string) {
 	await page.goto(`/apps/dossiq/settings/case-types/${id}`, { timeout: 60_000 })
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
+	await page
+		.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ })
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	return dialog
 }
 
-test.describe('A case type\'s processing deadline, edited on its page', () => {
+test.describe("A case type's processing deadline, edited on its page", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -100,23 +111,40 @@ test.describe('A case type\'s processing deadline, edited on its page', () => {
 
 	// @e2e case-types::ct-05a-set-processing-deadline
 	// @e2e case-types::ct-01b-update-a-case-type
-	test('P56D reads as 56 days; changing it to 42 stores P42D and a running case keeps its deadline', async ({ page }) => {
-		const type = await seedType('Omgevingsvergunning', { processingDeadline: 'P56D' })
-		const running = await seedCase(api, token, { title: `${RUN_PREFIX} Lopende zaak`, caseType: type.id })
+	test('P56D reads as 56 days; changing it to 42 stores P42D and a running case keeps its deadline', async ({
+		page,
+	}) => {
+		const type = await seedType('Omgevingsvergunning', {
+			processingDeadline: 'P56D',
+		})
+		const running = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Lopende zaak`,
+			caseType: type.id,
+		})
 		const before = await showObject(api, 'case', objectId(running))
-		expect(before.plannedEndDate, 'the running case was given a deadline').toBeTruthy()
+		expect(
+			before.plannedEndDate,
+			'the running case was given a deadline',
+		).toBeTruthy()
 
 		const dialog = await openEdit(page, type.id)
 		const field = dialog.locator('[data-cn-field="processingDeadline"]')
 		// CT-05a: stored as an ISO 8601 duration, shown as 56 days.
 		await expect(field.locator('input[type="number"]')).toHaveValue('56')
-		await expect(field.locator('.vs__selected')).toHaveText(/^\s*(days|dagen)\s*$/)
+		await expect(field.locator('.vs__selected')).toHaveText(
+			/^\s*(days|dagen)\s*$/,
+		)
 
 		await field.locator('input[type="number"]').fill('42')
 		await dialog.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => (await showObject(api, 'caseType', type.id)).processingDeadline, { timeout: 30_000 })
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'caseType', type.id)).processingDeadline,
+				{ timeout: 30_000 },
+			)
 			.toBe('P42D')
 		// Only new cases use the new term.
 		const after = await showObject(api, 'case', objectId(running))
@@ -124,24 +152,37 @@ test.describe('A case type\'s processing deadline, edited on its page', () => {
 
 		// The dialog reads the stored value back as 42 days.
 		const again = await openEdit(page, type.id)
-		await expect(again.locator('[data-cn-field="processingDeadline"] input[type="number"]')).toHaveValue('42')
+		await expect(
+			again.locator(
+				'[data-cn-field="processingDeadline"] input[type="number"]',
+			),
+		).toHaveValue('42')
 	})
 
 	// @e2e case-types::ct-05c-service-target-optional
-	test('a service target is stored apart from the processing deadline', async ({ page }) => {
+	test('a service target is stored apart from the processing deadline', async ({
+		page,
+	}) => {
 		const type = await seedType('Servicenorm', { processingDeadline: 'P56D' })
 		const dialog = await openEdit(page, type.id)
 		const target = dialog.locator('[data-cn-field="serviceTarget"]')
 		await expect(target.locator('input[type="number"]')).toHaveValue('')
 
 		await target.locator('input[type="number"]').fill('42')
-		await expect(target.locator('.vs__selected')).toHaveText(/^\s*(days|dagen)\s*$/)
+		await expect(target.locator('.vs__selected')).toHaveText(
+			/^\s*(days|dagen)\s*$/,
+		)
 		await dialog.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => {
-			const row = await showObject(api, 'caseType', type.id)
-			return `${row.processingDeadline}|${row.serviceTarget}`
-		}, { timeout: 30_000 }).toBe('P56D|P42D')
+		await expect
+			.poll(
+				async () => {
+					const row = await showObject(api, 'caseType', type.id)
+					return `${row.processingDeadline}|${row.serviceTarget}`
+				},
+				{ timeout: 30_000 },
+			)
+			.toBe('P56D|P42D')
 	})
 })

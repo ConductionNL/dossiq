@@ -45,8 +45,14 @@ const TASK_TITLE = `${RUN_PREFIX} Toets door constructeur`
  * @return The tasks.
  */
 async function ruleTasks(api: APIRequestContext, caseId: string): Promise<any[]> {
-	const tasks = await listFlowTasks(api, { objectUuid: caseId, scope: 'all', limit: '50' })
-	return tasks.filter((task) => String(task.title ?? task.name ?? '') === TASK_TITLE)
+	const tasks = await listFlowTasks(api, {
+		objectUuid: caseId,
+		scope: 'all',
+		limit: '50',
+	})
+	return tasks.filter(
+		(task) => String(task.title ?? task.name ?? '') === TASK_TITLE,
+	)
 }
 
 /**
@@ -54,7 +60,10 @@ async function ruleTasks(api: APIRequestContext, caseId: string): Promise<any[]>
  */
 async function workerPass(): Promise<void> {
 	const pass = await occFlowWorkerPass()
-	expect(pass.code, `The flow worker pass exited ${pass.code}: ${pass.output.trim().slice(0, 400)}`).toBe(0)
+	expect(
+		pass.code,
+		`The flow worker pass exited ${pass.code}: ${pass.output.trim().slice(0, 400)}`,
+	).toBe(0)
 }
 
 test.describe('A case type rule adds its task once', () => {
@@ -98,11 +107,17 @@ test.describe('A case type rule adds its task once', () => {
 			],
 		})
 
-		const published = await api.post(`/index.php/apps/dossiq/api/case-types/${machine.caseTypeId}/publish`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: { changeNote: 'conditional rules e2e' },
-		})
-		expect(published.ok(), `publish -> ${published.status()} ${await published.text()}`).toBeTruthy()
+		const published = await api.post(
+			`/index.php/apps/dossiq/api/case-types/${machine.caseTypeId}/publish`,
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { changeNote: 'conditional rules e2e' },
+			},
+		)
+		expect(
+			published.ok(),
+			`publish -> ${published.status()} ${await published.text()}`,
+		).toBeTruthy()
 
 		// A case without the field: the condition does not hold, no task.
 		const seeded = await seedCase(api, token, {
@@ -111,15 +126,23 @@ test.describe('A case type rule adds its task once', () => {
 		})
 		caseId = objectId(seeded)
 		await workerPass()
-		expect(await ruleTasks(api, caseId), 'no task while the condition does not hold').toHaveLength(0)
+		expect(
+			await ruleTasks(api, caseId),
+			'no task while the condition does not hold',
+		).toHaveLength(0)
 
 		// Saved with the field: the condition holds, the task is added.
-		await updateObject(api, token, 'case', caseId, { description: 'Bouwkosten boven de 100.000.' })
+		await updateObject(api, token, 'case', caseId, {
+			description: 'Bouwkosten boven de 100.000.',
+		})
 		await expect
-			.poll(async () => {
-				await workerPass()
-				return (await ruleTasks(api, caseId)).length
-			}, { timeout: 90_000, message: 'the rule adds its task' })
+			.poll(
+				async () => {
+					await workerPass()
+					return (await ruleTasks(api, caseId)).length
+				},
+				{ timeout: 90_000, message: 'the rule adds its task' },
+			)
 			.toBe(1)
 	})
 
@@ -132,7 +155,12 @@ test.describe('A case type rule adds its task once', () => {
 		}
 		await workerPass()
 
-		expect(String((await showObject(api, 'case', caseId)).description)).toBe('Bouwkosten 150.000.')
-		expect(await ruleTasks(api, caseId), 'one task per rule and case, however often it is saved').toHaveLength(1)
+		expect(String((await showObject(api, 'case', caseId)).description)).toBe(
+			'Bouwkosten 150.000.',
+		)
+		expect(
+			await ruleTasks(api, caseId),
+			'one task per rule and case, however often it is saved',
+		).toHaveLength(1)
 	})
 })

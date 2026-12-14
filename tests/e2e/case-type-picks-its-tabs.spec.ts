@@ -41,7 +41,12 @@ const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 
 /** The four tabs of the spec's Inschrijving scenario, by id and by label. */
 const PICKED = ['overview', 'case-files', 'case-tasks-card', 'case-timeline-panel']
-const PICKED_LABELS = [/^(Overview|Overzicht)/, /^(Files|Bestanden)/, /^(Tasks|Taken)/, /^(History|Historie|Geschiedenis)/]
+const PICKED_LABELS = [
+	/^(Overview|Overzicht)/,
+	/^(Files|Bestanden)/,
+	/^(Tasks|Taken)/,
+	/^(History|Historie|Geschiedenis)/,
+]
 
 /**
  * The labels of the case page's tabs, in order: the ones on the strip, then
@@ -59,9 +64,14 @@ async function stripLabels(page: Page): Promise<string[]> {
 	const shown = await strip
 		.getByRole('tab')
 		.filter({ visible: true })
-		.evaluateAll((tabs) => tabs
-			.filter((tab) => (tab as HTMLElement).dataset.testid !== 'cn-tabs-fit-more')
-			.map((tab) => (tab as HTMLElement).innerText))
+		.evaluateAll((tabs) =>
+			tabs
+				.filter(
+					(tab) =>
+						(tab as HTMLElement).dataset.testid !== 'cn-tabs-fit-more',
+				)
+				.map((tab) => (tab as HTMLElement).innerText),
+		)
 	const more = strip.getByTestId('cn-tabs-fit-more')
 	if ((await more.count()) === 0 || !(await more.first().isVisible())) {
 		return shown.map(clean)
@@ -82,7 +92,11 @@ async function stripLabels(page: Page): Promise<string[]> {
  * @param token CSRF request-token.
  * @param label What tells this type apart in its title.
  */
-async function seedType(api: APIRequestContext, token: string, label: string): Promise<string> {
+async function seedType(
+	api: APIRequestContext,
+	token: string,
+	label: string,
+): Promise<string> {
 	const created = await createObject(api, token, 'caseType', {
 		title: `${RUN_PREFIX} Tabs ${label}`,
 		identifier: `${RUN_PREFIX.toLowerCase()}-tabs-${label}`,
@@ -109,28 +123,56 @@ test.describe('a case type picks the tabs of its cases', () => {
 	 * @param token CSRF request-token.
 	 * @param value `simple` or `full`.
 	 */
-	async function saveMenuStructure(api: APIRequestContext, token: string, value: string): Promise<void> {
+	async function saveMenuStructure(
+		api: APIRequestContext,
+		token: string,
+		value: string,
+	): Promise<void> {
 		const saved = await api.post(SETTINGS_API, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
 			data: { menu_structure: value },
 		})
-		expect(saved.status(), `POST /api/settings menu_structure=${value}`).toBe(200)
+		expect(saved.status(), `POST /api/settings menu_structure=${value}`).toBe(
+			200,
+		)
 	}
 
 	test.beforeAll(async ({ playwright, baseURL }, testInfo) => {
 		const storageState = testInfo.project.use.storageState as string | undefined
-		const api = await playwright.request.newContext({ baseURL, storageState, extraHTTPHeaders: { 'Accept-Language': 'en-US,en' } })
+		const api = await playwright.request.newContext({
+			baseURL,
+			storageState,
+			extraHTTPHeaders: { 'Accept-Language': 'en-US,en' },
+		})
 		const token = await getRequestToken(api)
 		const today = new Date().toISOString().slice(0, 10)
 
 		pickingType = await seedType(api, token, 'picked')
-		pickingCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} picks its tabs`, caseType: pickingType, startDate: today }))
+		pickingCase = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} picks its tabs`,
+				caseType: pickingType,
+				startDate: today,
+			}),
+		)
 
-		const plainType = (await adoptableCaseTypes(api)).find((type: any) => !Array.isArray(type.tabs) || type.tabs.length === 0)
-		const plainTypeId = plainType ? objectId(plainType) : await seedType(api, token, 'plain')
-		plainCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} keeps every tab`, caseType: plainTypeId, startDate: today }))
+		const plainType = (await adoptableCaseTypes(api)).find(
+			(type: any) => !Array.isArray(type.tabs) || type.tabs.length === 0,
+		)
+		const plainTypeId = plainType
+			? objectId(plainType)
+			: await seedType(api, token, 'plain')
+		plainCase = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} keeps every tab`,
+				caseType: plainTypeId,
+				startDate: today,
+			}),
+		)
 
-		const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		const current = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		const body = await current.json()
 		menuBefore = String((body.config ?? body).menu_structure ?? '')
 		await saveMenuStructure(api, token, 'simple')
@@ -141,33 +183,60 @@ test.describe('a case type picks the tabs of its cases', () => {
 	test.afterAll(async ({ playwright, baseURL }, testInfo) => {
 		const storageState = testInfo.project.use.storageState as string | undefined
 		const api = await playwright.request.newContext({ baseURL, storageState })
-		await saveMenuStructure(api, await getRequestToken(api), menuBefore === 'full' ? 'full' : 'simple')
+		await saveMenuStructure(
+			api,
+			await getRequestToken(api),
+			menuBefore === 'full' ? 'full' : 'simple',
+		)
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/case-page/spec.md#an-administrator-sets-the-tabs
-	test('an administrator sets the tabs in the case type\'s Case page card', async ({ page, request }) => {
+	test("an administrator sets the tabs in the case type's Case page card", async ({
+		page,
+		request,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/settings/case-types/${pickingType}`)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// The Case page card is an overflow tab of the case type page: the
 		// strip's Actions menu lists it beside Portal and Properties.
-		await page.locator('.cn-tabs-widget').first().getByRole('button', { name: /^(Actions|Acties)$/ }).click()
-		await page.getByRole('menuitem', { name: /^(Case page|Zaakpagina)$/ }).click()
+		await page
+			.locator('.cn-tabs-widget')
+			.first()
+			.getByRole('button', { name: /^(Actions|Acties)$/ })
+			.click()
+		await page
+			.getByRole('menuitem', { name: /^(Case page|Zaakpagina)$/ })
+			.click()
 
 		// The card edits each key in place: Edit opens a tag select in the
 		// cell, Save writes the one key.
-		const edit = page.getByRole('button', { name: /Edit Tabs on the case page|Tabs op de zaakpagina bewerken/ })
+		const edit = page.getByRole('button', {
+			name: /Edit Tabs on the case page|Tabs op de zaakpagina bewerken/,
+		})
 		await expect(edit).toBeVisible({ timeout: 15_000 })
 		await edit.click()
-		const field = page.locator('input[aria-label="Tabs on the case page"], input[aria-label="Tabs op de zaakpagina"]').first()
+		const field = page
+			.locator(
+				'input[aria-label="Tabs on the case page"], input[aria-label="Tabs op de zaakpagina"]',
+			)
+			.first()
 		await expect(field).toBeVisible({ timeout: 15_000 })
 		for (const id of PICKED) {
 			await field.fill(id)
 			await field.press('Enter')
 		}
-		const saved = page.waitForResponse((response) => response.request().method() === 'PATCH' && response.url().includes(`/caseType/${pickingType}`))
-		const cell = field.locator('xpath=ancestor::*[contains(@class, "cn-object-data-widget__cell")][1]')
+		const saved = page.waitForResponse(
+			(response) =>
+				response.request().method() === 'PATCH'
+				&& response.url().includes(`/caseType/${pickingType}`),
+		)
+		const cell = field.locator(
+			'xpath=ancestor::*[contains(@class, "cn-object-data-widget__cell")][1]',
+		)
 		await cell.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 		expect((await saved).ok()).toBe(true)
 
@@ -176,19 +245,30 @@ test.describe('a case type picks the tabs of its cases', () => {
 	})
 
 	// @e2e openspec/specs/case-page/spec.md#an-inschrijving-shows-its-own-tabs
-	test('a case of that type shows those tabs, in that order, and no other', async ({ page }) => {
+	test('a case of that type shows those tabs, in that order, and no other', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${pickingCase}`)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 		const labels = await stripLabels(page)
 		expect(labels).toHaveLength(PICKED_LABELS.length)
 		PICKED_LABELS.forEach((label, index) => expect(labels[index]).toMatch(label))
-		await expect(page.locator('.cn-tabs-widget').first().getByRole('button', { name: /^(More|Meer)/ })).toHaveCount(0)
+		await expect(
+			page
+				.locator('.cn-tabs-widget')
+				.first()
+				.getByRole('button', { name: /^(More|Meer)/ }),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/case-page/spec.md#a-case-type-without-tabs
 	test('a case of a type that lists no tabs keeps every tab', async ({ page }) => {
 		await page.goto(`/apps/${REGISTER}/cases/${plainCase}`)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 		// Every tab the case page offers by default, more than the four picked
 		// ones, among them the Contact and Email tabs the picked type drops.
 		const labels = await stripLabels(page)

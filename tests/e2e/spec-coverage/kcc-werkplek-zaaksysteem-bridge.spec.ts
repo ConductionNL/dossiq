@@ -159,11 +159,20 @@ test.describe('kcc-werkplek-zaaksysteem-bridge spec coverage', () => {
 		const wachttijd = String(200 + Math.floor(Math.random() * 100))
 
 		await openKccSection(page)
-		const thresholdField = page.getByLabel('Identification score threshold (0.6 - 1.0)')
+		const thresholdField = page.getByLabel(
+			'Identification score threshold (0.6 - 1.0)',
+		)
 		const wordsField = page.getByLabel('Sentiment trigger words (one per line)')
 		const limitField = page.getByLabel('Max open zaken in voorblad')
-		const overflowField = page.getByLabel('Belplan overflow threshold: wachttijd (seconds)')
-		for (const field of [thresholdField, wordsField, limitField, overflowField]) {
+		const overflowField = page.getByLabel(
+			'Belplan overflow threshold: wachttijd (seconds)',
+		)
+		for (const field of [
+			thresholdField,
+			wordsField,
+			limitField,
+			overflowField,
+		]) {
 			await expect(field).toBeVisible({ timeout: 10000 })
 		}
 		await expect(thresholdField).toBeEnabled({ timeout: 15000 })

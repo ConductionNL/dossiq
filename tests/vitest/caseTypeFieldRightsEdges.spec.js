@@ -15,23 +15,65 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-const calls = vi.hoisted(() => ({ fetchObject: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+const calls = vi.hoisted(() => ({
+	fetchObject: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (url) => Promise.resolve({ data: url.endsWith('/blueprint') ? { propertyDefinitions: [{ name: 'bouwkosten', title: 'Bouwkosten' }, { name: 'welstand', title: 'Welstandsgebied' }], statusTypes: [{ id: 's1', name: 'Ontvangen' }] } : { results: [] } }) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: {
+		get: (url) =>
+			Promise.resolve({
+				data: url.endsWith('/blueprint')
+					? {
+							propertyDefinitions: [
+								{ name: 'bouwkosten', title: 'Bouwkosten' },
+								{ name: 'welstand', title: 'Welstandsgebied' },
+							],
+							statusTypes: [{ id: 's1', name: 'Ontvangen' }],
+						}
+					: { results: [] },
+			}),
+	},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('@nextcloud/event-bus', () => ({ subscribe: calls.subscribe, unsubscribe: calls.unsubscribe }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ fetchObject: calls.fetchObject }) }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnStatusBadge: defineComponent({ props: ['label'], render() { return h('span', this.label) } }) }))
-vi.mock('@nextcloud/vue/components/NcActions', () => ({ default: defineComponent({ name: 'NcActions', render() { return h('div', [this.$slots.default?.()]) } }) }))
+vi.mock('@nextcloud/event-bus', () => ({
+	subscribe: calls.subscribe,
+	unsubscribe: calls.unsubscribe,
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ fetchObject: calls.fetchObject }),
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnStatusBadge: defineComponent({
+		props: ['label'],
+		render() {
+			return h('span', this.label)
+		},
+	}),
+}))
+vi.mock('@nextcloud/vue/components/NcActions', () => ({
+	default: defineComponent({
+		name: 'NcActions',
+		render() {
+			return h('div', [this.$slots.default?.()])
+		},
+	}),
+}))
 vi.mock('@nextcloud/vue/components/NcActionCheckbox', () => ({
 	default: defineComponent({
 		name: 'NcActionCheckbox',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		render() { return h('label', this.$slots.default?.()) },
+		render() {
+			return h('label', this.$slots.default?.())
+		},
 	}),
 }))
-vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: defineComponent({ name: 'NcLoadingIcon', render: () => h('span') }) }))
+vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	default: defineComponent({ name: 'NcLoadingIcon', render: () => h('span') }),
+}))
 
 const RULES = [
 	{ field: 'bouwkosten', rule: 'readOnly', groups: ['g'] },
@@ -45,15 +87,20 @@ const RULES = [
  * @return {Promise<object>} The wrapper.
  */
 async function mountOn(id) {
-	const { default: Widget } = await import('../../src/components/caseType/CaseTypeFieldRightsWidget.vue')
-	const w = mount(Widget, { global: { mocks: { $route: { params: { id } }, t: (_a, s) => s } } })
+	const { default: Widget } =
+		await import('../../src/components/caseType/CaseTypeFieldRightsWidget.vue')
+	const w = mount(Widget, {
+		global: { mocks: { $route: { params: { id } }, t: (_a, s) => s } },
+	})
 	await flushPromises()
 	return w
 }
 
 describe('the field rights widget edges', () => {
 	beforeEach(() => {
-		calls.fetchObject.mockReset().mockResolvedValue({ id: 'ct', fieldRoleRules: RULES })
+		calls.fetchObject
+			.mockReset()
+			.mockResolvedValue({ id: 'ct', fieldRoleRules: RULES })
 		calls.subscribe.mockReset()
 		calls.unsubscribe.mockReset()
 	})
@@ -82,7 +129,9 @@ describe('the field rights widget edges', () => {
 		expect(labels()).toEqual(['Bouwkosten', 'Welstandsgebied'])
 
 		// One role column; its checkboxes follow the states it holds.
-		const hidden = w.findAllComponents({ name: 'NcActionCheckbox' })[w.vm.statesIn(0).indexOf('hidden')]
+		const hidden = w.findAllComponents({ name: 'NcActionCheckbox' })[
+			w.vm.statesIn(0).indexOf('hidden')
+		]
 		await hidden.vm.$emit('update:modelValue', true)
 		expect(w.vm.filters).toEqual({ 0: ['hidden'] })
 		expect(labels()).toEqual(['Welstandsgebied'])

@@ -21,7 +21,13 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, objectId, RUN_PREFIX, seedCase } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	objectId,
+	RUN_PREFIX,
+	seedCase,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 import { occRun } from './helpers/occ.ts'
@@ -58,14 +64,24 @@ test.describe('The Jeugdwet case type is drawn teal', () => {
 	// @e2e case-types::jeugdwet-type-pill-is-teal
 	test('a Melding Jeugdwet case has a teal type pill', async ({ page }) => {
 		test.setTimeout(180_000)
-		const melding = await seedCase(api, token, { title: `${RUN_PREFIX} Melding jeugd pil`, caseType: JEUGDWET_CASE_TYPE, gdprClassification: ['health'] })
+		const melding = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Melding jeugd pil`,
+			caseType: JEUGDWET_CASE_TYPE,
+			gdprClassification: ['health'],
+		})
 		await page.goto(`/apps/dossiq/cases/${objectId(melding)}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		// The case holds special categories, so a reader who is not its handler
 		// is asked why they open it first; supervision leaves the handler alone.
-		const purpose = page.getByRole('dialog').filter({ hasText: /Why are you opening this case\?|Waarom open je deze zaak\?/ })
+		const purpose = page.getByRole('dialog').filter({
+			hasText: /Why are you opening this case\?|Waarom open je deze zaak\?/,
+		})
 		await expect(purpose).toBeVisible({ timeout: 30_000 })
-		await page.getByRole('radio', { name: /^(Supervision or a quality check|Toezicht of een kwaliteitscontrole)/ }).check({ force: true })
+		await page
+			.getByRole('radio', {
+				name: /^(Supervision or a quality check|Toezicht of een kwaliteitscontrole)/,
+			})
+			.check({ force: true })
 		await page.getByRole('button', { name: /^(Open|Openen)$/ }).click()
 
 		const typePill = page.getByTestId('cn-detail-page-pill-type')

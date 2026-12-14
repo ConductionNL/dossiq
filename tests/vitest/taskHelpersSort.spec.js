@@ -24,19 +24,41 @@ describe('sortTasks', () => {
 			{ id: 'none' },
 		]
 		expect(ids(sortTasks(tasks))).toEqual([
-			'active', 'available', 'completed', 'terminated', 'disabled', 'unknown', 'none',
+			'active',
+			'available',
+			'completed',
+			'terminated',
+			'disabled',
+			'unknown',
+			'none',
 		])
 	})
 
 	it('sorts by priority inside a group, an unknown priority as normal', () => {
 		const tasks = [
 			{ id: 'low', status: 'active', priority: 'low' },
-			{ id: 'odd', status: 'active', priority: 'whenever', dueDate: '2026-10-01' },
-			{ id: 'normal', status: 'active', priority: 'normal', dueDate: '2026-10-02' },
+			{
+				id: 'odd',
+				status: 'active',
+				priority: 'whenever',
+				dueDate: '2026-10-01',
+			},
+			{
+				id: 'normal',
+				status: 'active',
+				priority: 'normal',
+				dueDate: '2026-10-02',
+			},
 			{ id: 'urgent', status: 'active', priority: 'urgent' },
 			{ id: 'high', status: 'active', priority: 'high' },
 		]
-		expect(ids(sortTasks(tasks))).toEqual(['urgent', 'high', 'odd', 'normal', 'low'])
+		expect(ids(sortTasks(tasks))).toEqual([
+			'urgent',
+			'high',
+			'odd',
+			'normal',
+			'low',
+		])
 	})
 
 	it('sorts by due date last, the tasks without one after the others', () => {
@@ -50,7 +72,10 @@ describe('sortTasks', () => {
 	})
 
 	it('returns a sorted copy and leaves the input alone', () => {
-		const tasks = [{ id: 'b', status: 'completed' }, { id: 'a', status: 'active' }]
+		const tasks = [
+			{ id: 'b', status: 'completed' },
+			{ id: 'a', status: 'active' },
+		]
 		const sorted = sortTasks(tasks)
 		expect(sorted).not.toBe(tasks)
 		expect(ids(tasks)).toEqual(['b', 'a'])

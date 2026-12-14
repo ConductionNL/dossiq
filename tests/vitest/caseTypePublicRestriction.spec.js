@@ -11,7 +11,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const manifest = readJson('src', 'manifest.json')
 const nl = readJson('l10n', 'source', 'nl.json').translations
 const page = (id) => manifest.pages.find((p) => p.id === id).config
@@ -27,12 +29,22 @@ describe('the public restriction type on the case type', () => {
 	})
 
 	it('shows on the case type card', () => {
-		const core = page('CaseTypeDetail').widgets.find((widget) => widget.id === 'case-type-core')
+		const core = page('CaseTypeDetail').widgets.find(
+			(widget) => widget.id === 'case-type-core',
+		)
 		expect(core.content.include).toContain('publicRestrictionType')
 	})
 
 	it('is a declared caseType property', () => {
-		const fragment = readJson('lib', 'Settings', 'register.d', '99-case-type-public-restriction.json')
-		expect(fragment.components.schemas.caseType.properties.publicRestrictionType.type).toBe('string')
+		const fragment = readJson(
+			'lib',
+			'Settings',
+			'register.d',
+			'99-case-type-public-restriction.json',
+		)
+		expect(
+			fragment.components.schemas.caseType.properties.publicRestrictionType
+				.type,
+		).toBe('string')
 	})
 })

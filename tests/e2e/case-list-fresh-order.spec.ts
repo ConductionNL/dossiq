@@ -21,7 +21,12 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -74,10 +79,17 @@ test.describe('a list with no held order', () => {
 		token = await getRequestToken(api)
 		const caseTypeId = (await ensureCaseType(api, token)).id
 		for (const title of TITLES) {
-			const row = await seedCase(api, token, { title, caseType: caseTypeId, assignee: COLLEAGUE })
+			const row = await seedCase(api, token, {
+				title,
+				caseType: caseTypeId,
+				assignee: COLLEAGUE,
+			})
 			identifiers.push(String(row.identifier ?? ''))
 		}
-		expect(identifiers.every((id) => id !== ''), `numbered: ${identifiers.join(', ')}`).toBeTruthy()
+		expect(
+			identifiers.every((id) => id !== ''),
+			`numbered: ${identifiers.join(', ')}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -86,10 +98,21 @@ test.describe('a list with no held order', () => {
 	})
 
 	// @e2e case-management::a-fresh-list-sorts-as-it-does-today
-	test("a handler who never ordered the list sees it in the register's own order", async ({ browser, baseURL }) => {
+	test("a handler who never ordered the list sees it in the register's own order", async ({
+		browser,
+		baseURL,
+	}) => {
 		const statePath = storageStatePath(COLLEAGUE)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: COLLEAGUE, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: COLLEAGUE,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		try {
 			const page = await context.newPage()
 			const rows = await openRows(page)
@@ -98,22 +121,35 @@ test.describe('a list with no held order', () => {
 			// the order the list had before anyone could hold one.
 			const answer = await context.request.get(
 				`/index.php/apps/openregister/api/objects/${REGISTER}/case`,
-				{ params: { _search: SEARCH, _limit: 50 }, headers: { 'OCS-APIRequest': 'true' } },
+				{
+					params: { _search: SEARCH, _limit: 50 },
+					headers: { 'OCS-APIRequest': 'true' },
+				},
 			)
 			expect(answer.ok(), await answer.text()).toBeTruthy()
-			const results = ((await answer.json()).results ?? []) as Array<{ identifier?: string }>
+			const results = ((await answer.json()).results ?? []) as Array<{
+				identifier?: string
+			}>
 			const expected = results
 				.map((row) => String(row.identifier ?? ''))
 				.filter((id) => identifiers.includes(id))
 			expect(expected).toHaveLength(3)
 
 			// THEN the rows stand in that order, not one of the list's own.
-			await expect.poll(async () => {
-				const texts = await rows.allInnerTexts()
-				return texts.map((text) => identifiers.find((id) => text.includes(id)) ?? '')
-			}, PAGE_LOAD).toEqual(expected)
-			const titlesDrawn = (await rows.allInnerTexts()).map((text) => TITLES.find((title) => text.includes(title)) ?? '')
-			expect(titlesDrawn, 'not ordered by title').not.toEqual([...TITLES].sort())
+			await expect
+				.poll(async () => {
+					const texts = await rows.allInnerTexts()
+					return texts.map(
+						(text) => identifiers.find((id) => text.includes(id)) ?? '',
+					)
+				}, PAGE_LOAD)
+				.toEqual(expected)
+			const titlesDrawn = (await rows.allInnerTexts()).map(
+				(text) => TITLES.find((title) => text.includes(title)) ?? '',
+			)
+			expect(titlesDrawn, 'not ordered by title').not.toEqual(
+				[...TITLES].sort(),
+			)
 		} finally {
 			await context.close()
 		}

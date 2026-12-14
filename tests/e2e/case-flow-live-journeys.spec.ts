@@ -591,10 +591,13 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			}
 			if (seatedHandler) {
 				const res = await api
-					.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`, {
-						headers: { 'OCS-APIRequest': 'true' },
-						form: { groupid: HANDLER_GROUP },
-					})
+					.delete(
+						`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
+						{
+							headers: { 'OCS-APIRequest': 'true' },
+							form: { groupid: HANDLER_GROUP },
+						},
+					)
 					.catch(() => null)
 				if (res === null || !res.ok()) {
 					leaks.push(`${ADMIN_USER} in group ${HANDLER_GROUP}`)
@@ -648,13 +651,18 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		}
 		const res = await api.post(
 			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN_USER)}/groups?format=json`,
-			{ headers: { 'OCS-APIRequest': 'true' }, form: { groupid: HANDLER_GROUP } },
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				form: { groupid: HANDLER_GROUP },
+			},
 		)
-		const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		const status = Number(
+			(await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1,
+		)
 		expect(
 			status,
 			`Seating ${ADMIN_USER} in "${HANDLER_GROUP}" answered OCS status ${status}; `
-				+ 'the group is provisioned by dossiq\'s repair step, run `occ maintenance:repair`.',
+				+ "the group is provisioned by dossiq's repair step, run `occ maintenance:repair`.",
 		).toBe(200)
 		seatedHandler = true
 	}
@@ -687,8 +695,11 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		).toBeTruthy()
 		decidingBody = String(((await res.json()) as Json).id ?? '')
 		const type = await getJson(api, `${OR}/objects/dossiq/caseType/${caseType}`)
-		priorDecidingBody = (type.governanceBody as string | null | undefined) ?? null
-		await updateObject(api, 'caseType', caseType, { governanceBody: decidingBody })
+		priorDecidingBody =
+			(type.governanceBody as string | null | undefined) ?? null
+		await updateObject(api, 'caseType', caseType, {
+			governanceBody: decidingBody,
+		})
 	}
 
 	/**
@@ -828,7 +839,9 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		// not the placeholder, or nobody is allowed to answer it. The node
 		// names a typed principal ({type: user}), which openregister stores as
 		// `user:<uid>` (flow-typed-principals); a bare uid means the same.
-		expect([ADMIN_USER, `user:${ADMIN_USER}`]).toContain(String(task.assignee ?? ''))
+		expect([ADMIN_USER, `user:${ADMIN_USER}`]).toContain(
+			String(task.assignee ?? ''),
+		)
 
 		const status = names.get(
 			String(
@@ -907,7 +920,9 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 		expect(
 			String(stoppedAt?.error ?? ''),
 			`The run must stop on the first decision, refused for want of decidiq. ${await describeRun(api, incompleteRun)}`,
-		).toMatch(/decision_could_not_be_raised|No app provides the flow node type "decidiq\.request-decision"/)
+		).toMatch(
+			/decision_could_not_be_raised|No app provides the flow node type "decidiq\.request-decision"/,
+		)
 	})
 
 	test('When a complete case is filed, it is not asked for anything and goes straight to handling', async ({
@@ -1064,7 +1079,9 @@ test.describe('Case flow, live: the shipped flow walked on cases this spec files
 			tasks,
 			`The employee task must exist after both decisions. ${await describeRun(api, completeRun)}`,
 		).toHaveLength(1)
-		expect(['behandelaars', 'group:behandelaars']).toContain(String(tasks[0].assignee))
+		expect(['behandelaars', 'group:behandelaars']).toContain(
+			String(tasks[0].assignee),
+		)
 
 		await page.goto(`/index.php/apps/dossiq/tasks/${tasks[0].uuid}`, {
 			...PAGE_LOAD,

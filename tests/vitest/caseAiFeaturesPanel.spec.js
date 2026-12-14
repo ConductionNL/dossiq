@@ -104,7 +104,11 @@ function mountPanel(props = { objectId: 'c-1' }) {
  * @return {Promise<void>}
  */
 async function promptShown(wrapper) {
-	await vi.waitFor(() => expect(wrapper.find('[data-testid="case-ai-question-p-1"]').exists()).toBe(true))
+	await vi.waitFor(() =>
+		expect(wrapper.find('[data-testid="case-ai-question-p-1"]').exists()).toBe(
+			true,
+		),
+	)
 }
 
 describe('CaseAiFeaturesPanel', () => {
@@ -461,8 +465,18 @@ describe('CaseAiFeaturesPanel', () => {
 		const wrapper = mountPanel()
 		await flushPromises()
 
-		const empty = { documentReference: '', instruction: '', busy: false, refusal: null, failed: false, output: '' }
-		expect(wrapper.vm.runs).toEqual({ 'document-summary': empty, 'off-feature': empty })
+		const empty = {
+			documentReference: '',
+			instruction: '',
+			busy: false,
+			refusal: null,
+			failed: false,
+			output: '',
+		}
+		expect(wrapper.vm.runs).toEqual({
+			'document-summary': empty,
+			'off-feature': empty,
+		})
 		expect(wrapper.vm.prompts).toEqual([])
 		expect(fetchCaseDocuments).toHaveBeenCalledWith('c-1')
 		expect(wrapper.vm.documents).toEqual([{ id: '42', title: 'besluit.pdf' }])
@@ -513,15 +527,29 @@ describe('CaseAiFeaturesPanel', () => {
 
 		axios.post.mockResolvedValueOnce({ data: {} })
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: '', busy: false, failed: true, refusal: null })
+		expect(state).toMatchObject({
+			output: '',
+			busy: false,
+			failed: true,
+			refusal: null,
+		})
 
 		axios.post.mockResolvedValueOnce({ data: { output: 'Tweede.' } })
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: 'Tweede.', busy: false, failed: false, refusal: null })
+		expect(state).toMatchObject({
+			output: 'Tweede.',
+			busy: false,
+			failed: false,
+			refusal: null,
+		})
 
 		axios.post.mockRejectedValueOnce(new Error('network'))
 		await wrapper.vm.run(SUMMARY)
-		expect(state).toMatchObject({ output: '', busy: false, failed: true, refusal: null })
+		expect(state).toMatchObject({
+			output: '',
+			busy: false,
+			failed: true,
+			refusal: null,
+		})
 	})
 })
-

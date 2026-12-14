@@ -18,8 +18,13 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const dialog = fs.readFileSync(path.join(ROOT, 'src', 'dialogs', 'LinkProgrammeDialog.vue'), 'utf8')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const dialog = fs.readFileSync(
+	path.join(ROOT, 'src', 'dialogs', 'LinkProgrammeDialog.vue'),
+	'utf8',
+)
 
 /**
  * Find a widget definition anywhere on a page, inside sections too.
@@ -46,9 +51,14 @@ describe('the programme card', () => {
 	it('passes the case title to the link dialog', () => {
 		const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
 		const programme = findWidget(caseDetail, 'case-programme')
-		const link = programme.content.emptyActions.find((action) => action.target === 'LinkProgrammeDialog')
+		const link = programme.content.emptyActions.find(
+			(action) => action.target === 'LinkProgrammeDialog',
+		)
 
-		expect(link.props).toEqual({ caseId: '@objectId', caseTitle: '@object.title' })
+		expect(link.props).toEqual({
+			caseId: '@objectId',
+			caseTitle: '@object.title',
+		})
 		expect(dialog).toMatch(/caseTitle: \{/)
 	})
 })

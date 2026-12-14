@@ -25,7 +25,9 @@ const PERSONAL_TYPES = ['user', 'group']
  */
 export function caseGrantsEndpoint(caseId, shareId) {
 	const base = `/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(String(caseId))}/shares`
-	return shareId === undefined ? base : `${base}/${encodeURIComponent(String(shareId))}`
+	return shareId === undefined
+		? base
+		: `${base}/${encodeURIComponent(String(shareId))}`
 }
 
 /**
@@ -35,7 +37,7 @@ export function caseGrantsEndpoint(caseId, shareId) {
  * @return {number} The Nextcloud permission bitmask.
  */
 export function grantPermissions(canEdit) {
-	return canEdit === true ? (PERMISSION_READ | PERMISSION_UPDATE) : PERMISSION_READ
+	return canEdit === true ? PERMISSION_READ | PERMISSION_UPDATE : PERMISSION_READ
 }
 
 /**

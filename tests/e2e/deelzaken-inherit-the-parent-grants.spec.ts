@@ -147,7 +147,9 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		// schemas, and a first page alone can miss `case` and skip this test.
 		let caseSchema: any
 		for (let page = 1; page <= 20 && caseSchema === undefined; page++) {
-			const response = await api.get(`${SCHEMAS_BASE}?_limit=200&_page=${page}`)
+			const response = await api.get(
+				`${SCHEMAS_BASE}?_limit=200&_page=${page}`,
+			)
 			expect(
 				response.ok(),
 				`the schema list must be readable, got ${response.status()}`,
@@ -307,7 +309,10 @@ test.describe('A deelzaak inherits its parent grants', () => {
 		const sources = page.locator('.case-access-tab__source')
 		// The panel reads OpenRegister's rules after it opens; count once it
 		// has drawn a source cell, or after its wait, not before.
-		await sources.first().waitFor({ timeout: 20_000 }).catch(() => undefined)
+		await sources
+			.first()
+			.waitFor({ timeout: 20_000 })
+			.catch(() => undefined)
 		const count = await sources.count()
 		test.skip(
 			count === 0,

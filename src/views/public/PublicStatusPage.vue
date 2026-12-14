@@ -217,7 +217,9 @@ export default {
 					const response = await fetch(source.url)
 					if (response.ok) {
 						this.source = source.kind
-						await this.showStatus(statusAnswer(source.kind, await response.json()))
+						await this.showStatus(
+							statusAnswer(source.kind, await response.json()),
+						)
 						return
 					}
 				}

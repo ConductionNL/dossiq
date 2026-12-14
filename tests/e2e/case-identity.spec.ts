@@ -301,7 +301,11 @@ test.describe('Case identity', () => {
 		await expect(option).toBeVisible({ timeout: 20_000 })
 		await option.click()
 
-		await dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ }).click()
+		await dialog
+			.getByRole('button', {
+				name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/,
+			})
+			.click()
 		await expect(page).toHaveURL(/\/cases\/[^/?#]+$/, { timeout: 30_000 })
 
 		const filed = (await listObjects(api, 'case', { title })).find(
@@ -352,7 +356,11 @@ test.describe('Case identity', () => {
 
 		// The value is the button: its name is the value, then the hint
 		// ("— Edit Tags"), so the verb is not at the start.
-		await cell.getByRole('button', { name: /(^|\s)(Click to edit|Edit) Tags$| bewerken$/ }).click()
+		await cell
+			.getByRole('button', {
+				name: /(^|\s)(Click to edit|Edit) Tags$| bewerken$/,
+			})
+			.click()
 		const editor = panel.locator('.cn-object-data-widget__editor')
 		await expect(editor).toBeVisible({ timeout: 15_000 })
 
@@ -465,11 +473,15 @@ test.describe('Case identity', () => {
 		if (!(await panel.isVisible())) {
 			await page.getByTestId('cn-actions-bar-filter-button').click()
 		}
-		await expect(panel, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+		await expect(panel, 'the list opens its side panel').toBeVisible({
+			timeout: 30_000,
+		})
 		await panel.locator('#tab-button-search-tab').click()
 		await expect(
 			panel.getByRole('checkbox', {
-				name: new RegExp(`^${FILTER_TAG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`),
+				name: new RegExp(
+					`^${FILTER_TAG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
+				),
 			}),
 			'the side panel offers the tag as a filter',
 		).toBeVisible({ timeout: 30_000 })

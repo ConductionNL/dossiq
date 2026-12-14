@@ -6,11 +6,7 @@
   file under src/modals/ per ADR-004. NcSelect inputs declare inputLabel.
 -->
 <template>
-	<CnDialog
-		:name="title"
-		width="wizard"
-		size="large"
-		@closing="$emit('close')">
+	<CnDialog :name="title" width="wizard" size="large" @closing="$emit('close')">
 		<div class="mandaat-editor">
 			<div class="form-group">
 				<label class="required" for="me-num">{{
@@ -139,12 +135,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import { savingFormEditor } from '../mixins/formEditor.js'
 

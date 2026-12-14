@@ -16,9 +16,16 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
-vi.mock('@nextcloud/router', () => ({ generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}` }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one, other, count) => (count === 1 ? one : other) }))
-vi.mock('../../src/views/widgets/StartCaseWidget.vue', () => ({ default: { name: 'StartCaseWidget' } }))
+vi.mock('@nextcloud/router', () => ({
+	generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}`,
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one, other, count) => (count === 1 ? one : other),
+}))
+vi.mock('../../src/views/widgets/StartCaseWidget.vue', () => ({
+	default: { name: 'StartCaseWidget' },
+}))
 vi.mock('../../src/pinia.js', () => ({ default: { name: 'pinia' } }))
 
 const byId = (id) => registered.widgets.find((widget) => widget.id === id)
@@ -42,14 +49,31 @@ describe('dashboardWidgets module', () => {
 	it('reads only open cases, ordered by deadline', () => {
 		const overview = byId('procest_cases_overview_widget').config
 
-		expect(overview.source).toEqual({ register: 'dossiq', schema: 'case', params: { isFinalStatus: { ne: true, orNull: true }, _order: { deadline: 'asc' } } })
+		expect(overview.source).toEqual({
+			register: 'dossiq',
+			schema: 'case',
+			params: {
+				isFinalStatus: { ne: true, orNull: true },
+				_order: { deadline: 'asc' },
+			},
+		})
 		expect(overview.href).toBe('/apps/dossiq/cases/{id}')
 		expect(overview.viewAll).toEqual({ href: '/apps/dossiq/cases' })
 	})
 
 	it('selects nearly due and stalled cases by their own windows', () => {
-		expect(byId('procest_deadline_alerts_widget').config.source.params.deadline).toEqual({ lte: '@today+3d' })
-		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({ field: 'deadline', soonWithin: 3, todayLabel: 'Due today', upcomingLabel: { one: '{count} day remaining', other: '{count} days remaining' } })
+		expect(
+			byId('procest_deadline_alerts_widget').config.source.params.deadline,
+		).toEqual({ lte: '@today+3d' })
+		expect(byId('procest_deadline_alerts_widget').config.due).toEqual({
+			field: 'deadline',
+			soonWithin: 3,
+			todayLabel: 'Due today',
+			upcomingLabel: {
+				one: '{count} day remaining',
+				other: '{count} days remaining',
+			},
+		})
 		// Idle by the case's own lastActivityAt, as the in-app card: OpenRegister's
 		// @self.lastUserActivity is empty on every imported case (DqNextcloudDashboard).
 		const stalled = byId('procest_stalled_cases_widget').config
@@ -59,13 +83,18 @@ describe('dashboardWidgets module', () => {
 		expect(stalled.subtitle).toBe('{daysSinceActivity} days idle')
 	})
 
-	it('puts the case number and type, and the task\'s case and priority, under the title', () => {
+	it("puts the case number and type, and the task's case and priority, under the title", () => {
 		const deadlines = byId('procest_deadline_alerts_widget').config
 		expect(deadlines.source.params._extend).toEqual(['caseType'])
 		expect(deadlines.meta).toEqual(['#{identifier}', '{caseType.title}'])
 		const reminders = byId('procest_task_reminders_widget').config
 		expect(reminders.meta).toEqual(['Case {subject.identifier}', '{priority}'])
-		expect(reminders.valueLabels.priority).toEqual({ low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' })
+		expect(reminders.valueLabels.priority).toEqual({
+			low: 'Low',
+			normal: 'Normal',
+			high: 'High',
+			urgent: 'Urgent',
+		})
 	})
 
 	it('registers no widget the server no longer offers, so core finds a panel for every callback', () => {
@@ -83,7 +112,10 @@ describe('dashboardWidgets module', () => {
 	})
 
 	it('mounts the start-case widget as a component', () => {
-		expect(byId('procest_start_case_widget')).toEqual({ id: 'procest_start_case_widget', component: { name: 'StartCaseWidget' } })
+		expect(byId('procest_start_case_widget')).toEqual({
+			id: 'procest_start_case_widget',
+			component: { name: 'StartCaseWidget' },
+		})
 	})
 
 	it('sets the widget app up with pinia and the translation helpers', () => {
@@ -93,6 +125,8 @@ describe('dashboardWidgets module', () => {
 
 		expect(app.use).toHaveBeenCalledWith({ name: 'pinia' })
 		expect(app.config.globalProperties.t('dossiq', 'Open')).toBe('Open')
-		expect(app.config.globalProperties.n('dossiq', 'one case', 'cases', 2)).toBe('cases')
+		expect(app.config.globalProperties.n('dossiq', 'one case', 'cases', 2)).toBe(
+			'cases',
+		)
 	})
 })

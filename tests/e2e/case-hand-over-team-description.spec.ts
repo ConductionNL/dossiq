@@ -51,11 +51,17 @@ test.describe('the hand-over list reads a team description from its organisation
 		team = await ensureTeam(api, token, 'juridische zaken')
 
 		// One member, so the count is part of the line as the board draws it.
-		const joined = await api.post('/ocs/v2.php/cloud/users/admin/groups?format=json', {
-			headers: { 'OCS-APIRequest': 'true' },
-			form: { groupid: team.id },
-		})
-		expect(joined.ok(), `add admin to ${team.id} -> ${joined.status()}`).toBeTruthy()
+		const joined = await api.post(
+			'/ocs/v2.php/cloud/users/admin/groups?format=json',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				form: { groupid: team.id },
+			},
+		)
+		expect(
+			joined.ok(),
+			`add admin to ${team.id} -> ${joined.status()}`,
+		).toBeTruthy()
 
 		await createObject(api, token, 'organisatieRol', {
 			roleName: `${RUN_PREFIX} Juridische zaken`,
@@ -65,10 +71,12 @@ test.describe('the hand-over list reads a team description from its organisation
 		})
 
 		const caseTypeId = objectId(await ensureCaseType(api, token))
-		caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} hand-over team description`,
-			caseType: caseTypeId,
-		}))
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} hand-over team description`,
+				caseType: caseTypeId,
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -78,7 +86,9 @@ test.describe('the hand-over list reads a team description from its organisation
 	})
 
 	// @e2e case-management::dqhandover
-	test('the team option reads its member count, then its role description', async ({ page }) => {
+	test('the team option reads its member count, then its role description', async ({
+		page,
+	}) => {
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await clickHeaderAction(page, 'cn-action-case-hand-over')
@@ -86,8 +96,14 @@ test.describe('the hand-over list reads a team description from its organisation
 		const dialog = page.getByTestId('cn-assign-dialog')
 		await expect(dialog).toBeVisible(PAGE_LOAD)
 
-		await dialog.getByTestId('cn-assign-dialog-assignee').locator('input').fill('juridische')
-		const option = page.getByRole('option').filter({ hasText: team.name }).first()
+		await dialog
+			.getByTestId('cn-assign-dialog-assignee')
+			.locator('input')
+			.fill('juridische')
+		const option = page
+			.getByRole('option')
+			.filter({ hasText: team.name })
+			.first()
 		await expect(option).toBeVisible(PAGE_LOAD)
 		await expect(option).toContainText(`1 member · ${DESCRIPTION}`)
 	})

@@ -51,17 +51,22 @@ async function setLanguage(language: string): Promise<void> {
 	expect(res.ok(), `set language ${language} -> ${res.status()}`).toBeTruthy()
 }
 
-test.describe('The blueprint facts are a two-column list on the card\'s inset', () => {
+test.describe("The blueprint facts are a two-column list on the card's inset", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -76,54 +81,102 @@ test.describe('The blueprint facts are a two-column list on the card\'s inset', 
 	})
 
 	// @e2e case-types::statuses-blueprint-facts-at-the-card-inset
-	test('Statussen, Resultaten and Kenmerken start at the card inset with their values beside them', async ({ page }) => {
+	test('Statussen, Resultaten and Kenmerken start at the card inset with their values beside them', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await page.getByRole('tab', { name: /^Statussen/ }).click()
 
-		const summary = page.getByTestId('case-type-blueprint-summary').filter({ visible: true })
+		const summary = page
+			.getByTestId('case-type-blueprint-summary')
+			.filter({ visible: true })
 		await expect(summary).toBeVisible({ timeout: 60_000 })
-		await expect(summary.locator('dt')).toHaveText(['Statussen', 'Resultaten', 'Kenmerken'])
+		await expect(summary.locator('dt')).toHaveText([
+			'Statussen',
+			'Resultaten',
+			'Kenmerken',
+		])
 		await expect(summary.locator('dd').first()).not.toBeEmpty()
 
 		const geometry = await summary.evaluate((dl) => {
 			const box = (el: Element) => el.getBoundingClientRect()
-			const blueprint = dl.closest('[data-testid="case-type-blueprint"]') as Element
-			const content = (blueprint.closest('.cn-widget-wrapper__content') ?? blueprint.parentElement) as Element
-			const inset = box(content).left + parseFloat(getComputedStyle(content).paddingLeft)
+			const blueprint = dl.closest(
+				'[data-testid="case-type-blueprint"]',
+			) as Element
+			const content = (blueprint.closest('.cn-widget-wrapper__content')
+				?? blueprint.parentElement) as Element
+			const inset =
+				box(content).left + parseFloat(getComputedStyle(content).paddingLeft)
 			const facts = Array.from(dl.querySelectorAll('dt')).map((dt) => {
 				const dd = dt.nextElementSibling as Element
-				return { dt: box(dt), dd: box(dd), dtWidth: Math.round(box(dt).width) }
+				return {
+					dt: box(dt),
+					dd: box(dd),
+					dtWidth: Math.round(box(dt).width),
+				}
 			})
 			return {
 				dlLeft: box(dl).left,
 				inset,
 				dlPadding: getComputedStyle(dl).paddingLeft,
-				facts: facts.map((f) => ({ dtLeft: f.dt.left, dtRight: f.dt.right, dtTop: f.dt.top, ddLeft: f.dd.left, ddTop: f.dd.top, ddBottom: f.dd.bottom, dtWidth: f.dtWidth })),
-				longest: Math.max(...Array.from(dl.querySelectorAll('dt')).map((dt) => {
-					const range = document.createRange()
-					range.selectNodeContents(dt)
-					return range.getBoundingClientRect().width
+				facts: facts.map((f) => ({
+					dtLeft: f.dt.left,
+					dtRight: f.dt.right,
+					dtTop: f.dt.top,
+					ddLeft: f.dd.left,
+					ddTop: f.dd.top,
+					ddBottom: f.dd.bottom,
+					dtWidth: f.dtWidth,
 				})),
+				longest: Math.max(
+					...Array.from(dl.querySelectorAll('dt')).map((dt) => {
+						const range = document.createRange()
+						range.selectNodeContents(dt)
+						return range.getBoundingClientRect().width
+					}),
+				),
 			}
 		})
 
 		// No inset of its own: the list starts where the card's content starts.
 		expect(geometry.dlPadding).toBe('0px')
-		expect(Math.abs(geometry.dlLeft - geometry.inset), 'list left = card inset').toBeLessThanOrEqual(1)
-		expect(Math.abs(geometry.facts[0].dtLeft - geometry.inset), 'labels start at the card\'s inset').toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(geometry.dlLeft - geometry.inset),
+			'list left = card inset',
+		).toBeLessThanOrEqual(1)
+		expect(
+			Math.abs(geometry.facts[0].dtLeft - geometry.inset),
+			"labels start at the card's inset",
+		).toBeLessThanOrEqual(1)
 		for (const fact of geometry.facts) {
 			// Left aligned in one column, as wide as the longest label.
-			expect(Math.abs(fact.dtLeft - geometry.facts[0].dtLeft)).toBeLessThanOrEqual(1)
-			expect(Math.abs(fact.ddLeft - geometry.facts[0].ddLeft), 'values share one column').toBeLessThanOrEqual(1)
+			expect(
+				Math.abs(fact.dtLeft - geometry.facts[0].dtLeft),
+			).toBeLessThanOrEqual(1)
+			expect(
+				Math.abs(fact.ddLeft - geometry.facts[0].ddLeft),
+				'values share one column',
+			).toBeLessThanOrEqual(1)
 			// Beside, not under: the value starts on the label's line, 16px after the label column.
-			expect(Math.abs(fact.ddTop - fact.dtTop), 'value beside its label').toBeLessThanOrEqual(2)
-			expect(Math.round(fact.ddLeft - (geometry.facts[0].dtLeft + geometry.longest)), 'column gap').toBe(16)
+			expect(
+				Math.abs(fact.ddTop - fact.dtTop),
+				'value beside its label',
+			).toBeLessThanOrEqual(2)
+			expect(
+				Math.round(
+					fact.ddLeft - (geometry.facts[0].dtLeft + geometry.longest),
+				),
+				'column gap',
+			).toBe(16)
 		}
 		// 8px between the rows.
 		for (let i = 1; i < geometry.facts.length; i++) {
-			expect(Math.round(geometry.facts[i].dtTop - geometry.facts[i - 1].ddBottom), `row gap ${i}`).toBe(8)
+			expect(
+				Math.round(geometry.facts[i].dtTop - geometry.facts[i - 1].ddBottom),
+				`row gap ${i}`,
+			).toBe(8)
 		}
 	})
 })

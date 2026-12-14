@@ -27,7 +27,13 @@
  * NOT RUN IN THIS LANE. No Playwright runs here; the nightly live pass owns it.
  */
 
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -73,9 +79,12 @@ let notMine = { id: '', name: '' }
  * @param group The group id.
  */
 async function addToGroup(uid: string, group: string): Promise<void> {
-	const res = await admin.post(`/ocs/v2.php/cloud/users/${uid}/groups?format=json`, {
-		form: { groupid: group },
-	})
+	const res = await admin.post(
+		`/ocs/v2.php/cloud/users/${uid}/groups?format=json`,
+		{
+			form: { groupid: group },
+		},
+	)
 	expect(res.ok(), `adding ${uid} to ${group}: ${res.status()}`).toBeTruthy()
 }
 
@@ -94,7 +103,12 @@ async function loggedInPage(
 	user: string,
 ): Promise<{ context: BrowserContext; page: Page }> {
 	const statePath = storageStatePath(user)
-	await captureStorageState(browser, { baseURL, user, password: PASSWORD, statePath })
+	await captureStorageState(browser, {
+		baseURL,
+		user,
+		password: PASSWORD,
+		statePath,
+	})
 	const context = await browser.newContext({ baseURL, storageState: statePath })
 
 	return { context, page: await context.newPage() }
@@ -114,7 +128,9 @@ async function openViewsTab(page: Page): Promise<Locator> {
 	if (!(await sidebar.isVisible())) {
 		await page.getByTestId('cn-actions-bar-filter-button').click()
 	}
-	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
 	await sidebar.locator('#tab-button-filters-tab').click()
 	const panel = page.getByTestId('cn-saved-views-panel')
 	await expect(panel).toBeVisible({ timeout: 15_000 })
@@ -137,8 +153,12 @@ test.describe('A saved case view shared with a team', () => {
 		await addToGroup(LEAD, teamWijk.id)
 		await addToGroup(MEMBER, teamVergunningen.id)
 
-		lead = await playwright.request.newContext(unprivilegedRequestOptions(String(baseURL), LEAD, PASSWORD))
-		member = await playwright.request.newContext(unprivilegedRequestOptions(String(baseURL), MEMBER, PASSWORD))
+		lead = await playwright.request.newContext(
+			unprivilegedRequestOptions(String(baseURL), LEAD, PASSWORD),
+		)
+		member = await playwright.request.newContext(
+			unprivilegedRequestOptions(String(baseURL), MEMBER, PASSWORD),
+		)
 
 		const res = await lead.post(VIEWS_API, {
 			data: {
@@ -158,7 +178,10 @@ test.describe('A saved case view shared with a team', () => {
 				sharedWith: [{ group: teamVergunningen.id, mode: 'read' }],
 			},
 		})
-		expect(res.status(), `the lead saves and shares the view: ${await res.text()}`).toBeLessThan(300)
+		expect(
+			res.status(),
+			`the lead saves and shares the view: ${await res.text()}`,
+		).toBeLessThan(300)
 		viewId = String((await res.json()).view.id)
 	})
 
@@ -172,36 +195,70 @@ test.describe('A saved case view shared with a team', () => {
 	})
 
 	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
-	test('a member reads the shared view with the owner\'s columns', async () => {
+	test("a member reads the shared view with the owner's columns", async () => {
 		const listed = await member.get(`${VIEWS_API}?_limit=500`)
-		expect(listed.ok(), `the member lists their views: ${listed.status()}`).toBeTruthy()
-		const ids = ((await listed.json())?.results ?? []).map((view: any) => String(view.id))
-		expect(ids, 'the shared view is among the member\'s views').toContain(viewId)
+		expect(
+			listed.ok(),
+			`the member lists their views: ${listed.status()}`,
+		).toBeTruthy()
+		const ids = ((await listed.json())?.results ?? []).map((view: any) =>
+			String(view.id),
+		)
+		expect(ids, "the shared view is among the member's views").toContain(viewId)
 
 		const shown = await member.get(`${VIEWS_API}/${viewId}`)
-		expect(shown.ok(), `the member opens the view: ${shown.status()}`).toBeTruthy()
+		expect(
+			shown.ok(),
+			`the member opens the view: ${shown.status()}`,
+		).toBeTruthy()
 		const view: any = (await shown.json()).view
-		expect(view.query.columns, 'the same columns as the owner saved').toEqual(COLUMNS)
+		expect(view.query.columns, 'the same columns as the owner saved').toEqual(
+			COLUMNS,
+		)
 		if (view['@self']?.access !== undefined) {
 			expect(view['@self'].access, 'read-only for a member').toBe('read')
 		}
 	})
 
 	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
-	test('the member sees it in the side panel as a view they may only use', async ({ browser, baseURL }) => {
-		const { context, page } = await loggedInPage(browser, String(baseURL), MEMBER)
+	test('the member sees it in the side panel as a view they may only use', async ({
+		browser,
+		baseURL,
+	}) => {
+		const { context, page } = await loggedInPage(
+			browser,
+			String(baseURL),
+			MEMBER,
+		)
 		try {
 			trackDossiqErrors(page)
 			const panel = await openViewsTab(page)
-			const shared = panel.locator(`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`)
-			await expect(shared, 'the shared view is listed for the member').toBeVisible({ timeout: 30_000 })
+			const shared = panel.locator(
+				`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`,
+			)
+			await expect(
+				shared,
+				'the shared view is listed for the member',
+			).toBeVisible({ timeout: 30_000 })
 			await expect(shared).toHaveAttribute('data-access', 'read')
 
-			await panel.locator(`[data-testid="cn-saved-views-manage"][data-view-id="${viewId}"]`).locator('button').first().click()
-			await expect(page.locator(`[data-testid="cn-saved-views-copy"][data-view-id="${viewId}"]`)).toBeVisible({ timeout: 10_000 })
+			await panel
+				.locator(
+					`[data-testid="cn-saved-views-manage"][data-view-id="${viewId}"]`,
+				)
+				.locator('button')
+				.first()
+				.click()
+			await expect(
+				page.locator(
+					`[data-testid="cn-saved-views-copy"][data-view-id="${viewId}"]`,
+				),
+			).toBeVisible({ timeout: 10_000 })
 			for (const entry of ['edit', 'update', 'share', 'delete']) {
 				await expect(
-					page.locator(`[data-testid="cn-saved-views-${entry}"][data-view-id="${viewId}"]`),
+					page.locator(
+						`[data-testid="cn-saved-views-${entry}"][data-view-id="${viewId}"]`,
+					),
 					`a read-only member is not offered ${entry}`,
 				).toHaveCount(0)
 			}
@@ -212,7 +269,8 @@ test.describe('A saved case view shared with a team', () => {
 
 	// @e2e openspec/specs/case-search-and-lists/spec.md#a-team-lead-shares-a-view-with-the-handling-desk
 	test('a member cannot overwrite or delete the view', async () => {
-		const before: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json()).view
+		const before: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json())
+			.view
 
 		// The read's numeric `id` stays out of the body: OpenRegister answers a
 		// PUT whose body `id` is an integer next to the route's `{id}` with an
@@ -221,40 +279,68 @@ test.describe('A saved case view shared with a team', () => {
 		const writable: any = { ...before }
 		delete writable.id
 		const put = await member.put(`${VIEWS_API}/${viewId}`, {
-			data: { ...writable, query: { ...before.query, search: `${RUN_PREFIX} overwritten` } },
+			data: {
+				...writable,
+				query: { ...before.query, search: `${RUN_PREFIX} overwritten` },
+			},
 		})
-		expect(put.status(), `a member's overwrite is refused: ${await put.text()}`).toBe(403)
+		expect(
+			put.status(),
+			`a member's overwrite is refused: ${await put.text()}`,
+		).toBe(403)
 		expect(await put.text()).toMatch(/may not change these fields/i)
 
-		const patch = await member.patch(`${VIEWS_API}/${viewId}`, { data: { name: `${RUN_PREFIX} renamed` } })
-		expect(patch.status(), `a member's rename is refused: ${await patch.text()}`).toBe(403)
+		const patch = await member.patch(`${VIEWS_API}/${viewId}`, {
+			data: { name: `${RUN_PREFIX} renamed` },
+		})
+		expect(
+			patch.status(),
+			`a member's rename is refused: ${await patch.text()}`,
+		).toBe(403)
 
 		const removed = await member.delete(`${VIEWS_API}/${viewId}`)
-		expect(removed.status(), 'a member\'s delete is refused').toBeGreaterThanOrEqual(400)
+		expect(
+			removed.status(),
+			"a member's delete is refused",
+		).toBeGreaterThanOrEqual(400)
 		expect(removed.status()).toBeLessThan(500)
 
-		const after: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json()).view
-		expect(after.name, 'the refused writes left the view as the lead saved it').toBe(before.name)
+		const after: any = (await (await lead.get(`${VIEWS_API}/${viewId}`)).json())
+			.view
+		expect(
+			after.name,
+			'the refused writes left the view as the lead saved it',
+		).toBe(before.name)
 		expect(after.query.search).toBe(before.query.search)
 	})
 
 	// @e2e openspec/specs/case-search-and-lists/spec.md#share-targets-are-the-readers-own-teams
-	test('the share picker offers the lead\'s own two teams and no other group', async ({ browser, baseURL }) => {
+	test("the share picker offers the lead's own two teams and no other group", async ({
+		browser,
+		baseURL,
+	}) => {
 		const { context, page } = await loggedInPage(browser, String(baseURL), LEAD)
 		try {
 			trackDossiqErrors(page)
 			const panel = await openViewsTab(page)
 			await panel.getByTestId('cn-saved-views-save').click()
 			const share = page.getByTestId('cn-saved-view-share-groups')
-			await expect(share, 'the save dialog offers a share picker').toBeVisible({ timeout: 15_000 })
+			await expect(share, 'the save dialog offers a share picker').toBeVisible(
+				{ timeout: 15_000 },
+			)
 
 			// The run prefix matches all three teams, so the answer separates
 			// the two the lead is in from the one they are not.
 			await share.locator('input').first().fill(RUN_PREFIX)
 			const options = page.getByRole('option')
-			await expect(options.filter({ hasText: teamVergunningen.name })).toBeVisible({ timeout: 15_000 })
+			await expect(
+				options.filter({ hasText: teamVergunningen.name }),
+			).toBeVisible({ timeout: 15_000 })
 			await expect(options.filter({ hasText: teamWijk.name })).toBeVisible()
-			await expect(options.filter({ hasText: notMine.name }), 'a group the lead is not in is not offered').toHaveCount(0)
+			await expect(
+				options.filter({ hasText: notMine.name }),
+				'a group the lead is not in is not offered',
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

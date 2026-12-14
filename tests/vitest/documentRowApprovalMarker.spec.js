@@ -82,7 +82,9 @@ describe('the approval field is declared where the rows are', () => {
 	// DqManageDocuments: the marker moved from a column into the selected
 	// file's Document details card.
 	it('declares an Approval field over the marker, with its formatter', () => {
-		const field = cards.flatMap((card) => card.fields || []).find((f) => f.key === 'approvalMarker')
+		const field = cards
+			.flatMap((card) => card.fields || [])
+			.find((f) => f.key === 'approvalMarker')
 
 		expect(field, 'the Files tab declares no approval field').toBeTruthy()
 		expect(field.formatter).toBe('approvalChain')

@@ -21,17 +21,25 @@ vi.mock('../../src/services/pipelinqCaseApi.js', async (importOriginal) => ({
 	fetchProgrammes: (...args) => api.fetchProgrammes(...args),
 	linkCaseProgramme: (...args) => api.linkCaseProgramme(...args),
 }))
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: plain('NcButton') }))
-vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({ default: plain('NcCheckboxRadioSwitch') }))
+vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({
+	default: plain('NcCheckboxRadioSwitch'),
+}))
 vi.mock('@nextcloud/vue/components/NcDialog', () => ({ default: plain('NcDialog') }))
-vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: plain('NcLoadingIcon') }))
+vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	default: plain('NcLoadingIcon'),
+}))
 
-const { default: LinkProgrammeDialog } = await import('../../src/dialogs/LinkProgrammeDialog.vue')
+const { default: LinkProgrammeDialog } =
+	await import('../../src/dialogs/LinkProgrammeDialog.vue')
 
 /**
  * Mount and let the programme read settle.
@@ -39,7 +47,9 @@ const { default: LinkProgrammeDialog } = await import('../../src/dialogs/LinkPro
  * @return {Promise<object>} The wrapper.
  */
 async function dialog() {
-	const w = mount(LinkProgrammeDialog, { props: { caseId: 'c-1', caseTitle: 'Dakkapel' } })
+	const w = mount(LinkProgrammeDialog, {
+		props: { caseId: 'c-1', caseTitle: 'Dakkapel' },
+	})
 	await flushPromises()
 	return w
 }
@@ -52,7 +62,9 @@ describe('LinkProgrammeDialog', () => {
 	})
 
 	it('lists the programmes pipelinq answers, and stops loading', async () => {
-		api.fetchProgrammes.mockResolvedValue({ programmes: [{ id: 'p-1' }, { id: 'p-2' }] })
+		api.fetchProgrammes.mockResolvedValue({
+			programmes: [{ id: 'p-1' }, { id: 'p-2' }],
+		})
 		const w = await dialog()
 
 		expect(w.vm.programmes).toEqual([{ id: 'p-1' }, { id: 'p-2' }])
@@ -65,13 +77,19 @@ describe('LinkProgrammeDialog', () => {
 		expect((await dialog()).vm.programmes).toEqual([])
 	})
 
-	it('shows the server\'s refusal of the read, or a fallback', async () => {
-		api.fetchProgrammes.mockImplementationOnce(() => Promise.reject({ response: { data: { error: 'pipelinq is not installed' } } }))
+	it("shows the server's refusal of the read, or a fallback", async () => {
+		api.fetchProgrammes.mockImplementationOnce(() =>
+			Promise.reject({
+				response: { data: { error: 'pipelinq is not installed' } },
+			}),
+		)
 		const refused = await dialog()
 		expect(refused.vm.error).toBe('pipelinq is not installed')
 		expect(refused.vm.loading).toBe(false)
 
-		api.fetchProgrammes.mockImplementationOnce(() => Promise.reject(new Error('network')))
+		api.fetchProgrammes.mockImplementationOnce(() =>
+			Promise.reject(new Error('network')),
+		)
 		expect((await dialog()).vm.error).toBe('The programmes could not be read.')
 	})
 
@@ -92,7 +110,9 @@ describe('LinkProgrammeDialog', () => {
 
 	it('stays open with the refusal when the link is refused', async () => {
 		api.fetchProgrammes.mockResolvedValue({ programmes: [] })
-		api.linkCaseProgramme.mockImplementationOnce(() => Promise.reject(new Error('boom')))
+		api.linkCaseProgramme.mockImplementationOnce(() =>
+			Promise.reject(new Error('boom')),
+		)
 		const w = await dialog()
 		w.vm.chosen = 'p-2'
 

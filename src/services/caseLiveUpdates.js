@@ -133,8 +133,10 @@ export class CaseLiveSubscription {
 	 * @spec openspec/specs/realtime-updates-ui/spec.md
 	 */
 	holdsOrAwaits(caseId) {
-		return (this.handle !== null && this.key === caseId)
+		return (
+			(this.handle !== null && this.key === caseId)
 			|| this.pendingKey === caseId
+		)
 	}
 
 	/**

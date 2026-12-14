@@ -94,7 +94,9 @@ function rolePermissions() {
 	} catch {
 		return []
 	}
-	return Array.isArray(roles) ? roles.filter((role) => ROLE_PERMISSIONS.includes(role)) : []
+	return Array.isArray(roles)
+		? roles.filter((role) => ROLE_PERMISSIONS.includes(role))
+		: []
 }
 
 /**

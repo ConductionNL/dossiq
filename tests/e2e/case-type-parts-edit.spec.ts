@@ -44,11 +44,21 @@ let caseTypeId = ''
  * @param field A field the dialog must hold.
  * @return The dialog.
  */
-async function openEdit(page: Page, route: string, id: string, field: string): Promise<Locator> {
+async function openEdit(
+	page: Page,
+	route: string,
+	id: string,
+	field: string,
+): Promise<Locator> {
 	await page.goto(`/apps/dossiq/settings/${route}/${id}`, { timeout: 60_000 })
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator(`[data-cn-field="${field}"]`) })
+	await page
+		.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ })
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator(`[data-cn-field="${field}"]`) })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	return dialog
@@ -64,20 +74,28 @@ async function save(dialog: Locator): Promise<void> {
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 }
 
-test.describe('A case type\'s result and role types, edited on their own pages', () => {
+test.describe("A case type's result and role types, edited on their own pages", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
-		caseTypeId = trackCreatedObject('caseType', objectId(await createObject(api, token, 'caseType', {
-			title: `${RUN_PREFIX} Omgevingsvergunning onderdelen`,
-			identifier: `${RUN_PREFIX.toLowerCase()}-parts`,
-			description: 'Throwaway caseType for case-type-parts-edit.',
-			isDraft: true,
-		})))
+		caseTypeId = trackCreatedObject(
+			'caseType',
+			objectId(
+				await createObject(api, token, 'caseType', {
+					title: `${RUN_PREFIX} Omgevingsvergunning onderdelen`,
+					identifier: `${RUN_PREFIX.toLowerCase()}-parts`,
+					description: 'Throwaway caseType for case-type-parts-edit.',
+					isDraft: true,
+				}),
+			),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -87,52 +105,109 @@ test.describe('A case type\'s result and role types, edited on their own pages',
 	})
 
 	// @e2e case-types::ct-07b-edit-a-result-type
-	test('a result type kept for P20Y is changed to P25Y in its Edit dialog', async ({ page }) => {
-		const resultId = trackCreatedObject('resultType', objectId(await createObject(api, token, 'resultType', {
-			name: `${RUN_PREFIX} Vergunning verleend`,
-			caseType: caseTypeId,
-			archivalAction: 'bewaren',
-			archivalPeriod: 'P20Y',
-		})))
+	test('a result type kept for P20Y is changed to P25Y in its Edit dialog', async ({
+		page,
+	}) => {
+		const resultId = trackCreatedObject(
+			'resultType',
+			objectId(
+				await createObject(api, token, 'resultType', {
+					name: `${RUN_PREFIX} Vergunning verleend`,
+					caseType: caseTypeId,
+					archivalAction: 'bewaren',
+					archivalPeriod: 'P20Y',
+				}),
+			),
+		)
 
-		const dialog = await openEdit(page, 'result-types', resultId, 'archivalPeriod')
-		const period = dialog.locator('[data-cn-field="archivalPeriod"]').locator('input').first()
+		const dialog = await openEdit(
+			page,
+			'result-types',
+			resultId,
+			'archivalPeriod',
+		)
+		const period = dialog
+			.locator('[data-cn-field="archivalPeriod"]')
+			.locator('input')
+			.first()
 		await expect(period).toHaveValue('P20Y')
 		await period.fill('P25Y')
 		await save(dialog)
 
 		// THEN the result type is updated: on its page and in the register.
-		await expect(page.locator('main, #content-vue').getByText('P25Y', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-		await expect.poll(async () => (await showObject(api, 'resultType', resultId)).archivalPeriod, { timeout: 30_000 }).toBe('P25Y')
+		await expect(
+			page
+				.locator('main, #content-vue')
+				.getByText('P25Y', { exact: true })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'resultType', resultId)).archivalPeriod,
+				{ timeout: 30_000 },
+			)
+			.toBe('P25Y')
 		const stored = await showObject(api, 'resultType', resultId)
 		expect(stored.name).toBe(`${RUN_PREFIX} Vergunning verleend`)
 		expect(stored.archivalAction).toBe('bewaren')
 		expect(stored.caseType).toBe(caseTypeId)
 
 		// The dialog reads the stored value back.
-		const again = await openEdit(page, 'result-types', resultId, 'archivalPeriod')
-		await expect(again.locator('[data-cn-field="archivalPeriod"]').locator('input').first()).toHaveValue('P25Y')
+		const again = await openEdit(
+			page,
+			'result-types',
+			resultId,
+			'archivalPeriod',
+		)
+		await expect(
+			again
+				.locator('[data-cn-field="archivalPeriod"]')
+				.locator('input')
+				.first(),
+		).toHaveValue('P25Y')
 	})
 
 	// @e2e case-types::ct-08d-edit-a-role-type
-	test('the role type "Technisch adviseur" is renamed to "Externe adviseur" and keeps its generic role', async ({ page }) => {
-		const roleTypeId = trackCreatedObject('roleType', objectId(await createObject(api, token, 'roleType', {
-			name: `${RUN_PREFIX} Technisch adviseur`,
-			caseType: caseTypeId,
-			genericRole: 'advisor',
-		})))
+	test('the role type "Technisch adviseur" is renamed to "Externe adviseur" and keeps its generic role', async ({
+		page,
+	}) => {
+		const roleTypeId = trackCreatedObject(
+			'roleType',
+			objectId(
+				await createObject(api, token, 'roleType', {
+					name: `${RUN_PREFIX} Technisch adviseur`,
+					caseType: caseTypeId,
+					genericRole: 'advisor',
+				}),
+			),
+		)
 
 		const dialog = await openEdit(page, 'role-types', roleTypeId, 'name')
-		const name = dialog.locator('[data-cn-field="name"]').locator('input').first()
+		const name = dialog
+			.locator('[data-cn-field="name"]')
+			.locator('input')
+			.first()
 		await expect(name).toHaveValue(`${RUN_PREFIX} Technisch adviseur`)
 		await name.fill(`${RUN_PREFIX} Externe adviseur`)
 		await save(dialog)
 
 		// THEN the name is updated: the page reads it and the register stores it.
-		await expect(page.getByRole('heading', { name: `${RUN_PREFIX} Externe adviseur` }).first()).toBeVisible({ timeout: 30_000 })
-		await expect.poll(async () => (await showObject(api, 'roleType', roleTypeId)).name, { timeout: 30_000 })
+		await expect(
+			page
+				.getByRole('heading', { name: `${RUN_PREFIX} Externe adviseur` })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
+		await expect
+			.poll(async () => (await showObject(api, 'roleType', roleTypeId)).name, {
+				timeout: 30_000,
+			})
 			.toBe(`${RUN_PREFIX} Externe adviseur`)
-		expect((await showObject(api, 'roleType', roleTypeId)).genericRole).toBe('advisor')
-		await expect(page.getByText(`${RUN_PREFIX} Technisch adviseur`, { exact: true })).toHaveCount(0)
+		expect((await showObject(api, 'roleType', roleTypeId)).genericRole).toBe(
+			'advisor',
+		)
+		await expect(
+			page.getByText(`${RUN_PREFIX} Technisch adviseur`, { exact: true }),
+		).toHaveCount(0)
 	})
 })

@@ -35,7 +35,13 @@
 			class="dso-dialog__done"
 			role="status"
 			data-testid="dso-forward-sent">
-			{{ t('dossiq', 'The case was forwarded to {authority}. The case history records it.', { authority: sent }) }}
+			{{
+				t(
+					'dossiq',
+					'The case was forwarded to {authority}. The case history records it.',
+					{ authority: sent },
+				)
+			}}
 		</p>
 
 		<template #actions>

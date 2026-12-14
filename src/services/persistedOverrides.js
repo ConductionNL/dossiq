@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 
-import { diffManifest, mergeManifestDelta, useAppStatus } from '@conduction/nextcloud-vue'
+import {
+	diffManifest,
+	mergeManifestDelta,
+	useAppStatus,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import logger from '../logger.js'
@@ -30,7 +34,10 @@ function overrideUrl() {
  * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
  */
 function isBuildiqAvailable() {
-	return Boolean(useAppStatus('buildiq').enabled.value || useAppStatus('openbuild').enabled.value)
+	return Boolean(
+		useAppStatus('buildiq').enabled.value
+		|| useAppStatus('openbuild').enabled.value,
+	)
 }
 
 /**
@@ -62,10 +69,12 @@ export function editBase(built) {
  * @spec openspec/changes/archive/2026-11-30-dashboard-layout-is-the-administrators/tasks.md#task-6
  */
 export function isNonEmptyDelta(data) {
-	return data !== null
+	return (
+		data !== null
 		&& typeof data === 'object'
 		&& !Array.isArray(data)
 		&& Object.keys(data).length > 0
+	)
 }
 
 /**
@@ -88,7 +97,10 @@ export async function loadPersistedOverrides() {
 	} catch (error) {
 		// A 404 is the ordinary "no store here" answer, not a fault.
 		if (error?.response?.status !== 404) {
-			logger.warn('Could not load the saved page edits; showing the shipped pages.', { error })
+			logger.warn(
+				'Could not load the saved page edits; showing the shipped pages.',
+				{ error },
+			)
 		}
 		return null
 	}
@@ -108,9 +120,15 @@ export function applyOverrides(manifest, delta) {
 	if (!isNonEmptyDelta(delta)) {
 		return manifest
 	}
-	const { manifest: merged, orphanedDeltaPaths } = mergeManifestDelta(manifest, delta)
+	const { manifest: merged, orphanedDeltaPaths } = mergeManifestDelta(
+		manifest,
+		delta,
+	)
 	if (orphanedDeltaPaths.length > 0) {
-		logger.warn('Saved page edits name parts the shipped pages no longer have.', { orphanedDeltaPaths })
+		logger.warn(
+			'Saved page edits name parts the shipped pages no longer have.',
+			{ orphanedDeltaPaths },
+		)
 	}
 	return merged
 }

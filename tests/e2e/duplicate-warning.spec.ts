@@ -99,9 +99,12 @@ async function ocs(
  * @param groupId The group.
  */
 async function groupExists(groupId: string): Promise<boolean> {
-	const response = await api.get(`/ocs/v2.php/cloud/groups?search=${encodeURIComponent(groupId)}&format=json`, {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+	const response = await api.get(
+		`/ocs/v2.php/cloud/groups?search=${encodeURIComponent(groupId)}&format=json`,
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(response.ok(), `group search -> ${response.status()}`).toBeTruthy()
 	const groups = ((await response.json())?.ocs?.data?.groups ?? []) as string[]
 	return groups.includes(groupId)
@@ -114,9 +117,12 @@ async function groupExists(groupId: string): Promise<boolean> {
  * @param groupId The group.
  */
 async function isMember(userId: string, groupId: string): Promise<boolean> {
-	const response = await api.get(`/ocs/v2.php/cloud/users/${encodeURIComponent(userId)}/groups?format=json`, {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+	const response = await api.get(
+		`/ocs/v2.php/cloud/users/${encodeURIComponent(userId)}/groups?format=json`,
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(response.ok(), `group membership -> ${response.status()}`).toBeTruthy()
 	const groups = ((await response.json())?.ocs?.data?.groups ?? []) as string[]
 	return groups.includes(groupId)
@@ -153,9 +159,12 @@ test.describe('The duplicate warning at intake', () => {
 		// afterAll puts back exactly what was there.
 		await confirmSessionPassword(api)
 		coordinatorsExisted = await groupExists(COORDINATORS)
-		wasCoordinator = coordinatorsExisted && await isMember(currentUser, COORDINATORS)
+		wasCoordinator =
+			coordinatorsExisted && (await isMember(currentUser, COORDINATORS))
 		if (wasCoordinator) {
-			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, {
+				groupid: COORDINATORS,
+			})
 		}
 
 		const caseType = await createObject(api, token, 'caseType', {
@@ -193,10 +202,14 @@ test.describe('The duplicate warning at intake', () => {
 		if (!api) return
 		await confirmSessionPassword(api).catch(() => undefined)
 		if (currentUser && !wasCoordinator) {
-			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+			await ocs('delete', `/ocs/v2.php/cloud/users/${currentUser}/groups`, {
+				groupid: COORDINATORS,
+			})
 		}
 		if (wasCoordinator) {
-			await ocs('post', `/ocs/v2.php/cloud/users/${currentUser}/groups`, { groupid: COORDINATORS })
+			await ocs('post', `/ocs/v2.php/cloud/users/${currentUser}/groups`, {
+				groupid: COORDINATORS,
+			})
 		}
 		if (!coordinatorsExisted) {
 			// Only a group this run created goes again.
@@ -255,7 +268,9 @@ test.describe('The duplicate warning at intake', () => {
 		// The match is named AND reachable. A panel that reported a count
 		// without a link would leave a handler with a warning and nowhere to
 		// check it, which is the whole gesture this exists for.
-		const link = page.locator('[data-testid="cn-duplicate-warning-match"] a').first()
+		const link = page
+			.locator('[data-testid="cn-duplicate-warning-match"] a')
+			.first()
 		await expect(link).toBeVisible()
 		await expect(link).toHaveAttribute('href', new RegExp(existingCaseId))
 

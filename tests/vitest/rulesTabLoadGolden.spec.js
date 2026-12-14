@@ -30,7 +30,9 @@ vi.mock('@nextcloud/axios', () => ({
 	},
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: {} }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: {} }),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({
 		fetchObject: async () => ({ id: 'type-1', rules: [] }),
@@ -73,22 +75,35 @@ vi.mock('@nextcloud/vue', () => ({
 async function loaded(rules, props = { caseTypeId: 'type-1' }) {
 	answer.rules = rules
 	asked.length = 0
-	const { default: RulesTab } = await import('../../src/views/settings/tabs/RulesTab.vue')
-	const w = mount(RulesTab, { props, global: { mocks: { t: (_app, text) => text } } })
+	const { default: RulesTab } =
+		await import('../../src/views/settings/tabs/RulesTab.vue')
+	const w = mount(RulesTab, {
+		props,
+		global: { mocks: { t: (_app, text) => text } },
+	})
 	await flushPromises()
-	return { rules: w.vm.rules, error: w.vm.error, loading: w.vm.loading, askedRules: asked.filter((url) => url.endsWith('/rules')).length }
+	return {
+		rules: w.vm.rules,
+		error: w.vm.error,
+		loading: w.vm.loading,
+		askedRules: asked.filter((url) => url.endsWith('/rules')).length,
+	}
 }
 
 describe('the Rules tab load', () => {
 	it('keeps what each read answers, as before', async () => {
-		const refused = (status) => Object.assign(new Error('refused'), { response: { status } })
+		const refused = (status) =>
+			Object.assign(new Error('refused'), { response: { status } })
 		expect({
 			answered: await loaded({ data: { rules: [{ id: 'r1' }] } }),
 			forbidden: await loaded(refused(403)),
 			forbiddenAsText: await loaded(refused('403')),
 			failed: await loaded(refused(500)),
 			unanswered: await loaded(new Error('offline')),
-			summary: await loaded({ data: { rules: [{ id: 'r1' }] } }, { caseTypeId: 'type-1', summary: true }),
+			summary: await loaded(
+				{ data: { rules: [{ id: 'r1' }] } },
+				{ caseTypeId: 'type-1', summary: true },
+			),
 		}).toMatchSnapshot()
 	}, 30000)
 })

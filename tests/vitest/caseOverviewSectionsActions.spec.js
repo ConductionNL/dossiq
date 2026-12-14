@@ -11,9 +11,16 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { actionsOf, resolveOverviewSections } from '../../src/utils/caseOverviewSections.js'
+import {
+	actionsOf,
+	resolveOverviewSections,
+} from '../../src/utils/caseOverviewSections.js'
 
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(__dirname, '../..', ...parts), 'utf8'))
+function read(...parts) {
+	return JSON.parse(
+		fs.readFileSync(path.join(__dirname, '../..', ...parts), 'utf8'),
+	)
+}
 
 /**
  * The shipped complaint type.
@@ -36,8 +43,14 @@ function complaintType() {
 	return found
 }
 
-const oordeel = () => complaintType().overviewSections.find((section) => section.id === 'oordeel')
-const byId = (actions) => Object.fromEntries(actions.map((action) => [action.id, action]))
+function oordeel() {
+	return complaintType().overviewSections.find(
+		(section) => section.id === 'oordeel',
+	)
+}
+function byId(actions) {
+	return Object.fromEntries(actions.map((action) => [action.id, action]))
+}
 
 describe('actionsOf on the complaint Oordeel card', () => {
 	it('draws only a disabled reply-letter button while no verdict is recorded', () => {
@@ -48,40 +61,82 @@ describe('actionsOf on the complaint Oordeel card', () => {
 	})
 
 	it('offers approval for a recorded verdict and keeps the letter waiting', () => {
-		const actions = byId(actionsOf(oordeel(), { id: 'f-1', recordedAt: '2026-12-07T08:00:00+00:00' }, 'case-1'))
+		const actions = byId(
+			actionsOf(
+				oordeel(),
+				{ id: 'f-1', recordedAt: '2026-12-07T08:00:00+00:00' },
+				'case-1',
+			),
+		)
 		expect(actions['approve-verdict'].enabled).toBe(true)
-		expect(actions['approve-verdict'].path).toBe('/api/cases/case-1/findings/f-1/approve')
+		expect(actions['approve-verdict'].path).toBe(
+			'/api/cases/case-1/findings/f-1/approve',
+		)
 		expect(actions['reply-letter'].enabled).toBe(false)
 	})
 
 	it('enables the letter once approved, and drops both once the letter is made', () => {
-		const approved = { id: 'f-1', recordedAt: '2026-12-07T08:00:00+00:00', approvedAt: '2026-12-07T09:00:00+00:00' }
+		const approved = {
+			id: 'f-1',
+			recordedAt: '2026-12-07T08:00:00+00:00',
+			approvedAt: '2026-12-07T09:00:00+00:00',
+		}
 		const actions = byId(actionsOf(oordeel(), approved, 'case-1'))
 		expect(actions['approve-verdict']).toBeUndefined()
 		expect(actions['reply-letter'].enabled).toBe(true)
-		expect(actions['reply-letter'].path).toBe('/api/cases/case-1/findings/f-1/letter')
+		expect(actions['reply-letter'].path).toBe(
+			'/api/cases/case-1/findings/f-1/letter',
+		)
 
-		expect(actionsOf(oordeel(), { ...approved, letterAt: '2026-12-07T10:00:00+00:00' }, 'case-1')).toEqual([])
+		expect(
+			actionsOf(
+				oordeel(),
+				{ ...approved, letterAt: '2026-12-07T10:00:00+00:00' },
+				'case-1',
+			),
+		).toEqual([])
 	})
 
 	it('is resolved onto the section with the case id', () => {
-		const [section] = resolveOverviewSections([oordeel()], { uuid: 'case-1' }, { finding: { id: 'f-1', recordedAt: '2026-12-07T08:00:00+00:00' } }, {}, {}, complaintType())
-		expect(section.actions.map((action) => action.id)).toEqual(['approve-verdict', 'reply-letter'])
+		const [section] = resolveOverviewSections(
+			[oordeel()],
+			{ uuid: 'case-1' },
+			{ finding: { id: 'f-1', recordedAt: '2026-12-07T08:00:00+00:00' } },
+			{},
+			{},
+			complaintType(),
+		)
+		expect(section.actions.map((action) => action.id)).toEqual([
+			'approve-verdict',
+			'reply-letter',
+		])
 	})
 })
 
 describe('actionsOf guards', () => {
 	it('draws no action whose path is not a case endpoint', () => {
-		const section = { actions: [
-			{ id: 'away', label: 'Away', path: 'https://example.org/x' },
-			{ id: 'admin', label: 'Admin', path: '/api/settings/x' },
-			{ id: 'ok', label: 'Ok', path: '/api/cases/{caseId}/findings' },
-		] }
-		expect(actionsOf(section, {}, 'case-1').map((action) => action.id)).toEqual(['ok'])
+		const section = {
+			actions: [
+				{ id: 'away', label: 'Away', path: 'https://example.org/x' },
+				{ id: 'admin', label: 'Admin', path: '/api/settings/x' },
+				{ id: 'ok', label: 'Ok', path: '/api/cases/{caseId}/findings' },
+			],
+		}
+		expect(actionsOf(section, {}, 'case-1').map((action) => action.id)).toEqual([
+			'ok',
+		])
 	})
 
 	it('keeps an action that needs a record disabled without one', () => {
-		const section = { actions: [{ id: 'a', label: 'A', path: '/api/cases/{caseId}/findings/{recordId}/approve' }] }
+		const section = {
+			actions: [
+				{
+					id: 'a',
+					label: 'A',
+					path: '/api/cases/{caseId}/findings/{recordId}/approve',
+				},
+			],
+		}
 		expect(actionsOf(section, {}, 'case-1')[0].enabled).toBe(false)
 		expect(actionsOf(section, { id: 'f-1' }, '')[0].enabled).toBe(false)
 		expect(actionsOf(section, { id: 'f-1' }, 'case-1')[0].enabled).toBe(true)

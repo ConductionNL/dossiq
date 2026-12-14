@@ -78,11 +78,19 @@ export function messageSource(mail: OutgoingMail): string {
 		'MIME-Version: 1.0',
 	]
 	if (!mail.attachment) {
-		return [...head, 'Content-Type: text/plain; charset=utf-8', '', mail.body, ''].join('\r\n')
+		return [
+			...head,
+			'Content-Type: text/plain; charset=utf-8',
+			'',
+			mail.body,
+			'',
+		].join('\r\n')
 	}
 
 	const boundary = `b-${Math.random().toString(36).slice(2)}`
-	const encoded = mail.attachment.content.toString('base64').replace(/(.{76})/g, '$1\r\n')
+	const encoded = mail.attachment.content
+		.toString('base64')
+		.replace(/(.{76})/g, '$1\r\n')
 	return [
 		...head,
 		`Content-Type: multipart/mixed; boundary="${boundary}"`,
@@ -108,7 +116,10 @@ export function messageSource(mail: OutgoingMail): string {
  * @param server The mail server.
  * @param mail   The message.
  */
-export async function deliverMail(server: MailServer, mail: OutgoingMail): Promise<void> {
+export async function deliverMail(
+	server: MailServer,
+	mail: OutgoingMail,
+): Promise<void> {
 	const data = messageSource(mail).replace(/^\./gm, '..')
 	const steps = [
 		'EHLO e2e.test',
@@ -125,7 +136,11 @@ export async function deliverMail(server: MailServer, mail: OutgoingMail): Promi
 		let step = -1
 		socket.setTimeout(15_000, () => socket.destroy(new Error('SMTP timed out')))
 		socket.on('error', reject)
-		socket.on('close', () => (step >= steps.length - 1 ? resolve() : reject(new Error(`SMTP closed at step ${step}`))))
+		socket.on('close', () =>
+			step >= steps.length - 1
+				? resolve()
+				: reject(new Error(`SMTP closed at step ${step}`)),
+		)
 		socket.on('data', (chunk) => {
 			buffer += chunk.toString()
 			// Wait for a complete final reply line ("250 ok", not "250-ext").
@@ -161,11 +176,14 @@ export async function ensureMailAccount(
 	token: string,
 	server: MailServer,
 	address: string,
-): Promise<{ accountId: number, inboxId: number }> {
+): Promise<{ accountId: number; inboxId: number }> {
 	const headers = { requesttoken: token, 'Content-Type': 'application/json' }
 	const listed = await api.get('/index.php/apps/mail/api/accounts', { headers })
 	const accounts: any[] = listed.ok() ? await listed.json() : []
-	let account = accounts.find((row) => String(row.emailAddress ?? '').toLowerCase() === address.toLowerCase())
+	let account = accounts.find(
+		(row) =>
+			String(row.emailAddress ?? '').toLowerCase() === address.toLowerCase(),
+	)
 
 	if (!account) {
 		const made = await api.post('/index.php/apps/mail/api/accounts', {
@@ -187,17 +205,24 @@ export async function ensureMailAccount(
 			},
 		})
 		if (!made.ok()) {
-			throw new Error(`Mail refused the account: ${made.status()} ${await made.text()}`)
+			throw new Error(
+				`Mail refused the account: ${made.status()} ${await made.text()}`,
+			)
 		}
 		const body = await made.json()
 		account = body?.data ?? body
 	}
 
 	const accountId = Number(account.accountId ?? account.id)
-	const boxes = await api.get(`/index.php/apps/mail/api/mailboxes?accountId=${accountId}`, { headers })
+	const boxes = await api.get(
+		`/index.php/apps/mail/api/mailboxes?accountId=${accountId}`,
+		{ headers },
+	)
 	const listedBoxes = boxes.ok() ? await boxes.json() : {}
 	const rows: any[] = listedBoxes?.mailboxes ?? listedBoxes?.data?.mailboxes ?? []
-	const inbox = rows.find((row) => String(row.name ?? '').toUpperCase() === 'INBOX')
+	const inbox = rows.find(
+		(row) => String(row.name ?? '').toUpperCase() === 'INBOX',
+	)
 	if (!inbox) {
 		throw new Error(`Mail account ${accountId} has no INBOX`)
 	}

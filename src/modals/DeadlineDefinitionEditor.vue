@@ -3,11 +3,7 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<CnDialog
-		:name="title"
-		width="form"
-		size="normal"
-		@closing="$emit('close')">
+	<CnDialog :name="title" width="form" size="normal" @closing="$emit('close')">
 		<div class="deadline-definition-editor">
 			<div class="form-group">
 				<label class="required" for="td-zaaktype">{{
@@ -133,9 +129,7 @@
 					<ContentSave v-else :size="18" />
 				</template>
 				{{
-					saving
-						? t('dossiq', 'Saving…')
-						: t('dossiq', 'Save new version')
+					saving ? t('dossiq', 'Saving…') : t('dossiq', 'Save new version')
 				}}
 			</NcButton>
 		</template>
@@ -162,7 +156,8 @@ import { savingFormEditor } from '../mixins/formEditor.js'
  * @return {number} The days, 0 when it names none.
  */
 function durationDaysOf(def) {
-	const days = Number(def?.standardDurationDays) || Number(def?.standardDurationWeeks) * 7
+	const days =
+		Number(def?.standardDurationDays) || Number(def?.standardDurationWeeks) * 7
 	return days || def?.duurDagen || def?.duur || 0
 }
 
@@ -202,12 +197,22 @@ export default {
 			// the older names are read too, so a row written before them
 			// still opens filled.
 			form: {
-				case_type: this.definition?.caseType || this.definition?.case_type || '',
+				case_type:
+					this.definition?.caseType || this.definition?.case_type || '',
+
 				basis: this.definition?.legalBasis || this.definition?.basis || '',
 				duurDagen: durationDaysOf(this.definition),
 				category: this.definition?.category || 'beslis',
-				extendable: Number(this.definition?.extensionCapacity) > 0 || this.definition?.extendable || false,
-				maxExtensionDagen: Number(this.definition?.extensionCapacity) || this.definition?.maxExtensionDagen || 0,
+				extendable:
+					Number(this.definition?.extensionCapacity) > 0
+					|| this.definition?.extendable
+					|| false,
+
+				maxExtensionDagen:
+					Number(this.definition?.extensionCapacity)
+					|| this.definition?.maxExtensionDagen
+					|| 0,
+
 				// Calendar days unless the definition says otherwise, so a new
 				// version of a term nobody has administered keeps counting the
 				// way it counted yesterday.

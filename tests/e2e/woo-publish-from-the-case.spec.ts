@@ -129,7 +129,10 @@ test.describe('Publish a Woo decision from the case', () => {
 		const token = await getRequestToken(api)
 		await removeServerMadeWooRows(api, token, Object.values(cases))
 		await cleanupRunObjects(api, token)
-		await api.fetch(davPath(attachmentName), { method: 'DELETE', headers: { requesttoken: token } })
+		await api.fetch(davPath(attachmentName), {
+			method: 'DELETE',
+			headers: { requesttoken: token },
+		})
 		await api.dispose()
 	})
 

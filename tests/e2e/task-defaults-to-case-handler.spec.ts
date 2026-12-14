@@ -183,9 +183,15 @@ async function openTasks(page: Page): Promise<void> {
 	// Board DqTasks opens on this month's deadlines (manifest defaultFilters
 	// dueAt, a removable chip). A task seeded ten working days out falls in
 	// the next month, and with no row the list draws no table; clear it.
-	const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+	const clearAll = page
+		.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
 		.or(page.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
-	if (await clearAll.first().isVisible({ timeout: 15_000 }).catch(() => false)) {
+	if (
+		await clearAll
+			.first()
+			.isVisible({ timeout: 15_000 })
+			.catch(() => false)
+	) {
 		await clearAll.first().click()
 	}
 	await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })

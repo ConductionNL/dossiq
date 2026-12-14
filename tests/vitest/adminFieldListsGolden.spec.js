@@ -53,7 +53,11 @@ describe('The admin field lists', () => {
 		const fields = aiFields(t)
 		const on = fields.find((field) => field.key === 'ai_model_type').visibleWhen
 
-		expect(fields.find((field) => field.key === 'ai_model_url').visibleWhen).toBe(on)
-		expect(fields.find((field) => field.key === 'test-connection').visibleWhen).toBe(on)
+		expect(
+			fields.find((field) => field.key === 'ai_model_url').visibleWhen,
+		).toBe(on)
+		expect(
+			fields.find((field) => field.key === 'test-connection').visibleWhen,
+		).toBe(on)
 	})
 })

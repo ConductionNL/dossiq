@@ -539,7 +539,7 @@ export async function occRunQueuedJobs(
 	// was then never in the listing: ontvangstbevestiging stayed 'pending'
 	// with 788 AcknowledgementDispatchJob rows queued (live, 7 Dec). Page on.
 	const PAGE = 500
-	const jobs: Array<{ id: string | number, argument?: string }> = []
+	const jobs: Array<{ id: string | number; argument?: string }> = []
 	for (let offset = 0; ; offset += PAGE) {
 		const listed = await run(invocation, [
 			'background-job:list',
@@ -548,7 +548,7 @@ export async function occRunQueuedJobs(
 			`--offset=${offset}`,
 			'--output=json',
 		])
-		let page: Array<{ id: string | number, argument?: string }>
+		let page: Array<{ id: string | number; argument?: string }>
 		try {
 			page = JSON.parse(listed.stdout)
 		} catch {
@@ -568,7 +568,13 @@ export async function occRunQueuedJobs(
 		if (String(job.argument ?? '').includes(argumentHas) === false) {
 			continue
 		}
-		results.push(await run(invocation, ['background-job:execute', String(job.id), '--force-execute']))
+		results.push(
+			await run(invocation, [
+				'background-job:execute',
+				String(job.id),
+				'--force-execute',
+			]),
+		)
 	}
 	return results
 }

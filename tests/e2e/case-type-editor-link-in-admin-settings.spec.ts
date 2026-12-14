@@ -18,11 +18,15 @@ test.describe('the case type editor from the admin settings', () => {
 	test.setTimeout(120_000)
 
 	// @e2e case-types::an-administrator-looks-for-the-case-type-editor-in-admin-settings
-	test('the Case type management section links to the Case types page, and the link opens it', async ({ page }) => {
+	test('the Case type management section links to the Case types page, and the link opens it', async ({
+		page,
+	}) => {
 		await page.goto(SETTINGS, PAGE_LOAD)
 		// The section sits on one of the settings tabs; open them in turn until
 		// it is drawn.
-		const heading = page.getByRole('heading', { name: /^(Case type management|Zaaktypebeheer)$/ })
+		const heading = page.getByRole('heading', {
+			name: /^(Case type management|Zaaktypebeheer)$/,
+		})
 		const tabs = page.getByRole('tab')
 		await expect(tabs.first()).toBeVisible({ timeout: 30_000 })
 		const count = await tabs.count()
@@ -31,18 +35,34 @@ test.describe('the case type editor from the admin settings', () => {
 				break
 			}
 			await tabs.nth(index).click()
-			await heading.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined)
+			await heading
+				.waitFor({ state: 'visible', timeout: 5_000 })
+				.catch(() => undefined)
 		}
 		await expect(heading).toBeVisible()
 
-		const section = page.locator('section, .settings-section').filter({ has: heading }).last()
-		await expect(section).toContainText(/managed on the Case types page|beheerd op de pagina Zaaktypen/)
-		const link = section.getByRole('link', { name: /^(Open the case types|Open de zaaktypen)$/ })
-		await expect(link).toHaveAttribute('href', /\/apps\/dossiq\/settings\/case-types$/)
+		const section = page
+			.locator('section, .settings-section')
+			.filter({ has: heading })
+			.last()
+		await expect(section).toContainText(
+			/managed on the Case types page|beheerd op de pagina Zaaktypen/,
+		)
+		const link = section.getByRole('link', {
+			name: /^(Open the case types|Open de zaaktypen)$/,
+		})
+		await expect(link).toHaveAttribute(
+			'href',
+			/\/apps\/dossiq\/settings\/case-types$/,
+		)
 
 		await link.click()
-		await expect(page).toHaveURL(/\/apps\/dossiq\/settings\/case-types$/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/\/apps\/dossiq\/settings\/case-types$/, {
+			timeout: 30_000,
+		})
 		await dismissSupportDialog(page)
-		await expect(page.getByTestId('cn-object-row').first()).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-object-row').first()).toBeVisible({
+			timeout: 60_000,
+		})
 	})
 })

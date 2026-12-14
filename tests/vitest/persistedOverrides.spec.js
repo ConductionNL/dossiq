@@ -32,8 +32,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	useAppStatus: (id) => ({ enabled: { value: Boolean(enabled[id]) } }),
 }))
 
-const { applyOverrides, cumulativeDelta, editBase, loadPersistedOverrides, persistOverrides } =
-	await import('../../src/services/persistedOverrides.js')
+const {
+	applyOverrides,
+	cumulativeDelta,
+	editBase,
+	loadPersistedOverrides,
+	persistOverrides,
+} = await import('../../src/services/persistedOverrides.js')
 
 const URL = '/apps/buildiq/api/app-overrides/dossiq'
 
@@ -46,7 +51,13 @@ function built() {
 	return {
 		version: '1.0.0',
 		pages: [
-			{ id: 'Dashboard', type: 'dashboard', config: { widgets: [{ id: 'stuck', type: 'list', title: 'Stuck cases' }] } },
+			{
+				id: 'Dashboard',
+				type: 'dashboard',
+				config: {
+					widgets: [{ id: 'stuck', type: 'list', title: 'Stuck cases' }],
+				},
+			},
 			{ id: 'Cases', type: 'index', config: {} },
 		],
 	}
@@ -90,7 +101,10 @@ describe('persistedOverrides', () => {
 	it('applies a stored widget to the Dashboard and leaves the base untouched', () => {
 		const base = built()
 		const merged = applyOverrides(base, addFollowed)
-		expect(merged.pages[0].config.widgets.map((w) => w.title)).toEqual(['Stuck cases', 'Cases you follow'])
+		expect(merged.pages[0].config.widgets.map((w) => w.title)).toEqual([
+			'Stuck cases',
+			'Cases you follow',
+		])
 		expect(base.pages[0].config.widgets).toHaveLength(1)
 		expect(applyOverrides(base, null)).toBe(base)
 	})
@@ -101,18 +115,35 @@ describe('persistedOverrides', () => {
 		const next = await persistOverrides(base, stored, addFollowed)
 		expect(mockPut).toHaveBeenCalledWith(URL, next)
 		const shown = applyOverrides(base, next)
-		expect(shown.pages[0].config.widgets.map((w) => w.id)).toEqual(['stuck', 'followed-2'])
+		expect(shown.pages[0].config.widgets.map((w) => w.id)).toEqual([
+			'stuck',
+			'followed-2',
+		])
 		expect(shown.pages[1].config.title).toBe('All cases')
 	})
 
 	it('records a removed widget as a remove marker', () => {
-		const edit = { pages: [{ id: 'Dashboard', config: { widgets: [{ id: 'stuck', $op: 'remove' }] } }] }
+		const edit = {
+			pages: [
+				{
+					id: 'Dashboard',
+					config: { widgets: [{ id: 'stuck', $op: 'remove' }] },
+				},
+			],
+		}
 		const next = cumulativeDelta(built(), null, edit)
 		expect(applyOverrides(built(), next).pages[0].config.widgets).toEqual([])
 	})
 
 	it('clears the store when every edit is undone', async () => {
-		const undo = { pages: [{ id: 'Dashboard', config: { widgets: [{ id: 'followed-2', $op: 'remove' }] } }] }
+		const undo = {
+			pages: [
+				{
+					id: 'Dashboard',
+					config: { widgets: [{ id: 'followed-2', $op: 'remove' }] },
+				},
+			],
+		}
 		const next = await persistOverrides(built(), addFollowed, undo)
 		expect(next).toEqual({})
 		expect(mockPut).not.toHaveBeenCalled()
@@ -125,12 +156,16 @@ describe('persistedOverrides', () => {
 		// The shown manifest shares the Dashboard page with the built one (the
 		// keyed merge copies only what it changes), so an in-place edit of it
 		// reaches the built manifest too.
-		const shown = applyOverrides(base, { pages: [{ id: 'Cases', config: { title: 'All cases' } }] })
+		const shown = applyOverrides(base, {
+			pages: [{ id: 'Cases', config: { title: 'All cases' } }],
+		})
 		shown.pages[0].config.widgets.push({ ...followed })
 		expect(base.pages[0].config.widgets).toHaveLength(2)
 		const next = await persistOverrides(pristine, null, addFollowed)
 		expect(mockPut).toHaveBeenCalledWith(URL, next)
-		expect(applyOverrides(built(), next).pages[0].config.widgets.map((w) => w.id)).toEqual(['stuck', 'followed-2'])
+		expect(
+			applyOverrides(built(), next).pages[0].config.widgets.map((w) => w.id),
+		).toEqual(['stuck', 'followed-2'])
 	})
 
 	it('copies nothing when buildiq is not enabled', () => {
@@ -140,6 +175,8 @@ describe('persistedOverrides', () => {
 
 	it('throws when the store refuses, so the editor keeps the edit', async () => {
 		mockPut.mockRejectedValueOnce(new Error('403'))
-		await expect(persistOverrides(built(), null, addFollowed)).rejects.toThrow('403')
+		await expect(persistOverrides(built(), null, addFollowed)).rejects.toThrow(
+			'403',
+		)
 	})
 })

@@ -50,7 +50,9 @@ async function mountPanel() {
 				ReviewBatchDialog: true,
 				TriageRuleDialog: true,
 				NcActions: { template: '<div><slot /></div>' },
-				NcActionButton: { template: '<button v-bind="$attrs"><slot /></button>' },
+				NcActionButton: {
+					template: '<button v-bind="$attrs"><slot /></button>',
+				},
 			},
 		},
 	})
@@ -71,11 +73,16 @@ describe('DocumentReviewPanel actions', () => {
 	it('declares the stopping rule as a share and keeps the answer', async () => {
 		const wrapper = await mountPanel()
 		wrapper.vm.ruleForm = { target: 85, confidence: '0.95' }
-		axios.post.mockResolvedValue({ data: { targetRecall: 0.85, confidence: 0.95 } })
+		axios.post.mockResolvedValue({
+			data: { targetRecall: 0.85, confidence: 0.95 },
+		})
 
 		await wrapper.vm.declareRule()
 
-		expect(axios.post).toHaveBeenCalledWith(BASE + '/stopping-rule', { targetRecall: 0.85, confidence: 0.95 })
+		expect(axios.post).toHaveBeenCalledWith(BASE + '/stopping-rule', {
+			targetRecall: 0.85,
+			confidence: 0.95,
+		})
 		expect(wrapper.vm.rule).toEqual({ targetRecall: 0.85, confidence: 0.95 })
 		expect(wrapper.vm.saving).toBe(false)
 		expect(wrapper.vm.actionError).toBe('')
@@ -83,33 +90,55 @@ describe('DocumentReviewPanel actions', () => {
 
 	it('shows a refused stopping rule with the server message or a plain sentence', async () => {
 		const wrapper = await mountPanel()
-		axios.post.mockRejectedValueOnce({ response: { data: { message: 'The rule is fixed.' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { message: 'The rule is fixed.' } },
+		})
 		await wrapper.vm.declareRule()
 		expect(wrapper.vm.actionError).toBe('The rule is fixed.')
 
 		axios.post.mockRejectedValueOnce(new Error('offline'))
 		await wrapper.vm.declareRule()
-		expect(wrapper.vm.actionError).toBe('The stopping rule cannot be stored, so nothing was declared.')
+		expect(wrapper.vm.actionError).toBe(
+			'The stopping rule cannot be stored, so nothing was declared.',
+		)
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
 	it('lists the sampled documents not judged yet', async () => {
 		const wrapper = await mountPanel()
 
-		expect(wrapper.vm.unjudged({ documents: ['d1', 2, 'd3'], judgements: { d1: true } })).toEqual(['2', 'd3'])
-		expect(wrapper.vm.unjudged({ documents: ['d1'], judgements: 'broken' })).toEqual(['d1'])
+		expect(
+			wrapper.vm.unjudged({
+				documents: ['d1', 2, 'd3'],
+				judgements: { d1: true },
+			}),
+		).toEqual(['2', 'd3'])
+		expect(
+			wrapper.vm.unjudged({ documents: ['d1'], judgements: 'broken' }),
+		).toEqual(['d1'])
 		expect(wrapper.vm.unjudged({})).toEqual([])
 	})
 
 	it('judges a sampled document and replaces only that sample', async () => {
 		const wrapper = await mountPanel()
-		wrapper.vm.samples = [{ id: 's/1', judgements: {} }, { id: 's-2', judgements: {} }]
-		axios.post.mockResolvedValue({ data: { id: 's/1', judgements: { d1: false } } })
+		wrapper.vm.samples = [
+			{ id: 's/1', judgements: {} },
+			{ id: 's-2', judgements: {} },
+		]
+		axios.post.mockResolvedValue({
+			data: { id: 's/1', judgements: { d1: false } },
+		})
 
 		await wrapper.vm.judge({ id: 's/1' }, 'd1', false)
 
-		expect(axios.post).toHaveBeenCalledWith(BASE + '/recall/samples/s%2F1/judgements', { documentRef: 'd1', inScope: false })
-		expect(wrapper.vm.samples).toEqual([{ id: 's/1', judgements: { d1: false } }, { id: 's-2', judgements: {} }])
+		expect(axios.post).toHaveBeenCalledWith(
+			BASE + '/recall/samples/s%2F1/judgements',
+			{ documentRef: 'd1', inScope: false },
+		)
+		expect(wrapper.vm.samples).toEqual([
+			{ id: 's/1', judgements: { d1: false } },
+			{ id: 's-2', judgements: {} },
+		])
 	})
 
 	it('shows a refused judgement and leaves the samples as they were', async () => {
@@ -119,7 +148,9 @@ describe('DocumentReviewPanel actions', () => {
 
 		await wrapper.vm.judge({ id: 's-1' }, 'd1', true)
 
-		expect(wrapper.vm.actionError).toBe('The Recall sample cannot be stored, so nothing was drawn or judged.')
+		expect(wrapper.vm.actionError).toBe(
+			'The Recall sample cannot be stored, so nothing was drawn or judged.',
+		)
 		expect(wrapper.vm.samples).toEqual([{ id: 's-1' }])
 		expect(wrapper.vm.saving).toBe(false)
 	})
@@ -132,7 +163,11 @@ describe('DocumentReviewPanel actions', () => {
 
 		await wrapper.vm.onChanged()
 
-		expect([wrapper.vm.showSampleDialog, wrapper.vm.showBatchDialog, wrapper.vm.showRuleDialog]).toEqual([false, false, false])
+		expect([
+			wrapper.vm.showSampleDialog,
+			wrapper.vm.showBatchDialog,
+			wrapper.vm.showRuleDialog,
+		]).toEqual([false, false, false])
 		expect(axios.get).toHaveBeenCalledWith(BASE + '/summary')
 	})
 
@@ -150,33 +185,46 @@ describe('DocumentReviewPanel actions', () => {
 	it('reads every condition as one capitalised sentence joined by and', async () => {
 		const wrapper = await mountPanel()
 
-		expect(wrapper.vm.conditionLine({
-			custodian: 'anouk',
-			sourceSystem: 'mail',
-			senderDomain: 'example.nl',
-			mimeType: 'application/pdf',
-			textContains: 'subsidie',
-			textNotContains: 'concept',
-		})).toBe(
+		expect(
+			wrapper.vm.conditionLine({
+				custodian: 'anouk',
+				sourceSystem: 'mail',
+				senderDomain: 'example.nl',
+				mimeType: 'application/pdf',
+				textContains: 'subsidie',
+				textNotContains: 'concept',
+			}),
+		).toBe(
 			'Custodian is anouk and source system is mail and sender domain is example.nl and file type is '
-			+ 'application/pdf and the text contains subsidie and the text does not contain concept',
+				+ 'application/pdf and the text contains subsidie and the text does not contain concept',
 		)
 	})
 
 	it('writes a condition date as a long day, and an unreadable date as given', async () => {
 		const wrapper = await mountPanel()
-		const day = new Date('2025-03-04').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+		const day = new Date('2025-03-04').toLocaleDateString('nl-NL', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+		})
 
-		expect(wrapper.vm.conditionLine({ dateFrom: '2025-03-04', dateTo: 'someday' }))
-			.toBe('Dated from ' + day + ' and dated up to someday')
+		expect(
+			wrapper.vm.conditionLine({ dateFrom: '2025-03-04', dateTo: 'someday' }),
+		).toBe('Dated from ' + day + ' and dated up to someday')
 		expect(wrapper.vm.longDay('not a day')).toBe('not a day')
 	})
 
 	it('leaves out unknown and empty conditions, and reads none as an empty line', async () => {
 		const wrapper = await mountPanel()
 
-		expect(wrapper.vm.conditionLine({ colour: 'red', custodian: '', mimeType: null, sourceSystem: 'dms' }))
-			.toBe('Source system is dms')
+		expect(
+			wrapper.vm.conditionLine({
+				colour: 'red',
+				custodian: '',
+				mimeType: null,
+				sourceSystem: 'dms',
+			}),
+		).toBe('Source system is dms')
 		expect(wrapper.vm.conditionLine({})).toBe('')
 		expect(wrapper.vm.conditionLine(null)).toBe('')
 	})
@@ -195,13 +243,17 @@ describe('DocumentReviewPanel actions', () => {
 
 	it('shows refused rule applications with the server message or a plain sentence', async () => {
 		const wrapper = await mountPanel()
-		axios.post.mockRejectedValueOnce({ response: { data: { message: 'Review closed.' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { message: 'Review closed.' } },
+		})
 		await wrapper.vm.applyRules()
 		expect(wrapper.vm.actionError).toBe('Review closed.')
 
 		axios.post.mockRejectedValueOnce(new Error('offline'))
 		await wrapper.vm.applyRules()
-		expect(wrapper.vm.actionError).toBe('The triage rules cannot be stored or applied, so nothing was marked.')
+		expect(wrapper.vm.actionError).toBe(
+			'The triage rules cannot be stored or applied, so nothing was marked.',
+		)
 	})
 
 	it('switches an active rule off and an inactive rule on, then reads again', async () => {
@@ -227,13 +279,17 @@ describe('DocumentReviewPanel actions', () => {
 		expect(axios.delete).toHaveBeenCalledWith(BASE + '/triage/rules/r-1')
 		expect(wrapper.vm.actionError).toBe('')
 
-		axios.delete.mockRejectedValueOnce({ response: { data: { message: 'In use.' } } })
+		axios.delete.mockRejectedValueOnce({
+			response: { data: { message: 'In use.' } },
+		})
 		await wrapper.vm.deleteRule({ id: 'r-1' })
 		expect(wrapper.vm.actionError).toBe('In use.')
 
 		axios.delete.mockRejectedValueOnce(new Error('offline'))
 		await wrapper.vm.deleteRule({ id: 'r-1' })
-		expect(wrapper.vm.actionError).toBe('The triage rules cannot be stored or applied, so nothing was marked.')
+		expect(wrapper.vm.actionError).toBe(
+			'The triage rules cannot be stored or applied, so nothing was marked.',
+		)
 		expect(wrapper.vm.saving).toBe(false)
 	})
 })

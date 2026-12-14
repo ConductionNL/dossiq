@@ -12,13 +12,21 @@
 	<dl class="settings-facts" :class="`settings-facts--${layout}`">
 		<div v-for="row in rows" :key="row.label" class="settings-facts__row">
 			<dt>{{ row.label }}</dt>
-			<dd :class="{ 'settings-facts__value--muted': row.muted, 'settings-facts__value--strong': row.strong }">
-				<span v-if="layout === 'boxes'" class="settings-facts__box">{{ row.value }}</span>
+			<dd
+				:class="{
+					'settings-facts__value--muted': row.muted,
+					'settings-facts__value--strong': row.strong,
+				}">
+				<span v-if="layout === 'boxes'" class="settings-facts__box">{{
+					row.value
+				}}</span>
 				<code v-else-if="row.code">{{ row.value }}</code>
 				<template v-else>
 					{{ row.value }}
 				</template>
-				<span v-if="row.hint" class="settings-facts__hint">{{ row.hint }}</span>
+				<span v-if="row.hint" class="settings-facts__hint">{{
+					row.hint
+				}}</span>
 			</dd>
 		</div>
 	</dl>

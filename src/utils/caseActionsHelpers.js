@@ -52,13 +52,26 @@ export function proposedCopyTitle(title) {
 // on a literal key, so the string extraction reads every one.
 const CASE_ACTION_REFUSALS = new Map([
 	['case_not_found', (translate) => translate('This case could not be read.')],
-	['storage_unavailable', (translate) => translate('The case store is not available right now.')],
-	['flows_unavailable', (translate) => translate('The case store is not available right now.')],
+	[
+		'storage_unavailable',
+		(translate) => translate('The case store is not available right now.'),
+	],
+	[
+		'flows_unavailable',
+		(translate) => translate('The case store is not available right now.'),
+	],
 	['invalid_date', (translate) => translate('Pick a date for the follow-up.')],
 	['copy_failed', (translate) => translate('The copy could not be created.')],
 	['plan_failed', (translate) => translate('The follow-up could not be planned.')],
-	['invalid_recurrence', (translate) => translate('Pick how often the follow-up comes back.')],
-	['invalid_end', (translate) => translate('Give the series an end date or a number, not both.')],
+	[
+		'invalid_recurrence',
+		(translate) => translate('Pick how often the follow-up comes back.'),
+	],
+	[
+		'invalid_end',
+		(translate) =>
+			translate('Give the series an end date or a number, not both.'),
+	],
 	['stop_failed', (translate) => translate('The series could not be stopped.')],
 ])
 
@@ -76,7 +89,9 @@ const CASE_ACTION_REFUSALS = new Map([
  */
 export function caseActionRefusal(error, translate) {
 	const sentence = CASE_ACTION_REFUSALS.get(String(error?.code ?? ''))
-	return sentence ? sentence(translate) : translate('This did not work. Try again.')
+	return sentence
+		? sentence(translate)
+		: translate('This did not work. Try again.')
 }
 
 /**
@@ -178,8 +193,9 @@ export function isPlanComplete(plan, earliest) {
  * @return {boolean} True when none of the three is blank.
  */
 function hasPlanBasics(plan) {
-	return [plan.caseType, plan.date, plan.title]
-		.every((value) => String(value ?? '').trim() !== '')
+	return [plan.caseType, plan.date, plan.title].every(
+		(value) => String(value ?? '').trim() !== '',
+	)
 }
 
 /**

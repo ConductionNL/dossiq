@@ -107,7 +107,9 @@ describe('CaseDetail — the case number under the title (task 1.1)', () => {
 		// team queue opens a view of it (`savedView`), which is not a page.
 		expect(
 			manifest.menu
-				.filter((entry) => entry.route === 'Cases' && !entry.query?.savedView)
+				.filter(
+					(entry) => entry.route === 'Cases' && !entry.query?.savedView,
+				)
 				.map((entry) => entry.query?._view ?? ''),
 		).toEqual(['', 'board'])
 	})
@@ -275,9 +277,13 @@ describe('CaseDetail — the trail ends on the case number (REQ-CDV-15)', () => 
 		expect(caseDetail().config.breadcrumbs).toBeUndefined()
 	})
 
-	it('puts a sub-case\'s parent number between the two, as a link to the parent (deelzaak-support)', () => {
+	it("puts a sub-case's parent number between the two, as a link to the parent (deelzaak-support)", () => {
 		const parent = caseDetail().config.breadcrumb[1]
-		expect(parent).toEqual({ parent: 'parentCase', labelField: 'identifier', route: 'CaseDetail' })
+		expect(parent).toEqual({
+			parent: 'parentCase',
+			labelField: 'identifier',
+			route: 'CaseDetail',
+		})
 		// The crumb reads the context record it names; without the entry it renders nothing.
 		expect(caseDetail().config.visibilityContext[parent.parent]).toEqual({
 			field: 'parentCase',

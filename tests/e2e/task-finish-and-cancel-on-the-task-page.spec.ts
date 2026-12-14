@@ -37,7 +37,9 @@ let caseTypeId = ''
  * @return The stored task.
  */
 async function readTask(id: string): Promise<any> {
-	const res = await api.get(`${FLOW_TASKS_BASE}/${id}`, { headers: { 'OCS-APIRequest': 'true' } })
+	const res = await api.get(`${FLOW_TASKS_BASE}/${id}`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(res.ok()).toBeTruthy()
 	return res.json()
 }
@@ -51,7 +53,12 @@ async function readTask(id: string): Promise<any> {
 async function activeTask(label: string): Promise<string> {
 	// On a case of its own: dossiq's Finish and Cancel routes guard the case
 	// a task hangs off, and refuse a task that is on none.
-	const onCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} ${label} case`, caseType: caseTypeId }))
+	const onCase = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${label} case`,
+			caseType: caseTypeId,
+		}),
+	)
 	return seedFlowTask(api, token, {
 		title: `${RUN_PREFIX} ${label}`,
 		objectUuid: onCase,
@@ -70,7 +77,9 @@ async function activeTask(label: string): Promise<string> {
 async function openTask(page: Page, id: string, title: string): Promise<void> {
 	await page.goto(`/apps/dossiq/tasks/${id}`)
 	await dismissSupportDialog(page)
-	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('Finishing and cancelling a task on its page', () => {
@@ -81,7 +90,10 @@ test.describe('Finishing and cancelling a task on its page', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const caseTypes = await adoptableCaseTypes(api)
-		expect(caseTypes.length, 'the instance must ship a published case type').toBeGreaterThan(0)
+		expect(
+			caseTypes.length,
+			'the instance must ship a published case type',
+		).toBeGreaterThan(0)
 		caseTypeId = objectId(caseTypes[0])
 	})
 
@@ -91,35 +103,55 @@ test.describe('Finishing and cancelling a task on its page', () => {
 	})
 
 	// @e2e task-management::complete-a-task-active-to-completed
-	test('Finish completes an active task, stamps the completion, and leaves no way back', async ({ page }) => {
+	test('Finish completes an active task, stamps the completion, and leaves no way back', async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Controleer bouwtekeningen`
 		const id = await activeTask('Controleer bouwtekeningen')
 		await openTask(page, id, title)
 		await expect(page.getByText('In execution').first()).toBeVisible()
 
 		const before = Date.now()
-		await page.getByRole('button', { name: /^Finish/ }).first().click()
-		const confirm = page.getByRole('dialog').getByRole('button', { name: /^Finish/ })
+		await page
+			.getByRole('button', { name: /^Finish/ })
+			.first()
+			.click()
+		const confirm = page
+			.getByRole('dialog')
+			.getByRole('button', { name: /^Finish/ })
 		if (await confirm.isVisible({ timeout: 3000 }).catch(() => false)) {
 			await confirm.click()
 		}
 
-		await expect(page.getByText('Done', { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Done', { exact: true }).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		const stored = await readTask(id)
 		expect(stored.state).toBe('completed')
-		const completedAt = Date.parse(String(stored.completedAt ?? stored.completedDate ?? ''))
-		expect(Number.isNaN(completedAt), `completion stamp: ${JSON.stringify(stored)}`).toBe(false)
+		const completedAt = Date.parse(
+			String(stored.completedAt ?? stored.completedDate ?? ''),
+		)
+		expect(
+			Number.isNaN(completedAt),
+			`completion stamp: ${JSON.stringify(stored)}`,
+		).toBe(false)
 		expect(completedAt).toBeGreaterThanOrEqual(before - 120_000)
 
 		// A finished task offers no verb that would put it back in execution.
 		await page.reload()
-		await expect(page.getByText('Done', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: /^(Finish|Pick up|Start)/ })).toHaveCount(0)
+		await expect(page.getByText('Done', { exact: true }).first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByRole('button', { name: /^(Finish|Pick up|Start)/ }),
+		).toHaveCount(0)
 		expect((await readTask(id)).state).toBe('completed')
 	})
 
 	// @e2e task-management::terminate-a-task
-	test('Cancel task stops an active task, and it stays readable', async ({ page }) => {
+	test('Cancel task stops an active task, and it stays readable', async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Locatiebezoek plannen`
 		const id = await activeTask('Locatiebezoek plannen')
 		await openTask(page, id, title)
@@ -132,15 +164,24 @@ test.describe('Finishing and cancelling a task on its page', () => {
 			if (await reason.isVisible().catch(() => false)) {
 				await reason.fill('Niet meer nodig na telefonisch contact')
 			}
-			await dialog.getByRole('button', { name: /^(Cancel task|Stop|Confirm)/ }).last().click()
+			await dialog
+				.getByRole('button', { name: /^(Cancel task|Stop|Confirm)/ })
+				.last()
+				.click()
 		}
 
-		await expect(page.getByText('Stopped', { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Stopped', { exact: true }).first()).toBeVisible(
+			{ timeout: 20_000 },
+		)
 		expect((await readTask(id)).state).toBe('terminated')
 
 		// Not deleted: the page still opens it.
 		await page.reload()
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText('Stopped', { exact: true }).first()).toBeVisible()
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{ timeout: 30_000 },
+		)
+		await expect(
+			page.getByText('Stopped', { exact: true }).first(),
+		).toBeVisible()
 	})
 })

@@ -13,11 +13,18 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import { STATUS_COLOUR_BADGE_VARIANTS, STATUS_COLOURS } from '../../src/utils/statusColour.js'
+import {
+	STATUS_COLOUR_BADGE_VARIANTS,
+	STATUS_COLOURS,
+} from '../../src/utils/statusColour.js'
 
 const SETTINGS = path.resolve(__dirname, '../../lib/Settings')
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
-const inDir = (dir) => fs.readdirSync(path.join(SETTINGS, dir)).map((name) => path.join(SETTINGS, dir, name))
+function inDir(dir) {
+	return fs
+		.readdirSync(path.join(SETTINGS, dir))
+		.map((name) => path.join(SETTINGS, dir, name))
+}
 
 /**
  * Every status row in a parsed file.
@@ -34,7 +41,9 @@ function statuses(node, out = []) {
 			out.push(node)
 		}
 		if (Array.isArray(node.statusTypes)) {
-			node.statusTypes.filter((row) => row && row.name).forEach((row) => out.push(row))
+			node.statusTypes
+				.filter((row) => row && row.name)
+				.forEach((row) => out.push(row))
 		}
 		Object.values(node).forEach((child) => statuses(child, out))
 	}
@@ -47,11 +56,18 @@ const files = [
 	...inDir('register.d'),
 	...inDir('demo.d').filter((file) => file.endsWith('.json')),
 	...inDir('templates'),
-	...inDir('packages').map((dir) => path.join(dir, 'case-type.json')).filter((file) => fs.existsSync(file)),
+	...inDir('packages')
+		.map((dir) => path.join(dir, 'case-type.json'))
+		.filter((file) => fs.existsSync(file)),
 ].filter((file) => file.endsWith('.json'))
 // A translatable name may ship language-keyed ({ nl, en }); the Dutch value is its source.
-const rows = files.flatMap((file) => statuses(readJson(file)))
-	.map((row) => (row.name && typeof row.name === 'object' ? { ...row, name: row.name.nl } : row))
+const rows = files
+	.flatMap((file) => statuses(readJson(file)))
+	.map((row) =>
+		row.name && typeof row.name === 'object'
+			? { ...row, name: row.name.nl }
+			: row,
+	)
 
 describe('shipped status colours', () => {
 	it('gives every shipped status a colour the badge paints', () => {

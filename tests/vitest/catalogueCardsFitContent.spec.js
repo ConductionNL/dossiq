@@ -11,7 +11,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/64-catalogue.json'), 'utf8')).pages[0].config
+const config = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.d/64-catalogue.json'), 'utf8'),
+).pages[0].config
 
 describe('the catalogue cards fit their content (DqCatalogue)', () => {
 	it('sizes every card to its content', () => {

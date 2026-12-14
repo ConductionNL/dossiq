@@ -44,9 +44,7 @@ import { occRun } from './helpers/occ.ts'
 
 const ADMIN = process.env.ADMIN_USER ?? 'admin'
 const STARTING_FILE = 'packages/besluitvorming/documents/Collegeadvies.docx'
-const SHIPPED = readFileSync(
-	resolve(__dirname, '../../lib/Settings', STARTING_FILE),
-)
+const SHIPPED = readFileSync(resolve(__dirname, '../../lib/Settings', STARTING_FILE))
 const TYPE_NAME = `${RUN_PREFIX} Collegeadvies`
 const SETTING = 'starting_documents_follow_house_style'
 
@@ -104,9 +102,10 @@ async function appValue(app: string, key: string): Promise<string> {
  * @param value The value, '' to remove it.
  */
 async function setAppValue(app: string, key: string, value: string): Promise<void> {
-	const args = value === ''
-		? ['config:app:delete', app, key]
-		: ['config:app:set', app, key, `--value=${value}`]
+	const args =
+		value === ''
+			? ['config:app:delete', app, key]
+			: ['config:app:set', app, key, `--value=${value}`]
 	const { code, output } = await occRun(args)
 	expect(code, `occ ${args.join(' ')}: ${output}`).toBe(0)
 }
@@ -123,14 +122,23 @@ async function makeDocument(page: Page): Promise<Buffer> {
 	await dismissSupportDialog(page)
 	const panel = await openCasePanel(page, 'documents')
 
-	await panel.getByRole('button', { name: /^(New document|Nieuw document)$/ }).click()
-	const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('starting-document-make') })
+	await panel
+		.getByRole('button', { name: /^(New document|Nieuw document)$/ })
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.getByTestId('starting-document-make') })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
-	await dialog.getByTestId('starting-document-type').filter({ hasText: TYPE_NAME }).locator('label, .checkbox-radio-switch__content').first().click()
+	await dialog
+		.getByTestId('starting-document-type')
+		.filter({ hasText: TYPE_NAME })
+		.locator('label, .checkbox-radio-switch__content')
+		.first()
+		.click()
 
 	// Make and open navigates to the editor straight away, which drops the
 	// answer's body, so the answer is read on its way to the page.
-	let answer: { status: number, body: string } | null = null
+	let answer: { status: number; body: string } | null = null
 	await page.route(/\/starting-documents\/[^/?]+$/, async (route) => {
 		if (route.request().method() !== 'POST') {
 			await route.continue()
@@ -167,13 +175,21 @@ test.describe('A starting document that stays the shipped file', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
 		// The full structure draws the Files tab with its New document action.
 		structureBefore = await pinMenuStructure(api, token, 'full')
 
-		for (const [app, key] of [['dossiq', SETTING], ['theming', 'name'], ['theming', 'color'], ['theming', 'primary_color']]) {
+		for (const [app, key] of [
+			['dossiq', SETTING],
+			['theming', 'name'],
+			['theming', 'color'],
+			['theming', 'primary_color'],
+		]) {
 			configBefore.push([app, key, await appValue(app, key)])
 		}
 
@@ -188,14 +204,23 @@ test.describe('A starting document that stays the shipped file', () => {
 			startingFileStyle: {
 				organisation: 'Gemeente Zuiddrecht',
 				texts: {
-					'Gemeente Zuiddrecht is fictief; alle personen, zaken en stukken zijn verzonnen.': 'Alle personen, zaken en stukken in dit stuk zijn verzonnen.',
+					'Gemeente Zuiddrecht is fictief; alle personen, zaken en stukken zijn verzonnen.':
+						'Alle personen, zaken en stukken in dit stuk zijn verzonnen.',
 				},
-				colours: { '3669A5': 'primary', '234A78': 'primary-hover', EAF0F7: 'primary-light', CC0000: 'primary' },
+				colours: {
+					'3669A5': 'primary',
+					'234A78': 'primary-hover',
+					EAF0F7: 'primary-light',
+					CC0000: 'primary',
+				},
 				logo: 'word/media/image1.png',
 			},
 		})
 		caseId = objectId(
-			await seedCase(api, token, { title: `${RUN_PREFIX} Collegevoorstel zonder huisstijl`, caseType: caseTypeId }),
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Collegevoorstel zonder huisstijl`,
+				caseType: caseTypeId,
+			}),
 		)
 	})
 
@@ -207,23 +232,36 @@ test.describe('A starting document that stays the shipped file', () => {
 			await setAppValue(app, key, value)
 		}
 		await saveMenuStructure(api, token, structureBefore)
-		await cleanupRunObjects(api, token, ['caseDocument', 'informatieobject', 'documentType'])
+		await cleanupRunObjects(api, token, [
+			'caseDocument',
+			'informatieobject',
+			'documentType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e case-management::the-setting-is-off
-	test('with the setting off the document is the shipped Collegeadvies', async ({ page }) => {
+	test('with the setting off the document is the shipped Collegeadvies', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await setAppValue('dossiq', SETTING, '')
 		await setAppValue('theming', 'name', 'Gemeente Baarn')
 
 		const stored = await makeDocument(page)
-		expect(stored.length, 'the stored file has the shipped size').toBe(SHIPPED.length)
-		expect(Buffer.compare(stored, SHIPPED), 'the stored file is the shipped Collegeadvies, byte for byte').toBe(0)
+		expect(stored.length, 'the stored file has the shipped size').toBe(
+			SHIPPED.length,
+		)
+		expect(
+			Buffer.compare(stored, SHIPPED),
+			'the stored file is the shipped Collegeadvies, byte for byte',
+		).toBe(0)
 	})
 
 	// @e2e case-management::theming-names-the-files-own-organisation
-	test('theming naming the file\'s own organisation leaves the document as shipped', async ({ page }) => {
+	test("theming naming the file's own organisation leaves the document as shipped", async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await setAppValue('dossiq', SETTING, '1')
 		await setAppValue('theming', 'name', 'Gemeente Zuiddrecht')
@@ -231,7 +269,12 @@ test.describe('A starting document that stays the shipped file', () => {
 		await setAppValue('theming', 'primary_color', '')
 
 		const stored = await makeDocument(page)
-		expect(stored.length, 'the stored file has the shipped size').toBe(SHIPPED.length)
-		expect(Buffer.compare(stored, SHIPPED), 'the stored file is the shipped Collegeadvies, byte for byte').toBe(0)
+		expect(stored.length, 'the stored file has the shipped size').toBe(
+			SHIPPED.length,
+		)
+		expect(
+			Buffer.compare(stored, SHIPPED),
+			'the stored file is the shipped Collegeadvies, byte for byte',
+		).toBe(0)
 	})
 })

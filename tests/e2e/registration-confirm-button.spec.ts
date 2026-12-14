@@ -56,11 +56,16 @@ async function saveMenuStructure(value: string): Promise<void> {
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-	const installed = await occRun(['dossiq:package:install', 'handelsregister-inschrijving'])
+	const installed = await occRun([
+		'dossiq:package:install',
+		'handelsregister-inschrijving',
+	])
 	expect(installed.code, installed.output).toBe(0)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -72,17 +77,21 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.describe('the registration case type\'s Inschrijving bevestigen button', () => {
+test.describe("the registration case type's Inschrijving bevestigen button", () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::confirming-a-registration
-	test('is greyed out with the guard\'s sentence, then asks for the result and moves the case to Ingeschreven', async ({ page }) => {
-		const caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Bakkerij in beoordeling`,
-			caseType: CASE_TYPE,
-			assignee: 'admin',
-			status: BEOORDELING,
-		}))
+	test("is greyed out with the guard's sentence, then asks for the result and moves the case to Ingeschreven", async ({
+		page,
+	}) => {
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Bakkerij in beoordeling`,
+				caseType: CASE_TYPE,
+				assignee: 'admin',
+				status: BEOORDELING,
+			}),
+		)
 
 		// The guard blocks the move while the case lacks the KVK number.
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
@@ -90,11 +99,18 @@ test.describe('the registration case type\'s Inschrijving bevestigen button', ()
 		const confirm = page.getByRole('button', { name: 'Inschrijving bevestigen' })
 		await expect(confirm).toBeVisible({ timeout: 60_000 })
 		await expect(confirm).toBeDisabled()
-		await expect(confirm).toHaveAttribute('title', 'Required field missing: kvkNummer')
+		await expect(confirm).toHaveAttribute(
+			'title',
+			'Required field missing: kvkNummer',
+		)
 
 		// The handler records what the guard asks for; the button opens.
 		const filled = await api.patch(`${CASE_API}/${caseId}`, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data: {
 				properties: [
 					{ name: 'kvkNummer', value: '90001234' },
@@ -103,7 +119,10 @@ test.describe('the registration case type\'s Inschrijving bevestigen button', ()
 				],
 			},
 		})
-		expect(filled.ok(), `PATCH case properties -> ${filled.status()}`).toBeTruthy()
+		expect(
+			filled.ok(),
+			`PATCH case properties -> ${filled.status()}`,
+		).toBeTruthy()
 		await page.reload(PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await expect(confirm).toBeEnabled({ timeout: 60_000 })
@@ -118,7 +137,9 @@ test.describe('the registration case type\'s Inschrijving bevestigen button', ()
 			await expect(dialog).toBeVisible({ timeout: 3_000 })
 		}).toPass({ timeout: 30_000 })
 		await expect(dialog).toContainText('Result')
-		const submit = dialog.getByRole('button', { name: 'Inschrijving bevestigen' })
+		const submit = dialog.getByRole('button', {
+			name: 'Inschrijving bevestigen',
+		})
 		await expect(submit).toBeDisabled()
 		await dialog.locator('input[type=search]').click()
 		await page.getByRole('option').filter({ hasText: 'Ingesc' }).click()
@@ -127,8 +148,12 @@ test.describe('the registration case type\'s Inschrijving bevestigen button', ()
 
 		// The case moved: the stages read Ingeschreven as the current step.
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
-		await expect(page.getByText(/current step: Ingeschreven/).first()).toBeAttached({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: 'Inschrijving bevestigen' })).toHaveCount(0)
+		await expect(
+			page.getByText(/current step: Ingeschreven/).first(),
+		).toBeAttached({ timeout: 30_000 })
+		await expect(
+			page.getByRole('button', { name: 'Inschrijving bevestigen' }),
+		).toHaveCount(0)
 		expect((await showObject(api, 'case', caseId)).status).toBe(INGESCHREVEN)
 	})
 })

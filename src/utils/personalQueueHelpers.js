@@ -40,4 +40,3 @@ export function canDismiss() {
 export function offerInsteadOfDismissing(item) {
 	return { offer: OFFER_HIDE_GROUP, group: String(item?.source ?? '') }
 }
-

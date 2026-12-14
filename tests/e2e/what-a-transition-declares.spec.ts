@@ -102,7 +102,13 @@ test.describe('A transition declares what it demands', () => {
 		// one active definition per route. OpenRegister's edges refuse a move
 		// while two match (lifecycle-edges-ambiguous-definition), so the
 		// machine's own version 1 is retired here the same way.
-		await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, { isActive: false })
+		await patchObject(
+			api,
+			token,
+			'workflowTemplate',
+			machine.workflowTemplateId,
+			{ isActive: false },
+		)
 
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} ${kind} dependency`,

@@ -68,9 +68,14 @@ test.describe('A dependent term follows its predecessor', () => {
 		// first, and on a rig where that one declares no extension every
 		// extend answered 400 extension_not_allowed (live, 30 Nov).
 		const extendable = (await adoptableCaseTypes(api)).find(
-			(row: any) => row.extensionAllowed === true && isoDays(String(row.extensionPeriod ?? '')) >= 14,
+			(row: any) =>
+				row.extensionAllowed === true
+				&& isoDays(String(row.extensionPeriod ?? '')) >= 14,
 		)
-		expect(extendable, 'the instance must ship a published case type that allows a 14-day extension').toBeTruthy()
+		expect(
+			extendable,
+			'the instance must ship a published case type that allows a 14-day extension',
+		).toBeTruthy()
 		caseTypeId = objectId(extendable)
 
 		const seed = async (key: string) => {
@@ -110,7 +115,10 @@ test.describe('A dependent term follows its predecessor', () => {
 		)
 		// Without the link nothing waits, and every offer assertion below would
 		// fail as "never offered" rather than naming the refused link.
-		expect(linked.ok(), `waitsOn link -> ${linked.status()} ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`waitsOn link -> ${linked.status()} ${await linked.text()}`,
+		).toBeTruthy()
 
 		await api.dispose()
 	})
@@ -174,7 +182,10 @@ test.describe('A dependent term follows its predecessor', () => {
 			.poll(
 				async () =>
 					(
-						await listFlowTasks(api, { objectUuid: cases.Vergunning, scope: 'all' })
+						await listFlowTasks(api, {
+							objectUuid: cases.Vergunning,
+							scope: 'all',
+						})
 					).filter(
 						(row: any) => row?.metadata?.dossiq?.kind === 'term-follow',
 					).length,
@@ -215,7 +226,10 @@ test.describe('A dependent term follows its predecessor', () => {
 		)
 		// The engine task is addressed by its uuid; its numeric `id` is the
 		// row id and answers 404 'That offer no longer exists.'
-		expect(accepted.ok(), `accept -> ${accepted.status()} ${await accepted.text()}`).toBeTruthy()
+		expect(
+			accepted.ok(),
+			`accept -> ${accepted.status()} ${await accepted.text()}`,
+		).toBeTruthy()
 
 		await expect
 			.poll(

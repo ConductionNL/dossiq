@@ -106,7 +106,8 @@ describe('the Woo receipt date is off the create form', () => {
 
 		expect(Object.keys(create.properties)).not.toContain(key)
 		expect(Object.keys(create.properties)).toHaveLength(
-			records.length - records.filter((row) => row.hideOnCreate === true).length,
+			records.length
+				- records.filter((row) => row.hideOnCreate === true).length,
 		)
 		expect(Object.keys(edit.properties)).toContain(key)
 	})

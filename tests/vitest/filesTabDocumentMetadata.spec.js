@@ -13,10 +13,14 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 
 /**
  * The widget with this id under a node.
@@ -47,15 +51,27 @@ function widget(node, id) {
 	return undefined
 }
 
-const files = widget(manifest.pages.find((page) => page.id === 'CaseDetail'), 'case-files').props
+const files = widget(
+	manifest.pages.find((page) => page.id === 'CaseDetail'),
+	'case-files',
+).props
 
-describe('the Files tab keeps the documents list\'s metadata', () => {
+describe("the Files tab keeps the documents list's metadata", () => {
 	it('declares Direction and Keywords from the row, hidden until ticked, in a Columns chooser it remembers', () => {
 		const direction = files.columns.find((column) => column.key === 'direction')
 		const keywords = files.columns.find((column) => column.key === 'keywords')
 		// On by default on a case type that reviews its documents (REQ-ZAK-COL-01).
-		expect(direction).toMatchObject({ source: 'row', property: 'direction', formatter: 'documentDirection', hidden: { not: '@context.caseType.documentReview.enabled' } })
-		expect(keywords).toMatchObject({ source: 'row', property: 'keywords', hidden: true })
+		expect(direction).toMatchObject({
+			source: 'row',
+			property: 'direction',
+			formatter: 'documentDirection',
+			hidden: { not: '@context.caseType.documentReview.enabled' },
+		})
+		expect(keywords).toMatchObject({
+			source: 'row',
+			property: 'keywords',
+			hidden: true,
+		})
 		expect(files.preferenceApp).toBe('dossiq')
 	})
 
@@ -64,14 +80,24 @@ describe('the Files tab keeps the documents list\'s metadata', () => {
 	})
 
 	it('leaves Generate document to the case header, which opens the same dialog for this case', () => {
-		expect((files.newActions ?? []).some((action) => action.id === 'generate-document')).toBe(false)
-		const header = manifest.pages.find((page) => page.id === 'CaseDetail').config.headerActions
+		expect(
+			(files.newActions ?? []).some(
+				(action) => action.id === 'generate-document',
+			),
+		).toBe(false)
+		const header = manifest.pages.find((page) => page.id === 'CaseDetail').config
+			.headerActions
 		const entry = header.find((action) => action.id === 'generate-document')
-		expect(entry).toMatchObject({ type: 'open-modal', target: 'GenerateDocumentDialog', props: { caseId: '@objectId' } })
+		expect(entry).toMatchObject({
+			type: 'open-modal',
+			target: 'GenerateDocumentDialog',
+			props: { caseId: '@objectId' },
+		})
 	})
 
 	it('labels a direction', async () => {
-		const { default: formatters } = await import('../../src/services/formatters.js')
+		const { default: formatters } =
+			await import('../../src/services/formatters.js')
 		expect(formatters.documentDirection('incoming')).toBe('Incoming')
 		expect(formatters.documentDirection('')).toBe('')
 	})

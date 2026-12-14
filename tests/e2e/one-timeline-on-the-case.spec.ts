@@ -395,7 +395,9 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 
 		const entries = timeline.getByTestId('cn-timeline-entry')
 		await expect(entries.first()).toContainText('pin me')
-		await expect(entries.first()).toHaveClass(/cn-timeline-manage__entry--pinned/)
+		await expect(entries.first()).toHaveClass(
+			/cn-timeline-manage__entry--pinned/,
+		)
 		// The pinned entry is NOT the newest: the note written after it is, and
 		// it comes straight below, so the pin moved it rather than the date.
 		await expect(entries.nth(1)).toContainText('newer than the pinned one')
@@ -613,7 +615,10 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 	 *
 	 * @return The case uuid.
 	 */
-	async function freshCase(api: APIRequestContext, label: string): Promise<string> {
+	async function freshCase(
+		api: APIRequestContext,
+		label: string,
+	): Promise<string> {
 		const caseTypeId = (await ensureCaseType(api, token)).id
 		return objectId(
 			await seedCase(api, token, {
@@ -662,8 +667,11 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 		await expect(entries.filter({ hasText: 'order ' })).toHaveCount(3, PAGE_LOAD)
 
 		// One list, in the order they happened, newest on top.
-		const messages = await entries.locator('.cn-timeline-manage__message').allTextContents()
-		const at = (text: string) => messages.findIndex((line) => line.includes(text))
+		const messages = await entries
+			.locator('.cn-timeline-manage__message')
+			.allTextContents()
+		const at = (text: string) =>
+			messages.findIndex((line) => line.includes(text))
 		expect(at('order mail'), 'the mail is listed').toBeGreaterThanOrEqual(0)
 		expect(at('order mail')).toBeLessThan(at('order call'))
 		expect(at('order call')).toBeLessThan(at('order note'))
@@ -680,13 +688,18 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 		for (const kind of kinds) {
 			expect(kind, 'every entry names its kind').toBeTruthy()
 		}
-		expect(new Set(kinds).size, `three kinds read apart: ${kinds.join(', ')}`).toBe(3)
+		expect(
+			new Set(kinds).size,
+			`three kinds read apart: ${kinds.join(', ')}`,
+		).toBe(3)
 
 		// And its author: the admin wrote all three.
 		const admin = process.env.ADMIN_USER ?? 'admin'
 		for (const text of ['order note', 'order call', 'order mail']) {
 			await expect(
-				entries.filter({ hasText: text }).locator('.cn-timeline-manage__author'),
+				entries
+					.filter({ hasText: text })
+					.locator('.cn-timeline-manage__author'),
 			).toHaveText(admin)
 		}
 	})
@@ -737,19 +750,31 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 		request,
 	}) => {
 		const id = await freshCase(request, 'standard note')
-		const identifier = String((await showObject(request, 'case', id))?.identifier ?? '')
+		const identifier = String(
+			(await showObject(request, 'case', id))?.identifier ?? '',
+		)
 		expect(identifier, 'the seeded case carries a case number').not.toBe('')
 
 		await openTimelineTab(page, id)
 		const composer = page.getByTestId('cn-timeline-composer').first()
 		await expect(composer).toBeVisible(PAGE_LOAD)
 
-		await composer.getByTestId('cn-timeline-block').locator('input').first().click()
-		await page.locator('[role="option"]').filter({ hasText: 'Terugbelverzoek' }).first().click()
+		await composer
+			.getByTestId('cn-timeline-block')
+			.locator('input')
+			.first()
+			.click()
+		await page
+			.locator('[role="option"]')
+			.filter({ hasText: 'Terugbelverzoek' })
+			.first()
+			.click()
 		await expect(composer.getByTestId('cn-timeline-draft')).not.toHaveValue('')
 
 		const posted = page.waitForRequest(
-			(req) => req.method() === 'POST' && /\/timeline$/.test(new URL(req.url()).pathname),
+			(req) =>
+				req.method() === 'POST'
+				&& /\/timeline$/.test(new URL(req.url()).pathname),
 		)
 		await composer.getByTestId('cn-timeline-save').click()
 		const payload = (await posted).postDataJSON()
@@ -797,13 +822,19 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 		// applicant is given.
 		await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
-		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({
+			timeout: 25_000,
+		})
 		const suspend = caseActOption(page, 'suspend')
 		await expect(suspend).toBeEnabled()
 		await suspend.click()
 		const dialog = page.getByTestId('case-acts-dialog')
-		await dialog.getByTestId('case-act-reason-input').fill(`${RUN_PREFIX} aanvulling gevraagd`)
-		await dialog.getByRole('spinbutton', { name: 'Days the applicant is given' }).fill('14')
+		await dialog
+			.getByTestId('case-act-reason-input')
+			.fill(`${RUN_PREFIX} aanvulling gevraagd`)
+		await dialog
+			.getByRole('spinbutton', { name: 'Days the applicant is given' })
+			.fill('14')
 		await page.getByTestId('case-acts-confirm').click()
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
 
@@ -813,7 +844,9 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 			.getByTestId('cn-timeline-entry')
 			.filter({ hasText: 'aanvulling gevraagd' })
 		await expect(entry).toHaveCount(1, PAGE_LOAD)
-		await expect(entry.locator('.cn-timeline-manage__kind')).toHaveText(/Deadline|Termijn/)
+		await expect(entry.locator('.cn-timeline-manage__kind')).toHaveText(
+			/Deadline|Termijn/,
+		)
 		await expect(entry.locator('.cn-timeline-manage__author')).toHaveText(
 			process.env.ADMIN_USER ?? 'admin',
 		)
@@ -828,6 +861,9 @@ test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', 
 		// Fourteen days on top of 2 March: the due date MOVED, it was not
 		// merely restated.
 		expect(String(fields.dueAt ?? '')).not.toBe('')
-		expect(String(fields.dueAt).slice(0, 10) > '2026-03-02', `dueAt ${fields.dueAt}`).toBeTruthy()
+		expect(
+			String(fields.dueAt).slice(0, 10) > '2026-03-02',
+			`dueAt ${fields.dueAt}`,
+		).toBeTruthy()
 	})
 })

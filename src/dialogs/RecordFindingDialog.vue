@@ -22,7 +22,9 @@
 			<p v-if="loading" data-testid="record-finding-loading">
 				{{ t('dossiq', 'Loading the verdicts of this case type …') }}
 			</p>
-			<p v-else-if="verdicts.length === 0 && error === ''" data-testid="record-finding-empty">
+			<p
+				v-else-if="verdicts.length === 0 && error === ''"
+				data-testid="record-finding-empty">
 				{{ t('dossiq', 'This case type offers no verdicts to record.') }}
 			</p>
 			<template v-else-if="verdicts.length > 0">
@@ -39,11 +41,16 @@
 					:label="t('dossiq', 'Motivation')"
 					resize="vertical" />
 				<p class="record-finding__note">
-					{{ t('dossiq', 'The finding is kept on the case. You still pick the result when you close the case.') }}
+					{{
+						t(
+							'dossiq',
+							'The finding is kept on the case. You still pick the result when you close the case.',
+						)
+					}}
 				</p>
 			</template>
 			<p
-v-if="error"
+				v-if="error"
 				class="record-finding__error"
 				role="alert"
 				data-testid="record-finding-error">
@@ -55,7 +62,7 @@ v-if="error"
 				{{ t('dossiq', 'Cancel') }}
 			</NcButton>
 			<NcButton
-data-testid="record-finding-submit"
+				data-testid="record-finding-submit"
 				:disabled="!canSubmit || saving"
 				variant="primary"
 				@click="submit">
@@ -132,7 +139,9 @@ export default {
 		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		url() {
-			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/findings`)
+			return generateUrl(
+				`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/findings`,
+			)
 		},
 
 		/**
@@ -148,12 +157,22 @@ export default {
 			try {
 				const { data } = await axios.get(this.url())
 				this.verdicts = Array.isArray(data?.verdicts) ? data.verdicts : []
-				if (this.verdict === null && this.verdicts.some((option) => option.key === this.initialVerdict)) {
+				if (
+					this.verdict === null
+					&& this.verdicts.some(
+						(option) => option.key === this.initialVerdict,
+					)
+				) {
 					this.verdict = this.initialVerdict
 				}
 			} catch (e) {
 				this.verdicts = []
-				this.error = e?.response?.data?.message || t('dossiq', 'The verdicts of this case type could not be read.')
+				this.error =
+					e?.response?.data?.message
+					|| t(
+						'dossiq',
+						'The verdicts of this case type could not be read.',
+					)
 			} finally {
 				this.loading = false
 			}
@@ -173,12 +192,17 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(this.url(), { verdict: this.verdict, motivation: this.motivation.trim() })
+				const { data } = await axios.post(this.url(), {
+					verdict: this.verdict,
+					motivation: this.motivation.trim(),
+				})
 				showSuccess(t('dossiq', 'Finding recorded.'))
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = e?.response?.data?.message || t('dossiq', 'The finding could not be recorded.')
+				this.error =
+					e?.response?.data?.message
+					|| t('dossiq', 'The finding could not be recorded.')
 			} finally {
 				this.saving = false
 			}

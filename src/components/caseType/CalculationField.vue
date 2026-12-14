@@ -7,8 +7,16 @@
 -->
 <template>
 	<div class="calculation-field" data-testid="calculation-field">
-		<p v-if="catalogueState === 'failed'" class="calculation-field__hint" data-testid="calculation-catalogue-unread">
-			{{ t('dossiq', 'The operator catalogue could not be read. The expression can still be written as JSON.') }}
+		<p
+			v-if="catalogueState === 'failed'"
+			class="calculation-field__hint"
+			data-testid="calculation-catalogue-unread">
+			{{
+				t(
+					'dossiq',
+					'The operator catalogue could not be read. The expression can still be written as JSON.',
+				)
+			}}
 		</p>
 
 		<div class="calculation-field__row">
@@ -27,14 +35,21 @@
 				:disabled="disabled"
 				:inputLabel="t('dossiq', 'Operator')"
 				@update:modelValue="(v) => (pickedOperator = v)" />
-			<p v-if="pickedOperator" class="calculation-field__hint" data-testid="calculation-operator-description">
+			<p
+				v-if="pickedOperator"
+				class="calculation-field__hint"
+				data-testid="calculation-operator-description">
 				{{ pickedOperator.description }}
 			</p>
 			<NcButton
 				:disabled="disabled || !pickedOperator || parseError !== ''"
 				data-testid="calculation-insert-operator"
 				@click="insertOperator">
-				{{ expression === null ? t('dossiq', 'Start with this operator') : t('dossiq', 'Wrap the expression in this operator') }}
+				{{
+					expression === null
+						? t('dossiq', 'Start with this operator')
+						: t('dossiq', 'Wrap the expression in this operator')
+				}}
 			</NcButton>
 		</div>
 
@@ -59,13 +74,24 @@
 				@click="tryExpression">
 				{{ t('dossiq', 'Try') }}
 			</NcButton>
-			<p v-if="trial && trial.ok" class="calculation-field__result" data-testid="calculation-trial-value">
+			<p
+				v-if="trial && trial.ok"
+				class="calculation-field__result"
+				data-testid="calculation-trial-value">
 				{{ t('dossiq', 'Result: {value}', { value: shown(trial.value) }) }}
 				<template v-if="trialDependencies.length">
-					· {{ t('dossiq', 'Reads: {fields}', { fields: trialDependencies.join(', ') }) }}
+					·
+					{{
+						t('dossiq', 'Reads: {fields}', {
+							fields: trialDependencies.join(', '),
+						})
+					}}
 				</template>
 			</p>
-			<p v-else-if="trial" class="calculation-field__result calculation-field__result--error" data-testid="calculation-trial-error">
+			<p
+				v-else-if="trial"
+				class="calculation-field__result calculation-field__result--error"
+				data-testid="calculation-trial-error">
 				{{ trialError }}
 			</p>
 		</section>
@@ -75,7 +101,10 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextArea } from '@nextcloud/vue'
-import { fetchCalculationOperators, tryCalculation } from '../../services/calculationApi.js'
+import {
+	fetchCalculationOperators,
+	tryCalculation,
+} from '../../services/calculationApi.js'
 
 /**
  * A skeleton node for an operator: a single operand as a placeholder, more
@@ -115,7 +144,9 @@ export default {
 			catalogueState: 'loading',
 			type: this.modelValue?.type || '',
 			expression,
-			expressionText: expression === null ? '' : JSON.stringify(expression, null, 2),
+			expressionText:
+				expression === null ? '' : JSON.stringify(expression, null, 2),
+
 			parseError: '',
 			pickedOperator: null,
 			sampleText: '{}',
@@ -132,7 +163,9 @@ export default {
 		 * @spec openspec/specs/property-definition-management/spec.md
 		 */
 		operatorOptions() {
-			const rows = Array.isArray(this.catalogue?.operators) ? this.catalogue.operators : []
+			const rows = Array.isArray(this.catalogue?.operators)
+				? this.catalogue.operators
+				: []
 			return rows
 				.filter((row) => row && typeof row.op === 'string' && row.op !== '')
 				.map((row) => ({
@@ -151,7 +184,11 @@ export default {
 		typeOptions() {
 			const types = []
 			for (const row of this.operatorOptions) {
-				if (row.result && row.result !== 'any' && !types.includes(row.result)) {
+				if (
+					row.result
+					&& row.result !== 'any'
+					&& !types.includes(row.result)
+				) {
 					types.push(row.result)
 				}
 			}
@@ -168,7 +205,9 @@ export default {
 
 		/** @spec openspec/specs/property-definition-management/spec.md */
 		trialDependencies() {
-			return Array.isArray(this.trial?.dependencies) ? this.trial.dependencies : []
+			return Array.isArray(this.trial?.dependencies)
+				? this.trial.dependencies
+				: []
 		},
 
 		/**
@@ -179,7 +218,8 @@ export default {
 		 */
 		trialError() {
 			const error = this.trial?.error || {}
-			const message = error.message || t('dossiq', 'The expression could not be tried.')
+			const message =
+				error.message || t('dossiq', 'The expression could not be tried.')
 			return error.node ? `${message} (${this.shown(error.node)})` : message
 		},
 	},
@@ -272,7 +312,15 @@ export default {
 			try {
 				object = JSON.parse(this.sampleText || '{}')
 			} catch {
-				this.trial = { ok: false, error: { message: t('dossiq', 'The sample answers are not valid JSON.') } }
+				this.trial = {
+					ok: false,
+					error: {
+						message: t(
+							'dossiq',
+							'The sample answers are not valid JSON.',
+						),
+					},
+				}
 				return
 			}
 			this.trying = true

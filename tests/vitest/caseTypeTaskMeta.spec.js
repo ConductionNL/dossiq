@@ -27,12 +27,19 @@ const board = page.configAppend.widgets.find((w) => w.id === 'case-type-phase-bo
  */
 function metaOf(task) {
 	return board.content.itemMeta
-		.filter((part) => typeof part !== 'object' || !part.when || evaluateVisibleWhenLocal(part.when, task))
+		.filter(
+			(part) =>
+				typeof part !== 'object'
+				|| !part.when
+				|| evaluateVisibleWhenLocal(part.when, task),
+		)
 		.map((part) => {
 			const template = typeof part === 'object' ? part.text : part
 			let missing = false
 			const text = template.replace(/\{(\w+)\}/g, (_m, key) => {
-				const value = Array.isArray(task[key]) ? task[key].join(', ') : task[key]
+				const value = Array.isArray(task[key])
+					? task[key].join(', ')
+					: task[key]
 				if (value === undefined || value === null || value === '') {
 					missing = true
 				}
@@ -46,19 +53,48 @@ function metaOf(task) {
 
 describe('the task cards on the Phases and tasks tab', () => {
 	it('reads the role and the term of a task with a term', () => {
-		const task = { roleName: 'Intaker', candidateGroups: ['zuiddrecht-vergunningen'], leadTimeDays: 5, description: 'Nagaan of de aanvraag compleet is.' }
+		const task = {
+			roleName: 'Intaker',
+			candidateGroups: ['zuiddrecht-vergunningen'],
+			leadTimeDays: 5,
+			description: 'Nagaan of de aanvraag compleet is.',
+		}
 		expect(metaOf(task)).toBe('Intaker · 5 working days')
 	})
 
 	it('reads the description of a task without a term, not its group or "0 working days"', () => {
-		const task = { roleName: '', candidateGroups: [], leadTimeDays: 0, description: 'Automatisch, bericht aan de aanvrager' }
+		const task = {
+			roleName: '',
+			candidateGroups: [],
+			leadTimeDays: 0,
+			description: 'Automatisch, bericht aan de aanvrager',
+		}
 		expect(metaOf(task)).toBe('Automatisch, bericht aan de aanvrager')
-		const routed = { roleName: 'Vergunningverlener', candidateGroups: ['zuiddrecht-vergunningen'], leadTimeDays: 0, description: 'Alleen in de variant Met welstand' }
+		const routed = {
+			roleName: 'Vergunningverlener',
+			candidateGroups: ['zuiddrecht-vergunningen'],
+			leadTimeDays: 0,
+			description: 'Alleen in de variant Met welstand',
+		}
 		expect(metaOf(routed)).toBe('Alleen in de variant Met welstand')
 	})
 
 	it('falls back to the group when a task routes to no role, and to the role when it has no description', () => {
-		expect(metaOf({ roleName: '', candidateGroups: ['zuiddrecht-vergunningen'], leadTimeDays: 3, description: '' })).toBe('zuiddrecht-vergunningen · 3 working days')
-		expect(metaOf({ roleName: 'Intaker', candidateGroups: [], leadTimeDays: 0, description: '' })).toBe('Intaker')
+		expect(
+			metaOf({
+				roleName: '',
+				candidateGroups: ['zuiddrecht-vergunningen'],
+				leadTimeDays: 3,
+				description: '',
+			}),
+		).toBe('zuiddrecht-vergunningen · 3 working days')
+		expect(
+			metaOf({
+				roleName: 'Intaker',
+				candidateGroups: [],
+				leadTimeDays: 0,
+				description: '',
+			}),
+		).toBe('Intaker')
 	})
 })

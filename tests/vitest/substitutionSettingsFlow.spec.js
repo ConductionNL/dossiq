@@ -22,14 +22,30 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => user.current }))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name) => ({ name, render: () => null })
-	return { NcButton: stub('NcButton'), NcEmptyContent: stub('NcEmptyContent'), NcLoadingIcon: stub('NcLoadingIcon') }
+	return {
+		NcButton: stub('NcButton'),
+		NcEmptyContent: stub('NcEmptyContent'),
+		NcLoadingIcon: stub('NcLoadingIcon'),
+	}
 })
-vi.mock('../../src/modals/SubstitutionFormModal.vue', () => ({ default: { name: 'SubstitutionFormModal', render: () => null } }))
+vi.mock('../../src/modals/SubstitutionFormModal.vue', () => ({
+	default: { name: 'SubstitutionFormModal', render: () => null },
+}))
 
-const { default: SubstitutionSettings } = await import('../../src/views/settings/SubstitutionSettings.vue')
+const { default: SubstitutionSettings } =
+	await import('../../src/views/settings/SubstitutionSettings.vue')
 
 const rows = [
-	{ id: 's1', absentee: 'alice', substitute: 'bob', status: 'active', startDate: '2026-01-01', endDate: '2026-01-31', scope: 'all', reason: 'Leave' },
+	{
+		id: 's1',
+		absentee: 'alice',
+		substitute: 'bob',
+		status: 'active',
+		startDate: '2026-01-01',
+		endDate: '2026-01-31',
+		scope: 'all',
+		reason: 'Leave',
+	},
 	{ id: 's2', absentee: 'carol', substitute: 'alice', status: 'active' },
 	{ id: 's3', absentee: 'alice', substitute: 'dave', status: 'ended' },
 ]
@@ -62,7 +78,9 @@ describe('SubstitutionSettings', () => {
 		const wrapper = shallowMount(SubstitutionSettings)
 		await flushPromises()
 
-		const revokeButtons = wrapper.findAllComponents({ name: 'NcButton' }).filter((b) => b.attributes('aria-label') === 'Revoke substitution')
+		const revokeButtons = wrapper
+			.findAllComponents({ name: 'NcButton' })
+			.filter((b) => b.attributes('aria-label') === 'Revoke substitution')
 		expect(revokeButtons).toHaveLength(1)
 	})
 
@@ -85,11 +103,16 @@ describe('SubstitutionSettings', () => {
 
 		expect(wrapper.vm.substitutions).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
-		expect(console.error).toHaveBeenCalledWith('[SubstitutionSettings] load failed', expect.any(Error))
+		expect(console.error).toHaveBeenCalledWith(
+			'[SubstitutionSettings] load failed',
+			expect.any(Error),
+		)
 	})
 
 	it('revokes through the API and reloads', async () => {
-		mockGet.mockResolvedValueOnce({ data: { results: rows } }).mockResolvedValueOnce({ data: { results: [] } })
+		mockGet
+			.mockResolvedValueOnce({ data: { results: rows } })
+			.mockResolvedValueOnce({ data: { results: [] } })
 		mockPost.mockResolvedValue({ data: {} })
 		const wrapper = shallowMount(SubstitutionSettings)
 		await flushPromises()
@@ -97,7 +120,9 @@ describe('SubstitutionSettings', () => {
 		await wrapper.vm.revoke('s 1')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/substitutions/s%201/revoke')
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/substitutions/s%201/revoke',
+		)
 		expect(mockGet).toHaveBeenCalledTimes(2)
 		expect(wrapper.vm.ownSubstitutions).toEqual([])
 	})
@@ -112,7 +137,10 @@ describe('SubstitutionSettings', () => {
 
 		expect(mockGet).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.ownSubstitutions).toHaveLength(2)
-		expect(console.error).toHaveBeenCalledWith('[SubstitutionSettings] revoke failed', expect.any(Error))
+		expect(console.error).toHaveBeenCalledWith(
+			'[SubstitutionSettings] revoke failed',
+			expect.any(Error),
+		)
 	})
 
 	it('closes the modal and reloads after a registration', async () => {
@@ -120,7 +148,9 @@ describe('SubstitutionSettings', () => {
 		const wrapper = shallowMount(SubstitutionSettings)
 		await flushPromises()
 		await wrapper.setData({ showModal: true })
-		expect(wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists()).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'SubstitutionFormModal' }).exists(),
+		).toBe(true)
 
 		wrapper.findComponent({ name: 'SubstitutionFormModal' }).vm.$emit('created')
 		await flushPromises()

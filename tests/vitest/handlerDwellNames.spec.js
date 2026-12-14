@@ -14,13 +14,19 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((entry) => entry.id === 'ProcessMiningDashboard')
-const widget = page.config.widgets.find((entry) => entry.id === 'pm-dwell-by-assignee')
+const widget = page.config.widgets.find(
+	(entry) => entry.id === 'pm-dwell-by-assignee',
+)
 
 describe('process analysis dwell time by handler', () => {
 	it('shows the handler by display name', () => {
-		const column = widget.content.columns.find((entry) => entry.key === 'actorLabel')
+		const column = widget.content.columns.find(
+			(entry) => entry.key === 'actorLabel',
+		)
 		expect(column.formatter).toBe('userName')
 	})
 })

@@ -14,9 +14,13 @@ const card = (id) => page.config.sideColumn.find((entry) => entry.id === id)
 
 describe('the advice words on the side cards (DqEnforcement)', () => {
 	it('names the override authority as the role and the handler as a person', () => {
-		const override = card('side-override').content.fields.find((f) => f.path === 'overrideAuthority')
+		const override = card('side-override').content.fields.find(
+			(f) => f.path === 'overrideAuthority',
+		)
 		expect(nl.translations[override.map.manager]).toBe('Teamleider handhaving')
-		const handler = card('side-case').content.fields.find((f) => f.path === 'recommendedBy')
+		const handler = card('side-case').content.fields.find(
+			(f) => f.path === 'recommendedBy',
+		)
 		expect(handler.format).toBe('user')
 	})
 

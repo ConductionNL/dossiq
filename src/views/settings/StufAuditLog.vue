@@ -41,7 +41,10 @@
 				{{ t('dossiq', 'Download CSV') }}
 			</NcButton>
 		</div>
-		<table v-if="messages.length" class="stuf-audit-log__table" data-testid="stuf-audit-log-table">
+		<table
+			v-if="messages.length"
+			class="stuf-audit-log__table"
+			data-testid="stuf-audit-log-table">
 			<thead>
 				<tr>
 					<th scope="col">{{ t('dossiq', 'Sent at') }}</th>
@@ -98,7 +101,13 @@
 
 <script>
 import { showError } from '@nextcloud/dialogs'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcEmptyContent,
+	NcLoadingIcon,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import EmailSearchOutline from 'vue-material-design-icons/EmailSearchOutline.vue'
 import StufEnvelopeDialog from '../../dialogs/StufEnvelopeDialog.vue'
 import { listMessages } from '../../services/stufApi.js'

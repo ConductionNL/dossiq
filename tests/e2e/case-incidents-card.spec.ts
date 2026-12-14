@@ -61,7 +61,10 @@ function dayAndMonth(iso: string): RegExp {
 	const date = new Date(iso)
 	const month = date.toLocaleString('en', { month: 'short' })
 	const day = date.getUTCDate()
-	return new RegExp(`(${month}\\w*\\.?\\s+0?${day}\\b|\\b0?${day}\\s+${month})`, 'i')
+	return new RegExp(
+		`(${month}\\w*\\.?\\s+0?${day}\\b|\\b0?${day}\\s+${month})`,
+		'i',
+	)
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -77,19 +80,24 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	)
 	// Recorded through dossiq's own incident endpoint, as the card's form
 	// does: it is what stamps `recordedAt` and opens the incident.
-	const recorded = await api.post(`/index.php/apps/${REGISTER}/api/case/${caseId}/incidents`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: {
-			eventDate: EVENT_DATE,
-			reporter: 'Fatma Kaya',
-			description: `${RUN_PREFIX} Klacht over de bejegening`,
+	const recorded = await api.post(
+		`/index.php/apps/${REGISTER}/api/case/${caseId}/incidents`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: {
+				eventDate: EVENT_DATE,
+				reporter: 'Fatma Kaya',
+				description: `${RUN_PREFIX} Klacht over de bejegening`,
+			},
 		},
-	})
+	)
 	expect(recorded.ok(), `record incident: ${await recorded.text()}`).toBeTruthy()
 	const id = trackCreatedObject('caseIncident', objectId(await recorded.json()))
 	incident = await showObject(api, 'caseIncident', id)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -105,16 +113,26 @@ test.describe('the Incidents card', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::an-incident-reported-late
-	test('reads when it happened, who reported it and when it was recorded', async ({ page }) => {
+	test('reads when it happened, who reported it and when it was recorded', async ({
+		page,
+	}) => {
 		// The recording date is the server's, written on create.
-		expect(String(incident.recordedAt ?? ''), 'the incident carries its recording date').not.toBe('')
+		expect(
+			String(incident.recordedAt ?? ''),
+			'the incident carries its recording date',
+		).not.toBe('')
 
 		await page.goto(`${APP_URL}cases/${caseId}#case-tasks-card`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		const card = page
 			.locator('section, article, .cn-card, [class*="card"]')
-			.filter({ has: page.getByText('Reports within this case, such as a complaint about how it is handled', { exact: true }) })
+			.filter({
+				has: page.getByText(
+					'Reports within this case, such as a complaint about how it is handled',
+					{ exact: true },
+				),
+			})
 			.last()
 		await expect(card).toBeVisible({ timeout: 60_000 })
 
@@ -128,7 +146,12 @@ test.describe('the Incidents card', () => {
 		// Description first, then the event date, the reporter and the
 		// recording date, each where the board puts it.
 		const meta = text.slice(text.indexOf('Klacht over de bejegening'))
-		expect(meta).toMatch(new RegExp(`${dayAndMonth(EVENT_DATE).source}.*·\\s*reported by Fatma Kaya.*·\\s*recorded\\s+.*${dayAndMonth(incident.recordedAt).source}`, 'i'))
+		expect(meta).toMatch(
+			new RegExp(
+				`${dayAndMonth(EVENT_DATE).source}.*·\\s*reported by Fatma Kaya.*·\\s*recorded\\s+.*${dayAndMonth(incident.recordedAt).source}`,
+				'i',
+			),
+		)
 		// The state as a toned pill.
 		await expect(row.getByText('Open incident', { exact: true })).toBeVisible()
 	})

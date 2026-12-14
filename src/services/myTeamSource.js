@@ -27,15 +27,20 @@ import { generateUrl } from '@nextcloud/router'
 export async function fetchMyTeam() {
 	let data
 	try {
-		({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
+		;({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
 	} catch {
 		return null
 	}
-	const ids = data && Array.isArray(data.groupIds) ? data.groupIds.filter((id) => typeof id === 'string' && id !== '') : []
+	const ids =
+		data && Array.isArray(data.groupIds)
+			? data.groupIds.filter((id) => typeof id === 'string' && id !== '')
+			: []
 	if (ids.length > 1) {
 		return ids
 	}
-	return data && typeof data.groupId === 'string' && data.groupId !== '' ? data.groupId : null
+	return data && typeof data.groupId === 'string' && data.groupId !== ''
+		? data.groupId
+		: null
 }
 
 /**
@@ -49,15 +54,20 @@ export async function fetchMyTeam() {
 export async function fetchMyTeamName() {
 	let data
 	try {
-		({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
+		;({ data } = await axios.get(generateUrl('/apps/dossiq/api/me/team')))
 	} catch {
 		return null
 	}
-	const names = data && Array.isArray(data.names) ? data.names.filter((name) => typeof name === 'string' && name !== '') : []
+	const names =
+		data && Array.isArray(data.names)
+			? data.names.filter((name) => typeof name === 'string' && name !== '')
+			: []
 	if (names.length > 1) {
 		return names.join(', ')
 	}
-	return data && typeof data.name === 'string' && data.name !== '' ? data.name : null
+	return data && typeof data.name === 'string' && data.name !== ''
+		? data.name
+		: null
 }
 
 /**

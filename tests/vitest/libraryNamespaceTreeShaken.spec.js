@@ -40,31 +40,42 @@ function sourceFiles(dir) {
  * @return {Array<string>} The offending lines.
  */
 export function wholeNamespaceUses(source) {
-	const names = [...source.matchAll(/import\s+\*\s+as\s+(\w+)\s+from\s+['"]@conduction\/nextcloud-vue['"]/g)].map((m) => m[1])
-	return names.flatMap((name) => source.split('\n').filter((line) => {
-		const code = line.replace(/\/\/.*$/, '')
-		if (/^\s*import\s/.test(code)) {
-			return false
-		}
-		return new RegExp(`\\b${name}\\b(?!\\s*\\.|\\s*\\?\\.)`).test(code)
-	}))
+	const names = [
+		...source.matchAll(
+			/import\s+\*\s+as\s+(\w+)\s+from\s+['"]@conduction\/nextcloud-vue['"]/g,
+		),
+	].map((m) => m[1])
+	return names.flatMap((name) =>
+		source.split('\n').filter((line) => {
+			const code = line.replace(/\/\/.*$/, '')
+			if (/^\s*import\s/.test(code)) {
+				return false
+			}
+			return new RegExp(`\\b${name}\\b(?!\\s*\\.|\\s*\\?\\.)`).test(code)
+		}),
+	)
 }
 
 describe('the library namespace import', () => {
 	it('is read member by member everywhere in src', () => {
 		const offenders = sourceFiles(SRC)
-			.map((file) => [relative(SRC, file), wholeNamespaceUses(readFileSync(file, 'utf8'))])
+			.map((file) => [
+				relative(SRC, file),
+				wholeNamespaceUses(readFileSync(file, 'utf8')),
+			])
 			.filter(([, lines]) => lines.length > 0)
 		expect(offenders).toEqual([])
 	})
 
 	it('flags a namespace passed as a value', () => {
-		const source = "import * as ncVue from '@conduction/nextcloud-vue'\nfollow(router, ncVue)\nhook(ncVue.registerX)\n"
+		const source =
+			"import * as ncVue from '@conduction/nextcloud-vue'\nfollow(router, ncVue)\nhook(ncVue.registerX)\n"
 		expect(wholeNamespaceUses(source)).toEqual(['follow(router, ncVue)'])
 	})
 
 	it('accepts member reads, also optional ones', () => {
-		const source = "import * as ncVue from '@conduction/nextcloud-vue'\nhook(ncVue.registerX)\nconst y = ncVue?.registerY\n"
+		const source =
+			"import * as ncVue from '@conduction/nextcloud-vue'\nhook(ncVue.registerX)\nconst y = ncVue?.registerY\n"
 		expect(wholeNamespaceUses(source)).toEqual([])
 	})
 })

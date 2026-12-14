@@ -51,9 +51,15 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
 	caseId = objectId(
-		await seedCase(api, token, { title: `${RUN_PREFIX} Notitie op de zaak`, caseType: caseTypeId, assignee: 'admin' }),
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Notitie op de zaak`,
+			caseType: caseTypeId,
+			assignee: 'admin',
+		}),
 	)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -81,14 +87,24 @@ test.describe('the History tab and its note card', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::both-cards-framed-and-titled
-	test('the history and the note form each stand in a titled card', async ({ page }) => {
+	test('the history and the note form each stand in a titled card', async ({
+		page,
+	}) => {
 		await openHistory(page)
-		const history = page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
-		const note = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-timeline-composer') }).last()
+		const history = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByText('History of the case', { exact: true }) })
+			.first()
+		const note = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByTestId('cn-timeline-composer') })
+			.last()
 		await expect(history).toBeVisible({ timeout: 60_000 })
 		await expect(note).toBeVisible()
 		await expect(note).toContainText('Add note')
-		await expect(note).toContainText('Goes on the timeline above, internal unless you make it visible')
+		await expect(note).toContainText(
+			'Goes on the timeline above, internal unless you make it visible',
+		)
 		// Two cards: the history card holds no note form of its own.
 		await expect(history.getByTestId('cn-timeline-composer')).toHaveCount(0)
 		await expect(note.getByTestId('cn-timeline-list')).toHaveCount(0)
@@ -99,10 +115,18 @@ test.describe('the History tab and its note card', () => {
 	})
 
 	// @e2e case-page::writing-a-note
-	test('a note written in the note card is listed in the history card above', async ({ page }) => {
+	test('a note written in the note card is listed in the history card above', async ({
+		page,
+	}) => {
 		await openHistory(page)
-		const history = page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
-		const note = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-timeline-composer') }).last()
+		const history = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByText('History of the case', { exact: true }) })
+			.first()
+		const note = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByTestId('cn-timeline-composer') })
+			.last()
 		await expect(history).toBeVisible({ timeout: 60_000 })
 
 		await history.getByTestId('cn-timeline-add-note').click()
@@ -112,15 +136,25 @@ test.describe('the History tab and its note card', () => {
 		await note.getByTestId('cn-timeline-draft').fill(text)
 		await note.getByTestId('cn-timeline-save').click()
 
-		await expect(history.getByTestId('cn-timeline-list')).toContainText(text, { timeout: 30_000 })
+		await expect(history.getByTestId('cn-timeline-list')).toContainText(text, {
+			timeout: 30_000,
+		})
 		await expect(note.getByTestId('cn-timeline-draft')).toHaveValue('')
 	})
 
 	// @e2e case-management::cm-13b-add-note-to-activity
-	test('a note added on the case stands in its history with today and the writer, and stays after a reload', async ({ page }) => {
+	test('a note added on the case stands in its history with today and the writer, and stays after a reload', async ({
+		page,
+	}) => {
 		await openHistory(page)
-		const history = page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
-		const note = page.locator('.cn-widget-wrapper').filter({ has: page.getByTestId('cn-timeline-composer') }).last()
+		const history = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByText('History of the case', { exact: true }) })
+			.first()
+		const note = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByTestId('cn-timeline-composer') })
+			.last()
 		await expect(history).toBeVisible({ timeout: 60_000 })
 
 		const text = `${RUN_PREFIX} Wachten op welstandsadvies van externe partij`
@@ -134,19 +168,38 @@ test.describe('the History tab and its note card', () => {
 			const now = new Date()
 			return [
 				now.toLocaleDateString(),
-				now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }).replace(/\.$/, ''),
+				now
+					.toLocaleDateString(undefined, {
+						day: 'numeric',
+						month: 'short',
+					})
+					.replace(/\.$/, ''),
 			]
 		})
-		const entry = history.getByTestId('cn-timeline-entry').filter({ hasText: text })
+		const entry = history
+			.getByTestId('cn-timeline-entry')
+			.filter({ hasText: text })
 		await expect(entry).toHaveCount(1, { timeout: 30_000 })
-		await expect(entry.locator('.cn-timeline-manage__author')).toHaveText(/\badmin\b/i)
-		await expect(entry.locator('.cn-timeline-manage__moment')).toHaveText(new RegExp(today.map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')))
+		await expect(entry.locator('.cn-timeline-manage__author')).toHaveText(
+			/\badmin\b/i,
+		)
+		await expect(entry.locator('.cn-timeline-manage__moment')).toHaveText(
+			new RegExp(
+				today.map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
+			),
+		)
 
 		// Stored, not only drawn: a fresh load of the case lists it again.
 		await openHistory(page)
 		await expect(
-			page.locator('.cn-widget-wrapper').filter({ has: page.getByText('History of the case', { exact: true }) }).first()
-				.getByTestId('cn-timeline-entry').filter({ hasText: text }),
+			page
+				.locator('.cn-widget-wrapper')
+				.filter({
+					has: page.getByText('History of the case', { exact: true }),
+				})
+				.first()
+				.getByTestId('cn-timeline-entry')
+				.filter({ hasText: text }),
 		).toHaveCount(1, { timeout: 60_000 })
 	})
 
@@ -154,7 +207,10 @@ test.describe('the History tab and its note card', () => {
 	test('the Notes tab in the Actions menu draws its icon', async ({ page }) => {
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(Actions|Acties|More tabs)$/ }).first().click()
+		await page
+			.getByRole('button', { name: /^(Actions|Acties|More tabs)$/ })
+			.first()
+			.click()
 		const notes = page.getByRole('menuitem', { name: 'Notes' })
 		await expect(notes).toBeVisible()
 		await expect(notes.locator('svg').first()).toBeVisible()

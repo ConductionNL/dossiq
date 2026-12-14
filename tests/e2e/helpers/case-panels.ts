@@ -86,25 +86,40 @@ export const CASE_PANELS = {
 		tab: /^Contact\b/,
 		// The simple layout draws it as a card in the Contact tab's widget
 		// stack, the full layout as a section.
-		section: ['cn-section-case-conversations', 'cn-tabs-widget-stack-case-conversations-card'],
+		section: [
+			'cn-section-case-conversations',
+			'cn-tabs-widget-stack-case-conversations-card',
+		],
 	},
 	customerRecord: {
 		tab: /^Contact\b/,
 		section: 'cn-section-linked-contact-moments',
 	},
-	programme: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-programme' },
+	programme: {
+		tab: /^(Related|Gerelateerd)\b/,
+		section: 'cn-section-case-programme',
+	},
 	email: { tab: /^(Email|E-mail)\b/, section: null },
 	tasks: { tab: /^(Tasks|Taken)\b/, section: 'cn-section-case-tasks' },
 	appointments: { tab: /^(Tasks|Taken)\b/, section: 'cn-section-case-calendar' },
 	besluiten: { tab: /^(Decisions|Besluiten)\b/, section: null },
-	relatedCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-related' },
-	subCases: { tab: /^(Related|Gerelateerd)\b/, section: 'cn-section-case-sub-cases' },
+	relatedCases: {
+		tab: /^(Related|Gerelateerd)\b/,
+		section: 'cn-section-case-related',
+	},
+	subCases: {
+		tab: /^(Related|Gerelateerd)\b/,
+		section: 'cn-section-case-sub-cases',
+	},
 	// The full profile draws the objects as a section of the related panel;
 	// the simple profile, the default on a fresh instance, as the stacked card
 	// `case-objects-card` (src/menu-layout.simple.json, board DqCaseRelated).
 	objects: {
 		tab: /^(Related|Gerelateerd)\b/,
-		section: ['cn-section-case-objects', 'cn-tabs-widget-stack-case-objects-card'],
+		section: [
+			'cn-section-case-objects',
+			'cn-tabs-widget-stack-case-objects-card',
+		],
 	},
 } as const
 
@@ -151,7 +166,11 @@ export async function openCaseTab(page: Page, name: RegExp): Promise<void> {
  * @param name The tab's name.
  * @return Whether a tab was opened.
  */
-async function clickTabOnStrip(page: Page, strip: Locator, name: RegExp): Promise<boolean> {
+async function clickTabOnStrip(
+	page: Page,
+	strip: Locator,
+	name: RegExp,
+): Promise<boolean> {
 	// Only a tab on screen counts: the strip keeps the tabs that do not fit
 	// in the DOM, hidden, to measure them.
 	const tab = strip.getByRole('tab', { name }).filter({ visible: true })
@@ -168,7 +187,9 @@ async function clickTabOnStrip(page: Page, strip: Locator, name: RegExp): Promis
 	// That tab is a real tab whose chevron opens the menu of hidden sections;
 	// clicking the tab itself opens the section it last carried instead, so
 	// the chevron is what is pressed. Which tabs fold depends on the viewport.
-	const fitMore = strip.getByTestId('cn-tabs-fit-more-chevron').filter({ visible: true })
+	const fitMore = strip
+		.getByTestId('cn-tabs-fit-more-chevron')
+		.filter({ visible: true })
 	if ((await fitMore.count()) > 0) {
 		await fitMore.first().click()
 		const menu = page.getByTestId('cn-tabs-fit-menu')
@@ -184,13 +205,18 @@ async function clickTabOnStrip(page: Page, strip: Locator, name: RegExp): Promis
 	// an NcActions toggle labelled Actions listing the folded tabs beside the
 	// page actions. Both are accepted, so the helper does not depend on the
 	// library build.
-	const toggle = strip.locator('.cn-tabs__more button, .action-item__menutoggle').filter({ visible: true })
+	const toggle = strip
+		.locator('.cn-tabs__more button, .action-item__menutoggle')
+		.filter({ visible: true })
 	if ((await toggle.count()) === 0) {
 		return false
 	}
 	await toggle.first().click()
 	const entry = page.getByRole('menuitem', { name }).filter({ visible: true })
-	await entry.first().waitFor({ timeout: 3_000 }).catch(() => undefined)
+	await entry
+		.first()
+		.waitFor({ timeout: 3_000 })
+		.catch(() => undefined)
 	if ((await entry.count()) > 0) {
 		await entry.first().click()
 		return true
@@ -227,7 +253,9 @@ export async function openCasePanel(page: Page, panel: CasePanel): Promise<Locat
 	// A panel two layouts draw differently names one section per layout; the
 	// one this instance drew answers.
 	const ids: readonly string[] = typeof section === 'string' ? [section] : section
-	const body = open.locator(ids.map((id) => `[data-testid="${id}"]`).join(', ')).first()
+	const body = open
+		.locator(ids.map((id) => `[data-testid="${id}"]`).join(', '))
+		.first()
 	await expect(
 		body,
 		`the ${panel} section did not render inside its tab`,

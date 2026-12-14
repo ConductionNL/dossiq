@@ -55,11 +55,17 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		confidentiality: 'openbaar',
 		responsibleUnit: 'Team Vergunningen',
 	})
-	const published = await api.post(`/index.php/apps/dossiq/api/case-types/${sm.caseTypeId}/publish`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { changeNote: 'declared refusal sentence e2e' },
-	})
-	expect(published.ok(), `publish -> ${published.status()} ${await published.text()}`).toBeTruthy()
+	const published = await api.post(
+		`/index.php/apps/dossiq/api/case-types/${sm.caseTypeId}/publish`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { changeNote: 'declared refusal sentence e2e' },
+		},
+	)
+	expect(
+		published.ok(),
+		`publish -> ${published.status()} ${await published.text()}`,
+	).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -68,30 +74,37 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.describe('REQ-SDC-04: the platform refuses, the page shows the status\'s own sentence', () => {
+test.describe("REQ-SDC-04: the platform refuses, the page shows the status's own sentence", () => {
 	test.setTimeout(180_000)
 
 	// @e2e status-transition-engine::saving-without-the-field-is-refused-by-the-platform
-	test('moving a case without the required field into the status is refused, and the case page shows the declared sentence', async ({ page }) => {
-		const id = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Zonder omschrijving`,
-			caseType: sm.caseTypeId,
-			status: sm.statusReceived,
-			description: '',
-		}))
+	test('moving a case without the required field into the status is refused, and the case page shows the declared sentence', async ({
+		page,
+	}) => {
+		const id = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Zonder omschrijving`,
+				caseType: sm.caseTypeId,
+				status: sm.statusReceived,
+				description: '',
+			}),
+		)
 
 		await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		const stages = page.getByRole('list', { name: 'Case progress' }).getByRole('listitem')
+		const stages = page
+			.getByRole('list', { name: 'Case progress' })
+			.getByRole('listitem')
 		await expect(stages).toHaveCount(3, { timeout: 30_000 })
 		await expect(stages.nth(0)).toHaveAttribute('aria-current', 'step')
 		// Nothing is said before the handler tries.
 		await expect(page.getByText(SENTENCE)).toHaveCount(0)
 
-		const refusal = page.waitForResponse((res) =>
-			res.request().method() !== 'GET'
-			&& res.url().includes(id)
-			&& res.status() === 422,
+		const refusal = page.waitForResponse(
+			(res) =>
+				res.request().method() !== 'GET'
+				&& res.url().includes(id)
+				&& res.status() === 422,
 		)
 		await stages.nth(1).click()
 
@@ -99,12 +112,17 @@ test.describe('REQ-SDC-04: the platform refuses, the page shows the status\'s ow
 		// (The `state-field-required` code of the same rule on a plain save is
 		// asserted over the API in case-types-declare-field-rules.spec.ts.)
 		const refused = await refusal
-		expect(refused.url()).toMatch(/\/apps\/openregister\/api\/(v1\/)?objects\/[^/]+\/transition/)
+		expect(refused.url()).toMatch(
+			/\/apps\/openregister\/api\/(v1\/)?objects\/[^/]+\/transition/,
+		)
 		const body = await refused.json()
 		expect(String(body.detail ?? body.error ?? '')).toBe(SENTENCE)
 
 		// The page shows the sentence the status declared, as an error.
-		await expect(page.getByTestId('cn-stages-widget-error')).toContainText(SENTENCE, { timeout: 20_000 })
+		await expect(page.getByTestId('cn-stages-widget-error')).toContainText(
+			SENTENCE,
+			{ timeout: 20_000 },
+		)
 
 		// And the case stays where it was.
 		expect((await showObject(api, 'case', id)).status).toBe(sm.statusReceived)

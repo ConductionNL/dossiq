@@ -21,7 +21,9 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 
 const addParty = manifest.pages
@@ -29,13 +31,17 @@ const addParty = manifest.pages
 	.config.headerActions.find((action) => action.id === 'add-party')
 
 describe('the Role field inside CnFormDialog', () => {
-	it('is the form\'s own resource widget, which writes the picked role uuid', () => {
+	it("is the form's own resource widget, which writes the picked role uuid", () => {
 		expect(addParty.fieldOverrides.roleType.widget).toBe('resource')
 		expect(addParty.fieldOverrides.roleType.label).toBe('Role')
 	})
 
 	it('is no longer a registry component that could emit past the form', () => {
 		expect(registry).not.toContain('RoleTypePicker')
-		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'case', 'RoleTypePicker.vue'))).toBe(false)
+		expect(
+			fs.existsSync(
+				path.join(ROOT, 'src', 'components', 'case', 'RoleTypePicker.vue'),
+			),
+		).toBe(false)
 	})
 })

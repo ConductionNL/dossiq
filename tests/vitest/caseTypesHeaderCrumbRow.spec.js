@@ -12,7 +12,12 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
 const page = simple.pages.find((entry) => entry.id === 'CaseTypes')
 
 describe('case types list header', () => {

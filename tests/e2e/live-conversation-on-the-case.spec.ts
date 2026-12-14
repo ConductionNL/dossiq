@@ -102,11 +102,7 @@ test.describe('a live conversation on the case', () => {
 	})
 
 	test.afterAll(async ({ request }) => {
-		await cleanupRunObjects(request, token, [
-			'case',
-			'document',
-			'caseDocument',
-		])
+		await cleanupRunObjects(request, token, ['case', 'document', 'caseDocument'])
 	})
 
 	/**
@@ -181,7 +177,10 @@ test.describe('a live conversation on the case', () => {
 				scheduledDate: new Date(Date.now() + 86_400_000).toISOString(),
 				invitees: [
 					{ role: 'Klager', name: `${RUN_PREFIX} Klager` },
-					{ role: 'Betrokken medewerker', name: `${RUN_PREFIX} Medewerker` },
+					{
+						role: 'Betrokken medewerker',
+						name: `${RUN_PREFIX} Medewerker`,
+					},
 				],
 				payload: { location: 'videogesprek' },
 			},

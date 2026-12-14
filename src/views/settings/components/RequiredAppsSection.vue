@@ -17,7 +17,12 @@
 		data-testid="required-apps-section"
 		:dependencies="dependencies"
 		:sectionName="t('dossiq', 'Required apps')"
-		:sectionDescription="t('dossiq', 'The apps the connections on this page need, and the apps dossiq works with. Only the ones this instance is missing are listed.')" />
+		:sectionDescription="
+			t(
+				'dossiq',
+				'The apps the connections on this page need, and the apps dossiq works with. Only the ones this instance is missing are listed.',
+			)
+		" />
 </template>
 
 <script>

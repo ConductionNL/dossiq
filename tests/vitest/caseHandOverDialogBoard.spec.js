@@ -14,8 +14,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 
 /**
  * Every action in the manifest with the given id, wherever it is declared.
@@ -47,10 +51,27 @@ describe('the Hand to another team dialog against board DqHandOver', () => {
 
 	it('lines each team with the organisation role that names its group (DqHandOver "6 leden · ...")', () => {
 		for (const action of actionsWithId(manifest, 'case-hand-over')) {
-			expect(action.props.config.assignee.describe).toEqual({ register: 'dossiq', schema: 'organisatieRol', only: true })
+			expect(action.props.config.assignee.describe).toEqual({
+				register: 'dossiq',
+				schema: 'organisatieRol',
+				only: true,
+			})
 		}
-		const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'register.d', '97-organisation-role-description.json'), 'utf8'))
-		expect(fragment.components.schemas.organisatieRol.properties.description.type).toBe('string')
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(
+					ROOT,
+					'lib',
+					'Settings',
+					'register.d',
+					'97-organisation-role-description.json',
+				),
+				'utf8',
+			),
+		)
+		expect(
+			fragment.components.schemas.organisatieRol.properties.description.type,
+		).toBe('string')
 	})
 
 	it('names the case number in the eyebrow', () => {
@@ -61,9 +82,16 @@ describe('the Hand to another team dialog against board DqHandOver', () => {
 	})
 
 	it('names the applicant in the doorzending note, with the plain note when the case has none', () => {
-		const [toggle] = actionsWithId(manifest, 'case-hand-over')[0].props.config.toggles
-		expect(toggle.note).toBe('{initiatorDisplayName} then gets a message that the case moves to another team, and to which. Leave it off for a move inside the organisation.')
-		expect(nl[toggle.note]).toBe('{initiatorDisplayName} krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.')
-		expect(nl[toggle.noteFallback]).toBe('De verzoeker krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.')
+		const [toggle] = actionsWithId(manifest, 'case-hand-over')[0].props.config
+			.toggles
+		expect(toggle.note).toBe(
+			'{initiatorDisplayName} then gets a message that the case moves to another team, and to which. Leave it off for a move inside the organisation.',
+		)
+		expect(nl[toggle.note]).toBe(
+			'{initiatorDisplayName} krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.',
+		)
+		expect(nl[toggle.noteFallback]).toBe(
+			'De verzoeker krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.',
+		)
 	})
 })

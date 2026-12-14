@@ -60,7 +60,15 @@ function day(offset: number): string {
 async function longDate(page: Page, offset: number): Promise<string> {
 	return page.evaluate((o) => {
 		const now = new Date()
-		return new Date(now.getFullYear(), now.getMonth(), now.getDate() + o).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+		return new Date(
+			now.getFullYear(),
+			now.getMonth(),
+			now.getDate() + o,
+		).toLocaleDateString(undefined, {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+		})
 	}, offset)
 }
 
@@ -86,7 +94,10 @@ async function saveMenuStructure(value: string): Promise<void> {
 async function deadlineCard(page: Page, id: string): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const card = page.locator('.cn-countdown-widget').filter({ hasText: /^\s*Deadline/ }).first()
+	const card = page
+		.locator('.cn-countdown-widget')
+		.filter({ hasText: /^\s*Deadline/ })
+		.first()
 	await expect(card).toBeVisible({ timeout: 60_000 })
 	return card
 }
@@ -95,14 +106,21 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(300_000)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('full')
 
 	const machine = await seedStateMachine(api, token)
-	await updateObject(api, token, 'caseType', machine.caseTypeId, { processingDeadline: `P${PROCESSING_DAYS}D` })
-	for (const [key, due] of [['ahead', 18], ['overdue', -5]] as const) {
+	await updateObject(api, token, 'caseType', machine.caseTypeId, {
+		processingDeadline: `P${PROCESSING_DAYS}D`,
+	})
+	for (const [key, due] of [
+		['ahead', 18],
+		['overdue', -5],
+	] as const) {
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Termijn ${key}`,
 			caseType: machine.caseTypeId,
@@ -110,7 +128,10 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		})
 		ids[key] = objectId(created)
 		const stored = await showObject(api, 'case', ids[key])
-		expect(String(stored.deadline ?? ''), `${key}: deadline derived on save`).toBe(day(due))
+		expect(
+			String(stored.deadline ?? ''),
+			`${key}: deadline derived on save`,
+		).toBe(day(due))
 	}
 })
 
@@ -124,20 +145,37 @@ test.describe('REQ-CM-06: the deadline card on the case page', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-06d-deadline-countdown-on-track
-	test('a case 18 days from its deadline counts them down in the neutral colour', async ({ page }) => {
+	test('a case 18 days from its deadline counts them down in the neutral colour', async ({
+		page,
+	}) => {
 		const card = await deadlineCard(page, ids.ahead)
-		await expect(card.locator('.cn-countdown-widget__value')).toHaveText(/^\s*18 days (left|remaining)\s*$/, { timeout: 30_000 })
+		await expect(card.locator('.cn-countdown-widget__value')).toHaveText(
+			/^\s*18 days (left|remaining)\s*$/,
+			{ timeout: 30_000 },
+		)
 		await expect(card).toHaveClass(/cn-countdown-widget--default/)
 		await expect(card).not.toHaveClass(/cn-countdown-widget--(error|warning)/)
-		await expect(card.getByTestId('cn-countdown-sub')).toHaveText(await longDate(page, 18))
+		await expect(card.getByTestId('cn-countdown-sub')).toHaveText(
+			await longDate(page, 18),
+		)
 	})
 
 	// @e2e case-management::cm-06c-deadline-countdown-overdue
-	test('a case 5 days past its deadline reads "5 days overdue" in the error colour', async ({ page }) => {
+	test('a case 5 days past its deadline reads "5 days overdue" in the error colour', async ({
+		page,
+	}) => {
 		const card = await deadlineCard(page, ids.overdue)
-		await expect(card.locator('.cn-countdown-widget__value')).toHaveText(/^\s*5 days overdue\s*$/i, { timeout: 30_000 })
+		await expect(card.locator('.cn-countdown-widget__value')).toHaveText(
+			/^\s*5 days overdue\s*$/i,
+			{ timeout: 30_000 },
+		)
 		await expect(card).toHaveClass(/cn-countdown-widget--error/)
-		await expect(card.locator('.cn-countdown-widget__value')).toHaveAttribute('style', /--color-error/)
-		await expect(card.getByTestId('cn-countdown-sub')).toHaveText(await longDate(page, -5))
+		await expect(card.locator('.cn-countdown-widget__value')).toHaveAttribute(
+			'style',
+			/--color-error/,
+		)
+		await expect(card.getByTestId('cn-countdown-sub')).toHaveText(
+			await longDate(page, -5),
+		)
 	})
 })

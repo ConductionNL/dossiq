@@ -90,7 +90,9 @@ export function validateWorkflowGraph({ statusNodes, transitions } = {}) {
  */
 function workflowGraph(nodes, edges) {
 	const nodeIds = new Set(nodes.map((n) => n.id))
-	const validEdges = edges.filter((edge) => nodeIds.has(edge.fromStatus) && nodeIds.has(edge.toStatus))
+	const validEdges = edges.filter(
+		(edge) => nodeIds.has(edge.fromStatus) && nodeIds.has(edge.toStatus),
+	)
 	const forward = new Map(nodes.map((n) => [n.id, []]))
 	const reverse = new Map(nodes.map((n) => [n.id, []]))
 	validEdges.forEach((edge) => {
@@ -117,14 +119,22 @@ function workflowGraph(nodes, edges) {
  */
 function danglingEdgeIssues(graph, edges) {
 	return edges
-		.filter((edge) => !graph.nodeIds.has(edge.fromStatus) || !graph.nodeIds.has(edge.toStatus))
+		.filter(
+			(edge) =>
+				!graph.nodeIds.has(edge.fromStatus)
+				|| !graph.nodeIds.has(edge.toStatus),
+		)
 		.map((edge) => ({
 			type: 'error',
 			code: RULES.DANGLING_EDGE,
 			message: t(
 				'dossiq',
 				'Transition "{label}" references a status that no longer exists',
-				{ label: labelText(edge.label) || `${edge.fromStatus} → ${edge.toStatus}` },
+				{
+					label:
+						labelText(edge.label)
+						|| `${edge.fromStatus} → ${edge.toStatus}`,
+				},
 			),
 		}))
 }
@@ -147,7 +157,10 @@ function duplicateTransitionIssues(graph) {
 				message: t(
 					'dossiq',
 					'Duplicate transition from "{from}" to "{to}"',
-					{ from: graph.nodeName(edge.fromStatus), to: graph.nodeName(edge.toStatus) },
+					{
+						from: graph.nodeName(edge.fromStatus),
+						to: graph.nodeName(edge.toStatus),
+					},
 				),
 			})
 		}
@@ -166,11 +179,13 @@ function noFinalStatusIssues(graph) {
 	if (graph.finalNodes.length > 0) {
 		return []
 	}
-	return [{
-		type: 'error',
-		code: RULES.NO_FINAL_STATUS,
-		message: t('dossiq', 'Workflow has no final status defined'),
-	}]
+	return [
+		{
+			type: 'error',
+			code: RULES.NO_FINAL_STATUS,
+			message: t('dossiq', 'Workflow has no final status defined'),
+		},
+	]
 }
 
 /**
@@ -185,7 +200,11 @@ function orphanNodeIssues(graph) {
 		return []
 	}
 	return graph.nodes
-		.filter((n) => graph.reverse.get(n.id).length === 0 && graph.forward.get(n.id).length === 0)
+		.filter(
+			(n) =>
+				graph.reverse.get(n.id).length === 0
+				&& graph.forward.get(n.id).length === 0,
+		)
 		.map((n) => ({
 			type: 'warning',
 			code: RULES.ORPHAN_NODE,
@@ -229,7 +248,9 @@ function unreachableFinalIssues(graph) {
  */
 function reachableFromStart(graph) {
 	const reachable = new Set()
-	const queue = graph.nodes.filter((n) => graph.reverse.get(n.id).length === 0).map((n) => n.id)
+	const queue = graph.nodes
+		.filter((n) => graph.reverse.get(n.id).length === 0)
+		.map((n) => n.id)
 	while (queue.length > 0) {
 		const current = queue.shift()
 		if (reachable.has(current)) continue

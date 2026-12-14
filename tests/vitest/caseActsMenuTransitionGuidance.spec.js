@@ -12,18 +12,22 @@
 import { describe, expect, it } from 'vitest'
 import { buildActsMenu } from '../../src/utils/caseActsMenu.js'
 
-function move (extra = {}) {
-  return buildActsMenu({
-	transitions: [{ id: 't1', label: 'Start behandeling', guardsPassed: true, ...extra }],
-	state: {},
-	acts: { acts: [] },
-}).find((entry) => entry.id === 't1')
+function move(extra = {}) {
+	return buildActsMenu({
+		transitions: [
+			{ id: 't1', label: 'Start behandeling', guardsPassed: true, ...extra },
+		],
+		state: {},
+		acts: { acts: [] },
+	}).find((entry) => entry.id === 't1')
 }
 
 describe('a move carries its guidance', () => {
-	it('copies the engine\'s explanation onto the menu entry', () => {
-		expect(move({ explanation: '  Check the drawings before you send this out. ' }).explanation)
-			.toBe('Check the drawings before you send this out.')
+	it("copies the engine's explanation onto the menu entry", () => {
+		expect(
+			move({ explanation: '  Check the drawings before you send this out. ' })
+				.explanation,
+		).toBe('Check the drawings before you send this out.')
 	})
 
 	it('carries an empty explanation for a move that has none, so the dialog says the general line', () => {

@@ -66,7 +66,11 @@ const contexts: Record<string, APIRequestContext> = {}
  * @return The HTTP status.
  */
 async function readStatus(who: APIRequestContext, caseId: string): Promise<number> {
-	return (await who.get(`${API}/${caseId}/links`, { headers: { 'OCS-APIRequest': 'true' } })).status()
+	return (
+		await who.get(`${API}/${caseId}/links`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+	).status()
 }
 
 /**
@@ -76,15 +80,22 @@ async function readStatus(who: APIRequestContext, caseId: string): Promise<numbe
  * @param caseId The case.
  * @return The HTTP status.
  */
-async function handleStatus(who: APIRequestContext, caseId: string): Promise<number> {
-	return (await who.post(`${API}/${caseId}/links/initiator`, {
-		headers: { 'OCS-APIRequest': 'true' },
-		data: {},
-	})).status()
+async function handleStatus(
+	who: APIRequestContext,
+	caseId: string,
+): Promise<number> {
+	return (
+		await who.post(`${API}/${caseId}/links/initiator`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			data: {},
+		})
+	).status()
 }
 
 /** A status that got past the access gate. */
-const PASSED = (status: number): boolean => status !== 403 && status !== 404 && status < 500
+function PASSED(status: number): boolean {
+	return status !== 403 && status !== 404 && status < 500
+}
 
 /** A status that the access gate refused. */
 const REFUSED = (status: number): boolean => status === 403 || status === 404
@@ -96,33 +107,52 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 		admin = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(admin)
 
-		const types = await admin.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=woo-verzoek&_limit=10`)
+		const types = await admin.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=woo-verzoek&_limit=10`,
+		)
 		const body: any = await types.json()
-		const woo = (body?.results ?? []).find((row: any) => row?.handling?.defaultGroup === HANDLING_TEAM && row?.isDraft !== true)
-		expect(woo, `no published Woo request case type handled by ${HANDLING_TEAM} on this instance`).toBeTruthy()
+		const woo = (body?.results ?? []).find(
+			(row: any) =>
+				row?.handling?.defaultGroup === HANDLING_TEAM
+				&& row?.isDraft !== true,
+		)
+		expect(
+			woo,
+			`no published Woo request case type handled by ${HANDLING_TEAM} on this instance`,
+		).toBeTruthy()
 
 		for (const uid of Object.values(USERS)) {
 			await ensureUser(admin, token, uid, PASSWORD)
-			contexts[uid] = await playwright.request.newContext(unprivilegedRequestOptions(String(baseURL), uid, PASSWORD))
+			contexts[uid] = await playwright.request.newContext(
+				unprivilegedRequestOptions(String(baseURL), uid, PASSWORD),
+			)
 		}
 		const joinedTeam = await occRun(['group:adduser', HANDLING_TEAM, USERS.team])
 		expect(joinedTeam.code, joinedTeam.output).toBe(0)
 
 		const assignedGroup = await ensureTeam(admin, token, 'case access')
-		const joinedGroup = await occRun(['group:adduser', assignedGroup.id, USERS.group])
+		const joinedGroup = await occRun([
+			'group:adduser',
+			assignedGroup.id,
+			USERS.group,
+		])
 		expect(joinedGroup.code, joinedGroup.output).toBe(0)
 
-		parentId = objectId(await seedCase(admin, token, {
-			title: `${RUN_PREFIX} case access parent`,
-			caseType: objectId(woo),
-			assignee: USERS.handler,
-			assignedGroup: assignedGroup.id,
-		}))
-		childId = objectId(await seedCase(admin, token, {
-			title: `${RUN_PREFIX} case access deelzaak`,
-			caseType: objectId(woo),
-			parentCase: parentId,
-		}))
+		parentId = objectId(
+			await seedCase(admin, token, {
+				title: `${RUN_PREFIX} case access parent`,
+				caseType: objectId(woo),
+				assignee: USERS.handler,
+				assignedGroup: assignedGroup.id,
+			}),
+		)
+		childId = objectId(
+			await seedCase(admin, token, {
+				title: `${RUN_PREFIX} case access deelzaak`,
+				caseType: objectId(woo),
+				parentCase: parentId,
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -145,7 +175,9 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 	test('the handler reads and handles the case assigned to them', async () => {
 		const who = contexts[USERS.handler]
 		expect(PASSED(await readStatus(who, parentId)), 'handler read').toBe(true)
-		expect(PASSED(await handleStatus(who, parentId)), 'handler handle').toBe(true)
+		expect(PASSED(await handleStatus(who, parentId)), 'handler handle').toBe(
+			true,
+		)
 	})
 
 	// @e2e case-access-control::a-team-member-acts-only-after-claiming
@@ -158,15 +190,22 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 	// @e2e case-access-control::a-member-of-the-cases-group-reads-it-and-only-reads-it
 	test('a member of the assigned group reads the case but does not handle it', async () => {
 		const who = contexts[USERS.group]
-		expect(PASSED(await readStatus(who, parentId)), 'assignedGroup read').toBe(true)
-		expect(REFUSED(await handleStatus(who, parentId)), 'assignedGroup handle').toBe(true)
+		expect(PASSED(await readStatus(who, parentId)), 'assignedGroup read').toBe(
+			true,
+		)
+		expect(
+			REFUSED(await handleStatus(who, parentId)),
+			'assignedGroup handle',
+		).toBe(true)
 	})
 
 	// @e2e case-access-control::a-colleague-with-no-grant-is-refused-the-write
 	test('a stranger neither reads nor handles the case', async () => {
 		const who = contexts[USERS.stranger]
 		expect(REFUSED(await readStatus(who, parentId)), 'stranger read').toBe(true)
-		expect(REFUSED(await handleStatus(who, parentId)), 'stranger handle').toBe(true)
+		expect(REFUSED(await handleStatus(who, parentId)), 'stranger handle').toBe(
+			true,
+		)
 	})
 
 	// @e2e deelzaak-support::access-to-a-case-reaches-its-deelzaak
@@ -175,17 +214,38 @@ test.describe('OpenRegister answers who may read and handle a case', () => {
 		// OpenRegister carries GRANTS down `x-openregister-hierarchy`, not the
 		// parent's rule matches: the parent's assignee is not the deelzaak's.
 		const sharee = contexts[USERS.sharee]
-		expect(REFUSED(await readStatus(sharee, childId)), 'deelzaak read before the share').toBe(true)
+		expect(
+			REFUSED(await readStatus(sharee, childId)),
+			'deelzaak read before the share',
+		).toBe(true)
 
-		const shared = await admin.post(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${parentId}/shares`, {
-			headers: { 'OCS-APIRequest': 'true' },
-			data: { type: 'user', shareWith: USERS.sharee, permissions: 1 },
-		})
-		expect(shared.ok(), `share the parent -> ${shared.status()} ${await shared.text()}`).toBeTruthy()
+		const shared = await admin.post(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${parentId}/shares`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				data: { type: 'user', shareWith: USERS.sharee, permissions: 1 },
+			},
+		)
+		expect(
+			shared.ok(),
+			`share the parent -> ${shared.status()} ${await shared.text()}`,
+		).toBeTruthy()
 
-		expect(PASSED(await readStatus(sharee, parentId)), 'parent read after the share').toBe(true)
-		expect(PASSED(await readStatus(sharee, childId)), 'deelzaak read through the parent').toBe(true)
-		expect(REFUSED(await handleStatus(sharee, childId)), 'deelzaak handle through the parent').toBe(true)
-		expect(REFUSED(await readStatus(contexts[USERS.stranger], childId)), 'stranger reads the deelzaak').toBe(true)
+		expect(
+			PASSED(await readStatus(sharee, parentId)),
+			'parent read after the share',
+		).toBe(true)
+		expect(
+			PASSED(await readStatus(sharee, childId)),
+			'deelzaak read through the parent',
+		).toBe(true)
+		expect(
+			REFUSED(await handleStatus(sharee, childId)),
+			'deelzaak handle through the parent',
+		).toBe(true)
+		expect(
+			REFUSED(await readStatus(contexts[USERS.stranger], childId)),
+			'stranger reads the deelzaak',
+		).toBe(true)
 	})
 })

@@ -233,9 +233,9 @@ async function notificationsFor(
 
 	return rows.filter(
 		(row: any) =>
-			row?.app === REGISTER &&
-			row?.object_type === 'case' &&
-			row?.object_id === caseId,
+			row?.app === REGISTER
+			&& row?.object_type === 'case'
+			&& row?.object_id === caseId,
 	)
 }
 
@@ -261,12 +261,13 @@ test.describe('The Woo dossier shared with the requester', () => {
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-the-requester-answers-the-clarification-question
-	test('the requester answers the clarification question', async ({
-		request,
-	}) => {
+	test('the requester answers the clarification question', async ({ request }) => {
 		test.skip(wooCaseType === '', 'No published Woo case type on this instance')
 		const secret = await portaliqSecret()
-		test.skip(secret === '', 'portaliq is not installed or has no signing secret')
+		test.skip(
+			secret === '',
+			'portaliq is not installed or has no signing secret',
+		)
 
 		const token = await getRequestToken(request)
 		const caseId = await seedWooCase(request, token, 'verduidelijking')
@@ -296,7 +297,8 @@ test.describe('The Woo dossier shared with the requester', () => {
 		await expect
 			.poll(
 				async () =>
-					(await entriesOfKind(request, caseId, 'reactie-indiener')).length,
+					(await entriesOfKind(request, caseId, 'reactie-indiener'))
+						.length,
 				{ timeout: 30_000 },
 			)
 			.toBe(before + 1)
@@ -319,7 +321,10 @@ test.describe('The Woo dossier shared with the requester', () => {
 		// for the requester and the ask is refused (503 aanvullingsverzoek-not-sent):
 		// the term is rightly not paused, and there is nothing to read here.
 		const secret = await portaliqSecret()
-		test.skip(secret === '', 'portaliq is not installed or has no signing secret')
+		test.skip(
+			secret === '',
+			'portaliq is not installed or has no signing secret',
+		)
 
 		const token = await getRequestToken(request)
 		const caseId = await seedWooCase(request, token, 'termijn')
@@ -328,7 +333,10 @@ test.describe('The Woo dossier shared with the requester', () => {
 		// The ask saves the case; the note and the empty date are written there.
 		await expect
 			.poll(
-				async () => String((await showObject(request, 'case', caseId)).termNote ?? ''),
+				async () =>
+					String(
+						(await showObject(request, 'case', caseId)).termNote ?? '',
+					),
 				{ timeout: 30_000 },
 			)
 			.toMatch(PAUSED_NOTE)
@@ -350,20 +358,32 @@ test.describe('The Woo dossier shared with the requester', () => {
 			title: `${RUN_PREFIX} Woo besluit bijlage`,
 			case: caseId,
 		})
-		const assessed = await request.post(`${API}/cases/${caseId}/woo/assessment`, {
-			headers: headers(token),
-			data: {
-				assessments: [
-					{ documentRef: objectId(document), classification: 'openbaar' },
-				],
+		const assessed = await request.post(
+			`${API}/cases/${caseId}/woo/assessment`,
+			{
+				headers: headers(token),
+				data: {
+					assessments: [
+						{
+							documentRef: objectId(document),
+							classification: 'openbaar',
+						},
+					],
+				},
 			},
-		})
-		expect(assessed.ok(), `assess -> ${assessed.status()} ${await assessed.text()}`).toBeTruthy()
+		)
+		expect(
+			assessed.ok(),
+			`assess -> ${assessed.status()} ${await assessed.text()}`,
+		).toBeTruthy()
 		const decision = await request.post(`${API}/cases/${caseId}/woo/decision`, {
 			headers: headers(token),
 			data: {},
 		})
-		expect(decision.ok(), `assemble -> ${decision.status()} ${await decision.text()}`).toBeTruthy()
+		expect(
+			decision.ok(),
+			`assemble -> ${decision.status()} ${await decision.text()}`,
+		).toBeTruthy()
 
 		const before = await showObject(request, 'case', caseId)
 		expect(before.resultLink ?? null).toBeNull()
@@ -377,7 +397,10 @@ test.describe('The Woo dossier shared with the requester', () => {
 			body?.reason === 'opencatalogi_not_installed',
 			'OpenCatalogi is not installed on this instance',
 		)
-		expect(res.ok(), `publish -> ${res.status()} ${JSON.stringify(body)}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`publish -> ${res.status()} ${JSON.stringify(body)}`,
+		).toBeTruthy()
 
 		const published = await showObject(request, 'case', caseId)
 		expect(published.wooPublicationStatus).toBe('published')

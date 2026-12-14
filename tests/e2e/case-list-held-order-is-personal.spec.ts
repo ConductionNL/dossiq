@@ -17,7 +17,12 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -65,7 +70,7 @@ async function titles(page: Page): Promise<string[]> {
 	return texts.map((text) => (text.match(new RegExp(`${SEARCH} \\d`)) ?? [''])[0])
 }
 
-test.describe('a held order is one person\'s', () => {
+test.describe("a held order is one person's", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
@@ -98,12 +103,23 @@ test.describe('a held order is one person\'s', () => {
 	}) => {
 		// The colleague first, with no held order: the order the list has.
 		const statePath = storageStatePath(COLLEAGUE)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: COLLEAGUE, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: COLLEAGUE,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const colleague = await context.newPage()
 		await openRows(colleague)
 		const untouched = await titles(colleague)
-		expect(untouched.every((title) => title !== ''), 'every run row is read by title').toBeTruthy()
+		expect(
+			untouched.every((title) => title !== ''),
+			'every run row is read by title',
+		).toBeTruthy()
 
 		// The administrator orders the same list by hand.
 		const rows = await openRows(page)

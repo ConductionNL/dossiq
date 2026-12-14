@@ -104,8 +104,10 @@ function respondedMessage(action) {
  * @return {string} The server's reason, or the invalid-link sentence.
  */
 function invalidLinkMessage(e) {
-	return e.response?.data?.error
+	return (
+		e.response?.data?.error
 		|| t('dossiq', 'This transfer link is invalid, expired or already resolved.')
+	)
 }
 
 export default {

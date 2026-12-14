@@ -23,17 +23,31 @@ vi.mock('@nextcloud/axios', () => ({
 	},
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => url.replace(/\{(\w+)\}/g, (match, key) => (key in params ? String(params[key]) : match)),
+	generateUrl: (url, params = {}) =>
+		url.replace(/\{(\w+)\}/g, (match, key) =>
+			key in params ? String(params[key]) : match,
+		),
 }))
-vi.mock('@nextcloud/dialogs', () => ({ showWarning: (...args) => mockShowWarning(...args) }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
-vi.mock('@conduction/nextcloud-vue', () => ({ useObjectStore: () => ({}), DYNAMIC_KEY_PREFIX: 'x-prop:', CnActionButtons: {} }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showWarning: (...args) => mockShowWarning(...args),
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one) => one,
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	useObjectStore: () => ({}),
+	DYNAMIC_KEY_PREFIX: 'x-prop:',
+	CnActionButtons: {},
+}))
 vi.mock('@conduction/nextcloud-vue/css/index.css', () => ({}))
 vi.mock('../../src/pinia.js', () => ({ default: {} }))
 vi.mock('../../src/registry.js', () => ({ default: {} }))
 
-const { caseTarget, emlFileName, fileMailOnCase } = await import('../../src/mailCreateDialog/fileMailOnCase.js')
-const { fileTheMail } = await import('../../src/mailCreateDialog/openNewCaseDialog.js')
+const { caseTarget, emlFileName, fileMailOnCase } =
+	await import('../../src/mailCreateDialog/fileMailOnCase.js')
+const { fileTheMail } =
+	await import('../../src/mailCreateDialog/openNewCaseDialog.js')
 
 /**
  * A fetch that answers each url with a small blob.
@@ -45,7 +59,8 @@ function fakeFetch(failing = {}) {
 	return vi.fn(async (url) => ({
 		ok: !failing[url],
 		status: failing[url] ? 404 : 200,
-		blob: async () => new Blob(['content of ' + url], { type: 'application/octet-stream' }),
+		blob: async () =>
+			new Blob(['content of ' + url], { type: 'application/octet-stream' }),
 	}))
 }
 
@@ -53,7 +68,12 @@ const message = {
 	id: 42,
 	subject: 'Aanvraag kapvergunning',
 	attachments: [
-		{ id: '2', fileName: 'situatie.pdf', mime: 'application/pdf', downloadUrl: '/apps/mail/api/messages/42/attachment/2' },
+		{
+			id: '2',
+			fileName: 'situatie.pdf',
+			mime: 'application/pdf',
+			downloadUrl: '/apps/mail/api/messages/42/attachment/2',
+		},
 	],
 }
 
@@ -71,11 +91,15 @@ afterEach(() => {
 
 describe('the name of the mail on the case', () => {
 	it('is the subject with .eml', () => {
-		expect(emlFileName('Aanvraag kapvergunning', 42)).toBe('Aanvraag kapvergunning.eml')
+		expect(emlFileName('Aanvraag kapvergunning', 42)).toBe(
+			'Aanvraag kapvergunning.eml',
+		)
 	})
 
 	it('drops characters a file name cannot hold', () => {
-		expect(emlFileName('Re: vraag / antwoord?', 42)).toBe('Re vraag antwoord.eml')
+		expect(emlFileName('Re: vraag / antwoord?', 42)).toBe(
+			'Re vraag antwoord.eml',
+		)
 	})
 
 	it('is mail-<id>.eml without subject', () => {
@@ -86,13 +110,15 @@ describe('the name of the mail on the case', () => {
 
 describe('the case the files go to', () => {
 	it('takes register and schema from the panel and the id from the case', () => {
-		expect(caseTarget({ register: { id: 3 }, schema: { id: 9 } }, { id: 'abc' }))
-			.toEqual({ register: '3', schema: '9', id: 'abc' })
+		expect(
+			caseTarget({ register: { id: 3 }, schema: { id: 9 } }, { id: 'abc' }),
+		).toEqual({ register: '3', schema: '9', id: 'abc' })
 	})
 
-	it('falls back on the case\'s own @self', () => {
-		expect(caseTarget({}, { '@self': { register: '3', schema: '9', id: 'abc' } }))
-			.toEqual({ register: '3', schema: '9', id: 'abc' })
+	it("falls back on the case's own @self", () => {
+		expect(
+			caseTarget({}, { '@self': { register: '3', schema: '9', id: 'abc' } }),
+		).toEqual({ register: '3', schema: '9', id: 'abc' })
 	})
 
 	it('is nothing without an id', () => {
@@ -102,12 +128,24 @@ describe('the case the files go to', () => {
 
 describe('filing the mail on the case', () => {
 	it('uploads the .eml and every attachment in one call', async () => {
-		const count = await fileMailOnCase({ register: '3', schema: '9', id: 'abc' }, 42)
+		const count = await fileMailOnCase(
+			{ register: '3', schema: '9', id: 'abc' },
+			42,
+		)
 
 		expect(count).toBe(2)
-		expect(mockAxiosGet).toHaveBeenCalledWith('/apps/mail/api/messages/42', expect.anything())
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/mail/api/messages/42/export', expect.anything())
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/mail/api/messages/42/attachment/2', expect.anything())
+		expect(mockAxiosGet).toHaveBeenCalledWith(
+			'/apps/mail/api/messages/42',
+			expect.anything(),
+		)
+		expect(globalThis.fetch).toHaveBeenCalledWith(
+			'/apps/mail/api/messages/42/export',
+			expect.anything(),
+		)
+		expect(globalThis.fetch).toHaveBeenCalledWith(
+			'/apps/mail/api/messages/42/attachment/2',
+			expect.anything(),
+		)
 		expect(mockAxiosPost).toHaveBeenCalledTimes(1)
 		const [url, form] = mockAxiosPost.mock.calls[0]
 		expect(url).toBe('/apps/openregister/api/v1/objects/3/9/abc/files-multipart')
@@ -119,12 +157,18 @@ describe('filing the mail on the case', () => {
 	it('files the mail alone when it has no attachments', async () => {
 		mockAxiosGet.mockResolvedValue({ data: { id: 42, subject: 'Vraag' } })
 
-		expect(await fileMailOnCase({ register: '3', schema: '9', id: 'abc' }, 42)).toBe(1)
+		expect(
+			await fileMailOnCase({ register: '3', schema: '9', id: 'abc' }, 42),
+		).toBe(1)
 	})
 })
 
 describe('after the dialog creates a case', () => {
-	const context = { register: { id: 3 }, schema: { id: 9 }, mail: { accountId: 1, messageId: 42 } }
+	const context = {
+		register: { id: 3 },
+		schema: { id: 9 },
+		mail: { accountId: 1, messageId: 42 },
+	}
 
 	it('files the mail on it', async () => {
 		await fileTheMail(context, { id: 'abc' })
@@ -140,7 +184,9 @@ describe('after the dialog creates a case', () => {
 		await expect(fileTheMail(context, { id: 'abc' })).resolves.toBeUndefined()
 
 		expect(mockAxiosPost).not.toHaveBeenCalled()
-		expect(mockShowWarning).toHaveBeenCalledWith('The case was created, but the mail and its attachments could not be saved on it')
+		expect(mockShowWarning).toHaveBeenCalledWith(
+			'The case was created, but the mail and its attachments could not be saved on it',
+		)
 	})
 
 	it('files nothing without a mail', async () => {

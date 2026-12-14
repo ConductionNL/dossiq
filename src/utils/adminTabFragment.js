@@ -56,13 +56,16 @@ export function moveTabQueryToFragment(win = globalThis.window, queryKey = 'tab'
  * @return {void}
  * @spec openspec/changes/archive/2026-12-04-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-keeps-the-open-tab-in-the-address-fragment
  */
-export function scrollToWhenDrawn(id, {
-	doc = globalThis.document,
-	nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb),
-	frames = 120,
-	stableFrames = 30,
-	settleFrames = 600,
-} = {}) {
+export function scrollToWhenDrawn(
+	id,
+	{
+		doc = globalThis.document,
+		nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb),
+		frames = 120,
+		stableFrames = 30,
+		settleFrames = 600,
+	} = {},
+) {
 	if (!id || !doc) {
 		return
 	}
@@ -105,11 +108,19 @@ export function keepInView(element, { doc, nextFrame, stableFrames, settleFrames
 	}
 	const listen = typeof doc?.addEventListener === 'function'
 	if (listen) {
-		READER_EVENTS.forEach((name) => doc.addEventListener(name, stop, { once: true, passive: true, capture: true }))
+		READER_EVENTS.forEach((name) =>
+			doc.addEventListener(name, stop, {
+				once: true,
+				passive: true,
+				capture: true,
+			}),
+		)
 	}
 	const finish = () => {
 		if (listen && typeof doc.removeEventListener === 'function') {
-			READER_EVENTS.forEach((name) => doc.removeEventListener(name, stop, { capture: true }))
+			READER_EVENTS.forEach((name) =>
+				doc.removeEventListener(name, stop, { capture: true }),
+			)
 		}
 	}
 	let top = element.getBoundingClientRect().top

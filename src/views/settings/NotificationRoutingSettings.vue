@@ -380,7 +380,9 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		async onChange({ eventId, channelId, scope = '', value }) {
-			const entry = this.entries.find((candidate) => keyFor(candidate) === eventId)
+			const entry = this.entries.find(
+				(candidate) => keyFor(candidate) === eventId,
+			)
 			const write = writeFor({
 				eventId,
 				scope: scope || this.domain,

@@ -27,9 +27,15 @@
 		<div class="bulk-document-dialog">
 			<p class="bulk-document-dialog__count">
 				{{
-					n('dossiq', '{count} document selected', '{count} documents selected', selectedCount, {
-						count: selectedCount,
-					})
+					n(
+						'dossiq',
+						'{count} document selected',
+						'{count} documents selected',
+						selectedCount,
+						{
+							count: selectedCount,
+						},
+					)
 				}}
 			</p>
 
@@ -99,7 +105,11 @@
 				v-if="results.length === 0"
 				variant="primary"
 				data-testid="bulk-document-confirm"
-				:disabled="busy || (mode === 'confidentiality' && !level) || (mode === 'copy-to-case' && !targetCase)"
+				:disabled="
+					busy
+					|| (mode === 'confidentiality' && !level)
+					|| (mode === 'copy-to-case' && !targetCase)
+				"
 				@click="onConfirm">
 				{{ confirmLabel }}
 			</NcButton>
@@ -124,18 +134,27 @@ import { classificationOptions as buildClassificationOptions } from '../utils/do
  * @type {Map<string, function(object): Promise<void>>}
  */
 const MODE_GESTURES = new Map([
-	['mark-final', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/status',
-		{ status: 'final' },
-	)],
-	['confidentiality', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/metadata',
-		{ metadata: { vertrouwelijkheidaanduiding: dialog.level } },
-	)],
-	['copy-to-case', (dialog) => dialog.runBulk(
-		'/apps/dossiq/api/informatieobjecten/bulk/copy',
-		{ targetCaseId: String(dialog.targetCase?.id ?? '') },
-	)],
+	[
+		'mark-final',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/status', {
+				status: 'final',
+			}),
+	],
+	[
+		'confidentiality',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/metadata', {
+				metadata: { vertrouwelijkheidaanduiding: dialog.level },
+			}),
+	],
+	[
+		'copy-to-case',
+		(dialog) =>
+			dialog.runBulk('/apps/dossiq/api/informatieobjecten/bulk/copy', {
+				targetCaseId: String(dialog.targetCase?.id ?? ''),
+			}),
+	],
 	['merge-pdf', (dialog) => dialog.mergePdf()],
 ])
 
@@ -176,7 +195,13 @@ export default {
 			type: String,
 			default: 'mark-final',
 			validator: (value) =>
-				['mark-final', 'confidentiality', 'zip', 'copy-to-case', 'merge-pdf'].includes(value),
+				[
+					'mark-final',
+					'confidentiality',
+					'zip',
+					'copy-to-case',
+					'merge-pdf',
+				].includes(value),
 		},
 
 		/**
@@ -211,7 +236,9 @@ export default {
 		 * @return {number} The number of documents.
 		 */
 		selectedCount() {
-			return this.selectedIds.length > 0 ? this.selectedIds.length : this.fileIds.length
+			return this.selectedIds.length > 0
+				? this.selectedIds.length
+				: this.fileIds.length
 		},
 
 		/**
@@ -301,12 +328,19 @@ export default {
 			}
 			try {
 				const url = generateUrl('/apps/openregister/api/objects/dossiq/case')
-				const { data } = await axios.get(`${url}?_search=${encodeURIComponent(term)}&_limit=20`)
+				const { data } = await axios.get(
+					`${url}?_search=${encodeURIComponent(term)}&_limit=20`,
+				)
 				this.caseOptions = (data?.results || [])
-					.filter((row) => row && row.id && String(row.id) !== this.resolvedCaseId)
+					.filter(
+						(row) =>
+							row && row.id && String(row.id) !== this.resolvedCaseId,
+					)
 					.map((row) => ({
 						id: String(row.id),
-						label: [row.identifier, row.title].filter(Boolean).join(' · '),
+						label: [row.identifier, row.title]
+							.filter(Boolean)
+							.join(' · '),
 					}))
 			} catch {
 				this.caseOptions = []
@@ -517,10 +551,16 @@ export default {
 				this.showFailure(this.t('dossiq', 'Bulk action changed nothing'))
 			} else {
 				showSuccess(
-					this.n('dossiq', '{count} of {total} document updated', '{count} of {total} documents updated', this.results.length, {
-						count: this.succeededCount,
-						total: this.results.length,
-					}),
+					this.n(
+						'dossiq',
+						'{count} of {total} document updated',
+						'{count} of {total} documents updated',
+						this.results.length,
+						{
+							count: this.succeededCount,
+							total: this.results.length,
+						},
+					),
 				)
 			}
 

@@ -48,11 +48,16 @@ async function saveMenuStructure(value: string): Promise<void> {
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-	const installed = await occRun(['dossiq:package:install', 'handelsregister-inschrijving'])
+	const installed = await occRun([
+		'dossiq:package:install',
+		'handelsregister-inschrijving',
+	])
 	expect(installed.code, installed.output).toBe(0)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -65,11 +70,23 @@ test.afterAll(async () => {
 })
 
 // @e2e case-page::a-case-type-without-sections
-test('a case of a type without overviewSections draws no section card; a sectioned type does', async ({ page }) => {
+test('a case of a type without overviewSections draws no section card; a sectioned type does', async ({
+	page,
+}) => {
 	test.setTimeout(180_000)
 	const machine = await seedStateMachine(api, token)
-	const plainCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} Zonder secties`, caseType: machine.caseTypeId }))
-	const sectionedCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} Met secties`, caseType: SECTIONED_TYPE }))
+	const plainCase = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Zonder secties`,
+			caseType: machine.caseTypeId,
+		}),
+	)
+	const sectionedCase = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Met secties`,
+			caseType: SECTIONED_TYPE,
+		}),
+	)
 	const cards = page.getByTestId('case-overview-section')
 
 	// The control: the sectioned type's case draws its declared cards.
@@ -82,9 +99,15 @@ test('a case of a type without overviewSections draws no section card; a section
 	// load), and no section card is.
 	await page.goto(`/apps/${REGISTER}/cases/${plainCase}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText('Case details', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
-	await expect(page.getByRole('tab', { name: /^Overview/ }).first()).toHaveAttribute('aria-selected', 'true')
-	await expect(page.getByText(`${RUN_PREFIX} Zonder secties`).first()).toBeVisible()
+	await expect(
+		page.getByText('Case details', { exact: true }).first(),
+	).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByRole('tab', { name: /^Overview/ }).first(),
+	).toHaveAttribute('aria-selected', 'true')
+	await expect(
+		page.getByText(`${RUN_PREFIX} Zonder secties`).first(),
+	).toBeVisible()
 	// The sections load after the case type is read, so "none" must hold for
 	// a while, not only at the first look.
 	for (let second = 0; second < 5; second++) {

@@ -126,12 +126,19 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 			opened.status(),
 			`creating a bezwaar: ${await opened.text()}`,
 		).toBeLessThan(300)
-		bezwaar = trackCreatedObject('objectionProceeding', idOf(await opened.json()))
+		bezwaar = trackCreatedObject(
+			'objectionProceeding',
+			idOf(await opened.json()),
+		)
 
 		// The proceeding's lifecycle walks Received -> AdmissibilityCheck ->
 		// In handling -> Hearing planned; OpenRegister refuses a jump (422
 		// lifecycle-invalid-transition), so each step is its own PATCH.
-		for (const status of ['AdmissibilityCheck', 'In handling', 'Hearing planned']) {
+		for (const status of [
+			'AdmissibilityCheck',
+			'In handling',
+			'Hearing planned',
+		]) {
 			const moved = await admin.patch(
 				`${OBJECTS}/objectionProceeding/${bezwaar}`,
 				{ data: { status } },
@@ -167,8 +174,11 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 			// The advice request the listener wrote points at the proceeding,
 			// which points at the case: all three go, child first, or the
 			// archival case cannot be purged.
-			const assigned = await admin.get(`${OBJECTS}/bacAdviceRequest?bezwaar=${bezwaar}`)
-			const rows: any[] = ((await assigned.json().catch(() => ({}))) as any)?.results ?? []
+			const assigned = await admin.get(
+				`${OBJECTS}/bacAdviceRequest?bezwaar=${bezwaar}`,
+			)
+			const rows: any[] =
+				((await assigned.json().catch(() => ({}))) as any)?.results ?? []
 			for (const row of rows) {
 				trackCreatedObject('bacAdviceRequest', idOf(row))
 			}
@@ -212,7 +222,10 @@ test.describe('The advice request History tab shows the bezwaar entries', () => 
 		const sidebar = await openCaseSidebar(page)
 		await sidebar.getByRole('tab', { name: 'History', exact: true }).click()
 
-		const history = sidebar.getByRole('tabpanel', { name: 'History', exact: true })
+		const history = sidebar.getByRole('tabpanel', {
+			name: 'History',
+			exact: true,
+		})
 		await expect(history.getByText(/panel-member-added/)).toBeVisible({
 			timeout: 20_000,
 		})

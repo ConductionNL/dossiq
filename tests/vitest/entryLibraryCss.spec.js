@@ -51,7 +51,9 @@ describe('entries that use the library load its stylesheet', () => {
 	it.each(users)('🔴 %s gets the library stylesheet', (entry) => {
 		const source = fs.readFileSync(path.join(ROOT, 'src', entry), 'utf8')
 		if (LINKED_BY[entry]) {
-			expect(fs.readFileSync(path.join(ROOT, LINKED_BY[entry]), 'utf8')).toMatch(LINK)
+			expect(
+				fs.readFileSync(path.join(ROOT, LINKED_BY[entry]), 'utf8'),
+			).toMatch(LINK)
 			expect(source).not.toMatch(LIBRARY_CSS)
 		} else {
 			expect(source).toMatch(LIBRARY_CSS)
@@ -59,6 +61,8 @@ describe('entries that use the library load its stylesheet', () => {
 	})
 
 	it('copies the library stylesheet to css/ in the build', () => {
-		expect(webpackConfig).toContain("path.join(__dirname, 'css', 'nextcloud-vue.css')")
+		expect(webpackConfig).toContain(
+			"path.join(__dirname, 'css', 'nextcloud-vue.css')",
+		)
 	})
 })

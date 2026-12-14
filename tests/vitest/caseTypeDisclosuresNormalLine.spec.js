@@ -25,10 +25,17 @@ function rule(file, selector) {
 
 describe('the case type disclosures', () => {
 	it('set the rule trial line on the normal line height', () => {
-		expect(rule('views/settings/tabs/RulesTab.vue', '.rules-tab__trial > summary')).toContain('line-height: normal;')
+		expect(
+			rule('views/settings/tabs/RulesTab.vue', '.rules-tab__trial > summary'),
+		).toContain('line-height: normal;')
 	})
 
 	it('set the blueprint\'s "every status" line on the normal line height', () => {
-		expect(rule('components/caseType/CaseTypeBlueprintWidget.vue', '.case-type-blueprint__all > summary')).toContain('line-height: normal;')
+		expect(
+			rule(
+				'components/caseType/CaseTypeBlueprintWidget.vue',
+				'.case-type-blueprint__all > summary',
+			),
+		).toContain('line-height: normal;')
 	})
 })

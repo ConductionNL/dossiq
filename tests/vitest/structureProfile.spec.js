@@ -86,20 +86,39 @@ describe('the full profile', () => {
 	it('is exactly what buildManifest made before profiles existed, but for the team queue view', () => {
 		const before = buildManifest(manifest(), fragments, fullFile)
 		const built = build(fullFile)
-		const others = (result) => ({ ...result, pages: result.pages.filter((page) => page.id !== 'Cases') })
+		const others = (result) => ({
+			...result,
+			pages: result.pages.filter((page) => page.id !== 'Cases'),
+		})
 		expect(others(built)).toEqual(others(before))
-		const views = (result) => result.pages.find((page) => page.id === 'Cases').config.defaultSavedViews
-		expect(views(built).filter((view) => view.slug !== 'team-queue')).toEqual(views(before).filter((view) => view.slug !== 'team-queue'))
+		const views = (result) =>
+			result.pages.find((page) => page.id === 'Cases').config.defaultSavedViews
+		expect(views(built).filter((view) => view.slug !== 'team-queue')).toEqual(
+			views(before).filter((view) => view.slug !== 'team-queue'),
+		)
 	})
 
 	it('keeps the Queue page it had as the team queue view: title and priority columns, case type folders', () => {
-		const views = build(fullFile).pages.find((page) => page.id === 'Cases').config.defaultSavedViews
+		const views = build(fullFile).pages.find((page) => page.id === 'Cases')
+			.config.defaultSavedViews
 		const overrides = views.find((view) => view.slug === 'team-queue').overrides
 		expect(overrides.title).toBe('Queue')
-		expect(overrides.columns.map((column) => (typeof column === 'string' ? column : column.key))).toEqual(
-			['identifier', 'title', 'caseType', 'status', 'priorityOrder', 'deadline'],
-		)
-		expect(overrides.folderSidebar).toMatchObject({ schema: 'caseType', filterField: 'caseType' })
+		expect(
+			overrides.columns.map((column) =>
+				typeof column === 'string' ? column : column.key,
+			),
+		).toEqual([
+			'identifier',
+			'title',
+			'caseType',
+			'status',
+			'priorityOrder',
+			'deadline',
+		])
+		expect(overrides.folderSidebar).toMatchObject({
+			schema: 'caseType',
+			filterField: 'caseType',
+		})
 		// The deep merge keeps what the patch does not name.
 		expect(overrides.statRow).toHaveLength(3)
 		expect(overrides.sidePanel).toHaveLength(2)
@@ -136,10 +155,7 @@ describe('the simple profile', () => {
 			'OrganisationsMenu',
 		])
 		const captions = main.filter((entry) => entry.type === 'caption')
-		expect(captions.map((entry) => entry.label)).toEqual([
-			'Cases',
-			'Relations',
-		])
+		expect(captions.map((entry) => entry.label)).toEqual(['Cases', 'Relations'])
 		expect(main.filter((entry) => entry.type !== 'caption')).toHaveLength(9)
 	})
 
@@ -221,7 +237,10 @@ describe('the simple profile', () => {
 		const fullCases = build(fullFile).pages.find((page) => page.id === 'Cases')
 		expect(fullCases.config.folderSidebar.filterField).toBe('caseType')
 		const cases = built.pages.find((page) => page.id === 'Cases')
-		expect(cases.config.folderSidebar).toMatchObject({ filterField: 'caseType', pane: false })
+		expect(cases.config.folderSidebar).toMatchObject({
+			filterField: 'caseType',
+			pane: false,
+		})
 		expect(
 			cases.config.columns.some(
 				(column) => overlayItemName(column) === 'caseType',
@@ -317,7 +336,9 @@ describe('the simple profile', () => {
 		// beside an entry is the number of rows behind it.
 		const entry = (entryId) =>
 			flat(built.menu).find((item) => item.id === entryId)
-		const teamQueue = built.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue')
+		const teamQueue = built.pages
+			.find((page) => page.id === 'Cases')
+			.config.defaultSavedViews.find((view) => view.slug === 'team-queue')
 		expect(entry('Queue').count).toEqual({
 			register: 'dossiq',
 			schema: 'case',
@@ -385,7 +406,8 @@ describe('the simple profile', () => {
 		expect(ids(built.menu, 'integrations')).toEqual(ids(full, 'integrations'))
 		expect(ids(built.menu, 'footer')).toEqual(
 			ids(full, 'footer').filter(
-				(id) => id !== 'MailIntakeLogMenu' && id !== 'DocumentReviewReportsMenu',
+				(id) =>
+					id !== 'MailIntakeLogMenu' && id !== 'DocumentReviewReportsMenu',
 			),
 		)
 	})
@@ -422,7 +444,9 @@ describe('the simple profile', () => {
 			// The My work page draws its links as pills on the view-switch
 			// row (`viewLinks`, nextcloud-vue 2.79.0), as DqMyWork does.
 			for (const link of page.config?.viewLinks ?? []) {
-				linked.add(typeof link.route === 'string' ? link.route : link.route?.name)
+				linked.add(
+					typeof link.route === 'string' ? link.route : link.route?.name,
+				)
 			}
 		}
 		const lost = flat(build(fullFile).menu)
@@ -452,7 +476,11 @@ describe('the simple profile', () => {
 			built.pages
 				.find((page) => page.id === 'MyWorkHome')
 				.config.viewLinks.map((link) => link.route),
-		).toEqual(['PersonalQueue', { name: 'Cases', query: { savedView: 'default:my-work' } }, 'EndOfDay'])
+		).toEqual([
+			'PersonalQueue',
+			{ name: 'Cases', query: { savedView: 'default:my-work' } },
+			'EndOfDay',
+		])
 		// DqDashboard: Close out your day leads, the primary New case ends the row.
 		expect(actionIds(built, 'Dashboard')).toEqual([
 			'open-end-of-day',
@@ -608,7 +636,16 @@ describe('a page overlay', () => {
 			id: 'P',
 			config: {
 				defaultSavedViews: [
-					{ slug: 'queue', name: 'Queue', filters: { a: 1 }, overrides: { title: 'Team', columns: ['x', 'y'], header: { meta: 'm', notice: 'n' } } },
+					{
+						slug: 'queue',
+						name: 'Queue',
+						filters: { a: 1 },
+						overrides: {
+							title: 'Team',
+							columns: ['x', 'y'],
+							header: { meta: 'm', notice: 'n' },
+						},
+					},
 					{ slug: 'other', name: 'Other', filters: {} },
 				],
 			},
@@ -616,11 +653,28 @@ describe('a page overlay', () => {
 		const out = applyPageOverlay(page, {
 			id: 'P',
 			configPatch: {
-				defaultSavedViews: { queue: { overrides: { title: 'Queue', columns: ['z'], header: { meta: 'M' } } } },
+				defaultSavedViews: {
+					queue: {
+						overrides: {
+							title: 'Queue',
+							columns: ['z'],
+							header: { meta: 'M' },
+						},
+					},
+				},
 			},
 		})
 		expect(out.config.defaultSavedViews).toEqual([
-			{ slug: 'queue', name: 'Queue', filters: { a: 1 }, overrides: { title: 'Queue', columns: ['z'], header: { meta: 'M', notice: 'n' } } },
+			{
+				slug: 'queue',
+				name: 'Queue',
+				filters: { a: 1 },
+				overrides: {
+					title: 'Queue',
+					columns: ['z'],
+					header: { meta: 'M', notice: 'n' },
+				},
+			},
 			{ slug: 'other', name: 'Other', filters: {} },
 		])
 		expect(page.config.defaultSavedViews[0].overrides.title).toBe('Team')

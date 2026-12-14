@@ -96,11 +96,7 @@ async function saveNewAction(store, actionData) {
  * @param {object} actionData The action data, completed in place.
  */
 function fillIntervention(store, actionData) {
-	if (
-		!actionData.intervention
-		&& actionData.severity
-		&& actionData.behaviour
-	) {
+	if (!actionData.intervention && actionData.severity && actionData.behaviour) {
 		actionData.intervention = store.lookupLhs(
 			actionData.severity,
 			actionData.behaviour,

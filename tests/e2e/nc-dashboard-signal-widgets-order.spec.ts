@@ -37,7 +37,12 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupFlowTasks,
 	cleanupRunObjects,
@@ -69,29 +74,95 @@ const PASSWORD = 'e2e-Signals-handler-2026!'
 const CASE_TYPE = `${RUN_PREFIX} Signaalvolgorde`
 
 /** A seeded case: its title, how many days from today its deadline lies, and what the widget says. */
-interface SeededCase { title: string, offset: number, due: string, id?: string, identifier?: string }
+interface SeededCase {
+	title: string
+	offset: number
+	due: string
+	id?: string
+	identifier?: string
+}
 
 // Seeded out of order on purpose: the widget sorts, not the seed.
 const CASES: SeededCase[] = [
-	{ title: `${RUN_PREFIX} Termijn over twee dagen`, offset: 2, due: '2 days remaining' },
-	{ title: `${RUN_PREFIX} Termijn een dag verlopen`, offset: -1, due: '1 day overdue' },
+	{
+		title: `${RUN_PREFIX} Termijn over twee dagen`,
+		offset: 2,
+		due: '2 days remaining',
+	},
+	{
+		title: `${RUN_PREFIX} Termijn een dag verlopen`,
+		offset: -1,
+		due: '1 day overdue',
+	},
 	{ title: `${RUN_PREFIX} Termijn over vijf dagen`, offset: 5, due: '' },
 	{ title: `${RUN_PREFIX} Termijn morgen`, offset: 1, due: '1 day remaining' },
 	{ title: `${RUN_PREFIX} Termijn vandaag`, offset: 0, due: 'Due today' },
-	{ title: `${RUN_PREFIX} Termijn drie dagen verlopen`, offset: -3, due: '3 days overdue' },
+	{
+		title: `${RUN_PREFIX} Termijn drie dagen verlopen`,
+		offset: -3,
+		due: '3 days overdue',
+	},
 ]
 
 /** A seeded task: its title, due day from today, priority, and what the widget says. */
-interface SeededTask { title: string, offset: number, priority: string, label: string, due: string }
+interface SeededTask {
+	title: string
+	offset: number
+	priority: string
+	label: string
+	due: string
+}
 
 const TASKS: SeededTask[] = [
-	{ title: `${RUN_PREFIX} Taak over een week A`, offset: 7, priority: 'normal', label: 'Normal', due: '' },
-	{ title: `${RUN_PREFIX} Taak vandaag`, offset: 0, priority: 'high', label: 'High', due: 'Due today' },
-	{ title: `${RUN_PREFIX} Taak een dag te laat`, offset: -1, priority: 'normal', label: 'Normal', due: '1 day overdue' },
-	{ title: `${RUN_PREFIX} Taak over twee dagen`, offset: 2, priority: 'low', label: 'Low', due: '2 days remaining' },
-	{ title: `${RUN_PREFIX} Taak over een week B`, offset: 7, priority: 'urgent', label: 'Urgent', due: '' },
-	{ title: `${RUN_PREFIX} Taak twee dagen te laat`, offset: -2, priority: 'urgent', label: 'Urgent', due: '2 days overdue' },
-	{ title: `${RUN_PREFIX} Taak morgen`, offset: 1, priority: 'normal', label: 'Normal', due: '1 day remaining' },
+	{
+		title: `${RUN_PREFIX} Taak over een week A`,
+		offset: 7,
+		priority: 'normal',
+		label: 'Normal',
+		due: '',
+	},
+	{
+		title: `${RUN_PREFIX} Taak vandaag`,
+		offset: 0,
+		priority: 'high',
+		label: 'High',
+		due: 'Due today',
+	},
+	{
+		title: `${RUN_PREFIX} Taak een dag te laat`,
+		offset: -1,
+		priority: 'normal',
+		label: 'Normal',
+		due: '1 day overdue',
+	},
+	{
+		title: `${RUN_PREFIX} Taak over twee dagen`,
+		offset: 2,
+		priority: 'low',
+		label: 'Low',
+		due: '2 days remaining',
+	},
+	{
+		title: `${RUN_PREFIX} Taak over een week B`,
+		offset: 7,
+		priority: 'urgent',
+		label: 'Urgent',
+		due: '',
+	},
+	{
+		title: `${RUN_PREFIX} Taak twee dagen te laat`,
+		offset: -2,
+		priority: 'urgent',
+		label: 'Urgent',
+		due: '2 days overdue',
+	},
+	{
+		title: `${RUN_PREFIX} Taak morgen`,
+		offset: 1,
+		priority: 'normal',
+		label: 'Normal',
+		due: '1 day remaining',
+	},
 ]
 
 let api: APIRequestContext
@@ -118,7 +189,9 @@ function day(offset: number): string {
  * @return The panel.
  */
 function panel(page: Page, title: string): Locator {
-	return page.locator('.panel').filter({ has: page.locator('.panel--header', { hasText: title }) })
+	return page
+		.locator('.panel')
+		.filter({ has: page.locator('.panel--header', { hasText: title }) })
 }
 
 /**
@@ -130,7 +203,9 @@ function panel(page: Page, title: string): Locator {
  */
 async function rowTitles(list: Locator, titles: string[]): Promise<string[]> {
 	const rows = await bodyRows(list).allInnerTexts()
-	return rows.map((text) => titles.find((title) => text.includes(title)) ?? text.trim())
+	return rows.map(
+		(text) => titles.find((title) => text.includes(title)) ?? text.trim(),
+	)
 }
 
 /**
@@ -160,7 +235,7 @@ async function errorColour(page: Page): Promise<string> {
 	})
 }
 
-test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
+test.describe("the order of dossiq's signal widgets on the Nextcloud Dashboard", () => {
 	test.setTimeout(180_000)
 
 	let handlerPage: Page
@@ -187,13 +262,24 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 
 		for (const seeded of CASES) {
-			const created = await seedCase(api, token, { title: seeded.title, caseType: caseTypeId, deadline: day(seeded.offset), assignee: HANDLER })
+			const created = await seedCase(api, token, {
+				title: seeded.title,
+				caseType: caseTypeId,
+				deadline: day(seeded.offset),
+				assignee: HANDLER,
+			})
 			seeded.id = objectId(created)
-			seeded.identifier = String((created as { identifier?: string }).identifier ?? '')
-			expect(seeded.identifier, `${seeded.title} has a case number`).not.toBe('')
+			seeded.identifier = String(
+				(created as { identifier?: string }).identifier ?? '',
+			)
+			expect(seeded.identifier, `${seeded.title} has a case number`).not.toBe(
+				'',
+			)
 		}
 		// Every task hangs off the handler's nearest late case.
 		const parent = CASES.find((seeded) => seeded.offset === -1) as SeededCase
@@ -209,7 +295,10 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 
 		// The handler's own Dashboard layout, written as the handler. Basic auth
 		// up front: OCS answers 401 without a challenge.
-		const handlerApi = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+		const handlerApi = await playwright.request.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
 		const written = await handlerApi.post(LAYOUT_API, {
 			headers: {
 				'OCS-APIRequest': 'true',
@@ -218,12 +307,23 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 			},
 			data: { layout: [DEADLINES, REMINDERS, OVERVIEW] },
 		})
-		expect(written.ok(), `write the handler's layout -> ${written.status()} ${await written.text()}`).toBe(true)
+		expect(
+			written.ok(),
+			`write the handler's layout -> ${written.status()} ${await written.text()}`,
+		).toBe(true)
 		await handlerApi.dispose()
 
 		const statePath = storageStatePath(HANDLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		handlerPage = await context.newPage()
 		await handlerPage.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 	})
@@ -231,7 +331,11 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 	test.afterAll(async () => {
 		await handlerPage?.context().close()
 		await cleanupFlowTasks(api, token)
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
@@ -243,8 +347,19 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		const list = deadlines.getByTestId('cn-nc-dashboard-list')
 		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 
-		const expected = CASES.filter((seeded) => seeded.due !== '').sort((a, b) => a.offset - b.offset)
-		await expect.poll(() => rowTitles(list, CASES.map((seeded) => seeded.title)), { timeout: 30_000 }).toEqual(expected.map((seeded) => seeded.title))
+		const expected = CASES.filter((seeded) => seeded.due !== '').sort(
+			(a, b) => a.offset - b.offset,
+		)
+		await expect
+			.poll(
+				() =>
+					rowTitles(
+						list,
+						CASES.map((seeded) => seeded.title),
+					),
+				{ timeout: 30_000 },
+			)
+			.toEqual(expected.map((seeded) => seeded.title))
 
 		const red = await errorColour(page)
 		for (const seeded of expected) {
@@ -254,17 +369,29 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 			// group and so reads no case type: the line holds the number alone.
 			// The case type beside it is asserted for the administrator in
 			// nc-dashboard-signal-widgets.spec.ts.
-			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(new RegExp(`^#${seeded.identifier}(\\s·\\s${CASE_TYPE})?$`))
+			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(
+				new RegExp(`^#${seeded.identifier}(\\s·\\s${CASE_TYPE})?$`),
+			)
 			await expect(row).toContainText(seeded.due)
 			const words = row.getByText(seeded.due, { exact: true })
 			if (seeded.offset < 0) {
-				await expect(words, `${seeded.title} is late, in the error colour`).toHaveCSS('color', red)
+				await expect(
+					words,
+					`${seeded.title} is late, in the error colour`,
+				).toHaveCSS('color', red)
 			} else {
-				await expect(words, `${seeded.title} is not late, not in the error colour`).not.toHaveCSS('color', red)
+				await expect(
+					words,
+					`${seeded.title} is not late, not in the error colour`,
+				).not.toHaveCSS('color', red)
 			}
 		}
-		await expect(list.getByText(`${RUN_PREFIX} Termijn over vijf dagen`)).toHaveCount(0)
-		await expect(deadlines.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+		await expect(
+			list.getByText(`${RUN_PREFIX} Termijn over vijf dagen`),
+		).toHaveCount(0)
+		await expect(
+			deadlines.getByTestId('cn-nc-dashboard-list-error'),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-002a-tasks-approaching-due-date
@@ -276,37 +403,60 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 
 		const parent = CASES.find((seeded) => seeded.offset === -1) as SeededCase
-		const expected = TASKS.filter((task) => task.due !== '').sort((a, b) => a.offset - b.offset)
-		await expect.poll(() => rowTitles(list, TASKS.map((task) => task.title)), { timeout: 30_000 }).toEqual(expected.map((task) => task.title))
+		const expected = TASKS.filter((task) => task.due !== '').sort(
+			(a, b) => a.offset - b.offset,
+		)
+		await expect
+			.poll(
+				() =>
+					rowTitles(
+						list,
+						TASKS.map((task) => task.title),
+					),
+				{ timeout: 30_000 },
+			)
+			.toEqual(expected.map((task) => task.title))
 
 		const red = await errorColour(page)
 		for (const task of expected) {
 			const row = bodyRows(list).filter({ hasText: task.title })
 			// Board DqNextcloudDashboard: "Case number · priority" under the title.
-			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(`Case ${parent.identifier} · ${task.label}`)
+			await expect(row.getByTestId('cn-cell-secondary')).toHaveText(
+				`Case ${parent.identifier} · ${task.label}`,
+			)
 			const words = row.getByText(task.due, { exact: true })
 			await expect(words).toBeVisible()
 			if (task.offset < 0) {
-				await expect(words, `${task.title} is late, in the error colour`).toHaveCSS('color', red)
+				await expect(
+					words,
+					`${task.title} is late, in the error colour`,
+				).toHaveCSS('color', red)
 			} else {
-				await expect(words, `${task.title} is not late, not in the error colour`).not.toHaveCSS('color', red)
+				await expect(
+					words,
+					`${task.title} is not late, not in the error colour`,
+				).not.toHaveCSS('color', red)
 			}
 		}
 		for (const task of TASKS.filter((seeded) => seeded.due === '')) {
 			await expect(list.getByText(task.title)).toHaveCount(0)
 		}
-		await expect(reminders.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+		await expect(
+			reminders.getByTestId('cn-nc-dashboard-list-error'),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015a-cases-overview-widget
-	test('Cases overview is offered on the Dashboard, lists the reader\'s open cases nearest deadline first, opens one and View all opens All cases', async () => {
+	test("Cases overview is offered on the Dashboard, lists the reader's open cases nearest deadline first, opens one and View all opens All cases", async () => {
 		const page = handlerPage
 		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 
 		// Offered for selection in the Dashboard's own Customize dialog.
 		await page.getByRole('button', { name: /^Customize$/ }).click()
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByRole('checkbox', { name: 'Cases overview' })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('checkbox', { name: 'Cases overview' }),
+		).toBeVisible({ timeout: 30_000 })
 		await page.keyboard.press('Escape')
 		await expect(dialog).toBeHidden()
 
@@ -315,21 +465,41 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 		// Every open case of the reader, the far one too, nearest deadline first.
 		const expected = [...CASES].sort((a, b) => a.offset - b.offset)
-		await expect.poll(() => rowTitles(list, CASES.map((seeded) => seeded.title)), { timeout: 30_000 }).toEqual(expected.map((seeded) => seeded.title))
+		await expect
+			.poll(
+				() =>
+					rowTitles(
+						list,
+						CASES.map((seeded) => seeded.title),
+					),
+				{ timeout: 30_000 },
+			)
+			.toEqual(expected.map((seeded) => seeded.title))
 		for (const seeded of expected) {
 			// The case number is the row's trailing cell.
-			await expect(bodyRows(list).filter({ hasText: seeded.title }).getByRole('cell').last()).toHaveText(`#${seeded.identifier}`)
+			await expect(
+				bodyRows(list)
+					.filter({ hasText: seeded.title })
+					.getByRole('cell')
+					.last(),
+			).toHaveText(`#${seeded.identifier}`)
 		}
 
 		const first = expected[0]
 		await bodyRows(list).filter({ hasText: first.title }).click()
-		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${first.id}`), { timeout: 30_000 })
-		await expect(page.getByText(first.title).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${first.id}`), {
+			timeout: 30_000,
+		})
+		await expect(page.getByText(first.title).first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 		await overview.getByTestId('cn-nc-dashboard-list-view-all').click()
-		await expect(page).toHaveURL(/\/apps\/dossiq\/cases\/?(\?.*)?$/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/\/apps\/dossiq\/cases\/?(\?.*)?$/, {
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015c-overdue-cases-in-the-deadline-signals-widget
@@ -339,14 +509,23 @@ test.describe('the order of dossiq\'s signal widgets on the Nextcloud Dashboard'
 		const near = CASES.filter((seeded) => seeded.due !== '').length
 		const extra = LIST_LIMIT + 1 - near
 		for (let i = 0; i < extra; i++) {
-			await seedCase(api, token, { title: `${RUN_PREFIX} Termijn extra ${i + 1}`, caseType: caseTypeId, deadline: day(2), assignee: HANDLER })
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijn extra ${i + 1}`,
+				caseType: caseTypeId,
+				deadline: day(2),
+				assignee: HANDLER,
+			})
 		}
 
 		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
-		const list = panel(page, 'Deadline signals').getByTestId('cn-nc-dashboard-list')
+		const list = panel(page, 'Deadline signals').getByTestId(
+			'cn-nc-dashboard-list',
+		)
 		await expect(bodyRows(list).first()).toBeVisible({ timeout: 60_000 })
 		await expect(bodyRows(list)).toHaveCount(LIST_LIMIT, { timeout: 30_000 })
-		const late = CASES.filter((seeded) => seeded.offset < 0).sort((a, b) => a.offset - b.offset)
+		const late = CASES.filter((seeded) => seeded.offset < 0).sort(
+			(a, b) => a.offset - b.offset,
+		)
 		for (const [index, seeded] of late.entries()) {
 			await expect(bodyRows(list).nth(index)).toContainText(seeded.title)
 		}

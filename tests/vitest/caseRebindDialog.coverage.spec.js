@@ -167,8 +167,8 @@ async function flush(ms = 0) {
 async function pick(wrapper, testid, index) {
 	await wrapper
 		.find(`[data-testid="${testid}"]`)
-		.findAll('.stub-option')[index]
-		.trigger('click')
+		.findAll('.stub-option')
+		[index].trigger('click')
 }
 
 /**
@@ -181,7 +181,12 @@ function optionsAnswer() {
 		data: {
 			current: { title: 'Kapvergunning', status: '' },
 			targets: [
-				{ id: 'ct-kap-2', title: 'Kapvergunning', version: '2', sameChain: true },
+				{
+					id: 'ct-kap-2',
+					title: 'Kapvergunning',
+					version: '2',
+					sameChain: true,
+				},
 				{ id: 'ct-omg', title: 'Omgevingsvergunning' },
 			],
 		},
@@ -320,9 +325,7 @@ describe('CaseRebindDialog — remaining paths', () => {
 		expect(wrapper.find('[data-testid="case-rebind-error"]').text()).toBe(
 			'You may not change this case.',
 		)
-		expect(wrapper.find('[data-testid="case-rebind-empty"]').exists()).toBe(
-			true,
-		)
+		expect(wrapper.find('[data-testid="case-rebind-empty"]').exists()).toBe(true)
 	})
 
 	it('shows the fallback when the preview fails without a sentence', async () => {
@@ -354,7 +357,9 @@ describe('CaseRebindDialog — remaining paths', () => {
 	it('keeps the dialog open with the refusal when the rebind is refused', async () => {
 		axios.post = vi.fn().mockRejectedValue({
 			response: {
-				data: { message: 'That case type requires bouwjaar in that status.' },
+				data: {
+					message: 'That case type requires bouwjaar in that status.',
+				},
 			},
 		})
 		const wrapper = mount(CaseRebindDialog, { props: { caseId: 'case-1' } })
@@ -384,7 +389,9 @@ describe('CaseRebindDialog — remaining paths', () => {
 		expect(emit).not.toHaveBeenCalled()
 		expect(wrapper.emitted('close')).toBeUndefined()
 		expect(
-			wrapper.find('[data-testid="case-rebind-confirm"]').attributes('disabled'),
+			wrapper
+				.find('[data-testid="case-rebind-confirm"]')
+				.attributes('disabled'),
 		).toBeUndefined()
 	})
 })

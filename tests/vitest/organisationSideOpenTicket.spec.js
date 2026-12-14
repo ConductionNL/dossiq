@@ -11,8 +11,9 @@
 import { describe, expect, it } from 'vitest'
 import { expandedManifest } from './helpers/expandedManifest.js'
 
-const config = expandedManifest()
-	.pages.find((page) => page.id === 'OrganisationDetail').config
+const config = expandedManifest().pages.find(
+	(page) => page.id === 'OrganisationDetail',
+).config
 const side = config.sideColumn
 const tickets = config.widgets.find((widget) => widget.id === 'contact-open-tickets')
 
@@ -21,7 +22,9 @@ describe('organisation side open ticket (DqOrganisation)', () => {
 
 	it('comes right after the open case', () => {
 		const ids = side.map((widget) => widget.id)
-		expect(ids.indexOf('side-open-ticket')).toBe(ids.indexOf('side-open-case') + 1)
+		expect(ids.indexOf('side-open-ticket')).toBe(
+			ids.indexOf('side-open-case') + 1,
+		)
 	})
 
 	it('reads the first open ticket from the same endpoint as the Tickets card, only with pipelinq', () => {
@@ -29,8 +32,12 @@ describe('organisation side open ticket (DqOrganisation)', () => {
 		expect(card.title).toBe('Open tickets')
 		expect(card.visibleWhen).toEqual({ appInstalled: 'pipelinq' })
 		expect(card.content.requiresApp).toBe('pipelinq')
-		expect(card.content.endpointSource.url).toBe(tickets.content.endpointSource.url)
-		expect(card.content.endpointSource.params).toEqual({ key: tickets.content.endpointSource.params.key })
+		expect(card.content.endpointSource.url).toBe(
+			tickets.content.endpointSource.url,
+		)
+		expect(card.content.endpointSource.params).toEqual({
+			key: tickets.content.endpointSource.params.key,
+		})
 		expect(card.content.limit).toBe(1)
 	})
 

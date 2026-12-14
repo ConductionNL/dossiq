@@ -15,19 +15,33 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const pages = expandedManifest().pages
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Zaken card', (pageId) => {
 	it('reads number, case type and handler as parts', () => {
-		const meta = pages.find((page) => page.id === pageId).config.widgets.find((widget) => widget.id === 'contact-open-cases').content.meta
-		expect(meta.parts).toEqual(['{identifier}', '{caseType.title}', 'handler {assignee|user}'])
+		const meta = pages
+			.find((page) => page.id === pageId)
+			.config.widgets.find((widget) => widget.id === 'contact-open-cases')
+			.content.meta
+		expect(meta.parts).toEqual([
+			'{identifier}',
+			'{caseType.title}',
+			'handler {assignee|user}',
+		])
 	})
 })
 
 describe('OrganisationDetail open case side card', () => {
 	it('reads number and handler as parts', () => {
-		const side = pages.find((page) => page.id === 'OrganisationDetail').config.sideColumn.find((widget) => widget.id === 'side-open-case')
-		expect(side.content.meta.parts).toEqual(['{identifier}', 'handler {assignee|user}'])
+		const side = pages
+			.find((page) => page.id === 'OrganisationDetail')
+			.config.sideColumn.find((widget) => widget.id === 'side-open-case')
+		expect(side.content.meta.parts).toEqual([
+			'{identifier}',
+			'handler {assignee|user}',
+		])
 	})
 })
 

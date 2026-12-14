@@ -32,7 +32,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 let token = ''
 let machine: Awaited<ReturnType<typeof seedStateMachine>>
@@ -41,7 +46,8 @@ const cases: Record<string, string> = {}
 
 const ADVICE = `${RUN_PREFIX} Advies`
 const DECISION = `${RUN_PREFIX} Besluitvorming`
-const TEMPLATE_BODY = 'Uw aanvraag is niet-ontvankelijk verklaard, omdat de gevraagde stukken niet binnen de hersteltermijn zijn aangevuld.'
+const TEMPLATE_BODY =
+	'Uw aanvraag is niet-ontvankelijk verklaard, omdat de gevraagde stukken niet binnen de hersteltermijn zijn aangevuld.'
 
 /**
  * A list property as the API answers it: an array now, a JSON string on older
@@ -108,7 +114,9 @@ async function confirmAct(page: Page) {
 	const confirm = page.getByTestId('case-acts-confirm')
 	await expect(confirm).toBeEnabled({ timeout: 15_000 })
 	await confirm.click()
-	await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 30_000 })
+	await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, {
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -122,7 +130,10 @@ async function expectClosedOnThePage(page: Page, caseId: string) {
 	await dismissSupportDialog(page)
 	const widget = page.getByTestId('cn-stages-widget')
 	await expect(widget).toBeVisible({ timeout: 30_000 })
-	await expect(widget.locator('[aria-current="step"]')).toContainText('Afgehandeld', { timeout: 25_000 })
+	await expect(widget.locator('[aria-current="step"]')).toContainText(
+		'Afgehandeld',
+		{ timeout: 25_000 },
+	)
 }
 
 test.describe('closing a case early from the lifecycle menu', () => {
@@ -134,7 +145,9 @@ test.describe('closing a case early from the lifecycle menu', () => {
 
 		// Five phases: Ontvangen 1, In behandeling 2, Advies 3, Besluitvorming 4,
 		// Afgehandeld 5 (terminal).
-		await updateObject(request, token, 'statusType', machine.statusDone, { order: 5 })
+		await updateObject(request, token, 'statusType', machine.statusDone, {
+			order: 5,
+		})
 		await createObject(request, token, 'statusType', {
 			name: ADVICE,
 			caseType: machine.caseTypeId,
@@ -175,7 +188,9 @@ test.describe('closing a case early from the lifecycle menu', () => {
 				description: 'Seeded for the early-close e2e.',
 			})
 			cases[key] = objectId(seeded)
-			await updateObject(request, token, 'case', cases[key], { status: machine.statusInProgress })
+			await updateObject(request, token, 'case', cases[key], {
+				status: machine.statusInProgress,
+			})
 		}
 
 		// A phone intake kept without the applicant's address (REQ-LIFE-13).
@@ -186,10 +201,17 @@ test.describe('closing a case early from the lifecycle menu', () => {
 			caseType: machine.caseTypeId,
 			format: 'text',
 		})
-		const marked = await request.post(`/index.php/apps/dossiq/api/case/${cases.incomplete}/incompleteness`, {
-			headers: { 'Content-Type': 'application/json', requesttoken: token, 'OCS-APIRequest': 'true' },
-			data: { fields: ['applicantAddress'] },
-		})
+		const marked = await request.post(
+			`/index.php/apps/dossiq/api/case/${cases.incomplete}/incompleteness`,
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+				},
+				data: { fields: ['applicantAddress'] },
+			},
+		)
 		expect(marked.status(), await marked.text()).toBe(200)
 	})
 
@@ -204,19 +226,30 @@ test.describe('closing a case early from the lifecycle menu', () => {
 	}) => {
 		await openFinish(page, cases.early)
 		await pickResult(page, 'Niet-ontvankelijk')
-		await reasonField(page).fill('Aanvulling niet binnen de hersteltermijn ontvangen.')
+		await reasonField(page).fill(
+			'Aanvulling niet binnen de hersteltermijn ontvangen.',
+		)
 		await confirmAct(page)
 
 		await expectClosedOnThePage(page, cases.early)
 
 		const closed = await showObject(request, 'case', cases.early)
-		expect(closed.status, 'the case lands on its terminal status').toBe(machine.statusDone)
+		expect(closed.status, 'the case lands on its terminal status').toBe(
+			machine.statusDone,
+		)
 		expect(closed.isFinalStatus).toBe(true)
 		expect(closed.endingAct).toBe('finish')
 		// `result` names the result record the close wrote; that record names
 		// the result type the handler picked.
-		const result = await showObject(request, 'result', String(closed.result ?? ''))
-		expect(String(result.resultType ?? ''), 'it closes with the result that was picked').toBe(resultNotAdmissible)
+		const result = await showObject(
+			request,
+			'result',
+			String(closed.result ?? ''),
+		)
+		expect(
+			String(result.resultType ?? ''),
+			'it closes with the result that was picked',
+		).toBe(resultNotAdmissible)
 		// Phases three and four were never reached; the terminal status is
 		// where it landed, not a skipped phase.
 		expect(listField(closed.skippedPhases)).toEqual([ADVICE, DECISION])
@@ -233,7 +266,11 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		const picker = page.getByTestId('template-picker')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		await picker.click()
-		await page.locator('[role="option"]').filter({ hasText: 'Standaard niet-ontvankelijk'.slice(-10) }).first().click()
+		await page
+			.locator('[role="option"]')
+			.filter({ hasText: 'Standaard niet-ontvankelijk'.slice(-10) })
+			.first()
+			.click()
 		await expect(reasonField(page)).toHaveValue(TEMPLATE_BODY)
 
 		// Nothing typed: the preset is the whole close.
@@ -242,12 +279,21 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		await expectClosedOnThePage(page, cases.preset)
 
 		const closed = await showObject(request, 'case', cases.preset)
-		const result = await showObject(request, 'result', String(closed.result ?? ''))
-		expect(String(result.resultType ?? ''), 'it closes with the preset outcome').toBe(resultNotAdmissible)
+		const result = await showObject(
+			request,
+			'result',
+			String(closed.result ?? ''),
+		)
+		expect(
+			String(result.resultType ?? ''),
+			'it closes with the preset outcome',
+		).toBe(resultNotAdmissible)
 		const entry = listField(closed.activity)
 			.reverse()
 			.find((row: Record<string, unknown>) => row.type === 'finish')
-		expect(entry?.reason, 'the preset outcome is recorded as the reason').toBe(TEMPLATE_BODY)
+		expect(entry?.reason, 'the preset outcome is recorded as the reason').toBe(
+			TEMPLATE_BODY,
+		)
 	})
 
 	// @e2e case-management::an-act-that-needs-the-field-is-refused
@@ -304,8 +350,13 @@ test.describe('closing a case early from the lifecycle menu', () => {
 		await expect(confirm).toBeEnabled({ timeout: 15_000 })
 
 		// Nothing ended.
-		await page.getByTestId('case-acts-dialog').getByRole('button', { name: 'Cancel' }).click()
-		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 15_000 })
+		await page
+			.getByTestId('case-acts-dialog')
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, {
+			timeout: 15_000,
+		})
 		const after = await showObject(request, 'case', cases.noResult)
 		expect(String(after.endingAct ?? '')).toBe('')
 		expect(after.isFinalStatus).not.toBe(true)

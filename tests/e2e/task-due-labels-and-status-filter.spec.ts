@@ -51,7 +51,9 @@ function row(page: Page, key: string): Locator {
 async function openRun(page: Page): Promise<void> {
 	await page.goto(TASKS_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 	const remove = page.getByRole('button', { name: /^Remove filter: Due by/ })
 	if (await remove.isVisible({ timeout: 10_000 }).catch(() => false)) {
 		await remove.click()
@@ -99,16 +101,24 @@ test.describe('Task due labels and the State filter on the Tasks index', () => {
 	})
 
 	// @e2e task-management::overdue-task-highlighting
-	test('a task past its deadline says how long it is overdue; a future task does not', async ({ page }) => {
+	test('a task past its deadline says how long it is overdue; a future task does not', async ({
+		page,
+	}) => {
 		await openRun(page)
-		await expect(row(page, 'tl-overdue')).toContainText(/Overdue by 5 days|5 dagen te laat/)
+		await expect(row(page, 'tl-overdue')).toContainText(
+			/Overdue by 5 days|5 dagen te laat/,
+		)
 		await expect(row(page, 'tl-future')).toBeVisible()
 		await expect(row(page, 'tl-future')).not.toContainText(/Overdue|te laat/)
-		await expect(row(page, 'tl-future')).toContainText(/Due in 4 days|Over 4 dagen/)
+		await expect(row(page, 'tl-future')).toContainText(
+			/Due in 4 days|Over 4 dagen/,
+		)
 	})
 
 	// @e2e task-management::task-due-today-indicator
-	test('an open task due today reads Due today and is not called overdue', async ({ page }) => {
+	test('an open task due today reads Due today and is not called overdue', async ({
+		page,
+	}) => {
 		await openRun(page)
 		const today = row(page, 'tl-today')
 		await expect(today).toContainText(/Due today|Vandaag/)
@@ -116,10 +126,14 @@ test.describe('Task due labels and the State filter on the Tasks index', () => {
 	})
 
 	// @e2e task-management::filter-tasks-by-status
-	test('filtering by State keeps the tasks in that state and drops the others', async ({ page }) => {
+	test('filtering by State keeps the tasks in that state and drops the others', async ({
+		page,
+	}) => {
 		await openRun(page)
 		await page
-			.getByRole('button', { name: /^(Filter|Filters|Open sidebar|Zijbalk)\b/ })
+			.getByRole('button', {
+				name: /^(Filter|Filters|Open sidebar|Zijbalk)\b/,
+			})
 			.first()
 			.click()
 		const sidebar = page.locator('.app-sidebar')
@@ -131,8 +145,13 @@ test.describe('Task due labels and the State filter on the Tasks index', () => {
 		await expect(row(page, 'tl-future')).toBeVisible()
 
 		// The State field is a checkbox group; tick In progress.
-		await sidebar.getByText(/^(State|Staat)$/).first().scrollIntoViewIfNeeded()
-		await sidebar.getByRole('checkbox', { name: /^(In progress|Bezig|In behandeling)$/ }).check({ force: true })
+		await sidebar
+			.getByText(/^(State|Staat)$/)
+			.first()
+			.scrollIntoViewIfNeeded()
+		await sidebar
+			.getByRole('checkbox', { name: /^(In progress|Bezig|In behandeling)$/ })
+			.check({ force: true })
 
 		await expect(row(page, 'tl-overdue')).toBeVisible({ timeout: 20_000 })
 		await expect(row(page, 'tl-today')).toBeVisible()

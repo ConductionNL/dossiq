@@ -133,7 +133,11 @@ describe('N-3: field labels and the term tile read Dutch', () => {
 			daysLabel: { one: '{count} day', other: '{count} days' },
 			caption: 'Beslissen uiterlijk {date}',
 			startField: 'startDate',
-			action: { type: 'open-modal', target: 'CaseLifecycleMenuDialog', props: { act: 'suspend' } },
+			action: {
+				type: 'open-modal',
+				target: 'CaseLifecycleMenuDialog',
+				props: { act: 'suspend' },
+			},
 		})
 	})
 })
@@ -147,7 +151,10 @@ describe('N-6: the case page names every tab once', () => {
 			).content.tabs
 			const sidebar = config.sidebar.tabs
 			const ids = [
-				...strip.map((tab) => `strip:${Array.isArray(tab.widgetIds) ? tab.widgetIds[0] : tab.widgetId}`),
+				...strip.map(
+					(tab) =>
+						`strip:${Array.isArray(tab.widgetIds) ? tab.widgetIds[0] : tab.widgetId}`,
+				),
 				...sidebar.map((tab) => `sidebar:${tab.id}`),
 			]
 			expect(new Set(ids).size).toBe(ids.length)

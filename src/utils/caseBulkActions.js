@@ -104,7 +104,9 @@ export async function reassignSelection({ selectedIds }) {
  */
 export function noticeOfJob(job) {
 	const notice = job?.notice ?? job?.outcome?.notice
-	return notice && typeof notice === 'object' && !Array.isArray(notice) ? notice : null
+	return notice && typeof notice === 'object' && !Array.isArray(notice)
+		? notice
+		: null
 }
 
 /**

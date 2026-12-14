@@ -68,7 +68,11 @@ test.describe('Every statutory term lands on a working day', () => {
 		// The notice registered through the app's own endpoint, and the penalty
 		// calculation it starts, are tracked by id in the test; swept first,
 		// before the term and case they name.
-		await cleanupRunObjects(api, token, ['penaltyPaymentCalculation', 'noticeOfDefault', ...FIXTURE_SCHEMAS])
+		await cleanupRunObjects(api, token, [
+			'penaltyPaymentCalculation',
+			'noticeOfDefault',
+			...FIXTURE_SCHEMAS,
+		])
 		await api.dispose()
 	})
 
@@ -227,8 +231,18 @@ test.describe('Every statutory term lands on a working day', () => {
 		// Created by the app, not by a fixture helper: without these two lines
 		// the notice outlived its case, and /termijn-dashboard then listed a
 		// notice with no case (found by a live sweep, 8 Dec 2026).
-		trackCreatedObject('noticeOfDefault', String(registered.body?.id ?? registered.body?.uuid ?? ''))
-		trackCreatedObject('penaltyPaymentCalculation', String(registered.body?.penaltyPaymentCalculation?.id ?? registered.body?.penaltyPaymentCalculation?.uuid ?? ''))
+		trackCreatedObject(
+			'noticeOfDefault',
+			String(registered.body?.id ?? registered.body?.uuid ?? ''),
+		)
+		trackCreatedObject(
+			'penaltyPaymentCalculation',
+			String(
+				registered.body?.penaltyPaymentCalculation?.id
+					?? registered.body?.penaltyPaymentCalculation?.uuid
+					?? '',
+			),
+		)
 		expect(
 			registered.body?.gevalideerd,
 			'the notice must be valid, or no calculation is created and the date below would be undefined',

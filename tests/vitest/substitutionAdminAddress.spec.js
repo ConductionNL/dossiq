@@ -13,7 +13,10 @@
 import fs from 'fs'
 import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { routesFromManifest, substitutionAdminUrl } from '../../src/utils/manifestRoutes.js'
+import {
+	routesFromManifest,
+	substitutionAdminUrl,
+} from '../../src/utils/manifestRoutes.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -28,22 +31,31 @@ describe('substitution admin in one place', () => {
 		const assign = vi.fn()
 		vi.stubGlobal('location', { ...window.location, assign })
 		const { createMemoryHistory, createRouter } = await import('vue-router')
-		const router = createRouter({ history: createMemoryHistory(), routes: routesFromManifest(manifest, {}) })
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: routesFromManifest(manifest, {}),
+		})
 		await router.push('/substitution-admin')
 		expect(assign).toHaveBeenCalledWith(substitutionAdminUrl())
-		expect(substitutionAdminUrl()).toMatch(/\/settings\/admin\/dossiq\?tab=substitution$/)
+		expect(substitutionAdminUrl()).toMatch(
+			/\/settings\/admin\/dossiq\?tab=substitution$/,
+		)
 		vi.unstubAllGlobals()
 	})
 
 	it('has no page or menu entry of its own any more', () => {
-		expect(manifest.pages.some((page) => page.route === '/substitution-admin')).toBe(false)
+		expect(
+			manifest.pages.some((page) => page.route === '/substitution-admin'),
+		).toBe(false)
 		expect(JSON.stringify(manifest.menu)).not.toContain('SubstitutionAdmin')
 		expect(read('src', 'registry.js')).not.toContain('SubstitutionAdminView')
 	})
 
 	it('keeps the admin settings tab that the address opens', () => {
 		const adminRoot = read('src', 'views', 'settings', 'AdminRoot.vue')
-		expect(adminRoot).toContain("{ id: 'substitution', label: this.t('dossiq', 'Substitution') }")
+		expect(adminRoot).toContain(
+			"{ id: 'substitution', label: this.t('dossiq', 'Substitution') }",
+		)
 		expect(adminRoot).toContain('<SubstitutionAdmin />')
 	})
 })

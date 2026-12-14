@@ -83,8 +83,12 @@ describe('a case opens as its own page', () => {
 		// of an object list whose rows open one detail page, unless that column
 		// draws itself with a widget or a formatter. A sub-cases list that
 		// routed per row, or led with a badge, would silently lose its card.
-		const related = (page('CaseDetail').config.widgets || []).find((w) => w.id === 'case-related-panel')
-		const subCases = related.content.sections.find((s) => s.widget && s.widget.id === 'case-sub-cases').widget
+		const related = (page('CaseDetail').config.widgets || []).find(
+			(w) => w.id === 'case-related-panel',
+		)
+		const subCases = related.content.sections.find(
+			(s) => s.widget && s.widget.id === 'case-sub-cases',
+		).widget
 		expect(subCases.type).toBe('object-list')
 		expect(subCases.content.rowRoute).toBe('CaseDetail')
 		expect(subCases.content.rowRouteField).toBeUndefined()

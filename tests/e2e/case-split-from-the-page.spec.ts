@@ -42,7 +42,9 @@ let api: APIRequestContext
 let token: string
 let caseId = ''
 const documentIds: string[] = []
-const names = ['Foto boom', 'Foto stoep', 'Brief bewoner', 'Kaart'].map((name) => `${RUN_PREFIX} ${name}`)
+const names = ['Foto boom', 'Foto stoep', 'Brief bewoner', 'Kaart'].map(
+	(name) => `${RUN_PREFIX} ${name}`,
+)
 const partyIds: string[] = []
 
 /**
@@ -87,7 +89,11 @@ async function tick(row: Locator): Promise<void> {
  * @param listed  Document titles the case must hold.
  * @param missing Document titles the case must no longer hold.
  */
-async function expectDocumentsListed(page: Page, listed: string[], missing: string[]): Promise<void> {
+async function expectDocumentsListed(
+	page: Page,
+	listed: string[],
+	missing: string[],
+): Promise<void> {
 	await clickHeaderAction(page, 'cn-action-case-split')
 	const documents = page.getByTestId('case-split-documents')
 	await expect(documents).toBeVisible(PAGE_LOAD)
@@ -111,14 +117,19 @@ async function expectDocumentsListed(page: Page, listed: string[], missing: stri
 async function expectRelated(page: Page, title: string): Promise<void> {
 	const widget = page.locator('.cn-related-objects-widget').first()
 	await expect(widget.getByRole('tab').first()).toBeVisible(PAGE_LOAD)
-	const row = widget.locator('.cn-related-objects-widget__row').filter({ hasText: title })
+	const row = widget
+		.locator('.cn-related-objects-widget__row')
+		.filter({ hasText: title })
 	for (const tab of await widget.getByRole('tab').all()) {
 		await tab.click()
 		if (await row.isVisible()) {
 			return
 		}
 	}
-	await expect(row, `no relation group on the Related tab names ${title}`).toBeVisible()
+	await expect(
+		row,
+		`no relation group on the Related tab names ${title}`,
+	).toBeVisible()
 }
 
 test.describe('splitting a case from the case page', () => {
@@ -129,7 +140,10 @@ test.describe('splitting a case from the case page', () => {
 		token = await getRequestToken(api)
 		const caseTypeId = (await ensureCaseType(api, token)).id
 		caseId = objectId(
-			await seedCase(api, token, { title: ORIGINAL_TITLE, caseType: caseTypeId }),
+			await seedCase(api, token, {
+				title: ORIGINAL_TITLE,
+				caseType: caseTypeId,
+			}),
 		)
 
 		for (const name of names) {
@@ -143,7 +157,10 @@ test.describe('splitting a case from the case page', () => {
 		}
 
 		const roleType = (await listObjects(api, 'roleType'))[0]
-		expect(roleType, 'the instance must declare at least one role type').toBeTruthy()
+		expect(
+			roleType,
+			'the instance must declare at least one role type',
+		).toBeTruthy()
 		for (const name of ['Melder', 'Buurman']) {
 			const role = await createObject(api, token, 'role', {
 				name: `${RUN_PREFIX} ${name}`,
@@ -156,7 +173,12 @@ test.describe('splitting a case from the case page', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, ['caseDocument', 'role', 'informatieobject', 'case'])
+		await cleanupRunObjects(api, token, [
+			'caseDocument',
+			'role',
+			'informatieobject',
+			'case',
+		])
 		await api.dispose()
 	})
 
@@ -170,11 +192,15 @@ test.describe('splitting a case from the case page', () => {
 
 		const dialog = page.getByTestId('case-split-dialog')
 		await expect(dialog).toBeVisible(PAGE_LOAD)
-		await expect(dialog.getByTestId('case-split-documents')).toBeVisible(PAGE_LOAD)
+		await expect(dialog.getByTestId('case-split-documents')).toBeVisible(
+			PAGE_LOAD,
+		)
 		// Nothing is ticked for the handler.
 		await expect(dialog.getByTestId('case-split-confirm')).toBeDisabled()
 
-		await dialog.getByRole('textbox', { name: 'What the new case is called' }).fill(NEW_TITLE)
+		await dialog
+			.getByRole('textbox', { name: 'What the new case is called' })
+			.fill(NEW_TITLE)
 		const [moving, staying] = [documentIds.slice(0, 2), documentIds.slice(2)]
 		for (const id of moving) {
 			await tick(dialog.getByTestId(`case-split-document-${id}`))
@@ -182,7 +208,9 @@ test.describe('splitting a case from the case page', () => {
 		await tick(dialog.getByTestId(`case-split-party-${partyIds[0]}`))
 
 		const answered = page.waitForResponse(
-			(res) => res.url().includes(`/api/case/${caseId}/split`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/case/${caseId}/split`)
+				&& res.request().method() === 'POST',
 		)
 		await dialog.getByTestId('case-split-confirm').click()
 		const response = await answered
@@ -191,7 +219,9 @@ test.describe('splitting a case from the case page', () => {
 
 		const original = await showObject(api, 'case', caseId)
 		const newId = String(original.splitInto ?? '')
-		expect(newId, 'the original names the case the material went to').not.toBe('')
+		expect(newId, 'the original names the case the material went to').not.toBe(
+			'',
+		)
 		trackCreatedObject('case', newId)
 
 		// The new case holds the two ticked documents and the one ticked party.
@@ -211,17 +241,21 @@ test.describe('splitting a case from the case page', () => {
 		// lists on each half only the documents that half now holds.
 		await page.goto(`${APP_URL}cases/${newId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: NEW_TITLE }).first()).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByRole('heading', { name: NEW_TITLE }).first(),
+		).toBeVisible(PAGE_LOAD)
 		await expectDocumentsListed(page, [names[0], names[1]], [names[2], names[3]])
 
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: ORIGINAL_TITLE }).first()).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByRole('heading', { name: ORIGINAL_TITLE }).first(),
+		).toBeVisible(PAGE_LOAD)
 		await expectDocumentsListed(page, [names[2], names[3]], [names[0], names[1]])
 	})
 
 	// @e2e case-management::both-cases-name-each-other
-	test('after a split, each half\'s Related tab names the other, and the original says it was split', async ({
+	test("after a split, each half's Related tab names the other, and the original says it was split", async ({
 		page,
 	}) => {
 		// GIVEN a case split in two (through the dialog, one document moving).
@@ -229,12 +263,18 @@ test.describe('splitting a case from the case page', () => {
 		await dismissSupportDialog(page)
 		await clickHeaderAction(page, 'cn-action-case-split')
 		const dialog = page.getByTestId('case-split-dialog')
-		await expect(dialog.getByTestId('case-split-documents')).toBeVisible(PAGE_LOAD)
-		await dialog.getByRole('textbox', { name: 'What the new case is called' }).fill(SECOND_TITLE)
+		await expect(dialog.getByTestId('case-split-documents')).toBeVisible(
+			PAGE_LOAD,
+		)
+		await dialog
+			.getByRole('textbox', { name: 'What the new case is called' })
+			.fill(SECOND_TITLE)
 		const remaining = await documentsOn(caseId)
 		await tick(dialog.getByTestId(`case-split-document-${remaining[0]}`))
 		const answered = page.waitForResponse(
-			(res) => res.url().includes(`/api/case/${caseId}/split`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/case/${caseId}/split`)
+				&& res.request().method() === 'POST',
 		)
 		await dialog.getByTestId('case-split-confirm').click()
 		expect((await answered).ok()).toBeTruthy()
@@ -248,9 +288,13 @@ test.describe('splitting a case from the case page', () => {
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await openCaseTab(page, /^Related/)
-		await expect(page.getByText('Part of this case moved.')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByText('Part of this case moved.')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await expect(page.getByText(/Split off to .*1 documents/)).toBeVisible()
-		await expect(page.getByText('This case was split off another case.')).toHaveCount(0)
+		await expect(
+			page.getByText('This case was split off another case.'),
+		).toHaveCount(0)
 		await expectRelated(page, SECOND_TITLE)
 
 		// WHEN the new case is opened, THEN its Related tab says it was split
@@ -258,13 +302,18 @@ test.describe('splitting a case from the case page', () => {
 		await page.goto(`${APP_URL}cases/${newId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await openCaseTab(page, /^Related/)
-		await expect(page.getByText('This case was split off another case.')).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByText('This case was split off another case.'),
+		).toBeVisible(PAGE_LOAD)
 		await expect(page.getByText('Part of this case moved.')).toHaveCount(0)
 		await expectRelated(page, ORIGINAL_TITLE)
 
 		// The banner leads back to the original.
-		await page.getByRole('button', { name: 'Open the original case' })
-			.or(page.getByRole('link', { name: 'Open the original case' })).first().click()
+		await page
+			.getByRole('button', { name: 'Open the original case' })
+			.or(page.getByRole('link', { name: 'Open the original case' }))
+			.first()
+			.click()
 		await expect(page).toHaveURL(new RegExp(`/cases/${caseId}`), PAGE_LOAD)
 	})
 })

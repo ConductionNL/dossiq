@@ -62,14 +62,22 @@ async function taskCard(page: Page, title: string): Promise<Locator> {
 	// before that opens nothing: try again until the item shows.
 	await expect(async () => {
 		const inStrip = page.getByRole('tablist').getByRole('tab', { name: phases })
-		if (await inStrip.first().isVisible().catch(() => false)) {
+		if (
+			await inStrip
+				.first()
+				.isVisible()
+				.catch(() => false)
+		) {
 			await inStrip.first().click()
 			return
 		}
 		const item = page.getByRole('menuitem', { name: phases })
 		if (!(await item.isVisible().catch(() => false))) {
 			await page.keyboard.press('Escape')
-			await page.getByRole('tablist').getByRole('tab', { name: /^(More|Meer)$/ }).click()
+			await page
+				.getByRole('tablist')
+				.getByRole('tab', { name: /^(More|Meer)$/ })
+				.click()
 		}
 		await item.click({ timeout: 5_000 })
 	}).toPass({ timeout: 60_000 })
@@ -77,9 +85,13 @@ async function taskCard(page: Page, title: string): Promise<Locator> {
 		has: page.getByTestId('cn-grouped-cards-group'),
 	})
 	const card = board.getByTestId('cn-grouped-cards-item').filter({
-		has: page.locator('.cn-grouped-cards__item-title', { hasText: new RegExp(`^${title}$`) }),
+		has: page.locator('.cn-grouped-cards__item-title', {
+			hasText: new RegExp(`^${title}$`),
+		}),
 	})
-	await expect(card, `the Phases and tasks card lists "${title}"`).toHaveCount(1, { timeout: 30_000 })
+	await expect(card, `the Phases and tasks card lists "${title}"`).toHaveCount(1, {
+		timeout: 30_000,
+	})
 	return card
 }
 
@@ -88,37 +100,52 @@ test.describe('A task card names its role and term, or says what the task is', (
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		// The board draws the Phases and tasks tab in the simple profile
 		// (src/menu-layout.simple.json CaseTypeDetail); ci-seed.sh stores full.
 		profileBefore = await pinMenuStructure(api, token, 'simple')
 
-		ids.caseType = objectId(await createObject(api, token, 'caseType', {
-			title: TITLE,
-			identifier: `${RUN_PREFIX.toLowerCase()}-task-cards`,
-			description: 'Throwaway caseType for case-type-task-card-role-and-term.',
-			isDraft: false,
-		}))
-		const status = async (name: string, order: number, isFinal = false): Promise<string> => objectId(
-			await createObject(api, token, 'statusType', {
-				name: `${RUN_PREFIX} ${name}`,
-				caseType: ids.caseType,
-				order,
-				isFinal,
+		ids.caseType = objectId(
+			await createObject(api, token, 'caseType', {
+				title: TITLE,
+				identifier: `${RUN_PREFIX.toLowerCase()}-task-cards`,
+				description:
+					'Throwaway caseType for case-type-task-card-role-and-term.',
+				isDraft: false,
 			}),
 		)
+		const status = async (
+			name: string,
+			order: number,
+			isFinal = false,
+		): Promise<string> =>
+			objectId(
+				await createObject(api, token, 'statusType', {
+					name: `${RUN_PREFIX} ${name}`,
+					caseType: ids.caseType,
+					order,
+					isFinal,
+				}),
+			)
 		ids.intake = await status('Ontvangen', 1)
 		ids.progress = await status('In behandeling', 2)
 		ids.closed = await status('Afgehandeld', 3, true)
-		await updateObject(api, token, 'caseType', ids.caseType, { initialStatus: ids.intake })
+		await updateObject(api, token, 'caseType', ids.caseType, {
+			initialStatus: ids.intake,
+		})
 
-		ids.role = objectId(await createObject(api, token, 'roleType', {
-			name: ROLE,
-			caseType: ids.caseType,
-			genericRole: 'handler',
-		}))
+		ids.role = objectId(
+			await createObject(api, token, 'roleType', {
+				name: ROLE,
+				caseType: ids.caseType,
+				genericRole: 'handler',
+			}),
+		)
 
 		await createObject(api, token, 'workflowTemplate', {
 			title: `${RUN_PREFIX} Taakkaarten flow`,
@@ -145,8 +172,20 @@ test.describe('A task card names its role and term, or says what the task is', (
 				},
 			]),
 			transitions: JSON.stringify([
-				{ id: 't1', label: 'In behandeling nemen', fromStatus: ids.intake, toStatus: ids.progress, guards: [] },
-				{ id: 't2', label: 'Afhandelen', fromStatus: ids.progress, toStatus: ids.closed, guards: [] },
+				{
+					id: 't1',
+					label: 'In behandeling nemen',
+					fromStatus: ids.intake,
+					toStatus: ids.progress,
+					guards: [],
+				},
+				{
+					id: 't2',
+					label: 'Afhandelen',
+					fromStatus: ids.progress,
+					toStatus: ids.closed,
+					guards: [],
+				},
 			]),
 		})
 	})
@@ -158,16 +197,22 @@ test.describe('A task card names its role and term, or says what the task is', (
 	})
 
 	// @e2e case-types::a-task-with-a-term
-	test('a task routed to a role with a term reads "Intaker · 5 working days"', async ({ page }) => {
+	test('a task routed to a role with a term reads "Intaker · 5 working days"', async ({
+		page,
+	}) => {
 		const card = await taskCard(page, TASK_WITH_TERM)
 		const meta = card.locator('.cn-grouped-cards__item-meta')
-		await expect(meta).toHaveText(new RegExp(`^${ROLE} · 5 (working days|werkdagen)$`))
+		await expect(meta).toHaveText(
+			new RegExp(`^${ROLE} · 5 (working days|werkdagen)$`),
+		)
 		// The role stands in for the group: no Nextcloud group id, no description.
 		await expect(meta).not.toContainText(DESCRIPTION)
 	})
 
 	// @e2e case-types::a-task-without-a-term
-	test('a task with no role and no term reads its description, not "0 working days"', async ({ page }) => {
+	test('a task with no role and no term reads its description, not "0 working days"', async ({
+		page,
+	}) => {
 		const card = await taskCard(page, TASK_WITHOUT_TERM)
 		const meta = card.locator('.cn-grouped-cards__item-meta')
 		await expect(meta).toHaveText(DESCRIPTION)

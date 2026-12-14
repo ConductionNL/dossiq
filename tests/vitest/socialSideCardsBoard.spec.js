@@ -12,30 +12,61 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const layout = readJson('src', 'menu-layout.simple.json')
 const caseDetail = layout.pages.find((page) => page.id === 'CaseDetail').config
-const card = (id) => caseDetail.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)
+function card(id) {
+	return caseDetail.sideColumn.find(
+		(entry) => typeof entry === 'object' && entry.id === id,
+	)
+}
 const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('DqSocialDomain side column', () => {
 	it('lists notice, Consent, Who, then Status for Melding Jeugdwet', () => {
-		const caseType = readJson('lib', 'Settings', 'packages', 'jeugdwet', 'case-type.json').caseType
-		expect(caseType.sideCards).toEqual(['side-special-data-health', 'side-social-consent', 'side-social-people', 'side-social-history', 'case-banner-stack'])
+		const caseType = readJson(
+			'lib',
+			'Settings',
+			'packages',
+			'jeugdwet',
+			'case-type.json',
+		).caseType
+		expect(caseType.sideCards).toEqual([
+			'side-special-data-health',
+			'side-social-consent',
+			'side-social-people',
+			'side-social-history',
+			'case-banner-stack',
+		])
 	})
 
 	it('draws the newest consent as label-left facts', () => {
 		const consent = card('side-social-consent')
 		expect(consent.type).toBe('facts')
-		expect(consent.content.source).toMatchObject({ schema: 'toestemming', filter: { caseId: '@objectId' }, sort: { field: 'grantedDate', dir: 'desc' } })
-		expect(consent.content.fields.map((field) => field.label)).toEqual(['Purpose', 'Given by', 'Recorded', 'Valid until'])
-		expect(consent.content.fields.at(-1).emptyValue).toBe('Until it is withdrawn')
+		expect(consent.content.source).toMatchObject({
+			schema: 'toestemming',
+			filter: { caseId: '@objectId' },
+			sort: { field: 'grantedDate', dir: 'desc' },
+		})
+		expect(consent.content.fields.map((field) => field.label)).toEqual([
+			'Purpose',
+			'Given by',
+			'Recorded',
+			'Valid until',
+		])
+		expect(consent.content.fields.at(-1).emptyValue).toBe(
+			'Until it is withdrawn',
+		)
 		expect(nl['Given by']).toBe('Gegeven door')
 		expect(nl['Until it is withdrawn']).toBe('Tot intrekking')
 	})
 
 	it('withdraws the consent by ending it today, only while it can be withdrawn', () => {
-		const action = card('side-social-consent').content.actions.find((entry) => entry.id === 'consent-withdraw')
+		const action = card('side-social-consent').content.actions.find(
+			(entry) => entry.id === 'consent-withdraw',
+		)
 		expect(action).toMatchObject({
 			type: 'api-call',
 			method: 'PATCH',
@@ -53,17 +84,41 @@ describe('DqSocialDomain side column', () => {
 	it('ends with the case history, reads left out, saying for which purpose the case was opened', () => {
 		const history = card('side-social-history')
 		expect(history.type).toBe('audit-trail')
-		expect(history.visibleWhen).toEqual({ field: '@context.caseType.specialDataCategories', op: 'notEmpty' })
+		expect(history.visibleWhen).toEqual({
+			field: '@context.caseType.specialDataCategories',
+			op: 'notEmpty',
+		})
 		expect(history.content.excludeActions).toEqual(['read'])
-		expect(history.content.actionLabels['dossiq.case.access-purpose']).toBe('Case opened, purpose {changed.purpose}')
-		expect(Object.keys(history.content.valueLabels.purpose)).toEqual(['handling', 'advice', 'quality-check', 'legal-obligation', 'data-subject-request', 'other'])
-		expect(nl['Case opened, purpose {changed.purpose}']).toBe('Zaak ingezien, doel {changed.purpose}')
+		expect(history.content.actionLabels['dossiq.case.access-purpose']).toBe(
+			'Case opened, purpose {changed.purpose}',
+		)
+		expect(Object.keys(history.content.valueLabels.purpose)).toEqual([
+			'handling',
+			'advice',
+			'quality-check',
+			'legal-obligation',
+			'data-subject-request',
+			'other',
+		])
+		expect(nl['Case opened, purpose {changed.purpose}']).toBe(
+			'Zaak ingezien, doel {changed.purpose}',
+		)
 		expect(nl['Case history']).toBe('Historie')
 		// The case's reference under the trail, as DqCaseType's Historie (nextcloud-vue audit-trail footnote).
 		expect(history.content.footnote).toBe('Reference {identifier}')
 		// The consent's own trail joins the case's (nextcloud-vue relatedSources).
-		expect(history.content.relatedSources).toEqual([{ as: 'consent', register: 'dossiq', schema: 'toestemming', filter: { caseId: '@objectId' }, limit: 3 }])
-		expect(nl[history.content.actionLabels['consent.create']]).toBe('Toestemming vastgelegd')
+		expect(history.content.relatedSources).toEqual([
+			{
+				as: 'consent',
+				register: 'dossiq',
+				schema: 'toestemming',
+				filter: { caseId: '@objectId' },
+				limit: 3,
+			},
+		])
+		expect(nl[history.content.actionLabels['consent.create']]).toBe(
+			'Toestemming vastgelegd',
+		)
 		expect(nl['Reference {identifier}']).toBe('Kenmerk {identifier}')
 	})
 
@@ -71,16 +126,33 @@ describe('DqSocialDomain side column', () => {
 	it('shows what people did, leaving System jobs out, and names a viewed document', () => {
 		const history = card('side-social-history').content
 		expect(history.excludeActors).toEqual(['System'])
-		expect(history.actionLabels['file.downloaded']).toBe('Viewed {changed.data.fileName}')
-		expect(nl['Viewed {changed.data.fileName}']).toBe('Inzage {changed.data.fileName}')
+		expect(history.actionLabels['file.downloaded']).toBe(
+			'Viewed {changed.data.fileName}',
+		)
+		expect(nl['Viewed {changed.data.fileName}']).toBe(
+			'Inzage {changed.data.fileName}',
+		)
 	})
 
 	it('puts "Overleg plannen" above a Melding Jeugdwet case, filing the meeting on the case', () => {
-		const caseType = readJson('lib', 'Settings', 'packages', 'jeugdwet', 'case-type.json').caseType
+		const caseType = readJson(
+			'lib',
+			'Settings',
+			'packages',
+			'jeugdwet',
+			'case-type.json',
+		).caseType
 		expect(caseType.quickActions).toEqual(['plan-case-meeting'])
 		const page = layout.pages.find((entry) => entry.id === 'CaseDetail')
-		const action = page.configAppend.headerActions.find((entry) => entry.id === 'plan-case-meeting')
-		expect(action).toMatchObject({ type: 'open-form', schema: 'mdoOverleg', includeFields: ['consultationDate', 'consultationTime', 'agenda'], props: { caseIds: ['@objectId'] } })
+		const action = page.configAppend.headerActions.find(
+			(entry) => entry.id === 'plan-case-meeting',
+		)
+		expect(action).toMatchObject({
+			type: 'open-form',
+			schema: 'mdoOverleg',
+			includeFields: ['consultationDate', 'consultationTime', 'agenda'],
+			props: { caseIds: ['@objectId'] },
+		})
 		expect(JSON.stringify(action.visibleWhen)).toContain('Sociaal domein')
 		expect(nl['Plan a case meeting']).toBe('Overleg plannen')
 	})

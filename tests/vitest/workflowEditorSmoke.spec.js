@@ -398,7 +398,10 @@ describe('WorkflowEditor.vue — deletes a status node', () => {
 		expect(confirmMock).not.toHaveBeenCalled()
 		expect(objectStore.deleteObject).not.toHaveBeenCalled()
 		expect(wrapper.vm.validationErrors).toEqual([
-			{ type: 'error', message: 'At least one status must be marked as final' },
+			{
+				type: 'error',
+				message: 'At least one status must be marked as final',
+			},
 		])
 		vi.unstubAllGlobals()
 	})
@@ -418,7 +421,10 @@ describe('WorkflowEditor.vue — deletes a status node', () => {
 	})
 
 	it('keeps the node and says so when the delete fails', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => true))
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
 		const { wrapper, workflowStore } = await editorWith(NODES, {
 			deleteObject: vi.fn(() => Promise.resolve(false)),
 		})
@@ -435,7 +441,10 @@ describe('WorkflowEditor.vue — deletes a status node', () => {
 	})
 
 	it('drops a deleted node, clears its selection and marks the editor dirty', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => true))
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
 		const { wrapper, objectStore, workflowStore } = await editorWith(NODES)
 		wrapper.vm.selectedNode = 's2'
 

@@ -22,10 +22,25 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'inputLabel', 'label', 'options', 'reduce', 'clearable', 'disabled', 'canClose', 'name', 'type'],
+		props: [
+			'modelValue',
+			'inputLabel',
+			'label',
+			'options',
+			'reduce',
+			'clearable',
+			'disabled',
+			'canClose',
+			'name',
+			'type',
+		],
 		emits: ['update:modelValue', 'closing'],
 		render() {
-			return h('div', { class: name }, this.$slots.default?.() ?? this.$slots.actions?.() ?? [])
+			return h(
+				'div',
+				{ class: name },
+				this.$slots.default?.() ?? this.$slots.actions?.() ?? [],
+			)
 		},
 	})
 }
@@ -37,7 +52,8 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 }))
 
-const { default: BulkDocumentActionDialog } = await import('../../src/modals/BulkDocumentActionDialog.vue')
+const { default: BulkDocumentActionDialog } =
+	await import('../../src/modals/BulkDocumentActionDialog.vue')
 
 describe('BulkDocumentActionDialog count and close', () => {
 	it('counts the files ticked in the Files tab when no record ids are handed in', () => {

@@ -14,7 +14,12 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	ensureCaseType,
@@ -49,10 +54,13 @@ async function search(page: Page) {
 	const box = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
 	await box.fill(SEARCH)
 	await box.press('Enter')
-	await expect(page.getByRole('row', { name: new RegExp(CONTROL) })).toHaveCount(1, PAGE_LOAD)
+	await expect(page.getByRole('row', { name: new RegExp(CONTROL) })).toHaveCount(
+		1,
+		PAGE_LOAD,
+	)
 }
 
-test.describe('a draft is its author\'s alone', () => {
+test.describe("a draft is its author's alone", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
@@ -63,8 +71,18 @@ test.describe('a draft is its author\'s alone', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const caseTypeId = (await ensureCaseType(api, token)).id
-		await seedCase(api, token, { title: CONTROL, caseType: caseTypeId, assignee: COLLEAGUE })
-		draftId = objectId(await seedCase(api, token, { title: DRAFT, caseType: caseTypeId, assignee: COLLEAGUE }))
+		await seedCase(api, token, {
+			title: CONTROL,
+			caseType: caseTypeId,
+			assignee: COLLEAGUE,
+		})
+		draftId = objectId(
+			await seedCase(api, token, {
+				title: DRAFT,
+				caseType: caseTypeId,
+				assignee: COLLEAGUE,
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -73,30 +91,49 @@ test.describe('a draft is its author\'s alone', () => {
 	})
 
 	// @e2e case-management::a-draft-is-private-to-its-author
-	test('a colleague\'s search finds the case until its author makes it a draft', async ({
+	test("a colleague's search finds the case until its author makes it a draft", async ({
 		browser,
 		baseURL,
 	}) => {
 		const statePath = storageStatePath(COLLEAGUE)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: COLLEAGUE, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: COLLEAGUE,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const colleague = await context.newPage()
 
 		// Not a draft yet: the colleague's search finds it.
 		await search(colleague)
-		await expect(colleague.getByRole('row', { name: new RegExp(DRAFT) })).toHaveCount(1)
+		await expect(
+			colleague.getByRole('row', { name: new RegExp(DRAFT) }),
+		).toHaveCount(1)
 
 		// The author (the signed-in administrator) makes it a draft.
-		const drafted = await api.post(`/index.php/apps/dossiq/api/case/${draftId}/draft`, {
-			headers: { 'Content-Type': 'application/json', requesttoken: token, 'OCS-APIRequest': 'true' },
-			data: {},
-		})
+		const drafted = await api.post(
+			`/index.php/apps/dossiq/api/case/${draftId}/draft`,
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+				},
+				data: {},
+			},
+		)
 		expect(drafted.status(), await drafted.text()).toBe(200)
 		expect((await showObject(api, 'case', draftId)).isDraft).toBe(true)
 
 		// The same search no longer finds it; the control case is still there.
 		await search(colleague)
-		await expect(colleague.getByRole('row', { name: new RegExp(DRAFT) })).toHaveCount(0)
+		await expect(
+			colleague.getByRole('row', { name: new RegExp(DRAFT) }),
+		).toHaveCount(0)
 		await context.close()
 	})
 })

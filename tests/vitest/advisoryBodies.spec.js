@@ -35,10 +35,12 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/l10n', () => {
-	const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	const fill = (text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 	return {
 		translate: (app, text, vars) => fill(text, vars),
-		translatePlural: (app, one, many, count, vars) => fill(count === 1 ? one : many, vars),
+		translatePlural: (app, one, many, count, vars) =>
+			fill(count === 1 ? one : many, vars),
 	}
 })
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -46,19 +48,42 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		props: ['name', 'error', 'loading', 'primaryDisabled'],
 		emits: ['primary', 'close', 'closing'],
-		setup: (props, { slots, emit }) => () => h('div', { class: 'stub-dialog' }, [
-			h('h2', props.name),
-			props.error ? h('p', { class: 'stub-dialog-error' }, props.error) : null,
-			slots.default?.(),
-			h('button', { class: 'stub-dialog-primary', disabled: props.primaryDisabled, onClick: () => emit('primary') }, 'Save'),
-		]),
+		setup:
+			(props, { slots, emit }) =>
+			() =>
+				h('div', { class: 'stub-dialog' }, [
+					h('h2', props.name),
+					props.error
+						? h('p', { class: 'stub-dialog-error' }, props.error)
+						: null,
+					slots.default?.(),
+					h(
+						'button',
+						{
+							class: 'stub-dialog-primary',
+							disabled: props.primaryDisabled,
+							onClick: () => emit('primary'),
+						},
+						'Save',
+					),
+				]),
 	},
 }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({
 	default: {
 		name: 'NcButton',
 		emits: ['click'],
-		setup: (props, { slots, emit, attrs }) => () => h('button', { 'data-testid': attrs['data-testid'], onClick: () => emit('click') }, slots.default?.()),
+		setup:
+			(props, { slots, emit, attrs }) =>
+			() =>
+				h(
+					'button',
+					{
+						'data-testid': attrs['data-testid'],
+						onClick: () => emit('click'),
+					},
+					slots.default?.(),
+				),
 	},
 }))
 vi.mock('@nextcloud/vue/components/NcTextField', () => ({
@@ -66,31 +91,83 @@ vi.mock('@nextcloud/vue/components/NcTextField', () => ({
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		setup: (props, { emit, attrs }) => () => h('input', {
-			'data-testid': attrs['data-testid'],
-			value: props.modelValue,
-			onInput: (e) => emit('update:modelValue', e.target.value),
-		}),
+		setup:
+			(props, { emit, attrs }) =>
+			() =>
+				h('input', {
+					'data-testid': attrs['data-testid'],
+					value: props.modelValue,
+					onInput: (e) => emit('update:modelValue', e.target.value),
+				}),
 	},
 }))
 vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({
-	default: { name: 'NcCheckboxRadioSwitch', setup: (props, { slots }) => () => h('label', slots.default?.()) },
+	default: {
+		name: 'NcCheckboxRadioSwitch',
+		setup:
+			(props, { slots }) =>
+			() =>
+				h('label', slots.default?.()),
+	},
 }))
 vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
-	default: { name: 'NcLoadingIcon', render: () => h('span', { class: 'stub-loading' }) },
+	default: {
+		name: 'NcLoadingIcon',
+		render: () => h('span', { class: 'stub-loading' }),
+	},
 }))
 
-const { default: AdvisoryBodiesTable } = await import('../../src/views/settings/components/AdvisoryBodiesTable.vue')
+const { default: AdvisoryBodiesTable } =
+	await import('../../src/views/settings/components/AdvisoryBodiesTable.vue')
 
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+}
 
 const BODIES = [
-	{ id: 'w', name: 'Welstandscommissie', type: 'external', email: 'secretaris@welstand.example', specializations: ['welstand', 'monumenten'] },
-	{ id: 'b', name: 'Brandweer Zuiddrecht', type: 'internal', defaultGroup: 'dossiq-brandweer', email: 'brandweer@zuiddrecht.example', specializations: ['brandveiligheid', 'evenementen'] },
-	{ id: 'g', name: 'GGD Regio Utrecht', type: 'external', email: 'advies@ggdru.example', specializations: ['brandveiligheid', 'gezondheid'] },
-	{ id: 'm', name: 'Mobiliteit en verkeer', type: 'internal', defaultGroup: 'dossiq-mobiliteit', specializations: ['verkeer', 'parkeren'] },
-	{ id: 'v', name: 'Veiligheidsregio Midden', type: 'external', email: 'advies@vrmidden.example', specializations: ['brandveiligheid', 'crisisbeheersing'] },
-	{ id: 'a', name: 'Afdeling Brandpreventie Archief', type: 'internal', specializations: [], active: false },
+	{
+		id: 'w',
+		name: 'Welstandscommissie',
+		type: 'external',
+		email: 'secretaris@welstand.example',
+		specializations: ['welstand', 'monumenten'],
+	},
+	{
+		id: 'b',
+		name: 'Brandweer Zuiddrecht',
+		type: 'internal',
+		defaultGroup: 'dossiq-brandweer',
+		email: 'brandweer@zuiddrecht.example',
+		specializations: ['brandveiligheid', 'evenementen'],
+	},
+	{
+		id: 'g',
+		name: 'GGD Regio Utrecht',
+		type: 'external',
+		email: 'advies@ggdru.example',
+		specializations: ['brandveiligheid', 'gezondheid'],
+	},
+	{
+		id: 'm',
+		name: 'Mobiliteit en verkeer',
+		type: 'internal',
+		defaultGroup: 'dossiq-mobiliteit',
+		specializations: ['verkeer', 'parkeren'],
+	},
+	{
+		id: 'v',
+		name: 'Veiligheidsregio Midden',
+		type: 'external',
+		email: 'advies@vrmidden.example',
+		specializations: ['brandveiligheid', 'crisisbeheersing'],
+	},
+	{
+		id: 'a',
+		name: 'Afdeling Brandpreventie Archief',
+		type: 'internal',
+		specializations: [],
+		active: false,
+	},
 ]
 
 beforeEach(() => {
@@ -110,7 +187,9 @@ describe('the advisory bodies order', () => {
 	})
 
 	it('orders by name without a search', () => {
-		expect(orderAdvisoryBodies(BODIES, '').map((b) => b.name)[0]).toBe('Afdeling Brandpreventie Archief')
+		expect(orderAdvisoryBodies(BODIES, '').map((b) => b.name)[0]).toBe(
+			'Afdeling Brandpreventie Archief',
+		)
 		expect(specialisationMatches(BODIES, '')).toBe(0)
 	})
 })
@@ -118,23 +197,51 @@ describe('the advisory bodies order', () => {
 describe('a row and the form', () => {
 	it('says the kind in words and a dash for an empty cell', () => {
 		const row = advisoryBodyRow(t, BODIES[0])
-		expect(row).toMatchObject({ id: 'w', kind: 'External organisation', group: '—', specialisations: 'welstand, monumenten', active: true })
+		expect(row).toMatchObject({
+			id: 'w',
+			kind: 'External organisation',
+			group: '—',
+			specialisations: 'welstand, monumenten',
+			active: true,
+		})
 		expect(advisoryBodyRow(t, BODIES[1]).kind).toBe('Internal department')
 		expect(advisoryBodyRow(t, BODIES[5]).active).toBe(false)
 	})
 
 	it('saves the six fields, splits the specialisations and leaves an empty address out', () => {
 		const form = advisoryBodyForm(BODIES[3])
-		expect(form).toEqual({ name: 'Mobiliteit en verkeer', type: 'internal', defaultGroup: 'dossiq-mobiliteit', email: '', specializations: 'verkeer, parkeren', active: true })
+		expect(form).toEqual({
+			name: 'Mobiliteit en verkeer',
+			type: 'internal',
+			defaultGroup: 'dossiq-mobiliteit',
+			email: '',
+			specializations: 'verkeer, parkeren',
+			active: true,
+		})
 		form.specializations = 'verkeer, , parkeren ,fietsen'
-		expect(advisoryBodyPayload(form)).toEqual({ name: 'Mobiliteit en verkeer', type: 'internal', defaultGroup: 'dossiq-mobiliteit', specializations: ['verkeer', 'parkeren', 'fietsen'], active: true })
-		expect(advisoryBodyForm(null)).toMatchObject({ type: 'external', active: true })
+		expect(advisoryBodyPayload(form)).toEqual({
+			name: 'Mobiliteit en verkeer',
+			type: 'internal',
+			defaultGroup: 'dossiq-mobiliteit',
+			specializations: ['verkeer', 'parkeren', 'fietsen'],
+			active: true,
+		})
+		expect(advisoryBodyForm(null)).toMatchObject({
+			type: 'external',
+			active: true,
+		})
 	})
 
 	it('refuses a body without a name, or with an address that is not one', () => {
-		expect(advisoryBodyProblem(t, { name: ' ' })).toBe('Give the advisory body a name.')
-		expect(advisoryBodyProblem(t, { name: 'GGD', email: 'ggd' })).toBe('The e-mail address is not an e-mail address.')
-		expect(advisoryBodyProblem(t, { name: 'GGD', email: 'advies@ggd.example' })).toBe('')
+		expect(advisoryBodyProblem(t, { name: ' ' })).toBe(
+			'Give the advisory body a name.',
+		)
+		expect(advisoryBodyProblem(t, { name: 'GGD', email: 'ggd' })).toBe(
+			'The e-mail address is not an e-mail address.',
+		)
+		expect(
+			advisoryBodyProblem(t, { name: 'GGD', email: 'advies@ggd.example' }),
+		).toBe('')
 	})
 })
 
@@ -144,9 +251,16 @@ describe('AdvisoryBodiesTable', () => {
 		const wrapper = mount(AdvisoryBodiesTable)
 		await flushPromises()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/advisoryBody', { params: { _limit: 500 } })
-		expect(wrapper.findAll('[data-testid="advisory-bodies-row"]')).toHaveLength(ADVISORY_BODIES_SHOWN)
-		expect(wrapper.find('[data-testid="advisory-bodies-footer"]').text()).toMatch(/^5 of 6\. /)
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/advisoryBody',
+			{ params: { _limit: 500 } },
+		)
+		expect(wrapper.findAll('[data-testid="advisory-bodies-row"]')).toHaveLength(
+			ADVISORY_BODIES_SHOWN,
+		)
+		expect(
+			wrapper.find('[data-testid="advisory-bodies-footer"]').text(),
+		).toMatch(/^5 of 6\. /)
 	})
 
 	it('brings the specialisation matches up on a search and says so', async () => {
@@ -154,10 +268,22 @@ describe('AdvisoryBodiesTable', () => {
 		const wrapper = mount(AdvisoryBodiesTable)
 		await flushPromises()
 
-		await wrapper.find('[data-testid="advisory-bodies-search"]').setValue('brand')
-		const names = wrapper.findAll('[data-testid="advisory-bodies-row"] td:first-child').map((td) => td.text())
-		expect(names.slice(0, 3)).toEqual(['Brandweer Zuiddrecht', 'GGD Regio Utrecht', 'Veiligheidsregio Midden'])
-		expect(wrapper.find('[data-testid="advisory-bodies-match-note"]').text()).toBe('On "brand" the 3 bodies with that specialisation are on top; all 6 stay to choose.')
+		await wrapper
+			.find('[data-testid="advisory-bodies-search"]')
+			.setValue('brand')
+		const names = wrapper
+			.findAll('[data-testid="advisory-bodies-row"] td:first-child')
+			.map((td) => td.text())
+		expect(names.slice(0, 3)).toEqual([
+			'Brandweer Zuiddrecht',
+			'GGD Regio Utrecht',
+			'Veiligheidsregio Midden',
+		])
+		expect(
+			wrapper.find('[data-testid="advisory-bodies-match-note"]').text(),
+		).toBe(
+			'On "brand" the 3 bodies with that specialisation are on top; all 6 stay to choose.',
+		)
 	})
 
 	it('adds a body as a new object and reads the list again', async () => {
@@ -165,34 +291,61 @@ describe('AdvisoryBodiesTable', () => {
 		mockPost.mockResolvedValue({ data: {} })
 		const wrapper = mount(AdvisoryBodiesTable)
 		await flushPromises()
-		expect(wrapper.find('[data-testid="advisory-bodies-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="advisory-bodies-empty"]').exists()).toBe(
+			true,
+		)
 
 		await wrapper.find('[data-testid="advisory-bodies-add"]').trigger('click')
-		expect(wrapper.find('.stub-dialog-primary').attributes('disabled')).toBeDefined()
-		await wrapper.find('[data-testid="advisory-body-name"]').setValue('Omgevingsdienst')
-		await wrapper.find('[data-testid="advisory-body-specialisations"]').setValue('milieu, bodem')
+		expect(
+			wrapper.find('.stub-dialog-primary').attributes('disabled'),
+		).toBeDefined()
+		await wrapper
+			.find('[data-testid="advisory-body-name"]')
+			.setValue('Omgevingsdienst')
+		await wrapper
+			.find('[data-testid="advisory-body-specialisations"]')
+			.setValue('milieu, bodem')
 		await wrapper.find('.stub-dialog-primary').trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/advisoryBody', {
-			name: 'Omgevingsdienst', type: 'external', specializations: ['milieu', 'bodem'], active: true,
-		})
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/advisoryBody',
+			{
+				name: 'Omgevingsdienst',
+				type: 'external',
+				specializations: ['milieu', 'bodem'],
+				active: true,
+			},
+		)
 		expect(mockGet).toHaveBeenCalledTimes(2)
 		expect(wrapper.find('.stub-dialog').exists()).toBe(false)
 	})
 
 	it('edits a body in place and keeps the form open with the reason when the save is refused', async () => {
 		mockGet.mockResolvedValue({ data: { results: [BODIES[1]] } })
-		mockPut.mockRejectedValueOnce({ response: { data: { message: 'Validation failed: email' } } })
+		mockPut.mockRejectedValueOnce({
+			response: { data: { message: 'Validation failed: email' } },
+		})
 		const wrapper = mount(AdvisoryBodiesTable)
 		await flushPromises()
 
 		await wrapper.find('[data-testid="advisory-bodies-edit"]').trigger('click')
-		expect(wrapper.find('[data-testid="advisory-body-name"]').element.value).toBe('Brandweer Zuiddrecht')
+		expect(
+			wrapper.find('[data-testid="advisory-body-name"]').element.value,
+		).toBe('Brandweer Zuiddrecht')
 		await wrapper.find('.stub-dialog-primary').trigger('click')
 		await flushPromises()
 
-		expect(mockPut).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/advisoryBody/b', expect.objectContaining({ name: 'Brandweer Zuiddrecht', type: 'internal', defaultGroup: 'dossiq-brandweer' }))
-		expect(wrapper.find('.stub-dialog-error').text()).toBe('Validation failed: email')
+		expect(mockPut).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/advisoryBody/b',
+			expect.objectContaining({
+				name: 'Brandweer Zuiddrecht',
+				type: 'internal',
+				defaultGroup: 'dossiq-brandweer',
+			}),
+		)
+		expect(wrapper.find('.stub-dialog-error').text()).toBe(
+			'Validation failed: email',
+		)
 	})
 })

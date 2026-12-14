@@ -157,7 +157,9 @@ test.describe('The Prerequisites block', () => {
 		request,
 	}) => {
 		const status = await (await request.get('/status.php')).json()
-		const major = String(status.versionstring ?? status.version ?? '').split('.')[0]
+		const major = String(status.versionstring ?? status.version ?? '').split(
+			'.',
+		)[0]
 		expect(major, 'status.php names a major version').toMatch(/^\d+$/)
 
 		await page.goto(PREREQUISITES, PAGE_LOAD)
@@ -172,13 +174,17 @@ test.describe('The Prerequisites block', () => {
 		expect(Number(major)).toBeLessThanOrEqual(max)
 
 		await expect(row).toContainText(new RegExp(`(runs|draait) ${major}(?!\\d)`))
-		await expect(row.locator('.prerequisites__mark')).toHaveText(/^\s*present\s*$/i)
+		await expect(row.locator('.prerequisites__mark')).toHaveText(
+			/^\s*present\s*$/i,
+		)
 	})
 
 	// @e2e admin-settings::a-present-mark
 	test('the word present is drawn in the success ink', async ({ page }) => {
 		await page.goto(PREREQUISITES, PAGE_LOAD)
-		const mark = page.getByTestId('prerequisite-php').locator('.prerequisites__mark')
+		const mark = page
+			.getByTestId('prerequisite-php')
+			.locator('.prerequisites__mark')
 		await expect(mark).toHaveText(/^\s*present\s*$/i, { timeout: 30_000 })
 
 		// The colour `--color-success-text` resolves to on this page, read off a

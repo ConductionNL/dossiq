@@ -19,7 +19,10 @@ const STATUSES = [
 describe('nextStepOf', () => {
 	it('numbers the next status by its order', () => {
 		expect(nextStepOf(STATUSES, 'st-2')).toEqual({ number: 3, name: 'Besluit' })
-		expect(nextStepOf(STATUSES, 'st-1')).toEqual({ number: 2, name: 'In behandeling' })
+		expect(nextStepOf(STATUSES, 'st-1')).toEqual({
+			number: 2,
+			name: 'In behandeling',
+		})
 	})
 
 	it('answers null on the last status, an unknown status or no statuses', () => {
@@ -29,7 +32,7 @@ describe('nextStepOf', () => {
 		expect(nextStepOf(STATUSES, '')).toBeNull()
 	})
 
-	it('reads a language-tagged status name in the reader\'s language, never as [object Object]', () => {
+	it("reads a language-tagged status name in the reader's language, never as [object Object]", () => {
 		const tagged = [
 			{ id: 'st-1', name: { nl: 'Ontvangen', en: 'Received' }, order: 1 },
 			{ id: 'st-2', name: { nl: 'Besluit', en: 'Decision' }, order: 2 },

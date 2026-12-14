@@ -28,7 +28,13 @@ import { deleteStep } from '../services/starterApi.js'
 export function deleteRefusalText(answer, name) {
 	const reason = String(answer?.reason ?? '')
 	if (reason === 'in_use') {
-		return t('dossiq', 'Not deleted: {name} is used by {caseType}. Take the step out there first.', { name, caseType: String(answer?.usedBy ?? '') }, undefined, { escape: false })
+		return t(
+			'dossiq',
+			'Not deleted: {name} is used by {caseType}. Take the step out there first.',
+			{ name, caseType: String(answer?.usedBy ?? '') },
+			undefined,
+			{ escape: false },
+		)
 	}
 	if (reason === 'not_found') {
 		return t('dossiq', 'This step no longer exists.')
@@ -44,13 +50,22 @@ export function deleteRefusalText(answer, name) {
  * @return {Promise<boolean>} True when deleted.
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  */
-export async function deleteReusableStep({ item }, confirmFn = (question) => window.confirm(question)) {
+export async function deleteReusableStep(
+	{ item },
+	confirmFn = (question) => window.confirm(question),
+) {
 	const id = String(item?.id ?? item?.['@self']?.id ?? '')
 	if (id === '') {
 		return false
 	}
 	const name = String(item?.name ?? '')
-	if (!confirmFn(t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, { escape: false }))) {
+	if (
+		!confirmFn(
+			t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, {
+				escape: false,
+			}),
+		)
+	) {
 		return false
 	}
 	try {

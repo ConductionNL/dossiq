@@ -198,7 +198,10 @@ export default {
 				{ value: 'email', label: t('dossiq', 'Email') },
 				{ value: 'balie', label: t('dossiq', 'Service desk') },
 				{ value: 'brief', label: t('dossiq', 'Letter') },
-				{ value: 'webformulier', label: portalName() || t('dossiq', 'Web form') },
+				{
+					value: 'webformulier',
+					label: portalName() || t('dossiq', 'Web form'),
+				},
 				{ value: 'chat', label: t('dossiq', 'Chat') },
 				{ value: 'social_media', label: t('dossiq', 'Social media') },
 			]

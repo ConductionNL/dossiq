@@ -29,13 +29,18 @@ function archiveDialogs(node, found = []) {
 }
 
 describe('the archive dialog summary', () => {
-	it.each(['menu-layout.simple.json', 'manifest.json'])('draws the result as a teal pill (%s)', (file) => {
-		const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src', file), 'utf8'))
-		const dialogs = archiveDialogs(layout)
-		expect(dialogs.length).toBeGreaterThan(0)
-		for (const dialog of dialogs) {
-			expect(dialog.summary.badge).toBe('{resultPublicLabel}')
-			expect(dialog.summary.badgeVariant).toBe('teal')
-		}
-	})
+	it.each(['menu-layout.simple.json', 'manifest.json'])(
+		'draws the result as a teal pill (%s)',
+		(file) => {
+			const layout = JSON.parse(
+				fs.readFileSync(path.resolve(__dirname, '../../src', file), 'utf8'),
+			)
+			const dialogs = archiveDialogs(layout)
+			expect(dialogs.length).toBeGreaterThan(0)
+			for (const dialog of dialogs) {
+				expect(dialog.summary.badge).toBe('{resultPublicLabel}')
+				expect(dialog.summary.badgeVariant).toBe('teal')
+			}
+		},
+	)
 })

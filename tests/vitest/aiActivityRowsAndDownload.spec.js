@@ -13,13 +13,19 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const list = simple.configAppend.widgets.find((widget) => widget.id === 'case-ai-activity')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const list = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-ai-activity',
+)
 const nl = read('l10n/source/nl.json').translations
 
 describe('the AI oversight card', () => {
 	it('reads the records about this case from hermiq', () => {
-		expect(list.content.endpointSource.url).toBe('/apps/hermiq/api/ai-oversight/subject')
+		expect(list.content.endpointSource.url).toBe(
+			'/apps/hermiq/api/ai-oversight/subject',
+		)
 		expect(list.content.endpointSource.params.subjectId).toBe('@objectId')
 	})
 
@@ -27,20 +33,32 @@ describe('the AI oversight card', () => {
 		expect(list.content.rowTitle).toBe('text')
 		expect(list.content.sortable).toBe(true)
 		expect(list.content.filterable).toBe(true)
-		expect(list.content.columns.find((column) => column.key === 'decidedBy').formatter).toBe('userName')
+		expect(
+			list.content.columns.find((column) => column.key === 'decidedBy')
+				.formatter,
+		).toBe('userName')
 	})
 
 	it('tones the outcome as the board does: used green, adapted blue, rejected red', () => {
 		const status = list.content.columns.find((column) => column.key === 'status')
-		expect(status.colorMap).toEqual({ approved: 'success', overridden: 'info', unused: 'default', denied: 'error' })
+		expect(status.colorMap).toEqual({
+			approved: 'success',
+			overridden: 'info',
+			unused: 'default',
+			denied: 'error',
+		})
 	})
 
 	it('writes the moment with its time and wraps the question and the model at the normal line height, as drawn (r35 rows 57px, live 63.6)', () => {
-		const moment = list.content.columns.find((column) => column.key === 'decidedAt')
+		const moment = list.content.columns.find(
+			(column) => column.key === 'decidedAt',
+		)
 		expect(moment.widget).toBe('date')
 		expect(moment.widgetProps).toEqual({ short: true, showTime: true })
 		for (const key of ['prompt', 'advisoryContext.model']) {
-			expect(list.content.columns.find((column) => column.key === key).cellClass).toBe('cn-cell--wrap cn-cell--leading-normal')
+			expect(
+				list.content.columns.find((column) => column.key === key).cellClass,
+			).toBe('cn-cell--wrap cn-cell--leading-normal')
 		}
 	})
 
@@ -56,6 +74,8 @@ describe('the AI oversight card', () => {
 			group: 'ai-oversight',
 		})
 		expect(nl[list.content.export.label]).toBe('Downloaden')
-		expect(nl[list.content.footnote]).toBe('Downloaden mag alleen wie de rol AI-toezicht heeft.')
+		expect(nl[list.content.footnote]).toBe(
+			'Downloaden mag alleen wie de rol AI-toezicht heeft.',
+		)
 	})
 })

@@ -14,21 +14,33 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const simple = fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+const simple = fs.readFileSync(
+	path.join(ROOT, 'src/menu-layout.simple.json'),
+	'utf8',
+)
 
-const settingsDetailPages = manifest.pages.filter((page) => page.type === 'detail' && String(page.route).startsWith('/settings'))
+const settingsDetailPages = manifest.pages.filter(
+	(page) => page.type === 'detail' && String(page.route).startsWith('/settings'),
+)
 
 describe('configuration detail pages', () => {
 	it('exist', () => {
-		expect(settingsDetailPages.map((page) => page.id)).toContain('CaseTypeDetail')
+		expect(settingsDetailPages.map((page) => page.id)).toContain(
+			'CaseTypeDetail',
+		)
 	})
 
-	it.each(settingsDetailPages.map((page) => [page.id, page]))('%s offers no Mark as unread', (_id, page) => {
-		expect(page.config.actionsMenu?.showMarkUnread).toBe(false)
-	})
+	it.each(settingsDetailPages.map((page) => [page.id, page]))(
+		'%s offers no Mark as unread',
+		(_id, page) => {
+			expect(page.config.actionsMenu?.showMarkUnread).toBe(false)
+		},
+	)
 
-	it('keeps it off in the simple profile\'s case type More menu', () => {
+	it("keeps it off in the simple profile's case type More menu", () => {
 		const at = simple.indexOf('"tabsLabel": "Case type parts"')
 		const menu = simple.slice(simple.lastIndexOf('"actionsMenu"', at), at)
 		expect(menu).toContain('"showMarkUnread": false')

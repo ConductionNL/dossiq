@@ -220,7 +220,11 @@ describe('CaseDetail: the timeline widget IS the transition surface', () => {
 		// (milestone-tracking 'StatusTimeline and milestone indicator coexist'),
 		// inside the banner stack, never by a KPI tile.
 		const withoutStrip = JSON.stringify(caseDetail()).replace(
-			JSON.stringify(widget('case-banner-stack').content.sections.find((s) => s.widget?.id === 'case-milestone-progress')),
+			JSON.stringify(
+				widget('case-banner-stack').content.sections.find(
+					(s) => s.widget?.id === 'case-milestone-progress',
+				),
+			),
 			'',
 		)
 		expect(withoutStrip).not.toContain('milestones/progress')
@@ -314,9 +318,7 @@ describe('CaseDetail: every icon it names is registered', () => {
 		// The stages card draws no title icon, as the boards draw none; the
 		// action button keeps its icon.
 		expect(widget('case-stages').icon).toBeUndefined()
-		const named = [
-			action('case-lifecycle-menu').icon,
-		]
+		const named = [action('case-lifecycle-menu').icon]
 		for (const name of named) {
 			expect(name, 'every new widget and action names an icon').toBeTruthy()
 			expect(

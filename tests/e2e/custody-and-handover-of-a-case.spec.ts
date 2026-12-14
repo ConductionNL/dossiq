@@ -230,7 +230,9 @@ test.describe('@spec REQ-CUS-02 asking the holder for a case', () => {
 			'The answer is on the case whichever way it went.',
 		).toContain('refused')
 
-		const custody = await (await api.get(caseApi(caseId, 'custody'), readHeaders())).json()
+		const custody = await (
+			await api.get(caseApi(caseId, 'custody'), readHeaders())
+		).json()
 		expect(
 			custody.holdings.length,
 			'A refusal writes no holding, because nothing moved.',

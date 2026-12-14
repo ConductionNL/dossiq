@@ -72,7 +72,12 @@ async function switchOffOptOutCheckWithoutIntegriq(): Promise<void> {
 	}
 	const read = await occRun(['config:app:get', 'dossiq', 'outbound_optout_check'])
 	optOutCheckBefore = read.code === 0 ? read.output.trim() : null
-	await occRun(['config:app:set', 'dossiq', 'outbound_optout_check', '--value=false'])
+	await occRun([
+		'config:app:set',
+		'dossiq',
+		'outbound_optout_check',
+		'--value=false',
+	])
 }
 
 /** Put the opt-out check's setting back as this file found it. */
@@ -83,7 +88,12 @@ async function restoreOptOutCheck(): Promise<void> {
 	if (optOutCheckBefore === null) {
 		await occRun(['config:app:delete', 'dossiq', 'outbound_optout_check'])
 	} else {
-		await occRun(['config:app:set', 'dossiq', 'outbound_optout_check', `--value=${optOutCheckBefore}`])
+		await occRun([
+			'config:app:set',
+			'dossiq',
+			'outbound_optout_check',
+			`--value=${optOutCheckBefore}`,
+		])
 	}
 }
 

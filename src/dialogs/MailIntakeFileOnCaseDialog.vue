@@ -159,10 +159,13 @@ export default {
 									'dossiq',
 									'You cannot read that case, so the message was not filed on it.',
 								)
-							: serverSentence(body, t(
-								'dossiq',
-								'The message was not filed. Check the case number.',
-							))
+							: serverSentence(
+									body,
+									t(
+										'dossiq',
+										'The message was not filed. Check the case number.',
+									),
+								)
 					return
 				}
 

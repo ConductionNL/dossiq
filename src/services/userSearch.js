@@ -28,15 +28,31 @@ export async function searchUsers(term) {
 		return []
 	}
 	try {
-		const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-			params: { search, itemType: 'file', perPage: 20, shareType: [SHARE_TYPE_USER], format: 'json' },
-		})
+		const { data } = await axios.get(
+			generateOcsUrl('apps/files_sharing/api/v1/sharees'),
+			{
+				params: {
+					search,
+					itemType: 'file',
+					perPage: 20,
+					shareType: [SHARE_TYPE_USER],
+					format: 'json',
+				},
+			},
+		)
 		const result = data?.ocs?.data ?? {}
 		const users = [...(result.exact?.users ?? []), ...(result.users ?? [])]
 
 		return users
-			.filter((entry) => entry?.value?.shareType === SHARE_TYPE_USER && entry.value.shareWith)
-			.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
+			.filter(
+				(entry) =>
+					entry?.value?.shareType === SHARE_TYPE_USER
+					&& entry.value.shareWith,
+			)
+			.map((entry) => ({
+				id: String(entry.value.shareWith),
+				label: String(entry.label || entry.value.shareWith),
+			}))
 	} catch {
 		return []
 	}
@@ -62,15 +78,31 @@ export async function searchGroups(term) {
 		return []
 	}
 	try {
-		const { data } = await axios.get(generateOcsUrl('apps/files_sharing/api/v1/sharees'), {
-			params: { search, itemType: 'file', perPage: 20, shareType: [SHARE_TYPE_GROUP], format: 'json' },
-		})
+		const { data } = await axios.get(
+			generateOcsUrl('apps/files_sharing/api/v1/sharees'),
+			{
+				params: {
+					search,
+					itemType: 'file',
+					perPage: 20,
+					shareType: [SHARE_TYPE_GROUP],
+					format: 'json',
+				},
+			},
+		)
 		const result = data?.ocs?.data ?? {}
 		const groups = [...(result.exact?.groups ?? []), ...(result.groups ?? [])]
 
 		return groups
-			.filter((entry) => entry?.value?.shareType === SHARE_TYPE_GROUP && entry.value.shareWith)
-			.map((entry) => ({ id: String(entry.value.shareWith), label: String(entry.label || entry.value.shareWith) }))
+			.filter(
+				(entry) =>
+					entry?.value?.shareType === SHARE_TYPE_GROUP
+					&& entry.value.shareWith,
+			)
+			.map((entry) => ({
+				id: String(entry.value.shareWith),
+				label: String(entry.label || entry.value.shareWith),
+			}))
 	} catch {
 		return []
 	}

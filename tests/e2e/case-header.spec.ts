@@ -360,8 +360,12 @@ test.describe('Case header — identity, trail and tab order', () => {
 		const trail = page.locator('.cn-detail-page__breadcrumbs')
 		await expect(trail).toBeVisible({ timeout: 30_000 })
 
-		await expect(trail.getByRole('link', { name: /^(All cases|Alle zaken)$/ })).toBeVisible()
-		await expect(trail.locator('[aria-current="page"]')).toHaveText(caseIdentifier)
+		await expect(
+			trail.getByRole('link', { name: /^(All cases|Alle zaken)$/ }),
+		).toBeVisible()
+		await expect(trail.locator('[aria-current="page"]')).toHaveText(
+			caseIdentifier,
+		)
 		await expect(trail).not.toContainText(caseTitle)
 	})
 
@@ -383,7 +387,9 @@ test.describe('Case header — identity, trail and tab order', () => {
 		// The other panels wait under the strip's own "More tabs" control
 		// beside the Actions menu (DqCaseMore; the manifest sets
 		// `overflowMenu: "separate"`), so the Actions menu holds only acts.
-		const more = strip.getByRole('button', { name: /^(More tabs|Meer tabbladen)$/ })
+		const more = strip.getByRole('button', {
+			name: /^(More tabs|Meer tabbladen)$/,
+		})
 		await expect(more).toBeVisible()
 		await more.click()
 		await expect(
@@ -414,23 +420,24 @@ test.describe('Case header — identity, trail and tab order', () => {
 			`the tab strip starts at y=${stripBox!.y}, below a 768px fold`,
 		).toBeLessThan(768)
 
-		const shown = await strip
-			.getByRole('tab')
-			.evaluateAll((tabs) =>
-				tabs
-					.filter((tab) => (tab as HTMLElement).dataset.testid !== 'cn-tabs-fit-more')
-					.map((tab) => {
-						const box = (tab as HTMLElement).getBoundingClientRect()
-						return {
-							label: (tab.textContent ?? '').trim(),
-							left: box.left,
-							right: box.right,
-							top: box.top,
-							width: box.width,
-							height: box.height,
-						}
-					}),
-			)
+		const shown = await strip.getByRole('tab').evaluateAll((tabs) =>
+			tabs
+				.filter(
+					(tab) =>
+						(tab as HTMLElement).dataset.testid !== 'cn-tabs-fit-more',
+				)
+				.map((tab) => {
+					const box = (tab as HTMLElement).getBoundingClientRect()
+					return {
+						label: (tab.textContent ?? '').trim(),
+						left: box.left,
+						right: box.right,
+						top: box.top,
+						width: box.width,
+						height: box.height,
+					}
+				}),
+		)
 		// A strip that rendered no tabs at all would otherwise pass every
 		// assertion below by having nothing to assert on.
 		expect(shown.length, 'the strip shows at least one tab').toBeGreaterThan(0)
@@ -461,13 +468,18 @@ test.describe('Case header — identity, trail and tab order', () => {
 		const more = strip.getByTestId('cn-tabs-fit-more')
 		await expect(more, 'tabs that do not fit sit under More').toBeVisible()
 		const moreBox = await more.boundingBox()
-		expect(moreBox!.x + moreBox!.width, 'More ends inside the viewport').toBeLessThanOrEqual(1024)
+		expect(
+			moreBox!.x + moreBox!.width,
+			'More ends inside the viewport',
+		).toBeLessThanOrEqual(1024)
 		await more.click()
 		const items = page.getByTestId('cn-tabs-fit-more-item')
 		await expect(items.first()).toBeVisible({ timeout: 10_000 })
 		// An item's count sits in its own span right after the label, so the
 		// text reads "Tasks0": drop the count before matching the label.
-		const folded = (await items.allTextContents()).map((label) => label.trim().replace(/\s*\d+$/, ''))
+		const folded = (await items.allTextContents()).map((label) =>
+			label.trim().replace(/\s*\d+$/, ''),
+		)
 		missing.forEach((tab) => {
 			expect(
 				folded.some((label) => tab.test(label)),

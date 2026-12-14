@@ -17,7 +17,12 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import { getRequestToken, RUN_PREFIX } from './helpers/fixtures.ts'
 
 const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
@@ -135,7 +140,9 @@ test.describe('The simple structure', () => {
 			.first()
 			.evaluate((list, myViews) => {
 				const out: string[] = []
-				for (const node of Array.from(list.querySelectorAll(`.app-navigation-entry__name, ${myViews}`))) {
+				for (const node of Array.from(
+					list.querySelectorAll(`.app-navigation-entry__name, ${myViews}`),
+				)) {
 					if (node.matches(myViews)) {
 						break
 					}
@@ -169,7 +176,11 @@ test.describe('The simple structure', () => {
 		await page.goto('/apps/dossiq/end-of-day')
 		await expect(page).toHaveURL(/\/end-of-day/)
 		await expect(
-			page.getByText(/Close out your day|Close the day|Sluit je dag af|Sluit de dag af/i).first(),
+			page
+				.getByText(
+					/Close out your day|Close the day|Sluit je dag af|Sluit de dag af/i,
+				)
+				.first(),
 		).toBeVisible({ timeout: 60_000 })
 	})
 
@@ -186,13 +197,23 @@ test.describe('The simple structure', () => {
 		 * @param target The page, signed in as the reader.
 		 * @return Every entry name, top to bottom.
 		 */
-		async function entriesWithAdvancedOpen(target: typeof page): Promise<string[]> {
+		async function entriesWithAdvancedOpen(
+			target: typeof page,
+		): Promise<string[]> {
 			await target.goto('/apps/dossiq/dashboard')
-			const nav = target.locator('#app-navigation-vue, .app-navigation').first()
+			const nav = target
+				.locator('#app-navigation-vue, .app-navigation')
+				.first()
 			const dashboard = nav.getByRole('link', { name: /^Dashboard$/ })
 			await expect(dashboard).toBeVisible({ timeout: 60_000 })
-			await expect(dashboard, 'the Dashboard entry is the current page').toHaveAttribute('aria-current', 'page')
-			await expect(nav.locator('[aria-current="page"]'), 'one current entry').toHaveCount(1)
+			await expect(
+				dashboard,
+				'the Dashboard entry is the current page',
+			).toHaveAttribute('aria-current', 'page')
+			await expect(
+				nav.locator('[aria-current="page"]'),
+				'one current entry',
+			).toHaveCount(1)
 
 			// Help and guidance, then Advanced, at the foot, below the main list.
 			const help = nav.getByRole('link', { name: /^Help and guidance$/ })
@@ -204,32 +225,62 @@ test.describe('The simple structure', () => {
 				help.boundingBox(),
 				advanced.boundingBox(),
 			])
-			expect(helpBox!.y, 'Help and guidance sits below the main list').toBeGreaterThan(mainBox!.y)
-			expect(advancedBox!.y, 'Advanced sits below Help and guidance').toBeGreaterThan(helpBox!.y)
+			expect(
+				helpBox!.y,
+				'Help and guidance sits below the main list',
+			).toBeGreaterThan(mainBox!.y)
+			expect(
+				advancedBox!.y,
+				'Advanced sits below Help and guidance',
+			).toBeGreaterThan(helpBox!.y)
 
 			await advanced.click()
-			await expect(nav.getByRole('link', { name: /^Personal settings$/ })).toBeVisible({ timeout: 30_000 })
-			return (await nav.locator('a').allInnerTexts()).map((text) => text.trim()).filter(Boolean)
+			await expect(
+				nav.getByRole('link', { name: /^Personal settings$/ }),
+			).toBeVisible({ timeout: 30_000 })
+			return (await nav.locator('a').allInnerTexts())
+				.map((text) => text.trim())
+				.filter(Boolean)
 		}
 
 		// The administrator: Advanced holds the settings and Admin settings.
 		const admin = await entriesWithAdvancedOpen(page)
 		for (const name of [...ADVANCED, 'Admin settings']) {
-			expect(admin, `Advanced holds ${name} for an administrator`).toContain(name)
+			expect(admin, `Advanced holds ${name} for an administrator`).toContain(
+				name,
+			)
 		}
-		expect(admin.filter((name) => /^(Decisions|Besluiten)$/i.test(name)), 'no Decisions entry').toEqual([])
+		expect(
+			admin.filter((name) => /^(Decisions|Besluiten)$/i.test(name)),
+			'no Decisions entry',
+		).toEqual([])
 
 		// A handler: the same foot, without Admin settings.
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', HANDLER, HANDLER_PASSWORD)
 		await provisioning.dispose()
 		const statePath = storageStatePath(HANDLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: HANDLER_PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: HANDLER_PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const handler = await entriesWithAdvancedOpen(await context.newPage())
-		expect(handler, 'Advanced holds Personal settings for a handler').toContain('Personal settings')
-		expect(handler, 'Admin settings is for an administrator only').not.toContain('Admin settings')
-		expect(handler.filter((name) => /^(Decisions|Besluiten)$/i.test(name)), 'no Decisions entry').toEqual([])
+		expect(handler, 'Advanced holds Personal settings for a handler').toContain(
+			'Personal settings',
+		)
+		expect(handler, 'Admin settings is for an administrator only').not.toContain(
+			'Admin settings',
+		)
+		expect(
+			handler.filter((name) => /^(Decisions|Besluiten)$/i.test(name)),
+			'no Decisions entry',
+		).toEqual([])
 		await context.close()
 	})
 })

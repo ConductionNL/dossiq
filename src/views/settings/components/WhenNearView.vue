@@ -52,12 +52,15 @@ export default {
 			this.near = true
 			return
 		}
-		this.observer = new Observer((entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) {
-				this.near = true
-				this.stop()
-			}
-		}, { rootMargin: `${this.margin} 0px` })
+		this.observer = new Observer(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					this.near = true
+					this.stop()
+				}
+			},
+			{ rootMargin: `${this.margin} 0px` },
+		)
 		this.observer.observe(this.$refs.anchor)
 	},
 

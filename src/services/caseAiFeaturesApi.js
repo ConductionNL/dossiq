@@ -231,7 +231,11 @@ export function whereItRuns(feature) {
  */
 export function groupView(answer) {
 	if (answer === null || answer === undefined) {
-		return { ...noGroupView(), state: 'unavailable', reason: t('dossiq', 'The report group could not be read.') }
+		return {
+			...noGroupView(),
+			state: 'unavailable',
+			reason: t('dossiq', 'The report group could not be read.'),
+		}
 	}
 	if (answer.declared !== true) {
 		return noGroupView()
@@ -249,7 +253,12 @@ export function groupView(answer) {
  * @return {{state: string, count: number, nearDuplicates: Array<object>, reason: string, gate: (string|null)}} The view.
  */
 function groupedView(group) {
-	return { ...noGroupView(), state: 'grouped', count: Number(group.count ?? 0), nearDuplicates: nearDuplicatesOf(group) }
+	return {
+		...noGroupView(),
+		state: 'grouped',
+		count: Number(group.count ?? 0),
+		nearDuplicates: nearDuplicatesOf(group),
+	}
 }
 
 /**
@@ -259,7 +268,11 @@ function groupedView(group) {
  * @return {boolean} True when the group is available and is an object.
  */
 function hasGroup(answer) {
-	return answer.available === true && answer.group !== null && typeof answer.group === 'object'
+	return (
+		answer.available === true
+		&& answer.group !== null
+		&& typeof answer.group === 'object'
+	)
 }
 
 /**

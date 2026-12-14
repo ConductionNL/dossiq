@@ -14,21 +14,45 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
-const options = manifest.pages.find((page) => page.id === 'Cases').config.sortSelectOptions
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
+const options = manifest.pages.find((page) => page.id === 'Cases').config
+	.sortSelectOptions
 
 describe('DqCasesSort', () => {
 	it('offers the deadline first, then case, handler and last changed, and keeps urgency and newest', () => {
-		expect(options.map((option) => option.value)).toEqual(['deadline', 'title', 'assignee', 'updated', 'urgency', 'newest'])
+		expect(options.map((option) => option.value)).toEqual([
+			'deadline',
+			'title',
+			'assignee',
+			'updated',
+			'urgency',
+			'newest',
+		])
 	})
 
 	it('sorts each by its own field', () => {
-		const order = Object.fromEntries(options.map((option) => [option.value, option.order]))
-		expect(order).toMatchObject({ deadline: 'deadline,receivedAt', title: 'title', assignee: 'assignee', updated: '-@self.updated' })
+		const order = Object.fromEntries(
+			options.map((option) => [option.value, option.order]),
+		)
+		expect(order).toMatchObject({
+			deadline: 'deadline,receivedAt',
+			title: 'title',
+			assignee: 'assignee',
+			updated: '-@self.updated',
+		})
 	})
 
 	it('names each in Dutch as the board does', () => {
-		expect(options.slice(0, 4).map((option) => nl[option.label])).toEqual(['Termijn', 'Zaak', 'Behandelaar', 'Laatst gewijzigd'])
+		expect(options.slice(0, 4).map((option) => nl[option.label])).toEqual([
+			'Termijn',
+			'Zaak',
+			'Behandelaar',
+			'Laatst gewijzigd',
+		])
 	})
 })

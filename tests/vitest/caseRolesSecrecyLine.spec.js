@@ -15,12 +15,20 @@ const manifest = JSON.parse(
 	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
 )
 
-describe('the secrecy line on a case\'s parties', () => {
+describe("the secrecy line on a case's parties", () => {
 	it('asks for it on person parties, keyed by the indicator the party records carry', () => {
 		const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-		const people = caseDetail.config.widgets.find((widget) => widget.id === 'case-people-panel')
-		const roles = people.content.sections.map((section) => section.widget).find((widget) => widget.id === 'case-party-roles')
+		const people = caseDetail.config.widgets.find(
+			(widget) => widget.id === 'case-people-panel',
+		)
+		const roles = people.content.sections
+			.map((section) => section.widget)
+			.find((widget) => widget.id === 'case-party-roles')
 
-		expect(roles.content.secrecy).toEqual({ indicator: 'geheimhouding', kinds: ['person'], primaryOnly: true })
+		expect(roles.content.secrecy).toEqual({
+			indicator: 'geheimhouding',
+			kinds: ['person'],
+			primaryOnly: true,
+		})
 	})
 })

@@ -3,7 +3,10 @@ import { createApp } from 'vue'
 import AdminRoot from './views/settings/AdminRoot.vue'
 import pinia from './pinia.js'
 import { adminBootReads } from './services/adminBootReads.js'
-import { moveTabQueryToFragment, scrollToWhenDrawn } from './utils/adminTabFragment.js'
+import {
+	moveTabQueryToFragment,
+	scrollToWhenDrawn,
+} from './utils/adminTabFragment.js'
 
 // Sets __webpack_public_path__ before any dynamic import() runs, or the
 // library's lazy chunks (the setup wizard's status fetch) resolve against

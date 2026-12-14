@@ -6,7 +6,9 @@
 	<div v-if="templates.length > 0" class="message-template-select">
 		<label class="message-template-select__label" :for="inputId">
 			{{ t('dossiq', 'Template') }}
-			<span class="message-template-select__optional">{{ t('dossiq', '(optional)') }}</span>
+			<span class="message-template-select__optional">{{
+				t('dossiq', '(optional)')
+			}}</span>
 		</label>
 		<NcSelect
 			:modelValue="chosen"
@@ -18,14 +20,19 @@
 			label="name"
 			trackBy="id"
 			@update:modelValue="choose" />
-		<span v-if="failed" class="message-template-select__error" role="alert">{{ t('dossiq', 'The template could not be filled in for this case.') }}</span>
+		<span v-if="failed" class="message-template-select__error" role="alert">{{
+			t('dossiq', 'The template could not be filled in for this case.')
+		}}</span>
 	</div>
 </template>
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect } from '@nextcloud/vue'
-import { draftFromTemplate, listMessageTemplates } from '../../services/messageTemplates.js'
+import {
+	draftFromTemplate,
+	listMessageTemplates,
+} from '../../services/messageTemplates.js'
 
 /**
  * Pick one of the case type's message templates. The choice is rendered for

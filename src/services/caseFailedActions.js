@@ -51,18 +51,40 @@ export function failureReason(run) {
  * @spec openspec/specs/automatic-actions/spec.md
  */
 export async function readFailedActions(caseId) {
-	const runs = (await readCaseFlowRuns(caseId)).filter((run) => FAILED_STATUSES.includes(run.status))
-	runs.sort((a, b) => String(b.updated || b.created || '').localeCompare(String(a.updated || a.created || '')))
-	return Promise.all(runs.map(async (run) => {
-		let reason = ''
-		try {
-			const { data } = await axios.get(generateUrl(`/apps/openregister/api/flow-runs/${encodeURIComponent(run.uuid)}`))
-			reason = failureReason(data)
-		} catch (error) {
-			console.warn('dossiq: could not read why flow run ' + run.uuid + ' failed', error) // eslint-disable-line no-console
-		}
-		return { uuid: run.uuid, flowName: run.flowName || run.flowId || '', status: run.status, created: run.updated || run.created || '', reason }
-	}))
+	const runs = (await readCaseFlowRuns(caseId)).filter((run) =>
+		FAILED_STATUSES.includes(run.status),
+	)
+	runs.sort((a, b) =>
+		String(b.updated || b.created || '').localeCompare(
+			String(a.updated || a.created || ''),
+		),
+	)
+	return Promise.all(
+		runs.map(async (run) => {
+			let reason = ''
+			try {
+				const { data } = await axios.get(
+					generateUrl(
+						`/apps/openregister/api/flow-runs/${encodeURIComponent(run.uuid)}`,
+					),
+				)
+				reason = failureReason(data)
+			} catch (error) {
+				// eslint-disable-next-line no-console
+				console.warn(
+					'dossiq: could not read why flow run ' + run.uuid + ' failed',
+					error,
+				)
+			}
+			return {
+				uuid: run.uuid,
+				flowName: run.flowName || run.flowId || '',
+				status: run.status,
+				created: run.updated || run.created || '',
+				reason,
+			}
+		}),
+	)
 }
 
 /**
@@ -73,7 +95,11 @@ export async function readFailedActions(caseId) {
  * @spec openspec/specs/automatic-actions/spec.md
  */
 export async function retryFailedAction(runUuid) {
-	const { data } = await axios.post(generateUrl(`/apps/openregister/api/flow-runs/${encodeURIComponent(runUuid)}/retry`))
+	const { data } = await axios.post(
+		generateUrl(
+			`/apps/openregister/api/flow-runs/${encodeURIComponent(runUuid)}/retry`,
+		),
+	)
 	return data
 }
 
@@ -85,7 +111,11 @@ export async function retryFailedAction(runUuid) {
  * @spec openspec/specs/automatic-actions/spec.md
  */
 export async function readUnmetAcknowledgement(caseId) {
-	const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(caseId)}`))
+	const { data } = await axios.get(
+		generateUrl(
+			`/apps/openregister/api/objects/dossiq/case/${encodeURIComponent(caseId)}`,
+		),
+	)
 	const duty = data?.acknowledgementDuty
 	return duty && duty.status === 'unmet' ? duty : null
 }

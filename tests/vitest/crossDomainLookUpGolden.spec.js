@@ -23,11 +23,21 @@ vi.mock('@nextcloud/axios', () => ({
 		}),
 	},
 }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (name) => calls.push(['emit', name]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('@nextcloud/router', async (importOriginal) => ({ ...(await importOriginal()), generateUrl: (url, params = {}) => url.replace('{caseId}', params.caseId) }))
-vi.mock('../../src/utils/savedMail.js', () => ({ caseIdFromLocation: () => 'case-9' }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (name) => calls.push(['emit', name]),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('@nextcloud/router', async (importOriginal) => ({
+	...(await importOriginal()),
+	generateUrl: (url, params = {}) => url.replace('{caseId}', params.caseId),
+}))
+vi.mock('../../src/utils/savedMail.js', () => ({
+	caseIdFromLocation: () => 'case-9',
+}))
 
-const { default: CrossDomainLookupDialog } = await import('../../src/dialogs/CrossDomainLookupDialog.vue')
+const { default: CrossDomainLookupDialog } =
+	await import('../../src/dialogs/CrossDomainLookupDialog.vue')
 
 /**
  * Look up through the dialog's own method, on a stand-in for the dialog.
@@ -39,20 +49,45 @@ const { default: CrossDomainLookupDialog } = await import('../../src/dialogs/Cro
 async function lookUp(state, answer) {
 	calls.length = 0
 	answers.push(answer)
-	const dialog = { canLookUp: true, busy: false, error: 'old', answered: true, found: ['old'], household: false, bsn: ' 123456782 ', domain: 'zorg', ground: 'wmo', ...state }
+	const dialog = {
+		canLookUp: true,
+		busy: false,
+		error: 'old',
+		answered: true,
+		found: ['old'],
+		household: false,
+		bsn: ' 123456782 ',
+		domain: 'zorg',
+		ground: 'wmo',
+		...state,
+	}
 	await CrossDomainLookupDialog.methods.lookUp.call(dialog)
 	answers.length = 0
-	return { calls: [...calls], busy: dialog.busy, error: dialog.error, answered: dialog.answered, found: dialog.found }
+	return {
+		calls: [...calls],
+		busy: dialog.busy,
+		error: dialog.error,
+		answered: dialog.answered,
+		found: dialog.found,
+	}
 }
 
 describe('the cross-domain lookup', () => {
 	it('asks, keeps and refuses as before', async () => {
-		const refused = Object.assign(new Error('403'), { response: { data: { message: 'Choose a ground first.' } } })
+		const refused = Object.assign(new Error('403'), {
+			response: { data: { message: 'Choose a ground first.' } },
+		})
 		expect({
-			cannot: await lookUp({ canLookUp: false }, { data: { found: [{ id: 'x' }] } }),
+			cannot: await lookUp(
+				{ canLookUp: false },
+				{ data: { found: [{ id: 'x' }] } },
+			),
 			person: await lookUp({}, { data: { found: [{ id: 'p1' }] } }),
 			personNoList: await lookUp({}, { data: { found: 'p1' } }),
-			household: await lookUp({ household: true }, { data: { results: [{ id: 'h1' }] } }),
+			household: await lookUp(
+				{ household: true },
+				{ data: { results: [{ id: 'h1' }] } },
+			),
 			householdNoList: await lookUp({ household: true }, { data: {} }),
 			refused: await lookUp({}, refused),
 			failed: await lookUp({ household: true }, new Error('offline')),

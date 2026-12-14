@@ -189,16 +189,36 @@ describe('the layers', () => {
 			enabled: true,
 			source: 'user-override',
 			layers: [
-				{ layer: 'schema-default', scope: 'global', enabled: true, channels: null },
-				{ layer: 'group-default', group: 'team-a', scope: 'global', enabled: false, channels: null },
-				{ layer: 'user-override', scope: 'global', enabled: true, channels: null },
+				{
+					layer: 'schema-default',
+					scope: 'global',
+					enabled: true,
+					channels: null,
+				},
+				{
+					layer: 'group-default',
+					group: 'team-a',
+					scope: 'global',
+					enabled: false,
+					channels: null,
+				},
+				{
+					layer: 'user-override',
+					scope: 'global',
+					enabled: true,
+					channels: null,
+				},
 			],
 		}
 		const { groupValues, personalValues } = valuesFrom({ entries: [entry] })
 		const [event] = eventsFrom({ entries: [entry] })
 
-		expect(personalValues['case-caseAssigned']).toEqual({ [SINGLE_CHANNEL_ID]: true })
-		expect(groupValues['case-caseAssigned']).toEqual({ [SINGLE_CHANNEL_ID]: false })
+		expect(personalValues['case-caseAssigned']).toEqual({
+			[SINGLE_CHANNEL_ID]: true,
+		})
+		expect(groupValues['case-caseAssigned']).toEqual({
+			[SINGLE_CHANNEL_ID]: false,
+		})
 		expect(event.appDefault).toBe(true)
 	})
 
@@ -212,12 +232,28 @@ describe('the layers', () => {
 			availableChannels: ['notification', 'email'],
 			optInChannels: ['email'],
 			layers: [
-				{ layer: 'schema-default', scope: 'global', enabled: true, channels: ['notification'] },
-				{ layer: 'group-default', scope: 'vergunningen', enabled: false, channels: [] },
+				{
+					layer: 'schema-default',
+					scope: 'global',
+					enabled: true,
+					channels: ['notification'],
+				},
+				{
+					layer: 'group-default',
+					scope: 'vergunningen',
+					enabled: false,
+					channels: [],
+				},
 			],
 		}
-		const { groupValues } = valuesFrom({ entries: [entry], channelIds: ['notification', 'email'] })
-		const [event] = eventsFrom({ entries: [entry], channelIds: ['notification', 'email'] })
+		const { groupValues } = valuesFrom({
+			entries: [entry],
+			channelIds: ['notification', 'email'],
+		})
+		const [event] = eventsFrom({
+			entries: [entry],
+			channelIds: ['notification', 'email'],
+		})
 
 		expect(groupValues['case-caseAssigned']).toBeUndefined()
 		expect(event.appDefault).toEqual({ notification: true, email: false })

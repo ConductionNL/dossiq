@@ -16,13 +16,24 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const page = manifest.pages.find((candidate) => candidate.id === 'ProcessMiningDashboard')
-const placement = (widgetId) => page.config.layout.find((item) => item.widgetId === widgetId)
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const page = manifest.pages.find(
+	(candidate) => candidate.id === 'ProcessMiningDashboard',
+)
+function placement(widgetId) {
+	return page.config.layout.find((item) => item.widgetId === widgetId)
+}
 
 describe('process analysis rows', () => {
 	it('draws the four KPI tiles at one height', () => {
-		const tiles = ['pm-kpis', 'pm-kpis-case-types', 'pm-kpis-rework', 'pm-kpis-bottleneck'].map(placement)
+		const tiles = [
+			'pm-kpis',
+			'pm-kpis-case-types',
+			'pm-kpis-rework',
+			'pm-kpis-bottleneck',
+		].map(placement)
 		expect(new Set(tiles.map((tile) => tile.gridY)).size).toBe(1)
 		for (const tile of tiles) {
 			expect(tile.sameHeight).toBe(true)
@@ -40,11 +51,16 @@ describe('process analysis rows', () => {
 })
 
 describe('throughput page rows', () => {
-	const doorlooptijd = manifest.pages.find((candidate) => candidate.id === 'Doorlooptijd')
-	const at = (widgetId) => doorlooptijd.config.layout.find((item) => item.widgetId === widgetId)
+	const doorlooptijd = manifest.pages.find(
+		(candidate) => candidate.id === 'Doorlooptijd',
+	)
+	const at = (widgetId) =>
+		doorlooptijd.config.layout.find((item) => item.widgetId === widgetId)
 
 	it('draws "Zaken met risico" as tall as "Prestaties per zaaktype" beside it, as DqLeadTime (r36 340 vs 396)', () => {
-		expect(at('processing-time-at-risk').gridY).toBe(at('processing-time-breakdown').gridY)
+		expect(at('processing-time-at-risk').gridY).toBe(
+			at('processing-time-breakdown').gridY,
+		)
 		expect(at('processing-time-at-risk').sameHeight).toBe(true)
 		expect(at('processing-time-breakdown').sameHeight).toBe(true)
 	})

@@ -55,17 +55,22 @@ async function setLanguage(language: string): Promise<void> {
 	expect(res.ok(), `set language ${language} -> ${res.status()}`).toBeTruthy()
 }
 
-test.describe('The Overview shows a case type\'s rights per role', () => {
+test.describe("The Overview shows a case type's rights per role", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -74,8 +79,18 @@ test.describe('The Overview shows a case type\'s rights per role', () => {
 		await patchObject(api, token, 'caseType', caseTypeId, {
 			title: `${RUN_PREFIX} Omgevingsvergunning`,
 			rightsMatrix: [
-				{ role: ROLE, department: 'Vergunningen', confidentiality: 'vertrouwelijk', actions: ['read', 'update', 'delete'] },
-				{ role: ROLE, department: 'Toezicht', confidentiality: 'vertrouwelijk', actions: ['list'] },
+				{
+					role: ROLE,
+					department: 'Vergunningen',
+					confidentiality: 'vertrouwelijk',
+					actions: ['read', 'update', 'delete'],
+				},
+				{
+					role: ROLE,
+					department: 'Toezicht',
+					confidentiality: 'vertrouwelijk',
+					actions: ['list'],
+				},
 			],
 		})
 	})
@@ -88,18 +103,29 @@ test.describe('The Overview shows a case type\'s rights per role', () => {
 	})
 
 	// @e2e case-types::rights-card-row-for-the-permit-case-type
-	test('the Vergunningverlener row reads Vergunningen, Toezicht · Alle fasen · Nee · Alles, and Bewerken opens the Rights tab', async ({ page }) => {
+	test('the Vergunningverlener row reads Vergunningen, Toezicht · Alle fasen · Nee · Alles, and Bewerken opens the Rights tab', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const card = page.locator('.cn-widget-wrapper').filter({
-			has: page.getByRole('heading', { name: /^Rechten$/ }),
-		}).filter({ visible: true })
+		const card = page
+			.locator('.cn-widget-wrapper')
+			.filter({
+				has: page.getByRole('heading', { name: /^Rechten$/ }),
+			})
+			.filter({ visible: true })
 		await expect(card).toBeVisible({ timeout: 60_000 })
 		const row = card.locator('tbody tr').filter({ hasText: ROLE })
 		await expect(row).toHaveCount(1, { timeout: 60_000 })
-		await expect(row.locator('td')).toHaveText([ROLE, 'Vergunningen, Toezicht', 'Alle fasen', 'Nee', 'Alles'])
+		await expect(row.locator('td')).toHaveText([
+			ROLE,
+			'Vergunningen, Toezicht',
+			'Alle fasen',
+			'Nee',
+			'Alles',
+		])
 
 		await card.getByRole('button', { name: /^Bewerken$/ }).click()
 		const rights = page.getByRole('tabpanel', { name: /^Rechten/ })

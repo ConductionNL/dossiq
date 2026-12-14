@@ -52,7 +52,9 @@ async function openLifecycleDialog(page: Page): Promise<Locator> {
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
 	const dialog = page.getByTestId('case-acts-dialog')
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
-	await expect(page.getByTestId('case-acts-loading')).toHaveCount(0, { timeout: 30_000 })
+	await expect(page.getByTestId('case-acts-loading')).toHaveCount(0, {
+		timeout: 30_000,
+	})
 	await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
@@ -79,12 +81,14 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 			archivalPeriod: 'P20Y',
 		})
 	}
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Levensloop`,
-		caseType: sm.caseTypeId,
-		status: sm.statusInProgress,
-		description: 'Verbouwing woonhuis',
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Levensloop`,
+			caseType: sm.caseTypeId,
+			status: sm.statusInProgress,
+			description: 'Verbouwing woonhuis',
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -97,10 +101,14 @@ test.describe('the lifecycle dialog on the case page', () => {
 	test.use({ viewport: { width: 1440, height: 900 } })
 
 	// @e2e case-management::the-title-clears-the-close-button
-	test('the dialog title does not run under the close button', async ({ page }) => {
+	test('the dialog title does not run under the close button', async ({
+		page,
+	}) => {
 		await openLifecycleDialog(page)
 		const container = modal(page)
-		const title = container.getByRole('heading', { name: 'What you can do with this case' })
+		const title = container.getByRole('heading', {
+			name: 'What you can do with this case',
+		})
 		const close = container.getByRole('button', { name: 'Close' }).first()
 		await expect(title).toBeVisible()
 		await expect(close).toBeVisible()
@@ -120,14 +128,22 @@ test.describe('the lifecycle dialog on the case page', () => {
 		})
 		const overlapsVertically = t!.y < c!.y + c!.height && c!.y < t!.y + t!.height
 		if (overlapsVertically) {
-			expect(textRight, 'the title ends before the close button starts').toBeLessThanOrEqual(c!.x)
+			expect(
+				textRight,
+				'the title ends before the close button starts',
+			).toBeLessThanOrEqual(c!.x)
 		}
 	})
 
 	// @e2e case-management::finish-offers-the-case-types-results
-	test('Finish offers the case type\'s results in a picker, not a free text field', async ({ page }) => {
+	test("Finish offers the case type's results in a picker, not a free text field", async ({
+		page,
+	}) => {
 		const dialog = await openLifecycleDialog(page)
-		await dialog.getByTestId('case-acts-list').getByText('Finish', { exact: true }).click()
+		await dialog
+			.getByTestId('case-acts-list')
+			.getByText('Finish', { exact: true })
+			.click()
 
 		const fields = dialog.locator('[data-testid^="case-act-fields-"]')
 		await expect(fields).toBeVisible({ timeout: 15_000 })
@@ -135,7 +151,9 @@ test.describe('the lifecycle dialog on the case page', () => {
 		await expect(picker).toBeVisible()
 		await picker.click()
 		const options = page.locator('[role="option"]')
-		await expect(options.filter({ hasText: GRANTED })).toHaveCount(1, { timeout: 15_000 })
+		await expect(options.filter({ hasText: GRANTED })).toHaveCount(1, {
+			timeout: 15_000,
+		})
 		await expect(options.filter({ hasText: PARTLY })).toHaveCount(1)
 		await page.keyboard.press('Escape')
 

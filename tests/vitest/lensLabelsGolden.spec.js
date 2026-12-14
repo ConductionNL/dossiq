@@ -26,7 +26,13 @@ describe('translateLensLabels golden', () => {
 		const odd = { key: 'odd', label: 4 }
 		const manifest = {
 			pages: [
-				{ config: { footerNote: 'Note', bulkHint: 'Hint', quickFilters: [lens, odd, null] } },
+				{
+					config: {
+						footerNote: 'Note',
+						bulkHint: 'Hint',
+						quickFilters: [lens, odd, null],
+					},
+				},
 				{ config: { footerNote: 7, quickFilters: 'none' } },
 				{ id: 'no-config' },
 				null,
@@ -41,7 +47,10 @@ describe('translateLensLabels golden', () => {
 		})
 		expect(manifest.pages[0].config.quickFilters[1]).toBe(odd)
 		expect(lens.label).toBe('Mine')
-		expect(manifest.pages[1].config).toEqual({ footerNote: 7, quickFilters: 'none' })
+		expect(manifest.pages[1].config).toEqual({
+			footerNote: 7,
+			quickFilters: 'none',
+		})
 	})
 
 	it.each([null, undefined, {}, { pages: [] }])('hands %j back', (manifest) => {

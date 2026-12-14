@@ -194,7 +194,10 @@ describe('my work tables', () => {
 				},
 				{
 					schema: 'case',
-					filter: { isFinalStatus: false, termSignalFrom: { lte: '@today' } },
+					filter: {
+						isFinalStatus: false,
+						termSignalFrom: { lte: '@today' },
+					},
 					order: { deadline: 'asc' },
 				},
 			),
@@ -242,7 +245,7 @@ describe('my work tables', () => {
 		}
 	})
 
-	it('my-work is the library task widget over the reader\'s own tasks, with no page slot', () => {
+	it("my-work is the library task widget over the reader's own tasks, with no page slot", () => {
 		// The library `tasks` widget reads the engine inbox, so the page needs
 		// no slot and dossiq no component for it any more.
 		const page = myWorkPage()
@@ -292,21 +295,32 @@ describe('my work tables', () => {
 	})
 
 	it('termSignalFrom is the start date plus three quarters of the term, saved on the case', () => {
-		const calc = termSignal.components.schemas.case.configuration['x-openregister-calculations'].termSignalFrom
+		const calc =
+			termSignal.components.schemas.case.configuration[
+				'x-openregister-calculations'
+			].termSignalFrom
 		expect(calc.materialise).toBe(true)
 		const { date, amount, unit } = calc.expression.dateAdd
 		expect(unit).toBe('days')
-		expect(date).toEqual({ coalesce: [{ prop: 'startDate' }, { prop: 'deadline' }] })
+		expect(date).toEqual({
+			coalesce: [{ prop: 'startDate' }, { prop: 'deadline' }],
+		})
 		const [term, share] = amount.round[0]['*']
 		expect(share).toBe(0.75)
-		expect(term.dateDiff.to).toEqual({ formatDate: [{ prop: 'deadline' }, 'Y-m-d'] })
+		expect(term.dateDiff.to).toEqual({
+			formatDate: [{ prop: 'deadline' }, 'Y-m-d'],
+		})
 	})
 
 	it('termSignalFrom is a declared property, so the materialised value has a column to filter on', () => {
 		// A materialised calculation without a property gets no column, and
 		// the Deadline signals filter then matches nothing on any case.
 		const prop = termSignal.components.schemas.case.properties.termSignalFrom
-		expect(prop).toMatchObject({ type: 'string', format: 'date', readOnly: true })
+		expect(prop).toMatchObject({
+			type: 'string',
+			format: 'date',
+			readOnly: true,
+		})
 	})
 
 	it('deadlines leaves closed cases out', () => {

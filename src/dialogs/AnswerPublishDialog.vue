@@ -25,7 +25,9 @@
 				{{ t('dossiq', 'Loading the open questions …') }}
 			</p>
 			<p v-else-if="questions.length === 0" data-testid="answer-publish-empty">
-				{{ t('dossiq', 'There is no open question to answer on this case.') }}
+				{{
+					t('dossiq', 'There is no open question to answer on this case.')
+				}}
 			</p>
 			<template v-else>
 				<NcSelect
@@ -41,7 +43,12 @@
 					:label="t('dossiq', 'Answer')"
 					resize="vertical" />
 				<p class="answer-publish__note">
-					{{ t('dossiq', 'A published answer is visible to every party and can no longer be changed.') }}
+					{{
+						t(
+							'dossiq',
+							'A published answer is visible to every party and can no longer be changed.',
+						)
+					}}
 				</p>
 			</template>
 			<p
@@ -142,7 +149,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		selected() {
-			return this.questions.find((question) => question.id === this.questionId) ?? null
+			return (
+				this.questions.find((question) => question.id === this.questionId)
+				?? null
+			)
 		},
 
 		/**
@@ -153,7 +163,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		submitLabel() {
-			return this.saving ? t('dossiq', 'Publishing …') : t('dossiq', 'Publish answer')
+			return this.saving
+				? t('dossiq', 'Publishing …')
+				: t('dossiq', 'Publish answer')
 		},
 
 		/**
@@ -164,7 +176,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		canPublish() {
-			return this.saving === false && this.selected !== null && this.answer.trim() !== ''
+			return (
+				this.saving === false
+				&& this.selected !== null
+				&& this.answer.trim() !== ''
+			)
 		},
 	},
 
@@ -198,7 +214,9 @@ export default {
 		 */
 		objectUrl(id = '') {
 			const base = `/apps/openregister/api/objects/${encodeURIComponent(this.register)}/${encodeURIComponent(this.schema)}`
-			return generateUrl(id === '' ? base : `${base}/${encodeURIComponent(id)}`)
+			return generateUrl(
+				id === '' ? base : `${base}/${encodeURIComponent(id)}`,
+			)
 		},
 
 		/**
@@ -210,7 +228,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		labelOf(question) {
-			const text = String(question.question ?? '').replace(/\s+/g, ' ').trim()
+			const text = String(question.question ?? '')
+				.replace(/\s+/g, ' ')
+				.trim()
 			if (text.length <= LABEL_LENGTH) {
 				return text
 			}
@@ -229,18 +249,31 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.get(this.objectUrl(), {
-					params: { [this.caseField]: this.caseId, _order: { submittedAt: 'asc' }, _limit: 100 },
+					params: {
+						[this.caseField]: this.caseId,
+						_order: { submittedAt: 'asc' },
+						_limit: 100,
+					},
 				})
 				const rows = Array.isArray(data?.results) ? data.results : []
 				this.questions = rows
-					.map((row) => ({ ...row, id: row.id ?? row['@self']?.id ?? row.uuid }))
-					.filter((row) => row.id && CLOSED_STATES.includes(row.state) === false)
+					.map((row) => ({
+						...row,
+						id: row.id ?? row['@self']?.id ?? row.uuid,
+					}))
+					.filter(
+						(row) =>
+							row.id && CLOSED_STATES.includes(row.state) === false,
+					)
 				if (this.questions.length === 1) {
 					this.questionId = this.questions[0].id
 				}
 			} catch {
 				this.questions = []
-				this.error = t('dossiq', 'The questions of this case could not be read.')
+				this.error = t(
+					'dossiq',
+					'The questions of this case could not be read.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -261,7 +294,9 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await axios.patch(this.objectUrl(question.id), { answer: this.answer.trim() })
+				await axios.patch(this.objectUrl(question.id), {
+					answer: this.answer.trim(),
+				})
 				const transition = generateUrl(
 					`/apps/openregister/api/objects/${encodeURIComponent(question.id)}/transition`,
 				)

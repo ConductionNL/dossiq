@@ -28,9 +28,13 @@ import { describe, expect, it } from 'vitest'
 import { expandedManifest, expandManifest } from './helpers/expandedManifest.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const raw = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const template = LIBRARY_PAGE_TEMPLATES['cn:organisation-detail']
-const instance = (raw.pageInstances || []).find((entry) => entry.params?.id === 'OrganisationDetail')
+const instance = (raw.pageInstances || []).find(
+	(entry) => entry.params?.id === 'OrganisationDetail',
+)
 const page = expandedManifest().pages.find((p) => p.id === 'OrganisationDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
 const templateWidget = (id) => template.page.config.widgets.find((w) => w.id === id)
@@ -46,8 +50,14 @@ describe('OrganisationDetail as an instance of cn:organisation-detail', () => {
 
 	it('supplies every parameter the template requires and no undeclared one', () => {
 		const declared = new Set(template.params.map((param) => param.name))
-		const required = template.params.filter((param) => param.required).map((param) => param.name)
-		const given = { register: instance.register, schema: instance.schema, ...instance.params }
+		const required = template.params
+			.filter((param) => param.required)
+			.map((param) => param.name)
+		const given = {
+			register: instance.register,
+			schema: instance.schema,
+			...instance.params,
+		}
 		for (const name of required) {
 			expect(given, name).toHaveProperty(name)
 		}
@@ -70,14 +80,22 @@ describe('OrganisationDetail as an instance of cn:organisation-detail', () => {
 	})
 
 	it('takes the register cards from the template', () => {
-		for (const id of ['org-establishments', 'org-officers', 'org-beneficial-owners', 'org-related']) {
+		for (const id of [
+			'org-establishments',
+			'org-officers',
+			'org-beneficial-owners',
+			'org-related',
+		]) {
 			expect(widget(id), id).toEqual(templateWidget(id))
 		}
 		const facts = widget('org-key-facts').content.fields
 		expect(facts[0]).toEqual({ path: 'kvkNumber', label: 'KvK number' })
 		expect(facts[1]).toEqual({ path: 'legalForm', label: 'Legal form' })
 		expect(facts.slice(2).map((field) => field.path)).toEqual(
-			templateWidget('org-key-facts').content.fields.slice(2).filter((field) => typeof field === 'object').map((field) => field.path),
+			templateWidget('org-key-facts')
+				.content.fields.slice(2)
+				.filter((field) => typeof field === 'object')
+				.map((field) => field.path),
 		)
 	})
 
@@ -85,8 +103,15 @@ describe('OrganisationDetail as an instance of cn:organisation-detail', () => {
 		for (const id of ['org-cases', 'org-history', 'org-panels']) {
 			expect(widget(id), id).toBeUndefined()
 		}
-		expect(page.config.layout.map((cell) => cell.widgetId)).toEqual(['contact-panels'])
-		for (const id of ['contact-panels', 'contact-open-cases', 'contact-history', 'org-contact-persons']) {
+		expect(page.config.layout.map((cell) => cell.widgetId)).toEqual([
+			'contact-panels',
+		])
+		for (const id of [
+			'contact-panels',
+			'contact-open-cases',
+			'contact-history',
+			'org-contact-persons',
+		]) {
 			expect(widget(id), id).toBeDefined()
 		}
 	})
@@ -96,7 +121,9 @@ describe('OrganisationDetail as an instance of cn:organisation-detail', () => {
 		const tabs = widget('contact-panels').content.tabs
 		const pointed = [
 			...page.config.layout.map((cell) => cell.widgetId),
-			...tabs.flatMap((tab) => tab.widgetIds || (tab.widgetId ? [tab.widgetId] : [])),
+			...tabs.flatMap(
+				(tab) => tab.widgetIds || (tab.widgetId ? [tab.widgetId] : []),
+			),
 			...page.config.sideColumn.filter((entry) => typeof entry === 'string'),
 		]
 		for (const id of pointed) {
@@ -125,7 +152,12 @@ describe('the expanded-manifest helper', () => {
 	})
 
 	it('refuses an instance that does not expand, naming it', () => {
-		const broken = { pages: [], pageInstances: [{ templateRef: 'cn:organisation-detail', params: { id: 'Broken' } }] }
+		const broken = {
+			pages: [],
+			pageInstances: [
+				{ templateRef: 'cn:organisation-detail', params: { id: 'Broken' } },
+			],
+		}
 		expect(() => expandManifest(broken)).toThrow(/requires parameter/)
 	})
 })

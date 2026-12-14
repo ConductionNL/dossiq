@@ -13,17 +13,32 @@ const t = (_app, text) => text
 
 describe('the roles card', () => {
 	it('words each act of a role, in the order the state gives', () => {
-		expect(roleActRows(t, [
-			{ group: 'auditors', acts: ['export-ai-audit-log'] },
-			{ group: 'controllers', acts: ['read-process-analytics', 'read-reports'] },
-		])).toEqual([
+		expect(
+			roleActRows(t, [
+				{ group: 'auditors', acts: ['export-ai-audit-log'] },
+				{
+					group: 'controllers',
+					acts: ['read-process-analytics', 'read-reports'],
+				},
+			]),
+		).toEqual([
 			{ group: 'auditors', acts: ['Read and export the AI audit log'] },
-			{ group: 'controllers', acts: ['Read process analytics', 'Read the management reports'] },
+			{
+				group: 'controllers',
+				acts: ['Read process analytics', 'Read the management reports'],
+			},
 		])
 	})
 
 	it('shows an act it has no words for by its key, and drops rows without a group', () => {
-		expect(roleActRows(t, [{ group: 'x', acts: ['new-act'] }, { acts: ['a'] }, null, { group: 'y' }])).toEqual([
+		expect(
+			roleActRows(t, [
+				{ group: 'x', acts: ['new-act'] },
+				{ acts: ['a'] },
+				null,
+				{ group: 'y' },
+			]),
+		).toEqual([
 			{ group: 'x', acts: ['new-act'] },
 			{ group: 'y', acts: [] },
 		])

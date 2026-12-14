@@ -62,7 +62,9 @@ function columnNames(columns: unknown): string[] {
 	if (!Array.isArray(columns)) {
 		return []
 	}
-	return columns.map((column: any) => (typeof column === 'string' ? column : String(column?.key ?? '')))
+	return columns.map((column: any) =>
+		typeof column === 'string' ? column : String(column?.key ?? ''),
+	)
 }
 
 /**
@@ -82,7 +84,9 @@ async function storedColumns(): Promise<string[]> {
  * @return The switch.
  */
 function listSwitch(panel: Locator): Locator {
-	return panel.getByRole('switch', { name: new RegExp(`${FIELD_TITLE}|${FIELD}`, 'i') }).first()
+	return panel
+		.getByRole('switch', { name: new RegExp(`${FIELD_TITLE}|${FIELD}`, 'i') })
+		.first()
 }
 
 /**
@@ -94,8 +98,13 @@ function listSwitch(panel: Locator): Locator {
 async function openCaseList(page: Page): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases?caseType=${caseTypeId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText(`${RUN_PREFIX} Dorpsstraat 12`)).toBeVisible({ timeout: 30_000 })
-	return page.locator('table').filter({ hasText: `${RUN_PREFIX} Dorpsstraat 12` }).first()
+	await expect(page.getByText(`${RUN_PREFIX} Dorpsstraat 12`)).toBeVisible({
+		timeout: 30_000,
+	})
+	return page
+		.locator('table')
+		.filter({ hasText: `${RUN_PREFIX} Dorpsstraat 12` })
+		.first()
 }
 
 test.describe('A field ticked into the case list of its case type', () => {
@@ -104,28 +113,41 @@ test.describe('A field ticked into the case list of its case type', () => {
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		test.setTimeout(180_000)
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		profileBefore = await pinMenuStructure(api, token, 'simple')
 
-		caseTypeId = objectId(await createObject(api, token, 'caseType', {
-			title: CASE_TYPE,
-			identifier: `${RUN_PREFIX.toLowerCase()}-field-in-list`,
-			description: 'Throwaway caseType for case-type-field-in-the-case-list.',
-			isDraft: false,
-		}))
-		const definition = objectId(await createObject(api, token, 'propertyDefinition', {
-			name: FIELD,
-			title: FIELD_TITLE,
-			caseType: caseTypeId,
-			propertyType: 'string',
-		}))
-		for (const [street, area] of [['Dorpsstraat 12', 'Dorpskern'], ['Havenweg 3', 'Havengebied']]) {
+		caseTypeId = objectId(
+			await createObject(api, token, 'caseType', {
+				title: CASE_TYPE,
+				identifier: `${RUN_PREFIX.toLowerCase()}-field-in-list`,
+				description:
+					'Throwaway caseType for case-type-field-in-the-case-list.',
+				isDraft: false,
+			}),
+		)
+		const definition = objectId(
+			await createObject(api, token, 'propertyDefinition', {
+				name: FIELD,
+				title: FIELD_TITLE,
+				caseType: caseTypeId,
+				propertyType: 'string',
+			}),
+		)
+		for (const [street, area] of [
+			['Dorpsstraat 12', 'Dorpskern'],
+			['Havenweg 3', 'Havengebied'],
+		]) {
 			await seedCase(api, token, {
 				title: `${RUN_PREFIX} ${street}`,
 				caseType: caseTypeId,
-				properties: [{ propertyDefinition: definition, name: FIELD, value: area }],
+				properties: [
+					{ propertyDefinition: definition, name: FIELD, value: area },
+				],
 			})
 		}
 	})
@@ -133,12 +155,17 @@ test.describe('A field ticked into the case list of its case type', () => {
 	test.afterAll(async () => {
 		test.setTimeout(180_000)
 		await saveMenuStructure(api, token, profileBefore)
-		await cleanupRunObjects(api, token, ['propertyDefinition', ...FIXTURE_SCHEMAS])
+		await cleanupRunObjects(api, token, [
+			'propertyDefinition',
+			...FIXTURE_SCHEMAS,
+		])
 		await api.dispose()
 	})
 
 	// @e2e case-types::an-admin-ticks-a-field-into-the-case-list-dossiq6402
-	test('ticking In the list adds the field after the shared columns and to the Cases list; unticking takes it off', async ({ page }) => {
+	test('ticking In the list adds the field after the shared columns and to the Cases list; unticking takes it off', async ({
+		page,
+	}) => {
 		// GIVEN a case type whose case list has no columns of its own.
 		expect(await storedColumns()).toEqual([])
 
@@ -148,33 +175,56 @@ test.describe('A field ticked into the case list of its case type', () => {
 		await expect(toggle).not.toBeChecked()
 
 		// WHEN the admin ticks In the list on Welstandsgebied
-		const ticked = page.waitForResponse((response) => response.url().includes('/list-columns/') && response.request().method() === 'PUT')
+		const ticked = page.waitForResponse(
+			(response) =>
+				response.url().includes('/list-columns/')
+				&& response.request().method() === 'PUT',
+		)
 		await toggle.click({ force: true })
 		const tickResponse = await ticked
-		expect(tickResponse.ok(), `the switch's write answered ${tickResponse.status()} ${await tickResponse.text()}`).toBe(true)
+		expect(
+			tickResponse.ok(),
+			`the switch's write answered ${tickResponse.status()} ${await tickResponse.text()}`,
+		).toBe(true)
 		await expect(toggle).toBeChecked({ timeout: 30_000 })
 
 		// THEN the list columns become the shared columns followed by the field.
-		await expect.poll(storedColumns, { timeout: 30_000 }).toEqual([...SHARED, FIELD])
+		await expect
+			.poll(storedColumns, { timeout: 30_000 })
+			.toEqual([...SHARED, FIELD])
 
 		// AND the Cases list narrowed to the case type shows a Welstandsgebied
 		// column with each case's answer.
 		let table = await openCaseList(page)
-		await expect(table.getByRole('columnheader', { name: new RegExp(FIELD_TITLE, 'i') })).toBeVisible({ timeout: 30_000 })
-		await expect(table.getByRole('row').filter({ hasText: `${RUN_PREFIX} Dorpsstraat 12` })).toContainText('Dorpskern')
-		await expect(table.getByRole('row').filter({ hasText: `${RUN_PREFIX} Havenweg 3` })).toContainText('Havengebied')
+		await expect(
+			table.getByRole('columnheader', { name: new RegExp(FIELD_TITLE, 'i') }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			table
+				.getByRole('row')
+				.filter({ hasText: `${RUN_PREFIX} Dorpsstraat 12` }),
+		).toContainText('Dorpskern')
+		await expect(
+			table.getByRole('row').filter({ hasText: `${RUN_PREFIX} Havenweg 3` }),
+		).toContainText('Havengebied')
 
 		// AND unticking takes it off again, in the store and in the list.
 		const again = await openFieldsTab(page, CASE_TYPE)
 		const toggleAgain = listSwitch(again)
 		await expect(toggleAgain).toBeChecked({ timeout: 30_000 })
-		const unticked = page.waitForResponse((response) => response.url().includes('/list-columns/') && response.request().method() === 'PUT')
+		const unticked = page.waitForResponse(
+			(response) =>
+				response.url().includes('/list-columns/')
+				&& response.request().method() === 'PUT',
+		)
 		await toggleAgain.click({ force: true })
 		expect((await unticked).ok()).toBe(true)
 		await expect(toggleAgain).not.toBeChecked({ timeout: 30_000 })
 		await expect.poll(storedColumns, { timeout: 30_000 }).not.toContain(FIELD)
 		table = await openCaseList(page)
-		await expect(table.getByRole('columnheader', { name: new RegExp(FIELD_TITLE, 'i') })).toHaveCount(0)
+		await expect(
+			table.getByRole('columnheader', { name: new RegExp(FIELD_TITLE, 'i') }),
+		).toHaveCount(0)
 
 		// NOT ASSERTED HERE: "a reader who cannot edit the case type sees the
 		// switch read only". The suite's ordinary account belongs to no

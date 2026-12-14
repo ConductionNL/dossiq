@@ -21,7 +21,11 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, expectFlowUnderVersions, PAGE_LOAD } from '../helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	expectFlowUnderVersions,
+	PAGE_LOAD,
+} from '../helpers/nav.ts'
 
 const CASE_TYPES = [
 	{

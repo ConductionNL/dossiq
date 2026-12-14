@@ -25,7 +25,8 @@ import { getRequestToken } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 import { occRun } from './helpers/occ.ts'
 
-const CONNECTIONS_API = '/index.php/apps/openregister/api/objects/integriq/app_connection'
+const CONNECTIONS_API =
+	'/index.php/apps/openregister/api/objects/integriq/app_connection'
 const ADAPTER_KEY = 'beschikking_template_adapter'
 
 let api: APIRequestContext
@@ -43,7 +44,9 @@ async function templatesRow(): Promise<any> {
 	})
 	expect(res.ok(), await res.text()).toBeTruthy()
 	const body = await res.json()
-	return (body.results ?? body).find((row: any) => row.app === 'dossiq' && row.key === 'templates')
+	return (body.results ?? body).find(
+		(row: any) => row.app === 'dossiq' && row.key === 'templates',
+	)
 }
 
 /**
@@ -72,15 +75,25 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	await getRequestToken(api)
 	const enabled = await enabledApps()
-	test.skip(!enabled.includes('integriq'), 'the Integrations page reads integriq\'s registry, and integriq is not enabled')
+	test.skip(
+		!enabled.includes('integriq'),
+		"the Integrations page reads integriq's registry, and integriq is not enabled",
+	)
 	filinqWasEnabled = enabled.includes('filinq')
 	if (!filinqWasEnabled) {
 		const tried = await occRun(['app:enable', 'filinq'])
-		test.skip(tried.code !== 0, `filinq is not installed on this instance: ${tried.output.trim()}`)
+		test.skip(
+			tried.code !== 0,
+			`filinq is not installed on this instance: ${tried.output.trim()}`,
+		)
 	}
-	adapterBefore = (await occRun(['config:app:get', 'dossiq', ADAPTER_KEY])).output.trim()
+	adapterBefore = (
+		await occRun(['config:app:get', 'dossiq', ADAPTER_KEY])
+	).output.trim()
 	if (adapterBefore !== '') {
-		expect((await occRun(['config:app:delete', 'dossiq', ADAPTER_KEY])).code).toBe(0)
+		expect(
+			(await occRun(['config:app:delete', 'dossiq', ADAPTER_KEY])).code,
+		).toBe(0)
 	}
 })
 
@@ -89,7 +102,13 @@ test.afterAll(async () => {
 		return
 	}
 	if (adapterBefore !== '') {
-		await occRun(['config:app:set', 'dossiq', ADAPTER_KEY, '--value', adapterBefore])
+		await occRun([
+			'config:app:set',
+			'dossiq',
+			ADAPTER_KEY,
+			'--value',
+			adapterBefore,
+		])
 	}
 	await occRun([filinqWasEnabled ? 'app:enable' : 'app:disable', 'filinq'])
 	await api.dispose()
@@ -99,7 +118,9 @@ test.describe('the Document templates card', () => {
 	test.setTimeout(180_000)
 
 	// @e2e beschikking-generatie::the-card-reads-what-the-seam-bound
-	test('reads Configured while filinq renders, and Simulated once filinq is off', async ({ page }) => {
+	test('reads Configured while filinq renders, and Simulated once filinq is off', async ({
+		page,
+	}) => {
 		// GIVEN filinq enabled and the adapter key empty.
 		await switchFilinq(false)
 		await switchFilinq(true)

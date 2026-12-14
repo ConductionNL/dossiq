@@ -60,7 +60,9 @@ export function deadlineRuleLines(rule, t, locale) {
 			to: longDate(rule.deadline, locale),
 		})
 	} else if (rule.deadline) {
-		window = t('dossiq', 'At the latest {date}', { date: longDate(rule.deadline, locale) })
+		window = t('dossiq', 'At the latest {date}', {
+			date: longDate(rule.deadline, locale),
+		})
 	}
 
 	const rows = basis.map((row, index) => {

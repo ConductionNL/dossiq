@@ -16,13 +16,19 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 const manifest = expandedManifest()
 
 describe('the address card on a relation page', () => {
-	it.each([['ContactDetail', 'side-address'], ['OrganisationDetail', 'side-kvk']])('%s links to its own cases on the map', (id, cardId) => {
+	it.each([
+		['ContactDetail', 'side-address'],
+		['OrganisationDetail', 'side-kvk'],
+	])('%s links to its own cases on the map', (id, cardId) => {
 		const page = manifest.pages.find((candidate) => candidate.id === id)
 		const card = page.config.sideColumn.find((item) => item.id === cardId)
 
 		expect(card.content.link).toEqual({
 			label: 'Cases on the map',
-			route: { name: 'Cases', query: { _view: 'map', requester: '@objectId' } },
+			route: {
+				name: 'Cases',
+				query: { _view: 'map', requester: '@objectId' },
+			},
 			icon: 'MapMarkerOutline',
 		})
 	})

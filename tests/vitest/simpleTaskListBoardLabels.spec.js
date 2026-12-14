@@ -24,7 +24,9 @@ function readJson(file) {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 }
 
-const tasks = readJson('src/menu-layout.simple.json').pages.find((entry) => entry.id === 'Tasks').config
+const tasks = readJson('src/menu-layout.simple.json').pages.find(
+	(entry) => entry.id === 'Tasks',
+).config
 const nl = readJson('l10n/source/nl.json').translations
 const en = readJson('l10n/source/en.json').translations
 

@@ -60,7 +60,9 @@ export default {
 	 */
 	async mounted() {
 		try {
-			const { data } = await axios.get(generateUrl(ADVISORY_BODIES_URL), { params: { active: true, _limit: 50 } })
+			const { data } = await axios.get(generateUrl(ADVISORY_BODIES_URL), {
+				params: { active: true, _limit: 50 },
+			})
 			this.bodies = Array.isArray(data?.results) ? data.results : []
 		} catch {
 			this.bodies = []

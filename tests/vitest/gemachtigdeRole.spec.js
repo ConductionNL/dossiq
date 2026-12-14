@@ -49,7 +49,10 @@ describe('the roles a case type offers', () => {
 	// What dossiq owns is the declaration that asks for them.
 	it("offers the case type's own role types first, then the generic ones", () => {
 		expect(roleField.widget).toBe('resource')
-		expect(roleField.resource).toMatchObject({ register: 'dossiq', schema: 'roleType' })
+		expect(roleField.resource).toMatchObject({
+			register: 'dossiq',
+			schema: 'roleType',
+		})
 		expect(roleField.resource.scope).toEqual({
 			field: 'caseType',
 			value: '@object.caseType',
@@ -72,11 +75,21 @@ describe('who a party is representing', () => {
 	// role rows of THIS case, where a gemachtigde says whom they act for.
 	it('reads the role rows of the case, where a gemachtigde names the represented party', () => {
 		const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-		const people = caseDetail.config.widgets.find((widget) => widget.id === 'case-people-panel')
-		const roles = people.content.sections.map((section) => section.widget).find((widget) => widget.id === 'case-party-roles')
+		const people = caseDetail.config.widgets.find(
+			(widget) => widget.id === 'case-people-panel',
+		)
+		const roles = people.content.sections
+			.map((section) => section.widget)
+			.find((widget) => widget.id === 'case-party-roles')
 
 		expect(roles.type).toBe('parties')
-		expect(roles.content.rolesObjects).toEqual({ register: 'dossiq', schema: 'role', field: 'case' })
-		expect(roles.content.roleLabels.gemachtigde).toBe('Authorised representative')
+		expect(roles.content.rolesObjects).toEqual({
+			register: 'dossiq',
+			schema: 'role',
+			field: 'case',
+		})
+		expect(roles.content.roleLabels.gemachtigde).toBe(
+			'Authorised representative',
+		)
 	})
 })

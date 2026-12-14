@@ -26,12 +26,19 @@ function readJson(file) {
 
 describe('case type page follow control', () => {
 	it('is turned off on the page', () => {
-		const page = readJson('src/manifest.json').pages.find((entry) => entry.id === 'CaseTypeDetail')
+		const page = readJson('src/manifest.json').pages.find(
+			(entry) => entry.id === 'CaseTypeDetail',
+		)
 		expect(page.config.follow).toBe(false)
 	})
 
-	it.each(['src/menu-layout.json', 'src/menu-layout.simple.json'])('is not turned back on by %s', (file) => {
-		const overlay = (readJson(file).pages || []).find((entry) => entry.id === 'CaseTypeDetail')
-		expect(overlay?.config?.follow ?? false).toBe(false)
-	})
+	it.each(['src/menu-layout.json', 'src/menu-layout.simple.json'])(
+		'is not turned back on by %s',
+		(file) => {
+			const overlay = (readJson(file).pages || []).find(
+				(entry) => entry.id === 'CaseTypeDetail',
+			)
+			expect(overlay?.config?.follow ?? false).toBe(false)
+		},
+	)
 })

@@ -37,7 +37,9 @@ function answer(body, ok = true) {
 	axios.get.mockImplementation(async () => {
 		await held
 		if (!ok) {
-			throw Object.assign(new Error('Request failed'), { response: { status: 500, statusText: 'Internal Server Error' } })
+			throw Object.assign(new Error('Request failed'), {
+				response: { status: 500, statusText: 'Internal Server Error' },
+			})
 		}
 		return { data: body }
 	})
@@ -58,7 +60,11 @@ afterEach(() => {
 describe('settings store state', () => {
 	it('shows a running load, then the server config, admin flag and OpenRegister flag apart', async () => {
 		const store = useSettingsStore()
-		const release = answer({ config: { register: 'dossiq' }, isAdmin: true, openRegisters: false })
+		const release = answer({
+			config: { register: 'dossiq' },
+			isAdmin: true,
+			openRegisters: false,
+		})
 
 		const loading = store.fetchSettings()
 		expect(store.isLoading).toBe(true)

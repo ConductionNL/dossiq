@@ -16,7 +16,12 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	navToRoute,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 const RETENTION = '/index.php/apps/dossiq/api/reports/retention'
 
@@ -28,28 +33,38 @@ const FIGURES: Array<[string, 'toDestroy' | 'toTransfer' | 'overdue']> = [
 ]
 
 test.describe('Retention report', () => {
-	test('the Archiving card opens the report, which shows the endpoint\'s figures', async ({ page }) => {
+	test("the Archiving card opens the report, which shows the endpoint's figures", async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 
 		await navToRoute(page, '/reports')
 		const card = page.locator('a[href$="/reports/retention"]').first()
-		await expect(card, 'the Archiving card links to the report').toBeVisible(PAGE_LOAD)
+		await expect(card, 'the Archiving card links to the report').toBeVisible(
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 		await card.click()
 		await expect(page).toHaveURL(/\/reports\/retention$/, PAGE_LOAD)
 
-		const answer = await page.request.get(RETENTION, { headers: { 'OCS-APIRequest': 'true' } })
+		const answer = await page.request.get(RETENTION, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(answer.ok(), `GET ${RETENTION} -> ${answer.status()}`).toBeTruthy()
 		const report = await answer.json()
 
 		for (const [widget, field] of FIGURES) {
 			await expect(
-				page.locator(`#cn-widget-wrapper-content-${widget} .cn-stat-widget__value`),
+				page.locator(
+					`#cn-widget-wrapper-content-${widget} .cn-stat-widget__value`,
+				),
 				`${widget} shows ${field}`,
 			).toHaveText(String(report[field]), PAGE_LOAD)
 		}
 		for (const row of report.cases as Array<{ identifier: string }>) {
-			await expect(page.getByText(row.identifier, { exact: false }).first()).toBeVisible()
+			await expect(
+				page.getByText(row.identifier, { exact: false }).first(),
+			).toBeVisible()
 		}
 
 		expect(errors, 'no dossiq errors on the way').toEqual([])

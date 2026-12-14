@@ -36,14 +36,16 @@ const CASE_TYPES_URL = '/apps/dossiq/settings/case-types'
  * 1 January 2026. The list's date formatter leaves out the year of a date in
  * the current year ("Jan 1"), and writes it otherwise ("Jan 1, 2026").
  */
-const FIRST_DAY = new Date().getFullYear() === 2026
-	? /^(Jan 1|1 jan\.?)$/i
-	: /^(Jan 1, 2026|1 jan\.? 2026)$/i
+const FIRST_DAY =
+	new Date().getFullYear() === 2026
+		? /^(Jan 1|1 jan\.?)$/i
+		: /^(Jan 1, 2026|1 jan\.? 2026)$/i
 
 /** 31 December 2027, in a year other than this one. */
-const LAST_DAY = new Date().getFullYear() === 2027
-	? /^(Dec 31|31 dec\.?)$/i
-	: /^(Dec 31, 2027|31 dec\.? 2027)$/i
+const LAST_DAY =
+	new Date().getFullYear() === 2027
+		? /^(Dec 31|31 dec\.?)$/i
+		: /^(Dec 31, 2027|31 dec\.? 2027)$/i
 
 let api: APIRequestContext
 let token = ''
@@ -57,7 +59,11 @@ let seq = 0
  * @param validUntil The last day, or null for no end.
  * @return The title.
  */
-async function seedType(label: string, validFrom: string, validUntil: string | null): Promise<string> {
+async function seedType(
+	label: string,
+	validFrom: string,
+	validUntil: string | null,
+): Promise<string> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
 	const row = await createObject(api, token, 'caseType', {
@@ -106,7 +112,10 @@ test.describe('Validity on the Case types list', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -118,14 +127,27 @@ test.describe('Validity on the Case types list', () => {
 	})
 
 	// @e2e case-types::ct-03e-validity-displayed-in-admin-list
-	test('each row shows its validity window: a closed one with both dates, an open one with no end', async ({ page }) => {
-		const closed = await seedType('Omgevingsvergunning', '2026-01-01', '2027-12-31')
+	test('each row shows its validity window: a closed one with both dates, an open one with no end', async ({
+		page,
+	}) => {
+		const closed = await seedType(
+			'Omgevingsvergunning',
+			'2026-01-01',
+			'2027-12-31',
+		)
 		const open = await seedType('Klacht behandeling', '2026-01-01', null)
 
 		await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(RUN_PREFIX)
-		const closedRow = page.getByTestId('cn-object-row').filter({ hasText: closed })
+		await page
+			.getByPlaceholder(
+				/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+			)
+			.first()
+			.fill(RUN_PREFIX)
+		const closedRow = page
+			.getByTestId('cn-object-row')
+			.filter({ hasText: closed })
 		const openRow = page.getByTestId('cn-object-row').filter({ hasText: open })
 		await expect(closedRow).toHaveCount(1, { timeout: 30_000 })
 		await expect(openRow).toHaveCount(1)

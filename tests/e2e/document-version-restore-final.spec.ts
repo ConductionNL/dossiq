@@ -72,9 +72,12 @@ async function dossier(): Promise<any[]> {
  * @return The versions.
  */
 async function versions(): Promise<any[]> {
-	const res = await api.get(`/index.php/apps/dossiq/api/cases/${caseId}/files/${fileId}/versions`, {
-		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-	})
+	const res = await api.get(
+		`/index.php/apps/dossiq/api/cases/${caseId}/files/${fileId}/versions`,
+		{
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		},
+	)
 	if (!res.ok()) {
 		return []
 	}
@@ -92,7 +95,10 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 		token = await getRequestToken(api)
 
 		const caseTypes = await adoptableCaseTypes(api)
-		expect(caseTypes[0], 'the instance must ship at least one published case type').toBeTruthy()
+		expect(
+			caseTypes[0],
+			'the instance must ship at least one published case type',
+		).toBeTruthy()
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Final document versions`,
 			caseType: objectId(caseTypes[0]),
@@ -111,7 +117,10 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 			headers,
 			data: { name: FILE_NAME, content: '%PDF-1.4\n% write 1\n%%EOF\n' },
 		})
-		expect(added.ok(), `adding the file must succeed, got ${added.status()} ${await added.text()}`).toBeTruthy()
+		expect(
+			added.ok(),
+			`adding the file must succeed, got ${added.status()} ${await added.text()}`,
+		).toBeTruthy()
 		const addedBody = await added.json()
 		fileId = Number(addedBody?.id ?? addedBody?.fileId ?? 0)
 		expect(fileId, 'the added file must carry its id').toBeGreaterThan(0)
@@ -121,31 +130,52 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 				headers,
 				data: { content: `%PDF-1.4\n% write ${write}\n%%EOF\n` },
 			})
-			expect(put.ok(), `write ${write} must succeed, got ${put.status()}`).toBeTruthy()
+			expect(
+				put.ok(),
+				`write ${write} must succeed, got ${put.status()}`,
+			).toBeTruthy()
 		}
 
 		await expect
-			.poll(async () => (await dossier()).find((row) => row.fileName === FILE_NAME) ?? null, {
-				timeout: 30_000,
-				message: 'the file must gain an informatieobject',
-			})
+			.poll(
+				async () =>
+					(await dossier()).find((row) => row.fileName === FILE_NAME)
+					?? null,
+				{
+					timeout: 30_000,
+					message: 'the file must gain an informatieobject',
+				},
+			)
 			.not.toBeNull()
 		const record = (await dossier()).find((row) => row.fileName === FILE_NAME)
 		recordId = String(record.id ?? record['@self']?.id ?? '')
 		expect(recordId).not.toBe('')
-		expect(Number(record.fileId), 'the record must be the added file').toBe(fileId)
+		expect(Number(record.fileId), 'the record must be the added file').toBe(
+			fileId,
+		)
 
 		// Final through the route the row's Mark as final posts to.
-		const final = await api.post('/index.php/apps/dossiq/api/informatieobjecten/bulk/status', {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			data: { ids: [recordId], status: 'final' },
-		})
-		expect(final.ok(), `marking the document final must succeed, got ${final.status()}`).toBeTruthy()
+		const final = await api.post(
+			'/index.php/apps/dossiq/api/informatieobjecten/bulk/status',
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				data: { ids: [recordId], status: 'final' },
+			},
+		)
+		expect(
+			final.ok(),
+			`marking the document final must succeed, got ${final.status()}`,
+		).toBeTruthy()
 		await expect
-			.poll(async () => (await dossier()).find((row) => row.fileName === FILE_NAME)?.status, {
-				timeout: 20_000,
-				message: 'the document must read as final',
-			})
+			.poll(
+				async () =>
+					(await dossier()).find((row) => row.fileName === FILE_NAME)
+						?.status,
+				{
+					timeout: 20_000,
+					message: 'the document must read as final',
+				},
+			)
 			.toBe('final')
 		await expect
 			.poll(async () => (await versions()).length, {
@@ -158,13 +188,18 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 	test.afterAll(async () => {
 		if (fileId > 0) {
 			await api
-				.delete(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files/${fileId}`, {
-					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-				})
+				.delete(
+					`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files/${fileId}`,
+					{
+						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+					},
+				)
 				.catch(() => undefined)
 		}
 		if (recordId !== '') {
-			await tryDeleteObject(api, token, 'informatieobject', recordId).catch(() => undefined)
+			await tryDeleteObject(api, token, 'informatieobject', recordId).catch(
+				() => undefined,
+			)
 		}
 		if (caseId !== '') {
 			await purgeObject(api, token, 'case', caseId).catch(() => undefined)
@@ -173,14 +208,18 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 	})
 
 	// @e2e openspec/specs/document-zaakdossier/spec.md#req-zak-006b-restore-is-disabled-for-definitief-documents
-	test('lists both earlier versions with Restore disabled on each', async ({ page }) => {
+	test('lists both earlier versions with Restore disabled on each', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
 		await strip.getByRole('tab', { name: /^(Files|Bestanden)\b/ }).click()
 
-		const row = page.locator(`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`)
+		const row = page.locator(
+			`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`,
+		)
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.locator('.cn-files-browser__col-actions button').first().click()
 		await page.getByTestId('cn-files-browser-host-action-versions').click()
@@ -204,6 +243,8 @@ test.describe('a final document cannot be restored to an earlier version', () =>
 		}
 
 		// Download stays offered: a final document's history is readable.
-		await expect(items.getByRole('button', { name: /^(Download|Downloaden)$/ })).toHaveCount(WRITES - 1)
+		await expect(
+			items.getByRole('button', { name: /^(Download|Downloaden)$/ }),
+		).toHaveCount(WRITES - 1)
 	})
 })

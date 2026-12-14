@@ -25,7 +25,12 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -73,7 +78,11 @@ function widget(page: Page, id: string): Locator {
 function figure(page: Page, title: string): Locator {
 	return page
 		.locator('.cn-dashboard-page__kpi-cell')
-		.filter({ has: page.locator('.cn-kpi-card__title-text', { hasText: new RegExp(`^\\s*${title}\\s*$`) }) })
+		.filter({
+			has: page.locator('.cn-kpi-card__title-text', {
+				hasText: new RegExp(`^\\s*${title}\\s*$`),
+			}),
+		})
 		.locator('.cn-kpi-card__value')
 }
 
@@ -113,40 +122,80 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 		// An open, late case on the instance that the reader may not read.
-		await seedCase(api, token, { title: ADMINS_CASE, caseType: caseTypeId, deadline: '2001-01-01' })
+		await seedCase(api, token, {
+			title: ADMINS_CASE,
+			caseType: caseTypeId,
+			deadline: '2001-01-01',
+		})
 	})
 
 	test.afterAll(async () => {
 		await saveMenuStructure(api, token, menuBefore)
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-009b-cases-exist-but-user-has-no-access
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-008c-team-scope
-	test('zeros, each card names what is empty, the subtitle names the teams, and the tour is offered', async ({ browser, baseURL }) => {
+	test('zeros, each card names what is empty, the subtitle names the teams, and the tour is offered', async ({
+		browser,
+		baseURL,
+	}) => {
 		const statePath = storageStatePath(READER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: READER, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath, viewport: { width: 1440, height: 1000 } })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: READER,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+			viewport: { width: 1440, height: 1000 },
+		})
 		const page = await context.newPage()
 
 		await openDashboard(page)
 
 		// DASH-008c: the subtitle says whose cases these are, read as the month.
-		await expect(page.getByText(/How the team is doing · .+, all teams you are in/)).toBeVisible()
+		await expect(
+			page.getByText(/How the team is doing · .+, all teams you are in/),
+		).toBeVisible()
 		// ... and the page offers no personal / team / all switch.
 		await expect(page.getByRole('radiogroup')).toHaveCount(0)
-		await expect(page.getByRole('tab', { name: /^(Personal|Team|All|Mine|Persoonlijk|Alles)$/ })).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /^(Personal|Team|All)$/ })).toHaveCount(0)
+		await expect(
+			page.getByRole('tab', {
+				name: /^(Personal|Team|All|Mine|Persoonlijk|Alles)$/,
+			}),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(Personal|Team|All)$/ }),
+		).toHaveCount(0)
 
 		// DASH-009b: zero values while the administrator's open, late case exists.
-		for (const title of ['Open cases', 'Late', 'Completed this month', 'My tasks']) {
-			await expect(figure(page, title), `${title} reads 0`).toHaveText(/^\s*0\s*$/)
+		for (const title of [
+			'Open cases',
+			'Late',
+			'Completed this month',
+			'My tasks',
+		]) {
+			await expect(figure(page, title), `${title} reads 0`).toHaveText(
+				/^\s*0\s*$/,
+			)
 		}
 		for (const id of ['cases-by-status', 'cases-by-type']) {
-			await expect(widget(page, id).locator('.cn-chart-widget__bar-row'), `${id} draws no bar`).toHaveCount(0)
+			await expect(
+				widget(page, id).locator('.cn-chart-widget__bar-row'),
+				`${id} draws no bar`,
+			).toHaveCount(0)
 		}
 		await expect(page.getByText(ADMINS_CASE)).toHaveCount(0)
 
@@ -156,13 +205,19 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 		await expect(myWork).toContainText('No open cases on your name')
 		await expect(myWork).toContainText('You have no open tasks')
 		const queue = widget(page, 'teams-queue-signal')
-		await expect(queue).toContainText('Your teams\' queue')
+		await expect(queue).toContainText("Your teams' queue")
 		await expect(queue).toContainText('Nothing is waiting for your teams')
 		await expect(queue.getByRole('button', { name: 'Pick up' })).toHaveCount(0)
 
 		// No page-level message stands in for the cards, and nothing failed.
-		await expect(page.getByText(/no cases (yet|found)|nothing to show|geen zaken/i)).toHaveCount(0)
-		await expect(page.getByText(/could not be (read|loaded)|unable to load|kon niet worden/i)).toHaveCount(0)
+		await expect(
+			page.getByText(/no cases (yet|found)|nothing to show|geen zaken/i),
+		).toHaveCount(0)
+		await expect(
+			page.getByText(
+				/could not be (read|loaded)|unable to load|kon niet worden/i,
+			),
+		).toHaveCount(0)
 
 		// A first visit offers the getting-started tour. The captured session
 		// seeds the tour's browser-local seen marker; take it away to be the
@@ -182,17 +237,27 @@ test.describe('the Dashboard of a reader who may read no case', () => {
 			} catch {
 				/* blocked storage */
 			}
-			const requestToken = (window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken ?? ''
-			for (const key of ['walkthrough_completed_version', 'walkthrough_completed_version-progress']) {
+			const requestToken =
+				(window as unknown as { OC?: { requestToken?: string } }).OC
+					?.requestToken ?? ''
+			for (const key of [
+				'walkthrough_completed_version',
+				'walkthrough_completed_version-progress',
+			]) {
 				await fetch(`/index.php/apps/dossiq/api/preferences/${key}`, {
 					method: 'PUT',
-					headers: { 'Content-Type': 'application/json', requesttoken: requestToken },
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: requestToken,
+					},
 					body: JSON.stringify({ value: '' }),
 				})
 			}
 		})
 		await page.reload(PAGE_LOAD)
-		const tour = page.getByRole('dialog').filter({ hasText: 'Welcome to Dossiq' })
+		const tour = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Welcome to Dossiq' })
 		await expect(tour.first()).toBeVisible({ timeout: 20_000 })
 		await expect(tour.first()).toContainText(/\b1\b.*\b(?:of|van) 6\b/s)
 		await context.close()

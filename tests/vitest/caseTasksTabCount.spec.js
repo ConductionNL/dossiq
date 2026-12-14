@@ -12,13 +12,23 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const tab = simple.configPatch.widgets['case-panels'].content.tabs.find((entry) => entry.label === 'Tasks')
-const tasksCard = simple.configAppend.widgets.find((widget) => widget.id === 'case-tasks-card')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const tab = simple.configPatch.widgets['case-panels'].content.tabs.find(
+	(entry) => entry.label === 'Tasks',
+)
+const tasksCard = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-tasks-card',
+)
 
 describe('the case tasks tab', () => {
 	it('counts the tasks on the case, open and done', () => {
-		expect(tab.countFrom).toEqual({ endpoint: '/apps/openregister/api/flow-tasks?objectUuid=@objectId&scope=all', field: 'total' })
+		expect(tab.countFrom).toEqual({
+			endpoint:
+				'/apps/openregister/api/flow-tasks?objectUuid=@objectId&scope=all',
+			field: 'total',
+		})
 		expect(tasksCard.content.includeDone).toBe(true)
 	})
 })

@@ -40,7 +40,9 @@ async function openDialog(page: Page): Promise<Locator> {
 	await page.goto('/apps/dossiq/', PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await page.getByTestId('cn-action-new-case').click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
@@ -71,7 +73,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	const chosen = await seedStateMachine(api, token)
 	defaultTitle = chosen.caseTypeTitle
 	otherTitle = (await seedStateMachine(api, token)).caseTypeTitle
-	await updateObject(api, token, 'caseType', chosen.caseTypeId, { isDefault: true })
+	await updateObject(api, token, 'caseType', chosen.caseTypeId, {
+		isDefault: true,
+	})
 })
 
 test.afterAll(async () => {
@@ -88,9 +92,13 @@ test.describe('REQ-CM-01: the New case dialog starts from the default case type'
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-01g-default-case-type-pre-selected
-	test('the default case type is pre-selected, and another can still be chosen', async ({ page }) => {
+	test('the default case type is pre-selected, and another can still be chosen', async ({
+		page,
+	}) => {
 		const dialog = await openDialog(page)
-		await expect(caseTypeValue(dialog)).toHaveText(defaultTitle, { timeout: 20_000 })
+		await expect(caseTypeValue(dialog)).toHaveText(defaultTitle, {
+			timeout: 20_000,
+		})
 		// The footer no longer asks for a case type, only for the title.
 		await expect(dialog.getByText(/^Fill in:/)).not.toContainText('Case type')
 

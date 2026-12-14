@@ -17,8 +17,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const page = manifest.pages.find((candidate) => candidate.id === 'ProcessMiningDashboard')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const page = manifest.pages.find(
+	(candidate) => candidate.id === 'ProcessMiningDashboard',
+)
 const stuck = page.config.widgets.find((widget) => widget.id === 'pm-stuck')
 
 describe('where cases get stuck', () => {
@@ -42,23 +46,42 @@ describe('where cases get stuck', () => {
 })
 
 describe('the Gemiddeld / Mediaan switch', () => {
-	const matrix = page.config.widgets.find((widget) => widget.id === 'pm-phase-days')
-	const statistic = page.config.pageFilters.find((filter) => filter.key === 'statistic')
+	const matrix = page.config.widgets.find(
+		(widget) => widget.id === 'pm-phase-days',
+	)
+	const statistic = page.config.pageFilters.find(
+		(filter) => filter.key === 'statistic',
+	)
 
 	it('sits on the description line as a segmented control, opening on the mean', () => {
-		expect(statistic).toMatchObject({ control: 'segmented', placement: 'description', default: 'mean' })
-		expect(statistic.options.map((option) => option.value)).toEqual(['mean', 'median'])
+		expect(statistic).toMatchObject({
+			control: 'segmented',
+			placement: 'description',
+			default: 'mean',
+		})
+		expect(statistic.options.map((option) => option.value)).toEqual([
+			'mean',
+			'median',
+		])
 	})
 
 	it('names the group Maat, as the board does', () => {
-		const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+		const nl = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+		).translations
 		expect(statistic.label).toBe('Measure')
 		expect(nl[statistic.label]).toBe('Maat')
 	})
 
 	it('makes the matrix read the statistic the switch names, through the library', () => {
 		const source = matrix.content.endpointSource
-		expect(resolveEndpointRequest(source, { workspace: { statistic: 'median' } }).responsePath).toBe('phaseDays.median')
-		expect(resolveEndpointRequest(source, { workspace: { statistic: 'mean' } }).responsePath).toBe('phaseDays.mean')
+		expect(
+			resolveEndpointRequest(source, { workspace: { statistic: 'median' } })
+				.responsePath,
+		).toBe('phaseDays.median')
+		expect(
+			resolveEndpointRequest(source, { workspace: { statistic: 'mean' } })
+				.responsePath,
+		).toBe('phaseDays.mean')
 	})
 })

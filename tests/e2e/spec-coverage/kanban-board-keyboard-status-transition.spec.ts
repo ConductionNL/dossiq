@@ -334,7 +334,9 @@ test.describe('Cases board keyboard status transition', () => {
 		await expect(button, 'the menu button takes keyboard focus').toBeFocused()
 		await page.keyboard.press('Enter')
 		const menu = card.locator('[data-testid="cn-board-card-menu-list"]')
-		await expect(menu, 'the menu button opens the card menu').toBeVisible({ timeout: 15000 })
+		await expect(menu, 'the menu button opens the card menu').toBeVisible({
+			timeout: 15000,
+		})
 		const target = menu.locator('[data-testid="cn-board-menu-move"]', {
 			hasText: IN_PROGRESS,
 		})
@@ -346,10 +348,15 @@ test.describe('Cases board keyboard status transition', () => {
 		// refusal is staged at the move's own request, so the board's handling
 		// of a refusal is what is under test, not a guard the fixture would
 		// have to provoke.
-		const transition = new RegExp(`/apps/dossiq/api/case/${menuCaseId}/transition`)
+		const transition = new RegExp(
+			`/apps/dossiq/api/case/${menuCaseId}/transition`,
+		)
 		await page.route(transition, (route) =>
 			route.request().method() === 'POST'
-				? route.fulfill({ status: 409, json: { message: 'The case cannot move now.' } })
+				? route.fulfill({
+						status: 409,
+						json: { message: 'The case cannot move now.' },
+					})
 				: route.fallback(),
 		)
 		const refused = page.waitForResponse(
@@ -370,9 +377,13 @@ test.describe('Cases board keyboard status transition', () => {
 		// role="alert"), in the engine's words when it gave some, rather than
 		// in a toast that is gone before a screen reader reaches it.
 		const alert = page.getByTestId('cn-board-refusal')
-		await expect(alert, 'a refused move is said on the board').toBeVisible({ timeout: 15000 })
+		await expect(alert, 'a refused move is said on the board').toBeVisible({
+			timeout: 15000,
+		})
 		await expect(alert).toHaveAttribute('role', 'alert')
-		await expect(alert, 'in the engine\'s own words').toContainText('The case cannot move now.')
+		await expect(alert, "in the engine's own words").toContainText(
+			'The case cannot move now.',
+		)
 		await expectCardIn(
 			page,
 			RECEIVED,
@@ -407,7 +418,9 @@ test.describe('Cases board keyboard status transition', () => {
 		await target.dispatchEvent('dragover', { dataTransfer })
 		await target.dispatchEvent('drop', { dataTransfer })
 		await card.dispatchEvent('dragend', { dataTransfer }).catch(() => {})
-		const refusal = page.locator('[role="alert"]').filter({ hasText: /cannot move/ })
+		const refusal = page
+			.locator('[role="alert"]')
+			.filter({ hasText: /cannot move/ })
 		expect(
 			await refusal.allInnerTexts(),
 			'the board must not refuse the move',

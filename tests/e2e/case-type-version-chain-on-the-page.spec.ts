@@ -54,7 +54,9 @@ let versionTwo = ''
 async function openCaseType(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/settings/case-types/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-detail-page-header')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-detail-page-header')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -100,10 +102,19 @@ test.describe('The version chain on the case type pages', () => {
 			}),
 		)
 		const ontvangen = objectId(
-			await createObject(api, token, 'statusType', { name: 'Ontvangen', caseType: versionOne, order: 1 }),
+			await createObject(api, token, 'statusType', {
+				name: 'Ontvangen',
+				caseType: versionOne,
+				order: 1,
+			}),
 		)
 		const afgehandeld = objectId(
-			await createObject(api, token, 'statusType', { name: 'Afgehandeld', caseType: versionOne, order: 2, isFinal: true }),
+			await createObject(api, token, 'statusType', {
+				name: 'Afgehandeld',
+				caseType: versionOne,
+				order: 2,
+				isFinal: true,
+			}),
 		)
 		await seedLinearLifecycle(api, token, versionOne, [ontvangen, afgehandeld])
 		await api.dispose()
@@ -123,8 +134,12 @@ test.describe('The version chain on the case type pages', () => {
 		await openHeaderActionsMenu(page)
 
 		// The menu is open and drawn: New version is in it.
-		await expect(page.getByTestId('cn-action-case-type-new-version')).toBeVisible()
-		await expect(page.getByTestId('cn-action-case-type-deprecate')).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-action-case-type-new-version'),
+		).toBeVisible()
+		await expect(page.getByTestId('cn-action-case-type-deprecate')).toHaveCount(
+			0,
+		)
 	})
 
 	// @e2e zaaktype-versioning::new-version-opens-the-draft
@@ -140,12 +155,16 @@ test.describe('The version chain on the case type pages', () => {
 		await page.getByTestId('case-type-new-version-confirm').click()
 
 		// The page of the draft opens: another case type's page, not this one.
-		await expect(page).toHaveURL(/\/settings\/case-types\/[0-9a-f-]{36}$/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/\/settings\/case-types\/[0-9a-f-]{36}$/, {
+			timeout: 30_000,
+		})
 		await expect
 			.poll(() => page.url().split('/').pop(), { timeout: 30_000 })
 			.not.toBe(versionOne)
 		versionTwo = String(page.url().split('/').pop())
-		await expect(page.getByTestId('cn-detail-page-header')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-detail-page-header')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		const draft = await showObject(request, 'caseType', versionTwo)
 		expect(draft.previousVersion).toBe(versionOne)
@@ -165,7 +184,9 @@ test.describe('The version chain on the case type pages', () => {
 		// the fold on this page.
 		const panel = page.getByRole('group', { name: 'case-type-chain' })
 		await panel.scrollIntoViewIfNeeded()
-		await expect(panel.getByText('Version chain', { exact: true })).toBeVisible(PAGE_LOAD)
+		await expect(panel.getByText('Version chain', { exact: true })).toBeVisible(
+			PAGE_LOAD,
+		)
 		const rows = panel.locator('tbody tr')
 		await expect(rows).toHaveCount(2, PAGE_LOAD)
 		await expect(rows.nth(0).getByRole('cell').first()).toHaveText('2')
@@ -189,10 +210,15 @@ test.describe('The version chain on the case type pages', () => {
 			(status: any) => nameOf(status) === 'Ontvangen',
 		)
 		expect(ontvangen, 'version 2 carries its own Ontvangen').toBeTruthy()
-		await updateObject(request, token, 'caseType', versionTwo, { initialStatus: objectId(ontvangen) })
+		await updateObject(request, token, 'caseType', versionTwo, {
+			initialStatus: objectId(ontvangen),
+		})
 		const published = await request.post(
 			`/index.php/apps/${REGISTER}/api/case-types/${versionTwo}/publish`,
-			{ headers: { requesttoken: token }, data: { changeNote: 'Tweede versie' } },
+			{
+				headers: { requesttoken: token },
+				data: { changeNote: 'Tweede versie' },
+			},
 		)
 		expect(published.ok(), await published.text()).toBeTruthy()
 
@@ -201,13 +227,17 @@ test.describe('The version chain on the case type pages', () => {
 		const rows = page.getByRole('row').filter({ hasText: TITLE })
 		await expect(rows).toHaveCount(1, PAGE_LOAD)
 
-		await page.getByRole('button', { name: /^(All versions|Alle versies)$/ }).click()
+		await page
+			.getByRole('button', { name: /^(All versions|Alle versies)$/ })
+			.click()
 		await expect(rows).toHaveCount(2, PAGE_LOAD)
 
 		// And with a successor, version 1 now offers Deprecate: the action the
 		// first test found absent was absent for the rule, not for good.
 		await openCaseType(page, versionOne)
 		await openHeaderActionsMenu(page)
-		await expect(page.getByTestId('cn-action-case-type-deprecate')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('cn-action-case-type-deprecate')).toBeVisible(
+			PAGE_LOAD,
+		)
 	})
 })

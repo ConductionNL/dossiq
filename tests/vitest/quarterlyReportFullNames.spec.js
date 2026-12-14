@@ -13,7 +13,9 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
 const page = manifest.pages.find((item) => item.id === 'TermijnDashboard')
-const table = page.config.widgets.find((item) => item.id === 'deadline-report-quarterly')
+const table = page.config.widgets.find(
+	(item) => item.id === 'deadline-report-quarterly',
+)
 
 describe('quarterly report table', () => {
 	it('keeps the case type names whole', () => {

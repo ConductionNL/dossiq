@@ -69,36 +69,56 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 		token = await getRequestToken(api)
 
 		const caseType = (await adoptableCaseTypes(api))[0]
-		expect(caseType, 'the instance must ship at least one published case type').toBeTruthy()
-		caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Protected party`,
-			caseType: objectId(caseType),
-			startDate: new Date().toISOString().slice(0, 10),
-		}))
+		expect(
+			caseType,
+			'the instance must ship at least one published case type',
+		).toBeTruthy()
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Protected party`,
+				caseType: objectId(caseType),
+				startDate: new Date().toISOString().slice(0, 10),
+			}),
+		)
 
 		// An organisation party carrying one indicator that refuses a send.
 		// OpenRegister keeps an indicator only when it names a key.
-		partyId = objectId(await createObject(api, token, 'kvkCompany', {
-			tradeName: PARTY_NAME,
-			kvkNumber: '90000077',
-			indicators: [{ key: 'geheim-adres', label: INDICATOR, effect: 'refuse-send' }],
-		}))
+		partyId = objectId(
+			await createObject(api, token, 'kvkCompany', {
+				tradeName: PARTY_NAME,
+				kvkNumber: '90000077',
+				indicators: [
+					{ key: 'geheim-adres', label: INDICATOR, effect: 'refuse-send' },
+				],
+			}),
+		)
 
 		const linked = await api.post(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/parties`,
 			{
-				headers: { requesttoken: token, ...OCS, 'Content-Type': 'application/json' },
+				headers: {
+					requesttoken: token,
+					...OCS,
+					'Content-Type': 'application/json',
+				},
 				data: { partyUuid: partyId, role: 'belanghebbende' },
 			},
 		)
-		expect(linked.status(), `link party -> ${linked.status()} ${await linked.text()}`).toBe(201)
+		expect(
+			linked.status(),
+			`link party -> ${linked.status()} ${await linked.text()}`,
+		).toBe(201)
 
 		// The party model must carry the indicator, or the dialog below has
 		// nothing to name and the test would prove nothing.
-		const party = await (await api.get(`/index.php/apps/openregister/api/parties/${partyId}`, {
-			headers: { requesttoken: token, ...OCS },
-		})).json()
-		expect((party.indicators ?? []).map((i: { effect: string }) => i.effect)).toContain('refuse-send')
+		const party = await (
+			await api.get(`/index.php/apps/openregister/api/parties/${partyId}`, {
+				headers: { requesttoken: token, ...OCS },
+			})
+		).json()
+		expect(
+			(party.indicators ?? []).map((i: { effect: string }) => i.effect),
+		).toContain('refuse-send')
 	})
 
 	test.afterAll(async () => {
@@ -112,12 +132,18 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 
 	// @e2e openspec/specs/roles-decisions/spec.md#a-protected-party-is-listed-and-cannot-be-asked-for-a-file
 	// @e2e roles-decisions::a-protected-party-is-listed-and-cannot-be-asked-for-a-file
-	test('the file request dialog lists the protected party, disabled, naming its indicator', async ({ page }) => {
+	test('the file request dialog lists the protected party, disabled, naming its indicator', async ({
+		page,
+	}) => {
 		await openCase(page)
 		await page.getByRole('tab', { name: 'Files' }).click()
-		await page.getByRole('button', { name: 'Request a file from a party' }).click()
+		await page
+			.getByRole('button', { name: 'Request a file from a party' })
+			.click()
 
-		const dialog = page.getByRole('dialog', { name: 'Request a file from a party' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Request a file from a party',
+		})
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 
 		// Listed: the party is in the dialog, not quietly left out.
@@ -126,13 +152,17 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 		await expect(row).toContainText(PARTY_NAME)
 
 		// Not selectable.
-		await expect(row).toHaveAttribute('data-testid', 'file-request-party-unavailable')
+		await expect(row).toHaveAttribute(
+			'data-testid',
+			'file-request-party-unavailable',
+		)
 		await expect(row.locator('input[type="radio"]')).toBeDisabled()
 
 		// The indicator is named, and the reason is the indicator rather than
 		// the missing address the same row would otherwise show.
-		await expect(row.getByTestId('file-request-party-reason'))
-			.toHaveText(`Refused by the indicator ${INDICATOR} on this party`)
+		await expect(row.getByTestId('file-request-party-reason')).toHaveText(
+			`Refused by the indicator ${INDICATOR} on this party`,
+		)
 
 		// Nobody else can be asked, so nothing is picked and Send stays off.
 		await expect(row.locator('input[type="radio"]')).not.toBeChecked()
@@ -141,13 +171,18 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 
 	// @e2e openspec/specs/roles-decisions/spec.md#a-failed-read-is-not-an-empty-case
 	// @e2e roles-decisions::a-failed-read-is-not-an-empty-case
-	test('a parties read that fails says so and never draws an empty party list', async ({ page }) => {
+	test('a parties read that fails says so and never draws an empty party list', async ({
+		page,
+	}) => {
 		// Control: read normally, the Roles section shows the party.
 		await openCase(page)
 		await openCasePanel(page, 'parties')
 		const section = page.locator('[data-testid="cn-object-parties"]')
-		await expect(section.locator('[data-testid="cn-object-parties-party"]').filter({ hasText: PARTY_NAME }))
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			section
+				.locator('[data-testid="cn-object-parties-party"]')
+				.filter({ hasText: PARTY_NAME }),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(section.getByTestId('cn-object-parties-failed')).toHaveCount(0)
 
 		// The same case, with the parties listing failing.
@@ -156,11 +191,18 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 			// The widget reads OpenRegister's versioned route
 			// (`/api/v1/objects/...`); the unversioned one is matched too so a
 			// route move cannot turn this into a test of nothing.
-			(url) => new RegExp(`/api/(v1/)?objects/[^/]+/[^/]+/${caseId}/parties$`).test(url.pathname),
+			(url) =>
+				new RegExp(`/api/(v1/)?objects/[^/]+/[^/]+/${caseId}/parties$`).test(
+					url.pathname,
+				),
 			async (route) => {
 				if (route.request().method() !== 'GET') return route.continue()
 				failedReads++
-				await route.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"unavailable"}' })
+				await route.fulfill({
+					status: 503,
+					contentType: 'application/json',
+					body: '{"message":"unavailable"}',
+				})
 			},
 		)
 		await openCase(page)
@@ -171,15 +213,21 @@ test.describe('roles-decisions: a protected party and a failed parties read', ()
 		// dossiq's manifest words it for a case ("The parties of this case
 		// could not be read"); the library default is "The parties could not
 		// be read". Either says the read failed and that nothing was removed.
-		await expect(failed).toContainText(/parties( of this case)? could not be read/)
+		await expect(failed).toContainText(
+			/parties( of this case)? could not be read/,
+		)
 		await expect(failed).toContainText('Nothing has been removed')
 		expect(failedReads).toBeGreaterThan(0)
 
 		// Not an empty case: no empty state, no party rows, no Add party
 		// action offered over a list nobody could read.
 		await expect(section.getByTestId('cn-object-parties-empty')).toHaveCount(0)
-		await expect(section).not.toContainText(/No parties on this case yet|Nog geen betrokkenen bij deze zaak/)
-		await expect(section.locator('[data-testid="cn-object-parties-party"]')).toHaveCount(0)
+		await expect(section).not.toContainText(
+			/No parties on this case yet|Nog geen betrokkenen bij deze zaak/,
+		)
+		await expect(
+			section.locator('[data-testid="cn-object-parties-party"]'),
+		).toHaveCount(0)
 		await expect(section.getByTestId('cn-object-parties-add')).toHaveCount(0)
 	})
 })

@@ -10,15 +10,21 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ collections: {} }) }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({ subCaseCounts: {} }) }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ collections: {} }),
+}))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({ subCaseCounts: {} }),
+}))
 
 const { default: formatters } = await import('../../src/services/formatters.js')
 
 describe('the integrityStatus formatter', () => {
 	it('names each outcome and leaves an unknown one as it is', () => {
 		expect(formatters.integrityStatus('unchanged')).toBe('Unchanged')
-		expect(formatters.integrityStatus('changed')).toBe('Changed since it was stored')
+		expect(formatters.integrityStatus('changed')).toBe(
+			'Changed since it was stored',
+		)
 		expect(formatters.integrityStatus('missing')).toBe('File not found')
 		expect(formatters.integrityStatus('unchecked')).toBe('Too large to check')
 		expect(formatters.integrityStatus('')).toBe('')

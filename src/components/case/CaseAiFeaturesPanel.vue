@@ -312,8 +312,10 @@ function emptyRuns(features) {
  * @return {string} The sentence to show.
  */
 function askFailure(error) {
-	return String(error?.response?.data?.error ?? '')
+	return (
+		String(error?.response?.data?.error ?? '')
 		|| t('dossiq', 'The assistant did not answer.')
+	)
 }
 
 /**
@@ -543,7 +545,12 @@ export default {
 			const state = this.runs[feature.slug]
 			const slot = `feature:${feature.slug}`
 			this.tracker.dismiss(slot, 'superseded')
-			Object.assign(state, { busy: true, refusal: null, failed: false, output: '' })
+			Object.assign(state, {
+				busy: true,
+				refusal: null,
+				failed: false,
+				output: '',
+			})
 			try {
 				const answer = await runFeatureOnDocument(runRequest(feature, state))
 				state.output = String(answer?.output ?? '')

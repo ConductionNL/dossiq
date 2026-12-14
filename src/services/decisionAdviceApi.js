@@ -22,7 +22,9 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function adviceForm(caseId) {
 	const { data } = await axios.get(
-		generateUrl(`/apps/dossiq/api/decision-advice/case/${encodeURIComponent(caseId)}/form`),
+		generateUrl(
+			`/apps/dossiq/api/decision-advice/case/${encodeURIComponent(caseId)}/form`,
+		),
 	)
 	return data
 }

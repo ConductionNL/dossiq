@@ -36,30 +36,48 @@ const registrySource = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'u
 const caseDetail = manifest.pages.find((p) => p.id === 'CaseDetail')
 const cases = manifest.pages.find((p) => p.id === 'Cases')
 
-
 describe('the strip is declared on the case page', () => {
-	const attention = caseDetail.config.widgets.find((w) => w.id === 'case-attention')
+	const attention = caseDetail.config.widgets.find(
+		(w) => w.id === 'case-attention',
+	)
 
 	it('rides the banner row above the panels', () => {
-		const stack = caseDetail.config.widgets.find((w) => w.id === 'case-banner-stack')
-		expect(stack.content.sections.map((section) => section.widgetId)).toContain('case-attention')
-		const row = caseDetail.config.layout.find((cell) => cell.widgetId === 'case-banner-stack')
-		const panels = caseDetail.config.layout.find((cell) => cell.widgetId === 'case-panels')
+		const stack = caseDetail.config.widgets.find(
+			(w) => w.id === 'case-banner-stack',
+		)
+		expect(stack.content.sections.map((section) => section.widgetId)).toContain(
+			'case-attention',
+		)
+		const row = caseDetail.config.layout.find(
+			(cell) => cell.widgetId === 'case-banner-stack',
+		)
+		const panels = caseDetail.config.layout.find(
+			(cell) => cell.widgetId === 'case-panels',
+		)
 		expect(row.gridY).toBeLessThan(panels.gridY)
 	})
 
-	it('is the library attention flag over dossiq\'s endpoint, not an object write', () => {
+	it("is the library attention flag over dossiq's endpoint, not an object write", () => {
 		// Raising needs a reason both ways and the refusal is the server's
 		// (CaseAttentionFlagService): what the strip does with them is
 		// nextcloud-vue CnAttentionFlagWidget's, with these cases ported there.
 		expect(attention.type).toBe('attention-flag')
-		expect(attention.content).toMatchObject({ endpoint: '/apps/dossiq/api/case/@objectId/attention', raisePath: '/raise', clearPath: '/clear' })
-		expect(attention.content.labels.reasonRaise).toBe('Why this case needs attention')
+		expect(attention.content).toMatchObject({
+			endpoint: '/apps/dossiq/api/case/@objectId/attention',
+			raisePath: '/raise',
+			clearPath: '/clear',
+		})
+		expect(attention.content.labels.reasonRaise).toBe(
+			'Why this case needs attention',
+		)
 		expect(registrySource).not.toContain("'case-attention': {")
 	})
 
 	it('reads the assessment off the case, so a reader without the permission sees none', () => {
-		expect(attention.content.assessment).toEqual({ path: 'riskAssessment', reviewDateField: 'reviewDate' })
+		expect(attention.content.assessment).toEqual({
+			path: 'riskAssessment',
+			reviewDateField: 'reviewDate',
+		})
 	})
 })
 

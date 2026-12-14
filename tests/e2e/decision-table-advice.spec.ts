@@ -48,26 +48,40 @@ import {
 	showObject,
 	trackCreatedObject,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction, dismissSupportDialog, openHeaderActionsMenu, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	openHeaderActionsMenu,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /** The repository root. */
 const ROOT = path.join(__dirname, '..', '..')
 
 /** The enforcement case type the vth package ships with the table named. */
 const ENFORCEMENT_TYPE = (
-	JSON.parse(readFileSync(path.join(ROOT, 'lib/Settings/packages/vth/case-type.json'), 'utf8')).caseType as any[]
+	JSON.parse(
+		readFileSync(
+			path.join(ROOT, 'lib/Settings/packages/vth/case-type.json'),
+			'utf8',
+		),
+	).caseType as any[]
 ).find((row) => row.identifier === 'handhavingszaak')
 
 /** The intervention table the lhs-intervention package seeds. */
 const TABLE = JSON.parse(
-	readFileSync(path.join(ROOT, 'lib/Settings/packages/lhs-intervention/seed/table.json'), 'utf8'),
+	readFileSync(
+		path.join(ROOT, 'lib/Settings/packages/lhs-intervention/seed/table.json'),
+		'utf8',
+	),
 ).rows[0]
 
 /** The scenario's case: calculerend behaviour (row C), ernstig consequence (column 3). */
 const INPUTS: Record<string, string> = { behaviour: 'C', consequence: '3' }
 
 /** What the table recommends for it: rule C:3's first output. */
-const RECOMMENDED: string = (TABLE.rules as any[]).find((rule) => rule.id === 'C:3').outputEntries[0]
+const RECOMMENDED: string = (TABLE.rules as any[]).find((rule) => rule.id === 'C:3')
+	.outputEntries[0]
 
 /** Another outcome the table can give, for the deviation. */
 const OTHER: string = (TABLE.rules as any[])
@@ -95,7 +109,11 @@ let menuBefore = ''
  * @return The headers.
  */
 function writeHeaders(): Record<string, string> {
-	return { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
+	return {
+		requesttoken: token,
+		'OCS-APIRequest': 'true',
+		'Content-Type': 'application/json',
+	}
 }
 
 /**
@@ -133,7 +151,10 @@ async function enforcementCase(label: string): Promise<string> {
  * @return The stored advice.
  */
 async function recommend(caseId: string): Promise<any> {
-	const res = await api.post(`${ADVICE}/recommend`, { headers: writeHeaders(), data: { caseId, inputs: INPUTS } })
+	const res = await api.post(`${ADVICE}/recommend`, {
+		headers: writeHeaders(),
+		data: { caseId, inputs: INPUTS },
+	})
 	const body = await res.json().catch(() => ({}))
 	expect(res.status(), `recommend -> ${JSON.stringify(body)}`).toBe(200)
 	trackCreatedObject('decisionAdvice', objectId(body))
@@ -150,7 +171,11 @@ async function recommend(caseId: string): Promise<any> {
 async function choose(page: Page, select: Locator, text: string): Promise<void> {
 	await select.getByRole('combobox').click()
 	const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-	await page.getByRole('option').filter({ hasText: new RegExp(`^\\s*${escaped}\\s*$`) }).first().click()
+	await page
+		.getByRole('option')
+		.filter({ hasText: new RegExp(`^\\s*${escaped}\\s*$`) })
+		.first()
+		.click()
 }
 
 /**
@@ -168,10 +193,17 @@ async function askOnThePage(page: Page, caseId: string): Promise<Locator> {
 	const dialog = page.getByTestId('decision-advice-dialog')
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 	for (const [name, value] of Object.entries(INPUTS)) {
-		await choose(page, dialog.getByTestId(`decision-advice-input-${name}`), value)
+		await choose(
+			page,
+			dialog.getByTestId(`decision-advice-input-${name}`),
+			value,
+		)
 	}
 	await dialog.getByTestId('decision-advice-ask').click()
-	await expect(dialog.getByTestId('decision-advice-recommendation')).toContainText(RECOMMENDED, { timeout: 20_000 })
+	await expect(dialog.getByTestId('decision-advice-recommendation')).toContainText(
+		RECOMMENDED,
+		{ timeout: 20_000 },
+	)
 
 	return dialog
 }
@@ -184,13 +216,19 @@ test.describe("Advice from the case type's decision table", () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 
-		expect(ENFORCEMENT_TYPE?.adviceDecisionTable, 'the vth package names the table on handhavingszaak').toBe(TABLE.key)
+		expect(
+			ENFORCEMENT_TYPE?.adviceDecisionTable,
+			'the vth package names the table on handhavingszaak',
+		).toBe(TABLE.key)
 		expect(RECOMMENDED, 'the seeded table has rule C:3').toBeTruthy()
 		expect(OTHER, 'and another outcome to deviate to').toBeTruthy()
 
-		const type = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${ENFORCEMENT_TYPE.id}`)
+		const type = await api.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${ENFORCEMENT_TYPE.id}`,
+		)
 		if (type.status() !== 200) {
-			skipReason = 'this instance carries no handhavingszaak case type; the vth package has not installed here'
+			skipReason =
+				'this instance carries no handhavingszaak case type; the vth package has not installed here'
 			return
 		}
 
@@ -199,9 +237,12 @@ test.describe("Advice from the case type's decision table", () => {
 		// form then answers 409 naming the table it could not find.
 		// The advice routes keep Nextcloud's CSRF check, so a read sends the
 		// request token like a write does; without it the answer is a 412.
-		const probe = await api.get(`${ADVICE}/case/${await enforcementCase('probe')}/form`, {
-			headers: { requesttoken: token },
-		})
+		const probe = await api.get(
+			`${ADVICE}/case/${await enforcementCase('probe')}/form`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		const form: any = await probe.json().catch(() => ({}))
 		if (probe.status() === 409) {
 			skipReason = `the decision table is not on this instance: ${form.error ?? probe.status()}`
@@ -209,12 +250,15 @@ test.describe("Advice from the case type's decision table", () => {
 		}
 		expect(probe.status(), JSON.stringify(form)).toBe(200)
 		expect(form.available).toBe(true)
-		expect((form.inputs as any[]).map((input) => input.name), 'the form asks what the table declares').toEqual(
-			(TABLE.inputs as any[]).map((input) => input.name),
-		)
+		expect(
+			(form.inputs as any[]).map((input) => input.name),
+			'the form asks what the table declares',
+		).toEqual((TABLE.inputs as any[]).map((input) => input.name))
 
 		// The advice widget is on the full profile's Decisions tab.
-		const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+		const current = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		const body = await current.json()
 		menuBefore = String((body.config ?? body).menu_structure ?? '')
 		await saveMenuStructure('full')
@@ -233,17 +277,23 @@ test.describe("Advice from the case type's decision table", () => {
 	})
 
 	// @e2e openspec/specs/enforcement-lhs/spec.md#the-handler-accepts-the-recommended-intervention
-	test('the handler accepts the recommended intervention and the case lists it', async ({ page }) => {
+	test('the handler accepts the recommended intervention and the case lists it', async ({
+		page,
+	}) => {
 		const caseId = await enforcementCase('accept')
 		const dialog = await askOnThePage(page, caseId)
 
 		const save = dialog.getByTestId('decision-advice-save')
 		await expect(save).toHaveText(/Accept the advice/)
 		await save.click()
-		await expect(dialog.getByTestId('decision-advice-saved')).toBeVisible({ timeout: 20_000 })
+		await expect(dialog.getByTestId('decision-advice-saved')).toBeVisible({
+			timeout: 20_000,
+		})
 
 		const stored = await listObjects(api, 'decisionAdvice', { case: caseId })
-		stored.forEach((row: any) => trackCreatedObject('decisionAdvice', objectId(row)))
+		stored.forEach((row: any) =>
+			trackCreatedObject('decisionAdvice', objectId(row)),
+		)
 		expect(stored, 'one advice is stored, linked from the case').toHaveLength(1)
 		const advice = stored[0]
 		expect(advice.case).toBe(caseId)
@@ -261,7 +311,10 @@ test.describe("Advice from the case type's decision table", () => {
 			.filter({ hasText: 'Advice from a decision table' })
 			.last()
 		await expect(
-			widget.locator('tr, [role="row"], li').filter({ hasText: RECOMMENDED }).first(),
+			widget
+				.locator('tr, [role="row"], li')
+				.filter({ hasText: RECOMMENDED })
+				.first(),
 			"the case's decisions widget lists the advice",
 		).toBeVisible({ timeout: 30_000 })
 	})
@@ -281,64 +334,98 @@ test.describe("Advice from the case type's decision table", () => {
 		expect(body.error).toBe(REASON_REQUIRED)
 
 		const after = await showObject(api, 'decisionAdvice', objectId(advice))
-		expect(String(after.outcome ?? ''), 'the refused choice was not stored').toBe('')
+		expect(
+			String(after.outcome ?? ''),
+			'the refused choice was not stored',
+		).toBe('')
 	})
 
 	// @e2e openspec/specs/enforcement-lhs/spec.md#an-override-needs-a-reason
-	test('the dialog shows the refusal when the handler deviates without a reason', async ({ page }) => {
+	test('the dialog shows the refusal when the handler deviates without a reason', async ({
+		page,
+	}) => {
 		const caseId = await enforcementCase('override page')
 		const dialog = await askOnThePage(page, caseId)
 
 		await choose(page, dialog.getByTestId('decision-advice-outcome'), OTHER)
-		await expect(dialog.getByTestId('decision-advice-reason'), 'a deviation asks for a reason').toBeVisible()
+		await expect(
+			dialog.getByTestId('decision-advice-reason'),
+			'a deviation asks for a reason',
+		).toBeVisible()
 		const save = dialog.getByTestId('decision-advice-save')
 		await expect(save).toHaveText(/Record the deviation/)
 		await save.click()
 
-		await expect(dialog.getByTestId('decision-advice-error')).toContainText(REASON_REQUIRED, { timeout: 20_000 })
+		await expect(dialog.getByTestId('decision-advice-error')).toContainText(
+			REASON_REQUIRED,
+			{ timeout: 20_000 },
+		)
 		await expect(dialog.getByTestId('decision-advice-saved')).toHaveCount(0)
 
 		const stored = await listObjects(api, 'decisionAdvice', { case: caseId })
-		stored.forEach((row: any) => trackCreatedObject('decisionAdvice', objectId(row)))
-		expect(stored.every((row: any) => String(row.outcome ?? '') === ''), 'no outcome was recorded').toBe(true)
+		stored.forEach((row: any) =>
+			trackCreatedObject('decisionAdvice', objectId(row)),
+		)
+		expect(
+			stored.every((row: any) => String(row.outcome ?? '') === ''),
+			'no outcome was recorded',
+		).toBe(true)
 	})
 
 	// @e2e vth-module::lhs-matrix-application
-	test('the handler classifies the case, sees the suggested intervention and overrides it with a reason that is audited', async ({ page }) => {
+	test('the handler classifies the case, sees the suggested intervention and overrides it with a reason that is audited', async ({
+		page,
+	}) => {
 		const caseId = await enforcementCase('override with reason')
 		// Behaviour and consequence are classified in the dialog; the table suggests rule C:3's intervention.
 		const dialog = await askOnThePage(page, caseId)
 
 		await choose(page, dialog.getByTestId('decision-advice-outcome'), OTHER)
 		const reason = `${RUN_PREFIX} de overtreder heeft al hersteld`
-		await dialog.getByRole('textbox', { name: 'Reason for the deviation' }).fill(reason)
+		await dialog
+			.getByRole('textbox', { name: 'Reason for the deviation' })
+			.fill(reason)
 		const save = dialog.getByTestId('decision-advice-save')
 		await expect(save).toHaveText(/Record the deviation/)
 		await save.click()
-		await expect(dialog.getByTestId('decision-advice-saved')).toBeVisible({ timeout: 20_000 })
+		await expect(dialog.getByTestId('decision-advice-saved')).toBeVisible({
+			timeout: 20_000,
+		})
 
 		const stored = await listObjects(api, 'decisionAdvice', { case: caseId })
-		stored.forEach((row: any) => trackCreatedObject('decisionAdvice', objectId(row)))
+		stored.forEach((row: any) =>
+			trackCreatedObject('decisionAdvice', objectId(row)),
+		)
 		expect(stored, 'one advice is stored').toHaveLength(1)
 		const advice = stored[0]
-		expect(advice.recommendation, 'the suggestion stays on record').toBe(RECOMMENDED)
+		expect(advice.recommendation, 'the suggestion stays on record').toBe(
+			RECOMMENDED,
+		)
 		expect(advice.outcome, 'the handler chose another intervention').toBe(OTHER)
 		expect(advice.accepted).toBe(false)
 		expect(advice.reason).toBe(reason)
 
 		// The override is in the object's audit trail: an update that wrote the outcome.
-		const trail = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/decisionAdvice/${objectId(advice)}/audit-trails`)
+		const trail = await api.get(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/decisionAdvice/${objectId(advice)}/audit-trails`,
+		)
 		expect(trail.ok(), `audit trail -> ${trail.status()}`).toBeTruthy()
 		const body: any = await trail.json()
 		const entries: any[] = Array.isArray(body) ? body : (body.results ?? [])
 		expect(
-			entries.some((entry) => entry.action === 'update' && JSON.stringify(entry.changed ?? {}).includes(OTHER)),
+			entries.some(
+				(entry) =>
+					entry.action === 'update'
+					&& JSON.stringify(entry.changed ?? {}).includes(OTHER),
+			),
 			`an audit entry records the override: ${JSON.stringify(entries.map((entry) => entry.action))}`,
 		).toBe(true)
 	})
 
 	// @e2e openspec/specs/enforcement-lhs/spec.md#a-case-type-without-a-decision-table-shows-no-action
-	test('a case whose type names no decision table shows no advice action', async ({ page }) => {
+	test('a case whose type names no decision table shows no advice action', async ({
+		page,
+	}) => {
 		const caseType = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Zonder beslistabel`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-zonder-beslistabel`,
@@ -346,21 +433,33 @@ test.describe("Advice from the case type's decision table", () => {
 			isDraft: false,
 		})
 		const caseId = objectId(
-			await seedCase(api, token, { title: `${RUN_PREFIX} geen advies`, caseType: objectId(caseType) }),
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} geen advies`,
+				caseType: objectId(caseType),
+			}),
 		)
 
 		const form = await api.get(`${ADVICE}/case/${caseId}/form`, {
 			headers: { requesttoken: token },
 		})
 		expect(form.status()).toBe(200)
-		expect((await form.json()).available, 'the server says there is nothing to ask').toBe(false)
+		expect(
+			(await form.json()).available,
+			'the server says there is nothing to ask',
+		).toBe(false)
 
-		const asked = await api.post(`${ADVICE}/recommend`, { headers: writeHeaders(), data: { caseId, inputs: INPUTS } })
+		const asked = await api.post(`${ADVICE}/recommend`, {
+			headers: writeHeaders(),
+			data: { caseId, inputs: INPUTS },
+		})
 		expect(asked.status(), 'and refuses a request made anyway').toBe(409)
 
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await openHeaderActionsMenu(page)
-		await expect(page.getByTestId(ACTION), 'the advice action is not shown').toHaveCount(0)
+		await expect(
+			page.getByTestId(ACTION),
+			'the advice action is not shown',
+		).toHaveCount(0)
 	})
 })

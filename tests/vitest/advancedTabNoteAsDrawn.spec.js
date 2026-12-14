@@ -12,14 +12,19 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const read = (...parts) => fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8')
-const SOURCE = 'applies to the whole organisation; settings you set once or with a specialist'
+function read(...parts) {
+	return fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8')
+}
+const SOURCE =
+	'applies to the whole organisation; settings you set once or with a specialist'
 
 describe('the Geavanceerd tab path note', () => {
-	it('names the advanced tab\'s own note', () => {
+	it("names the advanced tab's own note", () => {
 		const root = read('src', 'views', 'settings', 'AdminRoot.vue')
 		const note = root.slice(root.indexOf('breadcrumbNote() {'))
-		expect(note.slice(0, note.indexOf('setupSteps()'))).toMatch(/activeTab === 'advanced'[\s\S]*?'applies to the whole organisation; settings you set once or with a specialist'/)
+		expect(note.slice(0, note.indexOf('setupSteps()'))).toMatch(
+			/activeTab === 'advanced'[\s\S]*?'applies to the whole organisation; settings you set once or with a specialist'/,
+		)
 	})
 
 	it('reads it in Dutch as the board does', () => {
@@ -28,15 +33,22 @@ describe('the Geavanceerd tab path note', () => {
 			if (!fs.existsSync(file)) {
 				continue
 			}
-			expect(JSON.parse(fs.readFileSync(file, 'utf8')).translations[SOURCE]).toBe('geldt voor de hele organisatie; instellingen die u eenmalig of met een specialist zet')
+			expect(
+				JSON.parse(fs.readFileSync(file, 'utf8')).translations[SOURCE],
+			).toBe(
+				'geldt voor de hele organisatie; instellingen die u eenmalig of met een specialist zet',
+			)
 		}
 	})
 })
 
-describe('the admin cards\' notes', () => {
-	it('asks the shell for the boards\' plain notes', () => {
+describe("the admin cards' notes", () => {
+	it("asks the shell for the boards' plain notes", () => {
 		const root = read('src', 'views', 'settings', 'AdminRoot.vue')
-		const shell = root.slice(root.indexOf('<CnAdminSettingsShell'), root.indexOf('>', root.indexOf('@tabChange')))
+		const shell = root.slice(
+			root.indexOf('<CnAdminSettingsShell'),
+			root.indexOf('>', root.indexOf('@tabChange')),
+		)
 		expect(shell).toMatch(/\n\t\tplainNotes\n/)
 	})
 })

@@ -13,10 +13,15 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn(), showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showWarning: vi.fn(),
+	showSuccess: vi.fn(),
+	showError: vi.fn(),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
-const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const { methods } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue'))
+	.default
 
 const ENTRIES = [
 	{ kind: 'transition', id: 'to-review' },
@@ -27,17 +32,23 @@ const ENTRIES = [
 
 describe('lifecycle menu remedies', () => {
 	it('keeps objection and bezwaar remedies when the opener names no dialogs', () => {
-		const kept = methods.withOwnDialogs.call({ actDialogs: {} }, ENTRIES).map((entry) => entry.id)
+		const kept = methods.withOwnDialogs
+			.call({ actDialogs: {} }, ENTRIES)
+			.map((entry) => entry.id)
 		expect(kept).toEqual(['to-review', 'objection', 'bezwaar'])
 	})
 
 	it('keeps them when the opener passes no actDialogs at all', () => {
-		const kept = methods.withOwnDialogs.call({ actDialogs: undefined }, ENTRIES).map((entry) => entry.id)
+		const kept = methods.withOwnDialogs
+			.call({ actDialogs: undefined }, ENTRIES)
+			.map((entry) => entry.id)
 		expect(kept).toEqual(['to-review', 'objection', 'bezwaar'])
 	})
 
 	it('lets an opener switch a default dialog off with an empty name', () => {
-		const kept = methods.withOwnDialogs.call({ actDialogs: { bezwaar: '' } }, ENTRIES).map((entry) => entry.id)
+		const kept = methods.withOwnDialogs
+			.call({ actDialogs: { bezwaar: '' } }, ENTRIES)
+			.map((entry) => entry.id)
 		expect(kept).toEqual(['to-review', 'objection'])
 	})
 })

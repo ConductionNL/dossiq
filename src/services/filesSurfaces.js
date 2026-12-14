@@ -50,13 +50,19 @@ let loading = null
 export function addSurfaces(html, doc = document) {
 	const parsed = new DOMParser().parseFromString(html, 'text/html')
 
-	for (const input of parsed.querySelectorAll('input[type="hidden"][id^="initial-state-"]')) {
+	for (const input of parsed.querySelectorAll(
+		'input[type="hidden"][id^="initial-state-"]',
+	)) {
 		if (!doc.getElementById(input.id)) {
 			doc.body.appendChild(doc.importNode(input, true))
 		}
 	}
 
-	const hrefs = new Set([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href')))
+	const hrefs = new Set(
+		[...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
+			link.getAttribute('href'),
+		),
+	)
 	for (const link of parsed.querySelectorAll('link[rel="stylesheet"][href]')) {
 		if (!hrefs.has(link.getAttribute('href'))) {
 			const el = doc.createElement('link')
@@ -66,7 +72,11 @@ export function addSurfaces(html, doc = document) {
 		}
 	}
 
-	const srcs = new Set([...doc.querySelectorAll('script[src]')].map((script) => script.getAttribute('src')))
+	const srcs = new Set(
+		[...doc.querySelectorAll('script[src]')].map((script) =>
+			script.getAttribute('src'),
+		),
+	)
 	const nonce = doc.querySelector('script[nonce]')?.nonce || ''
 	const loads = []
 	for (const script of parsed.querySelectorAll('script[src]')) {
@@ -84,10 +94,12 @@ export function addSurfaces(html, doc = document) {
 		}
 		el.async = false
 		el.src = src
-		loads.push(new Promise((resolve) => {
-			el.addEventListener('load', resolve, { once: true })
-			el.addEventListener('error', resolve, { once: true })
-		}))
+		loads.push(
+			new Promise((resolve) => {
+				el.addEventListener('load', resolve, { once: true })
+				el.addEventListener('error', resolve, { once: true })
+			}),
+		)
 		doc.head.appendChild(el)
 	}
 	return Promise.all(loads).then(() => loads.length)
@@ -100,7 +112,14 @@ export function addSurfaces(html, doc = document) {
  * @param {function(): Promise<string>} [fetchPage] Returns the bare page's HTML.
  * @return {Promise<number>} The number of scripts added.
  */
-export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps/dossiq/files-surfaces'), { responseType: 'text' }).then((r) => r.data)) {
+export function loadFilesSurfaces(
+	fetchPage = () =>
+		axios
+			.get(generateUrl('/apps/dossiq/files-surfaces'), {
+				responseType: 'text',
+			})
+			.then((r) => r.data),
+) {
 	if (loading === null) {
 		loading = fetchPage()
 			.then((html) => addSurfaces(html))
@@ -120,7 +139,9 @@ export function loadFilesSurfaces(fetchPage = () => axios.get(generateUrl('/apps
  * @return {boolean} True for an object's page.
  */
 export function isObjectPage(route) {
-	return (route?.matched || []).some((record) => String(record.path || '').includes(':'))
+	return (route?.matched || []).some((record) =>
+		String(record.path || '').includes(':'),
+	)
 }
 
 /**
@@ -132,7 +153,10 @@ export function isObjectPage(route) {
  * @param {{subscribe: function(string, function(object): void): void, emit: function(string, object=): void}} [options.bus] The event bus.
  * @return {void}
  */
-export function installFilesSurfaces({ load = loadFilesSurfaces, bus = { subscribe, emit } } = {}) {
+export function installFilesSurfaces({
+	load = loadFilesSurfaces,
+	bus = { subscribe, emit },
+} = {}) {
 	bus.subscribe(SURFACES_NEEDED, () => {
 		Promise.resolve(load()).then(() => bus.emit(SURFACES_LOADED))
 	})

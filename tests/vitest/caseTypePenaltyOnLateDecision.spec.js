@@ -15,9 +15,15 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const fragment = read('lib/Settings/register.d/99-case-type-penalty-on-late-decision.json').components.schemas.caseType
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
-const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTypeDetail')
+const fragment = read(
+	'lib/Settings/register.d/99-case-type-penalty-on-late-decision.json',
+).components.schemas.caseType
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
+const full = read('src/manifest.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
 const nl = read('l10n/source/nl.json').translations
 
 describe('the penalty on a late decision', () => {
@@ -28,15 +34,25 @@ describe('the penalty on a late decision', () => {
 	})
 
 	it('reads on the Termijnen card after the decision term, before the suspension (DqCaseType)', () => {
-		const fields = simple.configAppend.widgets.find((widget) => widget.id === 'case-type-terms-written').content.fields
+		const fields = simple.configAppend.widgets.find(
+			(widget) => widget.id === 'case-type-terms-written',
+		).content.fields
 		const penalty = fields.find((field) => field.path === 'penalty')
 		expect(nl[penalty.label]).toBe('Dwangsom bij niet tijdig beslissen')
-		expect(fields.indexOf(penalty)).toBe(fields.findIndex((field) => field.path === 'decisionTerm') + 1)
-		expect(fields.indexOf(penalty)).toBe(fields.findIndex((field) => field.path === 'suspension') - 1)
+		expect(fields.indexOf(penalty)).toBe(
+			fields.findIndex((field) => field.path === 'decisionTerm') + 1,
+		)
+		expect(fields.indexOf(penalty)).toBe(
+			fields.findIndex((field) => field.path === 'suspension') - 1,
+		)
 	})
 
 	it('is edited with the other terms', () => {
-		const include = full.config.widgets.find((widget) => widget.id === 'case-type-terms').content.include
-		expect(include).toEqual(expect.arrayContaining(['penaltyOnLateDecision', 'penaltyMaxAmount']))
+		const include = full.config.widgets.find(
+			(widget) => widget.id === 'case-type-terms',
+		).content.include
+		expect(include).toEqual(
+			expect.arrayContaining(['penaltyOnLateDecision', 'penaltyMaxAmount']),
+		)
 	})
 })

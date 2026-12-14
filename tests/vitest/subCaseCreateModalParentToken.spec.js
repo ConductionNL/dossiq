@@ -17,12 +17,18 @@ import { resolvedParentCase } from '../../src/modals/SubCaseCreateModal.vue'
 
 describe('resolvedParentCase', () => {
 	it('keeps a real parent id', () => {
-		expect(resolvedParentCase('parent-1', { params: { id: 'other' } })).toBe('parent-1')
+		expect(resolvedParentCase('parent-1', { params: { id: 'other' } })).toBe(
+			'parent-1',
+		)
 	})
 
 	it('takes the case on screen when the prop is an unresolved token', () => {
-		expect(resolvedParentCase('@objectId', { params: { id: 'case-on-screen' } })).toBe('case-on-screen')
-		expect(resolvedParentCase('@object.case', { params: { id: 'case-on-screen' } })).toBe('case-on-screen')
+		expect(
+			resolvedParentCase('@objectId', { params: { id: 'case-on-screen' } }),
+		).toBe('case-on-screen')
+		expect(
+			resolvedParentCase('@object.case', { params: { id: 'case-on-screen' } }),
+		).toBe('case-on-screen')
 	})
 
 	it('answers empty when there is neither', () => {

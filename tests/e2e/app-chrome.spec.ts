@@ -90,11 +90,7 @@ test.describe('app chrome (ADR-114)', () => {
 		// Named individually rather than counted: a count assertion reds on
 		// ADDING a report, passes on a swap, and never names what went missing.
 		// The labels are board DqRapportages' words (src/manifest.json, 23 Nov).
-		for (const label of [
-			'Lead time',
-			'Deadlines',
-			'Process analysis',
-		]) {
+		for (const label of ['Lead time', 'Deadlines', 'Process analysis']) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible(
 				{ timeout: 15_000 },
 			)

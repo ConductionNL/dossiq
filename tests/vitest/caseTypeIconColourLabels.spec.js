@@ -19,7 +19,9 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const manifest = read('src/manifest.json')
 const nl = read('l10n/source/nl.json').translations
 const en = read('l10n/source/en.json').translations
-const overrides = (id) => manifest.pages.find((p) => p.id === id).config.fieldOverrides
+function overrides(id) {
+	return manifest.pages.find((p) => p.id === id).config.fieldOverrides
+}
 
 describe.each(['CaseTypes', 'CaseTypeDetail'])('%s', (id) => {
 	it('names every icon option in words, in Dutch too', () => {
@@ -34,7 +36,9 @@ describe.each(['CaseTypes', 'CaseTypeDetail'])('%s', (id) => {
 
 	it('names every colour option in words, in Dutch too', () => {
 		const { optionSwatches, enumLabels } = overrides(id).colour
-		expect(Object.keys(enumLabels).sort()).toEqual(Object.keys(optionSwatches).sort())
+		expect(Object.keys(enumLabels).sort()).toEqual(
+			Object.keys(optionSwatches).sort(),
+		)
 		for (const label of Object.values(enumLabels)) {
 			expect(en[label], label).toBe(label)
 			expect(nl[label]).not.toBe(label)

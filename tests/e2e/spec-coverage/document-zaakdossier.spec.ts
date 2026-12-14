@@ -705,9 +705,11 @@ test.describe('document-zaakdossier — the guards that refuse', () => {
 		})
 		const panel = await openCasePanel(page, 'documents')
 
-		await panel.locator('input[type="file"]').setInputFiles([
-			{ name, mimeType: 'application/pdf', buffer: PDF_BYTES },
-		])
+		await panel
+			.locator('input[type="file"]')
+			.setInputFiles([
+				{ name, mimeType: 'application/pdf', buffer: PDF_BYTES },
+			])
 
 		// Stored and listed: the row is there, read back from the folder.
 		const row = panel.locator(
@@ -726,7 +728,12 @@ test.describe('document-zaakdossier — the guards that refuse', () => {
 				async () => {
 					const res = await api.get(
 						`/index.php/apps/dossiq/api/cases/${dialogCaseId}/dossier`,
-						{ headers: { requesttoken: token, 'OCS-APIRequest': 'true' } },
+						{
+							headers: {
+								requesttoken: token,
+								'OCS-APIRequest': 'true',
+							},
+						},
 					)
 					const body = res.ok() ? await res.json() : {}
 					const rows: any[] = Array.isArray(body?.informatieobjecten)
@@ -743,10 +750,9 @@ test.describe('document-zaakdossier — the guards that refuse', () => {
 		await page
 			.getByTestId('cn-files-browser-host-action-document-properties')
 			.click()
-		await expect(page.getByTestId('document-properties-file')).toHaveText(
-			name,
-			{ timeout: 15_000 },
-		)
+		await expect(page.getByTestId('document-properties-file')).toHaveText(name, {
+			timeout: 15_000,
+		})
 		await expect(page.getByTestId('document-properties-missing')).toHaveCount(0)
 		await expect(
 			page

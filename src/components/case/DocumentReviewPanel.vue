@@ -94,7 +94,13 @@
 							unseenPageCount,
 							{
 								pages: unseenPageCount,
-								documents: n('dossiq', '{count} document', '{count} documents', unseenDocumentCount, { count: unseenDocumentCount }),
+								documents: n(
+									'dossiq',
+									'{count} document',
+									'{count} documents',
+									unseenDocumentCount,
+									{ count: unseenDocumentCount },
+								),
 							},
 						)
 					}}
@@ -306,11 +312,14 @@
 								>{{ conditionLine(triageRule.conditions) }}</span
 							>
 						</span>
-						<span class="document-review__pill cn-status-badge cn-status-badge--default">{{
-							triageRule.effect === 'in-scope'
-								? t('dossiq', 'Relevant')
-								: t('dossiq', 'Not relevant')
-						}}</span>
+						<span
+							class="document-review__pill cn-status-badge cn-status-badge--default"
+							>{{
+								triageRule.effect === 'in-scope'
+									? t('dossiq', 'Relevant')
+									: t('dossiq', 'Not relevant')
+							}}</span
+						>
 						<span class="document-review__rule-count">
 							<span data-testid="document-review-rule-decided">{{
 								n(
@@ -379,20 +388,35 @@
 							v-if="openRule === triageRule.name"
 							class="document-review__rule-documents"
 							data-testid="document-review-rule-documents">
-							<p v-if="ruleDocumentsError" role="alert" class="document-review__refusal">
+							<p
+								v-if="ruleDocumentsError"
+								role="alert"
+								class="document-review__refusal">
 								{{ ruleDocumentsError }}
 							</p>
 							<p v-else-if="ruleDocumentsLoading" role="status">
 								{{ t('dossiq', 'Loading…') }}
 							</p>
-							<p v-else-if="ruleDocuments.length === 0" class="document-review__meta">
-								{{ t('dossiq', 'The rule holds no document now: a reviewer marked every one it decided.') }}
+							<p
+								v-else-if="ruleDocuments.length === 0"
+								class="document-review__meta">
+								{{
+									t(
+										'dossiq',
+										'The rule holds no document now: a reviewer marked every one it decided.',
+									)
+								}}
 							</p>
 							<ul v-else>
-								<li v-for="ref in ruleDocuments" :key="ref" :data-document="ref">
+								<li
+									v-for="ref in ruleDocuments"
+									:key="ref"
+									:data-document="ref">
 									<NcButton
 										variant="tertiary"
-										:data-testid="'document-review-rule-document-' + ref"
+										:data-testid="
+											'document-review-rule-document-' + ref
+										"
 										@click="openDocument(ref, triageRule.name)">
 										{{ titles[ref] || ref }}
 									</NcButton>
@@ -402,10 +426,14 @@
 								v-if="ruleDocumentsTotal > ruleDocuments.length"
 								class="document-review__meta">
 								{{
-									t('dossiq', 'The first {shown} of {total} are listed.', {
-										shown: ruleDocuments.length,
-										total: ruleDocumentsTotal,
-									})
+									t(
+										'dossiq',
+										'The first {shown} of {total} are listed.',
+										{
+											shown: ruleDocuments.length,
+											total: ruleDocumentsTotal,
+										},
+									)
 								}}
 							</p>
 						</div>
@@ -594,8 +622,10 @@ function resultsOf(response) {
  * @return {string} The sentence to show.
  */
 function loadFailure(error) {
-	return error?.response?.data?.message
+	return (
+		error?.response?.data?.message
 		|| t('dossiq', 'The document review could not be read.')
+	)
 }
 
 /**
@@ -608,7 +638,10 @@ const REVIEW_TILES = [
 		key: 'in-scope',
 		label: () => t('dossiq', 'Relevant'),
 		value: (summary) => countOf(summary?.relevance?.inScope),
-		note: (summary) => t('dossiq', '{count} with a verdict', { count: countOf(summary?.verdicts?.total) }),
+		note: (summary) =>
+			t('dossiq', '{count} with a verdict', {
+				count: countOf(summary?.verdicts?.total),
+			}),
 	},
 	{
 		key: 'out-of-scope',
@@ -954,7 +987,10 @@ export default {
 			} catch {
 				this.ruleDocuments = []
 				this.ruleDocumentsTotal = 0
-				this.ruleDocumentsError = t('dossiq', 'The documents of this rule could not be read.')
+				this.ruleDocumentsError = t(
+					'dossiq',
+					'The documents of this rule could not be read.',
+				)
 			} finally {
 				this.ruleDocumentsLoading = false
 			}

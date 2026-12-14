@@ -45,7 +45,11 @@ describe('validateTransition', () => {
 
 describe('isTerminalStatus', () => {
 	it('treats completed, terminated and disabled as terminal and nothing else', () => {
-		expect(Object.values(TASK_STATUSES).filter(isTerminalStatus)).toEqual(['completed', 'terminated', 'disabled'])
+		expect(Object.values(TASK_STATUSES).filter(isTerminalStatus)).toEqual([
+			'completed',
+			'terminated',
+			'disabled',
+		])
 		expect(isTerminalStatus('unknown')).toBe(false)
 	})
 })

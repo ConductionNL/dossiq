@@ -21,7 +21,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const registrySource = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 
 const mockGet = vi.fn()
@@ -31,8 +33,12 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
-	translatePlural: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	translatePlural: (app, one, many, count, vars = {}) =>
+		(count === 1 ? one : many)
+			.replace('%n', String(count))
+			.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 
 /**
@@ -44,10 +50,29 @@ vi.mock('@nextcloud/l10n', () => ({
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'label', 'error', 'disabled', 'variant', 'type', 'size', 'name', 'options', 'inputLabel', 'max', 'helperText', 'heading', 'placeholder'],
+		props: [
+			'modelValue',
+			'label',
+			'error',
+			'disabled',
+			'variant',
+			'type',
+			'size',
+			'name',
+			'options',
+			'inputLabel',
+			'max',
+			'helperText',
+			'heading',
+			'placeholder',
+		],
 		emits: ['update:modelValue', 'close', 'click'],
 		render() {
-			return h('div', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.() ?? [])
+			return h(
+				'div',
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default?.() ?? [],
+			)
 		},
 	})
 }
@@ -72,13 +97,29 @@ const {
 } = await import('../../src/modals/AanvullingVragenModal.vue')
 
 const PAUSE_REASONS = [
-	{ key: 'aanvraag-onvolledig', name: 'Aanvraag onvolledig', legalBasis: 'Awb 4:5', defaultDays: 21 },
+	{
+		key: 'aanvraag-onvolledig',
+		name: 'Aanvraag onvolledig',
+		legalBasis: 'Awb 4:5',
+		defaultDays: 21,
+	},
 ]
 
 const PARTIES = {
 	results: [
-		{ partyUuid: 'p-advisor', displayName: 'B. de Vries', role: 'adviseur', email: '' },
-		{ partyUuid: 'p-peters', displayName: 'J. Peters', role: 'aanvrager', email: 'j.peters@example.org', primaryParty: true },
+		{
+			partyUuid: 'p-advisor',
+			displayName: 'B. de Vries',
+			role: 'adviseur',
+			email: '',
+		},
+		{
+			partyUuid: 'p-peters',
+			displayName: 'J. Peters',
+			role: 'aanvrager',
+			email: 'j.peters@example.org',
+			primaryParty: true,
+		},
 	],
 }
 
@@ -89,10 +130,19 @@ const PARTIES = {
  * @param {object|null} parties The parties listing, or null for a failed read.
  * @return {void}
  */
-function answerReads(caseType = { id: 'ct-1', maxSuspensionDays: 28, processingDeadline: 'P42D' }, parties = PARTIES) {
+function answerReads(
+	caseType = { id: 'ct-1', maxSuspensionDays: 28, processingDeadline: 'P42D' },
+	parties = PARTIES,
+) {
 	mockGet.mockImplementation((url) => {
 		if (url === '/apps/dossiq/api/case/case-1/lifecycle') {
-			return Promise.resolve({ data: { caseType: 'ct-1', suspended: false, pauseReasons: PAUSE_REASONS } })
+			return Promise.resolve({
+				data: {
+					caseType: 'ct-1',
+					suspended: false,
+					pauseReasons: PAUSE_REASONS,
+				},
+			})
 		}
 		if (url === '/apps/openregister/api/objects/dossiq/caseType/ct-1') {
 			return Promise.resolve({ data: caseType })
@@ -101,7 +151,9 @@ function answerReads(caseType = { id: 'ct-1', maxSuspensionDays: 28, processingD
 			return Promise.resolve({ data: { title: 'Kapvergunning Molenweg 4' } })
 		}
 		if (url === '/apps/openregister/api/objects/dossiq/case/case-1/parties') {
-			return parties === null ? Promise.reject(new Error('down')) : Promise.resolve({ data: parties })
+			return parties === null
+				? Promise.reject(new Error('down'))
+				: Promise.resolve({ data: parties })
 		}
 		return Promise.reject(new Error(`unexpected GET ${url}`))
 	})
@@ -130,7 +182,9 @@ async function mountForm() {
  * @return {Promise<void>}
  */
 async function fill(wrapper, testId, value) {
-	wrapper.findComponent(`[data-testid="${testId}"]`).vm.$emit('update:modelValue', value)
+	wrapper
+		.findComponent(`[data-testid="${testId}"]`)
+		.vm.$emit('update:modelValue', value)
 	await flushPromises()
 }
 
@@ -157,7 +211,11 @@ async function fillValid(wrapper) {
 	await addItem(wrapper, '  Bankafschrift ')
 	await addItem(wrapper, 'Loonstrook maart')
 	await fill(wrapper, 'aanvulling-vragen-days', { id: 7, label: '1 week' })
-	await fill(wrapper, 'aanvulling-vragen-rationale', 'Zonder deze stukken kan de aanvraag niet worden beoordeeld.')
+	await fill(
+		wrapper,
+		'aanvulling-vragen-rationale',
+		'Zonder deze stukken kan de aanvraag niet worden beoordeeld.',
+	)
 }
 
 /**
@@ -181,20 +239,26 @@ describe('AanvullingVragenModal', () => {
 	it('tells the handler what the applicant receives and that the term is suspended, before sending', async () => {
 		const wrapper = await mountForm()
 
-		const notice = wrapper.findComponent('[data-testid="aanvulling-vragen-notice"]')
+		const notice = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-notice"]',
+		)
 		expect(notice.props('heading')).toBe('What the applicant receives')
 		expect(notice.findAll('p').map((line) => line.text())).toEqual([
 			'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.',
 			'The term runs again once the items are in or the term for the applicant lapses.',
 		])
-		expect(wrapper.find('[data-testid="aanvulling-vragen-send"]').text()).toBe('Send and suspend the term')
+		expect(wrapper.find('[data-testid="aanvulling-vragen-send"]').text()).toBe(
+			'Send and suspend the term',
+		)
 		expect(mockPost).not.toHaveBeenCalled()
 	})
 
 	it('names the case and its running term above the title, as the board does', async () => {
 		const wrapper = await mountForm()
 
-		expect(wrapper.vm.kicker).toBe('Kapvergunning Molenweg 4 · term running, 42 days')
+		expect(wrapper.vm.kicker).toBe(
+			'Kapvergunning Molenweg 4 · term running, 42 days',
+		)
 	})
 
 	it('lists each missing item as a row the handler can remove', async () => {
@@ -204,34 +268,49 @@ describe('AanvullingVragenModal', () => {
 		await addItem(wrapper, '   ')
 
 		const rows = wrapper.findAll('[data-testid="aanvulling-vragen-item"]')
-		expect(rows.map((row) => row.find('.aanvulling-vragen__item-text').text())).toEqual(['Situatietekening', 'Toestemming eigenaar'])
+		expect(
+			rows.map((row) => row.find('.aanvulling-vragen__item-text').text()),
+		).toEqual(['Situatietekening', 'Toestemming eigenaar'])
 
-		await wrapper.findAll('[data-testid="aanvulling-vragen-item-remove"]')[0].trigger('click')
+		await wrapper
+			.findAll('[data-testid="aanvulling-vragen-item-remove"]')[0]
+			.trigger('click')
 		await flushPromises()
 
 		expect(wrapper.vm.form.items).toEqual(['Toestemming eigenaar'])
 	})
 
-	it('offers the case\'s parties as recipients, the applicant first and picked', async () => {
+	it("offers the case's parties as recipients, the applicant first and picked", async () => {
 		const wrapper = await mountForm()
 
-		const select = wrapper.findComponent('[data-testid="aanvulling-vragen-recipient"]')
-		expect(select.props('options').map((option) => option.label)).toEqual(['J. Peters, aanvrager', 'B. de Vries, adviseur'])
+		const select = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-recipient"]',
+		)
+		expect(select.props('options').map((option) => option.label)).toEqual([
+			'J. Peters, aanvrager',
+			'B. de Vries, adviseur',
+		])
 		expect(select.props('modelValue').id).toBe('p-peters')
-		expect(wrapper.find('[data-testid="aanvulling-vragen-recipient-hint"]').text()).toBe('By email to j.peters@example.org.')
+		expect(
+			wrapper.find('[data-testid="aanvulling-vragen-recipient-hint"]').text(),
+		).toBe('By email to j.peters@example.org.')
 	})
 
 	it('keeps a free address field when the case has no parties to pick from', async () => {
 		answerReads(undefined, null)
 		const wrapper = await mountForm()
 
-		const field = wrapper.findComponent('[data-testid="aanvulling-vragen-recipient"]')
+		const field = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-recipient"]',
+		)
 		expect(field.props('label')).toBe('Recipient (email address)')
 		expect(field.props('options')).toBeUndefined()
 	})
 
 	it('posts the missing items, the recipient and its party, the term, the pause reason and the motivation', async () => {
-		mockPost.mockResolvedValue({ data: { sent: true, suspended: true, request: { id: 'avr-1' } } })
+		mockPost.mockResolvedValue({
+			data: { sent: true, suspended: true, request: { id: 'avr-1' } },
+		})
 		const wrapper = await mountForm()
 		await fillValid(wrapper)
 		await fill(wrapper, 'aanvulling-vragen-reason', PAUSE_REASONS[0])
@@ -239,28 +318,43 @@ describe('AanvullingVragenModal', () => {
 		await pressSend(wrapper)
 
 		expect(mockPost).toHaveBeenCalledTimes(1)
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/information-request', {
-			items: ['Bankafschrift', 'Loonstrook maart'],
-			recipient: 'j.peters@example.org',
-			party: 'p-peters',
-			durationDays: 7,
-			pauseReason: 'aanvraag-onvolledig',
-			rationale: 'Zonder deze stukken kan de aanvraag niet worden beoordeeld.',
-		})
-		expect(wrapper.emitted('sent')).toEqual([[{ sent: true, suspended: true, request: { id: 'avr-1' } }]])
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/information-request',
+			{
+				items: ['Bankafschrift', 'Loonstrook maart'],
+				recipient: 'j.peters@example.org',
+				party: 'p-peters',
+				durationDays: 7,
+				pauseReason: 'aanvraag-onvolledig',
+				rationale:
+					'Zonder deze stukken kan de aanvraag niet worden beoordeeld.',
+			},
+		)
+		expect(wrapper.emitted('sent')).toEqual([
+			[{ sent: true, suspended: true, request: { id: 'avr-1' } }],
+		])
 		expect(wrapper.emitted('close')).toHaveLength(1)
-		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="aanvulling-vragen-error"]').exists(),
+		).toBe(false)
 	})
 
 	it('sends a party without an address by its id, and the server says whether it can reach them', async () => {
 		mockPost.mockResolvedValue({ data: { sent: true } })
 		const wrapper = await mountForm()
 		await fillValid(wrapper)
-		await fill(wrapper, 'aanvulling-vragen-recipient', wrapper.vm.recipientOptions[1])
+		await fill(
+			wrapper,
+			'aanvulling-vragen-recipient',
+			wrapper.vm.recipientOptions[1],
+		)
 
 		await pressSend(wrapper)
 
-		expect(mockPost.mock.calls[0][1]).toMatchObject({ recipient: 'p-advisor', party: 'p-advisor' })
+		expect(mockPost.mock.calls[0][1]).toMatchObject({
+			recipient: 'p-advisor',
+			party: 'p-advisor',
+		})
 	})
 
 	it('counts an item typed but not yet added', async () => {
@@ -274,38 +368,59 @@ describe('AanvullingVragenModal', () => {
 		expect(mockPost.mock.calls[0][1].items).toEqual(['Situatietekening'])
 	})
 
-	it('takes a pause reason\'s default term while the handler has not changed the term', async () => {
+	it("takes a pause reason's default term while the handler has not changed the term", async () => {
 		const wrapper = await mountForm()
 
 		await fill(wrapper, 'aanvulling-vragen-reason', PAUSE_REASONS[0])
 
-		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-days"]').props('modelValue')).toEqual({ id: 21, label: '3 weeks' })
+		expect(
+			wrapper
+				.findComponent('[data-testid="aanvulling-vragen-days"]')
+				.props('modelValue'),
+		).toEqual({ id: 21, label: '3 weeks' })
 	})
 
 	it('shows the reason select even when the case type names no reasons', async () => {
-		mockGet.mockImplementation((url) => (url.endsWith('/lifecycle')
-			? Promise.resolve({ data: { caseType: '', pauseReasons: [] } })
-			: Promise.resolve({ data: {} })))
+		mockGet.mockImplementation((url) =>
+			url.endsWith('/lifecycle')
+				? Promise.resolve({ data: { caseType: '', pauseReasons: [] } })
+				: Promise.resolve({ data: {} }),
+		)
 		const wrapper = await mountForm()
 
-		const select = wrapper.findComponent('[data-testid="aanvulling-vragen-reason"]')
+		const select = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-reason"]',
+		)
 		expect(select.exists()).toBe(true)
 		expect(select.props('disabled')).toBe(true)
 		expect(select.props('placeholder')).toBe('This case type names no reasons')
 	})
 
-	it('shows a refusal as the server\'s own sentence, and neither closes nor reports a send', async () => {
-		const sentence = 'This case is already waiting on the applicant. Record the answer to the open request, or withdraw it, before asking again.'
+	it("shows a refusal as the server's own sentence, and neither closes nor reports a send", async () => {
+		const sentence =
+			'This case is already waiting on the applicant. Record the answer to the open request, or withdraw it, before asking again.'
 		mockPost.mockRejectedValue({
-			response: { status: 409, data: { message: sentence, error: 'aanvullingsverzoek-already-open' } },
+			response: {
+				status: 409,
+				data: {
+					message: sentence,
+					error: 'aanvullingsverzoek-already-open',
+				},
+			},
 		})
 		const wrapper = await mountForm()
 		await fillValid(wrapper)
 
 		await pressSend(wrapper)
 
-		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(sentence)
-		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-error"]').props('heading')).toBe('Not sent')
+		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(
+			sentence,
+		)
+		expect(
+			wrapper
+				.findComponent('[data-testid="aanvulling-vragen-error"]')
+				.props('heading'),
+		).toBe('Not sent')
 		expect(wrapper.emitted('sent')).toBeUndefined()
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
@@ -320,21 +435,32 @@ describe('AanvullingVragenModal', () => {
 		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(
 			'Name at least one thing the applicant has to send.',
 		)
-		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-item-new"]').props('error')).toBe(true)
+		expect(
+			wrapper
+				.findComponent('[data-testid="aanvulling-vragen-item-new"]')
+				.props('error'),
+		).toBe(true)
 	})
 
-	it('offers terms in weeks up to the case type\'s declared limit and names it', async () => {
+	it("offers terms in weeks up to the case type's declared limit and names it", async () => {
 		const wrapper = await mountForm()
 
-		const select = wrapper.findComponent('[data-testid="aanvulling-vragen-days"]')
-		expect(select.props('options').map((option) => option.label)).toEqual(['1 week', '2 weeks', '3 weeks', '4 weeks'])
-		expect(select.props('modelValue')).toEqual({ id: 14, label: '2 weeks' })
-		expect(wrapper.find('[data-testid="aanvulling-vragen-days-hint"]').text()).toBe(
-			'This case type allows a suspension of at most 4 weeks.',
+		const select = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-days"]',
 		)
+		expect(select.props('options').map((option) => option.label)).toEqual([
+			'1 week',
+			'2 weeks',
+			'3 weeks',
+			'4 weeks',
+		])
+		expect(select.props('modelValue')).toEqual({ id: 14, label: '2 weeks' })
+		expect(
+			wrapper.find('[data-testid="aanvulling-vragen-days-hint"]').text(),
+		).toBe('This case type allows a suspension of at most 4 weeks.')
 	})
 
-	it('refuses a term beyond the case type\'s declared suspension limit before anything is sent', async () => {
+	it("refuses a term beyond the case type's declared suspension limit before anything is sent", async () => {
 		const wrapper = await mountForm()
 		await fillValid(wrapper)
 		wrapper.vm.form.durationDays = '29'
@@ -345,7 +471,11 @@ describe('AanvullingVragenModal', () => {
 		expect(wrapper.find('[data-testid="aanvulling-vragen-error"]').text()).toBe(
 			'This case type allows a suspension of at most 4 weeks.',
 		)
-		expect(wrapper.findComponent('[data-testid="aanvulling-vragen-error"]').props('heading')).toBe('')
+		expect(
+			wrapper
+				.findComponent('[data-testid="aanvulling-vragen-error"]')
+				.props('heading'),
+		).toBe('')
 	})
 
 	it('offers longer terms when the case type declares no limit, and the server decides', async () => {
@@ -358,18 +488,24 @@ describe('AanvullingVragenModal', () => {
 		await pressSend(wrapper)
 
 		expect(mockPost.mock.calls[0][1].durationDays).toBe(56)
-		expect(wrapper.find('[data-testid="aanvulling-vragen-days-hint"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="aanvulling-vragen-days-hint"]').exists(),
+		).toBe(false)
 	})
 
 	it('says under the fields what the board says: the list goes as written, the motivation into the letter', async () => {
 		const wrapper = await mountForm()
 
-		expect(wrapper.find('[data-testid="aanvulling-vragen-items"]').text()).toContain(
-			'At least one item. The applicant sees this list as written.',
+		expect(
+			wrapper.find('[data-testid="aanvulling-vragen-items"]').text(),
+		).toContain('At least one item. The applicant sees this list as written.')
+		const rationale = wrapper.findComponent(
+			'[data-testid="aanvulling-vragen-rationale"]',
 		)
-		const rationale = wrapper.findComponent('[data-testid="aanvulling-vragen-rationale"]')
 		expect(rationale.props('label')).toBe('Motivation')
-		expect(rationale.props('helperText')).toBe('Goes into the letter and into the case history.')
+		expect(rationale.props('helperText')).toBe(
+			'Goes into the letter and into the case history.',
+		)
 	})
 })
 
@@ -387,8 +523,13 @@ describe('the helpers', () => {
 		expect(maxSuspensionDaysOf(null)).toBe(0)
 	})
 
-	it('prefers the server\'s message, then its error, then a general sentence', () => {
-		expect(refusalSentenceOf({ message: 'No running term.', error: 'no-running-term-to-suspend' })).toBe('No running term.')
+	it("prefers the server's message, then its error, then a general sentence", () => {
+		expect(
+			refusalSentenceOf({
+				message: 'No running term.',
+				error: 'no-running-term-to-suspend',
+			}),
+		).toBe('No running term.')
 		expect(refusalSentenceOf({ error: 'Not authorized' })).toBe('Not authorized')
 		expect(refusalSentenceOf({})).toBe('The request could not be made.')
 	})
@@ -401,23 +542,42 @@ describe('the helpers', () => {
 	})
 
 	it('offers whole weeks to the limit, the limit itself, and the term already chosen', () => {
-		expect(termOptionsOf(30, 14).map((option) => option.id)).toEqual([7, 14, 21, 28, 30])
-		expect(termOptionsOf(28, 10).map((option) => option.id)).toEqual([7, 10, 14, 21, 28])
-		expect(termOptionsOf(28, 35).map((option) => option.id)).toEqual([7, 14, 21, 28])
-		expect(termOptionsOf(0, 90).map((option) => option.id)).toEqual([7, 14, 21, 28, 42, 56, 90])
+		expect(termOptionsOf(30, 14).map((option) => option.id)).toEqual([
+			7, 14, 21, 28, 30,
+		])
+		expect(termOptionsOf(28, 10).map((option) => option.id)).toEqual([
+			7, 10, 14, 21, 28,
+		])
+		expect(termOptionsOf(28, 35).map((option) => option.id)).toEqual([
+			7, 14, 21, 28,
+		])
+		expect(termOptionsOf(0, 90).map((option) => option.id)).toEqual([
+			7, 14, 21, 28, 42, 56, 90,
+		])
 	})
 
 	it('lists each party once, the applicant first, with its role', () => {
 		expect(recipientOptionsOf(null)).toEqual([])
-		expect(recipientOptionsOf({
-			results: [
-				{ partyUuid: 'a', displayName: 'A', role: 'Adviseur' },
-				{ contactUid: 'c-1', displayName: 'C', role: 'initiator', email: ' c@x.nl ' },
-				{ partyUuid: 'a', displayName: 'A again', role: 'belanghebbende' },
-				{ displayName: 'nobody' },
-				{ partyUuid: 'd' },
-			],
-		})).toEqual([
+		expect(
+			recipientOptionsOf({
+				results: [
+					{ partyUuid: 'a', displayName: 'A', role: 'Adviseur' },
+					{
+						contactUid: 'c-1',
+						displayName: 'C',
+						role: 'initiator',
+						email: ' c@x.nl ',
+					},
+					{
+						partyUuid: 'a',
+						displayName: 'A again',
+						role: 'belanghebbende',
+					},
+					{ displayName: 'nobody' },
+					{ partyUuid: 'd' },
+				],
+			}),
+		).toEqual([
 			{ id: 'c-1', label: 'C, initiator', email: 'c@x.nl', applicant: true },
 			{ id: 'a', label: 'A, adviseur', email: '', applicant: false },
 			{ id: 'd', label: 'd', email: '', applicant: false },
@@ -427,7 +587,9 @@ describe('the helpers', () => {
 
 describe('the case page offers the ask', () => {
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-	const action = caseDetail.config.headerActions.find((a) => a.id === 'request-information')
+	const action = caseDetail.config.headerActions.find(
+		(a) => a.id === 'request-information',
+	)
 
 	it('opens the registered modal with the case', () => {
 		expect(action).toMatchObject({
@@ -435,15 +597,27 @@ describe('the case page offers the ask', () => {
 			target: 'AanvullingVragenModal',
 			props: { caseId: '@objectId', open: true },
 		})
-		expect(registrySource).toMatch(/AanvullingVragenModal: \{\s*kind: 'modal',\s*component: AanvullingVragenModal,/)
+		expect(registrySource).toMatch(
+			/AanvullingVragenModal: \{\s*kind: 'modal',\s*component: AanvullingVragenModal,/,
+		)
 	})
 
 	it('only while the case is open, its term is not suspended and no request is open', () => {
 		expect(action.visibleWhen.all).toEqual([
 			{ field: '@self.archived', op: 'empty' },
 			{ field: 'isFinalStatus', op: 'neq', value: true },
-			{ endpoint: '/apps/dossiq/api/case/@objectId/lifecycle', field: 'suspended', op: 'eq', value: false },
-			{ endpoint: '/apps/dossiq/api/cases/@objectId/aanvullingsverzoeken', field: 'waiting', op: 'eq', value: false },
+			{
+				endpoint: '/apps/dossiq/api/case/@objectId/lifecycle',
+				field: 'suspended',
+				op: 'eq',
+				value: false,
+			},
+			{
+				endpoint: '/apps/dossiq/api/cases/@objectId/aanvullingsverzoeken',
+				field: 'waiting',
+				op: 'eq',
+				value: false,
+			},
 		])
 	})
 })

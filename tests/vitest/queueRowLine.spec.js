@@ -14,18 +14,28 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 
 const { default: formatters } = await import('../../src/services/formatters.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
-const queue = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
+const queue = manifest.pages
+	.find((page) => page.id === 'Cases')
+	.config.defaultSavedViews.find((view) => view.slug === 'team-queue')
 
 describe('the team queue row line', () => {
 	it('names the status and the priority in words', () => {
-		expect(queue.overrides.listConfig.subtitleTemplate).toBe('{identifier} · {initiatorDisplayName} · {status|statusTypeName} · {priority|priorityPhrase}')
+		expect(queue.overrides.listConfig.subtitleTemplate).toBe(
+			'{identifier} · {initiatorDisplayName} · {status|statusTypeName} · {priority|priorityPhrase}',
+		)
 	})
 
 	it('says the priority as a phrase, and nothing for an unknown value', () => {

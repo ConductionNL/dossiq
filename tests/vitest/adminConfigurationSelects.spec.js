@@ -13,10 +13,17 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { registerMappingGroups } from '../../src/views/settings/adminFields.js'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const adminRoot = fs.readFileSync(path.join(ROOT, 'src', 'views', 'settings', 'AdminRoot.vue'), 'utf8')
-const configKeys = fs.readFileSync(path.join(ROOT, 'lib', 'Service', 'Settings', 'ConfigKeys.php'), 'utf8')
+const adminRoot = fs.readFileSync(
+	path.join(ROOT, 'src', 'views', 'settings', 'AdminRoot.vue'),
+	'utf8',
+)
+const configKeys = fs.readFileSync(
+	path.join(ROOT, 'lib', 'Service', 'Settings', 'ConfigKeys.php'),
+	'utf8',
+)
 
 const t = (app, text) => text
 
@@ -50,10 +57,14 @@ describe('the Configuratie section', () => {
 		// DqAdminSettings: the register, then the schemas three to a row.
 		const tag = adminRoot.slice(adminRoot.indexOf('<CnRegisterMapping'))
 		expect(tag.slice(0, tag.indexOf('/>'))).toContain('boardLayout="selects"')
-		expect(adminRoot).toContain("axios.put(generateUrl('/apps/dossiq/api/settings'), configuration)")
+		expect(fold(adminRoot)).toContain(
+			"axios.put(generateUrl('/apps/dossiq/api/settings'), configuration)",
+		)
 	})
 
-	it('hands the library dossiq\'s translate, so schema titles read in the reader\'s language', () => {
-		expect(adminRoot).toContain("cnTranslate: (key, vars) => this.t('dossiq', key, vars)")
+	it("hands the library dossiq's translate, so schema titles read in the reader's language", () => {
+		expect(adminRoot).toContain(
+			"cnTranslate: (key, vars) => this.t('dossiq', key, vars)",
+		)
 	})
 })

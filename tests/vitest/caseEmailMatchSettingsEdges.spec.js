@@ -124,7 +124,9 @@ const URL = '/index.php/apps/dossiq/api/settings/email-case-matching'
  * @return {Promise<void>}
  */
 async function flipSwitch(wrapper) {
-	wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+	wrapper
+		.findComponent({ name: 'NcCheckboxRadioSwitch' })
+		.vm.$emit('update:modelValue', false)
 	await flushPromises()
 }
 
@@ -141,28 +143,39 @@ describe('CaseEmailMatchSettings edges', () => {
 		expect(wrapper.find('.NcLoadingIcon').exists()).toBe(false)
 		const feedback = wrapper.find('[data-testid="case-email-match-feedback"]')
 		expect(feedback.attributes('data-type')).toBe('error')
-		expect(feedback.text()).toBe('Could not load your settings. Reload the page to try again.')
+		expect(feedback.text()).toBe(
+			'Could not load your settings. Reload the page to try again.',
+		)
 	})
 
 	it('warns when there is no mail account to choose', async () => {
 		const wrapper = await open(body({ accounts: [], account: 0 }))
 
-		expect(wrapper.find('[data-testid="case-email-match-no-accounts"]').text()).toBe(
-			'Add a mail account in the Mail app first.',
-		)
+		expect(
+			wrapper.find('[data-testid="case-email-match-no-accounts"]').text(),
+		).toBe('Add a mail account in the Mail app first.')
 		expect(wrapper.find('.NcSelect').attributes('disabled')).toBeDefined()
 	})
 
 	it('labels each account with its address, or its name alone', async () => {
 		const wrapper = await open(
-			body({ accounts: [{ id: 7, name: 'Werk', email: 'alice@gemeente.test' }, { id: 8, name: 'Privé', email: '' }] }),
+			body({
+				accounts: [
+					{ id: 7, name: 'Werk', email: 'alice@gemeente.test' },
+					{ id: 8, name: 'Privé', email: '' },
+				],
+			}),
 		)
 
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual([
-			{ id: 7, label: 'Werk (alice@gemeente.test)' },
-			{ id: 8, label: 'Privé' },
-		])
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toEqual({
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(
+			[
+				{ id: 7, label: 'Werk (alice@gemeente.test)' },
+				{ id: 8, label: 'Privé' },
+			],
+		)
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toEqual({
 			id: 7,
 			label: 'Werk (alice@gemeente.test)',
 		})
@@ -170,19 +183,29 @@ describe('CaseEmailMatchSettings edges', () => {
 
 	it('saves the account picked in the select straight away, and nothing when it is cleared', async () => {
 		const wrapper = await open(
-			body({ accounts: [{ id: 7, name: 'Werk', email: '' }, { id: 9, name: 'Team', email: '' }] }),
+			body({
+				accounts: [
+					{ id: 7, name: 'Werk', email: '' },
+					{ id: 9, name: 'Team', email: '' },
+				],
+			}),
 		)
 		axios.put.mockResolvedValue({ data: body() })
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 
 		select.vm.$emit('update:modelValue', { id: 9, label: 'Team' })
 		await flushPromises()
-		expect(axios.put).toHaveBeenLastCalledWith(URL, { enabled: true, account: 9 })
+		expect(axios.put).toHaveBeenLastCalledWith(URL, {
+			enabled: true,
+			account: 9,
+		})
 
 		axios.put.mockClear()
 		select.vm.$emit('update:modelValue', null)
 		await flushPromises()
-		expect(wrapper.find('.NcCheckboxRadioSwitch').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('.NcCheckboxRadioSwitch').attributes('disabled'),
+		).toBeDefined()
 		expect(axios.put).not.toHaveBeenCalled()
 	})
 
@@ -194,8 +217,12 @@ describe('CaseEmailMatchSettings edges', () => {
 
 		const feedback = wrapper.find('[data-testid="case-email-match-feedback"]')
 		expect(feedback.attributes('data-type')).toBe('success')
-		expect(feedback.text()).toBe('Saved. New mail is checked every five minutes.')
-		expect(wrapper.find('[data-testid="case-email-match-instance-off"]').exists()).toBe(true)
+		expect(feedback.text()).toBe(
+			'Saved. New mail is checked every five minutes.',
+		)
+		expect(
+			wrapper.find('[data-testid="case-email-match-instance-off"]').exists(),
+		).toBe(true)
 	})
 
 	it('asks for an account when the save is refused as incomplete', async () => {
@@ -204,7 +231,9 @@ describe('CaseEmailMatchSettings edges', () => {
 
 		await flipSwitch(wrapper)
 
-		expect(wrapper.find('[data-testid="case-email-match-feedback"]').text()).toBe('Choose a mail account first.')
+		expect(
+			wrapper.find('[data-testid="case-email-match-feedback"]').text(),
+		).toBe('Choose a mail account first.')
 	})
 
 	it('offers a retry when the save fails otherwise', async () => {

@@ -1,7 +1,10 @@
 <template>
 	<div class="workflow-tab">
 		<!-- The flow page's header row (board DqCaseTypeFlow): case type, version, Check, More, Save -->
-		<header v-if="boardHeader" class="workflow-tab__header" data-testid="workflow-flow-header">
+		<header
+			v-if="boardHeader"
+			class="workflow-tab__header"
+			data-testid="workflow-flow-header">
 			<h2 class="workflow-tab__title" data-testid="workflow-flow-title">
 				{{ caseTypeTitle }}
 			</h2>
@@ -26,16 +29,25 @@
 						data-testid="workflow-flow-more"
 						@click="moreOpen = !moreOpen">
 						{{ t('dossiq', 'More') }}
-						<ChevronDown :size="18" class="workflow-tab__more-chevron" aria-hidden="true" />
+						<ChevronDown
+							:size="18"
+							class="workflow-tab__more-chevron"
+							aria-hidden="true" />
 					</NcButton>
-					<ul v-if="moreOpen" class="workflow-tab__more-menu" data-testid="workflow-flow-more-menu">
+					<ul
+						v-if="moreOpen"
+						class="workflow-tab__more-menu"
+						data-testid="workflow-flow-more-menu">
 						<li v-if="versions.length === 0">
 							<button type="button" @click="runMore(createWorkflow)">
 								{{ t('dossiq', 'Create workflow') }}
 							</button>
 						</li>
 						<li v-if="currentIsDraft">
-							<button type="button" :disabled="publishing" @click="runMore(publish)">
+							<button
+								type="button"
+								:disabled="publishing"
+								@click="runMore(publish)">
 								{{ t('dossiq', 'Publish') }}
 							</button>
 						</li>
@@ -66,17 +78,43 @@
 			</span>
 		</header>
 		<!-- The board's line under the title: where the flow sits, its version, and what the page holds -->
-		<nav v-if="boardHeader" class="workflow-tab__crumbs" :aria-label="t('dossiq', 'Breadcrumb')" data-testid="workflow-flow-crumbs">
-			<router-link :to="{ name: 'CaseTypes' }">{{ t('dossiq', 'Case types') }}</router-link>
+		<nav
+			v-if="boardHeader"
+			class="workflow-tab__crumbs"
+			:aria-label="t('dossiq', 'Breadcrumb')"
+			data-testid="workflow-flow-crumbs">
+			<router-link :to="{ name: 'CaseTypes' }">{{
+				t('dossiq', 'Case types')
+			}}</router-link>
 			<span aria-hidden="true">/</span>
-			<router-link :to="{ name: 'CaseTypeDetail', params: { id: caseTypeId } }" data-testid="case-type-flow-back">{{ caseTypeTitle }}</router-link>
+			<router-link
+				:to="{ name: 'CaseTypeDetail', params: { id: caseTypeId } }"
+				data-testid="case-type-flow-back"
+				>{{ caseTypeTitle }}</router-link
+			>
 			<span aria-hidden="true">/</span>
 			<span>{{ t('dossiq', 'Flow') }}</span>
-			<span v-if="currentTemplate" class="workflow-tab__crumbs-note" data-testid="workflow-flow-version">
-				· {{ t('dossiq', 'version {version} ({state}) · the statuses of the case type with the steps per status · export and import under More', { version: currentTemplate.version, state: stateLabel.toLowerCase() }) }}
+			<span
+				v-if="currentTemplate"
+				class="workflow-tab__crumbs-note"
+				data-testid="workflow-flow-version">
+				·
+				{{
+					t(
+						'dossiq',
+						'version {version} ({state}) · the statuses of the case type with the steps per status · export and import under More',
+						{
+							version: currentTemplate.version,
+							state: stateLabel.toLowerCase(),
+						},
+					)
+				}}
 			</span>
 		</nav>
-		<p v-if="checkNotice" class="workflow-tab__notice" data-testid="workflow-flow-check-notice">
+		<p
+			v-if="checkNotice"
+			class="workflow-tab__notice"
+			data-testid="workflow-flow-check-notice">
 			{{ checkNotice }}
 		</p>
 
@@ -152,7 +190,7 @@
 			type="file"
 			accept=".json"
 			style="display: none"
-			@change="handleImport">
+			@change="handleImport" />
 
 		<!-- Publish errors -->
 		<div v-if="publishErrors.length > 0" class="workflow-tab__errors">
@@ -178,12 +216,21 @@
 				<li v-for="(type, i) in importReport.roleTypes" :key="'r' + i">
 					{{ t('dossiq', 'Missing role type: {name}', { name: type }) }}
 				</li>
-				<li v-for="(type, i) in importReport.documentTypes || []" :key="'d' + i">
-					{{ t('dossiq', 'Missing document type: {name}', { name: type }) }}
+				<li
+					v-for="(type, i) in importReport.documentTypes || []"
+					:key="'d' + i">
+					{{
+						t('dossiq', 'Missing document type: {name}', { name: type })
+					}}
 				</li>
 			</ul>
 			<p data-testid="workflow-import-draft-note">
-				{{ t('dossiq', 'The import becomes a new draft version. The active workflow stays until you publish the draft.') }}
+				{{
+					t(
+						'dossiq',
+						'The import becomes a new draft version. The active workflow stays until you publish the draft.',
+					)
+				}}
 			</p>
 			<div class="workflow-tab__import-actions">
 				<NcButton
@@ -193,7 +240,10 @@
 					@click="createMissingAndImport">
 					{{ t('dossiq', 'Create missing types and import') }}
 				</NcButton>
-				<NcButton variant="secondary" data-testid="workflow-import-cancel" @click="cancelImport">
+				<NcButton
+					variant="secondary"
+					data-testid="workflow-import-cancel"
+					@click="cancelImport">
 					{{ t('dossiq', 'Cancel import') }}
 				</NcButton>
 			</div>
@@ -209,12 +259,21 @@
 			v-if="selectedVersionId"
 			class="workflow-tab__views"
 			data-testid="workflow-view-switch">
-			<div class="workflow-tab__switch" role="group" :aria-label="t('dossiq', 'View')">
+			<div
+				class="workflow-tab__switch"
+				role="group"
+				:aria-label="t('dossiq', 'View')">
 				<button
 					v-for="option in viewOptions"
 					:key="option.id"
 					type="button"
-					class="workflow-tab__switch-option" :class="[{ 'workflow-tab__switch-option--active': view === option.id }]"
+					class="workflow-tab__switch-option"
+					:class="[
+						{
+							'workflow-tab__switch-option--active':
+								view === option.id,
+						},
+					]"
 					:aria-pressed="view === option.id ? 'true' : 'false'"
 					:data-testid="'workflow-view-' + option.id"
 					@click="view = option.id">
@@ -223,7 +282,12 @@
 				</button>
 			</div>
 			<p class="workflow-tab__views-line">
-				{{ t('dossiq', 'The same flow and the same steps as on the canvas; what you change here is there too.') }}
+				{{
+					t(
+						'dossiq',
+						'The same flow and the same steps as on the canvas; what you change here is there too.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -318,7 +382,11 @@ export default {
 		 */
 		viewOptions() {
 			return [
-				{ id: 'canvas', label: t('dossiq', 'Canvas'), icon: ViewGridOutline },
+				{
+					id: 'canvas',
+					label: t('dossiq', 'Canvas'),
+					icon: ViewGridOutline,
+				},
 				{ id: 'list', label: t('dossiq', 'List'), icon: FormatListBulleted },
 			]
 		},
@@ -347,7 +415,9 @@ export default {
 		stateLabel() {
 			if (!this.currentTemplate) return ''
 			if (this.currentTemplate.isDraft) return t('dossiq', 'Draft')
-			return this.currentTemplate.isActive ? t('dossiq', 'Active') : t('dossiq', 'Published')
+			return this.currentTemplate.isActive
+				? t('dossiq', 'Active')
+				: t('dossiq', 'Published')
 		},
 
 		/** @spec openspec/specs/workflow-definition-model/spec.md */
@@ -411,7 +481,10 @@ export default {
 		async loadTitle() {
 			this.caseTypeTitle = t('dossiq', 'Flow')
 			try {
-				const caseType = await this.objectStore.fetchObject('caseType', this.caseTypeId)
+				const caseType = await this.objectStore.fetchObject(
+					'caseType',
+					this.caseTypeId,
+				)
 				const title = caseType?.title || caseType?.name
 				if (title) {
 					this.caseTypeTitle = String(title)
@@ -430,7 +503,9 @@ export default {
 		 */
 		check() {
 			const valid = this.$refs.editor ? this.$refs.editor.validate() : false
-			this.checkNotice = valid ? t('dossiq', 'No problems found in this flow.') : null
+			this.checkNotice = valid
+				? t('dossiq', 'No problems found in this flow.')
+				: null
 			return valid
 		},
 
@@ -596,7 +671,10 @@ export default {
 
 				if (!result.success) {
 					this.importReport = result.missingTypes
-					this.pendingImport = { data: importData, statusCount: statusTypes.length }
+					this.pendingImport = {
+						data: importData,
+						statusCount: statusTypes.length,
+					}
 				} else {
 					await this.importDone(result)
 				}
@@ -645,16 +723,34 @@ export default {
 			}
 			this.creatingTypes = true
 			try {
-				await this.workflowStore.createMissingTypes(this.caseTypeId, this.importReport, this.pendingImport.statusCount)
-				const [statusTypes, roleTypes, docTypes] = await caseTypeParts(this.objectStore, this.caseTypeId)
-				const result = await this.workflowStore.importWorkflow(this.pendingImport.data, this.caseTypeId, statusTypes, roleTypes, docTypes)
+				await this.workflowStore.createMissingTypes(
+					this.caseTypeId,
+					this.importReport,
+					this.pendingImport.statusCount,
+				)
+				const [statusTypes, roleTypes, docTypes] = await caseTypeParts(
+					this.objectStore,
+					this.caseTypeId,
+				)
+				const result = await this.workflowStore.importWorkflow(
+					this.pendingImport.data,
+					this.caseTypeId,
+					statusTypes,
+					roleTypes,
+					docTypes,
+				)
 				if (result.success) {
 					await this.importDone(result)
 				} else {
 					this.importReport = result.missingTypes
 				}
 			} catch {
-				showError(t('dossiq', 'The missing types could not be created. Nothing was imported.'))
+				showError(
+					t(
+						'dossiq',
+						'The missing types could not be created. Nothing was imported.',
+					),
+				)
 			} finally {
 				this.creatingTypes = false
 			}
@@ -720,7 +816,6 @@ export default {
 .workflow-tab__title {
 	margin: 0;
 }
-
 
 .workflow-tab__header-actions {
 	display: flex;

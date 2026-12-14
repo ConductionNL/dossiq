@@ -176,14 +176,21 @@ describe('caseAiFeaturesApi', () => {
 	})
 
 	it('reads a missing feature, a non-true availability and a half answer', () => {
-		expect(whereItRuns(null)).toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: 'true', provider: 'P', residency: 'R' }))
-			.toBe('Unavailable: hermiq does not offer this feature here.')
-		expect(whereItRuns({ available: true, provider: 'P' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' }))
-			.toBe('hermiq did not say which provider runs this, or where.')
-		expect(whereItRuns({ available: true, provider: ' P ', residency: ' R ' })).toBe('P, runs in R')
+		expect(whereItRuns(null)).toBe(
+			'Unavailable: hermiq does not offer this feature here.',
+		)
+		expect(
+			whereItRuns({ available: 'true', provider: 'P', residency: 'R' }),
+		).toBe('Unavailable: hermiq does not offer this feature here.')
+		expect(whereItRuns({ available: true, provider: 'P' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(whereItRuns({ available: true, provider: ' ', residency: 'R' })).toBe(
+			'hermiq did not say which provider runs this, or where.',
+		)
+		expect(
+			whereItRuns({ available: true, provider: ' P ', residency: ' R ' }),
+		).toBe('P, runs in R')
 	})
 
 	it('answers null, not an empty list, when the features cannot be read', async () => {

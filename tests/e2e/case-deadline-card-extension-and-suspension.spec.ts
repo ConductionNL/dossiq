@@ -38,7 +38,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 
@@ -88,7 +93,9 @@ async function deadlineCard(page: Page, id: string): Promise<Locator> {
  * @param card The deadline card.
  */
 function extensionFact(card: Locator): Locator {
-	return card.locator('dt', { hasText: /^\s*(Extension|Verlenging)\s*$/ }).locator('xpath=following-sibling::dd[1]')
+	return card
+		.locator('dt', { hasText: /^\s*(Extension|Verlenging)\s*$/ })
+		.locator('xpath=following-sibling::dd[1]')
 }
 
 /**
@@ -97,7 +104,11 @@ function extensionFact(card: Locator): Locator {
  * @param page The page, on the case.
  */
 async function statutoryClock(page: Page): Promise<Locator> {
-	await (await openCaseSidebar(page)).getByRole('tab', { name: /^(Terms|Termijnen)$/i }).click()
+	await (
+		await openCaseSidebar(page)
+	)
+		.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
+		.click()
 	await expect(page.getByTestId('case-terms-tab')).toBeVisible(PAGE_LOAD)
 	const row = page.getByTestId('case-terms-row-statutory')
 	await expect(row).toBeVisible(PAGE_LOAD)
@@ -114,7 +125,9 @@ async function history(page: Page, id: string): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await openCaseTab(page, /^(History|Historie)\b/)
-	const list = page.locator('[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)')
+	const list = page.locator(
+		'[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)',
+	)
 	await expect(list).toBeVisible(PAGE_LOAD)
 	return list
 }
@@ -123,7 +136,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(300_000)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -142,7 +157,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		suspensionAllowed: false,
 	})
 
-	for (const [key, machine] of [['allowed', allowing], ['forbidden', forbidding], ['suspend', allowing]] as const) {
+	for (const [key, machine] of [
+		['allowed', allowing],
+		['forbidden', forbidding],
+		['suspend', allowing],
+	] as const) {
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Termijnkaart ${key}`,
 			caseType: machine.caseTypeId,
@@ -158,7 +177,8 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	// pause; the clock is this spec's fixture.
 	const today = new Date()
 	const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 56)
-	const ymd = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+	const ymd = (d: Date): string =>
+		`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 	clockEnd = ymd(end)
 	await createObject(api, token, 'deadlineInstance', {
 		case: ids.suspend,
@@ -180,27 +200,42 @@ test.describe('REQ-CM-06: the deadline card says whether the term may be extende
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-06e-extension-button-visibility
-	test('a case type that allows a 28-day extension: the card says so and offers Extend', async ({ page }) => {
+	test('a case type that allows a 28-day extension: the card says so and offers Extend', async ({
+		page,
+	}) => {
 		const stored = await showObject(api, 'case', ids.allowed)
-		expect(stored.extensionAllowed, 'the case carries its case type\'s extensionAllowed').toBe(true)
+		expect(
+			stored.extensionAllowed,
+			"the case carries its case type's extensionAllowed",
+		).toBe(true)
 
 		const card = await deadlineCard(page, ids.allowed)
 		// P28D in words: the card's termDuration formatter writes a whole
 		// number of weeks as weeks, so 28 days reads "4 weeks".
-		await expect(extensionFact(card)).toHaveText(/^\s*(Allowed|Toegestaan) \(\+(28 days|4 weeks|28 dagen|4 weken)\)\s*$/i)
+		await expect(extensionFact(card)).toHaveText(
+			/^\s*(Allowed|Toegestaan) \(\+(28 days|4 weeks|28 dagen|4 weken)\)\s*$/i,
+		)
 		const extend = card.getByRole('button', { name: /^(Extend|Verlengen)$/ })
 		await expect(extend).toBeVisible()
 
 		// And Extend opens the lifecycle dialog straight on the extend act.
 		await extend.click()
-		await expect(page.getByRole('dialog', { name: /^(Extend term|Termijn verlengen)$/ })).toBeVisible({ timeout: 25_000 })
+		await expect(
+			page.getByRole('dialog', { name: /^(Extend term|Termijn verlengen)$/ }),
+		).toBeVisible({ timeout: 25_000 })
 	})
 
 	// @e2e case-management::cm-06f-extension-button-hidden-when-not-allowed
-	test('a case type that allows none: the card says Not allowed and offers no Extend', async ({ page }) => {
+	test('a case type that allows none: the card says Not allowed and offers no Extend', async ({
+		page,
+	}) => {
 		const card = await deadlineCard(page, ids.forbidden)
-		await expect(extensionFact(card)).toHaveText(/^\s*(Not allowed|Niet toegestaan)\s*$/i)
-		await expect(card.getByRole('button', { name: /^(Extend|Verlengen)$/ })).toHaveCount(0)
+		await expect(extensionFact(card)).toHaveText(
+			/^\s*(Not allowed|Niet toegestaan)\s*$/i,
+		)
+		await expect(
+			card.getByRole('button', { name: /^(Extend|Verlengen)$/ }),
+		).toHaveCount(0)
 	})
 })
 
@@ -212,9 +247,13 @@ test.describe('REQ-CM-17: suspending and resuming the term from the case page', 
 	const resumeReason = `${RUN_PREFIX} gegevens ontvangen`
 
 	// @e2e case-management::cm-17a-suspend-a-case
-	test('Suspend deadline with a reason stops the statutory clock and records who and why', async ({ page }) => {
+	test('Suspend deadline with a reason stops the statutory clock and records who and why', async ({
+		page,
+	}) => {
 		const card = await deadlineCard(page, ids.suspend)
-		await card.getByRole('button', { name: /^(Suspend deadline|Termijn opschorten)$/ }).click()
+		await card
+			.getByRole('button', { name: /^(Suspend deadline|Termijn opschorten)$/ })
+			.click()
 
 		const dialog = page.getByTestId('case-acts-dialog')
 		await expect(dialog).toBeVisible({ timeout: 25_000 })
@@ -227,21 +266,31 @@ test.describe('REQ-CM-17: suspending and resuming the term from the case page', 
 		await page.reload(PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const clock = await statutoryClock(page)
-		await expect(clock.getByTestId('case-terms-pause-statutory')).toHaveText(/Suspended|Opgeschort/i)
+		await expect(clock.getByTestId('case-terms-pause-statutory')).toHaveText(
+			/Suspended|Opgeschort/i,
+		)
 
 		// The record: the suspension, its reason and who suspended.
 		const list = await history(page, ids.suspend)
-		const entry = list.getByTestId('cn-timeline-entry').filter({ hasText: 'wachten op aanvullende gegevens' })
+		const entry = list
+			.getByTestId('cn-timeline-entry')
+			.filter({ hasText: 'wachten op aanvullende gegevens' })
 		await expect(entry.first()).toBeVisible(PAGE_LOAD)
-		await expect(entry.first().locator('.cn-timeline-manage__author')).toHaveText(process.env.ADMIN_USER ?? 'admin')
+		await expect(
+			entry.first().locator('.cn-timeline-manage__author'),
+		).toHaveText(process.env.ADMIN_USER ?? 'admin')
 	})
 
 	// @e2e case-management::cm-17b-resume-a-suspended-case
-	test('Resume from the lifecycle menu takes the suspension off the clock and records it', async ({ page }) => {
+	test('Resume from the lifecycle menu takes the suspension off the clock and records it', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${ids.suspend}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
-		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({
+			timeout: 25_000,
+		})
 		await expect(caseActOption(page, 'suspend')).toBeDisabled()
 		const resume = caseActOption(page, 'resume')
 		await expect(resume).toBeEnabled()
@@ -264,11 +313,18 @@ test.describe('REQ-CM-17: suspending and resuming the term from the case page', 
 		// above the suspension it ends.
 		const list = await history(page, ids.suspend)
 		const entries = list.getByTestId('cn-timeline-entry')
-		const resumed = entries.filter({ hasText: /deadline runs again after 0 days suspended|termijn hervat na 0 dagen opschorting/i })
+		const resumed = entries.filter({
+			hasText:
+				/deadline runs again after 0 days suspended|termijn hervat na 0 dagen opschorting/i,
+		})
 		await expect(resumed).toHaveCount(1, PAGE_LOAD)
 		await expect(resumed).toContainText(resumeReason)
-		await expect(resumed.locator('.cn-timeline-manage__author')).toHaveText(process.env.ADMIN_USER ?? 'admin')
-		await expect(entries.first()).toContainText(/deadline runs again|termijn hervat/i)
+		await expect(resumed.locator('.cn-timeline-manage__author')).toHaveText(
+			process.env.ADMIN_USER ?? 'admin',
+		)
+		await expect(entries.first()).toContainText(
+			/deadline runs again|termijn hervat/i,
+		)
 		await expect(entries.nth(1)).toContainText('wachten op aanvullende gegevens')
 	})
 })

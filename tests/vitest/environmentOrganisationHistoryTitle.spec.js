@@ -26,8 +26,14 @@ function readJson(file) {
 
 describe('organisation on this environment: history card', () => {
 	it('is titled with a string that reads Historie in Dutch', () => {
-		const page = readJson('src/manifest.d/67-environment-organisations.json').pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail')
-		const card = page.config.sideColumn.find((entry) => entry.id === 'organisation-side-history')
-		expect(readJson('l10n/source/nl.json').translations[card.title]).toBe('Historie')
+		const page = readJson(
+			'src/manifest.d/67-environment-organisations.json',
+		).pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail')
+		const card = page.config.sideColumn.find(
+			(entry) => entry.id === 'organisation-side-history',
+		)
+		expect(readJson('l10n/source/nl.json').translations[card.title]).toBe(
+			'Historie',
+		)
 	})
 })

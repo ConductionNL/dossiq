@@ -27,9 +27,13 @@ function formOrder() {
 	const order = (key) => {
 		const own = config.fieldOverrides?.[key]?.order
 		if (typeof own === 'number') return own
-		return typeof properties[key]?.order === 'number' ? properties[key].order : Infinity
+		return typeof properties[key]?.order === 'number'
+			? properties[key].order
+			: Infinity
 	}
-	return [...config.includeFields].sort((a, b) => (order(a) - order(b)) || a.localeCompare(b))
+	return [...config.includeFields].sort(
+		(a, b) => order(a) - order(b) || a.localeCompare(b),
+	)
 }
 
 describe('Zaak bewerken against DqCaseDialogs', () => {
@@ -39,11 +43,25 @@ describe('Zaak bewerken against DqCaseDialogs', () => {
 	})
 
 	it('says what the form does not change, in the board words', () => {
-		expect(dutch(config.editSubtitle)).toBe('De velden van de zaak. Status en termijn wijzigt u via Volgende stap.')
+		expect(dutch(config.editSubtitle)).toBe(
+			'De velden van de zaak. Status en termijn wijzigt u via Volgende stap.',
+		)
 	})
 
 	it('asks Behandelaar right after Zaaktype, the requester last as Verzoeker', () => {
-		expect(formOrder()).toEqual(['caseType', 'assignee', 'title', 'description', 'confidentiality', 'intakeChannel', 'startDate', 'plannedEndDate', 'impact', 'urgency', 'requester'])
+		expect(formOrder()).toEqual([
+			'caseType',
+			'assignee',
+			'title',
+			'description',
+			'confidentiality',
+			'intakeChannel',
+			'startDate',
+			'plannedEndDate',
+			'impact',
+			'urgency',
+			'requester',
+		])
 		expect(dutch(config.fieldOverrides.assignee.label)).toBe('Behandelaar')
 		expect(dutch(config.fieldOverrides.requester.label)).toBe('Verzoeker')
 	})

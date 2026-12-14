@@ -24,7 +24,12 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	adoptableCaseTypes,
@@ -66,10 +71,21 @@ const seeded: string[] = []
  */
 async function seedTask(data: Record<string, unknown>): Promise<string> {
 	const res = await api.post(FLOW_TASKS_BASE, {
-		headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-		data: { state: 'active', dueAt: '2026-09-10T09:00:00+00:00', appId: 'dossiq', ...data },
+		headers: {
+			requesttoken: token,
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		},
+		data: {
+			state: 'active',
+			dueAt: '2026-09-10T09:00:00+00:00',
+			appId: 'dossiq',
+			...data,
+		},
 	})
-	expect(res.status(), `seed task -> ${res.status()} ${await res.text()}`).toBe(201)
+	expect(res.status(), `seed task -> ${res.status()} ${await res.text()}`).toBe(
+		201,
+	)
 	const uuid = String((await res.json()).uuid ?? '')
 	expect(uuid).not.toBe('')
 	seeded.push(uuid)
@@ -83,7 +99,9 @@ async function seedTask(data: Record<string, unknown>): Promise<string> {
  * @return The row.
  */
 async function readTask(uuid: string): Promise<Record<string, unknown>> {
-	const res = await api.get(`${FLOW_TASKS_BASE}/${uuid}`, { headers: { 'OCS-APIRequest': 'true' } })
+	const res = await api.get(`${FLOW_TASKS_BASE}/${uuid}`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(res.ok(), `read task ${uuid} -> ${res.status()}`).toBeTruthy()
 	return res.json()
 }
@@ -126,7 +144,10 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 		await admin.dispose()
 
 		const types = await adoptableCaseTypes(api)
-		expect(types.length, 'the instance must ship a published case type').toBeGreaterThan(0)
+		expect(
+			types.length,
+			'the instance must ship a published case type',
+		).toBeGreaterThan(0)
 		const refusedCase = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Task refused`,
 			caseType: objectId(types[0]),
@@ -138,30 +159,53 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 		// The handler's own task at first: a non-admin's pane lists only the
 		// tasks they may act on, so a colleague's task never reaches it. It is
 		// handed to the colleague while the pane is open (the test below).
-		refusedTaskId = await seedTask({ title: refusedTaskTitle, objectUuid: refusedCaseId, assignee: HANDLER })
+		refusedTaskId = await seedTask({
+			title: refusedTaskTitle,
+			objectUuid: refusedCaseId,
+			assignee: HANDLER,
+		})
 
 		caselessTaskTitle = `${RUN_PREFIX} task on no case`
-		const whoami = await api.get('/ocs/v2.php/cloud/user?format=json', { headers: { 'OCS-APIRequest': 'true' } })
+		const whoami = await api.get('/ocs/v2.php/cloud/user?format=json', {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		const me = String((await whoami.json())?.ocs?.data?.id ?? '')
-		caselessTaskId = await seedTask({ title: caselessTaskTitle, assignee: me, state: 'available' })
+		caselessTaskId = await seedTask({
+			title: caselessTaskTitle,
+			assignee: me,
+			state: 'available',
+		})
 	})
 
 	test.afterAll(async () => {
 		if (!api) return
 		for (const uuid of seeded) {
-			await api.post(`${FLOW_TASKS_BASE}/${uuid}/cancel`, {
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			}).catch(() => undefined)
+			await api
+				.post(`${FLOW_TASKS_BASE}/${uuid}/cancel`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
 		}
 		await saveMenuStructure(api, token, menuBefore).catch(() => undefined)
 		await api.dispose()
 	})
 
 	// @e2e task-management::a-transition-the-server-refuses-is-reported-not-swallowed
-	test('completing a colleague\'s task is refused on screen, and the task stays', async ({ browser, baseURL }) => {
+	test("completing a colleague's task is refused on screen, and the task stays", async ({
+		browser,
+		baseURL,
+	}) => {
 		const statePath = storageStatePath(HANDLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: HANDLER_PASS, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: HANDLER_PASS,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const page = await context.newPage()
 		try {
 			const panel = await openTasksTab(page, refusedCaseId)
@@ -170,19 +214,37 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 
 			// GIVEN the task is now assigned to another user (reassigned by
 			// the administrator while the handler has the case open).
-			const handed = await api.post(`${FLOW_TASKS_BASE}/${refusedTaskId}/reassign`, {
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-				data: { assignee: OTHER_USER, reason: 'e2e: hand the task to a colleague' },
-			})
-			expect(handed.ok(), `reassign -> ${handed.status()} ${await handed.text()}`).toBeTruthy()
+			const handed = await api.post(
+				`${FLOW_TASKS_BASE}/${refusedTaskId}/reassign`,
+				{
+					headers: {
+						requesttoken: token,
+						'OCS-APIRequest': 'true',
+						'Content-Type': 'application/json',
+					},
+					data: {
+						assignee: OTHER_USER,
+						reason: 'e2e: hand the task to a colleague',
+					},
+				},
+			)
+			expect(
+				handed.ok(),
+				`reassign -> ${handed.status()} ${await handed.text()}`,
+			).toBeTruthy()
 			expect(String((await readTask(refusedTaskId)).assignee)).toBe(OTHER_USER)
 
 			const answer = page.waitForResponse(
-				(res) => /\/api\/case-tasks\/[^/]+\/complete/.test(res.url()) && res.request().method() === 'POST',
+				(res) =>
+					/\/api\/case-tasks\/[^/]+\/complete/.test(res.url())
+					&& res.request().method() === 'POST',
 			)
 			await panel.locator(COMPLETE_BUTTON).click()
 			const refusal = await answer
-			expect(refusal.ok(), `the engine must refuse: complete -> ${refusal.status()}`).toBe(false)
+			expect(
+				refusal.ok(),
+				`the engine must refuse: complete -> ${refusal.status()}`,
+			).toBe(false)
 			const body = await refusal.json().catch(() => ({}))
 			// The pane toasts the server's `error` line (written for people),
 			// falling back to `message`.
@@ -192,7 +254,9 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 			// THEN an error toast with the server's message, and no success.
 			const toast = page.locator(ERROR_TOAST).filter({ hasText: message })
 			await expect(toast.first()).toBeVisible({ timeout: 20_000 })
-			await expect(page.locator(SUCCESS_TOAST).filter({ hasText: refusedTaskTitle })).toHaveCount(0)
+			await expect(
+				page.locator(SUCCESS_TOAST).filter({ hasText: refusedTaskTitle }),
+			).toHaveCount(0)
 
 			// AND the task keeps its status: still active, now the colleague's.
 			const stored = await readTask(refusedTaskId)
@@ -201,14 +265,18 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 			// The pane re-reads after a refusal, so the task that is no longer
 			// the handler's leaves it, and it is not shown as finished anywhere.
 			await expect(title).toHaveCount(0, { timeout: 20_000 })
-			await expect(panel.locator('[data-testid="cn-tasks-widget-empty"]')).toBeVisible()
+			await expect(
+				panel.locator('[data-testid="cn-tasks-widget-empty"]'),
+			).toBeVisible()
 		} finally {
 			await context.close()
 		}
 	})
 
 	// @e2e task-management::a-task-without-a-case-shows-no-link
-	test('a task on no case shows no case card and no empty box', async ({ page }) => {
+	test('a task on no case shows no case card and no empty box', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/tasks/${caselessTaskId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const taskPage = page.locator('[data-testid="cn-detail-page"]')
@@ -220,7 +288,9 @@ test.describe('Tasks: a refused completion, and a task without a case', () => {
 		await expect(page.getByTestId('cn-fact-case-title')).toHaveCount(0)
 		await expect(page.getByTestId('cn-facts-link')).toHaveCount(0)
 		await expect(
-			page.getByTestId('cn-facts-widget').filter({ has: page.getByText(/^(Case|Zaak)$/) }),
+			page
+				.getByTestId('cn-facts-widget')
+				.filter({ has: page.getByText(/^(Case|Zaak)$/) }),
 		).toHaveCount(0)
 		await expect(taskPage.locator('a[href*="/cases/"]')).toHaveCount(0)
 	})

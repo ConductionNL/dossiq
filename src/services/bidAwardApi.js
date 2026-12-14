@@ -22,7 +22,9 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 export async function readScoringSheet(caseId) {
-	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/scoring`))
+	const { data } = await axios.get(
+		generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/scoring`),
+	)
 	return {
 		submissions: Array.isArray(data?.submissions) ? data.submissions : [],
 		refusal: data?.refusal || '',
@@ -39,7 +41,12 @@ export async function readScoringSheet(caseId) {
  * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
  */
 export function walkBidTransition(bidId, action) {
-	return axios.post(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(bidId)}/transition`), { action })
+	return axios.post(
+		generateUrl(
+			`/apps/openregister/api/objects/${encodeURIComponent(bidId)}/transition`,
+		),
+		{ action },
+	)
 }
 
 /**

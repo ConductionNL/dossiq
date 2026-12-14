@@ -20,7 +20,11 @@
  */
 
 import { defineComponent, h, ref, watch } from 'vue'
-import { applyServedLayout, fetchServedPageLayout, PAGE_LAYOUT_LEAF } from '../../services/servedPageLayout.js'
+import {
+	applyServedLayout,
+	fetchServedPageLayout,
+	PAGE_LAYOUT_LEAF,
+} from '../../services/servedPageLayout.js'
 
 /**
  * The served-layout page around a detail page component.
@@ -47,7 +51,12 @@ export function servedLayoutDetailPage(base) {
 			let asked = 0
 
 			watch(
-				() => [props.servedLayout?.leaf, props.register, props.schema, props.objectId],
+				() => [
+					props.servedLayout?.leaf,
+					props.register,
+					props.schema,
+					props.objectId,
+				],
 				async () => {
 					const ask = ++asked
 					served.value = null
@@ -55,11 +64,18 @@ export function servedLayoutDetailPage(base) {
 					if (!declared || typeof declared !== 'object') {
 						return
 					}
-					const layout = await fetchServedPageLayout({
-						register: props.register,
-						schema: props.schema,
-						objectId: props.objectId === undefined || props.objectId === null ? '' : String(props.objectId),
-					}, declared.leaf || PAGE_LAYOUT_LEAF)
+					const layout = await fetchServedPageLayout(
+						{
+							register: props.register,
+							schema: props.schema,
+							objectId:
+								props.objectId === undefined
+								|| props.objectId === null
+									? ''
+									: String(props.objectId),
+						},
+						declared.leaf || PAGE_LAYOUT_LEAF,
+					)
 					// A later record took the page while this one was asked.
 					if (ask === asked) {
 						served.value = layout
@@ -78,7 +94,11 @@ export function servedLayoutDetailPage(base) {
 				if (!props.servedLayout || served.value === null) {
 					return h(base, rest, slots)
 				}
-				return h(base, applyServedLayout(rest, served.value, props.servedLayout), slots)
+				return h(
+					base,
+					applyServedLayout(rest, served.value, props.servedLayout),
+					slots,
+				)
 			}
 		},
 	})
