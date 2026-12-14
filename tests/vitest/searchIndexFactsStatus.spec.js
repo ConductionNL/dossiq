@@ -29,14 +29,18 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-const { default: SearchIndexFacts } = await import('../../src/views/settings/components/SearchIndexFacts.vue')
+const { default: SearchIndexFacts } =
+	await import('../../src/views/settings/components/SearchIndexFacts.vue')
 
 const STATUS = {
 	concurrentRebuildSupported: true,
 	tables: { case: 'oc_openregister_table_5_12' },
 	tableCount: 1,
 	indexCount: 1,
-	lastRun: { startedAt: '2026-11-12T03:00:00Z', finishedAt: '2026-11-12T03:01:30Z' },
+	lastRun: {
+		startedAt: '2026-11-12T03:00:00Z',
+		finishedAt: '2026-11-12T03:01:30Z',
+	},
 	rowsInTables: 1200,
 	rowsInIndex: 1180,
 	indexed: { case: 1180 },
@@ -67,7 +71,9 @@ describe('the search index section', () => {
 		const wrapper = await mounted()
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get.mock.calls[0][0]).toContain('/apps/openregister/api/settings/search-index')
+		expect(axios.get.mock.calls[0][0]).toContain(
+			'/apps/openregister/api/settings/search-index',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 		expect(wrapper.vm.error).toBe('')
 		expect(wrapper.vm.status.rowsInIndex).toBe(1180)
@@ -79,8 +85,14 @@ describe('the search index section', () => {
 
 		const wrapper = await mounted('run')
 
-		expect(wrapper.vm.rows.map((row) => row.label)).toEqual(['Latest run', 'Duration', 'Indexed'])
-		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(true)
+		expect(wrapper.vm.rows.map((row) => row.label)).toEqual([
+			'Latest run',
+			'Duration',
+			'Indexed',
+		])
+		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('draws the row counts without a button in the Advanced variant', async () => {
@@ -88,8 +100,13 @@ describe('the search index section', () => {
 
 		const wrapper = await mounted('rows')
 
-		expect(wrapper.vm.rows.slice(0, 2).map((row) => row.label)).toEqual(['Rows in the tables', 'Rows in the index'])
-		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(false)
+		expect(wrapper.vm.rows.slice(0, 2).map((row) => row.label)).toEqual([
+			'Rows in the tables',
+			'Rows in the index',
+		])
+		expect(wrapper.find('[data-testid="search-index-facts-run"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('draws nothing before a status has been read', () => {
@@ -109,11 +126,15 @@ describe('the search index section', () => {
 		expect(wrapper.vm.loading).toBe(false)
 		expect(wrapper.vm.error).toBe('Request failed with status code 502')
 		expect(wrapper.vm.rows).toEqual([])
-		expect(wrapper.find('[data-testid="search-index-facts-error"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="search-index-facts-error"]').exists(),
+		).toBe(true)
 	})
 
 	it('passes on the refusal OpenRegister wrote', async () => {
-		axios.get.mockResolvedValue({ data: { error: 'Search index tables are not set up.' } })
+		axios.get.mockResolvedValue({
+			data: { error: 'Search index tables are not set up.' },
+		})
 
 		const wrapper = await mounted()
 
@@ -128,8 +149,12 @@ describe('the search index section', () => {
 		await wrapper.vm.queueRun()
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post.mock.calls[0][0]).toContain('/apps/openregister/api/settings/search-index/run')
-		expect(mockShowSuccess).toHaveBeenCalledWith('The search index is updated in the background.')
+		expect(axios.post.mock.calls[0][0]).toContain(
+			'/apps/openregister/api/settings/search-index/run',
+		)
+		expect(mockShowSuccess).toHaveBeenCalledWith(
+			'The search index is updated in the background.',
+		)
 		expect(mockShowError).not.toHaveBeenCalled()
 		expect(wrapper.vm.queueing).toBe(false)
 	})
@@ -141,7 +166,9 @@ describe('the search index section', () => {
 
 		await wrapper.vm.queueRun()
 
-		expect(mockShowError).toHaveBeenCalledWith('The search index could not be updated: Forbidden')
+		expect(mockShowError).toHaveBeenCalledWith(
+			'The search index could not be updated: Forbidden',
+		)
 		expect(mockShowSuccess).not.toHaveBeenCalled()
 		expect(wrapper.vm.queueing).toBe(false)
 	})

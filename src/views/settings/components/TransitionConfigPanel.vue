@@ -400,7 +400,10 @@ export default {
 		 * @spec openspec/specs/workflow-definition-model/spec.md
 		 */
 		onLabelInput(event) {
-			this.localTransition.label = withLabelText(this.localTransition.label, event.target.value)
+			this.localTransition.label = withLabelText(
+				this.localTransition.label,
+				event.target.value,
+			)
 			this.emitUpdate()
 		},
 

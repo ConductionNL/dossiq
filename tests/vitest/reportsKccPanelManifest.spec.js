@@ -22,7 +22,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const reports = manifest.pages.find((page) => page.id === 'Reports')
 const config = reports.config
 const PIPELINQ = '/apps/pipelinq/api/rapportage/'
@@ -59,17 +61,26 @@ describe('the KCC panel on the reports page', () => {
 	})
 
 	it('hands the channel and employee filters to the contact report routes', () => {
-		const filtered = config.widgets.filter((w) => /top-subjects|occupancy|forecast/.test(endpointOf(w).url))
+		const filtered = config.widgets.filter((w) =>
+			/top-subjects|occupancy|forecast/.test(endpointOf(w).url),
+		)
 		expect(filtered).toHaveLength(3)
 		for (const widget of filtered) {
 			expect(endpointOf(widget).params.channel).toBe('@workspace.channel?')
 			expect(endpointOf(widget).params.employee).toBe('@workspace.employee?')
 		}
-		expect(config.widgetsSection.pageFilters.map((f) => f.key)).toEqual(['channel', 'employee'])
+		expect(config.widgetsSection.pageFilters.map((f) => f.key)).toEqual([
+			'channel',
+			'employee',
+		])
 	})
 
 	it('exports the report as Excel and PDF through pipelinq', () => {
-		const formats = config.widgetsSection.headerActions.map((a) => [a.url, a.params.format, a.download])
+		const formats = config.widgetsSection.headerActions.map((a) => [
+			a.url,
+			a.params.format,
+			a.download,
+		])
 		expect(formats).toEqual([
 			['/apps/pipelinq/api/rapportage/export', 'xlsx', true],
 			['/apps/pipelinq/api/rapportage/export', 'pdf', true],

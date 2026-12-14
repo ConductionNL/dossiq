@@ -65,7 +65,10 @@ async function setLanguage(language: string): Promise<void> {
  * @param caseType The case type id.
  * @param fields   Name, moment, channel and whether it is active.
  */
-async function seedTemplate(caseType: string, fields: { name: string, moment: string, channel: string, isActive: boolean }): Promise<void> {
+async function seedTemplate(
+	caseType: string,
+	fields: { name: string; moment: string; channel: string; isActive: boolean },
+): Promise<void> {
 	await createObject(api, token, 'emailTemplate', {
 		caseType,
 		subject: fields.name,
@@ -82,9 +85,12 @@ async function seedTemplate(caseType: string, fields: { name: string, moment: st
  * @return The card.
  */
 function messagesCard(page: Page): Locator {
-	return page.locator('.cn-widget-wrapper').filter({
-		has: page.getByRole('heading', { name: /^Berichten aan de aanvrager$/ }),
-	}).filter({ visible: true })
+	return page
+		.locator('.cn-widget-wrapper')
+		.filter({
+			has: page.getByRole('heading', { name: /^Berichten aan de aanvrager$/ }),
+		})
+		.filter({ visible: true })
 }
 
 /**
@@ -112,22 +118,47 @@ test.describe('The case type page lists its messages', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
 
 		caseTypeId = (await seedStateMachine(api, token)).caseTypeId
 		const otherTypeId = (await seedStateMachine(api, token)).caseTypeId
-		await seedTemplate(caseTypeId, { name: RECEIVED, moment: 'case-received', channel: 'mailbox-then-email', isActive: true })
-		await seedTemplate(caseTypeId, { name: DECISION, moment: 'decision-made', channel: 'post', isActive: true })
+		await seedTemplate(caseTypeId, {
+			name: RECEIVED,
+			moment: 'case-received',
+			channel: 'mailbox-then-email',
+			isActive: true,
+		})
+		await seedTemplate(caseTypeId, {
+			name: DECISION,
+			moment: 'decision-made',
+			channel: 'post',
+			isActive: true,
+		})
 		// An earlier version of a template is kept inactive; it is not a message
 		// the case type sends.
-		await seedTemplate(caseTypeId, { name: RETIRED, moment: 'case-received', channel: 'email', isActive: false })
-		await seedTemplate(otherTypeId, { name: OTHER_TYPE, moment: 'case-closed', channel: 'email', isActive: true })
+		await seedTemplate(caseTypeId, {
+			name: RETIRED,
+			moment: 'case-received',
+			channel: 'email',
+			isActive: false,
+		})
+		await seedTemplate(otherTypeId, {
+			name: OTHER_TYPE,
+			moment: 'case-closed',
+			channel: 'email',
+			isActive: true,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -141,7 +172,9 @@ test.describe('The case type page lists its messages', () => {
 	})
 
 	// @e2e case-types::messages-to-the-applicant-on-phases-and-tasks
-	test('Berichten aan de aanvrager reads moment, channel and message of the active templates only', async ({ page }) => {
+	test('Berichten aan de aanvrager reads moment, channel and message of the active templates only', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -153,16 +186,26 @@ test.describe('The case type page lists its messages', () => {
 		await expect(rows).toHaveCount(2, { timeout: 60_000 })
 
 		const received = rows.filter({ hasText: RECEIVED })
-		await expect(received.locator('td')).toHaveText(['Zaak ontvangen', 'Berichtenbox, anders e-mail', RECEIVED])
+		await expect(received.locator('td')).toHaveText([
+			'Zaak ontvangen',
+			'Berichtenbox, anders e-mail',
+			RECEIVED,
+		])
 		const decision = rows.filter({ hasText: DECISION })
-		await expect(decision.locator('td')).toHaveText(['Besluit genomen', 'Post', DECISION])
+		await expect(decision.locator('td')).toHaveText([
+			'Besluit genomen',
+			'Post',
+			DECISION,
+		])
 
 		await expect(card).not.toContainText(RETIRED)
 		await expect(card).not.toContainText(OTHER_TYPE)
 	})
 
 	// @e2e case-types::messages-card-header-band-and-info-box
-	test('Moment, Kanaal, Bericht read as a header band over 40px rows, and the note sits in a blue box', async ({ page }) => {
+	test('Moment, Kanaal, Bericht read as a header band over 40px rows, and the note sits in a blue box', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		// The board's width: at 1280 the card is too narrow for one-line rows
 		// (the Moment header even breaks inside the word).
@@ -174,22 +217,33 @@ test.describe('The case type page lists its messages', () => {
 		const card = messagesCard(page)
 		await expect(card.locator('tbody tr')).toHaveCount(2, { timeout: 60_000 })
 		const head = card.locator('thead')
-		await expect(head.locator('th')).toHaveText([/^Moment/, /^Kanaal/, /^Bericht/])
+		await expect(head.locator('th')).toHaveText([
+			/^Moment/,
+			/^Kanaal/,
+			/^Bericht/,
+		])
 
 		// A band: the header row has a fill of its own, unlike the body rows.
 		const fills = await card.evaluate((el) => {
-			const bg = (n: Element | null) => (n ? getComputedStyle(n).backgroundColor : '')
+			const bg = (n: Element | null) =>
+				n ? getComputedStyle(n).backgroundColor : ''
 			const th = el.querySelector('thead th')
 			const tr = el.querySelector('thead tr')
 			const td = el.querySelector('tbody td')
-			const transparent = (c: string) => c === '' || c === 'transparent' || c === 'rgba(0, 0, 0, 0)'
+			const transparent = (c: string) =>
+				c === '' || c === 'transparent' || c === 'rgba(0, 0, 0, 0)'
 			return {
-				head: [bg(th), bg(tr), bg(el.querySelector('thead'))].find((c) => !transparent(c)) ?? '',
+				head:
+					[bg(th), bg(tr), bg(el.querySelector('thead'))].find(
+						(c) => !transparent(c),
+					) ?? '',
 				body: bg(td),
 			}
 		})
 		expect(fills.head, 'the header band has a fill').not.toBe('')
-		expect(fills.head, 'the band differs from the body rows').not.toBe(fills.body)
+		expect(fills.head, 'the band differs from the body rows').not.toBe(
+			fills.body,
+		)
 
 		for (const row of await card.locator('tbody tr').all()) {
 			const box = await row.boundingBox()
@@ -201,7 +255,9 @@ test.describe('The case type page lists its messages', () => {
 		// The opt-out note is the card's info notice (blue), not a plain footnote.
 		const note = card.getByTestId('cn-record-list-footnote')
 		await expect(note).toBeVisible()
-		await expect(note).toContainText('Heeft iemand zich afgemeld voor berichten, dan krijgt die alleen nog wat de wet verplicht.')
+		await expect(note).toContainText(
+			'Heeft iemand zich afgemeld voor berichten, dan krijgt die alleen nog wat de wet verplicht.',
+		)
 		await expect(note).toHaveClass(/cn-record-list__notice--info/)
 	})
 })

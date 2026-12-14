@@ -183,10 +183,12 @@ function refusal(error) {
  * @return {string} The text.
  */
 function leafRefusal(error) {
-	return error?.response?.data?.error
+	return (
+		error?.response?.data?.error
 		|| error?.response?.data?.message
 		|| error?.message
 		|| String(error)
+	)
 }
 
 /**
@@ -580,10 +582,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 		async create(task = {}) {
 			const payload = enginePayload(task)
 
-			return keepAnsweredTask(this, () => axios.post(
-				generateUrl(FLOW_TASKS_URL),
-				payload,
-			))
+			return keepAnsweredTask(this, () =>
+				axios.post(generateUrl(FLOW_TASKS_URL), payload),
+			)
 		},
 
 		/**
@@ -610,7 +611,9 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 			// The engine's refusal message is the useful part: it names the
 			// verb and the reason. keepAnsweredTask keeps it rather than a
 			// generic failure.
-			return keepAnsweredTask(this, () => axios.post(verbUrl(id, action), body))
+			return keepAnsweredTask(this, () =>
+				axios.post(verbUrl(id, action), body),
+			)
 		},
 
 		/**
@@ -637,13 +640,15 @@ export const useEngineTaskStore = defineStore('dossiqEngineTask', {
 				return null
 			}
 
-			return keepAnsweredTask(this, () => axios.patch(
-				generateUrl(
-					`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/checklist/${encodeURIComponent(item)}`,
+			return keepAnsweredTask(this, () =>
+				axios.patch(
+					generateUrl(
+						`${FLOW_TASKS_URL}/${encodeURIComponent(id)}/checklist/${encodeURIComponent(item)}`,
+					),
+					null,
+					{ params: { checked: checked === true ? 'true' : 'false' } },
 				),
-				null,
-				{ params: { checked: checked === true ? 'true' : 'false' } },
-			))
+			)
 		},
 
 		/**

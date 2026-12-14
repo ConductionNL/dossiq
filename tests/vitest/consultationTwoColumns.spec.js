@@ -12,7 +12,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const admin = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'), 'utf8')
+const admin = fs.readFileSync(
+	path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
 
 describe('Adviseringsbeheer', () => {
 	it('lays its fields out in two columns', () => {

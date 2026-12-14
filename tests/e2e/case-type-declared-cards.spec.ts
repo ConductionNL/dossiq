@@ -79,12 +79,23 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 
-	const found = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=melding-jeugdwet&_limit=5`, {
-		headers: { requesttoken: token },
-	})
-	expect(found.ok(), `Melding Jeugdwet case type -> ${found.status()}`).toBeTruthy()
-	const type = ((await found.json()).results as any[]).find((row) => row.isDraft !== true)
-	expect(type, 'the jeugdwet package installs a published Melding Jeugdwet case type').toBeTruthy()
+	const found = await api.get(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?identifier=melding-jeugdwet&_limit=5`,
+		{
+			headers: { requesttoken: token },
+		},
+	)
+	expect(
+		found.ok(),
+		`Melding Jeugdwet case type -> ${found.status()}`,
+	).toBeTruthy()
+	const type = ((await found.json()).results as any[]).find(
+		(row) => row.isDraft !== true,
+	)
+	expect(
+		type,
+		'the jeugdwet package installs a published Melding Jeugdwet case type',
+	).toBeTruthy()
 	// The premise of both scenarios.
 	expect(type.sideCards).toEqual([
 		'side-special-data-health',
@@ -105,7 +116,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		}),
 	)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -131,12 +144,18 @@ test.describe('a case whose type lists its cards', () => {
 
 		// Overview: the summary card, and none of the generic ones.
 		const main = page.locator('main, #app-content, #app-content-vue').first()
-		await expect(main.getByText('The report', { exact: true }).first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			main.getByText('The report', { exact: true }).first(),
+		).toBeVisible({ timeout: 60_000 })
 		await expect(main.getByText('The request', { exact: true })).toHaveCount(0)
 		await expect(main.getByText('Case details', { exact: true })).toHaveCount(0)
 
 		// Side column: the listed cards, in the listed order.
-		const warning = await top(page.getByText('Special categories of personal data:', { exact: true }).first())
+		const warning = await top(
+			page
+				.getByText('Special categories of personal data:', { exact: true })
+				.first(),
+		)
 		const consent = await top(sideTitle(page, 'Consent'))
 		const who = await top(sideTitle(page, 'Who'))
 		const history = await top(sideTitle(page, 'History'))
@@ -147,8 +166,16 @@ test.describe('a case whose type lists its cards', () => {
 		expect(history).toBeLessThan(status)
 
 		// And none of the default column's generic cards.
-		for (const generic of ['Deadline', 'Requester', 'Handling', 'Work instruction']) {
-			await expect(page.getByText(generic, { exact: true }), `no generic ${generic} card`).toHaveCount(0)
+		for (const generic of [
+			'Deadline',
+			'Requester',
+			'Handling',
+			'Work instruction',
+		]) {
+			await expect(
+				page.getByText(generic, { exact: true }),
+				`no generic ${generic} card`,
+			).toHaveCount(0)
 		}
 	})
 })

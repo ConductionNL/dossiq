@@ -25,26 +25,41 @@ describe('DqOrganisations Open tickets', () => {
 	const column = columns.find((c) => c && c.key === 'openTickets')
 
 	it('sits after Open cases and reads the count from dossiq by master entity', () => {
-		expect(columns.findIndex((c) => c && c.key === 'openTickets')).toBe(columns.findIndex((c) => c && c.key === 'openCases') + 1)
-		expect(column.aggregate).toMatchObject({ endpoint: '/apps/dossiq/api/parties/open-tickets', key: 'masterEntityRef', requiresApp: 'pipelinq', zeroLabel: 'None' })
+		expect(columns.findIndex((c) => c && c.key === 'openTickets')).toBe(
+			columns.findIndex((c) => c && c.key === 'openCases') + 1,
+		)
+		expect(column.aggregate).toMatchObject({
+			endpoint: '/apps/dossiq/api/parties/open-tickets',
+			key: 'masterEntityRef',
+			requiresApp: 'pipelinq',
+			zeroLabel: 'None',
+		})
 		expect(routes).toContain("'url' => '/api/parties/open-tickets',")
 	})
 })
 
-describe.each(['OrganisationDetail', 'ContactDetail'])('%s tickets card (DqOrganisation, DqContact)', (pageId) => {
-	const config = page(pageId).config
-	const widget = config.widgets.find((w) => w.id === 'contact-open-tickets')
+describe.each(['OrganisationDetail', 'ContactDetail'])(
+	'%s tickets card (DqOrganisation, DqContact)',
+	(pageId) => {
+		const config = page(pageId).config
+		const widget = config.widgets.find((w) => w.id === 'contact-open-tickets')
 
-	it('lists the open tickets from dossiq, only when pipelinq is installed', () => {
-		expect(widget.type).toBe('record-list')
-		expect(widget.visibleWhen).toEqual({ appInstalled: 'pipelinq' })
-		expect(widget.content.requiresApp).toBe('pipelinq')
-		expect(widget.content.endpointSource).toMatchObject({ url: '/apps/dossiq/api/parties/open-tickets/list', params: { key: '@object.masterEntityRef' }, responsePath: 'results' })
-		expect(routes).toContain("'url' => '/api/parties/open-tickets/list',")
-	})
+		it('lists the open tickets from dossiq, only when pipelinq is installed', () => {
+			expect(widget.type).toBe('record-list')
+			expect(widget.visibleWhen).toEqual({ appInstalled: 'pipelinq' })
+			expect(widget.content.requiresApp).toBe('pipelinq')
+			expect(widget.content.endpointSource).toMatchObject({
+				url: '/apps/dossiq/api/parties/open-tickets/list',
+				params: { key: '@object.masterEntityRef' },
+				responsePath: 'results',
+			})
+			expect(routes).toContain("'url' => '/api/parties/open-tickets/list',")
+		})
 
-	it('is part of the Overview tab', () => {
-		const tabs = config.widgets.find((w) => w.id === 'contact-panels').content.tabs
-		expect(tabs[0].widgetIds).toContain('contact-open-tickets')
-	})
-})
+		it('is part of the Overview tab', () => {
+			const tabs = config.widgets.find((w) => w.id === 'contact-panels')
+				.content.tabs
+			expect(tabs[0].widgetIds).toContain('contact-open-tickets')
+		})
+	},
+)

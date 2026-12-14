@@ -40,8 +40,17 @@ export function planFigures(plan, categories) {
 	const list = Array.isArray(categories) ? categories : []
 	return {
 		capacityHours: Math.max(0, Number(plan?.capacityHours) || 0),
-		demandHours: list.reduce((sum, category) => sum + demandOf(category) * Math.max(0, Number(category?.hoursPerInspection) || 0), 0),
-		planned: list.reduce((sum, category) => sum + Math.max(0, Number(category?.planned) || 0), 0),
+		demandHours: list.reduce(
+			(sum, category) =>
+				sum
+				+ demandOf(category)
+					* Math.max(0, Number(category?.hoursPerInspection) || 0),
+			0,
+		),
+		planned: list.reduce(
+			(sum, category) => sum + Math.max(0, Number(category?.planned) || 0),
+			0,
+		),
 	}
 }
 
@@ -78,18 +87,25 @@ export function frequencyWords(t, n, visitsPerYear) {
  * @return {string} The line, empty without rows.
  */
 export function riskFrequencyLine(t, n, riskFrequency) {
-	const labels = { high: t('dossiq', 'High'), medium: t('dossiq', 'Medium'), low: t('dossiq', 'Low') }
+	const labels = {
+		high: t('dossiq', 'High'),
+		medium: t('dossiq', 'Medium'),
+		low: t('dossiq', 'Low'),
+	}
 	const order = { high: 0, medium: 1, low: 2 }
-	const rows = (Array.isArray(riskFrequency) ? riskFrequency : []).slice()
+	const rows = (Array.isArray(riskFrequency) ? riskFrequency : [])
+		.slice()
 		.sort((a, b) => (order[a?.profile] ?? 3) - (order[b?.profile] ?? 3))
-	return rows.map((row) => {
-		const objects = Math.max(0, Number(row?.objects) || 0)
-		return t('dossiq', '{profile}: {objects}, {frequency}', {
-			profile: labels[row?.profile] || String(row?.profile || ''),
-			objects: n('dossiq', '%n object', '%n objects', objects),
-			frequency: frequencyWords(t, n, row?.visitsPerYear),
+	return rows
+		.map((row) => {
+			const objects = Math.max(0, Number(row?.objects) || 0)
+			return t('dossiq', '{profile}: {objects}, {frequency}', {
+				profile: labels[row?.profile] || String(row?.profile || ''),
+				objects: n('dossiq', '%n object', '%n objects', objects),
+				frequency: frequencyWords(t, n, row?.visitsPerYear),
+			})
 		})
-	}).join(' · ')
+		.join(' · ')
 }
 
 /**
@@ -100,10 +116,14 @@ export function riskFrequencyLine(t, n, riskFrequency) {
  * @return {object|null} The plan to show.
  */
 export function initialPlan(plans, currentYear) {
-	const list = (Array.isArray(plans) ? plans : []).filter((plan) => Number.isInteger(Number(plan?.year)))
+	const list = (Array.isArray(plans) ? plans : []).filter((plan) =>
+		Number.isInteger(Number(plan?.year)),
+	)
 	if (list.length === 0) {
 		return null
 	}
-	return list.find((plan) => Number(plan.year) === currentYear)
+	return (
+		list.find((plan) => Number(plan.year) === currentYear)
 		|| list.slice().sort((a, b) => Number(b.year) - Number(a.year))[0]
+	)
 }

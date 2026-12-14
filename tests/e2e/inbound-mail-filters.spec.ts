@@ -39,7 +39,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { loadAllAdminSections, navToRoute, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	loadAllAdminSections,
+	navToRoute,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 /** The dossiq admin settings page, where the account is picked. */
 // With the front controller: an unprefixed deep link does not render the
@@ -137,7 +142,9 @@ test.describe('Inbound mail filters', () => {
 		await page.getByRole('tab', { name: /^System/ }).click()
 		await loadAllAdminSections(page)
 		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
-		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await page
+			.locator('[data-section="section-mailbox"]')
+			.scrollIntoViewIfNeeded({ timeout: 30_000 })
 		const mailbox = page.locator('#section-mailbox')
 
 		const picker = mailbox.getByTestId('cn-settings-field-email_mail_account_id')
@@ -146,18 +153,12 @@ test.describe('Inbound mail filters', () => {
 
 		// The whole point of D12: the credential left dossiq. A password field
 		// anywhere on this page means it came back.
-		await expect(
-			mailbox.locator('input[type="password"]'),
-		).toHaveCount(0)
-		await expect(
-			mailbox.locator('#email_imap_password'),
-		).toHaveCount(0)
+		await expect(mailbox.locator('input[type="password"]')).toHaveCount(0)
+		await expect(mailbox.locator('#email_imap_password')).toHaveCount(0)
 		// @e2e openspec/specs/inbound-mail-filters/spec.md#nothing-in-dossiq-holds-a-sending-password
 		// Nor an outbound one: case mail leaves on the Mail account's own
 		// authentication (REQ-IMF-11).
-		await expect(
-			mailbox.locator('#email_smtp_password'),
-		).toHaveCount(0)
+		await expect(mailbox.locator('#email_smtp_password')).toHaveCount(0)
 
 		expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([])
 	})

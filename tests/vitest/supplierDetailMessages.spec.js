@@ -20,7 +20,8 @@ const pages = read('src/manifest.d/70-privacy-and-procurement.json').pages
 const detail = pages.find((page) => page.id === 'SupplierDetail')
 const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 const register = read('lib/Settings/dossiq_register.json')
-const registerFragments = fs.readdirSync(path.join(ROOT, 'lib/Settings/register.d'))
+const registerFragments = fs
+	.readdirSync(path.join(ROOT, 'lib/Settings/register.d'))
 	.filter((file) => file.endsWith('.json'))
 	.map((file) => read(`lib/Settings/register.d/${file}`))
 /**
@@ -29,7 +30,11 @@ const registerFragments = fs.readdirSync(path.join(ROOT, 'lib/Settings/register.
  * @param {string} name Schema slug.
  * @return {string[]} Property names.
  */
-const propertiesOf = (name) => [register, ...registerFragments].flatMap((source) => Object.keys(findSchema(source, name)?.properties ?? {}))
+function propertiesOf(name) {
+	return [register, ...registerFragments].flatMap((source) =>
+		Object.keys(findSchema(source, name)?.properties ?? {}),
+	)
+}
 /**
  * The schema of that name anywhere in the register.
  *
@@ -58,11 +63,18 @@ describe('the supplier detail page', () => {
 	it('is the one detail page of the supplier schema, under the Suppliers list', () => {
 		expect(detail.type).toBe('detail')
 		expect(detail.config.schema).toBe('supplier')
-		expect(detail.route).toBe(`${pages.find((page) => page.id === 'Suppliers').route}/:id`)
-		expect(pages.filter((page) => page.type === 'detail' && page.config.schema === 'supplier')).toHaveLength(1)
+		expect(detail.route).toBe(
+			`${pages.find((page) => page.id === 'Suppliers').route}/:id`,
+		)
+		expect(
+			pages.filter(
+				(page) =>
+					page.type === 'detail' && page.config.schema === 'supplier',
+			),
+		).toHaveLength(1)
 	})
 
-	it('lists the supplier\'s own messages, both directions, newest first', () => {
+	it("lists the supplier's own messages, both directions, newest first", () => {
 		const messages = widget('supplier-messages')
 		expect(messages.type).toBe('object-list')
 		expect(messages.content.schema).toBe('supplierMessage')
@@ -72,13 +84,20 @@ describe('the supplier detail page', () => {
 	})
 
 	it('binds every list column to a property of its schema', () => {
-		for (const [id, schema] of [['supplier-messages', 'supplierMessage'], ['supplier-contracts', 'supplierContract']]) {
+		for (const [id, schema] of [
+			['supplier-messages', 'supplierMessage'],
+			['supplier-contracts', 'supplierContract'],
+		]) {
 			const props = propertiesOf(schema)
-			widget(id).content.columns.forEach((column) => expect(props).toContain(column.key))
+			widget(id).content.columns.forEach((column) =>
+				expect(props).toContain(column.key),
+			)
 			expect(widget(id).content.filter.supplierRef).toBe('@objectId')
 		}
 		const supplierProps = propertiesOf('supplier')
-		widget('supplier-data').content.include.forEach((key) => expect(supplierProps).toContain(key))
+		widget('supplier-data').content.include.forEach((key) =>
+			expect(supplierProps).toContain(key),
+		)
 	})
 
 	it('puts every widget on the layout and has Dutch for its texts', () => {

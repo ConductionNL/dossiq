@@ -29,7 +29,9 @@ const TRIAGE = '/apps/dossiq/api/intake/triage'
 test.describe('The mailbox filter panel', () => {
 	test.setTimeout(120_000)
 
-	test('the Filter button opens a channel filter that narrows the triage answer', async ({ page }) => {
+	test('the Filter button opens a channel filter that narrows the triage answer', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		const firstLoad = page.waitForRequest(
 			(request) => request.url().includes(TRIAGE),
@@ -40,18 +42,23 @@ test.describe('The mailbox filter panel', () => {
 		await firstLoad
 
 		const filterButton = page.getByTestId('cn-actions-bar-filter-button')
-		await expect(filterButton, 'the board draws a Filter button').toBeVisible({ timeout: 30_000 })
+		await expect(filterButton, 'the board draws a Filter button').toBeVisible({
+			timeout: 30_000,
+		})
 		await filterButton.click()
 
 		const panel = page.locator('.cn-index-sidebar-panel')
 		await expect(panel).toBeVisible({ timeout: 20_000 })
 		const group = panel.locator('.cn-index-sidebar__filter-group').filter({
-			has: page.locator('.cn-index-sidebar__filter-label', { hasText: /^(Channel|Kanaal)$/ }),
+			has: page.locator('.cn-index-sidebar__filter-label', {
+				hasText: /^(Channel|Kanaal)$/,
+			}),
 		})
 		await expect(group, 'the panel holds the channel filter').toHaveCount(1)
 
 		const narrowed = page.waitForRequest(
-			(request) => request.url().includes(TRIAGE)
+			(request) =>
+				request.url().includes(TRIAGE)
 				&& new URL(request.url()).searchParams.get('channel') === 'portal',
 			{ timeout: 30_000 },
 		)

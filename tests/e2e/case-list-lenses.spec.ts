@@ -682,7 +682,9 @@ test.describe('Lenses, deadlines and bulk actions on the case list', () => {
 		// Through the menu entry, the way a reader reaches it: the entry
 		// carries the view as its route query.
 		await page.getByTestId('cn-nav-entry-Queue').locator('a').first().click()
-		await expect(page).toHaveURL(/savedView=default(%3A|:)team-queue/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/savedView=default(%3A|:)team-queue/, {
+			timeout: 30_000,
+		})
 		await casesTable(page)
 		await narrowToThisRun(page)
 		await listSettled(page, 'unclaimed-open')

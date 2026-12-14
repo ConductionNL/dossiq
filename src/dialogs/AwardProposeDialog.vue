@@ -36,11 +36,23 @@
 					:options="bidOptions"
 					:reduce="(option) => option.id"
 					label="label" />
-				<p v-if="proposedNow" class="award-propose__note" data-testid="award-propose-current">
-					{{ t('dossiq', 'Proposed now: {bid}', { bid: proposedNow.label }) }}
+				<p
+					v-if="proposedNow"
+					class="award-propose__note"
+					data-testid="award-propose-current">
+					{{
+						t('dossiq', 'Proposed now: {bid}', {
+							bid: proposedNow.label,
+						})
+					}}
 				</p>
 				<p class="award-propose__note">
-					{{ t('dossiq', 'The award becomes final through the case flow, after the standstill term.') }}
+					{{
+						t(
+							'dossiq',
+							'The award becomes final through the case flow, after the standstill term.',
+						)
+					}}
 				</p>
 			</template>
 			<p
@@ -76,7 +88,11 @@ import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
-import { readScoringSheet, refusalOf, walkBidTransition } from '../services/bidAwardApi.js'
+import {
+	readScoringSheet,
+	refusalOf,
+	walkBidTransition,
+} from '../services/bidAwardApi.js'
 
 /**
  * The state of the bid proposed for the award of its lot.
@@ -90,7 +106,9 @@ const PROPOSED = 'proposed-award'
  * @return {string}
  */
 function totalText(total) {
-	return total === null || total === undefined ? '' : Number(total).toLocaleString()
+	return total === null || total === undefined
+		? ''
+		: Number(total).toLocaleString()
 }
 
 export default {
@@ -125,7 +143,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-tenders-run-on-the-tender-case-type/tasks.md#3.2
 		 */
 		ranked() {
-			return [...this.submissions].sort((a, b) => (b.total ?? -Infinity) - (a.total ?? -Infinity))
+			return [...this.submissions].sort(
+				(a, b) => (b.total ?? -Infinity) - (a.total ?? -Infinity),
+			)
 		},
 
 		/**
@@ -138,7 +158,16 @@ export default {
 		bidOptions() {
 			return this.ranked.map((row) => {
 				const total = totalText(row.total)
-				return { id: row.id, label: total === '' ? row.label : t('dossiq', '{bid} · total {total}', { bid: row.label, total }) }
+				return {
+					id: row.id,
+					label:
+						total === ''
+							? row.label
+							: t('dossiq', '{bid} · total {total}', {
+									bid: row.label,
+									total,
+								}),
+				}
 			})
 		},
 
@@ -151,7 +180,11 @@ export default {
 		 */
 		proposedNow() {
 			const lot = this.selected?.lot ?? ''
-			return this.submissions.find((row) => row.state === PROPOSED && (row.lot ?? '') === lot) ?? null
+			return (
+				this.submissions.find(
+					(row) => row.state === PROPOSED && (row.lot ?? '') === lot,
+				) ?? null
+			)
 		},
 
 		/**
@@ -199,12 +232,24 @@ export default {
 				this.submissions = sheet.submissions
 				this.refusal = sheet.refusal
 				// The best scored bid, unless its lot already has a proposal: then that one.
-				const best = this.ranked.find((row) => row.total !== null && row.total !== undefined) ?? null
-				const proposed = this.submissions.find((row) => row.state === PROPOSED && (best === null || (row.lot ?? '') === (best.lot ?? ''))) ?? null
+				const best =
+					this.ranked.find(
+						(row) => row.total !== null && row.total !== undefined,
+					) ?? null
+				const proposed =
+					this.submissions.find(
+						(row) =>
+							row.state === PROPOSED
+							&& (best === null
+								|| (row.lot ?? '') === (best.lot ?? '')),
+					) ?? null
 				this.bidId = proposed?.id ?? best?.id ?? null
 			} catch (e) {
 				this.submissions = []
-				this.error = refusalOf(e, t('dossiq', 'The bids of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The bids of this case could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -234,7 +279,10 @@ export default {
 				this.$emit('done', { proposed: chosen })
 				this.$emit('close')
 			} catch (e) {
-				this.error = refusalOf(e, t('dossiq', 'The award could not be proposed.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The award could not be proposed.'),
+				)
 			} finally {
 				this.saving = false
 			}

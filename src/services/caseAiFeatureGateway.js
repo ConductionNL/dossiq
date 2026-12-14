@@ -62,15 +62,28 @@ export class AiFeatureRefusal extends Error {
  * @throws {AiFeatureRefusal} When the reference is missing, or hermiq refuses.
  * @spec openspec/specs/ai-features-on-the-case/spec.md#scenario-a-document-reading-feature-without-a-reference-never-reaches-hermiq
  */
-export async function runFeatureOnDocument({ feature, documentReference, instruction }) {
+export async function runFeatureOnDocument({
+	feature,
+	documentReference,
+	instruction,
+}) {
 	const reference = String(documentReference ?? '').trim()
 	if (/^\d+$/.test(reference) === false) {
-		throw new AiFeatureRefusal(feature, t('dossiq', 'No document was chosen.'), MISSING_REFERENCE)
+		throw new AiFeatureRefusal(
+			feature,
+			t('dossiq', 'No document was chosen.'),
+			MISSING_REFERENCE,
+		)
 	}
 
-	const url = generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', { slug: feature })
+	const url = generateUrl('/apps/hermiq/api/ai-features/{slug}/run-on-document', {
+		slug: feature,
+	})
 	try {
-		const response = await axios.post(url, { documentReference: reference, instruction })
+		const response = await axios.post(url, {
+			documentReference: reference,
+			instruction,
+		})
 		return response.data
 	} catch (error) {
 		throw refusalOr(feature, error)
@@ -88,7 +101,11 @@ function refusalOr(feature, error) {
 	const status = error?.response?.status
 	const data = error?.response?.data ?? {}
 	if ([400, 403, 404, 422].includes(status) === true) {
-		return new AiFeatureRefusal(feature, String(data.error ?? ''), data.gate ?? null)
+		return new AiFeatureRefusal(
+			feature,
+			String(data.error ?? ''),
+			data.gate ?? null,
+		)
 	}
 	return error
 }

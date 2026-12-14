@@ -18,7 +18,8 @@ describe('check-single-dexie chunkVersions', () => {
 	})
 
 	it('follows a hoisted semVer identifier to its literal (dexie 4.4.7)', () => {
-		const chunk = 'var bn="4.4.7",gn=String.fromCharCode(65535);Le={semVer:bn,maxKey:gn}'
+		const chunk =
+			'var bn="4.4.7",gn=String.fromCharCode(65535);Le={semVer:bn,maxKey:gn}'
 		expect([...chunkVersions(chunk)]).toEqual(['4.4.7'])
 	})
 

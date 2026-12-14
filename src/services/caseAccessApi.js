@@ -335,8 +335,7 @@ function entryConstraints(entry) {
 function holderEntry(holders, principal) {
 	return holders.find(
 		(candidate) =>
-			candidate === principal
-			|| namesPrincipal(candidate, principal),
+			candidate === principal || namesPrincipal(candidate, principal),
 	)
 }
 
@@ -349,13 +348,15 @@ function holderEntry(holders, principal) {
  * @return {boolean} True when it names them.
  */
 function namesPrincipal(candidate, principal) {
-	return isObject(candidate)
+	return (
+		isObject(candidate)
 		&& [
 			candidate.principal,
 			candidate.group,
 			candidate.role,
 			candidate.user,
 		].includes(principal)
+	)
 }
 
 /**
@@ -545,9 +546,10 @@ function unansweredAsOf(history) {
  */
 export function grantRows(answers) {
 	const objectPermissions = answers.objectPermissions ?? null
-	const rows = objectPermissions !== null
-		? objectPermissionRows(objectPermissions)
-		: writtenRuleRows(answers)
+	const rows =
+		objectPermissions !== null
+			? objectPermissionRows(objectPermissions)
+			: writtenRuleRows(answers)
 
 	// The caller's own row is last and separate: it is the only entry that is
 	// an ANSWER rather than a rule, and OpenRegister wrote both the verdict and
@@ -645,12 +647,14 @@ function grantSource(grant) {
 function roleRows(roleGrants) {
 	const rows = []
 	for (const role of roleGrants?.roles || []) {
-		rows.push(...(role?.actions || []).map((right) => ({
-			holder: role.role || '',
-			right,
-			source: 'role',
-			detail: '',
-		})))
+		rows.push(
+			...(role?.actions || []).map((right) => ({
+				holder: role.role || '',
+				right,
+				source: 'role',
+				detail: '',
+			})),
+		)
 	}
 	return rows
 }
@@ -677,8 +681,9 @@ function denyRuleRows(denyRules) {
  * @return {Array<object>} Rows of `{holder, right, source, granted, detail, stagedDeny}`.
  */
 function callerRows(callerScope) {
-	return Object.entries(callerScope?.provenance || {})
-		.map((entry) => callerRow(entry, callerScope.user || ''))
+	return Object.entries(callerScope?.provenance || {}).map((entry) =>
+		callerRow(entry, callerScope.user || ''),
+	)
 }
 
 /**
@@ -755,7 +760,12 @@ export async function fetchFieldRoleRules(caseId) {
 	}
 
 	const decided = caseObject['@self']?.fieldRules ?? null
-	return { decided, declared: await fetchDeclaredFieldRoleRules(referenceId(caseObject.caseType)) }
+	return {
+		decided,
+		declared: await fetchDeclaredFieldRoleRules(
+			referenceId(caseObject.caseType),
+		),
+	}
 }
 
 /**

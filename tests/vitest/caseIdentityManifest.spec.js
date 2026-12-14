@@ -242,9 +242,10 @@ describe('CaseDetail: terms and archive', () => {
 
 describe('the English demo seed', () => {
 	// The case types ship in the register; the cases are optional example data.
-	const readSettings = (...parts) => JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'lib', 'Settings', ...parts), 'utf8'),
-	)
+	const readSettings = (...parts) =>
+		JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'lib', 'Settings', ...parts), 'utf8'),
+		)
 	const seed = readSettings('register.d', '46-demo-cases-english.json')
 	const examples = readSettings('demo.d', '46-english-cases.json')
 	const demoCases = examples.components.objects.filter(
@@ -282,7 +283,8 @@ describe('the English demo seed', () => {
 		// page tell the truth only until the next save.
 		for (const demo of demoCases.filter((entry) => entry.statutoryTerm)) {
 			expect(demo.statutoryTerm, demo['@self'].slug).toBe(
-				caseTypes[String(demo.caseType).replace(/^@ref:caseType:/, '')].processingDeadline,
+				caseTypes[String(demo.caseType).replace(/^@ref:caseType:/, '')]
+					.processingDeadline,
 			)
 		}
 	})

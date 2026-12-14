@@ -46,7 +46,9 @@ const TAG = RUN_PREFIX.toLowerCase()
  * @return The input.
  */
 function field(scope: Locator, testId: string): Locator {
-	return scope.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`).first()
+	return scope
+		.locator(`input[data-testid="${testId}"], [data-testid="${testId}"] input`)
+		.first()
 }
 
 /**
@@ -62,7 +64,11 @@ async function openCard(page: Page) {
 	const card = page.getByTestId('advisory-bodies')
 	await card.scrollIntoViewIfNeeded()
 	// Read: the footer under a list, or the empty sentence on an instance without bodies.
-	await expect(card.getByTestId('advisory-bodies-footer').or(card.getByTestId('advisory-bodies-empty'))).toBeVisible({ timeout: 30_000 })
+	await expect(
+		card
+			.getByTestId('advisory-bodies-footer')
+			.or(card.getByTestId('advisory-bodies-empty')),
+	).toBeVisible({ timeout: 30_000 })
 
 	return card
 }
@@ -72,7 +78,10 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -84,7 +93,9 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 	})
 
 	// @e2e admin-settings::a-search-on-a-specialisation-brings-its-bodies-up
-	test('a search on a specialisation puts its three bodies on top, then the name match, and says all stay to choose', async ({ page }) => {
+	test('a search on a specialisation puts its three bodies on top, then the name match, and says all stay to choose', async ({
+		page,
+	}) => {
 		// Three bodies with the specialisation, named so they sort AFTER the
 		// rest: a card that ignored the search would show the others first.
 		for (const n of [1, 2, 3]) {
@@ -111,7 +122,8 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 				active: n % 2 === 0,
 			})
 		}
-		const total = (await listObjects(api, 'advisoryBody', { _limit: '500' })).length
+		const total = (await listObjects(api, 'advisoryBody', { _limit: '500' }))
+			.length
 		expect(total).toBeGreaterThanOrEqual(15)
 
 		const card = await openCard(page)
@@ -121,13 +133,20 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		await expect(rows.first()).toContainText(`${RUN_PREFIX} zz brandweer 1`)
 		await expect(rows.nth(1)).toContainText(`${RUN_PREFIX} zz brandweer 2`)
 		await expect(rows.nth(2)).toContainText(`${RUN_PREFIX} zz brandweer 3`)
-		await expect(rows.nth(3)).toContainText(`${RUN_PREFIX} aa ${TAG}-brand in de naam`)
-		await expect(rows.first()).toContainText(`${TAG}-brandveiligheid, evenementen`)
+		await expect(rows.nth(3)).toContainText(
+			`${RUN_PREFIX} aa ${TAG}-brand in de naam`,
+		)
+		await expect(rows.first()).toContainText(
+			`${TAG}-brandveiligheid, evenementen`,
+		)
 
 		// The card says the three are on top and every body stays to choose.
-		await expect(card.getByTestId('advisory-bodies-match-note'))
-			.toHaveText(`On "${TAG}-brand" the 3 bodies with that specialisation are on top; all ${total} stay to choose.`)
-		await expect(card.getByTestId('advisory-bodies-footer')).toContainText(`5 of ${total}.`)
+		await expect(card.getByTestId('advisory-bodies-match-note')).toHaveText(
+			`On "${TAG}-brand" the 3 bodies with that specialisation are on top; all ${total} stay to choose.`,
+		)
+		await expect(card.getByTestId('advisory-bodies-footer')).toContainText(
+			`5 of ${total}.`,
+		)
 
 		// Clearing the search drops the note: it described the search, not the card.
 		await field(card, 'advisory-bodies-search').fill('')
@@ -135,25 +154,41 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 	})
 
 	// @e2e admin-settings::an-administrator-adds-an-outside-body
-	test('Add advisory body with a name, the default kind, an address and two specialisations stores an external body the card lists', async ({ page }) => {
+	test('Add advisory body with a name, the default kind, an address and two specialisations stores an external body the card lists', async ({
+		page,
+	}) => {
 		const name = `${RUN_PREFIX} Omgevingsdienst toegevoegd`
 		const card = await openCard(page)
 		await card.getByTestId('advisory-bodies-add').click()
 
-		const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('advisory-body-name') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByTestId('advisory-body-name') })
 		await expect(dialog).toBeVisible()
 		// The kind is left as it opens: external organisation.
-		await expect(dialog.getByRole('radio', { name: 'External organisation' })).toBeChecked()
+		await expect(
+			dialog.getByRole('radio', { name: 'External organisation' }),
+		).toBeChecked()
 		await field(dialog, 'advisory-body-name').fill(name)
-		await field(dialog, 'advisory-body-email').fill('advies@omgevingsdienst.example')
+		await field(dialog, 'advisory-body-email').fill(
+			'advies@omgevingsdienst.example',
+		)
 		await field(dialog, 'advisory-body-specialisations').fill('milieu, bodem')
 		await dialog.getByRole('button', { name: /^Save$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
-		const stored = (await listObjects(api, 'advisoryBody', { _limit: '500' })).filter((row: any) => row.name === name)
-		expect(stored, 'exactly one advisoryBody object with that name').toHaveLength(1)
+		const stored = (
+			await listObjects(api, 'advisoryBody', { _limit: '500' })
+		).filter((row: any) => row.name === name)
+		expect(
+			stored,
+			'exactly one advisoryBody object with that name',
+		).toHaveLength(1)
 		const body = stored[0]
-		trackCreatedObject('advisoryBody', String(body.id ?? body['@self']?.id ?? ''))
+		trackCreatedObject(
+			'advisoryBody',
+			String(body.id ?? body['@self']?.id ?? ''),
+		)
 		expect(body.type).toBe('external')
 		expect(body.email).toBe('advies@omgevingsdienst.example')
 		expect(body.specializations).toEqual(['milieu', 'bodem'])
@@ -168,16 +203,23 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 	})
 
 	// @e2e admin-settings::a-body-without-a-name-is-not-saved
-	test('a body without a name cannot be saved and the form says it needs one; a bad address is refused the same way', async ({ page }) => {
-		const before = (await listObjects(api, 'advisoryBody', { _limit: '500' })).length
+	test('a body without a name cannot be saved and the form says it needs one; a bad address is refused the same way', async ({
+		page,
+	}) => {
+		const before = (await listObjects(api, 'advisoryBody', { _limit: '500' }))
+			.length
 		const card = await openCard(page)
 		await card.getByTestId('advisory-bodies-add').click()
 
-		const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('advisory-body-name') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByTestId('advisory-body-name') })
 		const save = dialog.getByRole('button', { name: /^Save$/ })
 		await field(dialog, 'advisory-body-specialisations').fill('bodem')
 		await expect(save).toBeDisabled()
-		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('Give the advisory body a name.')
+		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText(
+			'Give the advisory body a name.',
+		)
 
 		// A name alone is enough; an address that is not one is not.
 		await field(dialog, 'advisory-body-name').fill(`${RUN_PREFIX} zonder adres`)
@@ -185,13 +227,19 @@ test.describe('The advisory bodies card on the Advanced tab', () => {
 		await expect(dialog.getByTestId('advisory-body-problem')).toHaveCount(0)
 		await field(dialog, 'advisory-body-email').fill('geen-adres')
 		await expect(save).toBeDisabled()
-		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('The e-mail address is not an e-mail address.')
+		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText(
+			'The e-mail address is not an e-mail address.',
+		)
 
 		// Emptying the name again closes the door again, and nothing was stored.
 		await field(dialog, 'advisory-body-email').fill('')
 		await field(dialog, 'advisory-body-name').fill('   ')
 		await expect(save).toBeDisabled()
-		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText('Give the advisory body a name.')
-		expect((await listObjects(api, 'advisoryBody', { _limit: '500' })).length).toBe(before)
+		await expect(dialog.getByTestId('advisory-body-problem')).toHaveText(
+			'Give the advisory body a name.',
+		)
+		expect(
+			(await listObjects(api, 'advisoryBody', { _limit: '500' })).length,
+		).toBe(before)
 	})
 })

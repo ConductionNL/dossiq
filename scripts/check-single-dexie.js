@@ -70,7 +70,10 @@ function chunkVersions(text) {
 	}
 	for (const m of text.matchAll(SEMVER_IDENT_RE)) {
 		const ident = m[1].replace(/\$/g, '\\$')
-		const assign = new RegExp(`(?:^|[^\\w$.])${ident}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`, 'g')
+		const assign = new RegExp(
+			`(?:^|[^\\w$.])${ident}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`,
+			'g',
+		)
 		for (const a of text.matchAll(assign)) {
 			versions.add(a[1])
 		}
@@ -86,7 +89,6 @@ module.exports = { chunkVersions }
  * @return {void}
  */
 function main() {
-
 	if (!fs.existsSync(jsDir)) {
 		console.log(
 			'i dexie singleton: js/ not built yet, skipping (run npm run build first)',

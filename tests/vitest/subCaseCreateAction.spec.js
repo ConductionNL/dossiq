@@ -22,7 +22,9 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'behandelaar' }) }))
+vi.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'behandelaar' }),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcDialog: {},
@@ -32,7 +34,9 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: {} }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 const refreshes = []
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name) => refreshes.push(name) }))
@@ -40,10 +44,13 @@ vi.mock('../../src/services/subCaseApi.js', () => ({
 	createSubCase: async () => ({ ok: true, object: { id: 'sub-1' } }),
 }))
 
-const { default: SubCaseCreateModal } = await import('../../src/modals/SubCaseCreateModal.vue')
+const { default: SubCaseCreateModal } =
+	await import('../../src/modals/SubCaseCreateModal.vue')
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 /**
  * Find a widget by id anywhere in a JSON tree.
@@ -77,8 +84,17 @@ function findWidget(node, id) {
 }
 
 const PROFILES = [
-	['the full profile', findWidget(readJson('src', 'manifest.json'), 'case-sub-cases')],
-	['the simple profile', findWidget(readJson('src', 'menu-layout.simple.json'), 'case-sub-cases-card')],
+	[
+		'the full profile',
+		findWidget(readJson('src', 'manifest.json'), 'case-sub-cases'),
+	],
+	[
+		'the simple profile',
+		findWidget(
+			readJson('src', 'menu-layout.simple.json'),
+			'case-sub-cases-card',
+		),
+	],
 ]
 
 describe.each(PROFILES)('the Sub-cases section on %s', (_, widget) => {
@@ -101,8 +117,14 @@ describe.each(PROFILES)('the Sub-cases section on %s', (_, widget) => {
 
 	it('says why where it is withheld, as the old list did', () => {
 		expect(widget.content.createAction.hiddenNote).toEqual([
-			{ when: { field: 'parentCase', op: 'notEmpty' }, text: 'Sub-cases cannot themselves have sub-cases.' },
-			{ when: { field: 'endDate', op: 'notEmpty' }, text: 'This case is closed; sub-cases can no longer be added.' },
+			{
+				when: { field: 'parentCase', op: 'notEmpty' },
+				text: 'Sub-cases cannot themselves have sub-cases.',
+			},
+			{
+				when: { field: 'endDate', op: 'notEmpty' },
+				text: 'This case is closed; sub-cases can no longer be added.',
+			},
 		])
 	})
 
@@ -117,7 +139,9 @@ describe.each(PROFILES)('the Sub-cases section on %s', (_, widget) => {
 describe('SubCaseCreateModal opened from the section', () => {
 	it('is a registered modal', () => {
 		const source = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
-		expect(source).toMatch(/SubCaseCreateModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: SubCaseCreateModal,/)
+		expect(source).toMatch(
+			/SubCaseCreateModal: \{\n\t\tkind: 'modal',\n\t\tcomponent: SubCaseCreateModal,/,
+		)
 	})
 
 	it('reads the parent and its case type when none is passed', async () => {
@@ -131,20 +155,29 @@ describe('SubCaseCreateModal opened from the section', () => {
 			objectStore: {
 				fetchObject: async (schema, id) => {
 					fetched.push([schema, id])
-					return schema === 'case' ? { id, caseType: 'ct-parent' } : { id, subCaseTypes: ['ct-child'] }
+					return schema === 'case'
+						? { id, caseType: 'ct-parent' }
+						: { id, subCaseTypes: ['ct-child'] }
 				},
 			},
 		}
 		await SubCaseCreateModal.methods.loadParent.call(context)
-		expect(fetched).toEqual([['case', 'parent-1'], ['caseType', 'ct-parent']])
+		expect(fetched).toEqual([
+			['case', 'parent-1'],
+			['caseType', 'ct-parent'],
+		])
 		expect(context.loadedParentCaseType.subCaseTypes).toEqual(['ct-child'])
 		expect(context.loadingParent).toBe(false)
 	})
 
 	it('says why a sub-case or a closed case cannot take one', () => {
 		const refusal = SubCaseCreateModal.computed.parentRefusal
-		expect(refusal.call({ parent: { parentCase: 'p' } })).toBe('Sub-cases cannot themselves have sub-cases.')
-		expect(refusal.call({ parent: { endDate: '2026-10-01' } })).toBe('This case is closed; sub-cases can no longer be added.')
+		expect(refusal.call({ parent: { parentCase: 'p' } })).toBe(
+			'Sub-cases cannot themselves have sub-cases.',
+		)
+		expect(refusal.call({ parent: { endDate: '2026-10-01' } })).toBe(
+			'This case is closed; sub-cases can no longer be added.',
+		)
 		expect(refusal.call({ parent: { id: 'open' } })).toBe('')
 	})
 
@@ -163,16 +196,27 @@ describe('SubCaseCreateModal opened from the section', () => {
 			serverError: '',
 			saving: false,
 			parentCase: 'parent-1',
-			selectedCaseType: { id: 'ct-child', title: 'Advies', processingDeadline: 'P10D' },
+			selectedCaseType: {
+				id: 'ct-child',
+				title: 'Advies',
+				processingDeadline: 'P10D',
+			},
 			statusTypes: [],
-			form: { title: 'Advies brandweer', description: '', caseType: 'ct-child' },
+			form: {
+				title: 'Advies brandweer',
+				description: '',
+				caseType: 'ct-child',
+			},
 			validate: () => true,
 			subCaseStore: { validateSubCase: async () => ({ ok: true }) },
 			$emit: (name, value) => emitted.push([name, value]),
 		}
 		await SubCaseCreateModal.methods.submit.call(context)
 		expect(context.serverError).toBe('')
-		expect(emitted).toEqual([['created', 'sub-1'], ['close', undefined]])
+		expect(emitted).toEqual([
+			['created', 'sub-1'],
+			['close', undefined],
+		])
 		expect(refreshes).toEqual(['cn:page:refresh'])
 	})
 })

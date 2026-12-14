@@ -12,11 +12,19 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')).pages.find((page) => page.id === 'CaseDetail')
-const tab = simple.configPatch.widgets['case-panels'].content.tabs.find((entry) => entry.label === 'Email')
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+).pages.find((page) => page.id === 'CaseDetail')
+const tab = simple.configPatch.widgets['case-panels'].content.tabs.find(
+	(entry) => entry.label === 'Email',
+)
 const mail = simple.configPatch.widgets['case-email-panel'].content
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const notesWidget = manifest.pages.find((page) => page.id === 'CaseDetail').config.widgets.find((widget) => widget.id === 'case-notes-panel')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+const notesWidget = manifest.pages
+	.find((page) => page.id === 'CaseDetail')
+	.config.widgets.find((widget) => widget.id === 'case-notes-panel')
 
 describe('the Email tab', () => {
 	it('is the mail card, then the notes', () => {

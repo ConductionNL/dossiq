@@ -38,7 +38,10 @@ test.describe('A case type no form of another app opens says so on its Fields ta
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		profileBefore = await pinMenuStructure(api, token, 'simple')
@@ -58,20 +61,30 @@ test.describe('A case type no form of another app opens says so on its Fields ta
 	})
 
 	// @e2e case-types::no-forms
-	test('the forms card reads "No form of another app opens this case type"', async ({ page }) => {
-		const bound = page.waitForResponse((response) => /\/api\/case-types\/[^/]+\/bound-forms/.test(response.url()), { timeout: 90_000 })
+	test('the forms card reads "No form of another app opens this case type"', async ({
+		page,
+	}) => {
+		const bound = page.waitForResponse(
+			(response) =>
+				/\/api\/case-types\/[^/]+\/bound-forms/.test(response.url()),
+			{ timeout: 90_000 },
+		)
 		await openCaseTypeTab(page, TITLE, /^(Fields|Velden)/)
 		const answer = await bound
 		expect(answer.status(), 'GET bound-forms answers').toBe(200)
 
 		const card = page.locator('.cn-widget-wrapper').filter({
-			has: page.getByRole('heading', { name: /^(Forms that open this case type|Formulieren die dit zaaktype openen)$/ }),
+			has: page.getByRole('heading', {
+				name: /^(Forms that open this case type|Formulieren die dit zaaktype openen)$/,
+			}),
 		})
 		await card.first().scrollIntoViewIfNeeded()
 		await expect(card.first()).toContainText(
 			/(No form of another app opens this case type|Geen formulier van een andere app opent dit zaaktype)/,
 			{ timeout: 30_000 },
 		)
-		await expect(card.first()).not.toContainText(/(Mapping fits|required-unmapped)/)
+		await expect(card.first()).not.toContainText(
+			/(Mapping fits|required-unmapped)/,
+		)
 	})
 })

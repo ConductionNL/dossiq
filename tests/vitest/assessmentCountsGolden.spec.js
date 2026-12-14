@@ -21,7 +21,13 @@ const { loadCounts } = AssessmentDecisionDialog.methods
  * @return {object} The instance.
  */
 function instance(assessments) {
-	return { assessments, targetCaseId: 'case 1', countsError: 'old', tally: null, groundTally: null }
+	return {
+		assessments,
+		targetCaseId: 'case 1',
+		countsError: 'old',
+		tally: null,
+		groundTally: null,
+	}
 }
 
 describe('assessment counts', () => {
@@ -29,23 +35,30 @@ describe('assessment counts', () => {
 		axios.get.mockReset()
 	})
 
-	it.each([
-		[null],
-		[{ register: 'r' }],
-		[{ schema: 's' }],
-	])('says the counts are not shown without a register and schema (%j)', async (assessments) => {
-		const vm = instance(assessments)
-		await loadCounts.call(vm)
-		expect(vm.countsError).toBe('The number of documents per assessment is not shown here.')
-		expect(axios.get).not.toHaveBeenCalled()
-	})
+	it.each([[null], [{ register: 'r' }], [{ schema: 's' }]])(
+		'says the counts are not shown without a register and schema (%j)',
+		async (assessments) => {
+			const vm = instance(assessments)
+			await loadCounts.call(vm)
+			expect(vm.countsError).toBe(
+				'The number of documents per assessment is not shown here.',
+			)
+			expect(axios.get).not.toHaveBeenCalled()
+		},
+	)
 
 	it('counts the documents per assessment and per refusal ground', async () => {
 		axios.get.mockResolvedValue({
 			data: {
 				results: [
-					{ classification: 'public', weigeringsgronden: [{ code: '5.1.2e' }, '5.1.1c'] },
-					{ classification: 'public', weigeringsgronden: [{ code: '5.1.2e' }, { code: '' }, null] },
+					{
+						classification: 'public',
+						weigeringsgronden: [{ code: '5.1.2e' }, '5.1.1c'],
+					},
+					{
+						classification: 'public',
+						weigeringsgronden: [{ code: '5.1.2e' }, { code: '' }, null],
+					},
 					{ classification: 'refused', weigeringsgronden: 'not a list' },
 					{},
 					null,
@@ -64,10 +77,19 @@ describe('assessment counts', () => {
 	})
 
 	it('reads the declared classification and case fields', async () => {
-		axios.get.mockResolvedValue({ data: { results: [{ beoordeling: 'deels' }] } })
-		const vm = instance({ register: 'r', schema: 's', classificationField: 'beoordeling', caseField: 'zaak' })
+		axios.get.mockResolvedValue({
+			data: { results: [{ beoordeling: 'deels' }] },
+		})
+		const vm = instance({
+			register: 'r',
+			schema: 's',
+			classificationField: 'beoordeling',
+			caseField: 'zaak',
+		})
 		await loadCounts.call(vm)
-		expect(axios.get.mock.calls[0][1]).toEqual({ params: { zaak: 'case 1', _limit: 500 } })
+		expect(axios.get.mock.calls[0][1]).toEqual({
+			params: { zaak: 'case 1', _limit: 500 },
+		})
 		expect(vm.tally).toEqual({ deels: 1 })
 		expect(vm.groundTally).toEqual({})
 	})
@@ -84,7 +106,9 @@ describe('assessment counts', () => {
 		axios.get.mockRejectedValue(new Error('down'))
 		const vm = instance({ register: 'r', schema: 's' })
 		await loadCounts.call(vm)
-		expect(vm.countsError).toBe('The number of documents per assessment could not be read.')
+		expect(vm.countsError).toBe(
+			'The number of documents per assessment could not be read.',
+		)
 		expect(vm.tally).toBeNull()
 	})
 })

@@ -15,7 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 /**
  * The statuses of one case type in a package, by identifier.
@@ -27,24 +29,47 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 function statusesOf(id, identifier) {
 	const data = readJson('lib', 'Settings', 'packages', id, 'case-type.json')
 	const caseTypes = Array.isArray(data.caseType) ? data.caseType : [data.caseType]
-	const caseType = caseTypes.find((candidate) => candidate.identifier === identifier)
+	const caseType = caseTypes.find(
+		(candidate) => candidate.identifier === identifier,
+	)
 	return data.statusTypes.filter((status) => status.caseType === caseType.id)
 }
 
-const casePage = readJson('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
-const lhsPage = readJson('src', 'manifest.json').pages.find((page) => page.id === 'LhsRecommendationDetail').config
-const lhsSchema = readJson('lib', 'Settings', 'dossiq_register.json').components.schemas.lhsRecommendation
+const casePage = readJson('src', 'menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+).config
+const lhsPage = readJson('src', 'manifest.json').pages.find(
+	(page) => page.id === 'LhsRecommendationDetail',
+).config
+const lhsSchema = readJson('lib', 'Settings', 'dossiq_register.json').components
+	.schemas.lhsRecommendation
 
 describe('the What now? card per stage', () => {
 	it('gives the decision stage of an objection and of a tender the review role, once', () => {
-		for (const [id, identifier, name] of [['bezwaar-beroep', 'bezwaar', 'Advies uitgebracht'], ['aanbesteding', 'aanbesteding', 'Beoordeling']]) {
+		for (const [id, identifier, name] of [
+			['bezwaar-beroep', 'bezwaar', 'Advies uitgebracht'],
+			['aanbesteding', 'aanbesteding', 'Beoordeling'],
+		]) {
 			const statuses = statusesOf(id, identifier)
-			expect(statuses.find((status) => status.name === name).role).toBe('review')
+			expect(statuses.find((status) => status.name === name).role).toBe(
+				'review',
+			)
 			const roles = statuses.map((status) => status.role).filter(Boolean)
-			expect(new Set(roles).size, `${identifier} gives a role to one status only`).toBe(roles.length)
+			expect(
+				new Set(roles).size,
+				`${identifier} gives a role to one status only`,
+			).toBe(roles.length)
 		}
-		const seeded = readJson('lib', 'Settings', 'register.d', '84-woo-bezwaar-case-type.json').components.objects
-			.find((row) => row['@self'].schema === 'statusType' && row.name === 'Advies uitgebracht')
+		const seeded = readJson(
+			'lib',
+			'Settings',
+			'register.d',
+			'84-woo-bezwaar-case-type.json',
+		).components.objects.find(
+			(row) =>
+				row['@self'].schema === 'statusType'
+				&& row.name === 'Advies uitgebracht',
+		)
 		expect(seeded.role).toBe('review')
 	})
 
@@ -56,7 +81,10 @@ describe('the What now? card per stage', () => {
 	it('has a card for every intervention on the LHS advice page', () => {
 		expect(lhsPage.nextStep.field).toBe('finalIntervention')
 		for (const intervention of lhsSchema.properties.finalIntervention.enum) {
-			expect(lhsPage.nextStep.stages[intervention]?.checklist.length, intervention).toBeGreaterThan(0)
+			expect(
+				lhsPage.nextStep.stages[intervention]?.checklist.length,
+				intervention,
+			).toBeGreaterThan(0)
 		}
 	})
 })

@@ -33,7 +33,8 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
  * library calls the versioned alias (`/api/v1/objects/...`), which OpenRegister
  * routes to the same lock action as `/api/objects/...`.
  */
-const LOCK_PATH = /\/apps\/openregister\/api\/(?:v1\/)?objects\/([^/]+)\/([^/]+)\/([^/]+)\/lock$/
+const LOCK_PATH =
+	/\/apps\/openregister\/api\/(?:v1\/)?objects\/([^/]+)\/([^/]+)\/([^/]+)\/lock$/
 
 let api: APIRequestContext
 let token = ''
@@ -43,16 +44,21 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const caseType = await ensureCaseType(api, token)
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} slot bij openen`,
-		caseType: caseType.id,
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} slot bij openen`,
+			caseType: caseType.id,
+		}),
+	)
 })
 
 test.afterAll(async () => {
-	await api.post(`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}/unlock`, {
-		headers: { requesttoken: token },
-	})
+	await api.post(
+		`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}/unlock`,
+		{
+			headers: { requesttoken: token },
+		},
+	)
 	await cleanupRunObjects(api, token)
 	await api.dispose()
 })
@@ -62,10 +68,15 @@ test.describe('The case page locks the case it shows, by its real address', () =
 
 	// @e2e case-management::opening-a-case
 	// @e2e case-management::the-page-passes-getters
-	test('the lock request names the dossiq register, the case schema and this case, and is not a 404', async ({ page }) => {
+	test('the lock request names the dossiq register, the case schema and this case, and is not a 404', async ({
+		page,
+	}) => {
 		const lockRequests: Request[] = []
 		page.on('request', (request) => {
-			if (request.method() === 'POST' && /\/lock$/.test(new URL(request.url()).pathname)) {
+			if (
+				request.method() === 'POST'
+				&& /\/lock$/.test(new URL(request.url()).pathname)
+			) {
 				lockRequests.push(request)
 			}
 		})
@@ -76,7 +87,9 @@ test.describe('The case page locks the case it shows, by its real address', () =
 		await expect(edit).toBeVisible(PAGE_LOAD)
 
 		const lockResponse = page.waitForResponse(
-			(response) => response.request().method() === 'POST' && LOCK_PATH.test(new URL(response.url()).pathname),
+			(response) =>
+				response.request().method() === 'POST'
+				&& LOCK_PATH.test(new URL(response.url()).pathname),
 			{ timeout: 30_000 },
 		)
 		await edit.click()
@@ -87,7 +100,9 @@ test.describe('The case page locks the case it shows, by its real address', () =
 		expect(register).toBe('dossiq')
 		expect(schema).toBe('case')
 		expect(id).toBe(caseId)
-		expect(path, 'no getter source in the url').not.toMatch(/function|=>|\(|\)|this\./)
+		expect(path, 'no getter source in the url').not.toMatch(
+			/function|=>|\(|\)|this\./,
+		)
 		expect(response.status(), await response.text()).not.toBe(404)
 		expect(response.ok(), 'OpenRegister took the lock').toBe(true)
 
@@ -96,8 +111,13 @@ test.describe('The case page locks the case it shows, by its real address', () =
 			expect(decodeURIComponent(new URL(request.url()).pathname)).toBe(path)
 		}
 
-		const read = await api.get(`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`)
+		const read = await api.get(
+			`/index.php/apps/openregister/api/objects/dossiq/case/${caseId}`,
+		)
 		const body = await read.json()
-		expect(body?.['@self']?.locked ?? body?.locked, 'the case read carries the lock the page took').toBeTruthy()
+		expect(
+			body?.['@self']?.locked ?? body?.locked,
+			'the case read carries the lock the page took',
+		).toBeTruthy()
 	})
 })

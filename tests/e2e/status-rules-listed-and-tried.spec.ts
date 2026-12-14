@@ -57,7 +57,9 @@ async function openRulesTab(page: Page): Promise<Locator> {
 	await more.click()
 	await page.getByRole('menuitem', { name: /^(Rules|Regels)\b/ }).click()
 	const panel = page.getByRole('tabpanel', { name: /^(Rules|Regels)/ })
-	await expect(panel.getByTestId('rules-row').first()).toBeVisible({ timeout: 60_000 })
+	await expect(panel.getByTestId('rules-row').first()).toBeVisible({
+		timeout: 60_000,
+	})
 	return panel
 }
 
@@ -83,7 +85,10 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -104,11 +109,17 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 			confidentiality: 'openbaar',
 			responsibleUnit: 'Team Vergunningen',
 		})
-		const published = await api.post(`/index.php/apps/dossiq/api/case-types/${caseTypeId}/publish`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json' },
-			data: { changeNote: 'rules tab e2e' },
-		})
-		expect(published.ok(), `publish -> ${published.status()} ${await published.text()}`).toBeTruthy()
+		const published = await api.post(
+			`/index.php/apps/dossiq/api/case-types/${caseTypeId}/publish`,
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { changeNote: 'rules tab e2e' },
+			},
+		)
+		expect(
+			published.ok(),
+			`publish -> ${published.status()} ${await published.text()}`,
+		).toBeTruthy()
 
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} rule trial in the tab`,
@@ -127,11 +138,16 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 	})
 
 	// @e2e status-transition-engine::the-rules-of-the-case-schema-are-listed
-	test('the tab lists every rule of the case schema, in the order the engine evaluates them', async ({ page }) => {
+	test('the tab lists every rule of the case schema, in the order the engine evaluates them', async ({
+		page,
+	}) => {
 		const rules = await inventory()
 		const stateRule = `stateFieldRule:case:${statusInProgress}`
 		const at = rules.findIndex((rule) => String(rule.id) === stateRule)
-		expect(at, 'the published status rule is in the inventory').toBeGreaterThanOrEqual(0)
+		expect(
+			at,
+			'the published status rule is in the inventory',
+		).toBeGreaterThanOrEqual(0)
 
 		// Each row is tagged with the rule it renders, so the order on screen
 		// can be compared with the inventory's by id rather than by title.
@@ -152,23 +168,45 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 		// The status rule sits where the engine evaluates it: after every
 		// calculation (kind order 1) and at its own index. A tab that sorted
 		// its rows by title or kind moves it, and so does one that reversed them.
-		const vocabulary = await (await api.get('/index.php/apps/openregister/api/rules/vocabulary', { headers: { requesttoken: token } })).json()
-		const stateKind = (vocabulary.kinds ?? []).find((entry: any) => entry.kind === 'stateFieldRule')
-		expect(stateKind?.description, 'the vocabulary describes the status rule kind').toBeTruthy()
+		const vocabulary = await (
+			await api.get('/index.php/apps/openregister/api/rules/vocabulary', {
+				headers: { requesttoken: token },
+			})
+		).json()
+		const stateKind = (vocabulary.kinds ?? []).find(
+			(entry: any) => entry.kind === 'stateFieldRule',
+		)
+		expect(
+			stateKind?.description,
+			'the vocabulary describes the status rule kind',
+		).toBeTruthy()
 		await expect(rows.nth(at)).toContainText(stateKind.description)
 		const titles = await rows.locator('.rules-tab__title').allInnerTexts()
-		expect(titles.filter((title) => title.trim() === ''), 'every row has a title').toEqual([])
+		expect(
+			titles.filter((title) => title.trim() === ''),
+			'every row has a title',
+		).toEqual([])
 		// Every status rule row stands exactly where the inventory puts a status rule.
 		const lines = await rows.allInnerTexts()
-		const onScreen = lines.map((line, i) => (line.includes(stateKind.description) ? i : -1)).filter((i) => i >= 0)
-		const inInventory = rules.map((rule, i) => (rule.kind === 'stateFieldRule' ? i : -1)).filter((i) => i >= 0)
-		expect(onScreen, 'status rules sit where the engine evaluates them').toEqual(inInventory)
-		const lastCalculation = rules.map((rule) => rule.kind).lastIndexOf('calculation')
+		const onScreen = lines
+			.map((line, i) => (line.includes(stateKind.description) ? i : -1))
+			.filter((i) => i >= 0)
+		const inInventory = rules
+			.map((rule, i) => (rule.kind === 'stateFieldRule' ? i : -1))
+			.filter((i) => i >= 0)
+		expect(onScreen, 'status rules sit where the engine evaluates them').toEqual(
+			inInventory,
+		)
+		const lastCalculation = rules
+			.map((rule) => rule.kind)
+			.lastIndexOf('calculation')
 		expect(lastCalculation).toBeLessThan(at)
 	})
 
 	// @e2e status-transition-engine::a-kind-dossiq-has-never-seen-still-renders
-	test('a rule of a kind this release predates renders the kind the vocabulary published', async ({ page }) => {
+	test('a rule of a kind this release predates renders the kind the vocabulary published', async ({
+		page,
+	}) => {
 		const kind = 'quorumCheck'
 		const description = 'Counts the members present before a decision is taken.'
 		await page.route(VOCABULARY, async (route) => {
@@ -182,7 +220,12 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 			const res = await route.fetch()
 			const body = await res.json()
 			const rules = Array.isArray(body.rules) ? body.rules : []
-			rules.push({ id: `${kind}:case:e2e`, kind, key: 'quorum', enabled: true })
+			rules.push({
+				id: `${kind}:case:e2e`,
+				kind,
+				key: 'quorum',
+				enabled: true,
+			})
 			await route.fulfill({ response: res, json: { ...body, rules } })
 		})
 
@@ -193,17 +236,31 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 	})
 
 	// @e2e status-transition-engine::trying-a-rule-says-what-decided
-	test('trying a rule against a case shows the verdict and what it read, and writes nothing', async ({ page }) => {
+	test('trying a rule against a case shows the verdict and what it read, and writes nothing', async ({
+		page,
+	}) => {
 		const before = await showObject(api, 'case', caseId)
 		const panel = await openRulesTab(page)
 
-		await panel.getByText(/^(Try a rule against a case|Probeer een regel op een zaak)$/).click()
+		await panel
+			.getByText(/^(Try a rule against a case|Probeer een regel op een zaak)$/)
+			.click()
 		const pick = panel.getByTestId('rules-pick')
 		await pick.click()
-		await page.locator('.vs__dropdown-option').filter({ hasText: /statutory|termijn/i }).first().click()
-		await panel.getByLabel(/^(Case to try a rule against|Zaak om een regel op te proberen)/).fill(caseId)
+		await page
+			.locator('.vs__dropdown-option')
+			.filter({ hasText: /statutory|termijn/i })
+			.first()
+			.click()
+		await panel
+			.getByLabel(
+				/^(Case to try a rule against|Zaak om een regel op te proberen)/,
+			)
+			.fill(caseId)
 
-		const evaluated = page.waitForResponse((res) => /\/rules\/[^/]+\/evaluate/.test(res.url()))
+		const evaluated = page.waitForResponse((res) =>
+			/\/rules\/[^/]+\/evaluate/.test(res.url()),
+		)
 		await panel.getByTestId('rules-try').click()
 		const answer = await evaluated
 		expect(answer.ok(), `evaluate -> ${answer.status()}`).toBeTruthy()
@@ -213,7 +270,9 @@ test.describe('The rules of a case type are listed and tried in the editor', () 
 		await expect(shown).toBeVisible({ timeout: 30_000 })
 		await expect(shown.locator('.rules-tab__verdict')).not.toHaveText('')
 		if (trace.operand) {
-			await expect(panel.getByTestId('rules-operand')).toContainText(String(trace.operand))
+			await expect(panel.getByTestId('rules-operand')).toContainText(
+				String(trace.operand),
+			)
 		}
 
 		const after = await showObject(api, 'case', caseId)

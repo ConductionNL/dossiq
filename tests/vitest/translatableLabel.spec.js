@@ -21,16 +21,28 @@ describe('translatableLabel', () => {
 		delete globalThis.OC
 	})
 
-	it('reads a language map in the reader\'s language, and a string as it is', () => {
-		expect(labelText({ nl: 'In behandeling nemen', en: 'Take on' })).toBe('Take on')
-		expect(labelText({ nl: 'In behandeling nemen' })).toBe('In behandeling nemen')
+	it("reads a language map in the reader's language, and a string as it is", () => {
+		expect(labelText({ nl: 'In behandeling nemen', en: 'Take on' })).toBe(
+			'Take on',
+		)
+		expect(labelText({ nl: 'In behandeling nemen' })).toBe(
+			'In behandeling nemen',
+		)
 		expect(labelText('Goedkeuren')).toBe('Goedkeuren')
 		expect(labelText(null)).toBe('')
 	})
 
-	it('writes the reader\'s language into a map and keeps the other languages', () => {
-		expect(withLabelText({ nl: 'In behandeling nemen', en: 'Take on' }, 'Start handling')).toEqual({ nl: 'In behandeling nemen', en: 'Start handling' })
-		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject', 'en')).toEqual({ nl: 'Afwijzen', en: 'Reject' })
+	it("writes the reader's language into a map and keeps the other languages", () => {
+		expect(
+			withLabelText(
+				{ nl: 'In behandeling nemen', en: 'Take on' },
+				'Start handling',
+			),
+		).toEqual({ nl: 'In behandeling nemen', en: 'Start handling' })
+		expect(withLabelText({ nl: 'Afwijzen' }, 'Reject', 'en')).toEqual({
+			nl: 'Afwijzen',
+			en: 'Reject',
+		})
 	})
 
 	it('replaces a plain string label with the new text', () => {

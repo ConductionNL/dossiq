@@ -19,7 +19,8 @@
  */
 export function serverSentence(failure, fallback) {
 	// An Error's own message ("Network Error") is never the server's sentence.
-	const body = failure?.response?.data ?? (failure instanceof Error ? {} : failure) ?? {}
+	const body =
+		failure?.response?.data ?? (failure instanceof Error ? {} : failure) ?? {}
 	for (const candidate of [body?.message, body?.error]) {
 		if (typeof candidate === 'string' && /\s/.test(candidate.trim())) {
 			return candidate.trim()

@@ -34,7 +34,10 @@ function stub(name, tag = 'div') {
 		props: ['name', 'disabled'],
 		emits: ['click'],
 		render() {
-			return h(tag, { class: name, onClick: () => this.$emit('click') }, [this.name, this.$slots.default ? this.$slots.default() : null])
+			return h(tag, { class: name, onClick: () => this.$emit('click') }, [
+				this.name,
+				this.$slots.default ? this.$slots.default() : null,
+			])
 		},
 	}
 }
@@ -57,7 +60,9 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-vi.mock('vue-material-design-icons/EmailSearchOutline.vue', () => ({ default: { render: () => h('span') } }))
+vi.mock('vue-material-design-icons/EmailSearchOutline.vue', () => ({
+	default: { render: () => h('span') },
+}))
 
 vi.mock('../../src/dialogs/StufEnvelopeDialog.vue', () => ({
 	default: {
@@ -65,16 +70,41 @@ vi.mock('../../src/dialogs/StufEnvelopeDialog.vue', () => ({
 		props: ['row'],
 		emits: ['close'],
 		render() {
-			return h('div', { class: 'StufEnvelopeDialog' }, this.row.referenceNumber)
+			return h(
+				'div',
+				{ class: 'StufEnvelopeDialog' },
+				this.row.referenceNumber,
+			)
 		},
 	},
 }))
 
-const StufAuditLog = (await import('../../src/views/settings/StufAuditLog.vue')).default
+const StufAuditLog = (await import('../../src/views/settings/StufAuditLog.vue'))
+	.default
 
 const ROWS = [
-	{ sentOn: '2026-11-01T10:00:00Z', direction: 'out', messageKind: 'Lk01', role: 'client', status: 'bevestigd', httpStatus: 200, durationMs: 120, referenceNumber: 'ref-1', caseIdentification: 'Z-1' },
-	{ sentOn: '2026-11-01T11:00:00Z', direction: 'out', messageKind: 'Lk02', role: 'client', status: null, httpStatus: null, durationMs: 0, referenceNumber: 'ref "2"', caseIdentification: null },
+	{
+		sentOn: '2026-11-01T10:00:00Z',
+		direction: 'out',
+		messageKind: 'Lk01',
+		role: 'client',
+		status: 'bevestigd',
+		httpStatus: 200,
+		durationMs: 120,
+		referenceNumber: 'ref-1',
+		caseIdentification: 'Z-1',
+	},
+	{
+		sentOn: '2026-11-01T11:00:00Z',
+		direction: 'out',
+		messageKind: 'Lk02',
+		role: 'client',
+		status: null,
+		httpStatus: null,
+		durationMs: 0,
+		referenceNumber: 'ref "2"',
+		caseIdentification: null,
+	},
 ]
 
 /**
@@ -102,9 +132,12 @@ describe('StufAuditLog mounted', () => {
 	it('reads the messages with the current filters and a limit', async () => {
 		await open()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/dossiq/api/stuf/messages', {
-			params: { endpointId: '', messageKind: '', status: '', limit: 100 },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/stuf/messages',
+			{
+				params: { endpointId: '', messageKind: '', status: '', limit: 100 },
+			},
+		)
 	})
 
 	it('draws one row per message, with a dash for a missing HTTP status or duration', async () => {
@@ -114,15 +147,23 @@ describe('StufAuditLog mounted', () => {
 		expect(rows).toHaveLength(2)
 		const second = rows[1].findAll('td').map((td) => td.text())
 		expect(second.slice(-3, -1)).toEqual(['—', '—'])
-		expect(rows[0].find('.stuf-audit-log__status').classes()).toContain('stuf-audit-log__status--bevestigd')
-		expect(rows[1].find('.stuf-audit-log__status').classes()).toContain('stuf-audit-log__status--unknown')
+		expect(rows[0].find('.stuf-audit-log__status').classes()).toContain(
+			'stuf-audit-log__status--bevestigd',
+		)
+		expect(rows[1].find('.stuf-audit-log__status').classes()).toContain(
+			'stuf-audit-log__status--unknown',
+		)
 	})
 
 	it('shows the empty state for a body without items', async () => {
 		const wrapper = await open({ items: 'none' })
 
-		expect(wrapper.find('[data-testid="stuf-audit-log-table"]').exists()).toBe(false)
-		expect(wrapper.find('[data-testid="stuf-audit-log-empty"]').text()).toBe('No StUF messages match the filters.')
+		expect(wrapper.find('[data-testid="stuf-audit-log-table"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="stuf-audit-log-empty"]').text()).toBe(
+			'No StUF messages match the filters.',
+		)
 	})
 
 	it('says so when the messages cannot be read', async () => {
@@ -131,7 +172,9 @@ describe('StufAuditLog mounted', () => {
 		await flushPromises()
 
 		expect(showError).toHaveBeenCalledWith('Failed to load StUF audit log')
-		expect(wrapper.find('.stuf-audit-log__error').text()).toBe('Failed to load StUF audit log')
+		expect(wrapper.find('.stuf-audit-log__error').text()).toBe(
+			'Failed to load StUF audit log',
+		)
 		expect(wrapper.find('.NcButton').text()).toBe('Reload')
 	})
 
@@ -157,26 +200,37 @@ describe('StufAuditLog mounted', () => {
 
 		dialog.vm.$emit('close')
 		await wrapper.vm.$nextTick()
-		expect(wrapper.findComponent({ name: 'StufEnvelopeDialog' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'StufEnvelopeDialog' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('reloads at once on a status filter and after a pause on the endpoint id', async () => {
 		const wrapper = await open()
 		vi.useFakeTimers()
 
-		wrapper.findAllComponents({ name: 'NcSelect' })[1].vm.$emit('update:modelValue', 'fout')
+		wrapper
+			.findAllComponents({ name: 'NcSelect' })[1]
+			.vm.$emit('update:modelValue', 'fout')
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledTimes(2)
 		expect(axios.get.mock.calls[1][1].params.status).toBe('fout')
 
-		wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'ep-1')
+		wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'ep-1')
 		await flushPromises()
 		vi.advanceTimersByTime(399)
 		expect(axios.get).toHaveBeenCalledTimes(2)
 		vi.advanceTimersByTime(1)
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledTimes(3)
-		expect(axios.get.mock.calls[2][1].params).toEqual({ endpointId: 'ep-1', messageKind: '', status: 'fout', limit: 100 })
+		expect(axios.get.mock.calls[2][1].params).toEqual({
+			endpointId: 'ep-1',
+			messageKind: '',
+			status: 'fout',
+			limit: 100,
+		})
 	})
 
 	it('exports the rows it holds as CSV, blanks for missing values', async () => {
@@ -187,9 +241,13 @@ describe('StufAuditLog mounted', () => {
 			return 'blob:stuf'
 		})
 		URL.revokeObjectURL = vi.fn()
-		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+		const click = vi
+			.spyOn(HTMLAnchorElement.prototype, 'click')
+			.mockImplementation(() => {})
 
-		await wrapper.findAll('.stuf-audit-log__buttons .NcButton')[1].trigger('click')
+		await wrapper
+			.findAll('.stuf-audit-log__buttons .NcButton')[1]
+			.trigger('click')
 
 		expect(click).toHaveBeenCalledTimes(1)
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:stuf')

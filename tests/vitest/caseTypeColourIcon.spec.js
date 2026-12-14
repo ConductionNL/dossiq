@@ -15,10 +15,17 @@ import { describe, expect, it } from 'vitest'
 import { STATUS_COLOURS } from '../../src/utils/statusColour.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const manifest = readJson('src', 'manifest.json')
 const simple = readJson('src', 'menu-layout.simple.json')
-const fragment = readJson('lib', 'Settings', 'register.d', '99-case-type-palette.json')
+const fragment = readJson(
+	'lib',
+	'Settings',
+	'register.d',
+	'99-case-type-palette.json',
+)
 const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
 
 const page = (file, id) => file.pages.find((entry) => entry.id === id)
@@ -53,7 +60,11 @@ describe('case type colour and icon', () => {
 
 	it('resolves the type pill on a case to its case type colour, without the icon the board does not draw', () => {
 		const pill = page(simple, 'CaseDetail').config.typePill
-		expect(pill.resolve).toMatchObject({ register: 'dossiq', schema: 'caseType', colorField: RESOLVE.colorField })
+		expect(pill.resolve).toMatchObject({
+			register: 'dossiq',
+			schema: 'caseType',
+			colorField: RESOLVE.colorField,
+		})
 		expect(pill.resolve.iconField).toBeUndefined()
 	})
 
@@ -71,22 +82,42 @@ describe('case type colour and icon', () => {
 	// Omgevingsvergunning teal, Melding openbare ruimte amber), and the map
 	// list's type pill (DqCasesMap) is the same pill. No icon: the boards
 	// draw none on these.
-	it('resolves the team queue\'s type tags and the map list\'s type pill to the case type colour', () => {
+	it("resolves the team queue's type tags and the map list's type pill to the case type colour", () => {
 		const cases = page(manifest, 'Cases').config
-		const queue = cases.defaultSavedViews.find((view) => view.slug === 'team-queue')
-		const tag = queue.overrides.columns.find((column) => column.key === 'caseType')
+		const queue = cases.defaultSavedViews.find(
+			(view) => view.slug === 'team-queue',
+		)
+		const tag = queue.overrides.columns.find(
+			(column) => column.key === 'caseType',
+		)
 		expect(tag.widget).toBe('badge')
-		expect(tag.widgetProps.resolve).toEqual({ register: 'dossiq', schema: 'caseType', colorField: 'colour' })
+		expect(tag.widgetProps.resolve).toEqual({
+			register: 'dossiq',
+			schema: 'caseType',
+			colorField: 'colour',
+		})
 		expect(tag.widgetProps.variant).toBeUndefined()
-		const listTag = queue.overrides.listConfig.trailing.find((cell) => cell.key === 'caseType')
-		expect(listTag.widgetProps.resolve).toEqual({ register: 'dossiq', schema: 'caseType', colorField: 'colour' })
+		const listTag = queue.overrides.listConfig.trailing.find(
+			(cell) => cell.key === 'caseType',
+		)
+		expect(listTag.widgetProps.resolve).toEqual({
+			register: 'dossiq',
+			schema: 'caseType',
+			colorField: 'colour',
+		})
 		expect(listTag.widgetProps.variant).toBeUndefined()
 		const mapPills = page(simple, 'Cases').config.mapConfig.list.pills
-		expect(mapPills.find((pill) => pill.path === 'caseType').resolve).toEqual({ register: 'dossiq', schema: 'caseType', colorField: 'colour' })
+		expect(mapPills.find((pill) => pill.path === 'caseType').resolve).toEqual({
+			register: 'dossiq',
+			schema: 'caseType',
+			colorField: 'colour',
+		})
 	})
 
 	it('resolves the type pill on every case board card to its colour, without the icon the boards do not draw', () => {
-		const boards = manifest.pages.map((entry) => entry.config && entry.config.board).filter((board) => board && board.card && board.card.pill === 'caseType')
+		const boards = manifest.pages
+			.map((entry) => entry.config && entry.config.board)
+			.filter((board) => board && board.card && board.card.pill === 'caseType')
 		expect(boards.length).toBeGreaterThan(0)
 		for (const board of boards) {
 			expect(board.card.resolve).toEqual({ colorField: RESOLVE.colorField })
@@ -96,14 +127,22 @@ describe('case type colour and icon', () => {
 	it('offers colour and icon on the case type form and card, with swatches and icons', () => {
 		const list = page(manifest, 'CaseTypes').config
 		const detail = page(manifest, 'CaseTypeDetail').config
-		expect(list.includeFields).toEqual(expect.arrayContaining(['colour', 'icon']))
+		expect(list.includeFields).toEqual(
+			expect.arrayContaining(['colour', 'icon']),
+		)
 		const core = detail.widgets.find((widget) => widget.id === 'case-type-core')
-		expect(core.content.include).toEqual(expect.arrayContaining(['colour', 'icon']))
+		expect(core.content.include).toEqual(
+			expect.arrayContaining(['colour', 'icon']),
+		)
 		for (const overrides of [list.fieldOverrides, detail.fieldOverrides]) {
 			expect(overrides.colour.widget).toBe('select')
-			expect(Object.keys(overrides.colour.optionSwatches)).toEqual(STATUS_COLOURS)
+			expect(Object.keys(overrides.colour.optionSwatches)).toEqual(
+				STATUS_COLOURS,
+			)
 			for (const hue of STATUS_COLOURS) {
-				expect(overrides.colour.optionSwatches[hue]).toMatch(new RegExp(`^var\\(--nl-color-${hue}, #[0-9a-f]{6}\\)$`))
+				expect(overrides.colour.optionSwatches[hue]).toMatch(
+					new RegExp(`^var\\(--nl-color-${hue}, #[0-9a-f]{6}\\)$`),
+				)
 			}
 			expect(overrides.icon.widget).toBe('select')
 			for (const name of overrides.icon.enum) {
@@ -114,9 +153,17 @@ describe('case type colour and icon', () => {
 	})
 
 	it('shows the Woo request icon on the shipped Woo view, as on its case type', () => {
-		const view = page(manifest, 'Cases').config.defaultSavedViews.find((entry) => entry.slug === 'woo-requests')
-		const woo = readJson('lib', 'Settings', 'register.d', '81-woo-verzoek.json').components.objects
-			.find((row) => row['@self'] && row['@self'].slug === 'woo-verzoek')
+		const view = page(manifest, 'Cases').config.defaultSavedViews.find(
+			(entry) => entry.slug === 'woo-requests',
+		)
+		const woo = readJson(
+			'lib',
+			'Settings',
+			'register.d',
+			'81-woo-verzoek.json',
+		).components.objects.find(
+			(row) => row['@self'] && row['@self'].slug === 'woo-verzoek',
+		)
 		expect(view.icon).toBe(woo.icon)
 		expect(icons).toContain(`\t${view.icon},\n`)
 	})
@@ -124,7 +171,8 @@ describe('case type colour and icon', () => {
 	it('paints teal statuses on the board columns and map markers too', () => {
 		const cases = manifest.pages.find((entry) => entry.id === 'Cases').config
 		const maps = [
-			cases.board.columnFields.find((field) => field.source?.colorMap).source.colorMap,
+			cases.board.columnFields.find((field) => field.source?.colorMap).source
+				.colorMap,
 			cases.mapConfig.markerColor.colorMap,
 		]
 		for (const map of maps) {

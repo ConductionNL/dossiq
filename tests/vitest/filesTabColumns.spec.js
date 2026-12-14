@@ -76,10 +76,19 @@ describe('the Files tab columns as the library reads them', () => {
 		).toEqual(['documentType', 'direction', 'partyName', 'keywords'])
 		// On a case type that reviews its documents, Type, Direction and Author show before Assessment (DqCaseDocuments).
 		const reviewing = filesProps().columns.map((column) =>
-			column?.hidden?.not !== undefined ? { ...column, hidden: { not: true } } : column?.when !== undefined ? { ...column, when: true } : column,
+			column?.hidden?.not !== undefined
+				? { ...column, hidden: { not: true } }
+				: column?.when !== undefined
+					? { ...column, when: true }
+					: column,
 		)
-		expect(normaliseFileColumns(reviewing).filter((column) => column.hidden !== true).map((column) => column.label))
-			.toEqual(expect.arrayContaining(['Type', 'Direction', 'Author', 'Assessment']))
+		expect(
+			normaliseFileColumns(reviewing)
+				.filter((column) => column.hidden !== true)
+				.map((column) => column.label),
+		).toEqual(
+			expect.arrayContaining(['Type', 'Direction', 'Author', 'Assessment']),
+		)
 		expect(
 			normaliseFileColumns(filesProps().columns)[0].label,
 			'board DqManageDocuments heads the name column Document',

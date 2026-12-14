@@ -57,12 +57,22 @@
 				class="case-type-translations__summary-row"
 				:data-language="chip.language">
 				<span class="case-type-translations__summary-text">
-					<span class="case-type-translations__summary-name">{{ chip.name }}</span>
-					<span class="case-type-translations__summary-meta">{{ chip.labels }}</span>
+					<span class="case-type-translations__summary-name">{{
+						chip.name
+					}}</span>
+					<span class="case-type-translations__summary-meta">{{
+						chip.labels
+					}}</span>
 				</span>
 				<span
 					class="case-type-translations__summary-pill cn-status-badge"
-					:class="chip.complete ? 'cn-status-badge--success' : 'cn-status-badge--warning'">{{ chip.state }}</span>
+					:class="
+						chip.complete
+							? 'cn-status-badge--success'
+							: 'cn-status-badge--warning'
+					"
+					>{{ chip.state }}</span
+				>
 			</li>
 		</ul>
 
@@ -225,11 +235,20 @@ export default {
 					language,
 					name: this.nameOf(language),
 					// TRANSLATORS: how many of a case type's labels exist in one language, on the summary row
-					labels: n('dossiq', '{translated} of {total} label', '{translated} of {total} labels', total, { translated, total }),
-					state: translated === total
-						? t('dossiq', 'Fully translated')
-						// TRANSLATORS: how many of a case type's labels one language still lacks
-						: t('dossiq', '{missing} missing', { missing: total - translated }),
+					labels: n(
+						'dossiq',
+						'{translated} of {total} label',
+						'{translated} of {total} labels',
+						total,
+						{ translated, total },
+					),
+					state:
+						translated === total
+							? t('dossiq', 'Fully translated')
+							: // TRANSLATORS: how many of a case type's labels one language still lacks
+								t('dossiq', '{missing} missing', {
+									missing: total - translated,
+								}),
 					// TRANSLATORS: how many of a case type's labels exist in one language
 					count: t('dossiq', '{translated} of {total}', {
 						translated,

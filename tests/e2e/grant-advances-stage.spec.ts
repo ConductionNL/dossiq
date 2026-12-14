@@ -62,26 +62,47 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 	const catalogue = await api.get(PACKAGES, { headers: { requesttoken: token } })
 	expect(catalogue.ok(), `package catalogue -> ${catalogue.status()}`).toBeTruthy()
-	const entry = ((await catalogue.json()).results as any[]).find((row) => row.id === PACKAGE_ID)
+	const entry = ((await catalogue.json()).results as any[]).find(
+		(row) => row.id === PACKAGE_ID,
+	)
 	if (!entry?.installed) {
 		if (IS_SHARED_INSTANCE) {
-			skipReason = 'the subsidie package is not installed on this shared instance'
+			skipReason =
+				'the subsidie package is not installed on this shared instance'
 			return
 		}
-		const installed = await api.post(`${PACKAGES}/${PACKAGE_ID}/install`, { headers: { requesttoken: token } })
+		const installed = await api.post(`${PACKAGES}/${PACKAGE_ID}/install`, {
+			headers: { requesttoken: token },
+		})
 		expect(installed.status(), await installed.text()).toBe(200)
 	}
 
-	const found = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?grantChain=true&_limit=20`, {
-		headers: { requesttoken: token },
-	})
+	const found = await api.get(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/caseType?grantChain=true&_limit=20`,
+		{
+			headers: { requesttoken: token },
+		},
+	)
 	expect(found.ok(), `grantChain case types -> ${found.status()}`).toBeTruthy()
-	const type = ((await found.json()).results as any[]).find((row) => row.grantChain === true && row.isDraft !== true)
-	expect(type, 'the subsidie package writes a published case type with grantChain').toBeTruthy()
+	const type = ((await found.json()).results as any[]).find(
+		(row) => row.grantChain === true && row.isDraft !== true,
+	)
+	expect(
+		type,
+		'the subsidie package writes a published case type with grantChain',
+	).toBeTruthy()
 	const caseTypeId = objectId(type)
 
-	const statuses = (await listObjects(api, 'statusType')).filter((row: any) => row.caseType === caseTypeId)
-	for (const name of ['Ontvangen', 'In behandeling', 'Voorschotten', 'Beschikt', 'Afgewezen']) {
+	const statuses = (await listObjects(api, 'statusType')).filter(
+		(row: any) => row.caseType === caseTypeId,
+	)
+	for (const name of [
+		'Ontvangen',
+		'In behandeling',
+		'Voorschotten',
+		'Beschikt',
+		'Afgewezen',
+	]) {
 		const row = statuses.find((candidate: any) => candidate.name === name)
 		expect(row, `the subsidie case type has the status ${name}`).toBeTruthy()
 		status[name] = objectId(row)
@@ -106,18 +127,31 @@ test.describe('a grant passes through its advances', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::a-granted-case-with-advances
-	test('the handler starts the advances and the case can still be granted', async ({ page }) => {
+	test('the handler starts the advances and the case can still be granted', async ({
+		page,
+	}) => {
 		test.skip(skipReason !== '', skipReason)
 
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		await expect(stage(page, status['In behandeling'])).toHaveAttribute('aria-current', 'step', { timeout: 60_000 })
-		await expect(stage(page, status.Voorschotten)).not.toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+		await expect(stage(page, status['In behandeling'])).toHaveAttribute(
+			'aria-current',
+			'step',
+			{ timeout: 60_000 },
+		)
+		await expect(stage(page, status.Voorschotten)).not.toHaveAttribute(
+			'aria-disabled',
+			'true',
+			{ timeout: 20_000 },
+		)
 
 		// From In behandeling, Beschikt is only reached by "Subsidie beschikken",
 		// whose guard wants a granted amount the case does not have yet.
-		await expect(stage(page, status.Beschikt)).toHaveAttribute('aria-disabled', 'true')
+		await expect(stage(page, status.Beschikt)).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		)
 
 		await stage(page, status.Voorschotten).click()
 
@@ -127,12 +161,26 @@ test.describe('a grant passes through its advances', () => {
 				message: 'the case record moved to Voorschotten',
 			})
 			.toBe(status.Voorschotten)
-		await expect(stage(page, status.Voorschotten)).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
+		await expect(stage(page, status.Voorschotten)).toHaveAttribute(
+			'aria-current',
+			'step',
+			{ timeout: 20_000 },
+		)
 
 		// From Voorschotten the grant can still be settled at Beschikt, and the
 		// statuses the package reaches only from In behandeling are closed.
-		await expect(stage(page, status.Beschikt)).not.toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
-		await expect(stage(page, status.Afgewezen)).toHaveAttribute('aria-disabled', 'true')
-		expect((await showObject(api, 'case', caseId)).endDate ?? null, 'Voorschotten does not close the case').toBeFalsy()
+		await expect(stage(page, status.Beschikt)).not.toHaveAttribute(
+			'aria-disabled',
+			'true',
+			{ timeout: 20_000 },
+		)
+		await expect(stage(page, status.Afgewezen)).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		)
+		expect(
+			(await showObject(api, 'case', caseId)).endDate ?? null,
+			'Voorschotten does not close the case',
+		).toBeFalsy()
 	})
 })

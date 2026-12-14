@@ -148,12 +148,19 @@ test.describe('a role that resolves to nothing hides the widget from everyone', 
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		const admin = await provisioningContext(playwright, String(baseURL))
-		const res = await admin.get(`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}/users?format=json`)
+		const res = await admin.get(
+			`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}/users?format=json`,
+		)
 		existed = res.ok()
 		if (existed) {
 			members = (await res.json())?.ocs?.data?.users ?? []
-			const del = await admin.delete(`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}?format=json`)
-			expect(del.ok(), `delete group ${DECLARED_ROLE} -> ${del.status()}`).toBe(true)
+			const del = await admin.delete(
+				`/ocs/v2.php/cloud/groups/${DECLARED_ROLE}?format=json`,
+			)
+			expect(
+				del.ok(),
+				`delete group ${DECLARED_ROLE} -> ${del.status()}`,
+			).toBe(true)
 		}
 		await admin.dispose()
 	})
@@ -165,9 +172,14 @@ test.describe('a role that resolves to nothing hides the widget from everyone', 
 		const admin = await provisioningContext(playwright, String(baseURL))
 		// Put the group back as it was, so the rest of the suite reads the
 		// instance it expects.
-		await admin.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: DECLARED_ROLE } })
+		await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: DECLARED_ROLE },
+		})
 		for (const uid of members) {
-			await admin.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`, { form: { groupid: DECLARED_ROLE } })
+			await admin.post(
+				`/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`,
+				{ form: { groupid: DECLARED_ROLE } },
+			)
 		}
 		await admin.dispose()
 	})
@@ -199,7 +211,11 @@ test.describe('a role that resolves to nothing hides the widget from everyone', 
 		// The tile, in either menu profile: a grid item in the full one, a card
 		// of the KPI row in the simple one. (The simple page's info line names
 		// "Within deadline" in prose, so the text alone is not the tile.)
-		await expect(page.locator('.grid-stack-item[aria-label="kpi-sla-compliance"], [widgetid="kpi-sla-compliance"]')).toHaveCount(0)
+		await expect(
+			page.locator(
+				'.grid-stack-item[aria-label="kpi-sla-compliance"], [widgetid="kpi-sla-compliance"]',
+			),
+		).toHaveCount(0)
 		// The rest of the KPI row stays.
 		await expect(page.getByText(/Open Cases/i).first()).toBeVisible()
 	})

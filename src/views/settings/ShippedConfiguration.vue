@@ -37,9 +37,13 @@
 			</thead>
 			<tbody>
 				<tr v-for="row in rows" :key="row.targetObject">
-					<td class="shipped-configuration__name">{{ row.title || row.targetObject }}</td>
+					<td class="shipped-configuration__name">
+						{{ row.title || row.targetObject }}
+					</td>
 					<td :data-testid="'shipped-state-' + row.targetObject">
-						<span class="cn-status-badge" :class="'cn-status-badge--' + stateTone(row)">
+						<span
+							class="cn-status-badge"
+							:class="'cn-status-badge--' + stateTone(row)">
 							{{ label(row) }}
 						</span>
 					</td>
@@ -115,7 +119,10 @@ export default {
 		 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 		 */
 		schemaOption() {
-			return this.schemas.find((option) => option.slug === this.schema) || this.schemas[0]
+			return (
+				this.schemas.find((option) => option.slug === this.schema)
+				|| this.schemas[0]
+			)
 		},
 
 		/**
@@ -202,7 +209,11 @@ export default {
 		 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 		 */
 		stateTone(row) {
-			return { shipped: 'success', changed: 'warning', removed: 'warning' }[row.state] || 'default'
+			return (
+				{ shipped: 'success', changed: 'warning', removed: 'warning' }[
+					row.state
+				] || 'default'
+			)
 		},
 
 		label(row) {

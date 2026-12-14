@@ -53,7 +53,9 @@ const PERMIT = ['Aanvraag ontvangen', 'Documenten compleet', 'Besluit genomen'].
 	(label) => `${RUN_PREFIX} ${label}`,
 )
 /** The two milestones of the report type, in order. */
-const REPORT = ['Melding ontvangen', 'Melding afgehandeld'].map((label) => `${RUN_PREFIX} ${label}`)
+const REPORT = ['Melding ontvangen', 'Melding afgehandeld'].map(
+	(label) => `${RUN_PREFIX} ${label}`,
+)
 
 const TITLES = {
 	oneOfThree: `${RUN_PREFIX} Vergunning halverwege`,
@@ -89,7 +91,7 @@ async function seedTypeWithMilestones(
 	title: string,
 	labels: string[],
 	days: number[],
-): Promise<{ id: string, definitions: string[] }> {
+): Promise<{ id: string; definitions: string[] }> {
 	const type = await createObject(api, token, 'caseType', {
 		title,
 		identifier: title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -118,11 +120,17 @@ async function seedTypeWithMilestones(
  * @param definitionId The milestone definition.
  */
 async function reach(caseId: string, definitionId: string): Promise<void> {
-	const response = await api.post(`${API}/cases/${caseId}/milestones/${definitionId}/mark`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: {},
-	})
-	expect(response.status(), `mark ${definitionId} on ${caseId}: ${await response.text()}`).toBe(200)
+	const response = await api.post(
+		`${API}/cases/${caseId}/milestones/${definitionId}/mark`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: {},
+		},
+	)
+	expect(
+		response.status(),
+		`mark ${definitionId} on ${caseId}: ${await response.text()}`,
+	).toBe(200)
 	const body = await response.json()
 	trackCreatedObject('milestoneRecord', String(body.id))
 }
@@ -136,7 +144,10 @@ async function readBoard(): Promise<any> {
 	const response = await api.get(`${API}/milestones/board`, {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 	})
-	expect(response.status(), `GET /api/milestones/board: ${await response.text()}`).toBe(200)
+	expect(
+		response.status(),
+		`GET /api/milestones/board: ${await response.text()}`,
+	).toBe(200)
 	return response.json()
 }
 
@@ -159,7 +170,10 @@ async function visit(page: Page, url: string): Promise<void> {
  * @return The row.
  */
 function caseRow(page: Page, title: string): Locator {
-	return page.getByTestId('cn-object-list-table').getByRole('row').filter({ hasText: title })
+	return page
+		.getByTestId('cn-object-list-table')
+		.getByRole('row')
+		.filter({ hasText: title })
 }
 
 /**
@@ -172,8 +186,13 @@ function caseRow(page: Page, title: string): Locator {
 async function milestoneCell(page: Page, title: string): Promise<string> {
 	const table = page.getByTestId('cn-object-list-table')
 	const headers = await table.getByRole('columnheader').allInnerTexts()
-	const column = headers.findIndex((text) => /^(Milestones|Mijlpalen)$/.test(text.trim()))
-	expect(column, `All cases should have a Milestones column, has ${headers.join(' | ')}`).toBeGreaterThanOrEqual(0)
+	const column = headers.findIndex((text) =>
+		/^(Milestones|Mijlpalen)$/.test(text.trim()),
+	)
+	expect(
+		column,
+		`All cases should have a Milestones column, has ${headers.join(' | ')}`,
+	).toBeGreaterThanOrEqual(0)
 	const cell = caseRow(page, title).getByRole('cell').nth(column)
 	return (await cell.innerText()).trim()
 }
@@ -187,15 +206,23 @@ async function milestoneCell(page: Page, title: string): Promise<string> {
  * @param title The case type title.
  */
 async function narrowToType(page: Page, title: string): Promise<void> {
-	const name = new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`)
+	const name = new RegExp(
+		`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
+	)
 	const facet = page
 		.getByRole('button', { name })
 		.or(page.getByRole('checkbox', { name }))
 		.first()
 	if ((await facet.isVisible()) === false) {
-		await page.getByRole('button', { name: /^(Filter|Filteren)\b/ }).first().click()
+		await page
+			.getByRole('button', { name: /^(Filter|Filteren)\b/ })
+			.first()
+			.click()
 	}
-	await expect(facet, `the sidebar should offer the case type ${title}`).toBeVisible({ timeout: 30_000 })
+	await expect(
+		facet,
+		`the sidebar should offer the case type ${title}`,
+	).toBeVisible({ timeout: 30_000 })
 	await facet.click()
 }
 
@@ -207,16 +234,46 @@ test.describe('milestone progress on All cases and the Dashboard', () => {
 
 		// Permit: the first milestone is due the day the case starts, the
 		// second five working days later, the third a year on.
-		const permit = await seedTypeWithMilestones(TYPE_TITLES.permit, PERMIT, [0, 5, 260])
+		const permit = await seedTypeWithMilestones(
+			TYPE_TITLES.permit,
+			PERMIT,
+			[0, 5, 260],
+		)
 		// Report: two milestones, so its line counts to two.
-		const report = await seedTypeWithMilestones(TYPE_TITLES.report, REPORT, [5, 260])
+		const report = await seedTypeWithMilestones(
+			TYPE_TITLES.report,
+			REPORT,
+			[5, 260],
+		)
 
-		const oneOfThree = objectId(await seedCase(api, token, { title: TITLES.oneOfThree, caseType: permit.id, startDate: today() }))
-		const allThree = objectId(await seedCase(api, token, { title: TITLES.allThree, caseType: permit.id, startDate: today() }))
+		const oneOfThree = objectId(
+			await seedCase(api, token, {
+				title: TITLES.oneOfThree,
+				caseType: permit.id,
+				startDate: today(),
+			}),
+		)
+		const allThree = objectId(
+			await seedCase(api, token, {
+				title: TITLES.allThree,
+				caseType: permit.id,
+				startDate: today(),
+			}),
+		)
 		// Started months ago and nothing reached: waits at the first
 		// milestone, long past its date.
-		await seedCase(api, token, { title: TITLES.none, caseType: permit.id, startDate: '2026-01-05' })
-		const oneOfTwo = objectId(await seedCase(api, token, { title: TITLES.oneOfTwo, caseType: report.id, startDate: today() }))
+		await seedCase(api, token, {
+			title: TITLES.none,
+			caseType: permit.id,
+			startDate: '2026-01-05',
+		})
+		const oneOfTwo = objectId(
+			await seedCase(api, token, {
+				title: TITLES.oneOfTwo,
+				caseType: report.id,
+				startDate: today(),
+			}),
+		)
 
 		await reach(oneOfThree, permit.definitions[0])
 		for (const definition of permit.definitions) {
@@ -227,15 +284,24 @@ test.describe('milestone progress on All cases and the Dashboard', () => {
 
 	test.afterAll(async () => {
 		test.setTimeout(180_000)
-		await cleanupRunObjects(api, token, ['milestoneRecord', ...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'milestoneDefinition', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			'milestoneRecord',
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'milestoneDefinition',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e milestone-tracking::progress-indicator-in-case-list-view
-	test('All cases shows reached of total and the last milestone reached', async ({ page }) => {
+	test('All cases shows reached of total and the last milestone reached', async ({
+		page,
+	}) => {
 		await visit(page, CASES_URL)
 		await narrowToType(page, TYPE_TITLES.permit)
-		await expect(caseRow(page, TITLES.oneOfThree)).toBeVisible({ timeout: 30_000 })
+		await expect(caseRow(page, TITLES.oneOfThree)).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(caseRow(page, TITLES.allThree)).toBeVisible()
 		await expect(caseRow(page, TITLES.none)).toBeVisible()
 
@@ -248,7 +314,9 @@ test.describe('milestone progress on All cases and the Dashboard', () => {
 	})
 
 	// @e2e milestone-tracking::different-zaaktypes-have-different-milestones
-	test('each case counts against its own case type\'s milestones', async ({ page }) => {
+	test("each case counts against its own case type's milestones", async ({
+		page,
+	}) => {
 		await visit(page, CASES_URL)
 		await narrowToType(page, TYPE_TITLES.report)
 		await expect(caseRow(page, TITLES.oneOfTwo)).toBeVisible({ timeout: 30_000 })
@@ -257,25 +325,43 @@ test.describe('milestone progress on All cases and the Dashboard', () => {
 	})
 
 	// @e2e milestone-tracking::milestone-completion-rate-kpi-card
-	test('the Dashboard shows cases on schedule, cases with a late milestone and the on-time share', async ({ page }) => {
+	test('the Dashboard shows cases on schedule, cases with a late milestone and the on-time share', async ({
+		page,
+	}) => {
 		const board = await readBoard()
 		// This run alone put one case behind its milestone.
-		expect(board.late, 'the board should count this run\'s late case').toBeGreaterThanOrEqual(1)
+		expect(
+			board.late,
+			"the board should count this run's late case",
+		).toBeGreaterThanOrEqual(1)
 
 		await visit(page, DASHBOARD_URL)
 		const card = page.locator('[data-cn-widget-id="milestone-figures"]')
 		await card.scrollIntoViewIfNeeded({ timeout: 30_000 })
-		await expect(card).toContainText(/Milestone progress|Mijlpaalvoortgang/, { timeout: 30_000 })
+		await expect(card).toContainText(/Milestone progress|Mijlpaalvoortgang/, {
+			timeout: 30_000,
+		})
 
 		// One stat cell per figure: its label and its value.
-		const cellOf = (label: RegExp): Locator => card.locator('.cn-stat-grid__cell').filter({ has: page.getByText(label) })
-		await expect(cellOf(/^(On schedule|Op schema)$/)).toContainText(String(board.onSchedule))
-		await expect(cellOf(/^(Late milestone|Mijlpaal te laat)$/)).toContainText(String(board.late))
-		await expect(cellOf(/^(On time|Op tijd)$/)).toContainText(`${board.onTimePercent}%`)
+		const cellOf = (label: RegExp): Locator =>
+			card
+				.locator('.cn-stat-grid__cell')
+				.filter({ has: page.getByText(label) })
+		await expect(cellOf(/^(On schedule|Op schema)$/)).toContainText(
+			String(board.onSchedule),
+		)
+		await expect(cellOf(/^(Late milestone|Mijlpaal te laat)$/)).toContainText(
+			String(board.late),
+		)
+		await expect(cellOf(/^(On time|Op tijd)$/)).toContainText(
+			`${board.onTimePercent}%`,
+		)
 	})
 
 	// @e2e milestone-tracking::milestone-funnel-visualization
-	test('the Dashboard shows how many cases wait at each milestone and marks the pile-up', async ({ page }) => {
+	test('the Dashboard shows how many cases wait at each milestone and marks the pile-up', async ({
+		page,
+	}) => {
 		const board = await readBoard()
 		await visit(page, DASHBOARD_URL)
 		const bars = page.locator('[data-cn-widget-id="milestone-progress"]')
@@ -284,20 +370,30 @@ test.describe('milestone progress on All cases and the Dashboard', () => {
 		// The late permit case waits at the first milestone; the one halfway
 		// waits at the second; the report waits at its second. The case with
 		// every milestone reached waits at none and has no bar.
-		const bar = (label: string): Locator => bars.getByRole('listitem').filter({ hasText: label })
+		const bar = (label: string): Locator =>
+			bars.getByRole('listitem').filter({ hasText: label })
 		// The count is the row's trailing figure, after the label.
-		const waits = (label: string, count: number): RegExp => new RegExp(`${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\D*${count}(\\s*(Pile-up|Opstopping))?\\s*$`)
-		await expect(bar(PERMIT[0])).toHaveText(waits(PERMIT[0], 1), { timeout: 30_000 })
+		const waits = (label: string, count: number): RegExp =>
+			new RegExp(
+				`${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\D*${count}(\\s*(Pile-up|Opstopping))?\\s*$`,
+			)
+		await expect(bar(PERMIT[0])).toHaveText(waits(PERMIT[0], 1), {
+			timeout: 30_000,
+		})
 		await expect(bar(PERMIT[1])).toHaveText(waits(PERMIT[1], 1))
 		await expect(bar(REPORT[1])).toHaveText(waits(REPORT[1], 1))
 		await expect(bar(PERMIT[2])).toHaveCount(0)
 
 		// The bar with the most late cases is marked as the pile-up, and only it.
-		const pileUp = (board.milestones as Array<{ label: string, pileUp: boolean }>).find((row) => row.pileUp)
+		const pileUp = (
+			board.milestones as Array<{ label: string; pileUp: boolean }>
+		).find((row) => row.pileUp)
 		expect(pileUp, 'a late case exists, so one bar is the pile-up').toBeTruthy()
 		// Labels are per case type, so another type may show the same words:
 		// exactly one bar carries the pill, and it has the pile-up's label.
-		const marked = bars.getByRole('listitem').filter({ hasText: /Pile-up|Opstopping/ })
+		const marked = bars
+			.getByRole('listitem')
+			.filter({ hasText: /Pile-up|Opstopping/ })
 		await expect(marked).toHaveCount(1)
 		await expect(marked).toContainText(pileUp!.label)
 	})

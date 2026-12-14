@@ -23,9 +23,14 @@ test.describe('The team queue opens with its case types as chips', () => {
 	test.setTimeout(120_000)
 
 	// @e2e openspec/specs/add-work-queue/spec.md#the-queue-narrows-by-case-type
-	test('the chips are the case types, not the case list lenses, and no bulk band shows', async ({ page }) => {
+	test('the chips are the case types, not the case list lenses, and no bulk band shows', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
-		await page.goto(`/apps/${REGISTER}/cases?savedView=default:team-queue`, PAGE_LOAD)
+		await page.goto(
+			`/apps/${REGISTER}/cases?savedView=default:team-queue`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		const bar = page.locator('.cn-quick-filter-bar').first()

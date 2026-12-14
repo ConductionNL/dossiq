@@ -32,21 +32,48 @@
 			<tbody>
 				<tr data-testid="prerequisite-php">
 					<th scope="row">
-						{{ t('dossiq', 'PHP {version} or higher', { version: php.required }) }}
+						{{
+							t('dossiq', 'PHP {version} or higher', {
+								version: php.required,
+							})
+						}}
 					</th>
-					<td>{{ t('dossiq', 'This instance runs {version}', { version: php.running }) }}</td>
-					<td><span :class="markClass(php.present)">{{ mark(php.present) }}</span></td>
+					<td>
+						{{
+							t('dossiq', 'This instance runs {version}', {
+								version: php.running,
+							})
+						}}
+					</td>
+					<td>
+						<span :class="markClass(php.present)">{{
+							mark(php.present)
+						}}</span>
+					</td>
 				</tr>
 				<tr data-testid="prerequisite-nextcloud">
 					<th scope="row">
-						{{ t('dossiq', 'Nextcloud {min} to {max}', { min: nextcloud.min, max: nextcloud.max }) }}
+						{{
+							t('dossiq', 'Nextcloud {min} to {max}', {
+								min: nextcloud.min,
+								max: nextcloud.max,
+							})
+						}}
 					</th>
 					<td>
 						<template v-if="nextcloud.running">
-							{{ t('dossiq', 'This instance runs {version}', { version: nextcloud.running }) }}
+							{{
+								t('dossiq', 'This instance runs {version}', {
+									version: nextcloud.running,
+								})
+							}}
 						</template>
 					</td>
-					<td><span :class="markClass(nextcloud.present)">{{ mark(nextcloud.present) }}</span></td>
+					<td>
+						<span :class="markClass(nextcloud.present)">{{
+							mark(nextcloud.present)
+						}}</span>
+					</td>
 				</tr>
 			</tbody>
 		</table>
@@ -62,7 +89,11 @@
 						{{ row.name }}
 					</th>
 					<td>{{ t('dossiq', row.why) }}</td>
-					<td><span :class="markClass(row.present)">{{ mark(row.present) }}</span></td>
+					<td>
+						<span :class="markClass(row.present)">{{
+							mark(row.present)
+						}}</span>
+					</td>
 				</tr>
 			</tbody>
 		</table>
@@ -78,7 +109,11 @@
 						{{ row.name || row.id }}
 					</th>
 					<td>{{ t('dossiq', row.unlocks) }}</td>
-					<td><span :class="markClass(row.present)">{{ mark(row.present) }}</span></td>
+					<td>
+						<span :class="markClass(row.present)">{{
+							mark(row.present)
+						}}</span>
+					</td>
 				</tr>
 			</tbody>
 		</table>

@@ -67,7 +67,10 @@ async function gotoCaseTypes(page: Page): Promise<void> {
 async function openFirstRowMenu(page: Page) {
 	// The list opens with a section row ("Own case types") that carries no
 	// button, so take the first row that has one: a case type's own row.
-	const row = page.locator('tbody tr').filter({ has: page.locator('button') }).first()
+	const row = page
+		.locator('tbody tr')
+		.filter({ has: page.locator('button') })
+		.first()
 	await expect(row).toBeVisible({ timeout: 30000 })
 	// The overflow trigger is the only button in the row-actions cell.
 	await row.locator('button').last().click()
@@ -229,12 +232,16 @@ test.describe('Case types: Edit opens the record form, View opens the page', () 
 		// The curated form, not the schema's 41 flat properties: Title first,
 		// the term among the fields.
 		await expect(form.getByLabel('Title', { exact: true })).toBeVisible()
-		await expect(form.locator('label[for="cn-form-processingDeadline"]')).toBeVisible()
+		await expect(
+			form.locator('label[for="cn-form-processingDeadline"]'),
+		).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/case-types$/)
 	})
 
 	// Uncited on purpose: see the note above the row-menu describe.
-	test('Edit and View are different acts: Cancel leaves the index as it was', async ({ page }) => {
+	test('Edit and View are different acts: Cancel leaves the index as it was', async ({
+		page,
+	}) => {
 		await gotoCaseTypes(page)
 		const menu = await openFirstRowMenu(page)
 
@@ -315,9 +322,14 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 		// first-time-setup "The wizard opens with a welcome, then the example
 		// data": the wizard does not ask for the dwangsom callback secret any
 		// more (admin settings > Financial integration holds it).
-		expect(Object.keys(body.steps).sort()).toEqual(
-			['case-types', 'demo-data', 'done', 'house-style', 'organisation-details', 'welcome'],
-		)
+		expect(Object.keys(body.steps).sort()).toEqual([
+			'case-types',
+			'demo-data',
+			'done',
+			'house-style',
+			'organisation-details',
+			'welcome',
+		])
 		expect(body.steps).not.toHaveProperty('dwangsom-secret')
 		for (const id of Object.keys(body.steps)) {
 			expect(typeof body.steps[id].done).toBe('boolean')
@@ -340,9 +352,7 @@ test.describe('Setup — every step it offers is one it can finish', () => {
 	// fixture question rather than a citation one. Not written here: I have no
 	// instance to watch it fail on, and a branch nobody has seen go red is
 	// what this programme removes.
-	test('a completed wizard keeps no secret step outstanding', async ({
-		page,
-	}) => {
+	test('a completed wizard keeps no secret step outstanding', async ({ page }) => {
 		// The dwangsom callback secret used to be an optional wizard step, and
 		// while it reported "not done" for as long as the secret was empty,
 		// CnAppRoot reopened the wizard at that step on every fresh browser
@@ -653,7 +663,14 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 		const bundle = await mainBundleSource(page)
 		expect(bundle.length, 'could not fetch the app bundle').toBeGreaterThan(1000)
 
-		for (const id of ['welcome', 'go-dashboard', 'go-cases', 'go-tasks', 'see-case-types', 'done']) {
+		for (const id of [
+			'welcome',
+			'go-dashboard',
+			'go-cases',
+			'go-tasks',
+			'see-case-types',
+			'done',
+		]) {
 			expect(
 				bundle,
 				`walkthrough step "${id}" missing from the built bundle`,
@@ -695,14 +712,22 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 			} catch {
 				/* blocked storage */
 			}
-			const token = document.head?.dataset?.requesttoken
-				?? (window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken
+			const token =
+				document.head?.dataset?.requesttoken
+				?? (window as unknown as { OC?: { requestToken?: string } }).OC
+					?.requestToken
 				?? ''
-			await fetch('/index.php/apps/dossiq/api/preferences/walkthrough_completed_version-progress', {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json', requesttoken: token },
-				body: JSON.stringify({ value: '' }),
-			}).catch(() => null)
+			await fetch(
+				'/index.php/apps/dossiq/api/preferences/walkthrough_completed_version-progress',
+				{
+					method: 'PUT',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: token,
+					},
+					body: JSON.stringify({ value: '' }),
+				},
+			).catch(() => null)
 		})
 		await page.reload()
 
@@ -762,9 +787,7 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 	})
 
 	// Uncited on purpose: see the note above this describe.
-	test('every menu stop can actually anchor to its nav item', async ({
-		page,
-	}) => {
+	test('every menu stop can actually anchor to its nav item', async ({ page }) => {
 		// The tests above prove the steps are DECLARED and reach the built
 		// bundle; this one proves each menu stop has the anchor
 		// CnWalkthrough.resolveTarget() queries. Case types sits in the
@@ -797,7 +820,9 @@ test.describe('Walkthrough — it points at the configuration surfaces', () => {
 					+ "that this app's package-lock.json pins a library new enough to "
 					+ 'contain it.',
 			).toBeAttached({ timeout: 10000 })
-			const named = page.locator(`[data-cn-route="${route}"][data-testid="cn-nav-entry-${route}"]`)
+			const named = page.locator(
+				`[data-cn-route="${route}"][data-testid="cn-nav-entry-${route}"]`,
+			)
 			const anchor = (await routed.count()) > 1 ? named : routed
 			await expect(
 				anchor,

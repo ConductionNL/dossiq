@@ -129,7 +129,10 @@ test.describe('A case type carries its versions, and a case can move along them'
 		)
 		// A lifecycle on OpenRegister's edges (dossiq#8543), which a new
 		// version carries along with the statuses.
-		await seedLinearLifecycle(api, token, versionOne, [statusOneOntvangen, statusOneAfgehandeld])
+		await seedLinearLifecycle(api, token, versionOne, [
+			statusOneOntvangen,
+			statusOneAfgehandeld,
+		])
 
 		runningCase = objectId(
 			await seedCase(api, token, {
@@ -308,9 +311,10 @@ test.describe('A case type carries its versions, and a case can move along them'
 
 		// `activity` is declared a JSON-encoded string; OpenRegister answers
 		// it decoded. Read the stored fact either way.
-		const journal = typeof moved.activity === 'string'
-			? JSON.parse(moved.activity || '[]')
-			: (moved.activity ?? [])
+		const journal =
+			typeof moved.activity === 'string'
+				? JSON.parse(moved.activity || '[]')
+				: (moved.activity ?? [])
 		const entry = journal[journal.length - 1]
 		expect(entry.type).toBe('case-type-version-move')
 		expect(entry.fromCaseType).toBe(versionOne)
@@ -347,12 +351,18 @@ test.describe('A case type carries its versions, and a case can move along them'
 		// version 2's own template (the copy the new version carried), from
 		// the status the move just landed the case in.
 		const landed = (await showObject(api, 'case', runningCase)).status
-		const templates = await listObjects(api, 'workflowTemplate', { caseType: versionTwo })
-		expect(templates.length, 'version 2 carries its own lifecycle template').toBeGreaterThan(0)
+		const templates = await listObjects(api, 'workflowTemplate', {
+			caseType: versionTwo,
+		})
+		expect(
+			templates.length,
+			'version 2 carries its own lifecycle template',
+		).toBeGreaterThan(0)
 		for (const template of templates) {
-			const transitions = typeof template.transitions === 'string'
-				? JSON.parse(template.transitions || '[]')
-				: (template.transitions ?? [])
+			const transitions =
+				typeof template.transitions === 'string'
+					? JSON.parse(template.transitions || '[]')
+					: (template.transitions ?? [])
 			transitions.push({
 				id: 'e2e-only-on-two',
 				label: `${RUN_PREFIX} naar Alleen in v2`,

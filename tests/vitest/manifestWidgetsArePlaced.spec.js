@@ -40,14 +40,22 @@ function unplaced(page) {
 }
 
 describe('every declared widget is placed on its page', () => {
-	it.each(manifest.pages.map((page) => [page.id, page]))('%s places every widget it declares', (_id, page) => {
-		expect(unplaced(page)).toEqual([])
-	})
+	it.each(manifest.pages.map((page) => [page.id, page]))(
+		'%s places every widget it declares',
+		(_id, page) => {
+			expect(unplaced(page)).toEqual([])
+		},
+	)
 
 	it('CaseDetail places the inspection checklist', () => {
 		const page = manifest.pages.find((p) => p.id === 'CaseDetail')
-		const placed = JSON.stringify(page.config).includes('"widgetId": "case-inspection-checklist"')
-			|| JSON.stringify(page.config).includes('"widgetId":"case-inspection-checklist"')
+		const placed =
+			JSON.stringify(page.config).includes(
+				'"widgetId": "case-inspection-checklist"',
+			)
+			|| JSON.stringify(page.config).includes(
+				'"widgetId":"case-inspection-checklist"',
+			)
 		expect(placed).toBe(true)
 	})
 })

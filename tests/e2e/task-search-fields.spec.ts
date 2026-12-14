@@ -192,9 +192,15 @@ async function openTasksWithFilters(page: any): Promise<any> {
 	// Board DqTasks opens on this month's deadlines (manifest defaultFilters
 	// dueAt, a removable chip). A task seeded ten working days out falls in
 	// the next month, and with no row the list draws no table; clear it.
-	const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+	const clearAll = page
+		.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
 		.or(page.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
-	if (await clearAll.first().isVisible({ timeout: 15_000 }).catch(() => false)) {
+	if (
+		await clearAll
+			.first()
+			.isVisible({ timeout: 15_000 })
+			.catch(() => false)
+	) {
 		await clearAll.first().click()
 	}
 	await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
@@ -239,7 +245,9 @@ test.describe('the Tasks index offers its search fields', () => {
 		// Assignee COLUMN as a show/hide switch (nextcloud-vue#2543), which is
 		// a column, not a filter, and must not count here.
 		await expect(
-			sidebar.locator('#tab-search-tab').getByText(/^(Assignee|Toegewezen aan)$/),
+			sidebar
+				.locator('#tab-search-tab')
+				.getByText(/^(Assignee|Toegewezen aan)$/),
 			'the sidebar must not offer a filter the engine cannot answer',
 		).toHaveCount(0)
 	})
@@ -251,7 +259,9 @@ test.describe('Search the tasks by their words', () => {
 	// inbox store forwards it), and OpenRegister's TaskInboxCriteria keeps the
 	// tasks whose title or description holds it. Before that the box left
 	// every row in place: a search that narrows nothing.
-	test('the search box keeps the task whose title holds the words', async ({ page }) => {
+	test('the search box keeps the task whose title holds the words', async ({
+		page,
+	}) => {
 		await openTasksWithFilters(page)
 		await page.getByRole('button', { name: CHIPS.all }).click()
 

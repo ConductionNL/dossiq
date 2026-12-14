@@ -15,21 +15,31 @@ import { defineComponent, h } from 'vue'
 const http = { get: vi.fn(), post: vi.fn() }
 const emitted = vi.fn()
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => http.get(...a), post: (...a) => http.post(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => http.get(...a), post: (...a) => http.post(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => emitted(...args) }))
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: plain('NcButton') }))
-vi.mock('@nextcloud/vue/components/NcDateTimePicker', () => ({ default: plain('NcDateTimePicker') }))
+vi.mock('@nextcloud/vue/components/NcDateTimePicker', () => ({
+	default: plain('NcDateTimePicker'),
+}))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: plain('NcSelect') }))
-vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: plain('NcTextField') }))
+vi.mock('@nextcloud/vue/components/NcTextField', () => ({
+	default: plain('NcTextField'),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: plain('CnDialog') }))
 
-const { default: Dialog } = await import('../../src/dialogs/CasePlanFollowUpDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/CasePlanFollowUpDialog.vue')
 
 /**
  * A date some days from now, at noon UTC.
@@ -51,7 +61,10 @@ function inDays(days) {
  * @return {Promise<object>} The wrapper.
  */
 async function dialog(props = { caseId: 'c 1' }) {
-	const w = mount(Dialog, { props, global: { mocks: { $route: { params: { id: 'c-route' } } } } })
+	const w = mount(Dialog, {
+		props,
+		global: { mocks: { $route: { params: { id: 'c-route' } } } },
+	})
 	await flushPromises()
 	return w
 }
@@ -77,16 +90,25 @@ describe('CasePlanFollowUpDialog plan', () => {
 	})
 
 	it('offers published case types only, labelled by title or id', async () => {
-		http.get.mockResolvedValue({ data: { results: [
-			{ id: 'ct-1', title: 'Controle' },
-			{ id: 'ct-2', title: 'Concept', isDraft: true },
-			{ id: 7 },
-			{ title: 'No id' },
-		] } })
+		http.get.mockResolvedValue({
+			data: {
+				results: [
+					{ id: 'ct-1', title: 'Controle' },
+					{ id: 'ct-2', title: 'Concept', isDraft: true },
+					{ id: 7 },
+					{ title: 'No id' },
+				],
+			},
+		})
 		const w = await dialog()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/caseType?_limit=200')
-		expect(w.vm.caseTypes).toEqual([{ id: 'ct-1', label: 'Controle' }, { id: '7', label: '7' }])
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/caseType?_limit=200',
+		)
+		expect(w.vm.caseTypes).toEqual([
+			{ id: 'ct-1', label: 'Controle' },
+			{ id: '7', label: '7' },
+		])
 		expect(w.vm.loadingTypes).toBe(false)
 	})
 
@@ -140,7 +162,12 @@ describe('CasePlanFollowUpDialog plan', () => {
 		w.vm.end = w.vm.ends.find((e) => e.id === 'count')
 		w.vm.count = '4'
 
-		expect(w.vm.plan).toMatchObject({ recurrence: 'monthly', end: 'count', until: '', count: 4 })
+		expect(w.vm.plan).toMatchObject({
+			recurrence: 'monthly',
+			end: 'count',
+			until: '',
+			count: 4,
+		})
 		w.vm.count = '0'
 		expect(w.vm.canConfirm).toBe(false)
 	})
@@ -191,7 +218,9 @@ describe('CasePlanFollowUpDialog plan', () => {
 		const w = await dialog()
 		fill(w)
 
-		http.post.mockImplementationOnce(() => Promise.reject({ response: { data: { code: 'invalid_recurrence' } } }))
+		http.post.mockImplementationOnce(() =>
+			Promise.reject({ response: { data: { code: 'invalid_recurrence' } } }),
+		)
 		await w.vm.confirm()
 		expect(w.vm.error).toBe('Pick how often the follow-up comes back.')
 

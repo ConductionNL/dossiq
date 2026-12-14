@@ -16,17 +16,32 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const set = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'example-sets', 'voorbeeldzaken.json'), 'utf8'))
-const questions = set.objects.filter((object) => object.schema === 'case' && object.lookups?.caseType?.where?.identifier === 'kamervragen')
+const set = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Settings', 'example-sets', 'voorbeeldzaken.json'),
+		'utf8',
+	),
+)
+const questions = set.objects.filter(
+	(object) =>
+		object.schema === 'case'
+		&& object.lookups?.caseType?.where?.identifier === 'kamervragen',
+)
 
 describe('Voorbeeldzaken Kamervragen belong to the parliamentary team', () => {
 	it('puts every Kamervraag in the parliamentary group, whoever handles it', () => {
 		expect(questions.length).toBeGreaterThanOrEqual(5)
-		questions.forEach((question) => expect(question.data.assignedGroup, question.key).toBe('{{cast:parlement.gid}}'))
+		questions.forEach((question) =>
+			expect(question.data.assignedGroup, question.key).toBe(
+				'{{cast:parlement.gid}}',
+			),
+		)
 	})
 
 	it('keeps Wouter Dijkstra as the handler of the websites questions', () => {
-		const websites = questions.find((question) => question.key === 'mvz-kv-wdto-websites')
+		const websites = questions.find(
+			(question) => question.key === 'mvz-kv-wdto-websites',
+		)
 		expect(websites.data.assignee).toBe('{{cast:wouter.uid}}')
 	})
 })

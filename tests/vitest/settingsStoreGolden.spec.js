@@ -31,7 +31,9 @@ function answering(response) {
 			throw response
 		}
 		if (!response.ok) {
-			throw Object.assign(new Error('Request failed'), { response: { statusText: response.statusText } })
+			throw Object.assign(new Error('Request failed'), {
+				response: { statusText: response.statusText },
+			})
 		}
 		return { data: await response.json() }
 	})
@@ -76,7 +78,17 @@ describe('settings store', () => {
 	it('fetches and saves as before', async () => {
 		const outcomes = []
 		const cases = [
-			['fetch', { ok: true, json: async () => ({ config: { a: 1 }, openRegisters: true, isAdmin: true }) }],
+			[
+				'fetch',
+				{
+					ok: true,
+					json: async () => ({
+						config: { a: 1 },
+						openRegisters: true,
+						isAdmin: true,
+					}),
+				},
+			],
 			['fetch', { ok: true, json: async () => ({ b: 2 }) }],
 			['fetch', { ok: false, statusText: 'Forbidden' }],
 			['fetch', new Error('offline')],
@@ -88,9 +100,15 @@ describe('settings store', () => {
 			const store = useSettingsStore()
 			store.$reset()
 			const asked = answering(response)
-			const answer = action === 'fetch' ? await store.fetchSettings() : await store.saveSettings({ register: 'dossiq' })
+			const answer =
+				action === 'fetch'
+					? await store.fetchSettings()
+					: await store.saveSettings({ register: 'dossiq' })
 			outcomes.push({ action, answer, asked, state: stateOf(store) })
 		}
-		expect({ outcomes, logged: logged.mock.calls.map((call) => [call[0], call[1]?.message]) }).toMatchSnapshot()
+		expect({
+			outcomes,
+			logged: logged.mock.calls.map((call) => [call[0], call[1]?.message]),
+		}).toMatchSnapshot()
 	})
 })

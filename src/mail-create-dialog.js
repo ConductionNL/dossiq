@@ -48,7 +48,8 @@ function carriedTitle() {
 
 window.OCA = window.OCA || {}
 window.OCA.OpenRegister = window.OCA.OpenRegister || {}
-window.OCA.OpenRegister.mailCreateDialogs = window.OCA.OpenRegister.mailCreateDialogs || []
+window.OCA.OpenRegister.mailCreateDialogs =
+	window.OCA.OpenRegister.mailCreateDialogs || []
 window.OCA.OpenRegister.mailCreateDialogs.push({
 	register: 'dossiq',
 	schema: 'case',
@@ -56,7 +57,9 @@ window.OCA.OpenRegister.mailCreateDialogs.push({
 	title: carriedTitle() ?? translate('dossiq', 'Case'),
 	open: async (context) => {
 		await loadCatalogue()
-		const { openNewCaseDialog } = await import(/* webpackChunkName: "mail-create-dialog-app" */ './mailCreateDialog/openNewCaseDialog.js')
+		const { openNewCaseDialog } = await import(
+			/* webpackChunkName: "mail-create-dialog-app" */ './mailCreateDialog/openNewCaseDialog.js'
+		)
 		return openNewCaseDialog(context)
 	},
 })

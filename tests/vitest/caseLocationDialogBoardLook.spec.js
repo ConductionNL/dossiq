@@ -13,8 +13,13 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/CaseLocationDialog.vue'), 'utf8')
-const style = source.slice(source.indexOf('>', source.indexOf('<style')) + 1).replace(/\/\*[\s\S]*?\*\//g, '')
+const source = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/CaseLocationDialog.vue'),
+	'utf8',
+)
+const style = source
+	.slice(source.indexOf('>', source.indexOf('<style')) + 1)
+	.replace(/\/\*[\s\S]*?\*\//g, '')
 
 /**
  * The body of the rule whose selector is exactly this one.
@@ -38,21 +43,27 @@ describe('CaseLocationDialog in the board look', () => {
 		expect(source).toMatch(/<CnDialog[^>]*\swidth="wizard"/)
 	})
 
-	it('names the address field once, by the field\'s own label', () => {
+	it("names the address field once, by the field's own label", () => {
 		expect(source).not.toContain('case-location-dialog__label')
 	})
 
 	it('draws the layer toggles as plain 14px checkboxes, 8px from their label', () => {
-		const content = ruleFor('.case-location-dialog .case-location-dialog__layers :deep(.checkbox-radio-switch-checkbox .checkbox-content)')
+		const content = ruleFor(
+			'.case-location-dialog .case-location-dialog__layers :deep(.checkbox-radio-switch-checkbox .checkbox-content)',
+		)
 		expect(content).toContain('gap: 8px')
 		expect(content).toContain('padding: 0')
 		expect(content).toContain('padding-inline-start: 4px')
-		expect(ruleFor('.case-location-dialog__layers :deep(.checkbox-content__text)')).toContain('font-size: 14px')
+		expect(
+			ruleFor('.case-location-dialog__layers :deep(.checkbox-content__text)'),
+		).toContain('font-size: 14px')
 	})
 
 	it('draws the layer rows 34px apart with a regular-weight label (r34)', () => {
 		expect(ruleFor('.case-location-dialog__layers')).toContain('gap: 10px')
-		expect(ruleFor('.case-location-dialog__layers :deep(.checkbox-content__text)')).toContain('font-weight: 400')
+		expect(
+			ruleFor('.case-location-dialog__layers :deep(.checkbox-content__text)'),
+		).toContain('font-weight: 400')
 	})
 
 	it('sets the address label at 14px/600, 6px above the field', () => {
@@ -69,9 +80,15 @@ describe('CaseLocationDialog in the board look', () => {
 	})
 
 	it('puts the map beside a 200px layer list in an 8px rounded frame', () => {
-		expect(ruleFor('.case-location-dialog__map-row')).toContain('grid-template-columns: minmax(0, 1fr) 200px')
-		expect(ruleFor('.case-location-dialog__layers')).toContain('border-radius: 8px')
-		expect(ruleFor('.case-location-dialog__layers legend')).toContain('font-weight: 600')
+		expect(ruleFor('.case-location-dialog__map-row')).toContain(
+			'grid-template-columns: minmax(0, 1fr) 200px',
+		)
+		expect(ruleFor('.case-location-dialog__layers')).toContain(
+			'border-radius: 8px',
+		)
+		expect(ruleFor('.case-location-dialog__layers legend')).toContain(
+			'font-weight: 600',
+		)
 	})
 
 	it('draws a fact card 12px rounded, 14px 16px in, with a 17px title at 700', () => {
@@ -85,7 +102,9 @@ describe('CaseLocationDialog in the board look', () => {
 	})
 
 	it('sets the BAG and cadastre cards side by side, each half the content width', () => {
-		expect(ruleFor('.case-location-dialog__facts')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
+		expect(ruleFor('.case-location-dialog__facts')).toContain(
+			'grid-template-columns: repeat(2, minmax(0, 1fr))',
+		)
 	})
 
 	it('sets the facts 8px apart with no padding of their own', () => {

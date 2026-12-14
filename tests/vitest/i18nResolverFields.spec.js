@@ -40,7 +40,13 @@ describe('resolving a field of an object', () => {
 
 describe('resolving a field to its text', () => {
 	it('answers only the text', () => {
-		expect(resolveText({ title: { nl: 'Bezwaar', en: 'Objection' } }, 'title', 'en')).toBe('Objection')
+		expect(
+			resolveText(
+				{ title: { nl: 'Bezwaar', en: 'Objection' } },
+				'title',
+				'en',
+			),
+		).toBe('Objection')
 		expect(resolveText({ title: 'Bezwaar' }, 'title')).toBe('Bezwaar')
 		expect(resolveText(null, 'title')).toBe('')
 	})

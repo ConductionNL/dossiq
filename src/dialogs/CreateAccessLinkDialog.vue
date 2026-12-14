@@ -116,11 +116,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import { caseShareDialog } from '../mixins/caseShareDialog.js'
 
 /**

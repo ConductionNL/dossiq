@@ -13,14 +13,26 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8')
+const manifest = fs.readFileSync(
+	path.resolve(__dirname, '../../src/manifest.json'),
+	'utf8',
+)
 
 describe('the postcode in an address', () => {
 	it('is read through the postcode format wherever an address is written', () => {
 		for (const key of ['residence.postcode', 'address.postcode']) {
-			const bare = manifest.match(new RegExp(`^\\s*"${key.replace('.', '\\.')}",?$`, 'gm')) || []
+			const bare =
+				manifest.match(
+					new RegExp(`^\\s*"${key.replace('.', '\\.')}",?$`, 'gm'),
+				) || []
 			expect(bare, key).toHaveLength(0)
-			const formatted = manifest.match(new RegExp(`\\{ "path": "${key.replace('.', '\\.')}", "format": "postcode" \\}`, 'g')) || []
+			const formatted =
+				manifest.match(
+					new RegExp(
+						`\\{ "path": "${key.replace('.', '\\.')}", "format": "postcode" \\}`,
+						'g',
+					),
+				) || []
 			expect(formatted.length, key).toBe(2)
 		}
 	})

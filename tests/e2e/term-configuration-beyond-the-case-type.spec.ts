@@ -107,7 +107,8 @@ test.describe('A term is more than one number on one case type', () => {
 			at.setUTCDate(at.getUTCDate() + days)
 			return at.toISOString().slice(0, 10)
 		}
-		const requester = (key: string): string => `${RUN_PREFIX.toLowerCase()}-${key}@example.org`
+		const requester = (key: string): string =>
+			`${RUN_PREFIX.toLowerCase()}-${key}@example.org`
 		const seed = async (key: string, startDate: string) => {
 			const row = await seedCase(api, token, {
 				title: `${RUN_PREFIX} eerste reactie ${key}`,
@@ -121,7 +122,11 @@ test.describe('A term is more than one number on one case type', () => {
 			const res = await api.post(
 				`/index.php/apps/${REGISTER}/api/email/${cases[key]}/send`,
 				{
-					headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+					headers: {
+						requesttoken: token,
+						'OCS-APIRequest': 'true',
+						'Content-Type': 'application/json',
+					},
 					data: {
 						to: requester(key),
 						subject: `${RUN_PREFIX} reactie`,
@@ -133,7 +138,10 @@ test.describe('A term is more than one number on one case type', () => {
 			// mail-account-unavailable without one). A rig without one cannot
 			// send, and an unsent mail is no response: that is the rig, not
 			// the term.
-			test.skip(!res.ok(), `the case mail was not sent (${res.status()}: ${(await res.text()).slice(0, 160)}); this rig has no Nextcloud Mail account for case mail`)
+			test.skip(
+				!res.ok(),
+				`the case mail was not sent (${res.status()}: ${(await res.text()).slice(0, 160)}); this rig has no Nextcloud Mail account for case mail`,
+			)
 		}
 
 		// Started 20 days ago against a 5-day promise: due 15 days ago at
@@ -266,7 +274,9 @@ test.describe('A term is more than one number on one case type', () => {
 		// type with no active workflow template has no moves at all, so the
 		// type starts its cases in Ontvangen and its template draws the way in,
 		// out to the adviser and back.
-		await updateObject(api, token, 'caseType', clockType, { initialStatus: received })
+		await updateObject(api, token, 'caseType', clockType, {
+			initialStatus: received,
+		})
 		await createObject(api, token, 'workflowTemplate', {
 			title: `${RUN_PREFIX} Klok workflow ${suffix}`,
 			caseType: clockType,
@@ -274,9 +284,27 @@ test.describe('A term is more than one number on one case type', () => {
 			isDraft: false,
 			version: 1,
 			transitions: JSON.stringify([
-				{ id: 't1', label: 'In behandeling nemen', fromStatus: received, toStatus: running, guards: [] },
-				{ id: 't2', label: 'Naar adviseur', fromStatus: running, toStatus: outside, guards: [] },
-				{ id: 't3', label: 'Terug van adviseur', fromStatus: outside, toStatus: running, guards: [] },
+				{
+					id: 't1',
+					label: 'In behandeling nemen',
+					fromStatus: received,
+					toStatus: running,
+					guards: [],
+				},
+				{
+					id: 't2',
+					label: 'Naar adviseur',
+					fromStatus: running,
+					toStatus: outside,
+					guards: [],
+				},
+				{
+					id: 't3',
+					label: 'Terug van adviseur',
+					fromStatus: outside,
+					toStatus: running,
+					guards: [],
+				},
 			]),
 		})
 
@@ -302,11 +330,17 @@ test.describe('A term is more than one number on one case type', () => {
 			const moved = await api.patch(
 				`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.clock}`,
 				{
-					headers: { requesttoken: token, 'Content-Type': 'application/json' },
+					headers: {
+						requesttoken: token,
+						'Content-Type': 'application/json',
+					},
 					data: { status },
 				},
 			)
-			expect(moved.ok(), `move to ${status} -> ${moved.status()} ${await moved.text()}`).toBeTruthy()
+			expect(
+				moved.ok(),
+				`move to ${status} -> ${moved.status()} ${await moved.text()}`,
+			).toBeTruthy()
 		}
 
 		await moveTo(outside)

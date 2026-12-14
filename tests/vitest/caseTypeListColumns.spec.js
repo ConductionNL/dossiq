@@ -25,7 +25,13 @@ describe('the case type list', () => {
 		// Status is 138, not the board's 131: the board's Fira Sans fits
 		// 'Gepubliceerd' in 131 with nothing to spare and a wider body font cut
 		// it (6px in Inter); the name gives the 8px.
-		expect(width).toEqual({ title: '415px', category: '149px', processingDeadline: '158px', version: '115px', isDraft: '138px' })
+		expect(width).toEqual({
+			title: '415px',
+			category: '149px',
+			processingDeadline: '158px',
+			version: '115px',
+			isDraft: '138px',
+		})
 	})
 
 	it('names the page size in the footer', () => {

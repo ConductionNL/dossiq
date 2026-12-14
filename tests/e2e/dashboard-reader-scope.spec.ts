@@ -21,7 +21,12 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -83,7 +88,9 @@ function figure(page: Page, id: string): Locator {
 async function openDashboard(page: Page): Promise<void> {
 	await page.goto(DASHBOARD_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(figure(page, 'kpi-open-cases')).toHaveText(/\d/, { timeout: 30_000 })
+	await expect(figure(page, 'kpi-open-cases')).toHaveText(/\d/, {
+		timeout: 30_000,
+	})
 }
 
 test.describe('the Dashboard counts what its reader may read', () => {
@@ -94,17 +101,31 @@ test.describe('the Dashboard counts what its reader may read', () => {
 		await ensureUser(provisioning, '', HANDLER, PASSWORD)
 		await ensureUser(provisioning, '', CONTROLLER, CONTROLLER_PASSWORD)
 		// 102 (the group exists) is as good as 100 (created).
-		const group = await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
-			headers: { 'OCS-APIRequest': 'true' },
-			form: { groupid: CONTROLLERS },
-		})
-		const groupStatus = Number((await group.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
-		expect([100, 200, 102], `creating group ${CONTROLLERS}: OCS ${groupStatus}`).toContain(groupStatus)
-		const member = await provisioning.post(`/ocs/v2.php/cloud/users/${CONTROLLER}/groups?format=json`, {
-			headers: { 'OCS-APIRequest': 'true' },
-			form: { groupid: CONTROLLERS },
-		})
-		expect(member.ok(), `adding ${CONTROLLER} to ${CONTROLLERS}: ${member.status()}`).toBeTruthy()
+		const group = await provisioning.post(
+			'/ocs/v2.php/cloud/groups?format=json',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				form: { groupid: CONTROLLERS },
+			},
+		)
+		const groupStatus = Number(
+			(await group.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1,
+		)
+		expect(
+			[100, 200, 102],
+			`creating group ${CONTROLLERS}: OCS ${groupStatus}`,
+		).toContain(groupStatus)
+		const member = await provisioning.post(
+			`/ocs/v2.php/cloud/users/${CONTROLLER}/groups?format=json`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				form: { groupid: CONTROLLERS },
+			},
+		)
+		expect(
+			member.ok(),
+			`adding ${CONTROLLER} to ${CONTROLLERS}: ${member.status()}`,
+		).toBeTruthy()
 		await provisioning.dispose()
 
 		api = await playwright.request.newContext({ baseURL })
@@ -122,13 +143,23 @@ test.describe('the Dashboard counts what its reader may read', () => {
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 		// An open, late case on the instance that the handler may not read.
-		await seedCase(api, token, { title: ADMINS_CASE, caseType: caseTypeId, deadline: '2001-01-01' })
+		await seedCase(api, token, {
+			title: ADMINS_CASE,
+			caseType: caseTypeId,
+			deadline: '2001-01-01',
+		})
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
@@ -136,49 +167,100 @@ test.describe('the Dashboard counts what its reader may read', () => {
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001f-zero-values-in-kpi-cards
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-001g-no-average-when-nothing-closed-this-month
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-011b-no-completed-cases-this-month
-	test('a handler who reads no case sees zeros, and 1 open and 1 late once a late case is theirs', async ({ browser, baseURL }) => {
+	test('a handler who reads no case sees zeros, and 1 open and 1 late once a late case is theirs', async ({
+		browser,
+		baseURL,
+	}) => {
 		const statePath = storageStatePath(HANDLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath, viewport: { width: 1440, height: 1000 } })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+			viewport: { width: 1440, height: 1000 },
+		})
 		const page = await context.newPage()
 
 		// The administrator's open, late case is there, and the handler sees none of it.
 		await openDashboard(page)
-		for (const id of ['kpi-open-cases', 'kpi-overdue', 'kpi-completed', 'kpi-my-tasks']) {
+		for (const id of [
+			'kpi-open-cases',
+			'kpi-overdue',
+			'kpi-completed',
+			'kpi-my-tasks',
+		]) {
 			await expect(figure(page, id), `${id} reads 0`).toHaveText(/^\s*0\s*$/)
 		}
 		await expect(widget(page, 'kpi-open-cases')).toContainText('0 today')
 		// Completed this month: "0", and no average line without a number.
-		await expect(widget(page, 'kpi-completed')).not.toContainText(/days? on average/)
-		await expect(widget(page, 'kpi-completed')).toHaveText(/^\s*Completed this month\s*0\s*$/)
+		await expect(widget(page, 'kpi-completed')).not.toContainText(
+			/days? on average/,
+		)
+		await expect(widget(page, 'kpi-completed')).toHaveText(
+			/^\s*Completed this month\s*0\s*$/,
+		)
 		for (const id of ['cases-by-status', 'cases-by-type']) {
-			await expect(widget(page, id).locator('.cn-chart-widget__bar-row'), `${id} draws no bar`).toHaveCount(0)
+			await expect(
+				widget(page, id).locator('.cn-chart-widget__bar-row'),
+				`${id} draws no bar`,
+			).toHaveCount(0)
 		}
 		await expect(page.getByText(ADMINS_CASE)).toHaveCount(0)
-		await expect(page.getByText(/could not be (read|loaded)|kon niet worden/i)).toHaveCount(0)
+		await expect(
+			page.getByText(/could not be (read|loaded)|kon niet worden/i),
+		).toHaveCount(0)
 
 		// One open, late case becomes the handler's.
-		await seedCase(api, token, { title: JANS_CASE, caseType: caseTypeId, deadline: '2001-01-01', assignee: HANDLER })
+		await seedCase(api, token, {
+			title: JANS_CASE,
+			caseType: caseTypeId,
+			deadline: '2001-01-01',
+			assignee: HANDLER,
+		})
 
 		await openDashboard(page)
-		await expect(figure(page, 'kpi-open-cases')).toHaveText(/^\s*1\s*$/, { timeout: 30_000 })
+		await expect(figure(page, 'kpi-open-cases')).toHaveText(/^\s*1\s*$/, {
+			timeout: 30_000,
+		})
 		await expect(figure(page, 'kpi-overdue')).toHaveText(/^\s*1\s*$/)
 
 		// The same count OpenRegister's case list answers the handler.
-		const requestToken = await page.evaluate(() => (window as any).OC?.requestToken ?? '')
-		const listed = await page.request.get(CASE_LIST, { headers: { requesttoken: requestToken, 'OCS-APIRequest': 'true' } })
+		const requestToken = await page.evaluate(
+			() => (window as any).OC?.requestToken ?? '',
+		)
+		const listed = await page.request.get(CASE_LIST, {
+			headers: { requesttoken: requestToken, 'OCS-APIRequest': 'true' },
+		})
 		expect(listed.status(), await listed.text()).toBe(200)
 		const body = await listed.json()
-		const titles = (body.results ?? []).map((item: Record<string, unknown>) => item.title)
+		const titles = (body.results ?? []).map(
+			(item: Record<string, unknown>) => item.title,
+		)
 		expect(titles).toEqual([JANS_CASE])
 		await context.close()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-012c-no-completed-cases-for-sla
-	test('a controller with no case closed this month reads No data on SLA Compliance, never 0%', async ({ browser, baseURL }) => {
+	test('a controller with no case closed this month reads No data on SLA Compliance, never 0%', async ({
+		browser,
+		baseURL,
+	}) => {
 		const statePath = storageStatePath(CONTROLLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: CONTROLLER, password: CONTROLLER_PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath, viewport: { width: 1440, height: 1000 } })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: CONTROLLER,
+			password: CONTROLLER_PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+			viewport: { width: 1440, height: 1000 },
+		})
 		const page = await context.newPage()
 
 		await openDashboard(page)
@@ -193,18 +275,39 @@ test.describe('the Dashboard counts what its reader may read', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-008b-admin-sees-all-cases
-	test('the administrator\'s cards count cases on someone else\'s name too', async ({ page }) => {
+	test("the administrator's cards count cases on someone else's name too", async ({
+		page,
+	}) => {
 		// Counted as a difference: the instance may hold other runs' cases.
 		await openDashboard(page)
-		const openBefore = Number((await figure(page, 'kpi-open-cases').innerText()).trim())
-		const lateBefore = Number((await figure(page, 'kpi-overdue').innerText()).trim())
+		const openBefore = Number(
+			(await figure(page, 'kpi-open-cases').innerText()).trim(),
+		)
+		const lateBefore = Number(
+			(await figure(page, 'kpi-overdue').innerText()).trim(),
+		)
 
 		// Two open cases on the handler's name, one of them late; none is the administrator's.
-		await seedCase(api, token, { title: `${RUN_PREFIX} Voor Jan, te laat`, caseType: caseTypeId, deadline: '2001-01-01', assignee: HANDLER })
-		await seedCase(api, token, { title: `${RUN_PREFIX} Voor Jan, op tijd`, caseType: caseTypeId, deadline: '2099-12-31', assignee: HANDLER })
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Voor Jan, te laat`,
+			caseType: caseTypeId,
+			deadline: '2001-01-01',
+			assignee: HANDLER,
+		})
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Voor Jan, op tijd`,
+			caseType: caseTypeId,
+			deadline: '2099-12-31',
+			assignee: HANDLER,
+		})
 
 		await openDashboard(page)
-		await expect(figure(page, 'kpi-open-cases')).toHaveText(new RegExp(`^\\s*${openBefore + 2}\\s*$`), { timeout: 30_000 })
-		await expect(figure(page, 'kpi-overdue')).toHaveText(new RegExp(`^\\s*${lateBefore + 1}\\s*$`))
+		await expect(figure(page, 'kpi-open-cases')).toHaveText(
+			new RegExp(`^\\s*${openBefore + 2}\\s*$`),
+			{ timeout: 30_000 },
+		)
+		await expect(figure(page, 'kpi-overdue')).toHaveText(
+			new RegExp(`^\\s*${lateBefore + 1}\\s*$`),
+		)
 	})
 })

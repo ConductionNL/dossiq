@@ -86,7 +86,15 @@ const UNAVAILABLE_KEYS = ['kvk']
 const DORMANT_KEYS = ['brp']
 
 /** Declared without a settings section. */
-const UNLINKED_KEYS = ['brp', 'kvk', 'pdok', 'berichtenbox', 'templates', 'smartdocuments', 'xential']
+const UNLINKED_KEYS = [
+	'brp',
+	'kvk',
+	'pdok',
+	'berichtenbox',
+	'templates',
+	'smartdocuments',
+	'xential',
+]
 
 /** Integriq's objects endpoint for dossiq's connection rows. */
 const CONNECTIONS_API =
@@ -184,10 +192,17 @@ async function openIntegrations(page: any) {
  * @param page  The Playwright page, on the Integrations page.
  * @param byKey Dossiq's declared rows, keyed by connection key.
  */
-async function shownTitles(page: any, byKey: Record<string, any>): Promise<string[]> {
+async function shownTitles(
+	page: any,
+	byKey: Record<string, any>,
+): Promise<string[]> {
 	const texts: string[] = await page.locator('tbody tr').allInnerTexts()
 	const titles = Object.values(byKey).map((row: any) => String(row.title))
-	return texts.map((text) => titles.find((title) => titlePattern(title).test(text)) ?? `(not dossiq's) ${text.slice(0, 40)}`)
+	return texts.map(
+		(text) =>
+			titles.find((title) => titlePattern(title).test(text))
+			?? `(not dossiq's) ${text.slice(0, 40)}`,
+	)
 }
 
 /**
@@ -251,7 +266,9 @@ test.describe('Integrations', () => {
 
 	// @e2e admin-settings::the-page-lists-the-declared-connections
 	// @e2e admin-settings::the-menu-opens-the-page-on-dossiqs-own-rows
-	test('lists the declared connections in order, and only dossiq\'s', async ({ page }) => {
+	test("lists the declared connections in order, and only dossiq's", async ({
+		page,
+	}) => {
 		const byKey = await integrationsByKey(api)
 		expect(Object.keys(byKey).sort()).toEqual([...SEEDED_KEYS].sort())
 
@@ -260,13 +277,15 @@ test.describe('Integrations', () => {
 
 		await openIntegrations(page)
 		for (const key of SEEDED_KEYS) {
-			await expect(connectionRow(page, byKey[key].title)).toBeVisible({ timeout: 30_000 })
+			await expect(connectionRow(page, byKey[key].title)).toBeVisible({
+				timeout: 30_000,
+			})
 		}
 		// The page draws them in the declared order, and nothing else: another
 		// app's row (OpenRegister declares its own) would show up here.
 		expect(
 			await shownTitles(page, byKey),
-			'the page lists dossiq\'s declared connections, in declared order, and no other app\'s',
+			"the page lists dossiq's declared connections, in declared order, and no other app's",
 		).toEqual(SEEDED_KEYS.map((key) => String(byKey[key].title)))
 	})
 
@@ -348,10 +367,14 @@ test.describe('Integrations', () => {
 		// The message is cut short in the cell and carried whole in its title.
 		const kvk = connectionRow(page, byKey.kvk.title)
 		await expect(kvk).toBeVisible({ timeout: 30_000 })
-		await expect(kvk, 'KvK reads Not available').toContainText(STATUS_LABEL.unavailable)
+		await expect(kvk, 'KvK reads Not available').toContainText(
+			STATUS_LABEL.unavailable,
+		)
 		const kvkMessage = String(byKey.kvk.statusMessage || '')
 		expect(kvkMessage).toMatch(/ships no KvK client/i)
-		expect(kvkMessage, 'integriq holds the KvK source').toMatch(/Integriq holds the KvK source/i)
+		expect(kvkMessage, 'integriq holds the KvK source').toMatch(
+			/Integriq holds the KvK source/i,
+		)
 		expect(kvkMessage).not.toMatch(/not built/i)
 		await expect(
 			kvk.locator(`[title="${kvkMessage}"]`),
@@ -360,14 +383,24 @@ test.describe('Integrations', () => {
 		await expect(kvk.getByRole('link')).toHaveCount(0)
 
 		const brp = connectionRow(page, byKey.brp.title)
-		await expect(brp, 'BRP reads Not configured').toContainText(STATUS_LABEL.unconfigured)
+		await expect(brp, 'BRP reads Not configured').toContainText(
+			STATUS_LABEL.unconfigured,
+		)
 		const brpMessage = String(byKey.brp.statusMessage || '')
-		expect(brpMessage, 'it names the setting that wakes it').toMatch(/relationFields/)
-		expect(brpMessage, 'it reads family relations from integriq\'s BRP source').toMatch(/family relations/i)
+		expect(brpMessage, 'it names the setting that wakes it').toMatch(
+			/relationFields/,
+		)
+		expect(
+			brpMessage,
+			"it reads family relations from integriq's BRP source",
+		).toMatch(/family relations/i)
 		expect(brpMessage).not.toMatch(/integration\.brp\.mode/)
 		expect(brpMessage).not.toMatch(/not built/i)
 		await expect(brp.locator(`[title="${brpMessage}"]`)).toHaveCount(1)
-		await expect(brp.getByRole('link'), 'no section in dossiq writes that setting').toHaveCount(0)
+		await expect(
+			brp.getByRole('link'),
+			'no section in dossiq writes that setting',
+		).toHaveCount(0)
 	})
 
 	test('claims nothing it has not checked', async () => {
@@ -386,8 +419,14 @@ test.describe('Integrations', () => {
 				// evidence plus the reason. On an instance with integriq the
 				// shipped StUF endpoints (register.d/80-stuf-zkn-outbound.json)
 				// read Error: no integriq source on those endpoints yet.
-				expect(String(row.checkedAt || ''), `${key}: an Error says when it was checked`).not.toBe('')
-				expect(String(row.statusMessage || ''), `${key}: an Error says why`).not.toBe('')
+				expect(
+					String(row.checkedAt || ''),
+					`${key}: an Error says when it was checked`,
+				).not.toBe('')
+				expect(
+					String(row.statusMessage || ''),
+					`${key}: an Error says why`,
+				).not.toBe('')
 				continue
 			}
 			if (UNAVAILABLE_KEYS.includes(key)) {
@@ -413,7 +452,7 @@ test.describe('Integrations', () => {
 
 	// @e2e admin-settings::the-mailbox-card-reads-what-the-mail-accounts-read-found
 	// @e2e admin-settings::the-mail-accounts-read-reaches-the-row
-	test('shows what the mailbox section\'s Mail accounts read found on the mailbox row, with a fresh timestamp', async ({
+	test("shows what the mailbox section's Mail accounts read found on the mailbox row, with a fresh timestamp", async ({
 		page,
 	}) => {
 		const before = new Date()
@@ -424,18 +463,26 @@ test.describe('Integrations', () => {
 		// the mailbox row. The card sits on the System tab and mounts once it
 		// comes near the viewport.
 		const accountsRead = page.waitForResponse(
-			(response) => response.url().includes('/api/settings/email/mail-accounts')
+			(response) =>
+				response.url().includes('/api/settings/email/mail-accounts')
 				&& response.request().method() === 'GET',
 			{ timeout: 60_000 },
 		)
 		await page.goto('/index.php/settings/admin/dossiq#system')
 		await dismissSupportDialog(page)
-		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
-		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+		await page
+			.locator('[data-section="section-mailbox"]')
+			.scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({
+			timeout: 30_000,
+		})
 		const answered = await accountsRead
 		expect(answered.ok(), `mail-accounts -> ${answered.status()}`).toBeTruthy()
 		const read = await answered.json()
-		const holdsAccount = read.available === true && Array.isArray(read.accounts) && read.accounts.length > 0
+		const holdsAccount =
+			read.available === true
+			&& Array.isArray(read.accounts)
+			&& read.accounts.length > 0
 
 		// The next load of the Integrations page reads what that read found.
 		const byKey = await integrationsByKey(api)
@@ -443,7 +490,9 @@ test.describe('Integrations', () => {
 		expect(mailbox.status).toBe(holdsAccount ? 'configured' : 'unconfigured')
 		const message = String(mailbox.statusMessage || '')
 		expect(message, 'the message says which it found').toMatch(
-			holdsAccount ? /account\(s\) intake can read/ : /Mail app is not installed|No mail account/,
+			holdsAccount
+				? /account\(s\) intake can read/
+				: /Mail app is not installed|No mail account/,
 		)
 		expect(
 			new Date(mailbox.checkedAt).getTime(),
@@ -453,10 +502,15 @@ test.describe('Integrations', () => {
 		await openIntegrations(page)
 		const row = connectionRow(page, mailbox.title)
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await expect(row).toContainText(holdsAccount ? STATUS_LABEL.configured : STATUS_LABEL.unconfigured)
+		await expect(row).toContainText(
+			holdsAccount ? STATUS_LABEL.configured : STATUS_LABEL.unconfigured,
+		)
 		// A short message is drawn whole; a long one is cut and carried in a title.
 		await expect(
-			row.locator(`[title="${message}"]`).or(row.getByText(message, { exact: true })).first(),
+			row
+				.locator(`[title="${message}"]`)
+				.or(row.getByText(message, { exact: true }))
+				.first(),
 			'the row carries the message',
 		).toBeVisible()
 	})
@@ -490,7 +544,10 @@ test.describe('Integrations', () => {
 				headers: writeHeaders,
 				data: { identification_method: '' },
 			})
-			expect(cleared.ok(), `settings clear -> ${cleared.status()}`).toBeTruthy()
+			expect(
+				cleared.ok(),
+				`settings clear -> ${cleared.status()}`,
+			).toBeTruthy()
 			const byKey = await integrationsByKey(api)
 			await openIntegrations(page)
 			await expect(
@@ -499,7 +556,9 @@ test.describe('Integrations', () => {
 			).toContainText(STATUS_LABEL.unconfigured, { timeout: 30_000 })
 
 			// WHEN the admin fills the section's required field and saves.
-			await page.goto('/index.php/settings/admin/dossiq?tab=advanced#section-kcc')
+			await page.goto(
+				'/index.php/settings/admin/dossiq?tab=advanced#section-kcc',
+			)
 			await dismissSupportDialog(page)
 			const section = page.locator('#section-kcc')
 			await expect(section).toBeVisible({ timeout: 30_000 })
@@ -519,7 +578,8 @@ test.describe('Integrations', () => {
 			const answer = await saved
 			expect(answer.ok(), `the save answered ${answer.status()}`).toBe(true)
 			expect(
-				JSON.parse(answer.request().postData() || '{}').identification_method,
+				JSON.parse(answer.request().postData() || '{}')
+					.identification_method,
 				'the form sent the chosen method',
 			).toBe('digid')
 
@@ -531,7 +591,10 @@ test.describe('Integrations', () => {
 			).toContainText(STATUS_LABEL.configured, { timeout: 30_000 })
 			const kcc = (await integrationsByKey(api)).kcc
 			expect(kcc.status).toBe('configured')
-			expect(String(kcc.checkedAt || ''), 'a Configured row says when it was checked').not.toBe('')
+			expect(
+				String(kcc.checkedAt || ''),
+				'a Configured row says when it was checked',
+			).not.toBe('')
 		} finally {
 			await api.post(settingsApi, {
 				headers: writeHeaders,
@@ -852,7 +915,9 @@ test.describe('Integrations', () => {
 				name: titlePattern(byKey[key].title),
 			})
 			await expect(row).toBeVisible({ timeout: 30_000 })
-			await expect(row, `${key} reads Simulated`).toContainText(STATUS_LABEL.simulated)
+			await expect(row, `${key} reads Simulated`).toContainText(
+				STATUS_LABEL.simulated,
+			)
 			// The reader must be able to see it WITHOUT opening a settings
 			// page: the row itself carries the sentence.
 			await expect(row).toContainText(/mock/i)
@@ -877,14 +942,21 @@ test.describe('Integrations', () => {
 		// enabled apps from the provisioning API, the declared ones from the
 		// manifest's widget props. On an instance without integriq (a local
 		// rig that skipped it; CI installs it) the page's own gate answers.
-		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+		const manifest = JSON.parse(
+			readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+		)
 		const integrations = manifest.pages.find((p: any) => p.id === 'Integrations')
-		const widget = (integrations.widgets || []).find((w: any) => w.widgetKey === 'RequiredAppsSection')
+		const widget = (integrations.widgets || []).find(
+			(w: any) => w.widgetKey === 'RequiredAppsSection',
+		)
 		const declared: string[] = widget.props.dependencies.map((d: any) => d.id)
 
-		const res = await api.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json', {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+		const res = await api.get(
+			'/ocs/v1.php/cloud/apps?filter=enabled&format=json',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(res.ok(), `enabled apps -> ${res.status()}`).toBeTruthy()
 		const enabled: string[] = (await res.json()).ocs.data.apps
 		const missing = declared.filter((id) => !enabled.includes(id))
@@ -907,17 +979,25 @@ test.describe('Integrations', () => {
 		const section = page.getByTestId('required-apps-section')
 		await expect(section).toBeVisible({ timeout: 30_000 })
 		// Wait for the app checks to settle before counting rows.
-		await expect(section.locator('.cn-leaf-dependency-settings__loading')).toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			section.locator('.cn-leaf-dependency-settings__loading'),
+		).toHaveCount(0, { timeout: 30_000 })
 
 		for (const id of missing) {
-			await expect(section.getByTestId(`cn-leaf-dependency-${id}`)).toBeVisible()
+			await expect(
+				section.getByTestId(`cn-leaf-dependency-${id}`),
+			).toBeVisible()
 		}
 		for (const id of present) {
-			await expect(section.getByTestId(`cn-leaf-dependency-${id}`)).toHaveCount(0)
+			await expect(
+				section.getByTestId(`cn-leaf-dependency-${id}`),
+			).toHaveCount(0)
 		}
 		if (missing.length === 0) {
 			// Nothing missing reads as an explicit all-clear, never as an empty section.
-			await expect(section.getByTestId('cn-leaf-dependency-settings-resolved')).toBeVisible()
+			await expect(
+				section.getByTestId('cn-leaf-dependency-settings-resolved'),
+			).toBeVisible()
 		}
 	})
 })

@@ -14,7 +14,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/GenerateDocumentDialog.vue'), 'utf8')
+const source = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/GenerateDocumentDialog.vue'),
+	'utf8',
+)
 const style = source.slice(source.indexOf('<style'))
 
 /**
@@ -36,7 +39,9 @@ describe('the template fills card on board DqGenerateDocument', () => {
 		expect(card).toContain('flex-direction: column;')
 		expect(card).toContain('gap: 8px;')
 		expect(card).toContain('border-radius: var(--border-radius-large);')
-		expect(card).toContain('background: color-mix(in srgb, var(--color-background-hover) 60%, var(--color-main-background));')
+		expect(card).toContain(
+			'background: color-mix(in srgb, var(--color-background-hover) 60%, var(--color-main-background));',
+		)
 	})
 
 	it('sets the title bold and tight, with no margin of its own', () => {
@@ -50,20 +55,29 @@ describe('the template fills card on board DqGenerateDocument', () => {
 describe('the template facts sit tight under the title (r25b: 22.8px for 8)', () => {
 	it('takes away the padding core gives a dl, and sets the facts at the normal line height', () => {
 		expect(rule('.generate-document__fills-grid')).toContain('padding: 0;')
-		expect(rule('.generate-document__fills-grid dt,\n.generate-document__fills-grid dd')).toContain('line-height: normal;')
+		expect(
+			rule(
+				'.generate-document__fills-grid dt,\n.generate-document__fills-grid dd',
+			),
+		).toContain('line-height: normal;')
 	})
 })
 
 describe('the note under the template facts (DqGenerateDocument)', () => {
-	it('carries the board\'s document-with-a-check icon, not the info circle', () => {
+	it("carries the board's document-with-a-check icon, not the info circle", () => {
 		const template = source.slice(0, source.indexOf('<script'))
-		const note = template.slice(template.indexOf('<NcNoteCard type="info"'), template.indexOf('</NcNoteCard>'))
+		const note = template.slice(
+			template.indexOf('<NcNoteCard type="info"'),
+			template.indexOf('</NcNoteCard>'),
+		)
 		expect(note).toContain('<FileDocumentCheckOutline')
-		expect(source).toContain("import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentCheckOutline.vue'")
+		expect(source).toContain(
+			"import FileDocumentCheckOutline from 'vue-material-design-icons/FileDocumentCheckOutline.vue'",
+		)
 	})
 })
 
-describe('the generate dialog keeps the board\'s rhythm (r34: the note 4.1px high)', () => {
+describe("the generate dialog keeps the board's rhythm (r34: the note 4.1px high)", () => {
 	it('stands the templates, the fills card and the note 18px apart', () => {
 		expect(rule('.generate-document__form')).toContain('gap: 18px;')
 	})

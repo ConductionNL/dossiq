@@ -115,7 +115,9 @@ async function narrowToThisRun(page: Page): Promise<void> {
 	if (!(await sidebar.isVisible())) {
 		await page.getByTestId('cn-actions-bar-filter-button').click()
 	}
-	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
 	await sidebar.locator('#tab-button-search-tab').click()
 	// Each facet value is a checkbox labelled with the value and its count.
 	const facet = sidebar.getByRole('checkbox', {
@@ -460,7 +462,11 @@ test.describe('An archived case is read-only and says so', () => {
 		// there.
 		await openHeaderActionsMenu(page)
 		await expect(page.getByTestId('cn-action-add-party')).toBeVisible()
-		await expect(page.getByTestId('cn-section-case-archived').getByTestId('cn-banner-widget-lead')).toHaveCount(0)
+		await expect(
+			page
+				.getByTestId('cn-section-case-archived')
+				.getByTestId('cn-banner-widget-lead'),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#a-write-shows-the-reason

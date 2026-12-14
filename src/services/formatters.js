@@ -13,12 +13,23 @@
 // here. (`mapFormatters.js` is the separate registry for `type:"map"`
 // marker formatting.)
 
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { reactive } from 'vue'
 import { useObjectStore } from '../store/modules/object.js'
 import { useSubCaseStore } from '../store/modules/subCase.js'
 import { formatDuration, parseDuration } from '../utils/durationHelpers.js'
-import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldShownInCaseList, fieldTitle } from '../utils/fieldDescription.js'
+import {
+	fieldFill,
+	fieldInCaseList,
+	fieldKind,
+	fieldOrigin,
+	fieldShownInCaseList,
+	fieldTitle,
+} from '../utils/fieldDescription.js'
 import { portalName } from '../utils/portalName.js'
 import { subCaseCountBadge } from '../utils/subCaseHelpers.js'
 import { approvalMarkerLabel } from './approvalMarker.js'
@@ -27,8 +38,6 @@ import { caseAnswerText } from './caseAnswer.js'
 import { coveredForLabel } from './coveredFor.js'
 import { routingNoteLabel } from './routingNote.js'
 import { scanVerdictLabel } from './scanVerdict.js'
-
-
 
 // Batch-fetch guard for sub-case counts: collect the UUIDs requested during a
 // render frame and flush them in a single round-trip on the next microtask,
@@ -40,7 +49,6 @@ const pendingCountIds = new Set()
 // must not ask for the same case again.
 const inFlightCountIds = new Set()
 let countFlushScheduled = false
-
 
 /**
  * An ISO duration's parts, with a number of days that is a whole number of
@@ -87,7 +95,9 @@ function countsOnlyDays(parts) {
  * @return {{unit: string, count: number}|null} The unit and its count.
  */
 function singleUnit(parts) {
-	const used = ['years', 'months', 'weeks', 'days'].filter((unit) => parts[unit] > 0)
+	const used = ['years', 'months', 'weeks', 'days'].filter(
+		(unit) => parts[unit] > 0,
+	)
 	return used.length === 1 ? { unit: used[0], count: parts[used[0]] } : null
 }
 
@@ -115,7 +125,9 @@ function extensionWords(base, extension) {
 		return formatDuration(extension)
 	}
 	const moreUnit = singleUnit(more)
-	return sharesUnit(base, moreUnit) ? String(moreUnit.count) : formatDuration(toIsoDuration(more))
+	return sharesUnit(base, moreUnit)
+		? String(moreUnit.count)
+		: formatDuration(toIsoDuration(more))
 }
 
 /**
@@ -137,11 +149,13 @@ function sharesUnit(base, moreUnit) {
  * @return {string} The ISO duration.
  */
 function toIsoDuration(parts) {
-	return 'P'
+	return (
+		'P'
 		+ (parts.years ? `${parts.years}Y` : '')
 		+ (parts.months ? `${parts.months}M` : '')
 		+ (parts.weeks ? `${parts.weeks}W` : '')
 		+ (parts.days ? `${parts.days}D` : '')
+	)
 }
 /**
  * The deelzaak store, or null when no store can be had (no active pinia).
@@ -228,7 +242,8 @@ function lookupRelatedName(type, uuid) {
 	} catch {
 		return uuid
 	}
-	const label = collectionLabel(store.collections[type], uuid)
+	const label =
+		collectionLabel(store.collections[type], uuid)
 		|| (relatedLabels[type] && relatedLabels[type][uuid])
 	if (label) {
 		return label
@@ -281,7 +296,10 @@ function collectionLabel(collection, uuid) {
  * @return {boolean} True when it has the lookup and knows the type.
  */
 function canLookUp(store, type) {
-	return typeof store.fetchCollectionForOptions === 'function' && Boolean(store.objectTypeRegistry && store.objectTypeRegistry[type])
+	return (
+		typeof store.fetchCollectionForOptions === 'function'
+		&& Boolean(store.objectTypeRegistry && store.objectTypeRegistry[type])
+	)
 }
 
 /**
@@ -400,7 +418,8 @@ function objectStoreOrNull() {
  * @return {boolean} True when not looked up, not under way, and lookable.
  */
 function lookupDue(store, type) {
-	const known = Boolean(relatedFetchStarted[type]) || relatedLabels[type] !== undefined
+	const known =
+		Boolean(relatedFetchStarted[type]) || relatedLabels[type] !== undefined
 	return !known && canLookUp(store, type)
 }
 
@@ -459,7 +478,12 @@ function asCount(count) {
  * @return {string} The amount; an unreadable amount reads as zero.
  */
 function penaltyAmount(row) {
-	return new Intl.NumberFormat(getCanonicalLocale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(row?.penaltyEuros) || 0)
+	return new Intl.NumberFormat(getCanonicalLocale(), {
+		style: 'currency',
+		currency: 'EUR',
+		minimumFractionDigits: 0,
+		maximumFractionDigits: 0,
+	}).format(Number(row?.penaltyEuros) || 0)
 }
 
 /**
@@ -469,12 +493,19 @@ function penaltyAmount(row) {
  * @return {string}
  */
 function shortDay(value) {
-	const match = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
+	const match =
+		typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
 	if (!match) {
 		return ''
 	}
-	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
-	return new Intl.DateTimeFormat(getCanonicalLocale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(date)
+	const date = new Date(
+		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+	)
+	return new Intl.DateTimeFormat(getCanonicalLocale(), {
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC',
+	}).format(date)
 }
 
 /**
@@ -513,7 +544,12 @@ function outboundChannels() {
  * @return {Intl.DateTimeFormat} The format.
  */
 function outboundTimeFormat() {
-	return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+	return new Intl.DateTimeFormat(undefined, {
+		day: 'numeric',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+	})
 }
 
 /**
@@ -566,14 +602,19 @@ function sentTime(value, when) {
  * @return {string} The sentence.
  */
 function exceptionSentence(value) {
-	const names = (Array.isArray(value) ? value : []).map((name) => String(name ?? '').trim()).filter((name) => name !== '')
+	const names = (Array.isArray(value) ? value : [])
+		.map((name) => String(name ?? '').trim())
+		.filter((name) => name !== '')
 	if (names.length === 0) {
 		return ''
 	}
 	if (names.length === 1) {
 		return t('dossiq', 'Only {name}', { name: names[0] })
 	}
-	return t('dossiq', 'Only {names} and {last}', { names: names.slice(0, -1).join(', '), last: names[names.length - 1] })
+	return t('dossiq', 'Only {names} and {last}', {
+		names: names.slice(0, -1).join(', '),
+		last: names[names.length - 1],
+	})
 }
 
 export default {
@@ -590,7 +631,10 @@ export default {
 	 */
 	optionLabel: (value, row, property, options) => {
 		const code = value === null || value === undefined ? '' : String(value)
-		const label = options && options.labels && typeof options.labels[code] === 'string' ? options.labels[code] : ''
+		const label =
+			options && options.labels && typeof options.labels[code] === 'string'
+				? options.labels[code]
+				: ''
 		return label === '' ? code : t('dossiq', label)
 	},
 
@@ -618,7 +662,7 @@ export default {
 			return String(value)
 		}
 		const opts = options || {}
-		const phrase = num < 0 ? opts.negative : (num > 0 ? opts.positive : opts.zero)
+		const phrase = num < 0 ? opts.negative : num > 0 ? opts.positive : opts.zero
 		if (typeof phrase !== 'string' || phrase === '') {
 			return String(value)
 		}
@@ -667,7 +711,8 @@ export default {
 	 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
 	 */
 	year: (value) => {
-		const match = typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
+		const match =
+			typeof value === 'string' ? /^(\d{4})-\d{2}-\d{2}/.exec(value) : null
 		return match ? match[1] : ''
 	},
 
@@ -689,7 +734,9 @@ export default {
 			return t('dossiq', '{amount}, fixed', { amount })
 		}
 		const since = shortDay(row?.penaltySince)
-		return since === '' ? amount : t('dossiq', '{amount}, running since {date}', { amount, date: since })
+		return since === ''
+			? amount
+			: t('dossiq', '{amount}, running since {date}', { amount, date: since })
 	},
 
 	/**
@@ -707,8 +754,10 @@ export default {
 	containsLabel: (value, row, property, options) => {
 		const opts = options || {}
 		const list = Array.isArray(value) ? value : String(value ?? '').split(',')
-		const holds = list.some((entry) => String(entry).trim() === String(opts.token ?? ''))
-		return t('dossiq', holds ? (opts.yes || 'Yes') : (opts.no || 'No'))
+		const holds = list.some(
+			(entry) => String(entry).trim() === String(opts.token ?? ''),
+		)
+		return t('dossiq', holds ? opts.yes || 'Yes' : opts.no || 'No')
 	},
 
 	/**
@@ -795,7 +844,9 @@ export default {
 	 */
 	caseTypeCount: (value) => {
 		const count = knownCount(value)
-		return count === null ? '' : n('dossiq', '%n case type', '%n case types', count)
+		return count === null
+			? ''
+			: n('dossiq', '%n case type', '%n case types', count)
 	},
 
 	/**
@@ -806,7 +857,9 @@ export default {
 	 */
 	caseCount: (value) => {
 		const count = Number(value)
-		return Number.isInteger(count) && count >= 0 ? n('dossiq', '%n case', '%n cases', count) : ''
+		return Number.isInteger(count) && count >= 0
+			? n('dossiq', '%n case', '%n cases', count)
+			: ''
 	},
 
 	/**
@@ -860,8 +913,10 @@ export default {
 	 * @return {string} Yes or No.
 	 * @spec openspec/specs/case-types/spec.md
 	 */
-	fieldInCaseList: (value, row, property, options, context) => fieldInCaseList(row, context && context.object),
-	fieldShownInCaseList: (value, row, property, options, context) => fieldShownInCaseList(row, context && context.object),
+	fieldInCaseList: (value, row, property, options, context) =>
+		fieldInCaseList(row, context && context.object),
+	fieldShownInCaseList: (value, row, property, options, context) =>
+		fieldShownInCaseList(row, context && context.object),
 
 	/**
 	 * A schema's number of properties as a phrase ("9 properties"), empty
@@ -873,7 +928,9 @@ export default {
 	 */
 	propertyCount: (value) => {
 		const count = knownCount(value)
-		return count === null ? '' : n('dossiq', '%n property', '%n properties', count)
+		return count === null
+			? ''
+			: n('dossiq', '%n property', '%n properties', count)
 	},
 
 	/**
@@ -885,7 +942,10 @@ export default {
 	 */
 	objectViews: (value) => {
 		const labels = { map: t('dossiq', 'Map'), table: t('dossiq', 'Table') }
-		return (Array.isArray(value) ? value : []).map((view) => labels[view]).filter(Boolean).join(', ')
+		return (Array.isArray(value) ? value : [])
+			.map((view) => labels[view])
+			.filter(Boolean)
+			.join(', ')
 	},
 
 	/**
@@ -945,12 +1005,17 @@ export default {
 	 */
 	processingTime: (value, row) => {
 		const base = inWholeWeeks(value)
-		const time = base ? formatDuration(toIsoDuration(base)) : formatDuration(value)
+		const time = base
+			? formatDuration(toIsoDuration(base))
+			: formatDuration(value)
 		const extension = allowedExtension(row)
 		if (!time || !extension) {
 			return time
 		}
-		return t('dossiq', '{time}, +{extension}', { time, extension: extensionWords(base, extension) })
+		return t('dossiq', '{time}, +{extension}', {
+			time,
+			extension: extensionWords(base, extension),
+		})
 	},
 
 	/**
@@ -985,7 +1050,9 @@ export default {
 			return t('dossiq', 'Withdrawn')
 		}
 		const successor = row?.supersededBy
-		return successor !== undefined && successor !== null && successor !== '' ? t('dossiq', 'Replaced') : t('dossiq', 'Published')
+		return successor !== undefined && successor !== null && successor !== ''
+			? t('dossiq', 'Replaced')
+			: t('dossiq', 'Published')
 	},
 
 	/**
@@ -1122,7 +1189,11 @@ export default {
 		if (!Array.isArray(value)) {
 			return ''
 		}
-		const labels = { moments: outboundMoments(), channels: outboundChannels(), when: outboundTimeFormat() }
+		const labels = {
+			moments: outboundMoments(),
+			channels: outboundChannels(),
+			when: outboundTimeFormat(),
+		}
 		return value
 			.filter((entry) => entry && typeof entry === 'object')
 			.map((entry) => outboundLine(entry, labels))

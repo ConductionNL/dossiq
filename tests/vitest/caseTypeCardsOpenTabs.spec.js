@@ -16,8 +16,11 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('card buttons that open another tab', () => {
-	it.each(['src/menu-layout.simple.json', 'src/manifest.json'])('%s has no navigate to a hash on the same page', (file) => {
-		const source = fs.readFileSync(path.join(ROOT, file), 'utf8')
-		expect(source).not.toMatch(/"target":\s*"[^"]*@objectId#\w+"/)
-	})
+	it.each(['src/menu-layout.simple.json', 'src/manifest.json'])(
+		'%s has no navigate to a hash on the same page',
+		(file) => {
+			const source = fs.readFileSync(path.join(ROOT, file), 'utf8')
+			expect(source).not.toMatch(/"target":\s*"[^"]*@objectId#\w+"/)
+		},
+	)
 })

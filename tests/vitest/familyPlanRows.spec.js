@@ -18,7 +18,9 @@ describe('the family plan card', () => {
 })
 
 describe('the family plan pills', () => {
-	const goals = JSON.stringify(manifest).match(/"id":"family-plan-goals".*?"errorText"/)[0]
+	const goals = JSON.stringify(manifest).match(
+		/"id":"family-plan-goals".*?"errorText"/,
+	)[0]
 
 	it('names the state of a goal and of an intervention, late first', () => {
 		expect(goals).toContain('"groupPill"')

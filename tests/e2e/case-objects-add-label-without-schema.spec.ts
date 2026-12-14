@@ -22,21 +22,31 @@ const SCHEMA_REQUEST = /\/apps\/openregister\/api\/(v1\/)?schemas\/caseObject(\?
 
 test.describe('The Objects index keeps its own add label', () => {
 	// @e2e case-management::the-schema-cannot-be-read
-	test('the schema cannot be read: the add button still says Add case object', async ({ page }) => {
+	test('the schema cannot be read: the add button still says Add case object', async ({
+		page,
+	}) => {
 		let refused = 0
 		await page.route(SCHEMA_REQUEST, async (route) => {
 			refused++
-			await route.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"unavailable"}' })
+			await route.fulfill({
+				status: 503,
+				contentType: 'application/json',
+				body: '{"message":"unavailable"}',
+			})
 		})
 
 		await page.goto(OBJECTS_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const add = page.getByRole('button', { name: /^(Add case object|Zaakobject toevoegen)$/i })
+		const add = page.getByRole('button', {
+			name: /^(Add case object|Zaakobject toevoegen)$/i,
+		})
 		await expect(add.first()).toBeVisible(PAGE_LOAD)
 		// The request really went out and was really refused: without this the
 		// test would pass on a page that never asked for the schema at all.
 		expect(refused).toBeGreaterThan(0)
-		await expect(page.getByRole('button', { name: /^(Add Item|Item toevoegen)$/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(Add Item|Item toevoegen)$/i }),
+		).toHaveCount(0)
 	})
 })

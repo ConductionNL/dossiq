@@ -126,7 +126,9 @@ async function seedDeclaringType(
 	// with no active workflow template has no moves at all, and a case is born
 	// in its type's initial status. So the phase is where a case starts, and
 	// one active template names the phase and the way out of it.
-	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: phaseId })
+	await updateObject(api, token, 'caseType', caseTypeId, {
+		initialStatus: phaseId,
+	})
 	await createObject(api, token, 'workflowTemplate', {
 		title: `${RUN_PREFIX} Terms workflow ${suffix}`,
 		caseType: caseTypeId,
@@ -134,7 +136,13 @@ async function seedDeclaringType(
 		isDraft: false,
 		version: 1,
 		transitions: JSON.stringify([
-			{ id: 't1', label: 'Afhandelen', fromStatus: phaseId, toStatus: objectId(done), guards: [] },
+			{
+				id: 't1',
+				label: 'Afhandelen',
+				fromStatus: phaseId,
+				toStatus: objectId(done),
+				guards: [],
+			},
 		]),
 	})
 
@@ -166,7 +174,9 @@ async function readTerms(api: any, caseId: string) {
  */
 async function openTermsTab(page: Page, caseId: string) {
 	await navToRoute(page, `/cases/${caseId}`)
-	await (await openCaseSidebar(page))
+	await (
+		await openCaseSidebar(page)
+	)
 		.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
 		.click()
 	await expect(page.getByTestId('case-terms-tab')).toBeVisible(PAGE_LOAD)
@@ -190,7 +200,8 @@ function isoInDays(days: number): string {
 }
 
 /** The hint a clock the applicant never sees carries, in either locale. */
-const NOT_FOR_THE_APPLICANT = /Not shown to the applicant|Niet zichtbaar voor de aanvrager/
+const NOT_FOR_THE_APPLICANT =
+	/Not shown to the applicant|Niet zichtbaar voor de aanvrager/
 
 /**
  * Fill the ask form on the case page and send it; answer the server's response.
@@ -211,8 +222,12 @@ async function askFromTheCasePage(page: Page, caseId: string) {
 	await expect(form.getByTestId('aanvulling-vragen-item')).toHaveCount(2)
 	// A seeded case has no parties, so the recipient is typed; the term keeps
 	// the form's default.
-	await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
-	await form.getByTestId('aanvulling-vragen-rationale').fill(`${RUN_PREFIX} Aanvraag is onvolledig`)
+	await form
+		.getByTestId('aanvulling-vragen-recipient')
+		.fill('aanvrager@example.org')
+	await form
+		.getByTestId('aanvulling-vragen-rationale')
+		.fill(`${RUN_PREFIX} Aanvraag is onvolledig`)
 
 	const asked = page.waitForResponse(
 		(response) =>
@@ -263,7 +278,10 @@ test.describe('The four clocks on a case', () => {
 		await openTermsTab(page, caseId)
 
 		const rows = page.locator('[data-testid^="case-terms-row-"]')
-		await expect(rows, 'four clocks are four rows, not one collapsed field').toHaveCount(4)
+		await expect(
+			rows,
+			'four clocks are four rows, not one collapsed field',
+		).toHaveCount(4)
 		for (const kind of ['statutory', 'planned', 'internal', 'phase']) {
 			const row = page.getByTestId(`case-terms-row-${kind}`)
 			await expect(row, `the ${kind} clock is its own row`).toBeVisible()
@@ -271,15 +289,20 @@ test.describe('The four clocks on a case', () => {
 				row.locator('.case-terms-tab__kind'),
 				`the ${kind} row names its kind`,
 			).not.toHaveText('')
-			expect(await shownEndDate(page, kind), `the ${kind} row has an end date`).toMatch(
-				/^\d{4}-\d{2}-\d{2}$/,
-			)
+			expect(
+				await shownEndDate(page, kind),
+				`the ${kind} row has an end date`,
+			).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 		}
 
 		// The triage pair: a progress figure and a days-left count.
-		await expect(page.getByTestId('case-terms-progress-figure')).toHaveText(/^\s*\d+\s*%\s*$/)
+		await expect(page.getByTestId('case-terms-progress-figure')).toHaveText(
+			/^\s*\d+\s*%\s*$/,
+		)
 		await expect(
-			page.getByTestId('case-terms-row-statutory').locator('.case-terms-tab__sentence'),
+			page
+				.getByTestId('case-terms-row-statutory')
+				.locator('.case-terms-tab__sentence'),
 			'the statutory row counts the days left',
 		).toHaveText(/\d+/)
 		expect(errors, 'the Terms tab logs no dossiq error').toEqual([])
@@ -303,15 +326,27 @@ test.describe('The four clocks on a case', () => {
 		await updateObject(request, token, 'case', caseId, { status: phaseId })
 
 		await openTermsTab(page, caseId)
-		await expect(page.getByTestId('case-terms-row-phase'), 'entering the phase started its clock').toBeVisible()
+		await expect(
+			page.getByTestId('case-terms-row-phase'),
+			'entering the phase started its clock',
+		).toBeVisible()
 
 		const phaseEnd = await shownEndDate(page, 'phase')
 		const caseEnd = await shownEndDate(page, 'statutory')
 		// Fourteen WORKING days lie at least fourteen calendar days out, and
 		// never past the statutory end the phase runs inside.
-		expect(phaseEnd >= isoInDays(PHASE_DAYS), `the phase ends ${phaseEnd}, two weeks out or later`).toBe(true)
-		expect(phaseEnd < caseEnd, `the phase (${phaseEnd}) ends inside the case term (${caseEnd})`).toBe(true)
-		await expect(page.getByTestId('case-terms-row-phase')).toHaveAttribute('data-tone', /ontime|soon/)
+		expect(
+			phaseEnd >= isoInDays(PHASE_DAYS),
+			`the phase ends ${phaseEnd}, two weeks out or later`,
+		).toBe(true)
+		expect(
+			phaseEnd < caseEnd,
+			`the phase (${phaseEnd}) ends inside the case term (${caseEnd})`,
+		).toBe(true)
+		await expect(page.getByTestId('case-terms-row-phase')).toHaveAttribute(
+			'data-tone',
+			/ontime|soon/,
+		)
 	})
 
 	// @e2e termijn-binding::an-overrunning-phase-is-visible-before-the-case-is
@@ -351,7 +386,10 @@ test.describe('The four clocks on a case', () => {
 			'data-tone',
 			'ontime',
 		)
-		await expect(page.getByTestId('case-terms-attention'), 'the run-out phase asks for attention').toBeVisible()
+		await expect(
+			page.getByTestId('case-terms-attention'),
+			'the run-out phase asks for attention',
+		).toBeVisible()
 		expect(errors, 'the Terms tab logs no dossiq error').toEqual([])
 	})
 
@@ -407,14 +445,22 @@ test.describe('The four clocks on a case', () => {
 		await openTermsTab(page, caseId)
 		const internal = page.getByTestId('case-terms-row-internal')
 		const statutory = page.getByTestId('case-terms-row-statutory')
-		await expect(internal, 'the teamleider sees the internal target').toBeVisible()
-		await expect(statutory, 'and the statutory term runs beside it').toBeVisible()
-		await expect(internal, 'the page says the applicant never sees it').toContainText(
-			NOT_FOR_THE_APPLICANT,
-		)
+		await expect(
+			internal,
+			'the teamleider sees the internal target',
+		).toBeVisible()
+		await expect(
+			statutory,
+			'and the statutory term runs beside it',
+		).toBeVisible()
+		await expect(
+			internal,
+			'the page says the applicant never sees it',
+		).toContainText(NOT_FOR_THE_APPLICANT)
 		await expect(statutory).not.toContainText(NOT_FOR_THE_APPLICANT)
 		expect(
-			(await shownEndDate(page, 'internal')) < (await shownEndDate(page, 'statutory')),
+			(await shownEndDate(page, 'internal'))
+				< (await shownEndDate(page, 'statutory')),
 			'thirty days to steer on, inside the fifty-six of the law',
 		).toBe(true)
 
@@ -543,7 +589,12 @@ test.describe('The four clocks on a case', () => {
 			}),
 		)
 		// The letter leaves through Nextcloud's mailer from dossiq's sender.
-		const sender = await pinAppConfig(request, token, SENDER_KEY, 'zaken@gemeente.test')
+		const sender = await pinAppConfig(
+			request,
+			token,
+			SENDER_KEY,
+			'zaken@gemeente.test',
+		)
 
 		try {
 			await openTermsTab(page, caseId)
@@ -554,11 +605,15 @@ test.describe('The four clocks on a case', () => {
 			).toHaveCount(0)
 
 			const { form, answered } = await askFromTheCasePage(page, caseId)
-			expect(answered.ok(), `the ask went out, got ${answered.status()}`).toBe(true)
+			expect(answered.ok(), `the ask went out, got ${answered.status()}`).toBe(
+				true,
+			)
 			const body = await answered.json()
 			expect(body.sent, 'the request went out').toBe(true)
 			expect(body.suspended, 'and the term stopped in the same act').toBe(true)
-			await expect(form, 'a sent request closes the form').toBeHidden({ timeout: 20_000 })
+			await expect(form, 'a sent request closes the form').toBeHidden({
+				timeout: 20_000,
+			})
 
 			// One record carries what was asked, and points at the suspension.
 			const records = await requestsOn(request, token, caseId)
@@ -568,7 +623,10 @@ test.describe('The four clocks on a case', () => {
 				asking.missingItems.map((item: any) => item.item),
 				'the record carries what was asked',
 			).toEqual(['Bankafschrift', 'Bouwtekening'])
-			expect(String(asking.deadlineInstance), 'and points at the suspension').not.toBe('')
+			expect(
+				String(asking.deadlineInstance),
+				'and points at the suspension',
+			).not.toBe('')
 
 			// The case page shows the clock stopped.
 			await openTermsTab(page, caseId)
@@ -582,10 +640,16 @@ test.describe('The four clocks on a case', () => {
 				`${TERMS_BASE}/${caseId}/information-request/received`,
 				{
 					headers: { requesttoken: token },
-					data: { items: ['Bankafschrift', 'Bouwtekening'], complete: true },
+					data: {
+						items: ['Bankafschrift', 'Bouwtekening'],
+						complete: true,
+					},
 				},
 			)
-			expect(resumed.ok(), `the answer is taken, got ${resumed.status()}`).toBeTruthy()
+			expect(
+				resumed.ok(),
+				`the answer is taken, got ${resumed.status()}`,
+			).toBeTruthy()
 
 			await openTermsTab(page, caseId)
 			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
@@ -597,7 +661,9 @@ test.describe('The four clocks on a case', () => {
 			const after = await requestsOn(request, token, caseId)
 			expect(after.open, 'the request is closed').toBe(0)
 			expect(
-				after.requests[0].missingItems.every((item: any) => item.received === true),
+				after.requests[0].missingItems.every(
+					(item: any) => item.received === true,
+				),
 				'the record carries what was received',
 			).toBe(true)
 		} finally {
@@ -627,7 +693,10 @@ test.describe('The four clocks on a case', () => {
 			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
 
 			const { form, answered } = await askFromTheCasePage(page, caseId)
-			expect(answered.ok(), 'a letter that did not go out is not answered 2xx').toBe(false)
+			expect(
+				answered.ok(),
+				'a letter that did not go out is not answered 2xx',
+			).toBe(false)
 			expect(answered.status()).toBeGreaterThanOrEqual(400)
 			const body = await answered.json()
 			const sentence = String(body.message ?? body.error ?? '')
@@ -638,7 +707,10 @@ test.describe('The four clocks on a case', () => {
 			).toContainText(sentence)
 
 			// Nothing was recorded, and the clock did not stop.
-			expect((await requestsOn(request, token, caseId)).open, 'no request was recorded').toBe(0)
+			expect(
+				(await requestsOn(request, token, caseId)).open,
+				'no request was recorded',
+			).toBe(0)
 			await openTermsTab(page, caseId)
 			await expect(page.getByTestId('case-terms-row-statutory')).toBeVisible()
 			await expect(
@@ -710,7 +782,9 @@ test.describe('The four clocks on a case', () => {
 		await navToRoute(page, `/cases/${caseId}`)
 		// Terms is a tab of the case SIDEBAR (CaseTermsTab), which opens
 		// from the header's More menu.
-		await (await openCaseSidebar(page))
+		await (
+			await openCaseSidebar(page)
+		)
 			.getByRole('tab', { name: /^(Terms|Termijnen)$/i })
 			.click()
 		await expect(page.getByTestId('case-terms-tab')).toBeVisible(PAGE_LOAD)

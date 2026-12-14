@@ -28,7 +28,12 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -75,16 +80,28 @@ const seededTasks: string[] = []
 function layoutOf(context: APIRequestContext, headers: Record<string, string> = {}) {
 	return {
 		async read(): Promise<string[]> {
-			const res = await context.get(LAYOUT_API, { headers: { 'OCS-APIRequest': 'true' } })
-			expect(res.ok(), `read layout -> ${res.status()} ${await res.text()}`).toBe(true)
+			const res = await context.get(LAYOUT_API, {
+				headers: { 'OCS-APIRequest': 'true' },
+			})
+			expect(
+				res.ok(),
+				`read layout -> ${res.status()} ${await res.text()}`,
+			).toBe(true)
 			return (await res.json())?.ocs?.data?.layout ?? []
 		},
 		async write(layout: string[]): Promise<void> {
 			const res = await context.post(LAYOUT_API, {
-				headers: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json', ...headers },
+				headers: {
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+					...headers,
+				},
 				data: { layout },
 			})
-			expect(res.ok(), `write layout -> ${res.status()} ${await res.text()}`).toBe(true)
+			expect(
+				res.ok(),
+				`write layout -> ${res.status()} ${await res.text()}`,
+			).toBe(true)
 		},
 	}
 }
@@ -97,7 +114,9 @@ function layoutOf(context: APIRequestContext, headers: Record<string, string> = 
  * @return The panel.
  */
 function panel(page: Page, title: string): Locator {
-	return page.locator('.panel').filter({ has: page.locator('.panel--header', { hasText: title }) })
+	return page
+		.locator('.panel')
+		.filter({ has: page.locator('.panel--header', { hasText: title }) })
 }
 
 /**
@@ -111,7 +130,9 @@ async function openWidget(page: Page, title: string): Promise<Locator> {
 	await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 	const found = panel(page, title)
 	await expect(found).toBeVisible({ timeout: 60_000 })
-	await expect(found.getByTestId('cn-nc-dashboard-list')).toBeVisible({ timeout: 60_000 })
+	await expect(found.getByTestId('cn-nc-dashboard-list')).toBeVisible({
+		timeout: 60_000,
+	})
 	return found
 }
 
@@ -132,7 +153,7 @@ async function errorColour(page: Page): Promise<string> {
 	})
 }
 
-test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
+test.describe("dossiq's signal widgets on the Nextcloud Dashboard", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
@@ -148,7 +169,8 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		const caseType = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Signalen`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-signalen`,
-			description: 'Case type seeded by the Nextcloud Dashboard signal widgets e2e spec.',
+			description:
+				'Case type seeded by the Nextcloud Dashboard signal widgets e2e spec.',
 			isDraft: false,
 		})
 		const caseTypeId = objectId(caseType)
@@ -158,38 +180,61 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 		// The earliest deadline on the instance: the first row of Deadline signals.
-		const lateCase = await seedCase(api, token, { title: LATE_CASE, caseType: caseTypeId, deadline: '1999-12-31' })
+		const lateCase = await seedCase(api, token, {
+			title: LATE_CASE,
+			caseType: caseTypeId,
+			deadline: '1999-12-31',
+		})
 		lateCaseId = objectId(lateCase)
-		lateCaseIdentifier = String((lateCase as { identifier?: string }).identifier ?? '')
+		lateCaseIdentifier = String(
+			(lateCase as { identifier?: string }).identifier ?? '',
+		)
 
 		// The earliest due date on the instance: the first row of Task reminders.
-		seededTasks.push(await seedFlowTask(api, token, {
-			title: DUE_TASK,
-			objectUuid: lateCaseId,
-			assignee: 'admin',
-			dueAt: '2000-01-01T09:00:00Z',
-		}))
-		seededTasks.push(await seedFlowTask(api, token, {
-			title: UNDATED_TASK,
-			objectUuid: lateCaseId,
-			assignee: 'admin',
-		}))
+		seededTasks.push(
+			await seedFlowTask(api, token, {
+				title: DUE_TASK,
+				objectUuid: lateCaseId,
+				assignee: 'admin',
+				dueAt: '2000-01-01T09:00:00Z',
+			}),
+		)
+		seededTasks.push(
+			await seedFlowTask(api, token, {
+				title: UNDATED_TASK,
+				objectUuid: lateCaseId,
+				assignee: 'admin',
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
 		await layoutOf(api, { requesttoken: token }).write(previousLayout)
 		for (const uuid of seededTasks) {
-			await api.delete(`${FLOW_TASKS_BASE}/${uuid}`, { headers: { requesttoken: token, 'OCS-APIRequest': 'true' } })
+			await api.delete(`${FLOW_TASKS_BASE}/${uuid}`, {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			})
 		}
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-001d-click-on-alert-row-navigates-to-case-detail
-	test('a late case in Deadline signals says how late it is and opens that case in dossiq', async ({ page }) => {
-		await layoutOf(api, { requesttoken: token }).write([DEADLINES, ...previousLayout.filter((id) => id !== DEADLINES)])
+	test('a late case in Deadline signals says how late it is and opens that case in dossiq', async ({
+		page,
+	}) => {
+		await layoutOf(api, { requesttoken: token }).write([
+			DEADLINES,
+			...previousLayout.filter((id) => id !== DEADLINES),
+		])
 		const deadlines = await openWidget(page, 'Deadline signals')
 
 		const row = deadlines.getByRole('row').filter({ hasText: LATE_CASE })
@@ -198,38 +243,71 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		// Board DqNextcloudDashboard: "number · case type" under the title, and
 		// a late case's "N days overdue" in the error colour.
 		expect(lateCaseIdentifier, 'the seeded case has an identifier').not.toBe('')
-		await expect(row.getByTestId('cn-cell-secondary')).toHaveText(`#${lateCaseIdentifier} · ${RUN_PREFIX} Signalen`)
-		await expect(row.getByText(/\d+ days overdue/)).toHaveCSS('color', await errorColour(page))
+		await expect(row.getByTestId('cn-cell-secondary')).toHaveText(
+			`#${lateCaseIdentifier} · ${RUN_PREFIX} Signalen`,
+		)
+		await expect(row.getByText(/\d+ days overdue/)).toHaveCSS(
+			'color',
+			await errorColour(page),
+		)
 
 		await row.click()
-		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${lateCaseId}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(
+			new RegExp(`/apps/dossiq/cases/${lateCaseId}`),
+			{ timeout: 30_000 },
+		)
 		await dismissSupportDialog(page)
-		await expect(page.getByText(LATE_CASE).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/Page not found|Pagina niet gevonden/)).toHaveCount(0)
+		await expect(page.getByText(LATE_CASE).first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByText(/Page not found|Pagina niet gevonden/),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-002c-tasks-without-due-dates-excluded
-	test('Task reminders lists the reader\'s task with a due date and leaves out the one without', async ({ page }) => {
-		await layoutOf(api, { requesttoken: token }).write([REMINDERS, ...previousLayout.filter((id) => id !== REMINDERS)])
+	test("Task reminders lists the reader's task with a due date and leaves out the one without", async ({
+		page,
+	}) => {
+		await layoutOf(api, { requesttoken: token }).write([
+			REMINDERS,
+			...previousLayout.filter((id) => id !== REMINDERS),
+		])
 		const reminders = await openWidget(page, 'Task reminders')
 
 		const dated = reminders.getByRole('row').filter({ hasText: DUE_TASK })
 		await expect(dated).toHaveCount(1, { timeout: 30_000 })
 		await expect(dated).toContainText(/\d+ days overdue/)
 		// Board DqNextcloudDashboard: the task's case under its title, and late in red.
-		await expect(dated.getByTestId('cn-cell-secondary')).toContainText(`Case ${lateCaseIdentifier}`)
-		await expect(dated.getByText(/\d+ days overdue/)).toHaveCSS('color', await errorColour(page))
+		await expect(dated.getByTestId('cn-cell-secondary')).toContainText(
+			`Case ${lateCaseIdentifier}`,
+		)
+		await expect(dated.getByText(/\d+ days overdue/)).toHaveCSS(
+			'color',
+			await errorColour(page),
+		)
 
 		// Only meaningful while the list is not cut off at its limit.
 		const shown = await reminders.getByRole('row').count()
-		expect(shown, 'Task reminders is full, so a missing row would prove nothing').toBeLessThan(LIST_LIMIT)
-		await expect(reminders.getByRole('row').filter({ hasText: UNDATED_TASK })).toHaveCount(0)
-		await expect(reminders.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+		expect(
+			shown,
+			'Task reminders is full, so a missing row would prove nothing',
+		).toBeLessThan(LIST_LIMIT)
+		await expect(
+			reminders.getByRole('row').filter({ hasText: UNDATED_TASK }),
+		).toHaveCount(0)
+		await expect(
+			reminders.getByTestId('cn-nc-dashboard-list-error'),
+		).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-001c-no-deadline-alerts
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-002d-no-task-reminders
-	test('a colleague with nothing late or near reads each widget\'s quiet message, not an error', async ({ browser, baseURL, playwright }) => {
+	test("a colleague with nothing late or near reads each widget's quiet message, not an error", async ({
+		browser,
+		baseURL,
+		playwright,
+	}) => {
 		// The colleague's own layout, written as the colleague.
 		const colleagueApi = await playwright.request.newContext({
 			baseURL,
@@ -238,23 +316,44 @@ test.describe('dossiq\'s signal widgets on the Nextcloud Dashboard', () => {
 		// Basic auth sent up front: OCS answers 401 without a challenge, so
 		// Playwright's httpCredentials would never be offered.
 		const basic = `Basic ${Buffer.from(`${COLLEAGUE}:${PASSWORD}`).toString('base64')}`
-		await layoutOf(colleagueApi, { Authorization: basic }).write([DEADLINES, REMINDERS])
+		await layoutOf(colleagueApi, { Authorization: basic }).write([
+			DEADLINES,
+			REMINDERS,
+		])
 		await colleagueApi.dispose()
 
 		const statePath = storageStatePath(COLLEAGUE)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: COLLEAGUE, password: PASSWORD, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: COLLEAGUE,
+			password: PASSWORD,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const colleague = await context.newPage()
 
 		const deadlines = await openWidget(colleague, 'Deadline signals')
-		await expect(deadlines.getByTestId('cn-nc-dashboard-list')).toContainText('No deadline alerts', { timeout: 30_000 })
+		await expect(deadlines.getByTestId('cn-nc-dashboard-list')).toContainText(
+			'No deadline alerts',
+			{ timeout: 30_000 },
+		)
 		await expect(deadlines.getByText(LATE_CASE)).toHaveCount(0)
-		await expect(deadlines.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+		await expect(
+			deadlines.getByTestId('cn-nc-dashboard-list-error'),
+		).toHaveCount(0)
 
 		const reminders = panel(colleague, 'Task reminders')
-		await expect(reminders.getByTestId('cn-nc-dashboard-list')).toContainText('No task reminders', { timeout: 30_000 })
+		await expect(reminders.getByTestId('cn-nc-dashboard-list')).toContainText(
+			'No task reminders',
+			{ timeout: 30_000 },
+		)
 		await expect(reminders.getByText(DUE_TASK)).toHaveCount(0)
-		await expect(reminders.getByTestId('cn-nc-dashboard-list-error')).toHaveCount(0)
+		await expect(
+			reminders.getByTestId('cn-nc-dashboard-list-error'),
+		).toHaveCount(0)
 		await context.close()
 	})
 })

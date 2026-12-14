@@ -17,7 +17,11 @@
 		testid="interim-report-record"
 		:submitLabel="t('dossiq', 'Record report')"
 		:loading="loading"
-		:empty="executions.length === 0 ? t('dossiq', 'This case has no grant in execution to report on.') : ''"
+		:empty="
+			executions.length === 0
+				? t('dossiq', 'This case has no grant in execution to report on.')
+				: ''
+		"
 		:error="error"
 		:canSubmit="canRecord"
 		:saving="saving"
@@ -67,7 +71,13 @@ import { executionLabel, grantStep } from './grantChain.js'
 export default {
 	name: 'InterimReportRecordDialog',
 
-	components: { FileChartOutline, GrantStepDialog, NcSelect, NcTextArea, NcTextField },
+	components: {
+		FileChartOutline,
+		GrantStepDialog,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	mixins: [grantStep],
 
@@ -92,7 +102,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		executionOptions() {
-			return this.executions.map((execution) => ({ id: execution.id, label: executionLabel(execution) }))
+			return this.executions.map((execution) => ({
+				id: execution.id,
+				label: executionLabel(execution),
+			}))
 		},
 
 		/**
@@ -107,7 +120,11 @@ export default {
 			if (!this.executionId || this.number.trim() === '') {
 				return false
 			}
-			return this.periodStart === '' || this.periodEnd === '' || this.periodEnd >= this.periodStart
+			return (
+				this.periodStart === ''
+				|| this.periodEnd === ''
+				|| this.periodEnd >= this.periodStart
+			)
 		},
 	},
 

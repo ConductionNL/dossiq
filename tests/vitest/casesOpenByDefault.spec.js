@@ -17,13 +17,19 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 const cases = simple.pages.find((page) => page.id === 'Cases').config
 
 describe('the Cases list that counts open cases', () => {
 	it('says open cases', () => {
 		expect(cases.countText).toMatch(/open cases/)
-		expect(Object.values(cases.countTextByView || {}).every((text) => /open cases/.test(text))).toBe(true)
+		expect(
+			Object.values(cases.countTextByView || {}).every((text) =>
+				/open cases/.test(text),
+			),
+		).toBe(true)
 	})
 
 	it('opens on the open cases, as a filter the reader can remove', () => {

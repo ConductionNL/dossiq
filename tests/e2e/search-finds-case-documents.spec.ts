@@ -25,7 +25,11 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
-import { captureStorageState, STORAGE_STATE, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	STORAGE_STATE,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	adoptableCaseTypes,
 	createObject,
@@ -56,7 +60,13 @@ const PLAIN_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
  */
 const LIBRARY_RESOLVES_THROUGH_A_JOIN = (() => {
 	try {
-		return readFileSync(resolve(__dirname, '../../node_modules/@conduction/nextcloud-vue/dist/esm/composables/indexSources.js'), 'utf8').includes('relatedThrough')
+		return readFileSync(
+			resolve(
+				__dirname,
+				'../../node_modules/@conduction/nextcloud-vue/dist/esm/composables/indexSources.js',
+			),
+			'utf8',
+		).includes('relatedThrough')
 	} catch {
 		return false
 	}
@@ -75,18 +85,28 @@ test.describe('Search finds a document on a case', () => {
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		test.setTimeout(120_000)
-		api = await playwright.request.newContext({ baseURL, storageState: STORAGE_STATE })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		token = await getRequestToken(api)
 
 		const chosen = (await adoptableCaseTypes(api))[0]
-		expect(chosen, 'the instance must ship at least one published case type').toBeTruthy()
+		expect(
+			chosen,
+			'the instance must ship at least one published case type',
+		).toBeTruthy()
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Search finds its documents`,
 			caseType: objectId(chosen),
 			startDate: new Date().toISOString().slice(0, 10),
 		})
 		caseId = objectId(created)
-		caseIdentifier = String(created.identifier ?? (await showObject(api, 'case', caseId)).identifier ?? '')
+		caseIdentifier = String(
+			created.identifier
+				?? (await showObject(api, 'case', caseId)).identifier
+				?? '',
+		)
 
 		// Upload through the case's dossier, as the Documents card does. OpenRegister's own folder upload
 		// refuses every file while no files_antivirus scanner is configured (REQ-UMS-001), which a test
@@ -97,51 +117,91 @@ test.describe('Search finds a document on a case', () => {
 			vertrouwelijkheidaanduiding: 'openbaar',
 		})
 		typeId = objectId(type)
-		const put = await api.post(`/index.php/apps/dossiq/api/cases/${caseId}/dossier`, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			multipart: {
-				metadata: JSON.stringify({ informatieobjecttype: typeId }),
-				'files[]': { name: FILE_NAME, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% search fixture\n%%EOF\n') },
+		const put = await api.post(
+			`/index.php/apps/dossiq/api/cases/${caseId}/dossier`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				multipart: {
+					metadata: JSON.stringify({ informatieobjecttype: typeId }),
+					'files[]': {
+						name: FILE_NAME,
+						mimeType: 'application/pdf',
+						buffer: Buffer.from('%PDF-1.4\n% search fixture\n%%EOF\n'),
+					},
+				},
 			},
-		})
-		expect(put.ok(), `the upload must succeed, got ${put.status()} ${await put.text()}`).toBeTruthy()
+		)
+		expect(
+			put.ok(),
+			`the upload must succeed, got ${put.status()} ${await put.text()}`,
+		).toBeTruthy()
 
 		// Wait for OpenRegister's search to find the document record.
-		await expect.poll(async () => {
-			const res = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/informatieobject`, {
-				headers: { 'OCS-APIRequest': 'true' },
-				params: { _search: WORD },
-			})
-			const rows: any[] = res.ok() ? ((await res.json())?.results ?? []) : []
-			recordId = rows.length > 0 ? objectId(rows[0]) : ''
-			return recordId
-		}, { timeout: 30_000, message: 'the uploaded file must gain a document record' }).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(
+						`/index.php/apps/openregister/api/objects/${REGISTER}/informatieobject`,
+						{
+							headers: { 'OCS-APIRequest': 'true' },
+							params: { _search: WORD },
+						},
+					)
+					const rows: any[] = res.ok()
+						? ((await res.json())?.results ?? [])
+						: []
+					recordId = rows.length > 0 ? objectId(rows[0]) : ''
+					return recordId
+				},
+				{
+					timeout: 30_000,
+					message: 'the uploaded file must gain a document record',
+				},
+			)
+			.not.toBe('')
 	})
 
 	test.afterAll(async () => {
 		if (recordId !== '') {
-			const joins = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/zaakinformatieobject`, {
-				headers: { 'OCS-APIRequest': 'true' },
-				params: { informatieobject: recordId },
-			}).catch(() => null)
-			const rows: any[] = joins && joins.ok() ? ((await joins.json())?.results ?? []) : []
+			const joins = await api
+				.get(
+					`/index.php/apps/openregister/api/objects/${REGISTER}/zaakinformatieobject`,
+					{
+						headers: { 'OCS-APIRequest': 'true' },
+						params: { informatieobject: recordId },
+					},
+				)
+				.catch(() => null)
+			const rows: any[] =
+				joins && joins.ok() ? ((await joins.json())?.results ?? []) : []
 			for (const join of rows) {
-				await tryDeleteObject(api, token, 'zaakinformatieobject', objectId(join)).catch(() => undefined)
+				await tryDeleteObject(
+					api,
+					token,
+					'zaakinformatieobject',
+					objectId(join),
+				).catch(() => undefined)
 			}
 		}
 		if (recordId !== '') {
-			await tryDeleteObject(api, token, 'informatieobject', recordId).catch(() => undefined)
+			await tryDeleteObject(api, token, 'informatieobject', recordId).catch(
+				() => undefined,
+			)
 		}
 		if (caseId !== '') {
 			await purgeObject(api, token, 'case', caseId).catch(() => undefined)
 		}
 		if (typeId !== '') {
-			await tryDeleteObject(api, token, 'informatieobjecttype', typeId).catch(() => undefined)
+			await tryDeleteObject(api, token, 'informatieobjecttype', typeId).catch(
+				() => undefined,
+			)
 		}
 		await api.dispose()
 	})
 
-	test('finds the document by a word of its name and counts it under Documents', async ({ page }) => {
+	test('finds the document by a word of its name and counts it under Documents', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/dossiq/search?q=${encodeURIComponent(WORD)}`)
 		await dismissSupportDialog(page)
 		const row = page.getByRole('row', { name: new RegExp(WORD) })
@@ -152,7 +212,10 @@ test.describe('Search finds a document on a case', () => {
 	})
 
 	test('names the case under Linked', async ({ page }) => {
-		test.skip(!LIBRARY_RESOLVES_THROUGH_A_JOIN, 'The installed @conduction/nextcloud-vue has no search relatedThrough yet (nextcloud-vue#3340); the Linked cell needs it (dossiq#6606).')
+		test.skip(
+			!LIBRARY_RESOLVES_THROUGH_A_JOIN,
+			'The installed @conduction/nextcloud-vue has no search relatedThrough yet (nextcloud-vue#3340); the Linked cell needs it (dossiq#6606).',
+		)
 		await page.goto(`/apps/dossiq/search?q=${encodeURIComponent(WORD)}`)
 		await dismissSupportDialog(page)
 		const row = page.getByRole('row', { name: new RegExp(WORD) })
@@ -160,18 +223,35 @@ test.describe('Search finds a document on a case', () => {
 		// The subtitle names the case file and the Linked cell the case, by its identifier
 		// ("case file 2026-0110" / "dossier zaak 2026-0110", "Case 2026-0110" / "Zaak 2026-0110").
 		await expect(row).toContainText(caseIdentifier)
-		await expect(row.getByRole('cell').filter({ hasText: new RegExp(`(Case|Zaak) ${caseIdentifier}`) })).toHaveCount(1)
+		await expect(
+			row
+				.getByRole('cell')
+				.filter({ hasText: new RegExp(`(Case|Zaak) ${caseIdentifier}`) }),
+		).toHaveCount(1)
 	})
 
-	test('stays out of the results of a reader who may not see the case', async ({ browser, baseURL }) => {
+	test('stays out of the results of a reader who may not see the case', async ({
+		browser,
+		baseURL,
+	}) => {
 		const plainState = storageStatePath(PLAIN_USER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: PLAIN_USER, password: PLAIN_PASS, statePath: plainState })
-		const context = await browser.newContext({ baseURL, storageState: plainState })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: PLAIN_USER,
+			password: PLAIN_PASS,
+			statePath: plainState,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: plainState,
+		})
 		const page = await context.newPage()
 		await page.goto(`/apps/dossiq/search?q=${encodeURIComponent(WORD)}`)
 		await dismissSupportDialog(page)
 		await expect(page.locator('.cn-index-page')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('row', { name: new RegExp(WORD) })).toHaveCount(0)
+		await expect(page.getByRole('row', { name: new RegExp(WORD) })).toHaveCount(
+			0,
+		)
 		await context.close()
 	})
 })

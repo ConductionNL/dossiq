@@ -10,7 +10,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
+	'utf8',
+)
 
 /**
  * The body of a nested SCSS block by its `&__name`.
@@ -30,10 +33,14 @@ describe('the decide dialog letter as DqDecision draws it', () => {
 	})
 
 	it('sets the mark on a 32px success tile and the text on the normal line', () => {
-		expect(sfc).toContain('<span class="assessment-decision__letter-icon"><FileDocumentCheckOutline :size="18" /></span>')
+		expect(sfc).toContain(
+			'<span class="assessment-decision__letter-icon"><FileDocumentCheckOutline :size="18" /></span>',
+		)
 		expect(block('__letter-icon')).toContain('width: 32px')
 		expect(block('__letter-text')).toContain('line-height: normal')
-		expect(sfc.slice(sfc.indexOf('&__letter-text {'), sfc.indexOf('&__chips {'))).toContain('font-size: 15px')
+		expect(
+			sfc.slice(sfc.indexOf('&__letter-text {'), sfc.indexOf('&__chips {')),
+		).toContain('font-size: 15px')
 	})
 
 	it('draws a ground chip 4px 10px on the normal line', () => {

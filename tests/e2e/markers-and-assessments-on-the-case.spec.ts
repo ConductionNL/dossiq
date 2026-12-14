@@ -422,12 +422,17 @@ test.describe('A case says what needs looking at, and who said so', () => {
 		// requirement names: may see the case, may not see the assessment.
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', READER, READER_PASSWORD)
-		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: HANDLER_GROUP } })
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: HANDLER_GROUP },
+		})
 		const joined = await provisioning.post(
 			`/ocs/v2.php/cloud/users/${READER}/groups?format=json`,
 			{ form: { groupid: HANDLER_GROUP } },
 		)
-		expect(joined.ok(), `the reader joins ${HANDLER_GROUP}: ${await joined.text()}`).toBeTruthy()
+		expect(
+			joined.ok(),
+			`the reader joins ${HANDLER_GROUP}: ${await joined.text()}`,
+		).toBeTruthy()
 		await provisioning.dispose()
 
 		const api = await playwright.request.newContext({
@@ -437,7 +442,11 @@ test.describe('A case says what needs looking at, and who said so', () => {
 			// after a 401 challenge, and OpenRegister answers an anonymous read
 			// of a case with 404, so the probe went out anonymous and read as
 			// "the handler is refused the whole case".
-			httpCredentials: { username: READER, password: READER_PASSWORD, send: 'always' },
+			httpCredentials: {
+				username: READER,
+				password: READER_PASSWORD,
+				send: 'always',
+			},
 		})
 
 		const response = await api.get(
@@ -532,7 +541,9 @@ test.describe('A case says what needs looking at, and who said so', () => {
 
 		await openCase(page, 'marked')
 		await expect(
-			page.locator('[data-testid="cn-attention-flag-marker-advice-request-overdue"]'),
+			page.locator(
+				'[data-testid="cn-attention-flag-marker-advice-request-overdue"]',
+			),
 		).toBeVisible({
 			timeout: 30_000,
 		})

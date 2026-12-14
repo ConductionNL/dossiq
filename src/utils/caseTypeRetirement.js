@@ -30,9 +30,15 @@ import { restoreCaseType, retireCaseType } from '../services/starterApi.js'
  */
 export function refusalText(reason) {
 	const texts = {
-		is_draft: t('dossiq', 'A draft takes no cases yet, so there is nothing to withdraw.'),
+		is_draft: t(
+			'dossiq',
+			'A draft takes no cases yet, so there is nothing to withdraw.',
+		),
 		already_retired: t('dossiq', 'This case type is already withdrawn.'),
-		not_retired: t('dossiq', 'This case type is not withdrawn, so there is nothing to restore.'),
+		not_retired: t(
+			'dossiq',
+			'This case type is not withdrawn, so there is nothing to restore.',
+		),
 		not_found: t('dossiq', 'This case type no longer exists.'),
 	}
 	return texts[reason] ?? t('dossiq', 'This did not work. Try again.')
@@ -91,7 +97,15 @@ async function run(item, act, done) {
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  */
 export function withdrawCaseType({ item }) {
-	return run(item, retireCaseType, (title) => t('dossiq', '{title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }))
+	return run(item, retireCaseType, (title) =>
+		t(
+			'dossiq',
+			'{title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.',
+			{ title: title || t('dossiq', 'The case type') },
+			undefined,
+			{ escape: false },
+		),
+	)
 }
 
 /**
@@ -102,5 +116,13 @@ export function withdrawCaseType({ item }) {
  * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
  */
 export function restoreWithdrawnCaseType({ item }) {
-	return run(item, restoreCaseType, (title) => t('dossiq', '{title} is restored and appears under New case again.', { title: title || t('dossiq', 'The case type') }, undefined, { escape: false }))
+	return run(item, restoreCaseType, (title) =>
+		t(
+			'dossiq',
+			'{title} is restored and appears under New case again.',
+			{ title: title || t('dossiq', 'The case type') },
+			undefined,
+			{ escape: false },
+		),
+	)
 }

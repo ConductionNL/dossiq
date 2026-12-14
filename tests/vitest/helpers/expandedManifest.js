@@ -41,5 +41,7 @@ export function expandManifest(manifest) {
  * @spec openspec/changes/archive/2026-12-01-organisation-register-profile-adoption/tasks.md
  */
 export function expandedManifest() {
-	return expandManifest(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8')))
+	return expandManifest(
+		JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8')),
+	)
 }

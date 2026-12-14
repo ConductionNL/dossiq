@@ -45,11 +45,21 @@ const reachable = `${RUN_PREFIX.toLowerCase().replace(/[^a-z0-9]/g, '')}-party`
  * @param role The role type key.
  */
 async function link(uid: string, role: string): Promise<void> {
-	const res = await api.post(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/contacts`, {
-		headers: { requesttoken: token, ...OCS, 'Content-Type': 'application/json' },
-		data: { userId: uid, role },
-	})
-	expect(res.ok(), `link ${uid} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	const res = await api.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/contacts`,
+		{
+			headers: {
+				requesttoken: token,
+				...OCS,
+				'Content-Type': 'application/json',
+			},
+			data: { userId: uid, role },
+		},
+	)
+	expect(
+		res.ok(),
+		`link ${uid} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -73,29 +83,53 @@ test.describe('A file request lists the parties of the case', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 
-		const me = await api.get(`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN)}`, { headers: OCS })
+		const me = await api.get(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(ADMIN)}`,
+			{ headers: OCS },
+		)
 		adminEmail = String((await me.json())?.ocs?.data?.email ?? '')
 		await setEmail(ADMIN, '')
 
 		const created = await api.post('/ocs/v2.php/cloud/users', {
 			headers: { requesttoken: token, ...OCS },
-			form: { userid: reachable, password: `Pw-${RUN_PREFIX}-x9!`, displayName: 'Fenna Veldhuis', email: 'fenna.veldhuis@example.org' },
+			form: {
+				userid: reachable,
+				password: `Pw-${RUN_PREFIX}-x9!`,
+				displayName: 'Fenna Veldhuis',
+				email: 'fenna.veldhuis@example.org',
+			},
 		})
-		expect(created.ok(), `create user -> ${created.status()} ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`create user -> ${created.status()} ${await created.text()}`,
+		).toBeTruthy()
 
 		const caseType = (await adoptableCaseTypes(api))[0]
-		expect(caseType, 'the instance must ship at least one published case type').toBeTruthy()
-		caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} File request parties`,
-			caseType: objectId(caseType),
-			startDate: new Date().toISOString().slice(0, 10),
-		}))
+		expect(
+			caseType,
+			'the instance must ship at least one published case type',
+		).toBeTruthy()
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} File request parties`,
+				caseType: objectId(caseType),
+				startDate: new Date().toISOString().slice(0, 10),
+			}),
+		)
 
-		const listing = await (await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/contacts`, {
-			headers: { requesttoken: token, ...OCS },
-		})).json()
+		const listing = await (
+			await api.get(
+				`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/contacts`,
+				{
+					headers: { requesttoken: token, ...OCS },
+				},
+			)
+		).json()
 		const role = String(listing?.roles?.[0]?.key ?? '')
-		expect(role, 'the case schema must declare a role a person can hold').not.toBe('')
+		expect(
+			role,
+			'the case schema must declare a role a person can hold',
+		).not.toBe('')
 		await link(ADMIN, role)
 		await link(reachable, role)
 	})
@@ -104,7 +138,11 @@ test.describe('A file request lists the parties of the case', () => {
 		if (caseId !== '') {
 			await purgeObject(api, token, 'case', caseId).catch(() => undefined)
 		}
-		await api.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(reachable)}`, { headers: { requesttoken: token, ...OCS } }).catch(() => undefined)
+		await api
+			.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(reachable)}`, {
+				headers: { requesttoken: token, ...OCS },
+			})
+			.catch(() => undefined)
 		if (adminEmail !== '') {
 			await setEmail(ADMIN, adminEmail).catch(() => undefined)
 		}
@@ -112,26 +150,43 @@ test.describe('A file request lists the parties of the case', () => {
 	})
 
 	// @e2e people-on-the-case::req-poc-005b-a-person-with-no-address-is-shown-and-disabled
-	test('a person with no email address is listed, cannot be picked and says why; one with an address can be picked', async ({ page }) => {
+	test('a person with no email address is listed, cannot be picked and says why; one with an address can be picked', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await page.getByRole('tab', { name: 'Files' }).click()
-		await page.getByRole('button', { name: 'Request a file from a party' }).click()
+		await page
+			.getByRole('button', { name: 'Request a file from a party' })
+			.click()
 
-		const dialog = page.getByRole('dialog', { name: 'Request a file from a party' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Request a file from a party',
+		})
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 
 		const without = dialog.locator(`[data-party="user:${ADMIN}"]`)
-		await expect(without).toHaveAttribute('data-testid', 'file-request-party-unavailable', { timeout: 30_000 })
-		await expect(without.getByTestId('file-request-party-reason')).toHaveText('No email address, so this party cannot be asked')
+		await expect(without).toHaveAttribute(
+			'data-testid',
+			'file-request-party-unavailable',
+			{ timeout: 30_000 },
+		)
+		await expect(without.getByTestId('file-request-party-reason')).toHaveText(
+			'No email address, so this party cannot be asked',
+		)
 		await expect(without.locator('input[type="radio"]')).toBeDisabled()
 
 		const withAddress = dialog.locator(`[data-party="user:${reachable}"]`)
-		await expect(withAddress).toHaveAttribute('data-testid', 'file-request-party')
+		await expect(withAddress).toHaveAttribute(
+			'data-testid',
+			'file-request-party',
+		)
 		await expect(withAddress).toContainText('Fenna Veldhuis')
 		await expect(withAddress).toContainText('fenna.veldhuis@example.org')
 		await expect(withAddress.locator('input[type="radio"]')).toBeEnabled()
-		await expect(withAddress.getByTestId('file-request-party-reason')).toHaveCount(0)
+		await expect(
+			withAddress.getByTestId('file-request-party-reason'),
+		).toHaveCount(0)
 
 		// Only the reachable party can be the recipient: picking it enables Send.
 		await withAddress.getByText('Fenna Veldhuis').click()

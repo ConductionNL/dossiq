@@ -265,7 +265,12 @@ export function requesterPayload(result) {
  * @spec openspec/specs/roles-decisions/spec.md
  */
 export async function initiatorChoice(kind, row) {
-	const shapes = { person: personResult, company: companyResult, organisation: organisationResult, contact: contactResult }
+	const shapes = {
+		person: personResult,
+		company: companyResult,
+		organisation: organisationResult,
+		contact: contactResult,
+	}
 	const shape = shapes[kind]
 	if (!shape || !row) {
 		return {}

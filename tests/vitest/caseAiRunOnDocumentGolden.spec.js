@@ -8,7 +8,10 @@
 
 import axios from '@nextcloud/axios'
 import { describe, expect, it, vi } from 'vitest'
-import { AiFeatureRefusal, runFeatureOnDocument } from '../../src/services/caseAiFeatureGateway.js'
+import {
+	AiFeatureRefusal,
+	runFeatureOnDocument,
+} from '../../src/services/caseAiFeatureGateway.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
@@ -30,7 +33,10 @@ async function outcomeOf(request) {
 		return { answer: await runFeatureOnDocument(request) }
 	} catch (error) {
 		return {
-			thrown: error instanceof AiFeatureRefusal ? 'AiFeatureRefusal' : error.constructor.name,
+			thrown:
+				error instanceof AiFeatureRefusal
+					? 'AiFeatureRefusal'
+					: error.constructor.name,
 			message: error.message,
 			feature: error.feature,
 			reason: error.reason,
@@ -41,7 +47,10 @@ async function outcomeOf(request) {
 
 describe('runFeatureOnDocument', () => {
 	it('asks and answers as before', async () => {
-		const failing = (status, data) => Object.assign(new Error(`status ${status}`), { response: { status, data } })
+		const failing = (status, data) =>
+			Object.assign(new Error(`status ${status}`), {
+				response: { status, data },
+			})
 		const answers = [
 			{ data: { output: 'samenvatting', notices: [] } },
 			failing(400, { error: 'Bad', gate: 'hermiq.input' }),
@@ -53,7 +62,13 @@ describe('runFeatureOnDocument', () => {
 		]
 		const outcomes = []
 		for (const reference of [undefined, null, '', ' 12a ', 'abc']) {
-			outcomes.push(await outcomeOf({ feature: 'summary', documentReference: reference, instruction: 'x' }))
+			outcomes.push(
+				await outcomeOf({
+					feature: 'summary',
+					documentReference: reference,
+					instruction: 'x',
+				}),
+			)
 		}
 		for (const answer of answers) {
 			if (answer instanceof Error) {
@@ -61,10 +76,22 @@ describe('runFeatureOnDocument', () => {
 			} else {
 				axios.post.mockResolvedValueOnce(answer)
 			}
-			outcomes.push(await outcomeOf({ feature: 'summary', documentReference: ' 42 ', instruction: 'Vat samen' }))
+			outcomes.push(
+				await outcomeOf({
+					feature: 'summary',
+					documentReference: ' 42 ',
+					instruction: 'Vat samen',
+				}),
+			)
 		}
 		axios.post.mockResolvedValueOnce({ data: 'ok' })
-		outcomes.push(await outcomeOf({ feature: 'summary', documentReference: 7, instruction: undefined }))
+		outcomes.push(
+			await outcomeOf({
+				feature: 'summary',
+				documentReference: 7,
+				instruction: undefined,
+			}),
+		)
 		expect({ outcomes, asked: axios.post.mock.calls }).toMatchSnapshot()
 	})
 })

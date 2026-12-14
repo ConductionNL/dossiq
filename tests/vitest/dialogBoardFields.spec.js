@@ -27,18 +27,34 @@ function reasonOf(id) {
 
 describe('dialog reason fields', () => {
 	it('asks a one-line reason beside the days when suspending', () => {
-		expect(reasonOf('suspend')).toMatchObject({ widget: 'text', id: 'case-act-reason', testid: 'case-act-reason-input' })
+		expect(reasonOf('suspend')).toMatchObject({
+			widget: 'text',
+			id: 'case-act-reason',
+			testid: 'case-act-reason-input',
+		})
 		expect(actForm({ id: 'suspend' }).columns).toBe(2)
 	})
 
 	it('keeps a text area for an act without days', () => {
-		expect(reasonOf('abort')).toMatchObject({ widget: 'textarea', id: 'case-act-reason', testid: 'case-act-reason-input' })
+		expect(reasonOf('abort')).toMatchObject({
+			widget: 'textarea',
+			id: 'case-act-reason',
+			testid: 'case-act-reason-input',
+		})
 		expect(actForm({ id: 'abort' }).columns).toBe(1)
 	})
 
-	it('gives the Woo decision\'s reasons four lines', () => {
-		const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'), 'utf8')
-		const area = sfc.match(/<NcTextArea[^>]*id="assessment-decision-reasons"[^>]*\/>/)
+	it("gives the Woo decision's reasons four lines", () => {
+		const sfc = fs.readFileSync(
+			path.resolve(
+				__dirname,
+				'../../src/dialogs/AssessmentDecisionDialog.vue',
+			),
+			'utf8',
+		)
+		const area = sfc.match(
+			/<NcTextArea[^>]*id="assessment-decision-reasons"[^>]*\/>/,
+		)
 		expect(area).not.toBeNull()
 		expect(area[0]).toContain(':rows="4"')
 	})

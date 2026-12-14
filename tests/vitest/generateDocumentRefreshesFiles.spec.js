@@ -16,7 +16,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 const busEmit = vi.fn()
-vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => busEmit(...args), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (...args) => busEmit(...args),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 
 /**
  * A stub that renders its slots.
@@ -28,15 +32,27 @@ function stub(name) {
 	return defineComponent({
 		name,
 		render() {
-			return h('div', { class: name }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { class: name }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 }
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton'), NcDialog: stub('NcDialog'), NcNoteCard: stub('NcNoteCard') }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnChoiceCards: stub('CnChoiceCards'), CnDialog: stub('CnDialog'), CnStatusBadge: stub('CnStatusBadge') }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: stub('NcButton'),
+	NcDialog: stub('NcDialog'),
+	NcNoteCard: stub('NcNoteCard'),
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnChoiceCards: stub('CnChoiceCards'),
+	CnDialog: stub('CnDialog'),
+	CnStatusBadge: stub('CnStatusBadge'),
+}))
 
-const { default: GenerateDocumentDialog } = await import('../../src/dialogs/GenerateDocumentDialog.vue')
+const { default: GenerateDocumentDialog } =
+	await import('../../src/dialogs/GenerateDocumentDialog.vue')
 
 /**
  * Mount the dialog over one case with one template chosen.
@@ -44,9 +60,22 @@ const { default: GenerateDocumentDialog } = await import('../../src/dialogs/Gene
  * @return {Promise<object>} The wrapper.
  */
 async function mountDialog() {
-	axios.get.mockImplementation((url) => Promise.resolve({
-		data: String(url).includes('/api/templates') ? { results: [{ id: 'brief', title: 'Brief', category: 'document', fills: [] }] } : { id: 'case-1', title: 'Fietspad' },
-	}))
+	axios.get.mockImplementation((url) =>
+		Promise.resolve({
+			data: String(url).includes('/api/templates')
+				? {
+						results: [
+							{
+								id: 'brief',
+								title: 'Brief',
+								category: 'document',
+								fills: [],
+							},
+						],
+					}
+				: { id: 'case-1', title: 'Fietspad' },
+		}),
+	)
 	const wrapper = mount(GenerateDocumentDialog, {
 		props: { open: true, caseId: 'case-1' },
 		global: { mocks: { $route: { params: { id: 'case-1' } } } },
@@ -74,6 +103,9 @@ describe('GenerateDocumentDialog refreshes the page', () => {
 		axios.post.mockRejectedValue(new Error('no'))
 		const wrapper = await mountDialog()
 		await wrapper.vm.onGenerate()
-		expect(busEmit).not.toHaveBeenCalledWith('cn:page:refresh', expect.anything())
+		expect(busEmit).not.toHaveBeenCalledWith(
+			'cn:page:refresh',
+			expect.anything(),
+		)
 	})
 })

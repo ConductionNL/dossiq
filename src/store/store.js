@@ -12,7 +12,11 @@ const OBJECT_TYPES = [
 	// inspection-checklists-onto-task 4.1: the one checklist template
 	// schema, read by the inspection panel. Registered by slug; the panel's
 	// read threw "not registered" before this.
-	{ type: 'inspectionChecklistTemplate', key: null, fallback: 'inspectionChecklistTemplate' },
+	{
+		type: 'inspectionChecklistTemplate',
+		key: null,
+		fallback: 'inspectionChecklistTemplate',
+	},
 	{ type: 'case', key: 'case_schema', fallback: null },
 	{ type: 'status', key: 'status_schema', fallback: null },
 	{ type: 'role', key: 'role_schema', fallback: null },
@@ -38,10 +42,18 @@ const OBJECT_TYPES = [
 	// exactly what REQ-STE-12 forbids.
 	{ type: 'resultType', key: 'result_type_schema', fallback: 'resultType' },
 	{ type: 'roleType', key: 'role_type_schema', fallback: null },
-	{ type: 'propertyDefinition', key: 'property_definition_schema', fallback: null },
+	{
+		type: 'propertyDefinition',
+		key: 'property_definition_schema',
+		fallback: null,
+	},
 	{ type: 'documentType', key: 'document_type_schema', fallback: null },
 	// A case type rule names its message by template id; the rule rows read the names through this type.
-	{ type: 'emailTemplate', key: 'email_template_schema', fallback: 'emailTemplate' },
+	{
+		type: 'emailTemplate',
+		key: 'email_template_schema',
+		fallback: 'emailTemplate',
+	},
 	{ type: 'decisionType', key: 'decision_type_schema', fallback: null },
 	{ type: 'mapLayer', key: 'map_layer_schema', fallback: null },
 	{ type: 'objection', key: 'objection_schema', fallback: null },

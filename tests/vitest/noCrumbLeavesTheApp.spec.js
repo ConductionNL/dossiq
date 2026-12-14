@@ -14,7 +14,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const files = ['src/manifest.json', 'src/menu-layout.simple.json', ...fs.readdirSync(path.join(ROOT, 'src/manifest.d')).filter((name) => name.endsWith('.json')).map((name) => `src/manifest.d/${name}`)]
+const files = [
+	'src/manifest.json',
+	'src/menu-layout.simple.json',
+	...fs
+		.readdirSync(path.join(ROOT, 'src/manifest.d'))
+		.filter((name) => name.endsWith('.json'))
+		.map((name) => `src/manifest.d/${name}`),
+]
 
 /**
  * Every breadcrumb in a JSON tree.
@@ -40,7 +47,13 @@ function crumbsIn(node, found = []) {
 
 describe('breadcrumbs', () => {
 	it.each(files)('%s has no crumb that opens the Nextcloud admin page', (file) => {
-		const crumbs = crumbsIn(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
-		expect(crumbs.filter((crumb) => String(crumb?.href ?? '').includes('/settings/admin/'))).toEqual([])
+		const crumbs = crumbsIn(
+			JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')),
+		)
+		expect(
+			crumbs.filter((crumb) =>
+				String(crumb?.href ?? '').includes('/settings/admin/'),
+			),
+		).toEqual([])
 	})
 })

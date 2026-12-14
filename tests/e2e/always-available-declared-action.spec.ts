@@ -42,12 +42,17 @@ let caseId = ''
  *
  * @return The actions, keyed.
  */
-async function objectActions(): Promise<Record<string, { available: boolean, reason?: string }>> {
-	const res = await api.get(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/actions`, {
-		headers: { requesttoken: token },
-	})
+async function objectActions(): Promise<
+	Record<string, { available: boolean; reason?: string }>
+> {
+	const res = await api.get(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/actions`,
+		{
+			headers: { requesttoken: token },
+		},
+	)
 	expect(res.ok(), `actions -> ${res.status()}`).toBeTruthy()
-	const keyed: Record<string, { available: boolean, reason?: string }> = {}
+	const keyed: Record<string, { available: boolean; reason?: string }> = {}
 	for (const action of (await res.json()).actions ?? []) {
 		keyed[action.key] = action
 	}
@@ -73,7 +78,8 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	const caseType = await createObject(api, token, 'caseType', {
 		title: `${RUN_PREFIX} Declared always-available act`,
 		identifier: `${RUN_PREFIX.toLowerCase()}-declared-always`,
-		description: 'Throwaway caseType whose always-available act runs a declared action.',
+		description:
+			'Throwaway caseType whose always-available act runs a declared action.',
 		isDraft: false,
 		alwaysAvailableActs: [
 			{ id: 'pauze', action: 'hold', label: 'Pauzeren' },
@@ -103,15 +109,23 @@ test.describe('An always-available act that names a declared action', () => {
 	// object-actions-declared-and-run, so no dossiq scenario describes it.
 	//
 	// @e2e openspec/specs/process-step-configuration/spec.md
-	test('runs through OpenRegister with the inputs its schema names', async ({ page }) => {
+	test('runs through OpenRegister with the inputs its schema names', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		const before = await objectActions()
-		expect(before.hold?.available, 'OpenRegister offers hold on a fresh case').toBe(true)
+		expect(
+			before.hold?.available,
+			'OpenRegister offers hold on a fresh case',
+		).toBe(true)
 		expect(before['release-hold']?.available).toBe(false)
 
-		const posted: Array<{ url: string, body: unknown }> = []
+		const posted: Array<{ url: string; body: unknown }> = []
 		page.on('request', (request) => {
-			if (request.method() === 'POST' && request.url().includes(`/case/${caseId}/actions/`)) {
+			if (
+				request.method() === 'POST'
+				&& request.url().includes(`/case/${caseId}/actions/`)
+			) {
 				posted.push({ url: request.url(), body: request.postDataJSON() })
 			}
 		})
@@ -119,9 +133,16 @@ test.describe('An always-available act that names a declared action', () => {
 		await openLifecycleMenu(page)
 		const list = page.getByTestId('case-acts-list')
 		const pauze = list.locator('input[value="always:pauze"]')
-		await expect(pauze, 'the declared act is offered and enabled').toBeEnabled({ timeout: 20_000 })
-		await expect(list.locator('input[value="always:notitie"]'), 'the plain act stays beside it').toHaveCount(1)
-		await list.locator('label', { has: page.locator('input[value="always:pauze"]') }).click()
+		await expect(pauze, 'the declared act is offered and enabled').toBeEnabled({
+			timeout: 20_000,
+		})
+		await expect(
+			list.locator('input[value="always:notitie"]'),
+			'the plain act stays beside it',
+		).toHaveCount(1)
+		await list
+			.locator('label', { has: page.locator('input[value="always:pauze"]') })
+			.click()
 
 		// hold's inputs schema names reason and until, so the menu asks both.
 		const dialog = page.getByTestId('case-acts-dialog')
@@ -132,9 +153,15 @@ test.describe('An always-available act that names a declared action', () => {
 		await expect.poll(() => posted.length, { timeout: 20_000 }).toBe(1)
 		expect(posted[0].url).toContain(`/apps/openregister/`)
 		expect(posted[0].url).toMatch(/\/actions\/hold$/)
-		expect(posted[0].body).toEqual({ inputs: { reason: 'Wacht op stukken', until: '2026-12-20' } })
+		expect(posted[0].body).toEqual({
+			inputs: { reason: 'Wacht op stukken', until: '2026-12-20' },
+		})
 
-		await expect.poll(async () => (await objectActions())['release-hold']?.available, { timeout: 20_000 }).toBe(true)
+		await expect
+			.poll(async () => (await objectActions())['release-hold']?.available, {
+				timeout: 20_000,
+			})
+			.toBe(true)
 		expect(errors, 'no dossiq errors while running the act').toEqual([])
 	})
 })

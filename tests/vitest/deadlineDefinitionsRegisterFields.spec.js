@@ -14,12 +14,20 @@ import { describe, expect, it } from 'vitest'
 
 describe('the AWB definitions read the register fields', () => {
 	it('shows legalBasis, standardDurationWeeks in weeks and the caseType slug', async () => {
-		const { default: tab } = await import('../../src/views/settings/tabs/DeadlineDefinitionsTab.vue')
-		const def = { caseType: 'omgevingsvergunning-kleinbouw', legalBasis: 'Ow 16.64 lid 1', standardDurationDays: 56, standardDurationWeeks: 8 }
+		const { default: tab } =
+			await import('../../src/views/settings/tabs/DeadlineDefinitionsTab.vue')
+		const def = {
+			caseType: 'omgevingsvergunning-kleinbouw',
+			legalBasis: 'Ow 16.64 lid 1',
+			standardDurationDays: 56,
+			standardDurationWeeks: 8,
+		}
 		expect(tab.methods.basisOf(def)).toBe('Ow 16.64 lid 1')
 		expect(tab.methods.caseTypeOf(def)).toBe('omgevingsvergunning-kleinbouw')
 		expect(tab.methods.formatDuur(def)).toMatch(/^8 (weeks|weken)$/)
-		expect(tab.methods.formatDuur({ standardDurationDays: 10 })).toMatch(/^10 (days|dagen)$/)
+		expect(tab.methods.formatDuur({ standardDurationDays: 10 })).toMatch(
+			/^10 (days|dagen)$/,
+		)
 		expect(tab.methods.formatDuur({})).toBe('—')
 	}, 60000)
 })

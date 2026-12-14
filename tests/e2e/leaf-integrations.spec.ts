@@ -64,8 +64,13 @@ async function storedSchemas(api: APIRequestContext): Promise<Record<string, any
 	// The schema list is the whole instance's: a sibling app that offers its
 	// own schema in the Mail sidebar (decidiq's `decision`) is not dossiq's
 	// declaration, so only the schemas the dossiq register carries are kept.
-	const registers = await api.get('/index.php/apps/openregister/api/registers?_limit=1000')
-	expect(registers.ok(), `the registers must be readable; got ${registers.status()}`).toBeTruthy()
+	const registers = await api.get(
+		'/index.php/apps/openregister/api/registers?_limit=1000',
+	)
+	expect(
+		registers.ok(),
+		`the registers must be readable; got ${registers.status()}`,
+	).toBeTruthy()
 	const registerRows = ((await registers.json())?.results ?? []) as any[]
 	const own = registerRows.find((row) => row?.slug === REGISTER)
 	expect(own, `the ${REGISTER} register must exist`).toBeTruthy()
@@ -131,9 +136,7 @@ test.describe('The leaf declarations, as Open Register stored them', () => {
 	})
 
 	// @e2e openspec/specs/leaf-integrations/spec.md#scenario-case-button-appears-in-the-mail-sidebar
-	test('only the case is offered as a create target', async ({
-		request,
-	}) => {
+	test('only the case is offered as a create target', async ({ request }) => {
 		const schemas = await storedSchemas(request)
 
 		// The sidebar draws a create button for a schema in ITS list, and it

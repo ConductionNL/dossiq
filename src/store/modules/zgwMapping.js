@@ -19,11 +19,15 @@ export const useZgwMappingStore = defineStore('zgwMapping', {
 		async fetchMappings() {
 			return guarded(this, {
 				work: async () => {
-					const data = await jsonAnswer(await jsonRequest(MAPPINGS, { method: 'GET' }), 'Failed to fetch ZGW mappings')
+					const data = await jsonAnswer(
+						await jsonRequest(MAPPINGS, { method: 'GET' }),
+						'Failed to fetch ZGW mappings',
+					)
 					this.mappings = data.mappings || {}
 					return this.mappings
 				},
-				failed: (error) => console.error('Error fetching ZGW mappings:', error),
+				failed: (error) =>
+					console.error('Error fetching ZGW mappings:', error),
 			})
 		},
 
@@ -35,8 +39,14 @@ export const useZgwMappingStore = defineStore('zgwMapping', {
 		async saveMapping(resourceKey, config) {
 			return guarded(this, {
 				work: async () => {
-					const response = await jsonRequest(`${MAPPINGS}/${resourceKey}`, { method: 'PUT', body: config })
-					const data = await jsonAnswer(response, 'Failed to save ZGW mapping')
+					const response = await jsonRequest(
+						`${MAPPINGS}/${resourceKey}`,
+						{ method: 'PUT', body: config },
+					)
+					const data = await jsonAnswer(
+						response,
+						'Failed to save ZGW mapping',
+					)
 					this.mappings[resourceKey] = data.mapping
 					return data.mapping
 				},
@@ -51,12 +61,19 @@ export const useZgwMappingStore = defineStore('zgwMapping', {
 		async resetMapping(resourceKey) {
 			return guarded(this, {
 				work: async () => {
-					const response = await jsonRequest(`${MAPPINGS}/${resourceKey}/reset`, { method: 'POST' })
-					const data = await jsonAnswer(response, 'Failed to reset ZGW mapping')
+					const response = await jsonRequest(
+						`${MAPPINGS}/${resourceKey}/reset`,
+						{ method: 'POST' },
+					)
+					const data = await jsonAnswer(
+						response,
+						'Failed to reset ZGW mapping',
+					)
 					this.mappings[resourceKey] = data.mapping
 					return data.mapping
 				},
-				failed: (error) => console.error('Error resetting ZGW mapping:', error),
+				failed: (error) =>
+					console.error('Error resetting ZGW mapping:', error),
 			})
 		},
 	},

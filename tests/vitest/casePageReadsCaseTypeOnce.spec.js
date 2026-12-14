@@ -44,11 +44,19 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: {},
 }))
 vi.mock('axios-retry', () => {
-	const retry = Object.assign(() => {}, { exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false })
-	return { default: retry, exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false }
+	const retry = Object.assign(() => {}, {
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	})
+	return {
+		default: retry,
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	}
 })
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
+	generateUrl: (url, params) =>
+		url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
 	generateOcsUrl: (url) => url,
 	generateRemoteUrl: (url) => url,
 	imagePath: (app, file) => file,
@@ -56,8 +64,15 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const register = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'), 'utf8'))
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const register = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'),
+		'utf8',
+	),
+)
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const pageConfig = manifest.pages.find((page) => page.id === 'CaseDetail').config
 
 const SCHEMA = { ...register.components.schemas.case, id: 5, slug: 'case' }
@@ -69,16 +84,20 @@ const CASE = {
 	assignee: 'admin',
 	isDraft: false,
 }
-const CASE_TYPE = { id: 'type-1', title: 'Woo request', '@self': { id: 'type-1', register: 'dossiq', schema: 'caseType' } }
+const CASE_TYPE = {
+	id: 'type-1',
+	title: 'Woo request',
+	'@self': { id: 'type-1', register: 'dossiq', schema: 'caseType' },
+}
 const CASE_TYPE_READ = /\/objects\/dossiq\/caseType\/type-1(\?|$)/
 
-globalThis.ResizeObserver = globalThis.ResizeObserver || class {
-
-	observe() {}
-	unobserve() {}
-	disconnect() {}
-
-}
+globalThis.ResizeObserver =
+	globalThis.ResizeObserver
+	|| class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
 
 /** Every read the page made, as its url. */
 let reads = []
@@ -99,7 +118,10 @@ async function fakeFetch(url) {
 	} else if (/\/objects\/dossiq\/case\/case-1(\?|$)/.test(url)) {
 		body = CASE
 	}
-	return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+	return new Response(JSON.stringify(body), {
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+	})
 }
 
 describe('the case page on open', () => {
@@ -110,7 +132,11 @@ describe('the case page on open', () => {
 			axios[verb].mockReset()
 			axios[verb].mockImplementation(async (url) => {
 				reads.push(String(url))
-				return { data: CASE_TYPE_READ.test(String(url)) ? CASE_TYPE : { results: [] } }
+				return {
+					data: CASE_TYPE_READ.test(String(url))
+						? CASE_TYPE
+						: { results: [] },
+				}
 			})
 		}
 	})

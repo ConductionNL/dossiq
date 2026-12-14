@@ -10,11 +10,16 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/DeadlineDefinitionsTab.vue'), 'utf8')
+const tab = readFileSync(
+	resolve(__dirname, '../../src/views/settings/tabs/DeadlineDefinitionsTab.vue'),
+	'utf8',
+)
 
 describe('the AWB term definitions state', () => {
 	it('is the status badge, success when active and neutral otherwise', () => {
-		expect(tab).toContain(`:class="isActive(def) ? 'cn-status-badge--success' : 'cn-status-badge--default'"`)
+		expect(tab).toContain(
+			`:class="isActive(def) ? 'cn-status-badge--success' : 'cn-status-badge--default'"`,
+		)
 		expect(tab).not.toContain('deadline-definitions-tab__badge')
 	})
 })

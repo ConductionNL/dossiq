@@ -13,11 +13,42 @@ import { describe, expect, it } from 'vitest'
 import { valuesFrom } from '../../src/services/notificationPreferenceProps.js'
 
 const ENTRIES = [
-	{ schema: 'case', notification: 'assigned', source: 'user-override', enabled: true, channels: ['mail'] },
-	{ schema: 'case', notification: 'closed', source: 'group-default', enabled: false, availableChannels: ['mail', 'push'] },
-	{ schema: 'task', notification: 'due', source: 'app-default', enabled: true, availableChannels: ['mail', 'push'], optInChannels: ['push'] },
-	{ schema: 'task', notification: 'late', source: 'group-default', enabled: true, availableChannels: ['push'], forced: { value: false, by: 'admin', reason: 'policy' } },
-	{ schema: 'task', notification: 'gone', forced: { value: true }, refused: { reason: 'not allowed' } },
+	{
+		schema: 'case',
+		notification: 'assigned',
+		source: 'user-override',
+		enabled: true,
+		channels: ['mail'],
+	},
+	{
+		schema: 'case',
+		notification: 'closed',
+		source: 'group-default',
+		enabled: false,
+		availableChannels: ['mail', 'push'],
+	},
+	{
+		schema: 'task',
+		notification: 'due',
+		source: 'app-default',
+		enabled: true,
+		availableChannels: ['mail', 'push'],
+		optInChannels: ['push'],
+	},
+	{
+		schema: 'task',
+		notification: 'late',
+		source: 'group-default',
+		enabled: true,
+		availableChannels: ['push'],
+		forced: { value: false, by: 'admin', reason: 'policy' },
+	},
+	{
+		schema: 'task',
+		notification: 'gone',
+		forced: { value: true },
+		refused: { reason: 'not allowed' },
+	},
 	{ notification: 'bare', forced: null, refused: null },
 	{ schema: 'x', notification: 'r', refused: {} },
 ]
@@ -33,7 +64,9 @@ describe('valuesFrom golden', () => {
 				'case-assigned': { notification: true },
 			},
 			forcedValues: {
-				'task-late': { notification: { value: false, by: 'admin', reason: 'policy' } },
+				'task-late': {
+					notification: { value: false, by: 'admin', reason: 'policy' },
+				},
 				'task-gone': { notification: { value: true, by: '', reason: '' } },
 			},
 			refusals: {
@@ -69,14 +102,24 @@ describe('valuesFrom golden', () => {
 				},
 			},
 			refusals: {
-				'task-gone': { mail: { reason: 'not allowed' }, push: { reason: 'not allowed' } },
+				'task-gone': {
+					mail: { reason: 'not allowed' },
+					push: { reason: 'not allowed' },
+				},
 				'x-r': { mail: { reason: '' }, push: { reason: '' } },
 			},
 		})
-		expect(out.forcedValues['task-late'].mail).not.toBe(out.forcedValues['task-late'].push)
+		expect(out.forcedValues['task-late'].mail).not.toBe(
+			out.forcedValues['task-late'].push,
+		)
 	})
 
 	it('answers empty values for no entries', () => {
-		expect(valuesFrom()).toEqual({ groupValues: {}, personalValues: {}, forcedValues: {}, refusals: {} })
+		expect(valuesFrom()).toEqual({
+			groupValues: {},
+			personalValues: {},
+			forcedValues: {},
+			refusals: {},
+		})
 	})
 })

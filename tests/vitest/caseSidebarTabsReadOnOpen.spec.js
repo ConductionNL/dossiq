@@ -41,11 +41,19 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: {},
 }))
 vi.mock('axios-retry', () => {
-	const retry = Object.assign(() => {}, { exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false })
-	return { default: retry, exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false }
+	const retry = Object.assign(() => {}, {
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	})
+	return {
+		default: retry,
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	}
 })
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
+	generateUrl: (url, params) =>
+		url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
 	generateOcsUrl: (url) => url,
 	generateRemoteUrl: (url) => url,
 	imagePath: (app, file) => file,
@@ -53,18 +61,22 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const sidebar = manifest.pages.find((page) => page.id === 'CaseDetail').config.sidebar
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const sidebar = manifest.pages.find((page) => page.id === 'CaseDetail').config
+	.sidebar
 /** What only the Sharing and Access tabs read. */
-const TAB_ONLY = /\/(shares|caseShare|caseFederatedShare|access-links|permissions|grants)(\/|\?|$)/
+const TAB_ONLY =
+	/\/(shares|caseShare|caseFederatedShare|access-links|permissions|grants)(\/|\?|$)/
 
-globalThis.ResizeObserver = globalThis.ResizeObserver || class {
-
-	observe() {}
-	unobserve() {}
-	disconnect() {}
-
-}
+globalThis.ResizeObserver =
+	globalThis.ResizeObserver
+	|| class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
 
 /** Every read the sidebar made, as its url. */
 let reads = []
@@ -77,7 +89,10 @@ let reads = []
  */
 async function fakeFetch(url) {
 	reads.push(String(url))
-	return new Response(JSON.stringify({ results: [] }), { status: 200, headers: { 'content-type': 'application/json' } })
+	return new Response(JSON.stringify({ results: [] }), {
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+	})
 }
 
 /**
@@ -108,7 +123,13 @@ describe('the case sidebar', () => {
 	it('reads nothing of the Sharing and Access tabs until one is opened', async () => {
 		setActivePinia(createPinia())
 		const wrapper = mount(CnObjectSidebar, {
-			props: { objectType: 'case', objectId: 'case-1', register: 'dossiq', schema: 'case', tabs: sidebar.tabs },
+			props: {
+				objectType: 'case',
+				objectId: 'case-1',
+				register: 'dossiq',
+				schema: 'case',
+				tabs: sidebar.tabs,
+			},
 			global: { plugins: [createPinia()], provide: { cnRegistry: registry } },
 			attachTo: document.body,
 		})
@@ -119,7 +140,10 @@ describe('the case sidebar', () => {
 
 		wrapper.vm.activeTab = 'sharing'
 		await settle()
-		expect(reads.filter((url) => TAB_ONLY.test(url)).length, 'the Sharing tab reads once opened').toBeGreaterThan(0)
+		expect(
+			reads.filter((url) => TAB_ONLY.test(url)).length,
+			'the Sharing tab reads once opened',
+		).toBeGreaterThan(0)
 		wrapper.unmount()
 	}, 60000)
 })

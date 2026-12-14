@@ -72,7 +72,11 @@ export const RETIRED_ROUTES = [
 	// tab. The hash opens that tab (CnTabsWidget reads the tab id from it).
 	{
 		path: '/cases/:id/deelzaken',
-		redirect: (to) => ({ name: 'CaseDetail', params: { id: to.params.id }, hash: '#case-related-panel' }),
+		redirect: (to) => ({
+			name: 'CaseDetail',
+			params: { id: to.params.id },
+			hash: '#case-related-panel',
+		}),
 	},
 	{
 		path: '/cases/:parentId/deelzaken/:id',
@@ -91,7 +95,11 @@ export const RETIRED_ROUTES = [
 	},
 	// Re-integration trajectories are cases of their case type (Ruben, 23
 	// October 2026). An old link to one trajectory opens the case it moved to.
-	...movedRecordRoutes('/settings/re-integratietrajecten', 'default:re-integration-pathways', 'reIntegratieTraject'),
+	...movedRecordRoutes(
+		'/settings/re-integratietrajecten',
+		'default:re-integration-pathways',
+		'reIntegratieTraject',
+	),
 	// Pages renamed to say what they do (dq-abstract L7).
 	{
 		path: '/woo-reports',
@@ -102,9 +110,10 @@ export const RETIRED_ROUTES = [
 	// catalogue itself opens its main card, the object types.
 	{
 		path: '/settings/catalogue',
-		redirect: (to) => (to.query?.category
-			? { name: 'CaseTypes', query: to.query }
-			: { name: 'ObjectTypes', query: to.query ?? {} }),
+		redirect: (to) =>
+			to.query?.category
+				? { name: 'CaseTypes', query: to.query }
+				: { name: 'ObjectTypes', query: to.query ?? {} },
 	},
 ]
 
@@ -128,7 +137,10 @@ export function movedRecordRoutes(path, savedView, sourceSchema) {
 			path: `${path}/:id`,
 			component: { render: () => null },
 			beforeEnter: async (to) => {
-				const caseId = await caseIdByReference(String(to.params.id || ''), sourceSchema)
+				const caseId = await caseIdByReference(
+					String(to.params.id || ''),
+					sourceSchema,
+				)
 				return caseId ? { name: 'CaseDetail', params: { id: caseId } } : view
 			},
 		},
@@ -197,7 +209,9 @@ export function followManifestPages(router, manifest, landed, options, lib) {
 		return null
 	}
 	const syncNow = () => sync(router, manifest(), options)
-	const ready = Promise.resolve(landed).catch(() => null).then(syncNow)
+	const ready = Promise.resolve(landed)
+		.catch(() => null)
+		.then(syncNow)
 	if (typeof lib.holdUnmatchedNavigation === 'function') {
 		lib.holdUnmatchedNavigation(router, ready)
 	}

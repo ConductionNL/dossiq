@@ -29,10 +29,12 @@ import {
 import { clickHeaderAction, PAGE_LOAD } from './helpers/nav.ts'
 
 /** The one entry's label, in either locale. */
-const ONE_ENTRY = /^(Reopen or restore from the archive|Heropenen of terughalen uit het archief)$/
+const ONE_ENTRY =
+	/^(Reopen or restore from the archive|Heropenen of terughalen uit het archief)$/
 
 /** The labels the two separate entries had, in either locale. */
-const OLD_ENTRIES = /^(Reopen|Heropenen|Restore from the archive|Terughalen uit het archief)$/
+const OLD_ENTRIES =
+	/^(Reopen|Heropenen|Restore from the archive|Terughalen uit het archief)$/
 
 let api: APIRequestContext
 let token = ''
@@ -67,7 +69,9 @@ async function openLifecycleMenu(page: Page, caseId: string): Promise<Locator> {
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
 	const list = page.getByTestId('case-acts-list')
 	await expect(list).toBeVisible({ timeout: 25_000 })
-	await expect(list.locator('.cn-choice-cards__row').first()).toBeVisible({ timeout: 25_000 })
+	await expect(list.locator('.cn-choice-cards__row').first()).toBeVisible({
+		timeout: 25_000,
+	})
 	return list
 }
 
@@ -100,13 +104,22 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 			reason: 'Afgerond voor de e2e',
 			resultTypeId: '',
 		})
-		expect(finished.ok(), `finish -> ${finished.status()} ${await finished.text()}`).toBeTruthy()
+		expect(
+			finished.ok(),
+			`finish -> ${finished.status()} ${await finished.text()}`,
+		).toBeTruthy()
 	}
-	const archived = await act(cases.archived, 'archive', { reason: 'Naar het e-depot' })
+	const archived = await act(cases.archived, 'archive', {
+		reason: 'Naar het e-depot',
+	})
 	if (archived.status() === 403) {
-		archivedRefused = 'this handler is not in the case type\'s archive role, so no case could be archived'
+		archivedRefused =
+			"this handler is not in the case type's archive role, so no case could be archived"
 	} else {
-		expect(archived.ok(), `archive -> ${archived.status()} ${await archived.text()}`).toBeTruthy()
+		expect(
+			archived.ok(),
+			`archive -> ${archived.status()} ${await archived.text()}`,
+		).toBeTruthy()
 	}
 })
 
@@ -132,7 +145,10 @@ test.describe('Reopen and Restore are one lifecycle entry', () => {
 		await expect(entry).toContainText(
 			/Only for a finished or archived case\.|Alleen bij een afgeronde of gearchiveerde zaak\./,
 		)
-		await expect(entry.locator('input')).toHaveAttribute('value', 'gesture:reopen')
+		await expect(entry.locator('input')).toHaveAttribute(
+			'value',
+			'gesture:reopen',
+		)
 		await expect(entry.locator('input')).toBeEnabled()
 
 		await expect(rowsTitled(list, OLD_ENTRIES)).toHaveCount(0)
@@ -140,13 +156,18 @@ test.describe('Reopen and Restore are one lifecycle entry', () => {
 	})
 
 	// @e2e openspec/specs/case-management/spec.md#restore-in-one-action
-	test('an archived case shows the same one entry, and it restores', async ({ page }) => {
+	test('an archived case shows the same one entry, and it restores', async ({
+		page,
+	}) => {
 		test.skip(archivedRefused !== '', archivedRefused)
 		const list = await openLifecycleMenu(page, cases.archived)
 
 		const entry = rowsTitled(list, ONE_ENTRY)
 		await expect(entry).toHaveCount(1)
-		await expect(entry.locator('input')).toHaveAttribute('value', 'state:unarchive')
+		await expect(entry.locator('input')).toHaveAttribute(
+			'value',
+			'state:unarchive',
+		)
 
 		await expect(rowsTitled(list, OLD_ENTRIES)).toHaveCount(0)
 		await expect(list.locator('input[value="gesture:reopen"]')).toHaveCount(0)

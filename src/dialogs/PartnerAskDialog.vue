@@ -12,7 +12,12 @@
 		@close="$emit('close')">
 		<div class="partner-ask">
 			<p class="partner-ask__intro">
-				{{ t('dossiq', 'The partner finds this task in their portal inbox and answers it there.') }}
+				{{
+					t(
+						'dossiq',
+						'The partner finds this task in their portal inbox and answers it there.',
+					)
+				}}
 			</p>
 			<NcTextField
 				:modelValue="form.title"
@@ -65,7 +70,11 @@
 					:disabled="sending"
 					data-testid="partner-ask-send"
 					@click="send">
-					{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send the ask') }}
+					{{
+						sending
+							? t('dossiq', 'Sending…')
+							: t('dossiq', 'Send the ask')
+					}}
 				</NcButton>
 				<NcButton @click="$emit('close')">
 					{{ t('dossiq', 'Cancel') }}

@@ -48,7 +48,11 @@ describe('the panel is placed where a reader meets it', () => {
 		expect(sections[0].widget.type).toBe('facts')
 		expect(sections[0].widget.id).toBe('case-work-instruction')
 		// One reference away: the case's type, read once.
-		expect(sections[0].widget.content.source).toEqual({ register: 'dossiq', schema: 'caseType', id: '@object.caseType' })
+		expect(sections[0].widget.content.source).toEqual({
+			register: 'dossiq',
+			schema: 'caseType',
+			id: '@object.caseType',
+		})
 	})
 
 	it('is the library facts card: a link into Collectives in a new tab, silent without a page, a retry on a failed lookup', () => {
@@ -57,12 +61,20 @@ describe('the panel is placed where a reader meets it', () => {
 		// retry) is nextcloud-vue CnFactsWidget's, with these cases ported to
 		// its spec. This holds the declaration to it.
 		const detail = (manifest.pages || []).find((p) => p.id === 'CaseDetail')
-		const panel = (detail.config.widgets || []).find((w) => w.id === 'case-knowledge-panel')
+		const panel = (detail.config.widgets || []).find(
+			(w) => w.id === 'case-knowledge-panel',
+		)
 		const widget = panel.content.sections[0].widget
 
-		expect(widget.content.link).toMatchObject({ href: '{knowledgeBasePage}', hrefBase: '/apps/collectives/', target: '_blank' })
+		expect(widget.content.link).toMatchObject({
+			href: '{knowledgeBasePage}',
+			hrefBase: '/apps/collectives/',
+			target: '_blank',
+		})
 		expect(widget.content.fields).toBeUndefined()
-		expect(widget.content.errorText).toBe('The work instruction for this case type could not be looked up.')
+		expect(widget.content.errorText).toBe(
+			'The work instruction for this case type could not be looked up.',
+		)
 	})
 
 	it('is placed exactly once, so a second placement cannot drift from this one', () => {

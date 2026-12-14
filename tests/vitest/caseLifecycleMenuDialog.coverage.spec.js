@@ -24,10 +24,15 @@ const { showWarning, showSuccess, emit } = vi.hoisted(() => ({
 	emit: vi.fn(),
 }))
 
-vi.mock('@nextcloud/dialogs', () => ({ showWarning, showSuccess, showError: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showWarning,
+	showSuccess,
+	showError: vi.fn(),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit }))
 
-const { default: CaseLifecycleMenuDialog } = await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')
+const { default: CaseLifecycleMenuDialog } =
+	await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')
 
 const CASE_ID = 'case-1'
 const BASE = `/index.php/apps/dossiq/api/case/${CASE_ID}`
@@ -36,24 +41,28 @@ const stubs = {
 	CnDialog: {
 		props: ['name', 'subtitle', 'eyebrow'],
 		emits: ['closing'],
-		template: '<div><h2 class="dlg-name">{{ name }}</h2><p class="dlg-subtitle">{{ subtitle }}</p><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'closing\')" /></div>',
+		template:
+			'<div><h2 class="dlg-name">{{ name }}</h2><p class="dlg-subtitle">{{ subtitle }}</p><slot /><div class="dlg-actions"><slot name="actions" /></div><button class="dlg-x" @click="$emit(\'closing\')" /></div>',
 	},
 	CnChoiceCards: {
 		props: ['options', 'modelValue'],
 		emits: ['update:modelValue'],
-		template: '<div class="cards"><div v-for="option in options" :key="option.value"><button class="card" :data-value="option.value" :disabled="option.disabled" @click="$emit(\'update:modelValue\', option.value)">{{ option.label }}</button><slot v-if="option.value === modelValue" name="option-details" :option="option" /></div></div>',
+		template:
+			'<div class="cards"><div v-for="option in options" :key="option.value"><button class="card" :data-value="option.value" :disabled="option.disabled" @click="$emit(\'update:modelValue\', option.value)">{{ option.label }}</button><slot v-if="option.value === modelValue" name="option-details" :option="option" /></div></div>',
 	},
 	CnTransitionInputFields: {
 		props: ['inputs', 'modelValue'],
 		emits: ['update:modelValue'],
-		template: '<div class="fields" :data-fields="inputs.map((i) => i.field).join(\',\')"><button class="fill" @click="$emit(\'update:modelValue\', { ...modelValue, reason: \'Waiting for the survey\', days: \'21\' })" /></div>',
+		template:
+			'<div class="fields" :data-fields="inputs.map((i) => i.field).join(\',\')"><button class="fill" @click="$emit(\'update:modelValue\', { ...modelValue, reason: \'Waiting for the survey\', days: \'21\' })" /></div>',
 	},
 	CnIcon: true,
 	NcLoadingIcon: true,
 	NcButton: {
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }
 
@@ -69,7 +78,15 @@ function answer(acts = { acts: [] }) {
 			return Promise.resolve({ data: { transitions: [] } })
 		}
 		if (url === `${BASE}/lifecycle`) {
-			return Promise.resolve({ data: { canSuspend: false, canResume: false, canExtend: true, canReopen: false, caseType: 'ct-1' } })
+			return Promise.resolve({
+				data: {
+					canSuspend: false,
+					canResume: false,
+					canExtend: true,
+					canReopen: false,
+					caseType: 'ct-1',
+				},
+			})
 		}
 		if (url === `${BASE}/acts`) {
 			return Promise.resolve({ data: acts })
@@ -78,7 +95,7 @@ function answer(acts = { acts: [] }) {
 	})
 }
 
-async function build (props = {}, provide = {}) {
+async function build(props = {}, provide = {}) {
 	const w = mount(CaseLifecycleMenuDialog, {
 		props: { caseId: CASE_ID, ...props },
 		global: { stubs, provide },
@@ -88,13 +105,25 @@ async function build (props = {}, provide = {}) {
 }
 
 const byId = (w, id) => w.find(`[data-testid="${id}"]`)
-const readsOfActs = () => axios.get.mock.calls.filter(([url]) => url === `${BASE}/acts`).length
+function readsOfActs() {
+	return axios.get.mock.calls.filter(([url]) => url === `${BASE}/acts`).length
+}
 
 const AWAITING = {
 	acts: [],
 	awaitingApproval: [
-		{ act: 'finish', label: 'Finishing the case', sentence: 'Waits for the mayor.', approvers: ['Mayor A', 'Alderman B'] },
-		{ act: 'abort', sentence: 'Waits for the board.', approvers: [], decisionRef: 'dec-1' },
+		{
+			act: 'finish',
+			label: 'Finishing the case',
+			sentence: 'Waits for the mayor.',
+			approvers: ['Mayor A', 'Alderman B'],
+		},
+		{
+			act: 'abort',
+			sentence: 'Waits for the board.',
+			approvers: [],
+			decisionRef: 'dec-1',
+		},
 	],
 }
 
@@ -109,10 +138,16 @@ describe('CaseLifecycleMenuDialog through its template', () => {
 		answer(AWAITING)
 		const w = await build()
 		const finish = byId(w, 'case-awaiting-finish')
-		expect(finish.find('.case-acts__awaiting-label').text()).toBe('Finishing the case')
+		expect(finish.find('.case-acts__awaiting-label').text()).toBe(
+			'Finishing the case',
+		)
 		expect(finish.find('.case-acts__reason').text()).toBe('Waits for the mayor.')
-		expect(byId(w, 'case-awaiting-people-finish').text()).toBe('Mayor A, Alderman B')
-		expect(byId(w, 'case-awaiting-ask-finish').text()).toBe('Ask for this approval')
+		expect(byId(w, 'case-awaiting-people-finish').text()).toBe(
+			'Mayor A, Alderman B',
+		)
+		expect(byId(w, 'case-awaiting-ask-finish').text()).toBe(
+			'Ask for this approval',
+		)
 
 		const abort = byId(w, 'case-awaiting-abort')
 		expect(abort.find('.case-acts__awaiting-label').text()).toBe('abort')
@@ -134,7 +169,9 @@ describe('CaseLifecycleMenuDialog through its template', () => {
 		axios.post.mockRejectedValueOnce(new Error('network'))
 		await byId(w, 'case-awaiting-ask-finish').trigger('click')
 		await flushPromises()
-		expect(byId(w, 'case-awaiting-error').text()).toBe('The case could not be changed.')
+		expect(byId(w, 'case-awaiting-error').text()).toBe(
+			'The case could not be changed.',
+		)
 		expect(readsOfActs()).toBe(2)
 	})
 
@@ -142,10 +179,14 @@ describe('CaseLifecycleMenuDialog through its template', () => {
 		answer()
 		const w = await build({ act: 'extend' })
 		expect(w.find('.dlg-name').text()).toBe('Extend term')
-		expect(w.find('.dlg-subtitle').text()).toBe('With a reason. The requester gets a message.')
+		expect(w.find('.dlg-subtitle').text()).toBe(
+			'With a reason. The requester gets a message.',
+		)
 		expect(w.find('.cards').exists()).toBe(false)
 		await w.find('.fill').trigger('click')
-		axios.post.mockResolvedValueOnce({ data: { notice: { noticeStatus: 'failed' } } })
+		axios.post.mockResolvedValueOnce({
+			data: { notice: { noticeStatus: 'failed' } },
+		})
 		await byId(w, 'case-acts-confirm').trigger('click')
 		await flushPromises()
 		expect(axios.post).toHaveBeenCalledWith(`${BASE}/extend`, {
@@ -156,7 +197,9 @@ describe('CaseLifecycleMenuDialog through its template', () => {
 			days: 0,
 			pauseReason: '',
 		})
-		expect(showWarning).toHaveBeenCalledWith('The term is extended. The requester was not told.')
+		expect(showWarning).toHaveBeenCalledWith(
+			'The term is extended. The requester was not told.',
+		)
 		expect(showSuccess).not.toHaveBeenCalled()
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(w.emitted('close')).toHaveLength(1)
@@ -179,7 +222,10 @@ describe('CaseLifecycleMenuDialog through its template', () => {
 	it('folds the act open in the menu when its configured dialog is not in the manifest', async () => {
 		answer()
 		const dispatch = vi.fn()
-		const w = await build({ actDialogs: { extend: 'no-such-action' } }, { cnDispatchAction: dispatch })
+		const w = await build(
+			{ actDialogs: { extend: 'no-such-action' } },
+			{ cnDispatchAction: dispatch },
+		)
 		await w.find('.card[data-value="gesture:extend"]').trigger('click')
 		expect(dispatch).not.toHaveBeenCalled()
 		expect(w.emitted('close')).toBeUndefined()

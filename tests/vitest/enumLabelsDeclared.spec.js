@@ -30,21 +30,48 @@ const DECLARED = [
 	['lib/Settings/dossiq_register.json', 'complaint', 'priority'],
 	['lib/Settings/register.d/50-zaakportaal.json', 'portaalBericht', 'direction'],
 	['lib/Settings/register.d/dso-omgevingsloket.json', 'case', 'procedureType'],
-	['lib/Settings/register.d/70-documents-of-the-case.json', 'informatieobject', 'direction'],
-	['lib/Settings/register.d/70-documents-of-the-case.json', 'informatieobject', 'vertrouwelijkheidaanduiding'],
-	['lib/Settings/register.d/89-search-outcome-and-admissibility.json', 'case', 'documentSearchOutcome'],
-	['lib/Settings/register.d/54-data-subject-request.json', 'case', 'dataSubjectRequestType'],
+	[
+		'lib/Settings/register.d/70-documents-of-the-case.json',
+		'informatieobject',
+		'direction',
+	],
+	[
+		'lib/Settings/register.d/70-documents-of-the-case.json',
+		'informatieobject',
+		'vertrouwelijkheidaanduiding',
+	],
+	[
+		'lib/Settings/register.d/89-search-outcome-and-admissibility.json',
+		'case',
+		'documentSearchOutcome',
+	],
+	[
+		'lib/Settings/register.d/54-data-subject-request.json',
+		'case',
+		'dataSubjectRequestType',
+	],
 ]
 
 describe('x-enum-labels on user-facing enums', () => {
 	it.each(DECLARED)('%s %s.%s labels every value', (file, schema, property) => {
 		const definition = read(file).components.schemas[schema].properties[property]
 		const values = definition.enum.filter((value) => value !== null)
-		expect(Object.keys(definition['x-enum-labels'] ?? {}).sort()).toEqual([...values].sort())
+		expect(Object.keys(definition['x-enum-labels'] ?? {}).sort()).toEqual(
+			[...values].sort(),
+		)
 	})
 
-	it.each(DECLARED)('%s %s.%s has catalogue entries for its labels', (file, schema, property) => {
-		const labels = Object.values(read(file).components.schemas[schema].properties[property]['x-enum-labels'])
-		expect(labels.filter((label) => !(label in en) || !(label in nl))).toEqual([])
-	})
+	it.each(DECLARED)(
+		'%s %s.%s has catalogue entries for its labels',
+		(file, schema, property) => {
+			const labels = Object.values(
+				read(file).components.schemas[schema].properties[property][
+					'x-enum-labels'
+				],
+			)
+			expect(
+				labels.filter((label) => !(label in en) || !(label in nl)),
+			).toEqual([])
+		},
+	)
 })

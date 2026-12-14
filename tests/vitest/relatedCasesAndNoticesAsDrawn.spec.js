@@ -44,7 +44,11 @@ function byId(node, id) {
 
 describe('related cases as drawn', () => {
 	// The Related tab carries the same id (d3ccb7438), so read the widget itself.
-	const content = layout.pages.find((page) => page.id === 'CaseDetail').configAppend.widgets.find((widget) => widget.id === 'case-related-cases-card').content
+	const content = layout.pages
+		.find((page) => page.id === 'CaseDetail')
+		.configAppend.widgets.find(
+			(widget) => widget.id === 'case-related-cases-card',
+		).content
 
 	it('heads a group by what the other case is to this one, for the label the relation type reads', () => {
 		const group = content.valueLabels.group
@@ -62,7 +66,10 @@ describe('related cases as drawn', () => {
 			'Reeks · volgende op {date|date} · 1 zaak eerder geopend',
 			'Reeks · volgende op {date|date}',
 		])
-		expect(content.meta.cases[0].when).toEqual({ field: 'plannedKind', value: 'flow' })
+		expect(content.meta.cases[0].when).toEqual({
+			field: 'plannedKind',
+			value: 'flow',
+		})
 	})
 
 	it('draws two letters for a one-word case type and the kind of a planned row', () => {

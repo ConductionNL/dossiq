@@ -20,7 +20,9 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } })
 const mockBus = vi.fn()
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockBus(...a) }))
 const mockLog = vi.fn()
-vi.mock('../../src/services/pipelinqCaseApi.js', () => ({ logContactMoment: (...a) => mockLog(...a) }))
+vi.mock('../../src/services/pipelinqCaseApi.js', () => ({
+	logContactMoment: (...a) => mockLog(...a),
+}))
 
 const { default: Dialog } = await import('../../src/dialogs/PortalMessageDialog.vue')
 
@@ -71,13 +73,18 @@ describe('portal message send golden', () => {
 		expect(vm.sending).toBeNull()
 	})
 
-	it.each([[null], [{}], [{ portalSubject: '' }]])('refuses a case without a portal account (%j)', async (kase) => {
-		const vm = instance({ kase })
-		await vm.send()
-		expect(vm.error).toBe('This case has no portal account to write to. Nothing was sent.')
-		expect(axios.post).not.toHaveBeenCalled()
-		expect(mockUser).not.toHaveBeenCalled()
-	})
+	it.each([[null], [{}], [{ portalSubject: '' }]])(
+		'refuses a case without a portal account (%j)',
+		async (kase) => {
+			const vm = instance({ kase })
+			await vm.send()
+			expect(vm.error).toBe(
+				'This case has no portal account to write to. Nothing was sent.',
+			)
+			expect(axios.post).not.toHaveBeenCalled()
+			expect(mockUser).not.toHaveBeenCalled()
+		},
+	)
 
 	it('writes the message, then emits sent, the reply-sent bus event and close', async () => {
 		axios.post.mockImplementation(async () => {
@@ -87,18 +94,21 @@ describe('portal message send golden', () => {
 		const vm = instance()
 		mockBus.mockImplementation((...a) => vm.events.push(['bus', ...a]))
 		await vm.send()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/dossiq/portaalBericht', {
-			caseId: 'case-1',
-			caseReference: 'Z-1',
-			recipientRef: 'sub-1',
-			senderRef: 'anna',
-			senderType: 'medewerker',
-			senderName: 'Anna',
-			subject: 'Hi',
-			content: 'Body',
-			direction: 'handler_to_citizen',
-			sentAt: NOW,
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/dossiq/portaalBericht',
+			{
+				caseId: 'case-1',
+				caseReference: 'Z-1',
+				recipientRef: 'sub-1',
+				senderRef: 'anna',
+				senderType: 'medewerker',
+				senderName: 'Anna',
+				subject: 'Hi',
+				content: 'Body',
+				direction: 'handler_to_citizen',
+				sentAt: NOW,
+			},
+		)
 		expect(vm.events).toEqual([
 			['bus', 'posted'],
 			['emit', 'sent', { id: 'm1' }],
@@ -145,7 +155,9 @@ describe('portal message send golden', () => {
 		mockLog.mockRejectedValue(new Error('no'))
 		const vm = instance({ logContactMoment: true })
 		await vm.send()
-		expect(vm.error).toBe('The message was sent, but it could not be logged as a contact moment.')
+		expect(vm.error).toBe(
+			'The message was sent, but it could not be logged as a contact moment.',
+		)
 		expect(vm.events).toEqual([['emit', 'sent', {}]])
 		expect(vm.sending).toBe(false)
 	})
@@ -154,7 +166,9 @@ describe('portal message send golden', () => {
 		axios.post.mockRejectedValue(new Error('net'))
 		const vm = instance()
 		await vm.send()
-		expect(vm.error).toBe('The message could not be sent. Try again in a moment.')
+		expect(vm.error).toBe(
+			'The message could not be sent. Try again in a moment.',
+		)
 		expect(vm.events).toEqual([])
 		expect(mockBus).not.toHaveBeenCalled()
 		expect(vm.sending).toBe(false)

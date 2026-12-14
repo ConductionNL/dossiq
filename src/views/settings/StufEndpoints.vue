@@ -13,7 +13,10 @@
 -->
 <template>
 	<div class="stuf-endpoints">
-		<table v-if="endpoints.length" class="stuf-endpoints__table" data-testid="stuf-endpoints-table">
+		<table
+			v-if="endpoints.length"
+			class="stuf-endpoints__table"
+			data-testid="stuf-endpoints-table">
 			<thead>
 				<tr>
 					<th scope="col">{{ t('dossiq', 'Name') }}</th>

@@ -61,7 +61,9 @@ export async function declareMajor(caseId) {
 export function conversationError(error) {
 	const unresolved = error?.response?.data?.unresolved
 	if (Array.isArray(unresolved) && unresolved.length > 0) {
-		return t('dossiq', 'We could not find these responders: {names}', { names: unresolved.join(', ') })
+		return t('dossiq', 'We could not find these responders: {names}', {
+			names: unresolved.join(', '),
+		})
 	}
 	return error?.response?.data?.reason || t('dossiq', 'Unknown error')
 }

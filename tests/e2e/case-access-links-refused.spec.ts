@@ -38,7 +38,9 @@ const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 const SHARES = `/index.php/apps/${REGISTER}/api/shares`
 
 /** The colleague, unique per run so no earlier run's assignment applies. */
-const COLLEAGUE = `e2e-collega-${RUN_PREFIX.slice(-10).toLowerCase().replace(/[^a-z0-9]/g, '')}`
+const COLLEAGUE = `e2e-collega-${RUN_PREFIX.slice(-10)
+	.toLowerCase()
+	.replace(/[^a-z0-9]/g, '')}`
 const PASSWORD = 'Collega-wachtwoord-2026!'
 
 let api: APIRequestContext
@@ -97,7 +99,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	})
 	expect(minted.status(), await minted.text()).toBe(200)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -116,8 +120,14 @@ test.describe('the Access card for a colleague', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::a-reader-the-case-is-not-assigned-to
-	test('says only the assigned people see the links, and lists none', async ({ browser, baseURL }) => {
-		const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	test('says only the assigned people see the links, and lists none', async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
 		const page = await context.newPage()
 		await login(page, COLLEAGUE, PASSWORD)
 
@@ -126,10 +136,16 @@ test.describe('the Access card for a colleague', () => {
 
 		const card = page
 			.locator('section, article, .cn-card, [class*="card"]')
-			.filter({ has: page.getByText('Who may open this case, and why', { exact: true }) })
+			.filter({
+				has: page.getByText('Who may open this case, and why', {
+					exact: true,
+				}),
+			})
 			.last()
 		await expect(card).toBeVisible({ timeout: 60_000 })
-		await expect(card).toContainText('Only the people this case is assigned to can see its links')
+		await expect(card).toContainText(
+			'Only the people this case is assigned to can see its links',
+		)
 		await expect(card).not.toContainText('Link for Sanne de Vries')
 
 		await context.close()

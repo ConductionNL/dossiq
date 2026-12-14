@@ -33,7 +33,7 @@ const card = manifest.pages
 	.config.defaultSavedViews.find((view) => view.slug === 'team-queue')
 	.overrides.sidePanel.find((widget) => widget.id === 'queue-team-today')
 
-describe('the queue\'s Team today card', () => {
+describe("the queue's Team today card", () => {
 	it('is the library team workload widget over the workload endpoint', () => {
 		expect(card.type).toBe('team-workload')
 		expect(card.content).toEqual({

@@ -134,7 +134,9 @@ describe("a party's own documents", () => {
 	// cases ported to its spec). The fields it reads are the ones the picker
 	// above stores.
 	it('names the fields the Roles section counts on', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/manifest.json'), 'utf8'))
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(__dirname, '../../src/manifest.json'), 'utf8'),
+		)
 		const roles = manifest.pages
 			.find((page) => page.id === 'CaseDetail')
 			.config.widgets.find((widget) => widget.id === 'case-people-panel')

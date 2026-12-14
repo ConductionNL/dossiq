@@ -29,9 +29,15 @@
 				}}
 			</p>
 
-			<label for="initiator-picker-search-input" class="hidden-visually">{{ t('dossiq', 'Search initiator') }}</label>
+			<label for="initiator-picker-search-input" class="hidden-visually">{{
+				t('dossiq', 'Search initiator')
+			}}</label>
 			<CnPartyPicker
-				:modelValue="selection ? (selection.requester || selection.initiatorSourceId) : null"
+				:modelValue="
+					selection
+						? selection.requester || selection.initiatorSourceId
+						: null
+				"
 				:sources="sources"
 				:selectedLabel="selection ? selection.initiatorDisplayName : ''"
 				inputId="initiator-picker-search-input"
@@ -85,9 +91,32 @@ import { initiatorChoice } from '../services/initiatorSearch.js'
  * @type {Array<object>}
  */
 const PARTY_SOURCES_WITH_CONTACTS = Object.freeze([
-	{ id: 'person', register: 'dossiq', schema: 'brpPerson', lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }, label: 'Resident', title: '{displayName}', secondary: '{birth.date}' },
-	{ id: 'company', register: 'dossiq', schema: 'kvkCompany', lookup: { url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' }, label: 'Organisation', title: '{tradeName}', secondary: 'KVK {kvkNumber}' },
-	{ id: 'organisation', register: 'dossiq', schema: 'unregisteredOrganisation', label: 'Organisation', title: '{name}', secondary: '{country}' },
+	{
+		id: 'person',
+		register: 'dossiq',
+		schema: 'brpPerson',
+		lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' },
+		label: 'Resident',
+		title: '{displayName}',
+		secondary: '{birth.date}',
+	},
+	{
+		id: 'company',
+		register: 'dossiq',
+		schema: 'kvkCompany',
+		lookup: { url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' },
+		label: 'Organisation',
+		title: '{tradeName}',
+		secondary: 'KVK {kvkNumber}',
+	},
+	{
+		id: 'organisation',
+		register: 'dossiq',
+		schema: 'unregisteredOrganisation',
+		label: 'Organisation',
+		title: '{name}',
+		secondary: '{country}',
+	},
 	{ id: 'contact', type: 'contacts', label: 'Contact' },
 ])
 
@@ -120,7 +149,9 @@ export default {
 		 * @spec openspec/specs/initiator-selection/spec.md
 		 */
 		async onSelect(picked) {
-			this.selection = picked ? await initiatorChoice(picked.source, picked.row) : null
+			this.selection = picked
+				? await initiatorChoice(picked.source, picked.row)
+				: null
 		},
 	},
 }

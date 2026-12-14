@@ -51,6 +51,14 @@ describe('case answer text golden', () => {
 	})
 
 	it('reads the first answer under the name', () => {
-		expect(caseAnswerText([{ name: 'a', value: 'one' }, { name: 'a', value: 'two' }], { name: 'a' })).toBe('one')
+		expect(
+			caseAnswerText(
+				[
+					{ name: 'a', value: 'one' },
+					{ name: 'a', value: 'two' },
+				],
+				{ name: 'a' },
+			),
+		).toBe('one')
 	})
 })

@@ -15,7 +15,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const SAME_IN_BOTH = ['Multi-tenant SaaS', 'DSO / Omgevingsloket']
-const DUTCH_WORDS = /\b(en|met|naar|koppeling|bewaking|maken|zaken)\b|-koppeling|ingebrekestelling/i
+const DUTCH_WORDS =
+	/\b(en|met|naar|koppeling|bewaking|maken|zaken)\b|-koppeling|ingebrekestelling/i
 
 for (const file of ['openspec/features.overlay.json', 'docs/features.json']) {
 	const features = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
@@ -23,14 +24,22 @@ for (const file of ['openspec/features.overlay.json', 'docs/features.json']) {
 	describe(`English feature names in ${file}`, () => {
 		it('does not copy the Dutch name into title', () => {
 			const copied = features
-				.filter((entry) => entry.title === entry.title_nl && !SAME_IN_BOTH.includes(entry.title))
+				.filter(
+					(entry) =>
+						entry.title === entry.title_nl
+						&& !SAME_IN_BOTH.includes(entry.title),
+				)
 				.map((entry) => entry.slug)
 			expect(copied).toEqual([])
 		})
 
 		it('has no Dutch words in an English title', () => {
 			const dutch = features
-				.filter((entry) => !SAME_IN_BOTH.includes(entry.title) && DUTCH_WORDS.test(entry.title))
+				.filter(
+					(entry) =>
+						!SAME_IN_BOTH.includes(entry.title)
+						&& DUTCH_WORDS.test(entry.title),
+				)
 				.map((entry) => entry.title)
 			expect(dutch).toEqual([])
 		})

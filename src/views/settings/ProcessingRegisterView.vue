@@ -11,70 +11,119 @@
 			</header>
 
 			<p class="processing-register__lead">
-				{{ t('dossiq', 'The overview for the data protection officer, limited to the registers of Dossiq. Whoever lacks the DPO role gets no access from OpenRegister.') }}
+				{{
+					t(
+						'dossiq',
+						'The overview for the data protection officer, limited to the registers of Dossiq. Whoever lacks the DPO role gets no access from OpenRegister.',
+					)
+				}}
 			</p>
 
-			<NcNoteCard v-if="forbidden" type="error" data-testid="processing-register-forbidden">
-				{{ t('dossiq', 'No access to the processing of Dossiq. Only the data protection officer reads it.') }}
+			<NcNoteCard
+				v-if="forbidden"
+				type="error"
+				data-testid="processing-register-forbidden">
+				{{
+					t(
+						'dossiq',
+						'No access to the processing of Dossiq. Only the data protection officer reads it.',
+					)
+				}}
 			</NcNoteCard>
 
 			<NcLoadingIcon v-else-if="loading" :size="32" />
 
 			<div v-else class="processing-register__card">
-			<table class="processing-register__table" data-testid="processing-register-table">
-				<thead>
-					<tr>
-						<th scope="col">
-							{{ t('dossiq', 'Part of the register') }}
-						</th>
-						<th scope="col">
-							{{ t('dossiq', 'Where it stands') }}
-						</th>
-						<th scope="col">
-							<span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span>
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr data-testid="processing-register-catalogue">
-						<td>{{ t('dossiq', 'Processing catalogue') }}</td>
-						<td>
-							<CnStatusBadge :label="catalogueText" size="small" />
-						</td>
-						<td class="processing-register__action">
-							<NcButton :href="openRegisterAvgUrl" variant="secondary">
-								{{ t('dossiq', 'Open in OpenRegister') }}
-							</NcButton>
-						</td>
-					</tr>
-					<tr data-testid="processing-register-unclassified">
-						<td>{{ t('dossiq', 'Unclassified processing') }}</td>
-						<td>
-							<CnStatusBadge :label="unclassifiedText" :variant="unclassified.length > 0 ? 'warning' : 'success'" size="small" />
-						</td>
-						<td class="processing-register__action">
-							<NcButton :href="caseTypesUrl" variant="secondary">
-								{{ t('dossiq', 'Classify') }}
-							</NcButton>
-						</td>
-					</tr>
-					<tr data-testid="processing-register-subject-access">
-						<td>{{ t('dossiq', 'Subject access request per person') }}</td>
-						<td>
-							<CnStatusBadge :label="t('dossiq', 'Export by the platform, with purpose and legal basis per line')" size="small" />
-						</td>
-						<td class="processing-register__action">
-							<NcButton :href="openRegisterAvgUrl" variant="primary">
-								{{ t('dossiq', 'Export a subject access request') }}
-							</NcButton>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+				<table
+					class="processing-register__table"
+					data-testid="processing-register-table">
+					<thead>
+						<tr>
+							<th scope="col">
+								{{ t('dossiq', 'Part of the register') }}
+							</th>
+							<th scope="col">
+								{{ t('dossiq', 'Where it stands') }}
+							</th>
+							<th scope="col">
+								<span class="hidden-visually">{{
+									t('dossiq', 'Actions')
+								}}</span>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr data-testid="processing-register-catalogue">
+							<td>{{ t('dossiq', 'Processing catalogue') }}</td>
+							<td>
+								<CnStatusBadge :label="catalogueText" size="small" />
+							</td>
+							<td class="processing-register__action">
+								<NcButton
+									:href="openRegisterAvgUrl"
+									variant="secondary">
+									{{ t('dossiq', 'Open in OpenRegister') }}
+								</NcButton>
+							</td>
+						</tr>
+						<tr data-testid="processing-register-unclassified">
+							<td>{{ t('dossiq', 'Unclassified processing') }}</td>
+							<td>
+								<CnStatusBadge
+									:label="unclassifiedText"
+									:variant="
+										unclassified.length > 0
+											? 'warning'
+											: 'success'
+									"
+									size="small" />
+							</td>
+							<td class="processing-register__action">
+								<NcButton :href="caseTypesUrl" variant="secondary">
+									{{ t('dossiq', 'Classify') }}
+								</NcButton>
+							</td>
+						</tr>
+						<tr data-testid="processing-register-subject-access">
+							<td>
+								{{
+									t('dossiq', 'Subject access request per person')
+								}}
+							</td>
+							<td>
+								<CnStatusBadge
+									:label="
+										t(
+											'dossiq',
+											'Export by the platform, with purpose and legal basis per line',
+										)
+									"
+									size="small" />
+							</td>
+							<td class="processing-register__action">
+								<NcButton
+									:href="openRegisterAvgUrl"
+									variant="primary">
+									{{
+										t(
+											'dossiq',
+											'Export a subject access request',
+										)
+									}}
+								</NcButton>
+							</td>
+						</tr>
+					</tbody>
+				</table>
 			</div>
 
 			<p v-if="!forbidden && !loading" class="processing-register__note">
-				{{ t('dossiq', 'OpenRegister makes the export, limited to the registers of Dossiq, and logs the export itself.') }}
+				{{
+					t(
+						'dossiq',
+						'OpenRegister makes the export, limited to the registers of Dossiq, and logs the export itself.',
+					)
+				}}
 			</p>
 		</div>
 	</NcAppContent>
@@ -121,12 +170,22 @@ export default {
 			if (this.catalogue.total === 0) {
 				return t('dossiq', 'No activities of Dossiq in the register yet')
 			}
-			const confirmed = t('dossiq', '{confirmed} of {total} activities confirmed', this.catalogue)
+			const confirmed = t(
+				'dossiq',
+				'{confirmed} of {total} activities confirmed',
+				this.catalogue,
+			)
 			if (!this.catalogue.lastChanged) {
 				return confirmed
 			}
-			const date = new Date(this.catalogue.lastChanged).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-			return t('dossiq', 'Last changed on {date}, {confirmed}', { date, confirmed })
+			const date = new Date(this.catalogue.lastChanged).toLocaleDateString(
+				undefined,
+				{ day: 'numeric', month: 'short', year: 'numeric' },
+			)
+			return t('dossiq', 'Last changed on {date}, {confirmed}', {
+				date,
+				confirmed,
+			})
 		},
 
 		/**
@@ -138,7 +197,12 @@ export default {
 			if (this.unclassified.length === 0) {
 				return t('dossiq', 'Every case type names its processing')
 			}
-			return n('dossiq', '%n to classify', '%n to classify', this.unclassified.length)
+			return n(
+				'dossiq',
+				'%n to classify',
+				'%n to classify',
+				this.unclassified.length,
+			)
 		},
 
 		/**
@@ -174,8 +238,17 @@ export default {
 			this.loading = true
 			try {
 				const [activities, caseTypes] = await Promise.all([
-					axios.get(generateUrl('/apps/openregister/api/avg/processing-activities')),
-					axios.get(generateUrl('/apps/openregister/api/objects/dossiq/caseType'), { params: { _limit: 500 } }),
+					axios.get(
+						generateUrl(
+							'/apps/openregister/api/avg/processing-activities',
+						),
+					),
+					axios.get(
+						generateUrl(
+							'/apps/openregister/api/objects/dossiq/caseType',
+						),
+						{ params: { _limit: 500 } },
+					),
 				])
 				this.catalogue = catalogueState(activities.data?.results)
 				this.unclassified = unclassifiedCaseTypes(caseTypes.data?.results)
@@ -183,7 +256,10 @@ export default {
 				if ([401, 403].includes(error?.response?.status)) {
 					this.forbidden = true
 				} else {
-					logger.error('ProcessingRegisterView: the processing register could not be read', { error })
+					logger.error(
+						'ProcessingRegisterView: the processing register could not be read',
+						{ error },
+					)
 				}
 			} finally {
 				this.loading = false

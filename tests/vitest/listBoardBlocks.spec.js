@@ -19,10 +19,13 @@ import { describe, expect, it } from 'vitest'
 import { pageView } from './helpers/pageViews.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
-const fragmentPages = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+const fragmentPages = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.flatMap((name) => readJson('src', 'manifest.d', name).pages || [])
 const pages = [...manifest.pages, ...fragmentPages]
@@ -32,19 +35,29 @@ const actionsOf = (buttons) => (buttons || []).map((button) => button.action)
 
 describe('DqInbox', () => {
 	it('offers Download and the Actions menu in the header', () => {
-		expect(actionsOf(page('Postvak').config.headerButtons)).toEqual(['export', 'actions-menu'])
+		expect(actionsOf(page('Postvak').config.headerButtons)).toEqual([
+			'export',
+			'actions-menu',
+		])
 	})
 })
 
 describe('DqAssignedToMe', () => {
 	it('offers Actions and New case in the header, without Download', () => {
-		const view = page('Cases').config.defaultSavedViews.find((item) => item.slug === 'my-work')
-		expect(actionsOf(view.overrides.headerButtons)).toEqual(['actions-menu', 'add'])
+		const view = page('Cases').config.defaultSavedViews.find(
+			(item) => item.slug === 'my-work',
+		)
+		expect(actionsOf(view.overrides.headerButtons)).toEqual([
+			'actions-menu',
+			'add',
+		])
 	})
 })
 
 describe('DqMyTeam', () => {
-	const queue = pageView(page('MyWorkHome'), 'team').widgets.find((widget) => widget.id === 'your-teams-queue')
+	const queue = pageView(page('MyWorkHome'), 'team').widgets.find(
+		(widget) => widget.id === 'your-teams-queue',
+	)
 
 	it('lists the team queue as rows, not as a table with headings', () => {
 		expect(queue.type).toBe('object-list')
@@ -56,7 +69,12 @@ describe('DqMyTeam', () => {
 
 	it('lets a reader pick a case up from the row', () => {
 		expect(queue.content.rowActions).toEqual([
-			expect.objectContaining({ id: 'claim', label: 'Pick up', handler: 'claimCase', type: 'handler' }),
+			expect.objectContaining({
+				id: 'claim',
+				label: 'Pick up',
+				handler: 'claimCase',
+				type: 'handler',
+			}),
 		])
 	})
 })

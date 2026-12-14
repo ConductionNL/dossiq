@@ -27,17 +27,31 @@ export function locationSaveRefusal(body) {
 			'error',
 			t('dossiq', 'Save refused: this address is not in the BAG'),
 			id === ''
-				? t('dossiq', 'The address was not found. Choose an address from the list or check the house number.')
-				: t('dossiq', 'Address designation {id} was not found. Choose an address from the list or check the house number.', { id }),
+				? t(
+						'dossiq',
+						'The address was not found. Choose an address from the list or check the house number.',
+					)
+				: t(
+						'dossiq',
+						'Address designation {id} was not found. Choose an address from the list or check the house number.',
+						{ id },
+					),
 		)
 	}
 	if (code === 'bag-check-unavailable') {
 		return dialogNotice(
 			'warning',
 			t('dossiq', 'The check itself could not run'),
-			t('dossiq', 'The address could not be checked in the BAG: integriq has to be updated or installed for this check. Saving waits until that is done.'),
+			t(
+				'dossiq',
+				'The address could not be checked in the BAG: integriq has to be updated or installed for this check. Saving waits until that is done.',
+			),
 		)
 	}
 
-	return dialogNotice('error', t('dossiq', 'The location could not be saved.'), String(body?.message ?? body?.error ?? ''))
+	return dialogNotice(
+		'error',
+		t('dossiq', 'The location could not be saved.'),
+		String(body?.message ?? body?.error ?? ''),
+	)
 }

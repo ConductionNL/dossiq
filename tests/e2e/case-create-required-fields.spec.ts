@@ -33,7 +33,9 @@ async function openDialog(page: Page): Promise<Locator> {
 	await page.goto('/apps/dossiq/', PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await page.getByTestId('cn-action-new-case').click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
@@ -80,7 +82,9 @@ test.describe('REQ-CM-01: the New case dialog refuses a case without its require
 
 	// @e2e case-management::cm-01b-case-type-is-required-at-creation
 	// @e2e case-management::cm-20b-case-type-is-required
-	test('without a case type Create stays disabled and the dialog asks for one', async ({ page }) => {
+	test('without a case type Create stays disabled and the dialog asks for one', async ({
+		page,
+	}) => {
 		const dialog = await openDialog(page)
 		const create = dialog.getByRole('button', { name: /^\s*Create case\s*$/ })
 		await titleInput(dialog).fill(`${RUN_PREFIX} Zaak zonder zaaktype`)
@@ -94,7 +98,9 @@ test.describe('REQ-CM-01: the New case dialog refuses a case without its require
 
 	// @e2e case-management::cm-01c-title-is-required-at-creation
 	// @e2e case-management::cm-20a-title-is-required
-	test('with a case type but no title Create stays disabled and the dialog asks for the title', async ({ page }) => {
+	test('with a case type but no title Create stays disabled and the dialog asks for the title', async ({
+		page,
+	}) => {
 		const dialog = await openDialog(page)
 		const create = dialog.getByRole('button', { name: /^\s*Create case\s*$/ })
 		await chooseCaseType(page, dialog)

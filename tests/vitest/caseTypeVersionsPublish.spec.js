@@ -21,11 +21,19 @@ describe('the versions card of a case type', () => {
 		const header = manifest.pages
 			.find((p) => p.id === 'CaseTypeDetail')
 			.config.headerActions.find((a) => a.id === 'case-type-publish')
-		expect(card.content.footerAction[0]).toMatchObject({ type: header.type, target: header.target, label: 'Publish' })
+		expect(card.content.footerAction[0]).toMatchObject({
+			type: header.type,
+			target: header.target,
+			label: 'Publish',
+		})
 	})
 
 	it('offers Publish on a draft only', () => {
-		expect(card.content.footerAction[0].visibleWhen).toEqual({ field: 'isDraft', op: 'eq', value: true })
+		expect(card.content.footerAction[0].visibleWhen).toEqual({
+			field: 'isDraft',
+			op: 'eq',
+			value: true,
+		})
 		expect(card.content.footerAction[1].label).toBe('Make a new version')
 	})
 })

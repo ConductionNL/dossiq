@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-function find (node, id) {
+function find(node, id) {
 	if (!node || typeof node !== 'object') return null
 	if (node.id === id) return node
 	for (const value of Object.values(node)) {
@@ -29,12 +29,20 @@ function find (node, id) {
 describe('case type dialog titles and option codes', () => {
 	it('titles the status and field dialogs in words', () => {
 		const manifest = read('src/manifest.json')
-		expect(find(manifest, 'case-type-statuses-editor').content.formTitle).toEqual({ create: 'Add status', edit: 'Edit status' })
-		expect(find(manifest, 'case-type-fields-editor').content.formTitle).toEqual({ create: 'Add field', edit: 'Edit field' })
+		expect(
+			find(manifest, 'case-type-statuses-editor').content.formTitle,
+		).toEqual({ create: 'Add status', edit: 'Edit status' })
+		expect(find(manifest, 'case-type-fields-editor').content.formTitle).toEqual({
+			create: 'Add field',
+			edit: 'Edit field',
+		})
 	})
 
 	it('lets the Choice list card edit each option code', () => {
-		const card = find(read('src/menu-layout.simple.json'), 'side-case-type-choice-list')
+		const card = find(
+			read('src/menu-layout.simple.json'),
+			'side-case-type-choice-list',
+		)
 		expect(card.content.code).toEqual({ field: 'enumCodes', editable: true })
 	})
 })

@@ -75,15 +75,19 @@ function today(): string {
  * @param title The case title, run-prefixed.
  */
 async function openCaseInProgress(page: Page, title: string): Promise<string> {
-	const id = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} ${title}`,
-		caseType: sm.caseTypeId,
-		status: sm.statusInProgress,
-		description: 'Verbouwing woonhuis',
-	}))
+	const id = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${title}`,
+			caseType: sm.caseTypeId,
+			status: sm.statusInProgress,
+			description: 'Verbouwing woonhuis',
+		}),
+	)
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-stages-widget')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-stages-widget')).toBeVisible({
+		timeout: 30_000,
+	})
 	return id
 }
 
@@ -139,29 +143,37 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	sm = await seedStateMachine(api, token)
 
-	granted = objectId(await createObject(api, token, 'resultType', {
-		name: GRANTED,
-		caseType: sm.caseTypeId,
-		archivalAction: 'blijvend_bewaren',
-		archivalPeriod: 'P20Y',
-	}))
-	refused = objectId(await createObject(api, token, 'resultType', {
-		name: REFUSED,
-		caseType: sm.caseTypeId,
-		archivalAction: 'vernietigen',
-		archivalPeriod: 'P10Y',
-		// The base date is the case's end date ("case_completed").
-		sourceDateArchiveProcedure: JSON.stringify({ afleidingswijze: 'afgehandeld' }),
-	}))
+	granted = objectId(
+		await createObject(api, token, 'resultType', {
+			name: GRANTED,
+			caseType: sm.caseTypeId,
+			archivalAction: 'blijvend_bewaren',
+			archivalPeriod: 'P20Y',
+		}),
+	)
+	refused = objectId(
+		await createObject(api, token, 'resultType', {
+			name: REFUSED,
+			caseType: sm.caseTypeId,
+			archivalAction: 'vernietigen',
+			archivalPeriod: 'P10Y',
+			// The base date is the case's end date ("case_completed").
+			sourceDateArchiveProcedure: JSON.stringify({
+				afleidingswijze: 'afgehandeld',
+			}),
+		}),
+	)
 
 	// A result type of a different case type: the picker must not offer it.
 	const other = await seedStateMachine(api, token)
-	foreign = objectId(await createObject(api, token, 'resultType', {
-		name: FOREIGN,
-		caseType: other.caseTypeId,
-		archivalAction: 'vernietigen',
-		archivalPeriod: 'P1Y',
-	}))
+	foreign = objectId(
+		await createObject(api, token, 'resultType', {
+			name: FOREIGN,
+			caseType: other.caseTypeId,
+			archivalAction: 'vernietigen',
+			archivalPeriod: 'P1Y',
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -169,7 +181,9 @@ test.afterAll(async () => {
 	// retention (CaseDeleteGuardListener), and the purge refuses it even with
 	// --force. Moving that date into the past is what lets the fixture go.
 	for (const id of heldByRetention) {
-		await updateObject(api, token, 'case', id, { archiveActionDate: '2000-01-01' })
+		await updateObject(api, token, 'case', id, {
+			archiveActionDate: '2000-01-01',
+		})
 	}
 	await cleanupRunObjects(api, token)
 	await api.dispose()
@@ -179,7 +193,9 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-15b-result-required-at-final-status
-	test('the final stage asks for a result, offers only this case type\'s results and will not close without one', async ({ page }) => {
+	test("the final stage asks for a result, offers only this case type's results and will not close without one", async ({
+		page,
+	}) => {
 		const id = await openCaseInProgress(page, 'Sluiten zonder resultaat')
 		await stageRow(page, sm.statusDone).click()
 
@@ -206,7 +222,9 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 
 	// @e2e case-management::cm-14f-status-change-to-final-status-sets-enddate
 	// @e2e case-management::cm-15a-record-result-from-case-types-allowed-results-v1
-	test('picking a result closes the case today, links the result and records its archival rule', async ({ page }) => {
+	test('picking a result closes the case today, links the result and records its archival rule', async ({
+		page,
+	}) => {
 		const id = await openCaseInProgress(page, 'Sluiten met resultaat')
 		await stageRow(page, sm.statusDone).click()
 
@@ -220,16 +238,30 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 
 		// THEN, on screen: the case sits on its final stage and no other stage
 		// can be chosen (no further status change without reopening).
-		await expect(stageRow(page, sm.statusDone)).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
+		await expect(stageRow(page, sm.statusDone)).toHaveAttribute(
+			'aria-current',
+			'step',
+			{ timeout: 20_000 },
+		)
 		for (const target of [sm.statusReceived, sm.statusInProgress]) {
-			await expect(stageRow(page, target)).toHaveAttribute('aria-disabled', 'true')
+			await expect(stageRow(page, target)).toHaveAttribute(
+				'aria-disabled',
+				'true',
+			)
 		}
 
 		// A reload draws the same closed case from the server.
 		await page.reload(PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(stageRow(page, sm.statusDone)).toHaveAttribute('aria-current', 'step', { timeout: 30_000 })
-		await expect(stageRow(page, sm.statusInProgress)).toHaveAttribute('aria-disabled', 'true')
+		await expect(stageRow(page, sm.statusDone)).toHaveAttribute(
+			'aria-current',
+			'step',
+			{ timeout: 30_000 },
+		)
+		await expect(stageRow(page, sm.statusInProgress)).toHaveAttribute(
+			'aria-disabled',
+			'true',
+		)
 
 		// AND the case: final status, end date today, a result.
 		const closed = await showObject(api, 'case', id)
@@ -250,7 +282,9 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 	})
 
 	// @e2e case-management::cm-15c-result-triggers-archival-rules-v1
-	test('a destroy result records the destruction date ten years after the end date, and the audit trail shows it', async ({ page }) => {
+	test('a destroy result records the destruction date ten years after the end date, and the audit trail shows it', async ({
+		page,
+	}) => {
 		const id = await openCaseInProgress(page, 'Sluiten met vernietigen')
 		heldByRetention.push(id)
 		await stageRow(page, sm.statusDone).click()
@@ -260,7 +294,11 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 		await options.filter({ hasText: REFUSED }).first().click()
 		await confirmButton(dialog).click()
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
-		await expect(stageRow(page, sm.statusDone)).toHaveAttribute('aria-current', 'step', { timeout: 20_000 })
+		await expect(stageRow(page, sm.statusDone)).toHaveAttribute(
+			'aria-current',
+			'step',
+			{ timeout: 20_000 },
+		)
 
 		// THEN: archive action destroy, due the end date plus 10 years.
 		const closed = await showObject(api, 'case', id)
@@ -281,12 +319,17 @@ test.describe('REQ-CM-14 / REQ-CM-15: closing a case at its final status', () =>
 		await sidebar.getByRole('combobox', { name: 'Action' }).click()
 		await page.getByRole('option', { name: 'update', exact: true }).click()
 		await page.keyboard.press('Escape')
-		const entries = sidebar.getByRole('listitem').filter({ has: page.getByRole('link') })
+		const entries = sidebar
+			.getByRole('listitem')
+			.filter({ has: page.getByRole('link') })
 		await expect(entries.first()).toContainText('update', PAGE_LOAD)
-		const text = async (): Promise<string> => (await sidebar.innerText()).replace(/\s+/g, ' ')
+		const text = async (): Promise<string> =>
+			(await sidebar.innerText()).replace(/\s+/g, ' ')
 		// The closing update is the newest one.
 		await entries.first().getByRole('link').click()
-		await expect(sidebar.getByText('Changes', { exact: true })).toBeVisible(PAGE_LOAD)
+		await expect(sidebar.getByText('Changes', { exact: true })).toBeVisible(
+			PAGE_LOAD,
+		)
 		const found = await text()
 		// Fields the close writes for the first time are listed with their
 		// value alone; fields it changes read `old → new`.

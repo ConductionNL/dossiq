@@ -11,9 +11,12 @@
 	@spec openspec/specs/case-page/spec.md
 -->
 <template>
-	<div v-if="sections.length > 0" class="case-overview-sections" data-testid="case-overview-sections">
+	<div
+		v-if="sections.length > 0"
+		class="case-overview-sections"
+		data-testid="case-overview-sections">
 		<section
-v-for="section in sections"
+			v-for="section in sections"
 			:key="section.id"
 			class="case-overview-sections__card"
 			:aria-labelledby="`case-section-${section.id}`"
@@ -22,51 +25,67 @@ v-for="section in sections"
 				<h3 :id="`case-section-${section.id}`">
 					{{ section.title }}
 				</h3>
-				<span v-if="section.pill" class="case-overview-sections__pill">{{ section.pill }}</span>
+				<span v-if="section.pill" class="case-overview-sections__pill">{{
+					section.pill
+				}}</span>
 			</div>
 			<p v-if="section.intro" class="case-overview-sections__note">
 				{{ section.intro }}
 			</p>
 			<div
-v-if="section.choices.length > 0"
+				v-if="section.choices.length > 0"
 				role="radiogroup"
 				class="case-overview-sections__choices"
 				:aria-labelledby="`case-section-${section.id}`"
 				data-testid="case-overview-section-choices">
-				<label v-for="choice in section.choices" :key="choice.key" class="case-overview-sections__choice">
+				<label
+					v-for="choice in section.choices"
+					:key="choice.key"
+					class="case-overview-sections__choice">
 					<input
 						type="radio"
 						:name="`case-section-${section.id}-choice`"
 						:value="choice.key"
 						:checked="picked === choice.key"
-						@change="pick(choice.key)">
+						@change="pick(choice.key)" />
 					<span>
 						<strong>{{ choice.label }}</strong>
-						<span v-if="choice.hint" class="case-overview-sections__choice-hint">{{ choice.hint }}</span>
+						<span
+							v-if="choice.hint"
+							class="case-overview-sections__choice-hint"
+							>{{ choice.hint }}</span
+						>
 					</span>
 				</label>
 			</div>
 			<dl
-v-if="section.rows.length > 0"
+				v-if="section.rows.length > 0"
 				class="case-overview-sections__rows"
-				:class="{ 'case-overview-sections__rows--two': section.columns === 2 }">
+				:class="{
+					'case-overview-sections__rows--two': section.columns === 2,
+				}">
 				<div v-for="row in section.rows" :key="row.label">
 					<dt>{{ row.label }}</dt>
-					<dd :class="{ 'case-overview-sections__value--muted': row.muted }">
+					<dd
+						:class="{
+							'case-overview-sections__value--muted': row.muted,
+						}">
 						{{ row.value }}
 					</dd>
 				</div>
 			</dl>
 			<NcButton
-v-if="section.pendingAction"
+				v-if="section.pendingAction"
 				class="case-overview-sections__pending"
 				disabled
 				data-testid="case-overview-section-pending-action">
 				{{ section.pendingAction }}
 			</NcButton>
-			<div v-if="section.actions.length > 0" class="case-overview-sections__actions">
+			<div
+				v-if="section.actions.length > 0"
+				class="case-overview-sections__actions">
 				<NcButton
-v-for="action in section.actions"
+					v-for="action in section.actions"
 					:key="action.id"
 					:disabled="!action.enabled || busy !== ''"
 					:data-testid="`case-overview-section-action-${action.id}`"
@@ -74,32 +93,68 @@ v-for="action in section.actions"
 					{{ action.label }}
 				</NcButton>
 			</div>
-			<div v-if="section.table" class="case-overview-sections__table" data-testid="case-overview-section-table">
-				<h4 v-if="section.table.title" :id="`case-section-${section.id}-table`">
+			<div
+				v-if="section.table"
+				class="case-overview-sections__table"
+				data-testid="case-overview-section-table">
+				<h4
+					v-if="section.table.title"
+					:id="`case-section-${section.id}-table`">
 					{{ section.table.title }}
 				</h4>
-				<p v-if="section.table.state === 'error'" class="case-overview-sections__note">
+				<p
+					v-if="section.table.state === 'error'"
+					class="case-overview-sections__note">
 					{{ t('dossiq', 'This list could not be read.') }}
 				</p>
-				<p v-else-if="section.table.state === 'ready' && section.table.rows.length === 0" class="case-overview-sections__note">
+				<p
+					v-else-if="
+						section.table.state === 'ready'
+						&& section.table.rows.length === 0
+					"
+					class="case-overview-sections__note">
 					{{ section.table.empty }}
 				</p>
-				<table v-else-if="section.table.rows.length > 0" :aria-labelledby="section.table.title ? `case-section-${section.id}-table` : null">
+				<table
+					v-else-if="section.table.rows.length > 0"
+					:aria-labelledby="
+						section.table.title
+							? `case-section-${section.id}-table`
+							: null
+					">
 					<thead>
 						<tr>
-							<th v-for="(column, index) in section.table.columns" :key="index" scope="col">
+							<th
+								v-for="(column, index) in section.table.columns"
+								:key="index"
+								scope="col">
 								{{ column }}
 							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+						<tr
+							v-for="(row, rowIndex) in section.table.rows"
+							:key="rowIndex">
 							<td v-for="(cell, index) in row" :key="index">
-								<span v-if="toneOf(section.table, rowIndex, index)" class="case-overview-sections__cell-pill" :class="[`case-overview-sections__cell-pill--${toneOf(section.table, rowIndex, index)}`]">{{ cell }}</span>
+								<span
+									v-if="toneOf(section.table, rowIndex, index)"
+									class="case-overview-sections__cell-pill"
+									:class="[
+										`case-overview-sections__cell-pill--${toneOf(section.table, rowIndex, index)}`,
+									]"
+									>{{ cell }}</span
+								>
 								<template v-else>
 									{{ cell }}
 								</template>
-								<span v-if="subOf(section.table, rowIndex, index)" class="case-overview-sections__cell-sub">{{ subOf(section.table, rowIndex, index) }}</span>
+								<span
+									v-if="subOf(section.table, rowIndex, index)"
+									class="case-overview-sections__cell-sub"
+									>{{
+										subOf(section.table, rowIndex, index)
+									}}</span
+								>
 							</td>
 						</tr>
 					</tbody>
@@ -108,7 +163,10 @@ v-for="action in section.actions"
 			<p v-if="section.note" class="case-overview-sections__note">
 				{{ section.note }}
 			</p>
-			<p v-for="(paragraph, index) in section.notes" :key="`note-${index}`" class="case-overview-sections__note">
+			<p
+				v-for="(paragraph, index) in section.notes"
+				:key="`note-${index}`"
+				class="case-overview-sections__note">
 				{{ paragraph }}
 			</p>
 		</section>
@@ -127,14 +185,22 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import { lookupParamsOf, lookupPathOf, recordSchemasOf, resolveOverviewSections, rowSourcePathOf, rowSourcesOf } from '../../../utils/caseOverviewSections.js'
+import {
+	lookupParamsOf,
+	lookupPathOf,
+	recordSchemasOf,
+	resolveOverviewSections,
+	rowSourcePathOf,
+	rowSourcesOf,
+} from '../../../utils/caseOverviewSections.js'
 
 export default {
 	name: 'CaseOverviewSections',
 
 	components: {
 		NcButton,
-		RecordFindingDialog: () => import('../../../dialogs/RecordFindingDialog.vue'),
+		RecordFindingDialog: () =>
+			import('../../../dialogs/RecordFindingDialog.vue'),
 	},
 
 	inject: {
@@ -153,7 +219,15 @@ export default {
 	},
 
 	data() {
-		return { declared: [], records: {}, lookups: {}, sources: {}, caseType: null, picked: '', busy: '' }
+		return {
+			declared: [],
+			records: {},
+			lookups: {},
+			sources: {},
+			caseType: null,
+			picked: '',
+			busy: '',
+		}
 	},
 
 	computed: {
@@ -163,7 +237,14 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
 		 */
 		sections() {
-			return resolveOverviewSections(this.contextSections ?? this.declared, this.objectData, this.records, this.lookups, this.sources, this.caseTypeRow)
+			return resolveOverviewSections(
+				this.contextSections ?? this.declared,
+				this.objectData,
+				this.records,
+				this.lookups,
+				this.sources,
+				this.caseTypeRow,
+			)
 		},
 
 		/**
@@ -242,8 +323,16 @@ export default {
 		 * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
 		 */
 		lookupKey() {
-			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
-			return JSON.stringify(sections.map((section) => [section.id, lookupPathOf(section), lookupParamsOf(section, this.objectData)]))
+			const sections = (this.contextSections ?? this.declared).filter(
+				(section) => section?.id && section.lookup,
+			)
+			return JSON.stringify(
+				sections.map((section) => [
+					section.id,
+					lookupPathOf(section),
+					lookupParamsOf(section, this.objectData),
+				]),
+			)
 		},
 	},
 
@@ -366,14 +455,18 @@ export default {
 				this.sources = {}
 				return
 			}
-			const read = await Promise.all(names.map(async (name) => {
-				try {
-					const { data } = await axios.get(generateUrl(rowSourcePathOf(name, caseId)))
-					return [name, data && typeof data === 'object' ? data : null]
-				} catch {
-					return [name, null]
-				}
-			}))
+			const read = await Promise.all(
+				names.map(async (name) => {
+					try {
+						const { data } = await axios.get(
+							generateUrl(rowSourcePathOf(name, caseId)),
+						)
+						return [name, data && typeof data === 'object' ? data : null]
+					} catch {
+						return [name, null]
+					}
+				}),
+			)
 			if (key === this.sourceKey) {
 				this.sources = Object.fromEntries(read)
 			}
@@ -389,20 +482,30 @@ export default {
 		 */
 		async loadLookups() {
 			const key = this.lookupKey
-			const sections = (this.contextSections ?? this.declared).filter((section) => section?.id && section.lookup)
+			const sections = (this.contextSections ?? this.declared).filter(
+				(section) => section?.id && section.lookup,
+			)
 			this.lookups = {}
-			const read = await Promise.all(sections.map(async (section) => {
-				const params = lookupParamsOf(section, this.objectData)
-				if (params === null) {
-					return [section.id, null]
-				}
-				try {
-					const { data } = await axios.get(generateUrl(lookupPathOf(section)), { params })
-					return [section.id, Array.isArray(data?.results) ? data.results : []]
-				} catch {
-					return [section.id, null]
-				}
-			}))
+			const read = await Promise.all(
+				sections.map(async (section) => {
+					const params = lookupParamsOf(section, this.objectData)
+					if (params === null) {
+						return [section.id, null]
+					}
+					try {
+						const { data } = await axios.get(
+							generateUrl(lookupPathOf(section)),
+							{ params },
+						)
+						return [
+							section.id,
+							Array.isArray(data?.results) ? data.results : [],
+						]
+					} catch {
+						return [section.id, null]
+					}
+				}),
+			)
 			if (key === this.lookupKey) {
 				this.lookups = Object.fromEntries(read)
 			}
@@ -429,7 +532,10 @@ export default {
 				showSuccess(t('dossiq', 'Done: {action}', { action: action.label }))
 				await this.loadRecords()
 			} catch (error) {
-				showError(error?.response?.data?.message || t('dossiq', 'This could not be done. Try again later.'))
+				showError(
+					error?.response?.data?.message
+						|| t('dossiq', 'This could not be done. Try again later.'),
+				)
 			} finally {
 				this.busy = ''
 			}
@@ -464,18 +570,29 @@ export default {
 				return
 			}
 
-			const read = await Promise.all(schemas.map(async (schema) => {
-				try {
-					const { data } = await axios.get(
-						generateUrl('/apps/openregister/api/objects/dossiq/' + encodeURIComponent(schema)),
-						{ params: { case: caseId, _limit: 1, '_order[@self.created]': 'DESC' } },
-					)
-					const rows = Array.isArray(data?.results) ? data.results : []
-					return [schema, rows[0] ?? {}]
-				} catch {
-					return [schema, {}]
-				}
-			}))
+			const read = await Promise.all(
+				schemas.map(async (schema) => {
+					try {
+						const { data } = await axios.get(
+							generateUrl(
+								'/apps/openregister/api/objects/dossiq/'
+									+ encodeURIComponent(schema),
+							),
+							{
+								params: {
+									case: caseId,
+									_limit: 1,
+									'_order[@self.created]': 'DESC',
+								},
+							},
+						)
+						const rows = Array.isArray(data?.results) ? data.results : []
+						return [schema, rows[0] ?? {}]
+					} catch {
+						return [schema, {}]
+					}
+				}),
+			)
 			this.records = Object.fromEntries(read)
 		},
 
@@ -501,7 +618,10 @@ export default {
 
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/objects/dossiq/caseType/' + encodeURIComponent(id)),
+					generateUrl(
+						'/apps/openregister/api/objects/dossiq/caseType/'
+							+ encodeURIComponent(id),
+					),
 				)
 				this.caseType = data ?? null
 				this.declared = data?.overviewSections || []
@@ -593,17 +713,29 @@ export default {
 }
 
 .case-overview-sections .case-overview-sections__cell-pill--success {
-	background: color-mix(in srgb, var(--color-success-text, var(--color-success)) 10%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-success-text, var(--color-success)) 10%,
+		var(--color-main-background)
+	);
 	color: var(--color-success-text, var(--color-success));
 }
 
 .case-overview-sections .case-overview-sections__cell-pill--warning {
-	background: color-mix(in srgb, var(--color-warning-text, var(--color-warning)) 10%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-warning-text, var(--color-warning)) 10%,
+		var(--color-main-background)
+	);
 	color: var(--color-warning-text, var(--color-warning));
 }
 
 .case-overview-sections .case-overview-sections__cell-pill--error {
-	background: color-mix(in srgb, var(--color-error-text, var(--color-error)) 10%, var(--color-main-background));
+	background: color-mix(
+		in srgb,
+		var(--color-error-text, var(--color-error)) 10%,
+		var(--color-main-background)
+	);
 	color: var(--color-error-text, var(--color-error));
 }
 
@@ -698,7 +830,9 @@ export default {
 
 /* DqComplaints Oordeel: the Antwoordbrief line reads muted, and the button
    that makes it waits, disabled, until the verdict is approved. */
-.case-overview-sections .case-overview-sections__rows dd.case-overview-sections__value--muted {
+.case-overview-sections
+	.case-overview-sections__rows
+	dd.case-overview-sections__value--muted {
 	color: var(--color-text-maxcontrast);
 }
 

@@ -12,15 +12,22 @@
 import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
-const queue = manifest.pages.find((page) => page.id === 'Cases' && page.route === '/cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides
+const queue = manifest.pages
+	.find((page) => page.id === 'Cases' && page.route === '/cases')
+	.config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides
 const RED_FROM_FIVE = [{ op: 'gte', value: 5, variant: 'error' }]
 
 describe('the team queue waiting time', () => {
 	it('turns red from five days in the list view', () => {
-		expect(queue.listConfig.leading.widgetProps.variantWhen).toEqual(RED_FROM_FIVE)
+		expect(queue.listConfig.leading.widgetProps.variantWhen).toEqual(
+			RED_FROM_FIVE,
+		)
 	})
 
 	it('turns red from five days in the table', () => {
-		expect(queue.columns.find((column) => column.key === 'startDate').widgetProps.variantWhen).toEqual(RED_FROM_FIVE)
+		expect(
+			queue.columns.find((column) => column.key === 'startDate').widgetProps
+				.variantWhen,
+		).toEqual(RED_FROM_FIVE)
 	})
 })

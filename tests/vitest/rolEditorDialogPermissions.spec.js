@@ -30,7 +30,20 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 function control(name) {
 	return defineComponent({
 		name,
-		props: ['modelValue', 'options', 'multiple', 'disabled', 'inputLabel', 'error', 'helperText', 'type', 'open', 'name', 'width', 'size'],
+		props: [
+			'modelValue',
+			'options',
+			'multiple',
+			'disabled',
+			'inputLabel',
+			'error',
+			'helperText',
+			'type',
+			'open',
+			'name',
+			'width',
+			'size',
+		],
 		emits: ['update:modelValue', 'click', 'update:open'],
 		render() {
 			return h('div', { class: name }, [
@@ -48,7 +61,8 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: control('CnDialog') }))
 
-const { default: RolEditorDialog } = await import('../../src/dialogs/RolEditorDialog.vue')
+const { default: RolEditorDialog } =
+	await import('../../src/dialogs/RolEditorDialog.vue')
 
 const CATALOGUE = {
 	permissions: [
@@ -73,7 +87,9 @@ function mountDialog(role = null) {
  * @return {object} The permissions select.
  */
 function permissionsSelect(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('inputLabel') === 'Permissions')
+	return wrapper
+		.findAllComponents({ name: 'NcSelect' })
+		.find((c) => c.props('inputLabel') === 'Permissions')
 }
 
 beforeEach(() => {
@@ -107,7 +123,10 @@ describe('RolEditorDialog permissions', () => {
 		])
 		wrapper.vm.save()
 
-		expect(wrapper.emitted('save')[0][0].permissions).toEqual(['read', 'approve'])
+		expect(wrapper.emitted('save')[0][0].permissions).toEqual([
+			'read',
+			'approve',
+		])
 	})
 
 	it('names a staged deny', async () => {
@@ -115,7 +134,9 @@ describe('RolEditorDialog permissions', () => {
 		const wrapper = mountDialog()
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="rol-permissions-deny-staged"]').exists()).toBe(true)
+		expect(
+			wrapper.find('[data-testid="rol-permissions-deny-staged"]').exists(),
+		).toBe(true)
 	})
 
 	it('keeps a stored verb the catalogue no longer lists', async () => {
@@ -123,7 +144,11 @@ describe('RolEditorDialog permissions', () => {
 		const wrapper = mountDialog({ name: 'Oud', permissions: ['archive'] })
 		await flushPromises()
 
-		expect(permissionsSelect(wrapper).props('modelValue').map((o) => o.id)).toEqual(['archive'])
+		expect(
+			permissionsSelect(wrapper)
+				.props('modelValue')
+				.map((o) => o.id),
+		).toEqual(['archive'])
 		wrapper.vm.save()
 		expect(wrapper.emitted('save')[0][0].permissions).toEqual(['archive'])
 	})
@@ -136,7 +161,9 @@ describe('RolEditorDialog permissions', () => {
 		const select = permissionsSelect(wrapper)
 		expect(select.props('disabled')).toBe(true)
 		expect(select.props('options').map((o) => o.id)).toEqual(['read'])
-		expect(wrapper.find('[data-testid="rol-permissions-unread"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="rol-permissions-unread"]').exists()).toBe(
+			true,
+		)
 		wrapper.vm.save()
 		expect(wrapper.emitted('save')[0][0].permissions).toEqual(['read'])
 	})

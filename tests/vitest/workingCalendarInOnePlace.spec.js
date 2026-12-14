@@ -24,8 +24,14 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
-const admin = fs.readFileSync(path.join(root, 'src/views/settings/AdminRoot.vue'), 'utf8')
-const content = admin.slice(admin.indexOf('workingCalendarContent() {'), admin.indexOf('addButton: false'))
+const admin = fs.readFileSync(
+	path.join(root, 'src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
+const content = admin.slice(
+	admin.indexOf('workingCalendarContent() {'),
+	admin.indexOf('addButton: false'),
+)
 
 describe('the working calendar is administered in one place', () => {
 	it('edits the calendar the engine counts every unnamed term on', () => {
@@ -37,7 +43,9 @@ describe('the working calendar is administered in one place', () => {
 	it('sits on the General tab, not behind a tab an administrator opens later', () => {
 		const general = admin.slice(0, admin.indexOf('<template #tab-'))
 		expect(general).toContain('id="section-working-days"')
-		expect(general).toContain('<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />')
+		expect(general).toContain(
+			'<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />',
+		)
 	})
 
 	it('is the only calendar editor dossiq draws', () => {

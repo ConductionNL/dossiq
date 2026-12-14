@@ -47,7 +47,7 @@ describe('the count subtitles', () => {
 		}
 	})
 
-	it('the case\'s contact moments say how many are recorded, beside the title as the board draws it', () => {
+	it("the case's contact moments say how many are recorded, beside the title as the board draws it", () => {
 		const [list] = widgets(simple, 'case-contact-moments-card')
 		expect(nl[list.content.headerNote]).toBe(
 			'{total} vastgelegd · de automatische ontvangstbevestiging staat wel in het gesprek, maar telt hier niet mee',
@@ -57,7 +57,9 @@ describe('the count subtitles', () => {
 
 	it('the set-up steps say how many are done, at the right of the title as the board draws it', () => {
 		const [list] = widgets(organisations, 'organisation-onboarding')
-		expect(nl[list.content.headerNote]).toBe('{count:status=completed} van {total} stappen klaar')
+		expect(nl[list.content.headerNote]).toBe(
+			'{count:status=completed} van {total} stappen klaar',
+		)
 		expect(list.content.headerSubtitle).toBeUndefined()
 	})
 

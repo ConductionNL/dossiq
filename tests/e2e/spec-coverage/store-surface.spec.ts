@@ -137,7 +137,9 @@ test.describe('Store surface', () => {
 		const documentation = labels.findIndex((label) =>
 			/^Documentation$/i.test(label),
 		)
-		const store = labels.findIndex((label) => /^(Marketplace|Marktplaats)$/i.test(label))
+		const store = labels.findIndex((label) =>
+			/^(Marketplace|Marktplaats)$/i.test(label),
+		)
 		const next = labels.findIndex((label) => /^Features & roadmap$/i.test(label))
 
 		expect(documentation, 'Documentation must be in the footer').toBeGreaterThan(
@@ -148,7 +150,9 @@ test.describe('Store surface', () => {
 		expect(store, 'Marketplace must follow Documentation').toBeGreaterThan(
 			documentation,
 		)
-		expect(store, 'Marketplace must precede Features & roadmap').toBeLessThan(next)
+		expect(store, 'Marketplace must precede Features & roadmap').toBeLessThan(
+			next,
+		)
 	})
 
 	// @e2e dossiq-store-surface::an-unconfigured-instance-stays-offline

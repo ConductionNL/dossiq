@@ -59,14 +59,20 @@ function archiveLayout() {
 	return {
 		title: t('dossiq', 'Archive case'),
 		confirmIcon: ArchiveOutline,
-		reasonNote: t('dossiq', 'Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.'),
+		reasonNote: t(
+			'dossiq',
+			'Goes into the case history. You can retrieve it with Retrieve from the archive, under Next step.',
+		),
 		notifyRequester: true,
 		summary: archiveSummary(),
 		notice: {
 			type: 'info',
 			icon: 'LockOutline',
 			heading: t('dossiq', 'Read-only after that'),
-			text: t('dossiq', 'After archiving you can no longer change the documents, tasks and messages of this case. The case stays findable until the destruction date.'),
+			text: t(
+				'dossiq',
+				'After archiving you can no longer change the documents, tasks and messages of this case. The case stays findable until the destruction date.',
+			),
 		},
 	}
 }
@@ -98,9 +104,20 @@ function archiveSummary() {
  */
 function retentionFacts() {
 	return [
-		{ label: t('dossiq', 'Archive designation'), path: 'kase.archiveNomination', fallback: t('dossiq', 'Not set') },
-		{ label: t('dossiq', 'Destruction date'), path: 'kase.archiveActionDate', fallback: t('dossiq', 'Not set') },
-		{ label: t('dossiq', 'Archive status after archiving'), fallback: t('dossiq', 'Archived') },
+		{
+			label: t('dossiq', 'Archive designation'),
+			path: 'kase.archiveNomination',
+			fallback: t('dossiq', 'Not set'),
+		},
+		{
+			label: t('dossiq', 'Destruction date'),
+			path: 'kase.archiveActionDate',
+			fallback: t('dossiq', 'Not set'),
+		},
+		{
+			label: t('dossiq', 'Archive status after archiving'),
+			fallback: t('dossiq', 'Archived'),
+		},
 	]
 }
 
@@ -185,7 +202,9 @@ function reasonInput(run) {
 		label: t('dossiq', 'Reason'),
 		labelOutside: true,
 		id: 'case-act-reason',
-		note: run.layout.reasonNote ?? t('dossiq', 'Goes into the history of the case.'),
+		note:
+			run.layout.reasonNote
+			?? t('dossiq', 'Goes into the history of the case.'),
 		rows: 2,
 		testid: 'case-act-reason-input',
 	}
@@ -255,7 +274,10 @@ function daysInput() {
 function comesBackField() {
 	return {
 		label: t('dossiq', 'The case comes back on'),
-		note: t('dossiq', 'You pick the case up earlier if the answer comes in earlier.'),
+		note: t(
+			'dossiq',
+			'You pick the case up earlier if the answer comes in earlier.',
+		),
 		testid: 'case-act-comes-back',
 	}
 }
@@ -266,7 +288,10 @@ function comesBackField() {
  */
 const ACT_INPUTS = [
 	{ when: (run) => run.asks.result, build: resultTemplateInput },
-	{ when: (run) => run.asks.reason && run.layout.pauseReasons, build: pauseReasonInput },
+	{
+		when: (run) => run.asks.reason && run.layout.pauseReasons,
+		build: pauseReasonInput,
+	},
 	{ when: (run) => run.asks.reason, build: reasonInput },
 	{ when: (run) => run.asks.result, build: resultTypeInput },
 	{ when: (run) => run.asks.until, build: untilInput },
@@ -289,12 +314,17 @@ const ACT_INPUTS = [
  * @return {{inputs: Array<object>, columns: number, summary: object|null, notice: object|null, title: string, confirmIcon: object|null}} The form.
  * @spec openspec/specs/case-management/spec.md
  */
-export function actForm(entry, { caseType = '', caseId = '', requester = '', reminder = null } = {}) {
+export function actForm(
+	entry,
+	{ caseType = '', caseId = '', requester = '', reminder = null } = {},
+) {
 	if (!entry) {
 		return formOf({}, [])
 	}
 	const run = formRun(entry, { caseType, caseId, requester, reminder })
-	const inputs = ACT_INPUTS.filter((row) => row.when(run)).map((row) => row.build(run))
+	const inputs = ACT_INPUTS.filter((row) => row.when(run)).map((row) =>
+		row.build(run),
+	)
 
 	inputs.push(...requesterInputs(run))
 
@@ -354,9 +384,14 @@ function notifyRequesterInput(requester) {
 		widget: 'checkbox',
 		default: true,
 		required: false,
-		label: requester === ''
-			? t('dossiq', 'Let the requester know the case is completed')
-			: t('dossiq', 'Let {initiatorDisplayName} know the case is completed', { initiatorDisplayName: requester }),
+		label:
+			requester === ''
+				? t('dossiq', 'Let the requester know the case is completed')
+				: t(
+						'dossiq',
+						'Let {initiatorDisplayName} know the case is completed',
+						{ initiatorDisplayName: requester },
+					),
 		testid: 'case-act-notify-requester',
 	}
 }
@@ -386,10 +421,18 @@ function remindRequesterInput({ days, count }) {
 		default: false,
 		required: false,
 		label: t('dossiq', 'Remind the requester if the answer does not come'),
-		note: t('dossiq', 'After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.', {
-			days: n('dossiq', '{count} day', '{count} days', days, { count: days }),
-			times: n('dossiq', '{count} time', '{count} times', count, { count }),
-		}),
+		note: t(
+			'dossiq',
+			'After {days}, at most {times}, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.',
+			{
+				days: n('dossiq', '{count} day', '{count} days', days, {
+					count: days,
+				}),
+				times: n('dossiq', '{count} time', '{count} times', count, {
+					count,
+				}),
+			},
+		),
 		testid: 'case-act-remind-requester',
 	}
 }

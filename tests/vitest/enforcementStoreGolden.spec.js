@@ -22,7 +22,8 @@ vi.mock('../../src/store/modules/engineTask.js', () => ({
 	useEngineTaskStore: () => ({ create: vi.fn() }),
 }))
 
-const { useEnforcementStore } = await import('../../src/store/modules/enforcement.js')
+const { useEnforcementStore } =
+	await import('../../src/store/modules/enforcement.js')
 
 const MATRIX = { licht: { goed: 'Gesprek' } }
 
@@ -56,7 +57,11 @@ describe('loadLhsMatrix golden', () => {
 		await store.loadLhsMatrix()
 
 		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/dossiq/api/settings', {
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: 'tok',
+				'OCS-APIREQUEST': 'true',
+			},
 		})
 		expect(store.lhsMatrix).toEqual(MATRIX)
 		expect(store.matrixLoaded).toBe(true)
@@ -75,8 +80,14 @@ describe('loadLhsMatrix golden', () => {
 	it.each([
 		['a failed response', { ok: false }],
 		['no config', { ok: true, json: async () => ({}) }],
-		['an empty matrix', { ok: true, json: async () => ({ config: { lhsMatrix: '' } }) }],
-		['unreadable text', { ok: true, json: async () => ({ config: { lhsMatrix: '{oops' } }) }],
+		[
+			'an empty matrix',
+			{ ok: true, json: async () => ({ config: { lhsMatrix: '' } }) },
+		],
+		[
+			'unreadable text',
+			{ ok: true, json: async () => ({ config: { lhsMatrix: '{oops' } }) },
+		],
 		['a null body', { ok: true, json: async () => null }],
 	])('keeps the default matrix for %s', async (_name, response) => {
 		answer(response)
@@ -91,10 +102,15 @@ describe('loadLhsMatrix golden', () => {
 
 	it('logs a failed read', async () => {
 		const failure = new Error('offline')
-		globalThis.fetch = vi.fn(async () => { throw failure })
+		globalThis.fetch = vi.fn(async () => {
+			throw failure
+		})
 		const store = useEnforcementStore()
 		await store.loadLhsMatrix()
-		expect(console.error).toHaveBeenCalledWith('Error loading LHS matrix:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Error loading LHS matrix:',
+			failure,
+		)
 		expect(store.matrixLoaded).toBe(true)
 	})
 
@@ -129,7 +145,10 @@ describe('createAction golden', () => {
 	})
 
 	it.each([
-		[{ intervention: 'Eigen', severity: 'gering', behaviour: 'calculerend' }, 'Eigen'],
+		[
+			{ intervention: 'Eigen', severity: 'gering', behaviour: 'calculerend' },
+			'Eigen',
+		],
 		[{ severity: 'gering' }, undefined],
 		[{ behaviour: 'calculerend' }, undefined],
 		[{ severity: 'onbekend', behaviour: 'calculerend' }, null],
@@ -150,7 +169,10 @@ describe('createAction golden', () => {
 
 		expect(await store.createAction({})).toBeNull()
 		expect(store.error).toBe('save failed')
-		expect(console.error).toHaveBeenCalledWith('Error creating enforcement action:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Error creating enforcement action:',
+			failure,
+		)
 		expect(store.actions).toEqual([])
 		expect(store.loading).toBe(false)
 	})

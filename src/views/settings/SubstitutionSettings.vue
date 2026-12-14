@@ -34,7 +34,9 @@
 		<NcEmptyContent
 			v-else-if="ownSubstitutions.length === 0"
 			:name="t('dossiq', 'No substitutions')"
-			:description="t('dossiq', 'You have not registered anyone to cover for you yet.')">
+			:description="
+				t('dossiq', 'You have not registered anyone to cover for you yet.')
+			">
 			<template #icon>
 				<AccountSwitch :size="48" />
 			</template>
@@ -58,9 +60,10 @@
 					<td>{{ sub.scope }}</td>
 					<td>{{ sub.reason }}</td>
 					<td>
-						<span :class="`status cn-status-badge cn-status-badge--default status--${sub.status}`">{{
-							sub.status
-						}}</span>
+						<span
+							:class="`status cn-status-badge cn-status-badge--default status--${sub.status}`"
+							>{{ sub.status }}</span
+						>
 					</td>
 					<td>
 						<NcButton
@@ -177,7 +180,6 @@ export default {
 }
 
 @include list.list-table(substitution-settings);
-
 
 .status--active {
 	background: var(--color-success);

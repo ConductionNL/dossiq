@@ -45,7 +45,8 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 const CASES_URL = `/apps/${REGISTER}/cases`
 
 const NEXT = /^(Next record in the list|Volgende record in de lijst)$/i
-const LAST = /^(This is the last record in the list|Dit is het laatste record in de lijst)$/i
+const LAST =
+	/^(This is the last record in the list|Dit is het laatste record in de lijst)$/i
 const PREVIOUS = /^(Previous record in the list|Vorige record in de lijst)$/i
 
 let api: APIRequestContext
@@ -139,20 +140,32 @@ test.describe('Next and previous follow the list the case came from', () => {
 		// The address names the list, its filter and its search.
 		await expect(page).toHaveURL(/_from=/, PAGE_LOAD)
 		await expect(page).toHaveURL(new RegExp(`caseType=${typeA.id}`), PAGE_LOAD)
-		await expect(page.getByRole('heading', { name: aTitles[0] }).first()).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByRole('heading', { name: aTitles[0] }).first(),
+		).toBeVisible(PAGE_LOAD)
 
 		// Step to the next case. Unfiltered it would be "… 2", a type B case.
-		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(/1\s*(of|van)\s*3/, PAGE_LOAD)
+		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(
+			/1\s*(of|van)\s*3/,
+			PAGE_LOAD,
+		)
 		const next = page.getByTestId('cn-detail-page-next')
 		await expect(next).toHaveAccessibleName(NEXT)
 		await next.click()
-		await expect(page.getByRole('heading', { name: aTitles[1] }).first()).toBeVisible(PAGE_LOAD)
-		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(/2\s*(of|van)\s*3/, PAGE_LOAD)
+		await expect(
+			page.getByRole('heading', { name: aTitles[1] }).first(),
+		).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(
+			/2\s*(of|van)\s*3/,
+			PAGE_LOAD,
+		)
 		await expect(page.getByText(typeA.title).first()).toBeVisible(PAGE_LOAD)
 		await expect(page.getByText(typeB.title)).toHaveCount(0)
 		// And the filter still rides along for the step after this one.
 		await expect(page).toHaveURL(new RegExp(`caseType=${typeA.id}`), PAGE_LOAD)
-		await expect(page.getByTestId('cn-detail-page-previous')).toHaveAccessibleName(PREVIOUS)
+		await expect(
+			page.getByTestId('cn-detail-page-previous'),
+		).toHaveAccessibleName(PREVIOUS)
 		await expect(page.getByTestId('cn-detail-page-previous')).toBeEnabled()
 	})
 
@@ -162,16 +175,23 @@ test.describe('Next and previous follow the list the case came from', () => {
 		const last = aTitles[aTitles.length - 1]
 		await expect(rowLink(page, last)).toBeVisible(PAGE_LOAD)
 		await rowLink(page, last).click()
-		await expect(page.getByRole('heading', { name: last }).first()).toBeVisible(PAGE_LOAD)
+		await expect(page.getByRole('heading', { name: last }).first()).toBeVisible(
+			PAGE_LOAD,
+		)
 
 		// The step is there, says it is the end, and goes nowhere.
-		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(/3\s*(of|van)\s*3/, PAGE_LOAD)
+		await expect(page.getByTestId('cn-detail-page-list-position')).toHaveText(
+			/3\s*(of|van)\s*3/,
+			PAGE_LOAD,
+		)
 		const end = page.getByTestId('cn-detail-page-next')
 		await expect(end).toHaveAccessibleName(LAST)
 		await expect(end).toBeDisabled()
 		await expect(page.getByRole('link', { name: NEXT })).toHaveCount(0)
 		// The other way still works: the previous case is the A before it.
 		await page.getByTestId('cn-detail-page-previous').click()
-		await expect(page.getByRole('heading', { name: aTitles[aTitles.length - 2] }).first()).toBeVisible(PAGE_LOAD)
+		await expect(
+			page.getByRole('heading', { name: aTitles[aTitles.length - 2] }).first(),
+		).toBeVisible(PAGE_LOAD)
 	})
 })

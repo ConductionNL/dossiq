@@ -1,10 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
-	<span
-		class="dq-status-quick"
-		data-testid="case-status-quick"
-		@click.stop>
+	<span class="dq-status-quick" data-testid="case-status-quick" @click.stop>
 		<CnCellRenderer
 			:value="value"
 			:row="row"
@@ -27,12 +24,13 @@
 			<NcActionText v-if="loading" data-testid="case-status-quick-loading">
 				{{ t('dossiq', 'Loading the statuses…') }}
 			</NcActionText>
-			<NcActionText v-else-if="loadError !== ''" data-testid="case-status-quick-error">
+			<NcActionText
+				v-else-if="loadError !== ''"
+				data-testid="case-status-quick-error">
 				{{ loadError }}
 			</NcActionText>
 			<template v-else-if="pending !== null">
-				<NcActionCaption
-					:name="t('dossiq', 'Close with which result?')" />
+				<NcActionCaption :name="t('dossiq', 'Close with which result?')" />
 				<NcActionButton
 					v-for="result in pending.resultTypes"
 					:key="result.id"
@@ -73,7 +71,12 @@
 				<NcActionText
 					v-if="loaded && choices.length === 0"
 					data-testid="case-status-quick-none">
-					{{ t('dossiq', 'This case cannot move to another status from here.') }}
+					{{
+						t(
+							'dossiq',
+							'This case cannot move to another status from here.',
+						)
+					}}
 				</NcActionText>
 			</template>
 		</NcActions>
@@ -197,11 +200,17 @@ export default {
 			this.loading = true
 			this.loadError = ''
 			try {
-				this.choices = await loadQuickStatusChoices(this.caseId, this.statusId)
+				this.choices = await loadQuickStatusChoices(
+					this.caseId,
+					this.statusId,
+				)
 				this.loaded = true
 			} catch {
 				this.choices = []
-				this.loadError = t('dossiq', 'The statuses could not be loaded. Try again.')
+				this.loadError = t(
+					'dossiq',
+					'The statuses could not be loaded. Try again.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -236,10 +245,16 @@ export default {
 				if (warning !== '') {
 					showWarning(warning)
 				}
-				showSuccess(t('dossiq', 'Status changed to {status}.', { status: choice.name }))
+				showSuccess(
+					t('dossiq', 'Status changed to {status}.', {
+						status: choice.name,
+					}),
+				)
 				announceCasesChanged(this.caseId)
 			} catch (error) {
-				showError(error.message || t('dossiq', 'This did not work. Try again.'))
+				showError(
+					error.message || t('dossiq', 'This did not work. Try again.'),
+				)
 			} finally {
 				this.moving = false
 				this.pending = null

@@ -17,9 +17,15 @@ import { defineComponent, h } from 'vue'
 const mockGet = vi.fn()
 const mockPost = vi.fn()
 const mockEmit = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (...a) => mockEmit(...a),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: defineComponent({
 		name: 'CnDialog',
@@ -30,11 +36,22 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	}),
 }))
 
-const { default: CaseStartFlowDialog } = await import('../../src/dialogs/CaseStartFlowDialog.vue')
+const { default: CaseStartFlowDialog } =
+	await import('../../src/dialogs/CaseStartFlowDialog.vue')
 
 const STUBS = {
-	NcButton: { emits: ['click'], props: ['disabled'], template: '<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
-	NcCheckboxRadioSwitch: { name: 'NcCheckboxRadioSwitch', props: ['modelValue', 'value'], emits: ['update:modelValue'], template: '<label class="radio"><slot /></label>' },
+	NcButton: {
+		emits: ['click'],
+		props: ['disabled'],
+		template:
+			'<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
+	NcCheckboxRadioSwitch: {
+		name: 'NcCheckboxRadioSwitch',
+		props: ['modelValue', 'value'],
+		emits: ['update:modelValue'],
+		template: '<label class="radio"><slot /></label>',
+	},
 	NcLoadingIcon: { template: '<span class="loading" />' },
 }
 
@@ -51,7 +68,10 @@ const FLOWS = [
  * @return {Promise<object>} The wrapper.
  */
 async function mountDialog(props = {}, route = { params: {} }) {
-	const wrapper = mount(CaseStartFlowDialog, { props, global: { stubs: STUBS, mocks: { $route: route } } })
+	const wrapper = mount(CaseStartFlowDialog, {
+		props,
+		global: { stubs: STUBS, mocks: { $route: route } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -64,11 +84,20 @@ describe('CaseStartFlowDialog', () => {
 
 		const wrapper = await mountDialog({}, { params: { id: 'case/7' } })
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/case/case%2F7/startable-flows')
-		expect(wrapper.findAll('.radio').map((r) => r.text())).toEqual(['Zienswijze derde vragen', 'Verdaging aankondigen'])
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case/case%2F7/startable-flows',
+		)
+		expect(wrapper.findAll('.radio').map((r) => r.text())).toEqual([
+			'Zienswijze derde vragen',
+			'Verdaging aankondigen',
+		])
 		expect(wrapper.text()).toContain('Stuurt een brief')
 		expect(wrapper.vm.chosen).toBe('')
-		expect(wrapper.find('[data-testid="case-start-flow-confirm"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper
+				.find('[data-testid="case-start-flow-confirm"]')
+				.attributes('disabled'),
+		).toBeDefined()
 	})
 
 	it('loads nothing without any case id and says no flow can be started', async () => {
@@ -76,7 +105,9 @@ describe('CaseStartFlowDialog', () => {
 
 		expect(mockGet).not.toHaveBeenCalled()
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('[data-testid="case-start-flow-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="case-start-flow-empty"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('chooses the only flow for you', async () => {
@@ -85,7 +116,11 @@ describe('CaseStartFlowDialog', () => {
 		const wrapper = await mountDialog({ caseId: 'c-1' })
 
 		expect(wrapper.vm.chosen).toBe('f-2')
-		expect(wrapper.find('[data-testid="case-start-flow-confirm"]').attributes('disabled')).toBeUndefined()
+		expect(
+			wrapper
+				.find('[data-testid="case-start-flow-confirm"]')
+				.attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('treats a body without a result list as no flows', async () => {
@@ -94,7 +129,9 @@ describe('CaseStartFlowDialog', () => {
 		const wrapper = await mountDialog({ caseId: 'c-1' })
 
 		expect(wrapper.vm.flows).toEqual([])
-		expect(wrapper.find('[data-testid="case-start-flow-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="case-start-flow-empty"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('shows a failed load as the sentence for its code', async () => {
@@ -102,7 +139,9 @@ describe('CaseStartFlowDialog', () => {
 
 		const wrapper = await mountDialog({ caseId: 'c-1' })
 
-		expect(wrapper.find('[data-testid="case-start-flow-error"]').text()).toBe('This case could not be read.')
+		expect(wrapper.find('[data-testid="case-start-flow-error"]').text()).toBe(
+			'This case could not be read.',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
@@ -111,14 +150,21 @@ describe('CaseStartFlowDialog', () => {
 		mockPost.mockResolvedValue({ data: {} })
 		const wrapper = await mountDialog({ caseId: 'c-1' })
 
-		wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0].vm.$emit('update:modelValue', 'f-1')
+		wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })[0]
+			.vm.$emit('update:modelValue', 'f-1')
 		await wrapper.vm.$nextTick()
-		await wrapper.find('[data-testid="case-start-flow-confirm"]').trigger('click')
+		await wrapper
+			.find('[data-testid="case-start-flow-confirm"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/flows/f-1/run', {
-			subject: { uuid: 'c-1', register: 'dossiq', schema: 'case' },
-		})
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/openregister/api/flows/f-1/run',
+			{
+				subject: { uuid: 'c-1', register: 'dossiq', schema: 'case' },
+			},
+		)
 		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(wrapper.vm.busy).toBe(false)
@@ -126,7 +172,9 @@ describe('CaseStartFlowDialog', () => {
 
 	it('keeps a refused run in the dialog, with the generic line for an unknown code', async () => {
 		mockGet.mockResolvedValue({ data: { results: [FLOWS[0]] } })
-		mockPost.mockRejectedValue({ response: { data: { code: 'something_else' } } })
+		mockPost.mockRejectedValue({
+			response: { data: { code: 'something_else' } },
+		})
 		const wrapper = await mountDialog({ caseId: 'c-1' })
 
 		await wrapper.vm.run()

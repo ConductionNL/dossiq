@@ -18,14 +18,23 @@ import { conditionLine, termRows } from '../../src/utils/caseTerms.js'
  * @param {object} [vars] The placeholders.
  * @return {string} The filled text.
  */
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all))
+}
 
 describe('conditionLine', () => {
 	it('names every field and value that chose the definition', () => {
-		expect(conditionLine({ chosenBy: { procedureType: 'uitgebreide' } }, t))
-			.toBe('This term applies because procedureType equals uitgebreide')
-		expect(conditionLine({ chosenBy: { procedureType: 'uitgebreide', priority: 'spoed' } }, t))
-			.toBe('This term applies because procedureType equals uitgebreide, priority equals spoed')
+		expect(
+			conditionLine({ chosenBy: { procedureType: 'uitgebreide' } }, t),
+		).toBe('This term applies because procedureType equals uitgebreide')
+		expect(
+			conditionLine(
+				{ chosenBy: { procedureType: 'uitgebreide', priority: 'spoed' } },
+				t,
+			),
+		).toBe(
+			'This term applies because procedureType equals uitgebreide, priority equals spoed',
+		)
 	})
 
 	it('says nothing when no condition chose it', () => {
@@ -36,7 +45,12 @@ describe('conditionLine', () => {
 	})
 
 	it('travels on every term row', () => {
-		const [row] = termRows([{ kind: 'statutory', chosenBy: { procedureType: 'uitgebreide' } }], t)
-		expect(row.condition).toBe('This term applies because procedureType equals uitgebreide')
+		const [row] = termRows(
+			[{ kind: 'statutory', chosenBy: { procedureType: 'uitgebreide' } }],
+			t,
+		)
+		expect(row.condition).toBe(
+			'This term applies because procedureType equals uitgebreide',
+		)
 	})
 })

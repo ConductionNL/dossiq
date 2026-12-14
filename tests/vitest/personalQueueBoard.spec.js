@@ -14,9 +14,13 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
-const queue = readJson('src', 'manifest.json').pages.find((page) => page.id === 'PersonalQueue')
+const queue = readJson('src', 'manifest.json').pages.find(
+	(page) => page.id === 'PersonalQueue',
+)
 const nl = readJson('l10n', 'source', 'nl.json').translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 
@@ -26,18 +30,31 @@ describe('DqYourQueue', () => {
 	})
 
 	it('keeps Plan an item in the header', () => {
-		expect(queue.config.headerActions.map((action) => action.id)).toEqual(['plan-item'])
+		expect(queue.config.headerActions.map((action) => action.id)).toEqual([
+			'plan-item',
+		])
 	})
 
 	it('says "u" in the planning dialog', () => {
 		const subtitle = queue.config.headerActions[0].props.config.subtitle
-		expect(nl[subtitle]).toBe('Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak.')
-		expect(nlJs).toContain(`"${subtitle}": "Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak."`)
+		expect(nl[subtitle]).toBe(
+			'Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak.',
+		)
+		expect(nlJs).toContain(
+			`"${subtitle}": "Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak."`,
+		)
 	})
 
 	it('asks for a template as "Sjabloon (niet verplicht)" over "Kies een sjabloon (optioneel)"', () => {
-		const template = queue.config.headerActions[0].props.config.fields.find((field) => field.field === 'template')
-		expect(template).toMatchObject({ type: 'select', label: 'Template', required: false, placeholder: 'Choose a template (optional)' })
+		const template = queue.config.headerActions[0].props.config.fields.find(
+			(field) => field.field === 'template',
+		)
+		expect(template).toMatchObject({
+			type: 'select',
+			label: 'Template',
+			required: false,
+			placeholder: 'Choose a template (optional)',
+		})
 		expect(nl[template.label]).toBe('Sjabloon')
 		expect(nl[template.placeholder]).toBe('Kies een sjabloon (optioneel)')
 	})

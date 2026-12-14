@@ -164,7 +164,10 @@ export function archiveNotice(body, translate) {
 	}
 
 	if (noticeWasSent(notice)) {
-		return { told: true, text: t('The case is archived. The requester was told.') }
+		return {
+			told: true,
+			text: t('The case is archived. The requester was told.'),
+		}
 	}
 
 	const text = t('The case is archived. The requester was not told.')
@@ -210,21 +213,47 @@ function noticeReasonSuffix(notice, t) {
 // so the sentence stays a literal the string extraction can read.
 const REFUSAL_SENTENCES = new Map([
 	['result_type_required', (t) => t('Pick a result before closing this case.')],
-	['suspension_not_allowed', (t) => t('This case type does not allow suspension.')],
-	['extension_not_allowed', (t) => t('This case type does not allow an extension.')],
-	['extension_limit_reached', (t) => t(
-		'The term of this case was already extended as often as its case type allows.',
-	)],
-	['extension_period_not_configured', (t) => t('This case type states no extension period.')],
-	['extension_period_unreadable', (t) => t('This case type states no extension period.')],
+	[
+		'suspension_not_allowed',
+		(t) => t('This case type does not allow suspension.'),
+	],
+	[
+		'extension_not_allowed',
+		(t) => t('This case type does not allow an extension.'),
+	],
+	[
+		'extension_limit_reached',
+		(t) =>
+			t(
+				'The term of this case was already extended as often as its case type allows.',
+			),
+	],
+	[
+		'extension_period_not_configured',
+		(t) => t('This case type states no extension period.'),
+	],
+	[
+		'extension_period_unreadable',
+		(t) => t('This case type states no extension period.'),
+	],
 	['already_suspended', (t) => t('This case is already suspended.')],
 	['not_suspended', (t) => t('This case is not suspended.')],
 	['case_not_closed', (t) => t('Only a closed case can be reopened.')],
-	['initial_status_not_configured', (t) => t('This case type has no first status to reopen into.')],
-	['initial_status_not_of_case_type', (t) => t('This case type has no first status to reopen into.')],
+	[
+		'initial_status_not_configured',
+		(t) => t('This case type has no first status to reopen into.'),
+	],
+	[
+		'initial_status_not_of_case_type',
+		(t) => t('This case type has no first status to reopen into.'),
+	],
 	['case_not_found', (t) => t('This case could not be found.')],
 	['reason_required', (t) => t('Give a reason first.')],
-	['pause_reason_not_declared', (t) => t('This case type has no such pause reason. Pick one of its reasons.')],
+	[
+		'pause_reason_not_declared',
+		(t) =>
+			t('This case type has no such pause reason. Pick one of its reasons.'),
+	],
 	// A gesture the server could not save answers this code with an
 	// English `error` beside it. The code is what is translated, so a
 	// Dutch handler does not read "The case could not be changed." in
@@ -234,11 +263,16 @@ const REFUSAL_SENTENCES = new Map([
 	// approval and the people it waits on rides on the blocked act itself,
 	// where there is room for it; these are what a handler sees when they
 	// posted the act anyway and the write path refused it.
-	['approval_outstanding', (t) => t('This act waits for an approval that is still open.')],
+	[
+		'approval_outstanding',
+		(t) => t('This act waits for an approval that is still open.'),
+	],
 	['approval_rejected', (t) => t('The approval for this act was refused.')],
-	['approval_unreadable', (t) => t(
-		'We could not reach the approval service, so this act stays closed.',
-	)],
+	[
+		'approval_unreadable',
+		(t) =>
+			t('We could not reach the approval service, so this act stays closed.'),
+	],
 ])
 
 /**
@@ -410,7 +444,9 @@ export function findTransitionToStatus(transitions, toStatusId) {
  * @return {boolean} True when it is an object whose `toStatus` matches.
  */
 function landsOn(transition, wanted) {
-	return Boolean(transition)
+	return (
+		Boolean(transition)
 		&& typeof transition === 'object'
 		&& String(transition.toStatus ?? '') === wanted
+	)
 }

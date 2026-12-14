@@ -61,7 +61,9 @@ async function applyView(page: Page): Promise<void> {
 	if (!(await sidebar.isVisible())) {
 		await page.getByTestId('cn-actions-bar-filter-button').click()
 	}
-	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
 	// By tab id, not by label: the library names the Views tab `filters-tab` in every language.
 	await sidebar.locator('#tab-button-filters-tab').click()
 	await page

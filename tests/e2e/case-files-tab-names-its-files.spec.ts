@@ -41,16 +41,26 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} files tab`,
-		caseType: caseTypeId,
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} files tab`,
+			caseType: caseTypeId,
+		}),
+	)
 	for (const name of FILES) {
 		const filed = await api.post(`${DOSSIER_BASE}/${caseId}/dossier`, {
 			headers: { requesttoken: token },
 			multipart: {
-				files: { name, mimeType: 'text/markdown', buffer: Buffer.from(`# ${name}`) },
-				metadata: JSON.stringify({ title: name, informatieobjecttype: 'Aanvraag', direction: 'incoming' }),
+				files: {
+					name,
+					mimeType: 'text/markdown',
+					buffer: Buffer.from(`# ${name}`),
+				},
+				metadata: JSON.stringify({
+					title: name,
+					informatieobjecttype: 'Aanvraag',
+					direction: 'incoming',
+				}),
 			},
 		})
 		expect(filed.ok(), await filed.text()).toBeTruthy()
@@ -63,7 +73,7 @@ test.afterAll(async () => {
 })
 
 // @e2e case-management::the-files-tab-names-its-files
-test('the Files tab shows each file\'s name on its row', async ({ page }) => {
+test("the Files tab shows each file's name on its row", async ({ page }) => {
 	test.setTimeout(120_000)
 	const errors = trackDossiqErrors(page)
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
@@ -73,7 +83,9 @@ test('the Files tab shows each file\'s name on its row', async ({ page }) => {
 	const rows = page.getByRole('row', { name: new RegExp(RUN_PREFIX) })
 	await expect(rows).toHaveCount(FILES.length, { timeout: 30_000 })
 	for (const name of FILES) {
-		const row = page.getByTestId('cn-files-browser-row').and(page.locator(`[data-name="${name}"]`))
+		const row = page
+			.getByTestId('cn-files-browser-row')
+			.and(page.locator(`[data-name="${name}"]`))
 		await expect(row, `a row holds ${name}`).toHaveCount(1)
 		const cell = row.getByTestId('cn-files-browser-cell-name')
 		await expect(cell.getByText(name, { exact: true })).toBeVisible()

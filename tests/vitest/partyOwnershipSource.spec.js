@@ -18,10 +18,14 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')
 const pages = expandedManifest().pages
 const nl = read('l10n/source/nl.json').translations
 const page = (id) => pages.find((candidate) => candidate.id === id).config
-function widgetIn (config, id) {
-  return config.sideColumn
-	.map((entry) => (typeof entry === 'string' ? (config.widgets || []).find((widget) => widget.id === entry) : entry))
-	.find((widget) => widget && widget.id === id)
+function widgetIn(config, id) {
+	return config.sideColumn
+		.map((entry) =>
+			typeof entry === 'string'
+				? (config.widgets || []).find((widget) => widget.id === entry)
+				: entry,
+		)
+		.find((widget) => widget && widget.id === id)
 }
 
 describe.each([
@@ -34,8 +38,10 @@ describe.each([
 		expect(card).toBeTruthy()
 	})
 
-	it('reads dossiq\'s ownership answer for its own schema', () => {
-		expect(card.content.endpointSource.url).toBe('/apps/dossiq/api/parties/@objectId/ownership')
+	it("reads dossiq's ownership answer for its own schema", () => {
+		expect(card.content.endpointSource.url).toBe(
+			'/apps/dossiq/api/parties/@objectId/ownership',
+		)
 		expect(card.content.endpointSource.params.schema).toBe(schema)
 	})
 
@@ -60,11 +66,14 @@ describe.each([
 })
 
 describe('ContactDetail delete', () => {
-	const remove = page('ContactDetail').headerActions.find((action) => action.id === 'contact-delete')
+	const remove = page('ContactDetail').headerActions.find(
+		(action) => action.id === 'contact-delete',
+	)
 
 	it('is offered only for a party no source owns', () => {
 		expect(remove.visibleWhen).toEqual({
-			endpoint: '/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson',
+			endpoint:
+				'/apps/dossiq/api/parties/@objectId/ownership?schema=brpPerson',
 			field: 'sourceOwned',
 			op: 'eq',
 			value: false,

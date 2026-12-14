@@ -15,9 +15,20 @@ import { h } from 'vue'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
-const stub = (tag) => ({ render() { return h(tag, this.$slots.default ? this.$slots.default() : []) } })
+function stub(tag) {
+	return {
+		render() {
+			return h(tag, this.$slots.default ? this.$slots.default() : [])
+		},
+	}
+}
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('button'), NcLoadingIcon: stub('span'), NcEmptyContent: stub('div'), NcIconSvgWrapper: stub('span') }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: stub('button'),
+	NcLoadingIcon: stub('span'),
+	NcEmptyContent: stub('div'),
+	NcIconSvgWrapper: stub('span'),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnConfirmDialog: stub('div'),
 	CnFormDialog: stub('div'),
@@ -25,20 +36,35 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnRowActions: stub('span'),
 }))
 const fetchCollection = vi.fn()
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ fetchCollection }) }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ fetchCollection }),
+}))
 
-const ChecklistTemplatesTab = (await import('../../src/views/settings/tabs/ChecklistTemplatesTab.vue')).default
+const ChecklistTemplatesTab = (
+	await import('../../src/views/settings/tabs/ChecklistTemplatesTab.vue')
+).default
 
 describe('the checklist editor case type (dossiq#6025)', () => {
 	it('requires a case type, offered by title, right after the name', () => {
 		const schema = ChecklistTemplatesTab.computed.templateSchema.call({
-			caseTypes: [{ id: 'ct-1', title: 'Toezichtzaak bouw' }, { '@self': { id: 'ct-2' }, name: 'Handhaving' }, { title: 'no id' }],
+			caseTypes: [
+				{ id: 'ct-1', title: 'Toezichtzaak bouw' },
+				{ '@self': { id: 'ct-2' }, name: 'Handhaving' },
+				{ title: 'no id' },
+			],
 		})
 		expect(schema.required).toEqual(['name', 'caseTypeRef'])
 		expect(schema.properties.caseTypeRef.enum).toEqual(['ct-1', 'ct-2'])
-		expect(schema.properties.caseTypeRef['x-enum-labels']).toEqual({ 'ct-1': 'Toezichtzaak bouw', 'ct-2': 'Handhaving' })
+		expect(schema.properties.caseTypeRef['x-enum-labels']).toEqual({
+			'ct-1': 'Toezichtzaak bouw',
+			'ct-2': 'Handhaving',
+		})
 		const props = schema.properties
-		expect(Object.keys(props).sort((a, b) => props[a].order - props[b].order).slice(0, 2)).toEqual(['name', 'caseTypeRef'])
+		expect(
+			Object.keys(props)
+				.sort((a, b) => props[a].order - props[b].order)
+				.slice(0, 2),
+		).toEqual(['name', 'caseTypeRef'])
 	})
 
 	it('offers no choices before the case types are loaded', () => {

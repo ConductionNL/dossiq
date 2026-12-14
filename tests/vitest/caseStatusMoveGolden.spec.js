@@ -13,7 +13,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockGet = vi.fn()
 const mockPost = vi.fn()
-vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 const mockWarning = vi.fn()
 vi.mock('@nextcloud/dialogs', () => ({ showWarning: (...a) => mockWarning(...a) }))
@@ -22,7 +24,9 @@ const helpers = {
 	transitionIsBlocked: vi.fn(),
 	transitionBlockReason: vi.fn(),
 	buildTransitionPayload: vi.fn((o) => ({ payloadFor: o.transitionId })),
-	refusalMessage: vi.fn((data, tr) => 'refusal:' + JSON.stringify(data) + ':' + tr('x')),
+	refusalMessage: vi.fn(
+		(data, tr) => 'refusal:' + JSON.stringify(data) + ':' + tr('x'),
+	),
 }
 vi.mock('../../src/utils/caseLifecycleHelpers.js', () => ({
 	findTransitionToStatus: (...a) => helpers.findTransitionToStatus(...a),
@@ -32,7 +36,9 @@ vi.mock('../../src/utils/caseLifecycleHelpers.js', () => ({
 	refusalMessage: (...a) => helpers.refusalMessage(...a),
 }))
 const mockFailed = vi.fn()
-vi.mock('../../src/utils/transitionOutcome.js', () => ({ failedActionsWarning: (...a) => mockFailed(...a) }))
+vi.mock('../../src/utils/transitionOutcome.js', () => ({
+	failedActionsWarning: (...a) => mockFailed(...a),
+}))
 
 const { moveCaseStatus } = await import('../../src/utils/caseStatusBoardMoves.js')
 
@@ -66,10 +72,22 @@ describe('case status board move golden', () => {
 
 	it('posts the transition that ends on the status and answers the engine', async () => {
 		mockPost.mockResolvedValue({ data: { ok: true } })
-		const answer = await moveCaseStatus({ card: { '@self': { id: 'c 1' } }, value: 'st-2', toKey: 'Done' })
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/case/c%201/available-transitions')
-		expect(helpers.findTransitionToStatus).toHaveBeenCalledWith([{ id: 't1' }], 'st-2')
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/case/c%201/transition', { payloadFor: 't1' })
+		const answer = await moveCaseStatus({
+			card: { '@self': { id: 'c 1' } },
+			value: 'st-2',
+			toKey: 'Done',
+		})
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case/c%201/available-transitions',
+		)
+		expect(helpers.findTransitionToStatus).toHaveBeenCalledWith(
+			[{ id: 't1' }],
+			'st-2',
+		)
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case/c%201/transition',
+			{ payloadFor: 't1' },
+		)
 		expect(answer).toEqual({ ok: true })
 		expect(mockWarning).not.toHaveBeenCalled()
 	})
@@ -77,7 +95,9 @@ describe('case status board move golden', () => {
 	it('warns about failed actions and still answers', async () => {
 		mockPost.mockResolvedValue({ data: { ok: 1 } })
 		mockFailed.mockReturnValue('Two actions failed.')
-		expect(await moveCaseStatus({ card: { id: 'c' }, value: 'v', toKey: 'K' })).toEqual({ ok: 1 })
+		expect(
+			await moveCaseStatus({ card: { id: 'c' }, value: 'v', toKey: 'K' }),
+		).toEqual({ ok: 1 })
 		expect(mockWarning).toHaveBeenCalledWith('Two actions failed.')
 	})
 
@@ -88,28 +108,38 @@ describe('case status board move golden', () => {
 		expect(mockPost).not.toHaveBeenCalled()
 	})
 
-	it.each([['Needs a document.', 'Needs a document.'], ['', 'Something is holding this case here.']])('says what holds a blocked move (%j)', async (reason, message) => {
+	it.each([
+		['Needs a document.', 'Needs a document.'],
+		['', 'Something is holding this case here.'],
+	])('says what holds a blocked move (%j)', async (reason, message) => {
 		helpers.transitionIsBlocked.mockReturnValue(true)
 		helpers.transitionBlockReason.mockReturnValue(reason)
-		expect((await thrown({ card: { id: 'c' }, value: 'v', toKey: 'K' })).message).toBe(message)
+		expect(
+			(await thrown({ card: { id: 'c' }, value: 'v', toKey: 'K' })).message,
+		).toBe(message)
 		expect(mockPost).not.toHaveBeenCalled()
 	})
 
 	it.each([
 		[{ response: { data: { code: 'no' } } }, 'refusal:{"code":"no"}:x'],
 		[new Error('net'), 'refusal:{}:x'],
-	])('throws the refusal of a failed write, keeping its cause (%j)', async (failure, message) => {
-		mockPost.mockRejectedValue(failure)
-		const error = await thrown({ card: { id: 'c' }, value: 'v', toKey: 'K' })
-		expect(error.message).toBe(message)
-		expect(error.cause).toBe(failure)
-	})
+	])(
+		'throws the refusal of a failed write, keeping its cause (%j)',
+		async (failure, message) => {
+			mockPost.mockRejectedValue(failure)
+			const error = await thrown({ card: { id: 'c' }, value: 'v', toKey: 'K' })
+			expect(error.message).toBe(message)
+			expect(error.cause).toBe(failure)
+		},
+	)
 
 	it('reads an offer that is not a list as none', async () => {
 		mockGet.mockResolvedValue({ data: {} })
 		helpers.findTransitionToStatus.mockReturnValue(null)
 		await thrown({ card: null, value: 'v', toKey: 'K' })
 		expect(helpers.findTransitionToStatus).toHaveBeenCalledWith([], 'v')
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/case/undefined/available-transitions')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/case/undefined/available-transitions',
+		)
 	})
 })

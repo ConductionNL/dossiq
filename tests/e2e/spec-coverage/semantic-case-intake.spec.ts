@@ -68,7 +68,9 @@ test.describe('Semantic case intake — handoff provenance UI', () => {
 
 		// The request it was converted from, as pipelinq stores it. Only a
 		// missing ticket schema (no pipelinq) skips; a refused write fails.
-		const probe = await api.get(`${TICKETS}?_limit=1`, { headers: { requesttoken: token } })
+		const probe = await api.get(`${TICKETS}?_limit=1`, {
+			headers: { requesttoken: token },
+		})
 		pipelinqHere = probe.ok()
 		if (!pipelinqHere) {
 			return
@@ -87,7 +89,9 @@ test.describe('Semantic case intake — handoff provenance UI', () => {
 
 	test.afterAll(async () => {
 		if (requestId !== '') {
-			await api.delete(`${TICKETS}/${requestId}`, { headers: { requesttoken: token } })
+			await api.delete(`${TICKETS}/${requestId}`, {
+				headers: { requesttoken: token },
+			})
 		}
 		await cleanupRunObjects(api, token)
 		await api?.dispose()
@@ -99,11 +103,17 @@ test.describe('Semantic case intake — handoff provenance UI', () => {
 	test('case detail links the pipelinq request the case came from', async ({
 		page,
 	}) => {
-		test.skip(!pipelinqHere, 'pipelinq is not installed: the Linked card has no pipelinq leaf to show')
+		test.skip(
+			!pipelinqHere,
+			'pipelinq is not installed: the Linked card has no pipelinq leaf to show',
+		)
 
 		await page.goto(`${APP}/cases/${caseId}`)
 		const link = page.getByRole('link', { name: 'Question in pipelinq' })
 		await expect(link).toBeVisible({ timeout: 20000 })
-		await expect(link).toHaveAttribute('href', new RegExp(`/apps/pipelinq/tickets/${requestId}`))
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(`/apps/pipelinq/tickets/${requestId}`),
+		)
 	})
 })

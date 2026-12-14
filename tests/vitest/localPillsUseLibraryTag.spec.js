@@ -24,21 +24,27 @@ const NOT_TAGS = ['views/settings/components/DurationPicker.vue']
  * @param {string} dir Directory under src.
  * @return {string[]} Relative paths.
  */
-function files (dir = '') {
-  return fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((entry) => {
-	const rel = dir ? `${dir}/${entry.name}` : entry.name
-	if (entry.isDirectory()) {
-		return files(rel)
-	}
-	return /\.(vue|css)$/.test(entry.name) ? [rel] : []
-})
+function files(dir = '') {
+	return fs
+		.readdirSync(path.join(SRC, dir), { withFileTypes: true })
+		.flatMap((entry) => {
+			const rel = dir ? `${dir}/${entry.name}` : entry.name
+			if (entry.isDirectory()) {
+				return files(rel)
+			}
+			return /\.(vue|css)$/.test(entry.name) ? [rel] : []
+		})
 }
 
 describe('dossiq pills are the library tag', () => {
 	it('declares no full-pill corner outside the non-tag pill', () => {
 		const offenders = files()
 			.filter((rel) => !NOT_TAGS.includes(rel))
-			.filter((rel) => /border-radius:\s*(var\(--border-radius-pill|999|9999|100px)/.test(fs.readFileSync(path.join(SRC, rel), 'utf8')))
+			.filter((rel) =>
+				/border-radius:\s*(var\(--border-radius-pill|999|9999|100px)/.test(
+					fs.readFileSync(path.join(SRC, rel), 'utf8'),
+				),
+			)
 		expect(offenders).toEqual([])
 	})
 })

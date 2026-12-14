@@ -137,7 +137,10 @@ export default {
 		 * @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
 		 */
 		kindOptions() {
-			return this.kinds.map((kind) => ({ value: kindCode(kind), label: labelOf(kind) }))
+			return this.kinds.map((kind) => ({
+				value: kindCode(kind),
+				label: labelOf(kind),
+			}))
 		},
 	},
 

@@ -39,13 +39,18 @@ function page(id) {
 }
 
 describe('the dashboard headers', () => {
-	it.each(['TermijnDashboard', 'Doorlooptijd'])('%s draws no page Actions menu and no Edit button', (id) => {
-		expect(page(id).config.showActionsMenu).toBe(false)
-		expect(page(id).config.allowEdit).toBe(false)
-	})
+	it.each(['TermijnDashboard', 'Doorlooptijd'])(
+		'%s draws no page Actions menu and no Edit button',
+		(id) => {
+			expect(page(id).config.showActionsMenu).toBe(false)
+			expect(page(id).config.allowEdit).toBe(false)
+		},
+	)
 
 	it('leaves the way back to the dashboard to the menu on the processing-time page', () => {
-		const ids = (page('Doorlooptijd').config.headerActions || []).map((action) => action.id)
+		const ids = (page('Doorlooptijd').config.headerActions || []).map(
+			(action) => action.id,
+		)
 		expect(ids).not.toContain('back-to-dashboard')
 	})
 
@@ -53,14 +58,22 @@ describe('the dashboard headers', () => {
 		const overlay = simple.pages.find((entry) => entry.id === 'Dashboard')
 		expect(overlay.config.showActionsMenu).toBe(false)
 
-		const note = overlay.configAppend.widgets.find((widget) => widget.id === 'layout-note')
+		const note = overlay.configAppend.widgets.find(
+			(widget) => widget.id === 'layout-note',
+		)
 		expect(note).toMatchObject({ type: 'banner', content: { variant: 'info' } })
 		// The board's sentences about the in-page Edit layout button are gone with the button.
 		expect(note.content.text).not.toMatch(/Edit layout/)
 		expect(overlay.config.editLabel).toBeUndefined()
 
-		const placed = overlay.config.layout.find((item) => item.widgetId === 'layout-note')
-		const lowest = Math.max(...overlay.config.layout.filter((item) => item !== placed).map((item) => item.gridY + item.gridHeight))
+		const placed = overlay.config.layout.find(
+			(item) => item.widgetId === 'layout-note',
+		)
+		const lowest = Math.max(
+			...overlay.config.layout
+				.filter((item) => item !== placed)
+				.map((item) => item.gridY + item.gridHeight),
+		)
 		expect(placed.gridY).toBeGreaterThanOrEqual(lowest)
 		expect(placed.gridWidth).toBe(12)
 	})
@@ -73,28 +86,43 @@ describe('the dashboard headers', () => {
 		}
 	})
 
-	it.each(['cases-by-status', 'cases-by-type'])('subtitles the %s chart with what it counts, as DqDashboard does', (id) => {
-		// "Lopende zaken" under "Zaken per status" and "Zaken per type": both
-		// charts count the open cases only (`isFinalStatus: false`). DqMyTeam
-		// draws the same charts without it, so the subtitle is the simple
-		// Dashboard's, not the shared definition's.
-		const overlay = simple.pages.find((entry) => entry.id === 'Dashboard')
-		const patch = overlay.configPatch.widgets[id]
-		expect(patch.subtitle).toBe('Ongoing cases')
-		expect(patch.content.dataSource.filter.isFinalStatus).toBe(false)
-		expect(page('Dashboard').config.widgets.find((entry) => entry.id === id).subtitle).toBeUndefined()
-	})
+	it.each(['cases-by-status', 'cases-by-type'])(
+		'subtitles the %s chart with what it counts, as DqDashboard does',
+		(id) => {
+			// "Lopende zaken" under "Zaken per status" and "Zaken per type": both
+			// charts count the open cases only (`isFinalStatus: false`). DqMyTeam
+			// draws the same charts without it, so the subtitle is the simple
+			// Dashboard's, not the shared definition's.
+			const overlay = simple.pages.find((entry) => entry.id === 'Dashboard')
+			const patch = overlay.configPatch.widgets[id]
+			expect(patch.subtitle).toBe('Ongoing cases')
+			expect(patch.content.dataSource.filter.isFinalStatus).toBe(false)
+			expect(
+				page('Dashboard').config.widgets.find((entry) => entry.id === id)
+					.subtitle,
+			).toBeUndefined()
+		},
+	)
 
 	it('counts the cases per status NAME, as DqDashboard and DqMyTeam do', () => {
 		// Status types are declared per case type, so every case type's
 		// "Ontvangen" is its own id; the boards draw one Ontvangen bar.
 		const aggregates = [
-			page('Dashboard').config.widgets.find((entry) => entry.id === 'cases-by-status'),
-			page('MyWorkHome').config.views.find((view) => view.id === 'team').widgets.find((entry) => entry.id === 'cases-by-status'),
-			simple.pages.find((entry) => entry.id === 'Dashboard').configPatch.widgets['cases-by-status'],
+			page('Dashboard').config.widgets.find(
+				(entry) => entry.id === 'cases-by-status',
+			),
+			page('MyWorkHome')
+				.config.views.find((view) => view.id === 'team')
+				.widgets.find((entry) => entry.id === 'cases-by-status'),
+			simple.pages.find((entry) => entry.id === 'Dashboard').configPatch
+				.widgets['cases-by-status'],
 		].map((widget) => widget.content.dataSource.aggregate)
 		for (const aggregate of aggregates) {
-			expect(aggregate).toMatchObject({ groupBy: 'status', mergeByLabel: true, labelResolve: { schema: 'statusType' } })
+			expect(aggregate).toMatchObject({
+				groupBy: 'status',
+				mergeByLabel: true,
+				labelResolve: { schema: 'statusType' },
+			})
 		}
 	})
 })

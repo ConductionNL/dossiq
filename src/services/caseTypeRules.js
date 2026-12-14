@@ -52,10 +52,12 @@ const PROPERTY_TYPES = {
  * @param {Array<object>} [catalogue.documentTypes] Its document types.
  * @return {Array<{id: string, label: string, type: string, options?: Array, format?: string}>}
  */
-export function ruleFields({ propertyDefinitions = [], statusTypes = [], documentTypes = [] } = {}) {
-	const fields = propertyDefinitions
-		.filter((p) => p && p.name)
-		.map(propertyField)
+export function ruleFields({
+	propertyDefinitions = [],
+	statusTypes = [],
+	documentTypes = [],
+} = {}) {
+	const fields = propertyDefinitions.filter((p) => p && p.name).map(propertyField)
 	fields.push(...statusFields(statusTypes))
 	fields.push(...documentFields(documentTypes))
 	return fields
@@ -94,7 +96,11 @@ function documentFields(documentTypes) {
  * @return {{id: string, label: string, type: string, options?: Array, format?: string}} The field.
  */
 function propertyField(p) {
-	const field = { id: p.name, label: resolveTranslatable(p.title || p.label || wordsOf(p.name)).text, type: PROPERTY_TYPES[p.propertyType] || 'string' }
+	const field = {
+		id: p.name,
+		label: resolveTranslatable(p.title || p.label || wordsOf(p.name)).text,
+		type: PROPERTY_TYPES[p.propertyType] || 'string',
+	}
 	addOptions(field, p)
 	addCurrencyFormat(field, p)
 	return field
@@ -109,8 +115,12 @@ function propertyField(p) {
  */
 function addOptions(field, p) {
 	if (Array.isArray(p.enumValues) && p.enumValues.length > 0) {
-		const labels = p.enumLabels && typeof p.enumLabels === 'object' ? p.enumLabels : {}
-		field.options = p.enumValues.map((v) => ({ id: v, label: String(labels[v] ?? v) }))
+		const labels =
+			p.enumLabels && typeof p.enumLabels === 'object' ? p.enumLabels : {}
+		field.options = p.enumValues.map((v) => ({
+			id: v,
+			label: String(labels[v] ?? v),
+		}))
 	}
 }
 
@@ -122,7 +132,10 @@ function addOptions(field, p) {
  * @return {void}
  */
 function addCurrencyFormat(field, p) {
-	if (/kosten|bedrag|amount|price|prijs/i.test(p.name) && field.type === 'number') {
+	if (
+		/kosten|bedrag|amount|price|prijs/i.test(p.name)
+		&& field.type === 'number'
+	) {
 		field.format = 'currency'
 	}
 }
@@ -134,7 +147,15 @@ function addCurrencyFormat(field, p) {
  * @return {object} The field.
  */
 function statusField(statusTypes) {
-	return { id: STATUS_FIELD, label: t('dossiq', 'Status'), type: 'enum', options: statusTypes.map((s) => ({ id: s.id, label: resolveTranslatable(s.name || s.title || s.id).text })) }
+	return {
+		id: STATUS_FIELD,
+		label: t('dossiq', 'Status'),
+		type: 'enum',
+		options: statusTypes.map((s) => ({
+			id: s.id,
+			label: resolveTranslatable(s.name || s.title || s.id).text,
+		})),
+	}
 }
 
 /**
@@ -144,7 +165,16 @@ function statusField(statusTypes) {
  * @return {object} The field.
  */
 function documentField(d) {
-	return { id: DOCUMENT_FIELD_PREFIX + d.id, label: t('dossiq', 'Document {name}', { name: resolveTranslatable(d.name || d.title || d.id).text }, NO_ESCAPE), type: 'presence' }
+	return {
+		id: DOCUMENT_FIELD_PREFIX + d.id,
+		label: t(
+			'dossiq',
+			'Document {name}',
+			{ name: resolveTranslatable(d.name || d.title || d.id).text },
+			NO_ESCAPE,
+		),
+		type: 'presence',
+	}
 }
 
 /**
@@ -159,11 +189,21 @@ function documentField(d) {
  */
 export async function fetchBlueprintCatalogue(caseTypeId) {
 	try {
-		const { data } = await axios.get(generateUrl(`/apps/dossiq/api/case-types/${encodeURIComponent(caseTypeId)}/blueprint`))
-		if (!Array.isArray(data?.propertyDefinitions) || !Array.isArray(data?.statusTypes)) {
+		const { data } = await axios.get(
+			generateUrl(
+				`/apps/dossiq/api/case-types/${encodeURIComponent(caseTypeId)}/blueprint`,
+			),
+		)
+		if (
+			!Array.isArray(data?.propertyDefinitions)
+			|| !Array.isArray(data?.statusTypes)
+		) {
 			return null
 		}
-		return { propertyDefinitions: data.propertyDefinitions, statusTypes: data.statusTypes }
+		return {
+			propertyDefinitions: data.propertyDefinitions,
+			statusTypes: data.statusTypes,
+		}
 	} catch {
 		return null
 	}
@@ -180,7 +220,10 @@ export async function fetchBlueprintCatalogue(caseTypeId) {
  */
 export async function fetchRoleNamesByGroup(caseTypeId) {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/roleType'), { params: { caseType: caseTypeId, _limit: 100 } })
+		const { data } = await axios.get(
+			generateUrl('/apps/openregister/api/objects/dossiq/roleType'),
+			{ params: { caseType: caseTypeId, _limit: 100 } },
+		)
 		return roleNamesByGroup(data?.results)
 	} catch {
 		return {}
@@ -232,11 +275,41 @@ function textOf(value) {
  * @type {Map<string, function(object): {field: string, operator: string, value?: unknown}>}
  */
 const EDITOR_ROWS_BY_KIND = new Map([
-	['fieldCompare', (condition) => ({ field: condition.field, operator: condition.op || 'eq', value: condition.value })],
-	['fieldEquals', (condition) => ({ field: condition.field, operator: 'eq', value: condition.value })],
-	['fieldPresent', (condition) => ({ field: condition.field, operator: 'present' })],
-	['statusIs', (condition) => ({ field: STATUS_FIELD, operator: 'eq', value: condition.status })],
-	['documentPresent', (condition) => ({ field: DOCUMENT_FIELD_PREFIX + condition.documentType, operator: 'present' })],
+	[
+		'fieldCompare',
+		(condition) => ({
+			field: condition.field,
+			operator: condition.op || 'eq',
+			value: condition.value,
+		}),
+	],
+	[
+		'fieldEquals',
+		(condition) => ({
+			field: condition.field,
+			operator: 'eq',
+			value: condition.value,
+		}),
+	],
+	[
+		'fieldPresent',
+		(condition) => ({ field: condition.field, operator: 'present' }),
+	],
+	[
+		'statusIs',
+		(condition) => ({
+			field: STATUS_FIELD,
+			operator: 'eq',
+			value: condition.status,
+		}),
+	],
+	[
+		'documentPresent',
+		(condition) => ({
+			field: DOCUMENT_FIELD_PREFIX + condition.documentType,
+			operator: 'present',
+		}),
+	],
 ])
 
 /**
@@ -247,7 +320,9 @@ const EDITOR_ROWS_BY_KIND = new Map([
  */
 export function toEditorCondition(condition) {
 	const toRow = EDITOR_ROWS_BY_KIND.get(condition?.kind)
-	return toRow === undefined ? { field: '', operator: 'eq', value: '' } : toRow(condition)
+	return toRow === undefined
+		? { field: '', operator: 'eq', value: '' }
+		: toRow(condition)
 }
 
 /**
@@ -262,7 +337,10 @@ export function fromEditorCondition(row) {
 		return null
 	}
 	if (field.startsWith(DOCUMENT_FIELD_PREFIX)) {
-		return { kind: 'documentPresent', documentType: field.slice(DOCUMENT_FIELD_PREFIX.length) }
+		return {
+			kind: 'documentPresent',
+			documentType: field.slice(DOCUMENT_FIELD_PREFIX.length),
+		}
 	}
 	return namedFieldCondition(field, row)
 }
@@ -292,7 +370,12 @@ function namedFieldCondition(field, row) {
  * @return {object} The stored condition.
  */
 function fieldCompareCondition(field, row) {
-	return { kind: 'fieldCompare', field, op: row.operator || 'eq', value: row.value }
+	return {
+		kind: 'fieldCompare',
+		field,
+		op: row.operator || 'eq',
+		value: row.value,
+	}
 }
 
 /**
@@ -306,12 +389,46 @@ function fieldCompareCondition(field, row) {
 export function actionSentence(action, names = {}) {
 	const name = (map, id) => (map && map[id]) || id || ''
 	switch (action?.action) {
-	case 'addTask': return t('dossiq', 'task {title} is added', { title: action.title || name(names.tasks, action.taskType) }, NO_ESCAPE)
-	case 'chooseVariant': return t('dossiq', 'variant {variant} is chosen', { variant: name(names.variants, action.variant) }, NO_ESCAPE)
-	case 'sendMessage': return t('dossiq', 'message {template} is sent', { template: name(names.templates, action.emailTemplate) }, NO_ESCAPE)
-	case 'requireDocument': return t('dossiq', 'document {document} is required', { document: name(names.documentTypes, action.documentType) }, NO_ESCAPE)
-	case 'setField': return t('dossiq', '{field} becomes {value}', { field: name(names.fields, action.field), value: String(action.value ?? '') }, NO_ESCAPE)
-	default: return String(action?.action || '')
+		case 'addTask':
+			return t(
+				'dossiq',
+				'task {title} is added',
+				{ title: action.title || name(names.tasks, action.taskType) },
+				NO_ESCAPE,
+			)
+		case 'chooseVariant':
+			return t(
+				'dossiq',
+				'variant {variant} is chosen',
+				{ variant: name(names.variants, action.variant) },
+				NO_ESCAPE,
+			)
+		case 'sendMessage':
+			return t(
+				'dossiq',
+				'message {template} is sent',
+				{ template: name(names.templates, action.emailTemplate) },
+				NO_ESCAPE,
+			)
+		case 'requireDocument':
+			return t(
+				'dossiq',
+				'document {document} is required',
+				{ document: name(names.documentTypes, action.documentType) },
+				NO_ESCAPE,
+			)
+		case 'setField':
+			return t(
+				'dossiq',
+				'{field} becomes {value}',
+				{
+					field: name(names.fields, action.field),
+					value: String(action.value ?? ''),
+				},
+				NO_ESCAPE,
+			)
+		default:
+			return String(action?.action || '')
 	}
 }
 
@@ -330,7 +447,19 @@ export function actionSentence(action, names = {}) {
 export function caseTypeRuleRow(rule, fields, names = {}) {
 	const clauses = []
 	if (rule?.when?.event === 'statusEntered') {
-		clauses.push(t('dossiq', 'status {status} is entered', { status: (names.statuses && names.statuses[rule.when.status]) || rule.when.status || '' }, NO_ESCAPE))
+		clauses.push(
+			t(
+				'dossiq',
+				'status {status} is entered',
+				{
+					status:
+						(names.statuses && names.statuses[rule.when.status])
+						|| rule.when.status
+						|| '',
+				},
+				NO_ESCAPE,
+			),
+		)
 	} else if (rule?.when?.event === 'created') {
 		clauses.push(t('dossiq', 'a case is created'))
 	}
@@ -340,10 +469,21 @@ export function caseTypeRuleRow(rule, fields, names = {}) {
 	const actions = (rule?.actions || []).map((a) => actionSentence(a, names))
 	return {
 		id: String(rule?.id ?? ''),
-		title: clauses.length > 0
-			? t('dossiq', 'If {conditions}', { conditions: clauses.join(t('dossiq', ' and ')) }, NO_ESCAPE)
-			: t('dossiq', 'Always'),
-		line: t('dossiq', 'then {actions}', { actions: actions.join(t('dossiq', ' and ')) }, NO_ESCAPE),
+		title:
+			clauses.length > 0
+				? t(
+						'dossiq',
+						'If {conditions}',
+						{ conditions: clauses.join(t('dossiq', ' and ')) },
+						NO_ESCAPE,
+					)
+				: t('dossiq', 'Always'),
+		line: t(
+			'dossiq',
+			'then {actions}',
+			{ actions: actions.join(t('dossiq', ' and ')) },
+			NO_ESCAPE,
+		),
 		pill: rule?.enabled === false ? 'off' : 'on',
 	}
 }
@@ -370,6 +510,10 @@ export function newRuleId(rules = []) {
  * @return {string}
  */
 function wordsOf(name) {
-	const words = String(name).replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().trim()
+	const words = String(name)
+		.replace(/[_-]+/g, ' ')
+		.replace(/([a-z])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.trim()
 	return words.charAt(0).toUpperCase() + words.slice(1)
 }

@@ -23,12 +23,21 @@ export function nextStepOf(statusTypes, currentId) {
 	}
 	const ordered = statusTypes
 		.map((status, index) => ({ status, index }))
-		.sort((a, b) => (Number(a.status?.order ?? a.index) - Number(b.status?.order ?? b.index)) || (a.index - b.index))
+		.sort(
+			(a, b) =>
+				Number(a.status?.order ?? a.index)
+					- Number(b.status?.order ?? b.index) || a.index - b.index,
+		)
 		.map((entry) => entry.status)
-	const at = ordered.findIndex((status) => String(status?.id ?? '') === String(currentId))
+	const at = ordered.findIndex(
+		(status) => String(status?.id ?? '') === String(currentId),
+	)
 	if (at === -1 || at === ordered.length - 1) {
 		return null
 	}
 
-	return { number: at + 2, name: resolveTranslatable(ordered[at + 1]?.name ?? '', getUserLocale()).text }
+	return {
+		number: at + 2,
+		name: resolveTranslatable(ordered[at + 1]?.name ?? '', getUserLocale()).text,
+	}
 }

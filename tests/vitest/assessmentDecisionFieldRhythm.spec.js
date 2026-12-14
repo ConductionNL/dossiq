@@ -11,7 +11,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
+	'utf8',
+)
 
 function block(selector) {
 	const at = sfc.indexOf(selector)
@@ -29,7 +32,7 @@ describe('the decide dialog field rhythm', () => {
 		expect(block('&__date {')).toContain('vertical-align: top')
 	})
 
-	it('takes the text area\'s margin and ring room out', () => {
+	it("takes the text area's margin and ring room out", () => {
 		const body = block('& :deep(.textarea) {')
 		expect(body).toContain('margin-block: -2px')
 		expect(block('& :deep(.textarea__input) {')).toContain('vertical-align: top')

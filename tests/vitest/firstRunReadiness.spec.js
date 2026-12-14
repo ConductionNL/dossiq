@@ -51,21 +51,42 @@ describe('the readiness declaration', () => {
 		// The admin page keeps its open tab in the fragment (tabInFragment), so
 		// `/index.php/settings/admin/dossiq#<tab>` must name a declared tab.
 		// `/settings#case-email` named none and landed on personal settings.
-		const tabIds = [...adminRoot.matchAll(/\{ id: '([a-z-]+)', label: this\.t\('dossiq'/g)].map((m) => m[1])
+		const tabIds = [
+			...adminRoot.matchAll(/\{ id: '([a-z-]+)', label: this\.t\('dossiq'/g),
+		].map((m) => m[1])
 		expect(tabIds).toContain('general')
 		for (const item of readiness.items) {
-			expect(item.screen, `${item.id} is not an /index.php address`).toMatch(/^\/index\.php\//)
-			const own = item.screen.match(/^\/index\.php\/settings\/admin\/dossiq#(.+)$/)
+			expect(item.screen, `${item.id} is not an /index.php address`).toMatch(
+				/^\/index\.php\//,
+			)
+			const own = item.screen.match(
+				/^\/index\.php\/settings\/admin\/dossiq#(.+)$/,
+			)
 			if (own) {
-				expect(tabIds, `${item.id} names tab #${own[1]}, which the admin page does not declare`).toContain(own[1])
+				expect(
+					tabIds,
+					`${item.id} names tab #${own[1]}, which the admin page does not declare`,
+				).toContain(own[1])
 			}
 		}
-		const screens = Object.fromEntries(readiness.items.map((item) => [item.id, item.screen]))
-		expect(screens['mail-account']).toBe('/index.php/settings/admin/dossiq#system')
-		expect(adminRoot.indexOf('id="section-mailbox"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-system>'))
-		expect(adminRoot.indexOf('id="section-mailbox"')).toBeLessThan(adminRoot.indexOf('<template #tab-integrations>'))
-		expect(adminRoot.indexOf('id="section-role-acts"')).toBeGreaterThan(adminRoot.indexOf('<template #tab-advanced>'))
-		expect(adminRoot.indexOf('id="section-working-days"')).toBeLessThan(adminRoot.indexOf('<template #tab-system>'))
+		const screens = Object.fromEntries(
+			readiness.items.map((item) => [item.id, item.screen]),
+		)
+		expect(screens['mail-account']).toBe(
+			'/index.php/settings/admin/dossiq#system',
+		)
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeGreaterThan(
+			adminRoot.indexOf('<template #tab-system>'),
+		)
+		expect(adminRoot.indexOf('id="section-mailbox"')).toBeLessThan(
+			adminRoot.indexOf('<template #tab-integrations>'),
+		)
+		expect(adminRoot.indexOf('id="section-role-acts"')).toBeGreaterThan(
+			adminRoot.indexOf('<template #tab-advanced>'),
+		)
+		expect(adminRoot.indexOf('id="section-working-days"')).toBeLessThan(
+			adminRoot.indexOf('<template #tab-system>'),
+		)
 	})
 
 	it('lives outside the manifest, because the v2 schema forbids the key', () => {
@@ -151,7 +172,9 @@ describe('the screen an administrator reads it on', () => {
 	it('draws each item as the board does: title and hint, the badge at the end, in Dutch', () => {
 		expect(tab).toContain("{{ t('dossiq', item.title) }}")
 		expect(tab).toContain("{{ t('dossiq', item.body) }}")
-		expect(tab.indexOf('first-run-tab__body')).toBeLessThan(tab.indexOf('class="first-run-tab__state"'))
+		expect(tab.indexOf('first-run-tab__body')).toBeLessThan(
+			tab.indexOf('class="first-run-tab__state"'),
+		)
 		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		for (const item of readiness.items) {
 			expect(nl[item.title], item.id).toBeTruthy()

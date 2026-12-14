@@ -67,18 +67,26 @@ function mountWidget(widget, childName, route, props = {}) {
 
 describe('CaseTypeMessagesEditorWidget', () => {
 	it('hands the route id, as a string, to the email template admin', () => {
-		const { child } = mountWidget(CaseTypeMessagesEditorWidget, 'EmailTemplateAdmin', {
-			params: { id: 42 },
-		})
+		const { child } = mountWidget(
+			CaseTypeMessagesEditorWidget,
+			'EmailTemplateAdmin',
+			{
+				params: { id: 42 },
+			},
+		)
 
 		expect(child.exists()).toBe(true)
 		expect(child.props('caseTypeId')).toBe('42')
 	})
 
 	it('gives the child an empty id, never undefined, when the route has none', () => {
-		const { child } = mountWidget(CaseTypeMessagesEditorWidget, 'EmailTemplateAdmin', {
-			params: {},
-		})
+		const { child } = mountWidget(
+			CaseTypeMessagesEditorWidget,
+			'EmailTemplateAdmin',
+			{
+				params: {},
+			},
+		)
 
 		expect(child.props('caseTypeId')).toBe('')
 	})
@@ -94,7 +102,11 @@ describe('CaseTypeWorkflowEditorWidget', () => {
 	})
 
 	it('reads the empty string from a missing route entirely', () => {
-		const { child } = mountWidget(CaseTypeWorkflowEditorWidget, 'WorkflowTab', {})
+		const { child } = mountWidget(
+			CaseTypeWorkflowEditorWidget,
+			'WorkflowTab',
+			{},
+		)
 
 		expect(child.props('caseTypeId')).toBe('')
 	})
@@ -102,7 +114,9 @@ describe('CaseTypeWorkflowEditorWidget', () => {
 
 describe('CaseTypeRulesWidget', () => {
 	it('hands the route id, as a string, to the rules tab', () => {
-		const { child } = mountWidget(CaseTypeRulesWidget, 'RulesTab', { params: { id: 9 } })
+		const { child } = mountWidget(CaseTypeRulesWidget, 'RulesTab', {
+			params: { id: 9 },
+		})
 
 		expect(child.props('caseTypeId')).toBe('9')
 	})
@@ -127,7 +141,9 @@ describe('CaseTypeRulesWidget', () => {
 		)
 		expect(full.child.props('summary')).toBe(false)
 
-		const none = mountWidget(CaseTypeRulesWidget, 'RulesTab', { params: { id: 'ct-1' } })
+		const none = mountWidget(CaseTypeRulesWidget, 'RulesTab', {
+			params: { id: 'ct-1' },
+		})
 		expect(none.child.props('summary')).toBe(false)
 	})
 })

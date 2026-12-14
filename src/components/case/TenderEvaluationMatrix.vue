@@ -6,7 +6,12 @@
 	<div class="tender-matrix" data-testid="tender-evaluation-matrix">
 		<NcLoadingIcon v-if="loading" :size="28" />
 		<p v-else-if="failed" class="tender-matrix__empty">
-			{{ t('dossiq', 'The evaluation matrix could not be read. Try again later.') }}
+			{{
+				t(
+					'dossiq',
+					'The evaluation matrix could not be read. Try again later.',
+				)
+			}}
 		</p>
 		<template v-else>
 			<p class="tender-matrix__lead">
@@ -27,7 +32,12 @@
 								:key="criterion.key"
 								scope="col"
 								class="tender-matrix__num">
-								{{ criterion.label }}<span v-if="criterion.weight !== null" class="tender-matrix__weight">{{ percent(criterion.weight) }}</span>
+								{{ criterion.label
+								}}<span
+									v-if="criterion.weight !== null"
+									class="tender-matrix__weight"
+									>{{ percent(criterion.weight) }}</span
+								>
 							</th>
 							<th scope="col" class="tender-matrix__num">
 								{{ t('dossiq', 'Total') }}
@@ -38,12 +48,24 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="row in matrix.rows" :key="row.id" :class="{ 'tender-matrix__row--first': row.rank === 1 }">
+						<tr
+							v-for="row in matrix.rows"
+							:key="row.id"
+							:class="{ 'tender-matrix__row--first': row.rank === 1 }">
 							<th scope="row">
-								<span class="tender-matrix__name">{{ row.name }}</span>
-								<span v-if="row.price !== null" class="tender-matrix__price">{{ money(row.price) }}</span>
+								<span class="tender-matrix__name">{{
+									row.name
+								}}</span>
+								<span
+									v-if="row.price !== null"
+									class="tender-matrix__price"
+									>{{ money(row.price) }}</span
+								>
 							</th>
-							<td v-for="criterion in matrix.criteria" :key="criterion.key" class="tender-matrix__num">
+							<td
+								v-for="criterion in matrix.criteria"
+								:key="criterion.key"
+								class="tender-matrix__num">
 								{{ score(row.scores[criterion.key]) }}
 							</td>
 							<td class="tender-matrix__num tender-matrix__total">
@@ -57,10 +79,16 @@
 				</table>
 			</div>
 			<div class="tender-matrix__foot">
-				<NcButton v-if="caseUuid" data-testid="tender-matrix-score" @click="scoring = true">
+				<NcButton
+					v-if="caseUuid"
+					data-testid="tender-matrix-score"
+					@click="scoring = true">
 					{{ t('dossiq', 'Enter my scores') }}
 				</NcButton>
-				<NcButton v-if="caseUuid" data-testid="tender-matrix-calibrate" @click="calibrating = true">
+				<NcButton
+					v-if="caseUuid"
+					data-testid="tender-matrix-calibrate"
+					@click="calibrating = true">
 					{{ t('dossiq', 'Plan a consensus meeting') }}
 				</NcButton>
 				<span v-if="matrix.formula" class="tender-matrix__formula">
@@ -103,14 +131,14 @@ import SubCaseCreateModal from '../../modals/SubCaseCreateModal.vue'
  */
 function formulaName(title) {
 	switch (title) {
-	case 'Lowest price':
-		return t('dossiq', 'Lowest price')
-	case 'Relative price':
-		return t('dossiq', 'Relative price')
-	case 'Best price-quality ratio':
-		return t('dossiq', 'Best price-quality ratio')
-	default:
-		return title
+		case 'Lowest price':
+			return t('dossiq', 'Lowest price')
+		case 'Relative price':
+			return t('dossiq', 'Relative price')
+		case 'Best price-quality ratio':
+			return t('dossiq', 'Best price-quality ratio')
+		default:
+			return title
 	}
 }
 
@@ -152,7 +180,13 @@ export default {
 			failed: false,
 			scoring: false,
 			calibrating: false,
-			matrix: { formula: null, criteria: [], evaluators: 0, expectedEvaluators: null, rows: [] },
+			matrix: {
+				formula: null,
+				criteria: [],
+				evaluators: 0,
+				expectedEvaluators: null,
+				rows: [],
+			},
 		}
 	},
 
@@ -173,9 +207,20 @@ export default {
 		lead() {
 			const expected = this.matrix.expectedEvaluators
 			if (expected) {
-				return n('dossiq', 'Average of {scored} of {count} evaluator, scores 0 to 10 per criterion', 'Average of {scored} of {count} evaluators, scores 0 to 10 per criterion', expected, { scored: this.matrix.evaluators, count: expected })
+				return n(
+					'dossiq',
+					'Average of {scored} of {count} evaluator, scores 0 to 10 per criterion',
+					'Average of {scored} of {count} evaluators, scores 0 to 10 per criterion',
+					expected,
+					{ scored: this.matrix.evaluators, count: expected },
+				)
 			}
-			return n('dossiq', 'Average of %n evaluator, scores 0 to 10 per criterion', 'Average of %n evaluators, scores 0 to 10 per criterion', this.matrix.evaluators)
+			return n(
+				'dossiq',
+				'Average of %n evaluator, scores 0 to 10 per criterion',
+				'Average of %n evaluators, scores 0 to 10 per criterion',
+				this.matrix.evaluators,
+			)
 		},
 	},
 
@@ -200,12 +245,19 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				const { data } = await axios.get(generateUrl('/apps/dossiq/api/cases/{caseId}/scoring/matrix', { caseId: this.caseUuid }))
+				const { data } = await axios.get(
+					generateUrl('/apps/dossiq/api/cases/{caseId}/scoring/matrix', {
+						caseId: this.caseUuid,
+					}),
+				)
 				this.matrix = {
 					formula: data?.formula ?? null,
 					criteria: Array.isArray(data?.criteria) ? data.criteria : [],
 					evaluators: Number(data?.evaluators ?? 0),
-					expectedEvaluators: data?.expectedEvaluators ? Number(data.expectedEvaluators) : null,
+					expectedEvaluators: data?.expectedEvaluators
+						? Number(data.expectedEvaluators)
+						: null,
+
 					rows: Array.isArray(data?.rows) ? data.rows : [],
 				}
 			} catch {
@@ -228,10 +280,17 @@ export default {
 		 * @return {string} The text.
 		 */
 		score(value) {
-			if (value === null || value === undefined || Number.isNaN(Number(value))) {
+			if (
+				value === null
+				|| value === undefined
+				|| Number.isNaN(Number(value))
+			) {
 				return '–'
 			}
-			return Number(value).toLocaleString(getLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+			return Number(value).toLocaleString(getLanguage(), {
+				minimumFractionDigits: 1,
+				maximumFractionDigits: 1,
+			})
 		},
 
 		/**
@@ -241,7 +300,10 @@ export default {
 		 * @return {string} The text.
 		 */
 		percent(weight) {
-			return Number(weight).toLocaleString(getLanguage(), { style: 'percent', maximumFractionDigits: 1 })
+			return Number(weight).toLocaleString(getLanguage(), {
+				style: 'percent',
+				maximumFractionDigits: 1,
+			})
 		},
 
 		/**
@@ -251,7 +313,11 @@ export default {
 		 * @return {string} The text.
 		 */
 		money(value) {
-			return Number(value).toLocaleString(getLanguage(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+			return Number(value).toLocaleString(getLanguage(), {
+				style: 'currency',
+				currency: 'EUR',
+				maximumFractionDigits: 0,
+			})
 		},
 	},
 }

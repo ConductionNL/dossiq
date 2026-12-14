@@ -13,7 +13,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
 
 function caseTabs(node) {
@@ -41,7 +43,9 @@ describe('case tabs in the Acties menu', () => {
 
 	it('only use icons dossiq registers', () => {
 		for (const tab of overflow) {
-			expect(icons, `${tab.label}: ${tab.icon}`).toMatch(new RegExp(`\\b${tab.icon}\\b`))
+			expect(icons, `${tab.label}: ${tab.icon}`).toMatch(
+				new RegExp(`\\b${tab.icon}\\b`),
+			)
 		}
 	})
 })

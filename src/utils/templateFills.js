@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { formatDuration, parseDuration } from './durationHelpers.js'
 
 /**
@@ -14,7 +18,12 @@ import { formatDuration, parseDuration } from './durationHelpers.js'
  * @return {string} The date.
  */
 function longDate(date, locale) {
-	return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+	return date.toLocaleDateString(locale, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
 }
 
 /**
@@ -24,8 +33,13 @@ function longDate(date, locale) {
  * @return {Date|null} The day, or null.
  */
 function dayOf(value) {
-	const match = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
-	return match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : null
+	const match =
+		typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})/) : null
+	return match
+		? new Date(
+				Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+			)
+		: null
 }
 
 /**
@@ -36,7 +50,14 @@ function dayOf(value) {
  */
 function periodWords(iso) {
 	const parts = parseDuration(iso)
-	if (parts && parts.years === 0 && parts.months === 0 && parts.weeks === 0 && parts.days > 0 && parts.days % 7 === 0) {
+	if (
+		parts
+		&& parts.years === 0
+		&& parts.months === 0
+		&& parts.weeks === 0
+		&& parts.days > 0
+		&& parts.days % 7 === 0
+	) {
 		return formatDuration(`P${parts.days / 7}W`)
 	}
 	return formatDuration(iso)
@@ -55,7 +76,11 @@ function endOf(from, iso) {
 		return null
 	}
 	const end = new Date(from.getTime())
-	end.setUTCFullYear(end.getUTCFullYear() + parts.years, end.getUTCMonth() + parts.months, end.getUTCDate() + parts.weeks * 7 + parts.days)
+	end.setUTCFullYear(
+		end.getUTCFullYear() + parts.years,
+		end.getUTCMonth() + parts.months,
+		end.getUTCDate() + parts.weeks * 7 + parts.days,
+	)
 	return end
 }
 
@@ -86,8 +111,18 @@ function deadlineNote(fill, run) {
 		return ''
 	}
 	const days = parts.weeks * 7 + parts.days
-	const late = dayAfter(day).toLocaleDateString(run.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
-	return n('dossiq', '{days} calendar day, late from {date}', '{days} calendar days, late from {date}', days, { days, date: late })
+	const late = dayAfter(day).toLocaleDateString(run.locale, {
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'UTC',
+	})
+	return n(
+		'dossiq',
+		'{days} calendar day, late from {date}',
+		'{days} calendar days, late from {date}',
+		days,
+		{ days, date: late },
+	)
 }
 
 /**
@@ -120,7 +155,10 @@ function extensionValue(fill, run) {
 		return end ? longDate(dayAfter(end), run.locale) : null
 	}
 	return end
-		? t('dossiq', '{period}, until {date}', { period: periodWords(period), date: longDate(end, run.locale) })
+		? t('dossiq', '{period}, until {date}', {
+				period: periodWords(period),
+				date: longDate(end, run.locale),
+			})
 		: periodWords(period)
 }
 
@@ -179,7 +217,12 @@ function hasFixedValue(fill) {
  */
 function requiredRow(fill, value) {
 	return value === null
-		? { label: fill.label, value: t('dossiq', 'Still to fill in, not in the case'), required: true, missing: true }
+		? {
+				label: fill.label,
+				value: t('dossiq', 'Still to fill in, not in the case'),
+				required: true,
+				missing: true,
+			}
 		: { label: fill.label, value, required: true, missing: false }
 }
 
@@ -214,7 +257,9 @@ function fillRow(fill, run) {
 		return null
 	}
 	const note = noteFor(fill, run)
-	return note === '' ? { label: fill.label, value } : { label: fill.label, value, note }
+	return note === ''
+		? { label: fill.label, value }
+		: { label: fill.label, value, note }
 }
 
 /**

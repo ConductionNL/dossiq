@@ -18,8 +18,18 @@
 			v-if="lists.length > 0"
 			:id="`section-package-${pkg.id}`"
 			:wide="true"
-			:name="t('dossiq', 'Installed by {package} {version}', { package: pkg.title || pkg.id, version: pkg.version || '' })"
-			:description="t('dossiq', 'What the package loaded here. Open shows the items, each with a link to its own editor.')">
+			:name="
+				t('dossiq', 'Installed by {package} {version}', {
+					package: pkg.title || pkg.id,
+					version: pkg.version || '',
+				})
+			"
+			:description="
+				t(
+					'dossiq',
+					'What the package loaded here. Open shows the items, each with a link to its own editor.',
+				)
+			">
 			<table class="dq-package-tab__table">
 				<thead>
 					<tr>
@@ -33,7 +43,9 @@
 							{{ t('dossiq', 'Current state') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span>
+							<span class="hidden-visually">{{
+								t('dossiq', 'Actions')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -61,7 +73,11 @@
 									:aria-controls="`package-items-${pkg.id}-${list.name}`"
 									:data-testid="`package-open-${list.name}`"
 									@click="toggle(list.name)">
-									{{ isOpen(list.name) ? t('dossiq', 'Close') : t('dossiq', 'Open') }}
+									{{
+										isOpen(list.name)
+											? t('dossiq', 'Close')
+											: t('dossiq', 'Open')
+									}}
 								</NcButton>
 							</td>
 						</tr>
@@ -76,9 +92,15 @@
 										:key="item.id"
 										class="dq-package-tab__item"
 										:data-testid="`package-item-${list.name}`">
-										<a v-if="item.url" :href="item.url">{{ item.label }}</a>
+										<a v-if="item.url" :href="item.url">{{
+											item.label
+										}}</a>
 										<span v-else>{{ item.label }}</span>
-										<span v-if="item.status" class="dq-package-tab__status">{{ item.status }}</span>
+										<span
+											v-if="item.status"
+											class="dq-package-tab__status"
+											>{{ item.status }}</span
+										>
 									</li>
 								</ul>
 							</td>
@@ -135,7 +157,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end
 		 */
 		lists() {
-			const lists = this.pkg?.lists && typeof this.pkg.lists === 'object' ? this.pkg.lists : {}
+			const lists =
+				this.pkg?.lists && typeof this.pkg.lists === 'object'
+					? this.pkg.lists
+					: {}
 			return Object.entries(lists).map(([name, rows]) => {
 				const items = Array.isArray(rows) ? rows : []
 				return {
@@ -185,7 +210,8 @@ export default {
 }
 
 .dq-package-tab__table th {
-	padding: calc(var(--default-grid-baseline, 4px) * 2.5) calc(var(--default-grid-baseline, 4px) * 3);
+	padding: calc(var(--default-grid-baseline, 4px) * 2.5)
+		calc(var(--default-grid-baseline, 4px) * 3);
 	text-align: start;
 	font-weight: 600;
 	color: var(--color-text-maxcontrast);
@@ -193,7 +219,8 @@ export default {
 }
 
 .dq-package-tab__table td {
-	padding: calc(var(--default-grid-baseline, 4px) * 2.5) calc(var(--default-grid-baseline, 4px) * 3);
+	padding: calc(var(--default-grid-baseline, 4px) * 2.5)
+		calc(var(--default-grid-baseline, 4px) * 3);
 	border-top: 1px solid var(--color-border);
 }
 

@@ -75,13 +75,15 @@ const QUERY = {
 /** Labels, in either locale. */
 const LABEL = {
 	keep: /^(Keep what is saved|Behouden wat opgeslagen is)$/,
-	replace: /^(Replace with the current search term, filters and sort|Vervangen door de huidige zoekterm, filters en sortering)$/,
+	replace:
+		/^(Replace with the current search term, filters and sort|Vervangen door de huidige zoekterm, filters en sortering)$/,
 	sharedNote: /(sees the change at once|ziet de wijziging meteen)/,
 	addToMenu: /(Add to menu|Toevoegen aan menu)/,
 	removeFromMenu: /(Remove from menu|Uit menu halen)/,
 	deleteHint: /(Also for whoever it is shared with|Ook bij wie het is gedeeld)/,
 	cancel: /^(Cancel|Annuleren)$/,
-	deleteGoes: /(leaves your list and the menu on the left|verdwijnt uit uw lijst en uit het menu links)/,
+	deleteGoes:
+		/(leaves your list and the menu on the left|verdwijnt uit uw lijst en uit het menu links)/,
 	cannotUndo: /(cannot be undone|niet ongedaan maken)/,
 }
 
@@ -118,7 +120,10 @@ async function createView(
 			...(sharedWith.length > 0 ? { sharedWith } : {}),
 		},
 	})
-	expect(res.status(), `creating the saved view "${name}": ${await res.text()}`).toBeLessThan(300)
+	expect(
+		res.status(),
+		`creating the saved view "${name}": ${await res.text()}`,
+	).toBeLessThan(300)
 	const id = String((await res.json()).view.id)
 	createdViews.push(id)
 
@@ -138,7 +143,10 @@ async function readView(id: string, context: APIRequestContext = api): Promise<a
 	if (res.status() === 404) {
 		return null
 	}
-	expect(res.ok(), `reading view ${id}: ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`reading view ${id}: ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 
 	return (await res.json()).view
 }
@@ -165,7 +173,10 @@ async function viewIds(): Promise<string[]> {
  * @return The saved views panel.
  */
 async function openViewsTab(page: Page, search = ''): Promise<Locator> {
-	const address = search === '' ? CASES_URL : `${CASES_URL}?_search=${encodeURIComponent(search)}`
+	const address =
+		search === ''
+			? CASES_URL
+			: `${CASES_URL}?_search=${encodeURIComponent(search)}`
 	await page.goto(address, PAGE_LOAD)
 	await dismissSupportDialog(page)
 
@@ -173,11 +184,15 @@ async function openViewsTab(page: Page, search = ''): Promise<Locator> {
 	if (!(await sidebar.isVisible())) {
 		await page.getByTestId('cn-actions-bar-filter-button').click()
 	}
-	await expect(sidebar, 'the list opens its side panel').toBeVisible({ timeout: 30_000 })
+	await expect(sidebar, 'the list opens its side panel').toBeVisible({
+		timeout: 30_000,
+	})
 	// By tab id, not by label: the library names the Views tab `filters-tab` in every language.
 	await sidebar.locator('#tab-button-filters-tab').click()
 	const panel = page.getByTestId('cn-saved-views-panel')
-	await expect(panel, 'the side panel has a Views tab').toBeVisible({ timeout: 15_000 })
+	await expect(panel, 'the side panel has a Views tab').toBeVisible({
+		timeout: 15_000,
+	})
 
 	return panel
 }
@@ -204,7 +219,9 @@ function row(panel: Locator, id: string): Locator {
 async function openManage(page: Page, panel: Locator, id: string): Promise<void> {
 	await expect(row(panel, id)).toBeVisible({ timeout: 30_000 })
 	// The testid lands on NcActions' root, the toggle is the button inside it.
-	const menu = panel.locator(`[data-testid="cn-saved-views-manage"][data-view-id="${id}"]`)
+	const menu = panel.locator(
+		`[data-testid="cn-saved-views-manage"][data-view-id="${id}"]`,
+	)
 	await menu.locator('button').first().click()
 	// Save a copy is offered for every view, whatever the reader's access, so it says the menu is open.
 	await expect(manageEntry(page, 'copy', id)).toBeVisible({ timeout: 10_000 })
@@ -220,7 +237,9 @@ async function openManage(page: Page, panel: Locator, id: string): Promise<void>
  * @return The entry.
  */
 function manageEntry(page: Page, entry: string, id: string): Locator {
-	return page.locator(`[data-testid="cn-saved-views-${entry}"][data-view-id="${id}"]`)
+	return page.locator(
+		`[data-testid="cn-saved-views-${entry}"][data-view-id="${id}"]`,
+	)
 }
 
 /**
@@ -247,7 +266,10 @@ async function addToMenu(page: Page, panel: Locator, id: string): Promise<void> 
 	const entry = manageEntry(page, 'menu', id)
 	await expect(entry).toContainText(LABEL.addToMenu)
 	await entry.click()
-	await expect(menuEntry(page, id), 'the view stands in the left menu').toBeVisible({ timeout: 20_000 })
+	await expect(
+		menuEntry(page, id),
+		'the view stands in the left menu',
+	).toBeVisible({ timeout: 20_000 })
 }
 
 /**
@@ -310,7 +332,9 @@ test.describe('A saved view is managed from the side panel', () => {
 			},
 		})
 
-		const stored = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
+		const stored = await api.get(MENU_PREFERENCE, {
+			headers: { requesttoken: token },
+		})
 		if (stored.ok()) {
 			const value = (await stored.json())?.value
 			menuBefore = typeof value === 'string' ? value : null
@@ -319,20 +343,26 @@ test.describe('A saved view is managed from the side panel', () => {
 
 	test.afterAll(async () => {
 		for (const id of createdViews) {
-			await api.delete(`${VIEWS_API}/${id}`, { headers: { requesttoken: token } }).catch(() => undefined)
+			await api
+				.delete(`${VIEWS_API}/${id}`, { headers: { requesttoken: token } })
+				.catch(() => undefined)
 		}
 		// The admin's left menu as it was: the page writes it as views come and go.
-		await api.put(MENU_PREFERENCE, {
-			headers: { requesttoken: token },
-			data: { value: menuBefore ?? '' },
-		}).catch(() => undefined)
+		await api
+			.put(MENU_PREFERENCE, {
+				headers: { requesttoken: token },
+				data: { value: menuBefore ?? '' },
+			})
+			.catch(() => undefined)
 		await cleanupRunObjects(api, token, ['case', 'caseType'])
 		await colleague?.dispose()
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-rename-and-keep-the-criteria
-	test('a rename that keeps the criteria shows in the panel and the left menu, and the criteria stay', async ({ page }) => {
+	test('a rename that keeps the criteria shows in the panel and the left menu, and the criteria stay', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Termijn deze week`)
 		const renamed = `${RUN_PREFIX} Deze week`
@@ -351,18 +381,28 @@ test.describe('A saved view is managed from the side panel', () => {
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
 		await expect(row(panel, id)).toContainText(renamed, { timeout: 15_000 })
-		await expect(menuEntry(page, id), 'the left menu follows the new name').toContainText(renamed, { timeout: 20_000 })
+		await expect(
+			menuEntry(page, id),
+			'the left menu follows the new name',
+		).toContainText(renamed, { timeout: 20_000 })
 
 		const stored = await readView(id)
 		expect(stored.name).toBe(renamed)
-		expect(stored.query.search, 'the stored search term is the one the view had').toBe(QUERY.search)
+		expect(
+			stored.query.search,
+			'the stored search term is the one the view had',
+		).toBe(QUERY.search)
 		expect(stored.query.filters).toEqual(QUERY.filters)
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-replace-the-criteria
-	test('replacing the criteria stores what the list shows now, and says the colleague sees it at once', async ({ page }) => {
+	test('replacing the criteria stores what the list shows now, and says the colleague sees it at once', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
-		const id = await createView(`${RUN_PREFIX} Gedeeld`, [{ user: COLLEAGUE, mode: 'read' }])
+		const id = await createView(`${RUN_PREFIX} Gedeeld`, [
+			{ user: COLLEAGUE, mode: 'read' },
+		])
 		const current = `${RUN_PREFIX}-replaced`
 
 		const panel = await openViewsTab(page, current)
@@ -371,20 +411,33 @@ test.describe('A saved view is managed from the side panel', () => {
 		const dialog = editDialog(page)
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await dialog.getByText(LABEL.replace).first().click()
-		await expect(dialog, 'the dialog says the colleague sees the change').toContainText(LABEL.sharedNote)
+		await expect(
+			dialog,
+			'the dialog says the colleague sees the change',
+		).toContainText(LABEL.sharedNote)
 		await page.getByTestId('cn-saved-view-edit-confirm').click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
-		await expect.poll(async () => (await readView(id)).query.search, { timeout: 15_000 }).toBe(current)
+		await expect
+			.poll(async () => (await readView(id)).query.search, { timeout: 15_000 })
+			.toBe(current)
 		const seen = await readView(id, colleague!)
-		expect(seen?.query?.search, 'the colleague reads the new criteria straight away').toBe(current)
+		expect(
+			seen?.query?.search,
+			'the colleague reads the new criteria straight away',
+		).toBe(current)
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
-	test('a confirmed delete takes the view out of the panel and the left menu, and leaves the cases', async ({ page }) => {
+	test('a confirmed delete takes the view out of the panel and the left menu, and leaves the cases', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const caseType = await ensureCaseType(api, token)
-		const kept = await seedCase(api, token, { title: `${RUN_PREFIX} stays`, caseType: caseType.id })
+		const kept = await seedCase(api, token, {
+			title: `${RUN_PREFIX} stays`,
+			caseType: caseType.id,
+		})
 		const id = await createView(`${RUN_PREFIX} Weg`)
 
 		const panel = await openViewsTab(page)
@@ -392,7 +445,10 @@ test.describe('A saved view is managed from the side panel', () => {
 
 		await openManage(page, panel, id)
 		const entry = manageEntry(page, 'delete', id)
-		await expect(entry, 'Delete says it goes for everyone it is shared with too').toContainText(LABEL.deleteHint)
+		await expect(
+			entry,
+			'Delete says it goes for everyone it is shared with too',
+		).toContainText(LABEL.deleteHint)
 		await entry.click()
 
 		const dialog = deleteDialog(page)
@@ -406,11 +462,15 @@ test.describe('A saved view is managed from the side panel', () => {
 		expect(await readView(id), 'the view is gone from OpenRegister').toBeNull()
 
 		const stillThere = await showObject(api, 'case', objectId(kept))
-		expect(objectId(stillThere), 'the cases themselves stay').toBe(objectId(kept))
+		expect(objectId(stillThere), 'the cases themselves stay').toBe(
+			objectId(kept),
+		)
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-confirm-a-delete
-	test('the delete confirm reads the sentence the board words', async ({ page }) => {
+	test('the delete confirm reads the sentence the board words', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Zin`)
 
@@ -422,10 +482,12 @@ test.describe('A saved view is managed from the side panel', () => {
 		// The board's sentence (DqDeleteFilter): the view named in it, then what stays in the
 		// Cases page's words (nextcloud-vue savedViewDeleteStays, "The cases themselves stay.").
 		const name = `${RUN_PREFIX} Zin`
-		await expect(dialog, 'the confirm reads the board\'s sentence').toContainText(new RegExp(
-			`(The view "${name}" leaves your list and the menu on the left\\. The cases themselves stay\\. This cannot be undone\\.`
-			+ `|De weergave "${name}" verdwijnt uit uw lijst en uit het menu links\\. De zaken zelf blijven staan\\. Dit kunt u niet ongedaan maken\\.)`,
-		))
+		await expect(dialog, "the confirm reads the board's sentence").toContainText(
+			new RegExp(
+				`(The view "${name}" leaves your list and the menu on the left\\. The cases themselves stay\\. This cannot be undone\\.`
+					+ `|De weergave "${name}" verdwijnt uit uw lijst en uit het menu links\\. De zaken zelf blijven staan\\. Dit kunt u niet ongedaan maken\\.)`,
+			),
+		)
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-cancel-a-delete
@@ -446,48 +508,78 @@ test.describe('A saved view is managed from the side panel', () => {
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-copy-a-shipped-view
-	test('a shipped view offers only a copy, and the copy is the reader\'s own to edit and share', async ({ page }) => {
+	test("a shipped view offers only a copy, and the copy is the reader's own to edit and share", async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const before = new Set(await viewIds())
 
 		const panel = await openViewsTab(page)
 		await openManage(page, panel, SHIPPED_VIEW)
-		await expect(manageEntry(page, 'edit', SHIPPED_VIEW), 'a shipped view is not edited').toHaveCount(0)
-		await expect(manageEntry(page, 'delete', SHIPPED_VIEW), 'a shipped view is not deleted').toHaveCount(0)
+		await expect(
+			manageEntry(page, 'edit', SHIPPED_VIEW),
+			'a shipped view is not edited',
+		).toHaveCount(0)
+		await expect(
+			manageEntry(page, 'delete', SHIPPED_VIEW),
+			'a shipped view is not deleted',
+		).toHaveCount(0)
 		await manageEntry(page, 'copy', SHIPPED_VIEW).click()
 
 		let copyId = ''
-		await expect.poll(async () => {
-			copyId = (await viewIds()).find((id) => !before.has(id)) ?? ''
-			return copyId
-		}, { timeout: 20_000 }).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					copyId = (await viewIds()).find((id) => !before.has(id)) ?? ''
+					return copyId
+				},
+				{ timeout: 20_000 },
+			)
+			.not.toBe('')
 		createdViews.push(copyId)
 
 		const copy = await readView(copyId)
-		expect(Object.values(copy.query.filters ?? {}), 'the copy keeps the shipped criteria, "handler is me"').toContain('@me')
+		expect(
+			Object.values(copy.query.filters ?? {}),
+			'the copy keeps the shipped criteria, "handler is me"',
+		).toContain('@me')
 
 		const own = row(panel, copyId)
-		await expect(own, 'the copy appears under My views').toBeVisible({ timeout: 20_000 })
+		await expect(own, 'the copy appears under My views').toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(own).toHaveAttribute('data-access', 'owner')
 		await expect(own).not.toHaveAttribute('data-group', 'seeded')
 
 		await openManage(page, panel, copyId)
-		await expect(manageEntry(page, 'edit', copyId), 'the copy can be edited').toBeVisible()
-		await expect(manageEntry(page, 'share', copyId), 'the copy can be shared').toBeVisible()
+		await expect(
+			manageEntry(page, 'edit', copyId),
+			'the copy can be edited',
+		).toBeVisible()
+		await expect(
+			manageEntry(page, 'share', copyId),
+			'the copy can be shared',
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-add-to-the-menu
-	test('Add to menu puts the view under My views in the left menu, and the entry opens the list with its criteria', async ({ page }) => {
+	test('Add to menu puts the view under My views in the left menu, and the entry opens the list with its criteria', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} In het menu`)
 
 		const panel = await openViewsTab(page)
 		await addToMenu(page, panel, id)
-		await expect(page.getByTestId('cn-nav-caption-saved-views-caption'), 'the My views group heads the entry').toBeVisible()
+		await expect(
+			page.getByTestId('cn-nav-caption-saved-views-caption'),
+			'the My views group heads the entry',
+		).toBeVisible()
 
 		const applied = page.waitForRequest(
 			// OpenRegister's object API answers at /api/objects and, from nextcloud-vue 2.248, /api/v1/objects.
-			(request) => isOrApiPath(request.url(), 'objects/')
+			(request) =>
+				isOrApiPath(request.url(), 'objects/')
 				&& new URL(request.url()).searchParams.get('_search') === RUN_PREFIX,
 			{ timeout: 45_000 },
 		)
@@ -495,7 +587,9 @@ test.describe('A saved view is managed from the side panel', () => {
 		await applied
 		await expect(page).toHaveURL(new RegExp(`savedView=${id}`))
 
-		const stored = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
+		const stored = await api.get(MENU_PREFERENCE, {
+			headers: { requesttoken: token },
+		})
 		expect(stored.status(), 'the preference reads back').toBe(200)
 		// The page writes the list as JSON; read it as text whether it comes back as a string or as the list.
 		const value = (await stored.json())?.value ?? ''
@@ -504,7 +598,9 @@ test.describe('A saved view is managed from the side panel', () => {
 	})
 
 	// @e2e openspec/specs/saved-filters-manage-and-defaults/spec.md#scenario-remove-from-the-menu
-	test('Remove from menu takes the entry out of the left menu and keeps the view', async ({ page }) => {
+	test('Remove from menu takes the entry out of the left menu and keeps the view', async ({
+		page,
+	}) => {
 		trackDossiqErrors(page)
 		const id = await createView(`${RUN_PREFIX} Uit het menu`)
 
@@ -516,8 +612,14 @@ test.describe('A saved view is managed from the side panel', () => {
 		await expect(entry).toContainText(LABEL.removeFromMenu)
 		await entry.click()
 
-		await expect(menuEntry(page, id), 'the entry leaves the left menu').toHaveCount(0, { timeout: 20_000 })
-		await expect(row(panel, id), 'the view stays in the side panel').toBeVisible()
+		await expect(
+			menuEntry(page, id),
+			'the entry leaves the left menu',
+		).toHaveCount(0, { timeout: 20_000 })
+		await expect(
+			row(panel, id),
+			'the view stays in the side panel',
+		).toBeVisible()
 		expect(await readView(id), 'the view is still stored').not.toBeNull()
 	})
 })

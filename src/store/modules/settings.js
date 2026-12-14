@@ -37,7 +37,10 @@ export const useSettingsStore = defineStore('settings', {
 		async fetchSettings(answer) {
 			return guarded(this, {
 				work: async () => {
-					const data = answer && typeof answer === 'object' ? answer : await readSettings()
+					const data =
+						answer && typeof answer === 'object'
+							? answer
+							: await readSettings()
 					this.config = data.config || data
 					this.openRegisters = data.openRegisters ?? false
 					this.isAdmin = data.isAdmin ?? false
@@ -45,7 +48,8 @@ export const useSettingsStore = defineStore('settings', {
 
 					return this.config
 				},
-				failed: (error) => console.error('Error fetching Dossiq settings:', error),
+				failed: (error) =>
+					console.error('Error fetching Dossiq settings:', error),
 			})
 		},
 
@@ -56,12 +60,19 @@ export const useSettingsStore = defineStore('settings', {
 		async saveSettings(settingsData) {
 			return guarded(this, {
 				work: async () => {
-					const data = await jsonAnswer(await jsonRequest(SETTINGS, { method: 'POST', body: settingsData }), 'Failed to save settings')
+					const data = await jsonAnswer(
+						await jsonRequest(SETTINGS, {
+							method: 'POST',
+							body: settingsData,
+						}),
+						'Failed to save settings',
+					)
 					this.config = data.config || data
 
 					return this.config
 				},
-				failed: (error) => console.error('Error saving Dossiq settings:', error),
+				failed: (error) =>
+					console.error('Error saving Dossiq settings:', error),
 			})
 		},
 	},
@@ -81,7 +92,10 @@ async function readSettings() {
 		return response?.data ?? {}
 	} catch (error) {
 		if (error?.response) {
-			throw new Error(`Failed to fetch settings: ${error.response.statusText ?? ''}`, { cause: error })
+			throw new Error(
+				`Failed to fetch settings: ${error.response.statusText ?? ''}`,
+				{ cause: error },
+			)
 		}
 		throw error
 	}

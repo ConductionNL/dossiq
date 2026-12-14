@@ -21,16 +21,29 @@ function files(dir) {
 	})
 }
 
-const sources = files(SRC).map((f) => [path.relative(SRC, f), fs.readFileSync(f, 'utf8')])
+const sources = files(SRC).map((f) => [
+	path.relative(SRC, f),
+	fs.readFileSync(f, 'utf8'),
+])
 
 describe('dossiq error colours on Nextcloud 34', () => {
 	it('no style draws text in the bare --color-error', () => {
-		const offenders = sources.filter(([, css]) => /(^|[\s;{])color:\s*var\(--color-error[,)]/m.test(css)).map(([f]) => f)
+		const offenders = sources
+			.filter(([, css]) =>
+				/(^|[\s;{])color:\s*var\(--color-error[,)]/m.test(css),
+			)
+			.map(([f]) => f)
 		expect(offenders).toEqual([])
 	})
 
 	it('no border or outline is drawn in the bare --color-error', () => {
-		const offenders = sources.filter(([, css]) => /(border|outline)[\w-]*:[^;]*(?<!element-error, )var\(--color-error[,)]/.test(css)).map(([f]) => f)
+		const offenders = sources
+			.filter(([, css]) =>
+				/(border|outline)[\w-]*:[^;]*(?<!element-error, )var\(--color-error[,)]/.test(
+					css,
+				),
+			)
+			.map(([f]) => f)
 		expect(offenders).toEqual([])
 	})
 })

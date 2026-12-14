@@ -17,7 +17,10 @@ const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
 const fragmentDir = path.join(ROOT, 'src', 'manifest.d')
 const manifests = [
 	['src/manifest.json', path.join(ROOT, 'src', 'manifest.json')],
-	...fs.readdirSync(fragmentDir).filter((name) => name.endsWith('.json')).sort()
+	...fs
+		.readdirSync(fragmentDir)
+		.filter((name) => name.endsWith('.json'))
+		.sort()
 		.map((name) => [`src/manifest.d/${name}`, path.join(fragmentDir, name)]),
 ]
 

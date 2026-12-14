@@ -19,7 +19,11 @@
 		testid="pay-advance"
 		:submitLabel="t('dossiq', 'Pay now')"
 		:loading="loading"
-		:empty="next === null ? t('dossiq', 'This case has no instalment left to pay in advance.') : ''"
+		:empty="
+			next === null
+				? t('dossiq', 'This case has no instalment left to pay in advance.')
+				: ''
+		"
 		:error="error"
 		:canSubmit="next !== null"
 		:saving="saving"
@@ -29,7 +33,14 @@
 			{{ summaryOf(next) }}
 		</p>
 		<template #note>
-			{{ next === null ? '' : t('dossiq', 'Finance pays it from today; the daily run will not pay it again.') }}
+			{{
+				next === null
+					? ''
+					: t(
+							'dossiq',
+							'Finance pays it from today; the daily run will not pay it again.',
+						)
+			}}
 		</template>
 		<template #icon>
 			<CashFast :size="20" />
@@ -55,8 +66,15 @@ import { formatAmount, refusalOf, t } from './grantChain.js'
  * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
 export function nextOpenInstalment(instalments) {
-	return (Array.isArray(instalments) ? instalments : []).find((row) => Number(row?.amount) > 0
-		&& (row.state === 'ready' || (row.state === 'planned' && String(row.condition ?? '') === ''))) ?? null
+	return (
+		(Array.isArray(instalments) ? instalments : []).find(
+			(row) =>
+				Number(row?.amount) > 0
+				&& (row.state === 'ready'
+					|| (row.state === 'planned'
+						&& String(row.condition ?? '') === '')),
+		) ?? null
+	)
 }
 
 export default {
@@ -112,10 +130,18 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.get(this.url())
-				this.instalments = Array.isArray(data?.instalments) ? data.instalments : []
+				this.instalments = Array.isArray(data?.instalments)
+					? data.instalments
+					: []
 			} catch (e) {
 				this.instalments = []
-				this.error = refusalOf(e, t('dossiq', 'The payment schedule of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t(
+						'dossiq',
+						'The payment schedule of this case could not be read.',
+					),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -130,7 +156,9 @@ export default {
 		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		url(tail = '') {
-			return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/payment-schedule${tail}`)
+			return generateUrl(
+				`/apps/dossiq/api/cases/${encodeURIComponent(this.caseId)}/payment-schedule${tail}`,
+			)
 		},
 
 		/**
@@ -142,11 +170,19 @@ export default {
 		 * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
 		 */
 		summaryOf(row) {
-			const label = String(row?.label ?? '') === '' ? t('dossiq', 'Next instalment') : String(row.label)
+			const label =
+				String(row?.label ?? '') === ''
+					? t('dossiq', 'Next instalment')
+					: String(row.label)
 			const amount = formatAmount(row?.amount)
 			const planned = String(row?.dueOn ?? '')
 			const head = amount === '' ? label : `${label} · ${amount}`
-			return planned === '' ? head : t('dossiq', '{instalment}, planned for {date}', { instalment: head, date: planned })
+			return planned === ''
+				? head
+				: t('dossiq', '{instalment}, planned for {date}', {
+						instalment: head,
+						date: planned,
+					})
 		},
 
 		/**
@@ -168,7 +204,10 @@ export default {
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = refusalOf(e, t('dossiq', 'The advance could not be paid.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The advance could not be paid.'),
+				)
 			} finally {
 				this.saving = false
 			}

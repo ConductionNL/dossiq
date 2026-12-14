@@ -98,16 +98,26 @@ async function addViewToMenu(page: Page, id: string): Promise<Locator> {
 	await expect(panel).toBeVisible({ timeout: 15_000 })
 
 	// Case type views are secondary: they sit behind "More default views".
-	const manage = panel.locator(`[data-testid="cn-saved-views-manage"][data-view-id="${id}"]`)
+	const manage = panel.locator(
+		`[data-testid="cn-saved-views-manage"][data-view-id="${id}"]`,
+	)
 	if (!(await manage.isVisible())) {
-		await panel.getByRole('button', { name: /^(More default views|Meer standaardweergaven)$/i }).click()
+		await panel
+			.getByRole('button', {
+				name: /^(More default views|Meer standaardweergaven)$/i,
+			})
+			.click()
 	}
 	await expect(manage).toBeVisible({ timeout: 15_000 })
 	await manage.locator('button').first().click()
-	await page.locator(`[data-testid="cn-saved-views-menu"][data-view-id="${id}"]`).click()
+	await page
+		.locator(`[data-testid="cn-saved-views-menu"][data-view-id="${id}"]`)
+		.click()
 
 	const entry = page.getByTestId(`cn-nav-entry-saved-view-${id}`)
-	await expect(entry, 'the view stands in the left menu').toBeVisible({ timeout: 20_000 })
+	await expect(entry, 'the view stands in the left menu').toBeVisible({
+		timeout: 20_000,
+	})
 	return entry
 }
 
@@ -124,21 +134,44 @@ test.describe('Case type colour and icon, and the shipped status colour', () => 
 		})
 		token = await getRequestToken(api)
 		structureBefore = await pinMenuStructure(api, token, 'simple')
-		const menu = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
+		const menu = await api.get(MENU_PREFERENCE, {
+			headers: { requesttoken: token },
+		})
 		menuBefore = (await menu.json())?.value ?? null
 		pinnedBefore = await readPinned()
 	})
 
 	test.afterAll(async () => {
 		await saveMenuStructure(api, token, structureBefore)
-		await api.put(MENU_PREFERENCE, {
-			headers: { requesttoken: token },
-			data: { value: menuBefore === null ? '' : (typeof menuBefore === 'string' ? menuBefore : JSON.stringify(menuBefore)) },
-		}).catch(() => undefined)
+		await api
+			.put(MENU_PREFERENCE, {
+				headers: { requesttoken: token },
+				data: {
+					value:
+						menuBefore === null
+							? ''
+							: typeof menuBefore === 'string'
+								? menuBefore
+								: JSON.stringify(menuBefore),
+				},
+			})
+			.catch(() => undefined)
 		if (pinnedBefore === '') {
-			await occRun(['user:setting', '--delete', 'admin', 'dossiq', PINNED_KEY]).catch(() => undefined)
+			await occRun([
+				'user:setting',
+				'--delete',
+				'admin',
+				'dossiq',
+				PINNED_KEY,
+			]).catch(() => undefined)
 		} else {
-			await occRun(['user:setting', 'admin', 'dossiq', PINNED_KEY, pinnedBefore]).catch(() => undefined)
+			await occRun([
+				'user:setting',
+				'admin',
+				'dossiq',
+				PINNED_KEY,
+				pinnedBefore,
+			]).catch(() => undefined)
 		}
 		await cleanupRunObjects(api, token, ['case', 'caseType'])
 		await api.dispose()
@@ -146,28 +179,46 @@ test.describe('Case type colour and icon, and the shipped status colour', () => 
 
 	test.beforeEach(async () => {
 		// Each test reads the menu it builds, not one a test before it left.
-		await api.put(MENU_PREFERENCE, { headers: { requesttoken: token }, data: { value: '' } })
+		await api.put(MENU_PREFERENCE, {
+			headers: { requesttoken: token },
+			data: { value: '' },
+		})
 	})
 
 	// @e2e case-types::a-woo-request
-	test('a Woo request case has a red type pill, and the Woo request menu entry shows the document icon', async ({ page }) => {
+	test('a Woo request case has a red type pill, and the Woo request menu entry shows the document icon', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		const woo = await seedCase(api, token, { title: `${RUN_PREFIX} Woo-verzoek pil`, caseType: WOO_CASE_TYPE })
+		const woo = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Woo-verzoek pil`,
+			caseType: WOO_CASE_TYPE,
+		})
 
 		await openCase(page, objectId(woo))
 		const typePill = page.getByTestId('cn-detail-page-pill-type')
-		await expect(typePill).toHaveText(/Woo (request|verzoek)/i, { timeout: 30_000 })
+		await expect(typePill).toHaveText(/Woo (request|verzoek)/i, {
+			timeout: 30_000,
+		})
 		// Red is the library badge's `error` tone (STATUS_COLOUR_BADGE_VARIANTS).
 		await expect(typePill).toHaveClass(/cn-status-badge--error/)
 
 		const entry = await addViewToMenu(page, WOO_VIEW)
-		await expect(entry.locator('.app-navigation-entry__name')).toHaveText(/Woo (request|verzoek)/i)
-		await expect(entry.locator('.app-navigation-entry-icon .material-design-icon')).toHaveClass(/file-document-outline-icon/)
-		await expect(entry.locator('.app-navigation-entry-icon .material-design-icon')).not.toHaveClass(/filter-variant-icon/)
+		await expect(entry.locator('.app-navigation-entry__name')).toHaveText(
+			/Woo (request|verzoek)/i,
+		)
+		await expect(
+			entry.locator('.app-navigation-entry-icon .material-design-icon'),
+		).toHaveClass(/file-document-outline-icon/)
+		await expect(
+			entry.locator('.app-navigation-entry-icon .material-design-icon'),
+		).not.toHaveClass(/filter-variant-icon/)
 	})
 
 	// @e2e case-types::a-case-type-without-them
-	test('a case type with no colour and no icon draws a neutral type pill and a filter icon in the menu', async ({ page }) => {
+	test('a case type with no colour and no icon draws a neutral type pill and a filter icon in the menu', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const title = `${RUN_PREFIX} Kleurloos zaaktype`
 		const caseType = await createObject(api, token, 'caseType', {
@@ -179,7 +230,10 @@ test.describe('Case type colour and icon, and the shipped status colour', () => 
 		const caseTypeId = objectId(caseType)
 		expect(caseType.colour ?? null, 'the case type names no colour').toBeNull()
 		expect(caseType.icon ?? null, 'the case type names no icon').toBeNull()
-		const kase = await seedCase(api, token, { title: `${RUN_PREFIX} Zaak zonder kleur`, caseType: caseTypeId })
+		const kase = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Zaak zonder kleur`,
+			caseType: caseTypeId,
+		})
 
 		await openCase(page, objectId(kase))
 		const typePill = page.getByTestId('cn-detail-page-pill-type')
@@ -187,15 +241,25 @@ test.describe('Case type colour and icon, and the shipped status colour', () => 
 		await expect(typePill).toHaveClass(/cn-status-badge--default/)
 
 		// Pinned, the case type becomes a view of the case list (case-type-pins-are-views).
-		const pinned = await occRun(['user:setting', 'admin', 'dossiq', PINNED_KEY, JSON.stringify([WOO_CASE_TYPE, caseTypeId])])
+		const pinned = await occRun([
+			'user:setting',
+			'admin',
+			'dossiq',
+			PINNED_KEY,
+			JSON.stringify([WOO_CASE_TYPE, caseTypeId]),
+		])
 		expect(pinned.code, pinned.output).toBe(0)
 		const entry = await addViewToMenu(page, `default:case-type-${caseTypeId}`)
 		await expect(entry.locator('.app-navigation-entry__name')).toHaveText(title)
-		await expect(entry.locator('.app-navigation-entry-icon .material-design-icon')).toHaveClass(/filter-variant-icon/)
+		await expect(
+			entry.locator('.app-navigation-entry-icon .material-design-icon'),
+		).toHaveClass(/filter-variant-icon/)
 	})
 
 	// @e2e case-types::a-case-in-progress
-	test('a case in the shipped status In behandeling has a purple status pill, in both structures', async ({ page }) => {
+	test('a case in the shipped status In behandeling has a purple status pill, in both structures', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const kase = await seedCase(api, token, {
 			title: `${RUN_PREFIX} In behandeling paars`,
@@ -206,14 +270,20 @@ test.describe('Case type colour and icon, and the shipped status colour', () => 
 
 		await openCase(page, objectId(kase))
 		const statusPill = page.getByTestId('cn-detail-page-pill-status')
-		await expect(statusPill).toHaveText(/In (progress|behandeling)/i, { timeout: 30_000 })
+		await expect(statusPill).toHaveText(/In (progress|behandeling)/i, {
+			timeout: 30_000,
+		})
 		await expect(statusPill).toHaveClass(/cn-status-badge--purple/)
 
 		await saveMenuStructure(api, token, 'full')
 		try {
 			await openCase(page, objectId(kase))
-			const chip = page.getByTestId('cn-detail-header-chip-status').locator('.cn-status-badge')
-			await expect(chip).toHaveClass(/cn-status-badge--purple/, { timeout: 30_000 })
+			const chip = page
+				.getByTestId('cn-detail-header-chip-status')
+				.locator('.cn-status-badge')
+			await expect(chip).toHaveClass(/cn-status-badge--purple/, {
+				timeout: 30_000,
+			})
 		} finally {
 			await saveMenuStructure(api, token, 'simple')
 		}

@@ -42,16 +42,13 @@ const schema = JSON.parse(
 const pageById = (id) => manifest.pages.find((page) => page.id === id)
 
 describe('no page declares that its saved views are places', () => {
-	it.each(['Cases'])(
-		'%s keeps its saved views and drops the route',
-		(id) => {
-			const page = pageById(id)
-			expect(page.type).toBe('index')
-			expect(page.savedViewPlaces).toBeUndefined()
-			// The dropdown stays. Only the address layer went.
-			expect(page.config.allowSavedViews).toBe(true)
-		},
-	)
+	it.each(['Cases'])('%s keeps its saved views and drops the route', (id) => {
+		const page = pageById(id)
+		expect(page.type).toBe('index')
+		expect(page.savedViewPlaces).toBeUndefined()
+		// The dropdown stays. Only the address layer went.
+		expect(page.config.allowSavedViews).toBe(true)
+	})
 
 	it('declares the key on no page at all', () => {
 		expect(

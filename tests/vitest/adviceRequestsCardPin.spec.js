@@ -13,20 +13,32 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const caseDetail = simple.pages.find((entry) => entry.id === 'CaseDetail')
-const advice = caseDetail.configAppend.widgets.find((widget) => widget.id === 'case-advice-requests')
+const advice = caseDetail.configAppend.widgets.find(
+	(widget) => widget.id === 'case-advice-requests',
+)
 
 describe('the case advice card, pinned for advice-onto-task', () => {
 	it('lists up to 25 requests in the order the case advice route answers them (newest first, advice-onto-task 4.3)', () => {
-		expect(advice.content.endpointSource).toEqual({ url: '/apps/dossiq/api/cases/@objectId/advice-requests' })
+		expect(advice.content.endpointSource).toEqual({
+			url: '/apps/dossiq/api/cases/@objectId/advice-requests',
+		})
 		expect(advice.content).not.toHaveProperty('sort')
 		expect(advice.content.limit).toBe(25)
 	})
 
 	it('titles a row with subject and advisor, falling back to whichever is there', () => {
-		expect(advice.content.title).toEqual(['{subject}, {advisor}', '{subject}', '{advisor}'])
+		expect(advice.content.title).toEqual([
+			'{subject}, {advisor}',
+			'{subject}',
+			'{advisor}',
+		])
 	})
 
 	it('says when it was asked, then when the answer came in or is due', () => {
@@ -35,8 +47,12 @@ describe('the case advice card, pinned for advice-onto-task', () => {
 			'Requested {requestedAt|date} · answer by {deadline|date}',
 			'Answer by {deadline|date}',
 		])
-		expect(nl[advice.content.meta[0]]).toBe('Gevraagd {requestedAt|date} · ontvangen {receivedAt|date}')
-		expect(nl[advice.content.meta[1]]).toBe('Gevraagd {requestedAt|date} · antwoord uiterlijk {deadline|date}')
+		expect(nl[advice.content.meta[0]]).toBe(
+			'Gevraagd {requestedAt|date} · ontvangen {receivedAt|date}',
+		)
+		expect(nl[advice.content.meta[1]]).toBe(
+			'Gevraagd {requestedAt|date} · antwoord uiterlijk {deadline|date}',
+		)
 		expect(nl[advice.content.meta[2]]).toBe('Antwoord uiterlijk {deadline|date}')
 	})
 
@@ -49,6 +65,8 @@ describe('the case advice card, pinned for advice-onto-task', () => {
 
 	it('says so when no advice was asked yet', () => {
 		expect(advice.content.emptyText).toBe('No advice requested on this case yet')
-		expect(nl[advice.content.emptyText]).toBe('Nog geen advies gevraagd op deze zaak')
+		expect(nl[advice.content.emptyText]).toBe(
+			'Nog geen advies gevraagd op deze zaak',
+		)
 	})
 })

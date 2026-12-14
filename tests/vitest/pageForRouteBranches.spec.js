@@ -15,8 +15,12 @@ const MANIFEST = { pages: [null, CASES, CASE] }
 
 describe('pageForRoute', () => {
 	it('reads the page id from meta.cnPageId before the route name', () => {
-		expect(pageForRoute(MANIFEST, { meta: { cnPageId: 'Case' }, name: 'Cases' })).toBe(CASE)
-		expect(pageForRoute(MANIFEST, { meta: { cnPageId: '' }, name: 'Cases' })).toBe(CASES)
+		expect(
+			pageForRoute(MANIFEST, { meta: { cnPageId: 'Case' }, name: 'Cases' }),
+		).toBe(CASE)
+		expect(
+			pageForRoute(MANIFEST, { meta: { cnPageId: '' }, name: 'Cases' }),
+		).toBe(CASES)
 		expect(pageForRoute(MANIFEST, { name: 'Cases' })).toBe(CASES)
 	})
 

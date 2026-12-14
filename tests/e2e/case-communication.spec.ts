@@ -373,7 +373,9 @@ test.describe('Case detail — the Communication tab', () => {
 		// Channel and direction are selects that open on Phone and Inbound.
 		await expect(dialog).toContainText('Phone')
 		await expect(dialog).toContainText('Inbound')
-		await dialog.locator('textarea[data-testid="log-contact-summary"]').fill(TYPED_SUMMARY)
+		await dialog
+			.locator('textarea[data-testid="log-contact-summary"]')
+			.fill(TYPED_SUMMARY)
 
 		await dialog.locator('[data-testid="log-contact-confirm"]').click()
 		await expect(

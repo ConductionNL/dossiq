@@ -29,7 +29,8 @@ import {
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 const CRITICAL = /^(Critical from, working days left|Kritiek vanaf, werkdagen over)$/
-const WARNING = /^(Almost due from, working days left|Bijna verlopen vanaf, werkdagen over)$/
+const WARNING =
+	/^(Almost due from, working days left|Bijna verlopen vanaf, werkdagen over)$/
 
 let api: APIRequestContext
 let token = ''
@@ -80,15 +81,25 @@ async function openTerms(page: Page, id: string): Promise<Locator> {
  * @param label The field's label.
  * @return The number input.
  */
-async function editField(page: Page, terms: Locator, label: RegExp): Promise<Locator> {
-	const input = terms.locator('.cn-object-data-widget__editor input[type="number"]')
-	const name = new RegExp(`Edit ${label.source.replace(/^\^\(|\)\$$/g, '').split('|')[0]}$`)
+async function editField(
+	page: Page,
+	terms: Locator,
+	label: RegExp,
+): Promise<Locator> {
+	const input = terms.locator(
+		'.cn-object-data-widget__editor input[type="number"]',
+	)
+	const name = new RegExp(
+		`Edit ${label.source.replace(/^\^\(|\)\$$/g, '').split('|')[0]}$`,
+	)
 	await expect(async () => {
-		const more = terms.getByRole('button', { name: /^(Show all \d+ fields|Toon alle \d+ velden)$/ })
+		const more = terms.getByRole('button', {
+			name: /^(Show all \d+ fields|Toon alle \d+ velden)$/,
+		})
 		if (await more.isVisible().catch(() => false)) {
 			await more.click()
 		}
-		if (await input.count() === 0) {
+		if ((await input.count()) === 0) {
 			await terms.getByRole('button', { name }).click({ timeout: 5_000 })
 		}
 		await page.waitForTimeout(500)
@@ -103,7 +114,10 @@ test.describe('Queue thresholds on the case type page', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -115,16 +129,26 @@ test.describe('Queue thresholds on the case type page', () => {
 	})
 
 	// @e2e case-types::the-editor-offers-both-fields-empty-by-default
-	test('both thresholds are offered as number fields and are empty on a case type that sets neither', async ({ page }) => {
+	test('both thresholds are offered as number fields and are empty on a case type that sets neither', async ({
+		page,
+	}) => {
 		const id = await seedType()
 
 		for (const label of [CRITICAL, WARNING]) {
 			const terms = await openTerms(page, id)
 			// The card reads an unset threshold as a dash.
-			await expect(terms.getByRole('button', { name: new RegExp(`^— Edit ${label.source.slice(2, label.source.indexOf('|'))}$`) }))
-				.toHaveCount(1, { timeout: 30_000 })
+			await expect(
+				terms.getByRole('button', {
+					name: new RegExp(
+						`^— Edit ${label.source.slice(2, label.source.indexOf('|'))}$`,
+					),
+				}),
+			).toHaveCount(1, { timeout: 30_000 })
 			const input = await editField(page, terms, label)
-			await expect(input, `${label} edits as a number`).toHaveAttribute('type', 'number')
+			await expect(input, `${label} edits as a number`).toHaveAttribute(
+				'type',
+				'number',
+			)
 			await expect(input, `${label} is empty`).toHaveValue('')
 		}
 		const stored = await showObject(api, 'caseType', id)
@@ -133,7 +157,9 @@ test.describe('Queue thresholds on the case type page', () => {
 	})
 
 	// @e2e case-types::a-value-saves-on-the-case-type
-	test('10 typed into Critical from is stored as queueCriticalDays 10 and reads back on the card', async ({ page }) => {
+	test('10 typed into Critical from is stored as queueCriticalDays 10 and reads back on the card', async ({
+		page,
+	}) => {
 		const id = await seedType()
 		const terms = await openTerms(page, id)
 
@@ -141,10 +167,22 @@ test.describe('Queue thresholds on the case type page', () => {
 		await input.fill('10')
 		await input.press('Enter')
 
-		await expect.poll(async () => (await showObject(api, 'caseType', id)).queueCriticalDays, { timeout: 30_000 }).toBe(10)
-		expect((await showObject(api, 'caseType', id)).queueWarningDays ?? null).toBeNull()
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'caseType', id)).queueCriticalDays,
+				{ timeout: 30_000 },
+			)
+			.toBe(10)
+		expect(
+			(await showObject(api, 'caseType', id)).queueWarningDays ?? null,
+		).toBeNull()
 
 		const again = await openTerms(page, id)
-		await expect(again.getByRole('button', { name: /^10 Edit Critical from, working days left$/ })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			again.getByRole('button', {
+				name: /^10 Edit Critical from, working days left$/,
+			}),
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

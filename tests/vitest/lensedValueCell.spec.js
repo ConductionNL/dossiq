@@ -23,7 +23,9 @@ import CnCellRenderer from '@conduction/nextcloud-vue/src/components/CnCellRende
  * @param {unknown} value The resolved lens value.
  * @return {object} The wrapper.
  */
-const cell = (value) => mount(CnCellRenderer, { props: { value, property: { type: 'string' } } })
+function cell(value) {
+	return mount(CnCellRenderer, { props: { value, property: { type: 'string' } } })
+}
 
 describe('a lens column cell', () => {
 	it('shows the value when there is one', () => {
@@ -37,19 +39,25 @@ describe('a lens column cell', () => {
 		// statement and a wrong one, and it is wrong most exactly where the
 		// information is sensitive.
 		const wrapper = cell({ '@withheld': true, reason: 'access' })
-		expect(wrapper.find('[data-testid="cn-cell-withheld"]').text()).toBe('Withheld')
+		expect(wrapper.find('[data-testid="cn-cell-withheld"]').text()).toBe(
+			'Withheld',
+		)
 		expect(wrapper.text()).not.toContain('[object Object]')
 	})
 
 	it('gives the reason on hover', () => {
 		const wrapper = cell({ '@withheld': true, reason: 'access' })
-		expect(wrapper.find('[data-testid="cn-cell-withheld"]').attributes('title')).toContain('may not open')
+		expect(
+			wrapper.find('[data-testid="cn-cell-withheld"]').attributes('title'),
+		).toContain('may not open')
 	})
 
 	it('draws a dash for a link that resolves to nothing', () => {
 		for (const nothing of [null, undefined, '']) {
 			const wrapper = cell(nothing)
-			expect(wrapper.find('[data-testid="cn-cell-withheld"]').exists()).toBe(false)
+			expect(wrapper.find('[data-testid="cn-cell-withheld"]').exists()).toBe(
+				false,
+			)
 			expect(wrapper.text()).toBe('—')
 		}
 	})

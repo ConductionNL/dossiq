@@ -18,10 +18,15 @@ const objectStore = {
 	fetchCollectionForOptions: vi.fn(() => Promise.resolve([])),
 }
 
-let subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
+let subCaseStore = {
+	subCaseCounts: {},
+	fetchSubCaseCounts: vi.fn(() => Promise.resolve()),
+}
 let deelzaakThrows = false
 
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => objectStore,
+}))
 vi.mock('../../src/store/modules/subCase.js', () => ({
 	useSubCaseStore: () => {
 		if (deelzaakThrows) {
@@ -31,7 +36,8 @@ vi.mock('../../src/store/modules/subCase.js', () => ({
 	},
 }))
 
-const { default: formatters, resetRelatedLabels } = await import('../../src/services/formatters.js')
+const { default: formatters, resetRelatedLabels } =
+	await import('../../src/services/formatters.js')
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -89,25 +95,48 @@ describe('penaltyLine', () => {
 	})
 
 	it('reads a fixed and a running penalty with their words', () => {
-		expect(formatters.penaltyLine('definitive', { penaltyEuros: 12 })).toMatch(/12.*, fixed$/)
-		expect(formatters.penaltyLine('running', { penaltyEuros: 12, penaltySince: '2026-10-16' })).toMatch(/12.*, running since /)
+		expect(formatters.penaltyLine('definitive', { penaltyEuros: 12 })).toMatch(
+			/12.*, fixed$/,
+		)
+		expect(
+			formatters.penaltyLine('running', {
+				penaltyEuros: 12,
+				penaltySince: '2026-10-16',
+			}),
+		).toMatch(/12.*, running since /)
 	})
 })
 
 describe('outboundMessages', () => {
 	it('keeps an unknown moment and channel as they are, and skips what is not an entry', () => {
-		expect(formatters.outboundMessages([null, 'x', { moment: 'custom', channel: 'fax' }])).toBe('custom via fax')
+		expect(
+			formatters.outboundMessages([
+				null,
+				'x',
+				{ moment: 'custom', channel: 'fax' },
+			]),
+		).toBe('custom via fax')
 	})
 
 	it('leaves the time out when it is missing or not a date', () => {
-		expect(formatters.outboundMessages([
-			{ moment: 'transfer', channel: 'digital-post', sentAt: 'not a date' },
-			{ channel: 'email' },
-		])).toBe('Transfer via digital post;  via email')
+		expect(
+			formatters.outboundMessages([
+				{
+					moment: 'transfer',
+					channel: 'digital-post',
+					sentAt: 'not a date',
+				},
+				{ channel: 'email' },
+			]),
+		).toBe('Transfer via digital post;  via email')
 	})
 
 	it('marks an entry without a channel as not sent, whatever its time', () => {
-		expect(formatters.outboundMessages([{ moment: 'extension', sentAt: '2026-10-03T12:32:00Z' }])).toBe('Extension, not sent')
+		expect(
+			formatters.outboundMessages([
+				{ moment: 'extension', sentAt: '2026-10-03T12:32:00Z' },
+			]),
+		).toBe('Extension, not sent')
 		expect(formatters.outboundMessages('text')).toBe('')
 	})
 })
@@ -115,13 +144,18 @@ describe('outboundMessages', () => {
 describe('subCaseCount', () => {
 	beforeEach(() => {
 		deelzaakThrows = false
-		subCaseStore = { subCaseCounts: {}, fetchSubCaseCounts: vi.fn(() => Promise.resolve()) }
+		subCaseStore = {
+			subCaseCounts: {},
+			fetchSubCaseCounts: vi.fn(() => Promise.resolve()),
+		}
 	})
 
 	it('draws nothing without an id, without a store, or for a sub-case', () => {
 		expect(formatters.subCaseCount(undefined, null)).toBe('')
 		expect(formatters.subCaseCount('', {})).toBe('')
-		expect(formatters.subCaseCount(undefined, { id: 'c-1', parentCase: 'p-1' })).toBe('')
+		expect(
+			formatters.subCaseCount(undefined, { id: 'c-1', parentCase: 'p-1' }),
+		).toBe('')
 		deelzaakThrows = true
 		expect(formatters.subCaseCount(undefined, { id: 'c-1' })).toBe('')
 	})
@@ -130,7 +164,9 @@ describe('subCaseCount', () => {
 		subCaseStore.subCaseCounts = { 'c-1': 2, 'c-2': 3, 'c-3': 4 }
 		const two = formatters.subCaseCount(undefined, { id: 'c-1' })
 		expect(two).not.toBe('')
-		expect(formatters.subCaseCount(undefined, { '@self': { id: 'c-2' } })).not.toBe(two)
+		expect(
+			formatters.subCaseCount(undefined, { '@self': { id: 'c-2' } }),
+		).not.toBe(two)
 		expect(formatters.subCaseCount('c-3', {})).not.toBe(two)
 		expect(formatters.subCaseCount('c-4', null)).toBe('')
 		await flush()
@@ -139,7 +175,12 @@ describe('subCaseCount', () => {
 
 	it('asks once for a case while its count is on its way, and again after a failure', async () => {
 		let answer
-		subCaseStore.fetchSubCaseCounts = vi.fn(() => new Promise((resolve, reject) => { answer = { resolve, reject } }))
+		subCaseStore.fetchSubCaseCounts = vi.fn(
+			() =>
+				new Promise((resolve, reject) => {
+					answer = { resolve, reject }
+				}),
+		)
 		formatters.subCaseCount('c-5', null)
 		await flush()
 		// The list re-renders before the answer lands (REQ-DZS-005-C).

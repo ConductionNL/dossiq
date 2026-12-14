@@ -21,11 +21,17 @@ vi.mock('@nextcloud/initial-state', () => ({
 	loadState: (app, key, fallback) => (key in state ? state[key] : fallback),
 }))
 
-const { currentPermissions, permits, ROLE_PERMISSIONS } = await import('../../src/utils/permissions.js')
+const { currentPermissions, permits, ROLE_PERMISSIONS } =
+	await import('../../src/utils/permissions.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const php = fs.readFileSync(path.join(ROOT, 'lib/Service/Access/RolePermissions.php'), 'utf8')
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+const php = fs.readFileSync(
+	path.join(ROOT, 'lib/Service/Access/RolePermissions.php'),
+	'utf8',
+)
 
 /**
  * Stub the Nextcloud admin flag the way the browser exposes it.
@@ -57,7 +63,13 @@ describe('the role permissions', () => {
 
 	it('gives an administrator every role', () => {
 		asAccount(true)
-		expect(currentPermissions()).toEqual(['user', 'admin', 'privacy', 'sociaal-domein', 'fg'])
+		expect(currentPermissions()).toEqual([
+			'user',
+			'admin',
+			'privacy',
+			'sociaal-domein',
+			'fg',
+		])
 	})
 
 	it('names the same roles as the server', () => {
@@ -79,15 +91,30 @@ describe('the pages the roles open', () => {
 	})
 
 	it('shows the Data breaches tab on the data subject requests view only to them', () => {
-		const view = page('Cases').config.defaultSavedViews.find((entry) => entry.slug === 'data-subject-requests')
-		const tab = view.overrides.pageTabs.find((entry) => entry.route === 'AvgIncidents')
+		const view = page('Cases').config.defaultSavedViews.find(
+			(entry) => entry.slug === 'data-subject-requests',
+		)
+		const tab = view.overrides.pageTabs.find(
+			(entry) => entry.route === 'AvgIncidents',
+		)
 		expect(tab.permission).toBe('privacy')
 	})
 
 	it('opens the processing register to the data protection officer only', () => {
-		const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/38-processing-register.json'), 'utf8'))
-		expect(fragment.pages.find((entry) => entry.id === 'ProcessingRegister').permission).toBe('fg')
-		expect(fragment.menu.find((entry) => entry.id === 'ProcessingRegisterMenu').permission).toBe('fg')
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'src/manifest.d/38-processing-register.json'),
+				'utf8',
+			),
+		)
+		expect(
+			fragment.pages.find((entry) => entry.id === 'ProcessingRegister')
+				.permission,
+		).toBe('fg')
+		expect(
+			fragment.menu.find((entry) => entry.id === 'ProcessingRegisterMenu')
+				.permission,
+		).toBe('fg')
 		expect(permits('fg', ['user', 'fg'])).toBe(true)
 		expect(permits('fg', ['user', 'privacy'])).toBe(false)
 	})

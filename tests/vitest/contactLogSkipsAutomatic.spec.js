@@ -15,9 +15,22 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
-const register = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/register.d/40-kcc-werkplek.json'), 'utf8'))
-const casePage = layout.pages.find((page) => page.configAppend && (page.configAppend.widgets || []).some((w) => w.id === 'case-contact-moments-card'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+)
+const register = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib/Settings/register.d/40-kcc-werkplek.json'),
+		'utf8',
+	),
+)
+const casePage = layout.pages.find(
+	(page) =>
+		page.configAppend
+		&& (page.configAppend.widgets || []).some(
+			(w) => w.id === 'case-contact-moments-card',
+		),
+)
 const widget = (id) => casePage.configAppend.widgets.find((w) => w.id === id)
 
 describe('automatic contact moments stay out of the contact log', () => {
@@ -29,18 +42,29 @@ describe('automatic contact moments stay out of the contact log', () => {
 	})
 
 	it('lists only the moments without the marker in the log', () => {
-		expect(widget('case-contact-moments-card').content.filter).toEqual({ case: '@objectId', automatic: { isnull: true } })
+		expect(widget('case-contact-moments-card').content.filter).toEqual({
+			case: '@objectId',
+			automatic: { isnull: true },
+		})
 	})
 
 	it('counts the same moments on the Contact tab', () => {
-		const tab = casePage.configPatch.widgets['case-panels'].content.tabs.find((t) => t.label === 'Contact')
-		expect(tab.countFrom.filter).toEqual({ case: '@objectId', automatic: { isnull: true } })
+		const tab = casePage.configPatch.widgets['case-panels'].content.tabs.find(
+			(t) => t.label === 'Contact',
+		)
+		expect(tab.countFrom.filter).toEqual({
+			case: '@objectId',
+			automatic: { isnull: true },
+		})
 	})
 
 	it('keeps every moment, the receipt too, in the conversation', () => {
 		// The thread reads the case's contact moments (case filter only, so the
 		// receipt stays) and its portal messages through one endpoint
 		// (CaseResidentThread, REQ-PORTAL-RT-01).
-		expect(widget('case-resident-thread').content.source).toEqual({ url: '/apps/dossiq/api/cases/@objectId/resident-thread', responsePath: 'results' })
+		expect(widget('case-resident-thread').content.source).toEqual({
+			url: '/apps/dossiq/api/cases/@objectId/resident-thread',
+			responsePath: 'results',
+		})
 	})
 })

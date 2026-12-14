@@ -38,24 +38,55 @@ function stub(name, tag = 'div') {
 	return defineComponent({
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'multiple', 'inputLabel', 'label', 'disabled', 'variant', 'size'],
+		props: [
+			'modelValue',
+			'options',
+			'multiple',
+			'inputLabel',
+			'label',
+			'disabled',
+			'variant',
+			'size',
+		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h(tag, { ...this.$attrs, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				tag,
+				{ ...this.$attrs, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	})
 }
-vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: stub('NcButton', 'button') }))
-vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({ default: stub('NcCheckboxRadioSwitch') }))
-vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: stub('NcLoadingIcon') }))
+vi.mock('@nextcloud/vue/components/NcButton', () => ({
+	default: stub('NcButton', 'button'),
+}))
+vi.mock('@nextcloud/vue/components/NcCheckboxRadioSwitch', () => ({
+	default: stub('NcCheckboxRadioSwitch'),
+}))
+vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	default: stub('NcLoadingIcon'),
+}))
 vi.mock('@nextcloud/vue/components/NcSelect', () => ({ default: stub('NcSelect') }))
-vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: stub('NcTextField') }))
+vi.mock('@nextcloud/vue/components/NcTextField', () => ({
+	default: stub('NcTextField'),
+}))
 
-const { default: CaseTypePortalWidget } = await import('../../src/components/caseType/CaseTypePortalWidget.vue')
+const { default: CaseTypePortalWidget } =
+	await import('../../src/components/caseType/CaseTypePortalWidget.vue')
 
 const CASE_TYPE = {
-	portalWritable: [{ field: 'description', enabled: true, openStatuses: ['st-intake', 'st-gone'] }],
-	portalAmendmentWindow: { openStatuses: ['st-intake'], closedReason: 'Closed now' },
+	portalWritable: [
+		{
+			field: 'description',
+			enabled: true,
+			openStatuses: ['st-intake', 'st-gone'],
+		},
+	],
+	portalAmendmentWindow: {
+		openStatuses: ['st-intake'],
+		closedReason: 'Closed now',
+	},
 	portalIdentityKind: ['reference'],
 }
 const STATUSES = [
@@ -72,9 +103,13 @@ const STATUSES = [
  * @return {void}
  */
 function answer(caseType = CASE_TYPE, statuses = STATUSES) {
-	mockGet.mockImplementation((url) => Promise.resolve(
-		url.endsWith('/blueprint') ? { data: { statusTypes: statuses } } : { data: caseType },
-	))
+	mockGet.mockImplementation((url) =>
+		Promise.resolve(
+			url.endsWith('/blueprint')
+				? { data: { statusTypes: statuses } }
+				: { data: caseType },
+		),
+	)
 }
 
 /**
@@ -84,7 +119,9 @@ function answer(caseType = CASE_TYPE, statuses = STATUSES) {
  * @return {Promise<object>} The wrapper.
  */
 async function mountWidget(id = 'ct 1') {
-	const w = mount(CaseTypePortalWidget, { global: { mocks: { $route: { params: { id } } } } })
+	const w = mount(CaseTypePortalWidget, {
+		global: { mocks: { $route: { params: { id } } } },
+	})
 	await flushPromises()
 	return w
 }
@@ -123,47 +160,69 @@ describe('CaseTypePortalWidget', () => {
 
 	it('shows the reference way in as disabled with its note', async () => {
 		const w = await mountWidget()
-		const reference = w.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
-			.find((c) => c.attributes('data-testid') === 'case-type-portal-way-in-reference')
+		const reference = w
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+			.find(
+				(c) =>
+					c.attributes('data-testid')
+					=== 'case-type-portal-way-in-reference',
+			)
 
 		expect(reference.props('modelValue')).toBe(true)
 		expect(reference.props('disabled')).toBe(true)
-		expect(w.find('[data-testid="case-type-portal-ways-in"]').text()).toContain('Available once the portal checks the address against the case.')
+		expect(w.find('[data-testid="case-type-portal-ways-in"]').text()).toContain(
+			'Available once the portal checks the address against the case.',
+		)
 	})
 
 	it('a failed read says so instead of showing the form', async () => {
 		mockGet.mockRejectedValue(new Error('down'))
 		const w = await mountWidget()
 
-		expect(w.text()).toContain('The portal settings of this case type could not be read.')
+		expect(w.text()).toContain(
+			'The portal settings of this case type could not be read.',
+		)
 		expect(w.find('[data-testid="case-type-portal-save"]').exists()).toBe(false)
 	})
 
 	it('choosing statuses writes their ids into the state that is saved', async () => {
 		mockPatch.mockResolvedValue({ data: {} })
 		const w = await mountWidget()
-		const amendment = w.findAllComponents({ name: 'NcSelect' })
-			.find((c) => c.attributes('data-testid') === 'case-type-portal-amendment')
+		const amendment = w
+			.findAllComponents({ name: 'NcSelect' })
+			.find(
+				(c) => c.attributes('data-testid') === 'case-type-portal-amendment',
+			)
 
-		amendment.vm.$emit('update:modelValue', [{ id: 'st-review', label: 'Review' }])
+		amendment.vm.$emit('update:modelValue', [
+			{ id: 'st-review', label: 'Review' },
+		])
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
 		await flushPromises()
 
 		expect(mockPatch).toHaveBeenCalledTimes(1)
-		expect(mockPatch.mock.calls[0][0]).toBe('/apps/openregister/api/objects/dossiq/caseType/ct%201')
-		expect(mockPatch.mock.calls[0][1].portalAmendmentWindow.openStatuses).toEqual(['st-review'])
+		expect(mockPatch.mock.calls[0][0]).toBe(
+			'/apps/openregister/api/objects/dossiq/caseType/ct%201',
+		)
+		expect(
+			mockPatch.mock.calls[0][1].portalAmendmentWindow.openStatuses,
+		).toEqual(['st-review'])
 		expect(mockShowSuccess).toHaveBeenCalledWith('Portal settings saved')
 		expect(mockShowError).not.toHaveBeenCalled()
 	})
 
 	it('a refused save shows the guard sentence and no toast', async () => {
-		mockPatch.mockRejectedValue({ response: { data: { message: 'A closed window needs a sentence.' } } })
+		mockPatch.mockRejectedValue({
+			response: { data: { message: 'A closed window needs a sentence.' } },
+		})
 		const w = await mountWidget()
 
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
 		await flushPromises()
 
-		expect(w.find('[role="alert"]').text()).toBe('A closed window needs a sentence.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'A closed window needs a sentence.',
+		)
 		expect(mockShowError).not.toHaveBeenCalled()
 		expect(mockShowSuccess).not.toHaveBeenCalled()
 	})
@@ -176,7 +235,9 @@ describe('CaseTypePortalWidget', () => {
 		await flushPromises()
 
 		expect(w.find('[role="alert"]').exists()).toBe(false)
-		expect(mockShowError).toHaveBeenCalledWith('The portal settings could not be saved.')
+		expect(mockShowError).toHaveBeenCalledWith(
+			'The portal settings could not be saved.',
+		)
 		expect(w.findComponent({ name: 'NcButton' }).props('disabled')).toBe(false)
 	})
 })
@@ -197,16 +258,31 @@ describe('CaseTypePortalWidget withdrawal and writable editing', () => {
 		mockPatch.mockResolvedValue({ data: {} })
 		const w = await mountWidget()
 
-		expect(w.find('[data-testid="case-type-portal-withdrawal"]').exists()).toBe(true)
+		expect(w.find('[data-testid="case-type-portal-withdrawal"]').exists()).toBe(
+			true,
+		)
 
 		const selects = w.findAllComponents({ name: 'NcSelect' })
 		// The status-after-withdrawal select is the only single-value one.
-		const targetStatus = selects.find((s) => s.props('inputLabel') === 'Status after withdrawal')
-		targetStatus.vm.$emit('update:modelValue', { id: 'st-intake', label: 'Intake' })
+		const targetStatus = selects.find(
+			(s) => s.props('inputLabel') === 'Status after withdrawal',
+		)
+		targetStatus.vm.$emit('update:modelValue', {
+			id: 'st-intake',
+			label: 'Intake',
+		})
 		// The confirmation and closed-reason text fields are unique to the block.
 		const fields = w.findAllComponents({ name: 'NcTextField' })
-		fields.find((f) => f.props('label') === 'Confirmation text').vm.$emit('update:modelValue', 'Really?')
-		fields.find((f) => f.props('label') === 'Sentence when closed' && f.props('modelValue') === 'Closed').vm.$emit('update:modelValue', 'Not now')
+		fields
+			.find((f) => f.props('label') === 'Confirmation text')
+			.vm.$emit('update:modelValue', 'Really?')
+		fields
+			.find(
+				(f) =>
+					f.props('label') === 'Sentence when closed'
+					&& f.props('modelValue') === 'Closed',
+			)
+			.vm.$emit('update:modelValue', 'Not now')
 		await flushPromises()
 
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
@@ -224,24 +300,42 @@ describe('CaseTypePortalWidget withdrawal and writable editing', () => {
 		const w = await mountWidget()
 
 		w.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
-			.find((c) => c.attributes('data-testid') === 'case-type-portal-writable-description')
+			.find(
+				(c) =>
+					c.attributes('data-testid')
+					=== 'case-type-portal-writable-description',
+			)
 			.vm.$emit('update:modelValue', false)
 		w.findAllComponents({ name: 'NcTextField' })
-			.find((f) => f.props('label') === 'Sentence when closed' && f.props('modelValue') === 'Closed now')
+			.find(
+				(f) =>
+					f.props('label') === 'Sentence when closed'
+					&& f.props('modelValue') === 'Closed now',
+			)
 			.vm.$emit('update:modelValue', 'The window is closed')
 		await flushPromises()
 		// With the writable field off, the withdrawal block holds the last "Open in these statuses".
-		const open = w.findAllComponents({ name: 'NcSelect' }).filter((c) => c.props('inputLabel') === 'Open in these statuses')
-		open[open.length - 1].vm.$emit('update:modelValue', [{ id: 'st-intake', label: 'Intake' }, { id: 'st-review', label: 'Review' }])
+		const open = w
+			.findAllComponents({ name: 'NcSelect' })
+			.filter((c) => c.props('inputLabel') === 'Open in these statuses')
+		open[open.length - 1].vm.$emit('update:modelValue', [
+			{ id: 'st-intake', label: 'Intake' },
+			{ id: 'st-review', label: 'Review' },
+		])
 		await flushPromises()
 
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
 		await flushPromises()
 
 		const body = mockPatch.mock.calls[0][1]
-		expect(body.portalWritable.find((row) => row.field === 'description')).toBeUndefined()
+		expect(
+			body.portalWritable.find((row) => row.field === 'description'),
+		).toBeUndefined()
 		expect(body.portalAmendmentWindow.closedReason).toBe('The window is closed')
-		expect(body.portalWithdrawal.openStatuses).toEqual(['st-intake', 'st-review'])
+		expect(body.portalWithdrawal.openStatuses).toEqual([
+			'st-intake',
+			'st-review',
+		])
 	})
 
 	it('turning the withdrawal off drops it from what is saved', async () => {
@@ -249,31 +343,47 @@ describe('CaseTypePortalWidget withdrawal and writable editing', () => {
 		mockPatch.mockResolvedValue({ data: {} })
 		const w = await mountWidget()
 
-		w.find('[data-testid="case-type-portal-withdrawal"]').element.dispatchEvent(new Event('click'))
+		w.find('[data-testid="case-type-portal-withdrawal"]').element.dispatchEvent(
+			new Event('click'),
+		)
 		w.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
-			.find((c) => c.attributes('data-testid') === 'case-type-portal-withdrawal')
+			.find(
+				(c) => c.attributes('data-testid') === 'case-type-portal-withdrawal',
+			)
 			.vm.$emit('update:modelValue', false)
 		await flushPromises()
 
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
 		await flushPromises()
 
-		expect(mockPatch.mock.calls[0][1].portalWithdrawal.targetStatus ?? '').toBe('')
+		expect(mockPatch.mock.calls[0][1].portalWithdrawal.targetStatus ?? '').toBe(
+			'',
+		)
 	})
 
 	it('choosing statuses for a writable field writes their ids', async () => {
 		mockPatch.mockResolvedValue({ data: {} })
 		const w = await mountWidget()
 
-		const writableSelect = w.findAllComponents({ name: 'NcSelect' })
-			.find((s) => JSON.stringify(s.props('modelValue')) === JSON.stringify([{ id: 'st-intake', label: 'Intake' }, { id: 'st-gone', label: 'st-gone' }]))
-		writableSelect.vm.$emit('update:modelValue', [{ id: 'st-review', label: 'Review' }])
+		const writableSelect = w.findAllComponents({ name: 'NcSelect' }).find(
+			(s) =>
+				JSON.stringify(s.props('modelValue'))
+				=== JSON.stringify([
+					{ id: 'st-intake', label: 'Intake' },
+					{ id: 'st-gone', label: 'st-gone' },
+				]),
+		)
+		writableSelect.vm.$emit('update:modelValue', [
+			{ id: 'st-review', label: 'Review' },
+		])
 		await flushPromises()
 
 		await w.find('[data-testid="case-type-portal-save"]').trigger('click')
 		await flushPromises()
 
-		const row = mockPatch.mock.calls[0][1].portalWritable.find((r) => r.field === 'description')
+		const row = mockPatch.mock.calls[0][1].portalWritable.find(
+			(r) => r.field === 'description',
+		)
 		expect(row.openStatuses).toEqual(['st-review'])
 	})
 

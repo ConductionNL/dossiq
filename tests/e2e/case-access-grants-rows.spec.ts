@@ -38,9 +38,12 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 const LINKS = `/index.php/apps/${REGISTER}/api/shares`
-const GRANTS = /\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
+const GRANTS =
+	/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
 
-const SUFFIX = RUN_PREFIX.slice(-10).toLowerCase().replace(/[^a-z0-9]/g, '')
+const SUFFIX = RUN_PREFIX.slice(-10)
+	.toLowerCase()
+	.replace(/[^a-z0-9]/g, '')
 const COLLEAGUE = `e2e-collega-${SUFFIX}`
 const PIETER = `e2e-pieter-${SUFFIX}`
 const PASSWORD = 'Collega-wachtwoord-2026!'
@@ -73,7 +76,7 @@ async function saveMenuStructure(value: string): Promise<void> {
  *
  * @param group Its id and display name.
  */
-async function ensureGroup(group: { id: string, name: string }): Promise<void> {
+async function ensureGroup(group: { id: string; name: string }): Promise<void> {
 	const made = await api.post('/ocs/v2.php/cloud/groups?format=json', {
 		headers: { ...OCS, requesttoken: token },
 		form: { groupid: group.id, displayname: group.name },
@@ -88,11 +91,18 @@ async function ensureGroup(group: { id: string, name: string }): Promise<void> {
  * @param csrf  That context's request token.
  * @param group The group id.
  */
-async function shareWithGroup(ctx: APIRequestContext, csrf: string, group: string): Promise<void> {
-	const shared = await ctx.post(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/shares`, {
-		headers: { requesttoken: csrf, 'Content-Type': 'application/json' },
-		data: { type: 'group', shareWith: group, permissions: 1 },
-	})
+async function shareWithGroup(
+	ctx: APIRequestContext,
+	csrf: string,
+	group: string,
+): Promise<void> {
+	const shared = await ctx.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/shares`,
+		{
+			headers: { requesttoken: csrf, 'Content-Type': 'application/json' },
+			data: { type: 'group', shareWith: group, permissions: 1 },
+		},
+	)
 	expect(shared.status(), await shared.text()).toBeLessThan(300)
 }
 
@@ -143,7 +153,13 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 	const minted = await api.post(LINKS, {
 		headers: { requesttoken: token },
-		data: { caseId, shareType: 'link', label: 'Sanne de Vries', capabilities: ['read'], expiresAt: '2099-11-15' },
+		data: {
+			caseId,
+			shareType: 'link',
+			label: 'Sanne de Vries',
+			capabilities: ['read'],
+			expiresAt: '2099-11-15',
+		},
 	})
 	expect(minted.status(), await minted.text()).toBe(200)
 
@@ -157,10 +173,14 @@ test.afterAll(async () => {
 	await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
 	await cleanupRunObjects(api, token)
 	for (const uid of [COLLEAGUE, PIETER]) {
-		await api.delete(`/ocs/v2.php/cloud/users/${uid}`, { headers: { ...OCS, requesttoken: token } })
+		await api.delete(`/ocs/v2.php/cloud/users/${uid}`, {
+			headers: { ...OCS, requesttoken: token },
+		})
 	}
 	for (const group of [WOO_GROUP, LEGAL_GROUP]) {
-		await api.delete(`/ocs/v2.php/cloud/groups/${group.id}`, { headers: { ...OCS, requesttoken: token } })
+		await api.delete(`/ocs/v2.php/cloud/groups/${group.id}`, {
+			headers: { ...OCS, requesttoken: token },
+		})
 	}
 	await pieterApi?.dispose()
 	await api.dispose()
@@ -175,9 +195,14 @@ test.afterAll(async () => {
 async function accessCard(page: Page) {
 	await page.goto(`${APP_URL}cases/${caseId}#case-parties-card`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const subtitle = page.getByText('Who may open this case, and why', { exact: true }).first()
+	const subtitle = page
+		.getByText('Who may open this case, and why', { exact: true })
+		.first()
 	if (!(await subtitle.isVisible())) {
-		await page.getByRole('tab', { name: /^(Parties|Parties involved|Betrokkenen)$/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^(Parties|Parties involved|Betrokkenen)$/ })
+			.first()
+			.click()
 	}
 	await expect(subtitle).toBeVisible({ timeout: 60_000 })
 	return page
@@ -191,7 +216,9 @@ test.describe('the Access card grant rows', () => {
 
 	// @e2e case-page::who-can-open-the-case-comes-before-the-links
 	// @e2e case-page::a-group-a-colleague-shared-the-case-with
-	test('lists the two groups first, the shared one by its sharer, and the link under them', async ({ page }) => {
+	test('lists the two groups first, the shared one by its sharer, and the link under them', async ({
+		page,
+	}) => {
 		const card = await accessCard(page)
 		await expect(card).toContainText('Team Woo en informatie')
 		await expect(card).toContainText('Juridische zaken')
@@ -208,8 +235,16 @@ test.describe('the Access card grant rows', () => {
 	})
 
 	// @e2e case-page::the-grants-cannot-be-read
-	test('a failed grants read says so, never an empty list, and the links still answer', async ({ page }) => {
-		await page.route(GRANTS, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"error"}' }))
+	test('a failed grants read says so, never an empty list, and the links still answer', async ({
+		page,
+	}) => {
+		await page.route(GRANTS, (route) =>
+			route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: '{"message":"error"}',
+			}),
+		)
 		const card = await accessCard(page)
 		await expect(card).toContainText('Could not read who has access')
 		await expect(card).not.toContainText('Nobody else has access to this case')
@@ -218,17 +253,27 @@ test.describe('the Access card grant rows', () => {
 	})
 
 	// @e2e case-page::a-colleague-the-case-is-not-assigned-to
-	test('a colleague the case is not assigned to reads the refusal in place of the grant rows', async ({ browser, baseURL }) => {
-		const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+	test('a colleague the case is not assigned to reads the refusal in place of the grant rows', async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+		})
 		const page = await context.newPage()
 		await login(page, COLLEAGUE, PASSWORD)
 
 		const card = await accessCard(page)
-		await expect(card).toContainText('Only the people this case is assigned to can see who has access')
+		await expect(card).toContainText(
+			'Only the people this case is assigned to can see who has access',
+		)
 		await expect(card).not.toContainText('Team Woo en informatie')
 		await expect(card).not.toContainText('Juridische zaken')
 		// The link rows keep their own answer.
-		await expect(card).toContainText('Only the people this case is assigned to can see its links')
+		await expect(card).toContainText(
+			'Only the people this case is assigned to can see its links',
+		)
 		await expect(card).not.toContainText('Link for Sanne de Vries')
 
 		await context.close()

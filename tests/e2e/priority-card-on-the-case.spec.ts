@@ -94,7 +94,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	caseTypeId = objectId(await ensureCaseType(api, token))
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -117,13 +119,19 @@ test.describe('the priority card', () => {
 		// The pill in the title row carries the priority the case has.
 		await expect(card.getByText('High', { exact: true }).first()).toBeVisible()
 		// Where it came from, in one row, and that nobody overrode it.
-		await expect(card).toContainText(/Derived\s*High, from impact medium and urgency high/)
+		await expect(card).toContainText(
+			/Derived\s*High, from impact medium and urgency high/,
+		)
 		await expect(card).toContainText(/Overridden\s*No/)
-		await expect(card).toContainText('The priority follows from the matrix. Override it with a reason.')
+		await expect(card).toContainText(
+			'The priority follows from the matrix. Override it with a reason.',
+		)
 	})
 
 	// @e2e case-page::a-handler-overrides-the-priority
-	test('an override PATCHes the override and its reason only', async ({ page }) => {
+	test('an override PATCHes the override and its reason only', async ({
+		page,
+	}) => {
 		const caseId = await caseWithMatrixPriority('Prioriteit overschreven')
 		const card = await priorityCard(page, caseId)
 
@@ -141,16 +149,25 @@ test.describe('the priority card', () => {
 		// The write goes to the case's own object; any GET for the same id
 		// (the page re-reading it) is not the write.
 		const patched = page.waitForRequest(
-			(request) => request.method() !== 'GET' && request.url().includes(caseId),
+			(request) =>
+				request.method() !== 'GET' && request.url().includes(caseId),
 		)
-		await dialog.getByRole('button', { name: /^(Save|Submit|Opslaan|Override priority)$/ }).last().click()
+		await dialog
+			.getByRole('button', {
+				name: /^(Save|Submit|Opslaan|Override priority)$/,
+			})
+			.last()
+			.click()
 		const write = await patched
 		expect(write.method(), `the override write to ${write.url()}`).toBe('PATCH')
 		const sent = write.postDataJSON() as Record<string, unknown>
 
 		// Only the two fields: the form must not write the status, the
 		// assignee or the derived priority alongside.
-		expect(Object.keys(sent).sort()).toEqual(['priorityOverride', 'priorityOverrideReason'])
+		expect(Object.keys(sent).sort()).toEqual([
+			'priorityOverride',
+			'priorityOverrideReason',
+		])
 		expect(sent.priorityOverride).toBe('urgent')
 		expect(sent.priorityOverrideReason).toBe(reason)
 
@@ -158,6 +175,8 @@ test.describe('the priority card', () => {
 		await page.reload(PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const after = await priorityCard(page, caseId)
-		await expect(after).toContainText(new RegExp(`Overridden\\s*Urgent, ${reason}`))
+		await expect(after).toContainText(
+			new RegExp(`Overridden\\s*Urgent, ${reason}`),
+		)
 	})
 })

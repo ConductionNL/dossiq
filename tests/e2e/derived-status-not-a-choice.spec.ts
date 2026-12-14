@@ -66,7 +66,9 @@ test.describe('A derived status is a fact, not a choice', () => {
 	test.setTimeout(240_000)
 
 	// @e2e status-transition-engine::a-derived-status-is-not-offered-as-a-choice
-	test('the dialog does not offer the derived status, and still offers the one without conditions', async ({ page }) => {
+	test('the dialog does not offer the derived status, and still offers the one without conditions', async ({
+		page,
+	}) => {
 		const machine = await seedStateMachine(api, token)
 		// Two moves out of Ontvangen: t1 into the status that will be derived,
 		// t3 into one that declares nothing.
@@ -77,34 +79,66 @@ test.describe('A derived status is a fact, not a choice', () => {
 			isDraft: false,
 			version: 2,
 			transitions: JSON.stringify([
-				{ id: 't1', label: `${RUN_PREFIX} Naar behandeling`, fromStatus: machine.statusReceived, toStatus: machine.statusInProgress, guards: [] },
-				{ id: 't3', label: `${RUN_PREFIX} Direct afhandelen`, fromStatus: machine.statusReceived, toStatus: machine.statusDone, guards: [] },
+				{
+					id: 't1',
+					label: `${RUN_PREFIX} Naar behandeling`,
+					fromStatus: machine.statusReceived,
+					toStatus: machine.statusInProgress,
+					guards: [],
+				},
+				{
+					id: 't3',
+					label: `${RUN_PREFIX} Direct afhandelen`,
+					fromStatus: machine.statusReceived,
+					toStatus: machine.statusDone,
+					guards: [],
+				},
 			]),
 		})
 		// One active definition per route, as what-a-transition-declares does.
-		await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, { isActive: false })
+		await patchObject(
+			api,
+			token,
+			'workflowTemplate',
+			machine.workflowTemplateId,
+			{ isActive: false },
+		)
 
-		const caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} derived status not a choice`,
-			caseType: machine.caseTypeId,
-			assignee: USER,
-			status: machine.statusReceived,
-		}))
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} derived status not a choice`,
+				caseType: machine.caseTypeId,
+				assignee: USER,
+				status: machine.statusReceived,
+			}),
+		)
 
 		// CONTROL: before the status declares conditions, both moves are offered.
 		let list = await openActs(page, caseId)
-		await expect(list.locator('input[value="transition:t1"]')).toBeEnabled({ timeout: 20_000 })
+		await expect(list.locator('input[value="transition:t1"]')).toBeEnabled({
+			timeout: 20_000,
+		})
 		await expect(list.locator('input[value="transition:t3"]')).toBeEnabled()
 
 		// GIVEN the status declares when a case is in it...
 		await updateObject(api, token, 'statusType', machine.statusInProgress, {
-			derivedWhen: [{ kind: 'fieldPresent', field: 'description', label: `${RUN_PREFIX} the case summary` }],
+			derivedWhen: [
+				{
+					kind: 'fieldPresent',
+					field: 'description',
+					label: `${RUN_PREFIX} the case summary`,
+				},
+			],
 		})
 
 		// ...THEN it is not offered as a choice...
 		list = await openActs(page, caseId)
-		await expect(list.locator('input[value="transition:t3"]')).toBeEnabled({ timeout: 20_000 })
-		await expect(list.locator('input[value="transition:t1"]:enabled')).toHaveCount(0)
+		await expect(list.locator('input[value="transition:t3"]')).toBeEnabled({
+			timeout: 20_000,
+		})
+		await expect(
+			list.locator('input[value="transition:t1"]:enabled'),
+		).toHaveCount(0)
 		// ...AND the status that declares no conditions is still offered (t3, above).
 	})
 })

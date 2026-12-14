@@ -71,8 +71,9 @@ async function openTermTable(page: Page): Promise<Locator> {
  * @return The rows.
  */
 async function storedVersions(slug: string): Promise<any[]> {
-	const rows = (await listObjects(api, 'deadlineDefinition', { caseType: slug }))
-		.filter((row) => row.caseType === slug)
+	const rows = (
+		await listObjects(api, 'deadlineDefinition', { caseType: slug })
+	).filter((row) => row.caseType === slug)
 	rows.forEach((row) => trackCreatedObject('deadlineDefinition', objectId(row)))
 	return rows.sort((a, b) => Number(a.version || 1) - Number(b.version || 1))
 }
@@ -82,7 +83,10 @@ test.describe('An administrator creates and versions a term definition', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -93,7 +97,9 @@ test.describe('An administrator creates and versions a term definition', () => {
 	})
 
 	// @e2e termijn-verification-admin::admin-creates-and-versions-a-termijndefinitie
-	test('New term definition stores a first version from tomorrow, listed with case type, basis, duration and validity', async ({ page }) => {
+	test('New term definition stores a first version from tomorrow, listed with case type, basis, duration and validity', async ({
+		page,
+	}) => {
 		const slug = `${RUN_PREFIX.toLowerCase()}-bezwaar`
 		const section = await openTermTable(page)
 		await section.getByRole('button', { name: 'New term definition' }).click()
@@ -108,21 +114,37 @@ test.describe('An administrator creates and versions a term definition', () => {
 		await dialog.getByRole('button', { name: 'Save new version' }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		const row = section.getByTestId('deadline-definitions-table').locator('tbody tr')
+		const row = section
+			.getByTestId('deadline-definitions-table')
+			.locator('tbody tr')
 			.filter({ has: page.locator('td', { hasText: slug }) })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		expect(await cells(row)).toEqual([
-			slug, 'Awb 7:10', '42 days', 'v1', 'Calendar days', 'Moves off a closed day', `${TOMORROW} → ∞`, 'Inactive', 'New version',
+			slug,
+			'Awb 7:10',
+			'42 days',
+			'v1',
+			'Calendar days',
+			'Moves off a closed day',
+			`${TOMORROW} → ∞`,
+			'Inactive',
+			'New version',
 		])
 
 		const [stored] = await storedVersions(slug)
 		expect(stored).toMatchObject({
-			caseType: slug, legalBasis: 'Awb 7:10', standardDurationDays: 42, validFrom: TOMORROW, version: 1,
+			caseType: slug,
+			legalBasis: 'Awb 7:10',
+			standardDurationDays: 42,
+			validFrom: TOMORROW,
+			version: 1,
 		})
 	})
 
 	// @e2e termijn-verification-admin::admin-creates-and-versions-a-termijndefinitie
-	test('New version closes the row today and stores the next version from tomorrow, keeping what the form does not show', async ({ page }) => {
+	test('New version closes the row today and stores the next version from tomorrow, keeping what the form does not show', async ({
+		page,
+	}) => {
 		const slug = `${RUN_PREFIX.toLowerCase()}-omgevingsvergunning`
 		await createObject(api, token, 'deadlineDefinition', {
 			caseType: slug,
@@ -137,7 +159,9 @@ test.describe('An administrator creates and versions a term definition', () => {
 
 		const section = await openTermTable(page)
 		const table = section.getByTestId('deadline-definitions-table')
-		const ours = table.locator('tbody tr').filter({ has: page.locator('td', { hasText: slug }) })
+		const ours = table
+			.locator('tbody tr')
+			.filter({ has: page.locator('td', { hasText: slug }) })
 		await expect(ours).toHaveCount(1, { timeout: 30_000 })
 		await ours.getByRole('button', { name: 'New version' }).click()
 
@@ -155,14 +179,35 @@ test.describe('An administrator creates and versions a term definition', () => {
 		const v1 = ours.filter({ has: page.locator('td', { hasText: /^v1$/ }) })
 		const v2 = ours.filter({ has: page.locator('td', { hasText: /^v2$/ }) })
 		expect(await cells(v1)).toEqual([
-			slug, 'Awb 4:13', '8 weeks', 'v1', 'Working days', 'Moves off a closed day', `2026-01-01 → ${TODAY}`, 'Active', 'New version',
+			slug,
+			'Awb 4:13',
+			'8 weeks',
+			'v1',
+			'Working days',
+			'Moves off a closed day',
+			`2026-01-01 → ${TODAY}`,
+			'Active',
+			'New version',
 		])
 		expect(await cells(v2)).toEqual([
-			slug, 'Awb 4:13 lid 2', '70 days', 'v2', 'Working days', 'Moves off a closed day', `${TOMORROW} → ∞`, 'Inactive', 'New version',
+			slug,
+			'Awb 4:13 lid 2',
+			'70 days',
+			'v2',
+			'Working days',
+			'Moves off a closed day',
+			`${TOMORROW} → ∞`,
+			'Inactive',
+			'New version',
 		])
 
 		const [first, second] = await storedVersions(slug)
-		expect(first).toMatchObject({ version: 1, validFrom: '2026-01-01', validUntil: TODAY, standardDurationWeeks: 8 })
+		expect(first).toMatchObject({
+			version: 1,
+			validFrom: '2026-01-01',
+			validUntil: TODAY,
+			standardDurationWeeks: 8,
+		})
 		expect(second).toMatchObject({
 			version: 2,
 			caseType: slug,

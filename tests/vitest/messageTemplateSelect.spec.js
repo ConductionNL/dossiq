@@ -23,7 +23,16 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 vi.mock('@nextcloud/vue', () => ({
 	NcSelect: defineComponent({
 		name: 'NcSelect',
-		props: ['modelValue', 'options', 'inputLabel', 'labelOutside', 'inputId', 'label', 'trackBy', 'placeholder'],
+		props: [
+			'modelValue',
+			'options',
+			'inputLabel',
+			'labelOutside',
+			'inputId',
+			'label',
+			'trackBy',
+			'placeholder',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('div', { class: 'NcSelect' })
@@ -31,7 +40,8 @@ vi.mock('@nextcloud/vue', () => ({
 	}),
 }))
 
-const { default: MessageTemplateSelect } = await import('../../src/components/case/MessageTemplateSelect.vue')
+const { default: MessageTemplateSelect } =
+	await import('../../src/components/case/MessageTemplateSelect.vue')
 const { fitsChannel } = await import('../../src/services/messageTemplates.js')
 
 const TEMPLATES = [
@@ -44,7 +54,13 @@ beforeEach(() => {
 	mockGet.mockReset()
 	mockPost.mockReset()
 	mockGet.mockResolvedValue({ data: { results: TEMPLATES } })
-	mockPost.mockResolvedValue({ data: { subject: 'Uw Woo-verzoek 2026-0082', body: 'Beste mevrouw De Vries,', unresolved: [] } })
+	mockPost.mockResolvedValue({
+		data: {
+			subject: 'Uw Woo-verzoek 2026-0082',
+			body: 'Beste mevrouw De Vries,',
+			unresolved: [],
+		},
+	})
 })
 
 /**
@@ -54,16 +70,30 @@ beforeEach(() => {
  * @return {Promise<object>} The wrapper.
  */
 async function mountSelect(props = {}) {
-	const w = mount(MessageTemplateSelect, { props: { caseId: 'c-1', caseTypeId: 'ct-1', channels: ['mailbox', 'mailbox-then-email'], ...props } })
+	const w = mount(MessageTemplateSelect, {
+		props: {
+			caseId: 'c-1',
+			caseTypeId: 'ct-1',
+			channels: ['mailbox', 'mailbox-then-email'],
+			...props,
+		},
+	})
 	await flushPromises()
 	return w
 }
 
 describe('MessageTemplateSelect', () => {
-	it('lists the case type\'s templates that fit the channel, a template without one fits every channel', async () => {
+	it("lists the case type's templates that fit the channel, a template without one fits every channel", async () => {
 		const w = await mountSelect()
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/casetypes/ct-1/email-templates')
-		expect(w.findComponent({ name: 'NcSelect' }).props('options').map((o) => o.id)).toEqual(['t-status', 't-any'])
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/casetypes/ct-1/email-templates',
+		)
+		expect(
+			w
+				.findComponent({ name: 'NcSelect' })
+				.props('options')
+				.map((o) => o.id),
+		).toEqual(['t-status', 't-any'])
 		expect(fitsChannel({ channel: 'post' }, ['mailbox'])).toBe(false)
 		expect(fitsChannel({}, ['mailbox'])).toBe(true)
 		expect(fitsChannel({ channel: 'post' }, [])).toBe(true)
@@ -71,10 +101,19 @@ describe('MessageTemplateSelect', () => {
 
 	it('fills the message with the template rendered for this case', async () => {
 		const w = await mountSelect()
-		w.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', TEMPLATES[0])
+		w.findComponent({ name: 'NcSelect' }).vm.$emit(
+			'update:modelValue',
+			TEMPLATES[0],
+		)
 		await flushPromises()
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/c-1/email-templates/t-status/draft')
-		expect(w.emitted('fill')[0][0]).toEqual({ templateId: 't-status', subject: 'Uw Woo-verzoek 2026-0082', body: 'Beste mevrouw De Vries,' })
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/c-1/email-templates/t-status/draft',
+		)
+		expect(w.emitted('fill')[0][0]).toEqual({
+			templateId: 't-status',
+			subject: 'Uw Woo-verzoek 2026-0082',
+			body: 'Beste mevrouw De Vries,',
+		})
 	})
 
 	it('shows nothing when no template fits', async () => {
@@ -89,9 +128,16 @@ describe('MessageTemplateSelect', () => {
 	})
 
 	it('offers every template when the host names no channel', async () => {
-		const w = mount(MessageTemplateSelect, { props: { caseId: 'c-1', caseTypeId: 'ct-1' } })
+		const w = mount(MessageTemplateSelect, {
+			props: { caseId: 'c-1', caseTypeId: 'ct-1' },
+		})
 		await flushPromises()
-		expect(w.findComponent({ name: 'NcSelect' }).props('options').map((o) => o.id)).toEqual(['t-status', 't-mail', 't-any'])
+		expect(
+			w
+				.findComponent({ name: 'NcSelect' })
+				.props('options')
+				.map((o) => o.id),
+		).toEqual(['t-status', 't-mail', 't-any'])
 	})
 
 	it('shows nothing when the templates cannot be read', async () => {
@@ -104,13 +150,23 @@ describe('MessageTemplateSelect', () => {
 	it('says so when the template cannot be filled in, and fills nothing', async () => {
 		mockPost.mockRejectedValue(new Error('render failed'))
 		const w = await mountSelect()
-		w.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', TEMPLATES[2])
+		w.findComponent({ name: 'NcSelect' }).vm.$emit(
+			'update:modelValue',
+			TEMPLATES[2],
+		)
 		await flushPromises()
 		expect(w.emitted('fill')).toBeUndefined()
-		expect(w.find('[role="alert"]').text()).toBe('The template could not be filled in for this case.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'The template could not be filled in for this case.',
+		)
 
-		mockPost.mockResolvedValue({ data: { subject: 'S', body: 'B', unresolved: [] } })
-		w.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', TEMPLATES[0])
+		mockPost.mockResolvedValue({
+			data: { subject: 'S', body: 'B', unresolved: [] },
+		})
+		w.findComponent({ name: 'NcSelect' }).vm.$emit(
+			'update:modelValue',
+			TEMPLATES[0],
+		)
 		await flushPromises()
 		expect(w.find('[role="alert"]').exists()).toBe(false)
 	})
@@ -122,7 +178,9 @@ describe('MessageTemplateSelect', () => {
 		expect(w.vm.chosen).toBeNull()
 
 		const noCase = await mountSelect({ caseId: '' })
-		noCase.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', TEMPLATES[0])
+		noCase
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', TEMPLATES[0])
 		await flushPromises()
 		expect(noCase.vm.chosen).toEqual(TEMPLATES[0])
 		expect(mockPost).not.toHaveBeenCalled()

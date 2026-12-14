@@ -41,7 +41,9 @@ describe('pruning what the form holds', () => {
 	it('saves nothing when the form holds no list', () => {
 		expect(pruneFieldRules(undefined)).toEqual([])
 		expect(pruneFieldRules(null)).toEqual([])
-		expect(pruneFieldRules({ rule: 'required', field: 'motivering' })).toEqual([])
+		expect(pruneFieldRules({ rule: 'required', field: 'motivering' })).toEqual(
+			[],
+		)
 	})
 
 	it('keeps a condition the platform reads beside the rule', () => {
@@ -52,7 +54,11 @@ describe('pruning what the form holds', () => {
 					field: 'besluit',
 					groups: ['juristen', ' juristen ', ''],
 					message: ' Vastgelegd ',
-					condition: { kind: 'fieldEquals', field: 'status', value: 'besloten' },
+					condition: {
+						kind: 'fieldEquals',
+						field: 'status',
+						value: 'besloten',
+					},
 				},
 			]),
 		).toEqual([
@@ -61,13 +67,18 @@ describe('pruning what the form holds', () => {
 				field: 'besluit',
 				groups: ['juristen'],
 				message: 'Vastgelegd',
-				condition: { kind: 'fieldEquals', field: 'status', value: 'besloten', documentType: '' },
+				condition: {
+					kind: 'fieldEquals',
+					field: 'status',
+					value: 'besloten',
+					documentType: '',
+				},
 			},
 		])
 	})
 })
 
-describe('the reader\'s words', () => {
+describe("the reader's words", () => {
 	it('names every field rule the editor offers', () => {
 		const labels = fieldRuleLabels()
 

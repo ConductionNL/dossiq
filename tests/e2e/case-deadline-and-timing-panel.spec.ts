@@ -54,9 +54,14 @@ function day(days: number): string {
  * @param iso The date.
  * @return The long form and the numeric form.
  */
-function spelled(iso: string): { long: string, numeric: string } {
+function spelled(iso: string): { long: string; numeric: string } {
 	const [year, month, date] = iso.split('-')
-	const long = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+	const long = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+		month: 'long',
+		day: 'numeric',
+		year: 'numeric',
+		timeZone: 'UTC',
+	})
 
 	return { long, numeric: `${month}/${date}/${year}` }
 }
@@ -70,7 +75,10 @@ function spelled(iso: string): { long: string, numeric: string } {
  * @return The text of every row carrying the label, joined.
  */
 async function coreRow(page: Page, label: string): Promise<string> {
-	const rows = await page.getByText(label, { exact: true }).locator('xpath=..').allInnerTexts()
+	const rows = await page
+		.getByText(label, { exact: true })
+		.locator('xpath=..')
+		.allInnerTexts()
 
 	return rows.join(' | ').replace(/\s+/g, ' ')
 }
@@ -82,18 +90,27 @@ test.describe('The deadline and timing of a case on its page', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const sm = await seedStateMachine(api, token)
-		const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${sm.caseTypeId}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json', 'OCS-APIREQUEST': 'true' },
-			data: { processingDeadline: `P${TERM_DAYS}D` },
-		})
+		const res = await api.patch(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${sm.caseTypeId}`,
+			{
+				headers: {
+					requesttoken: token,
+					'Content-Type': 'application/json',
+					'OCS-APIREQUEST': 'true',
+				},
+				data: { processingDeadline: `P${TERM_DAYS}D` },
+			},
+		)
 		expect(res.ok(), `PATCH caseType -> ${res.status()}`).toBeTruthy()
-		caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Termijnpaneel`,
-			caseType: sm.caseTypeId,
-			assignee: 'admin',
-			startDate: day(-ELAPSED_DAYS),
-			status: sm.statusInProgress,
-		}))
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijnpaneel`,
+				caseType: sm.caseTypeId,
+				assignee: 'admin',
+				startDate: day(-ELAPSED_DAYS),
+				status: sm.statusInProgress,
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -103,7 +120,9 @@ test.describe('The deadline and timing of a case on its page', () => {
 	})
 
 	// @e2e case-management::cm-06b-deadline-and-timing-panel
-	test('the Deadline tile counts the days left and the core data names the start, the deadline and the 56-day lead time', async ({ page }) => {
+	test('the Deadline tile counts the days left and the core data names the start, the deadline and the 56-day lead time', async ({
+		page,
+	}) => {
 		const stored = await showObject(api, 'case', caseId)
 		const deadline = String(stored.deadline ?? '').slice(0, 10)
 		expect(deadline).toBe(day(TERM_DAYS - ELAPSED_DAYS))
@@ -117,12 +136,19 @@ test.describe('The deadline and timing of a case on its page', () => {
 		await expect(tile).toContainText(spelled(deadline).long)
 
 		const start = spelled(day(-ELAPSED_DAYS))
-		await expect.poll(async () => coreRow(page, 'Start date'), { timeout: 30_000 }).toContain(start.numeric)
+		await expect
+			.poll(async () => coreRow(page, 'Start date'), { timeout: 30_000 })
+			.toContain(start.numeric)
 		expect(await coreRow(page, 'Deadline')).toContain(spelled(deadline).numeric)
-		expect(await coreRow(page, 'Statutory lead time')).toContain(`P${TERM_DAYS}D`)
+		expect(await coreRow(page, 'Statutory lead time')).toContain(
+			`P${TERM_DAYS}D`,
+		)
 
 		// Days elapsed: the two dates on the page are 56 days apart.
-		const gap = (Date.parse(`${deadline}T00:00:00Z`) - Date.parse(`${day(-ELAPSED_DAYS)}T00:00:00Z`)) / 86_400_000
+		const gap =
+			(Date.parse(`${deadline}T00:00:00Z`)
+				- Date.parse(`${day(-ELAPSED_DAYS)}T00:00:00Z`))
+			/ 86_400_000
 		expect(gap).toBe(TERM_DAYS)
 	})
 })

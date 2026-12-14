@@ -23,10 +23,16 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
-const CaseLifecycleMenuDialog = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const CaseLifecycleMenuDialog = (
+	await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')
+).default
 
 const REASONS = [
-	{ key: 'machtiging', name: 'Wacht op machtiging van de verzoeker', legalBasis: 'Awb 4:5, hersteltermijn' },
+	{
+		key: 'machtiging',
+		name: 'Wacht op machtiging van de verzoeker',
+		legalBasis: 'Awb 4:5, hersteltermijn',
+	},
 ]
 const SUSPEND = { kind: 'gesture', id: 'suspend' }
 // The library's "Other" entry (nextcloud-vue utils/transitionInputs.js).
@@ -42,7 +48,7 @@ const OTHER = '__other'
 const input = (act, field) => actForm(act).inputs.find((row) => row.field === field)
 
 describe('the pause reason choice', () => {
-	it('offers a picker only on suspend, read from the case type\'s reasons, with Other falling back to the text', () => {
+	it("offers a picker only on suspend, read from the case type's reasons, with Other falling back to the text", () => {
 		expect(input(SUSPEND, 'pauseReason')).toMatchObject({
 			optionsSource: 'pauseReasons',
 			optionValue: 'key',
@@ -56,34 +62,54 @@ describe('the pause reason choice', () => {
 		expect(input({ id: 'extend' }, 'pauseReason')).toBeUndefined()
 	})
 
-	it('shows the picked reason\'s legal basis under the days', () => {
-		expect(input(SUSPEND, 'days').helperFrom).toEqual({ input: 'pauseReason', key: 'legalBasis' })
+	it("shows the picked reason's legal basis under the days", () => {
+		expect(input(SUSPEND, 'days').helperFrom).toEqual({
+			input: 'pauseReason',
+			key: 'legalBasis',
+		})
 	})
 
 	it('names Awb 4:5 under the days when no reason is picked (DqNextStep "Awb 4:5, hersteltermijn")', () => {
 		expect(input(SUSPEND, 'days').description).toBe('Awb 4:5, recovery period')
 	})
 
-	it('fills the days with the picked reason\'s default (4.1)', () => {
-		expect(input(SUSPEND, 'days').prefillFrom).toEqual({ input: 'pauseReason', key: 'defaultDays' })
+	it("fills the days with the picked reason's default (4.1)", () => {
+		expect(input(SUSPEND, 'days').prefillFrom).toEqual({
+			input: 'pauseReason',
+			key: 'defaultDays',
+		})
 	})
 
 	it('asks for the free text without reasons, and with them only after Other', () => {
 		const { inputs } = actForm(SUSPEND)
-		const read = (pauseReasons, values) => readTransitionInputs(inputs, values, { context: { pauseReasons } })
+		const read = (pauseReasons, values) =>
+			readTransitionInputs(inputs, values, { context: { pauseReasons } })
 
 		expect(read([], { reason: '' }).complete).toBe(false)
 		expect(read([], { reason: 'Aanvulling gevraagd' }).complete).toBe(true)
 		expect(read(REASONS, { pauseReason: '' }).complete).toBe(false)
-		expect(read(REASONS, { pauseReason: 'machtiging', reason: '' }).complete).toBe(true)
-		expect(read(REASONS, { pauseReason: OTHER, reason: '' }).complete).toBe(false)
+		expect(
+			read(REASONS, { pauseReason: 'machtiging', reason: '' }).complete,
+		).toBe(true)
+		expect(read(REASONS, { pauseReason: OTHER, reason: '' }).complete).toBe(
+			false,
+		)
 	})
 
 	it('sends a declared key and never the Other entry', () => {
 		const { inputs } = actForm(SUSPEND)
 		const context = { pauseReasons: REASONS }
-		expect(readTransitionInputs(inputs, { pauseReason: 'machtiging' }, { context }).data.pauseReason).toBe('machtiging')
-		expect(readTransitionInputs(inputs, { pauseReason: OTHER, reason: 'x' }, { context }).data.pauseReason).toBe('')
+		expect(
+			readTransitionInputs(inputs, { pauseReason: 'machtiging' }, { context })
+				.data.pauseReason,
+		).toBe('machtiging')
+		expect(
+			readTransitionInputs(
+				inputs,
+				{ pauseReason: OTHER, reason: 'x' },
+				{ context },
+			).data.pauseReason,
+		).toBe('')
 	})
 })
 
@@ -99,14 +125,25 @@ describe('suspending from the lifecycle menu', () => {
 	 * @return {Promise<object>} The wrapper.
 	 */
 	async function suspendForm(pauseReasons) {
-		axios.get.mockImplementation((url) => Promise.resolve({
-			data: url.endsWith('/lifecycle')
-				? { canSuspend: true, pauseReasons }
-				: url.endsWith('/acts') ? { acts: [] } : { transitions: [] },
-		}))
+		axios.get.mockImplementation((url) =>
+			Promise.resolve({
+				data: url.endsWith('/lifecycle')
+					? { canSuspend: true, pauseReasons }
+					: url.endsWith('/acts')
+						? { acts: [] }
+						: { transitions: [] },
+			}),
+		)
 		const wrapper = shallowMount(CaseLifecycleMenuDialog, {
 			props: { caseId: 'case-1' },
-			global: { stubs: { CnDialog: { template: '<div><slot /><slot name="actions" /></div>' }, CnChoiceCards: true } },
+			global: {
+				stubs: {
+					CnDialog: {
+						template: '<div><slot /><slot name="actions" /></div>',
+					},
+					CnChoiceCards: true,
+				},
+			},
 		})
 		await flushPromises()
 		wrapper.vm.choose(wrapper.vm.entries.find((row) => row.id === 'suspend'))
@@ -123,7 +160,11 @@ describe('suspending from the lifecycle menu', () => {
 
 		axios.post.mockResolvedValue({ data: {} })
 		await wrapper.vm.confirm()
-		expect(axios.post.mock.calls[0][1]).toMatchObject({ reason: '', days: 14, pauseReason: 'machtiging' })
+		expect(axios.post.mock.calls[0][1]).toMatchObject({
+			reason: '',
+			days: 14,
+			pauseReason: 'machtiging',
+		})
 	})
 
 	it('needs the text after Other, and posts no key', async () => {
@@ -134,10 +175,13 @@ describe('suspending from the lifecycle menu', () => {
 		wrapper.vm.values = { ...wrapper.vm.values, reason: 'Ander verhaal' }
 		axios.post.mockResolvedValue({ data: {} })
 		await wrapper.vm.confirm()
-		expect(axios.post.mock.calls[0][1]).toMatchObject({ reason: 'Ander verhaal', pauseReason: '' })
+		expect(axios.post.mock.calls[0][1]).toMatchObject({
+			reason: 'Ander verhaal',
+			pauseReason: '',
+		})
 	})
 
-	it('hands the case type\'s reasons and the paired layout to the fields', async () => {
+	it("hands the case type's reasons and the paired layout to the fields", async () => {
 		const wrapper = await suspendForm(REASONS)
 		expect(wrapper.vm.fieldProps).toMatchObject({
 			context: { pauseReasons: REASONS },

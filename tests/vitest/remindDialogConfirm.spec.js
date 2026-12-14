@@ -17,14 +17,23 @@ const store = { create: vi.fn(), error: '' }
 
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'pieter' }) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...args) => emitted(...args) }))
-vi.mock('../../src/store/modules/engineTask.js', () => ({ useEngineTaskStore: () => store }))
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+vi.mock('../../src/store/modules/engineTask.js', () => ({
+	useEngineTaskStore: () => store,
+}))
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
-vi.mock('@nextcloud/vue/components/NcTextField', () => ({ default: plain('NcTextField') }))
-vi.mock('@nextcloud/vue/components/NcDateTimePicker', () => ({ default: plain('NcDateTimePicker') }))
+vi.mock('@nextcloud/vue/components/NcTextField', () => ({
+	default: plain('NcTextField'),
+}))
+vi.mock('@nextcloud/vue/components/NcDateTimePicker', () => ({
+	default: plain('NcDateTimePicker'),
+}))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: plain('NcButton') }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: plain('CnDialog') }))
 
@@ -38,7 +47,10 @@ const { default: RemindDialog } = await import('../../src/dialogs/RemindDialog.v
  * @return {object} The wrapper.
  */
 function dialog(props = {}, routeId = 'c-route') {
-	return mount(RemindDialog, { props, global: { mocks: { $route: { params: { id: routeId } } } } })
+	return mount(RemindDialog, {
+		props,
+		global: { mocks: { $route: { params: { id: routeId } } } },
+	})
 }
 
 /**
@@ -113,7 +125,7 @@ describe('RemindDialog confirm', () => {
 		expect(w.vm.busy).toBe(false)
 	})
 
-	it('shows the store\'s refusal, or a fallback, and stays open', async () => {
+	it("shows the store's refusal, or a fallback, and stays open", async () => {
 		store.create.mockResolvedValue(null)
 		store.error = 'Not allowed on a closed case'
 		const w = dialog({ caseId: 'c-9' })

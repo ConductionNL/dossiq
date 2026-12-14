@@ -54,10 +54,15 @@ describe('the retired sub-case addresses', () => {
 
 	it('points the hash at a tab the case page carries, holding the sub-cases', () => {
 		const detail = manifest.pages.find((p) => p.id === 'CaseDetail')
-		const tabs = detail.config.widgets.find((w) => w.id === 'case-panels').content.tabs
+		const tabs = detail.config.widgets.find((w) => w.id === 'case-panels')
+			.content.tabs
 		expect(tabs.map((tab) => tab.widgetId)).toContain('case-related-panel')
-		const related = detail.config.widgets.find((w) => w.id === 'case-related-panel')
-		expect(related.content.sections.map((sec) => sec.widget?.id)).toContain('case-sub-cases')
+		const related = detail.config.widgets.find(
+			(w) => w.id === 'case-related-panel',
+		)
+		expect(related.content.sections.map((sec) => sec.widget?.id)).toContain(
+			'case-sub-cases',
+		)
 	})
 
 	it('are no pages of their own any more', () => {

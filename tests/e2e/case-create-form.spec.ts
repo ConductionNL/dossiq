@@ -56,11 +56,7 @@ const CREATE_FIELDS = [
 ]
 
 /** Properties the schema marks `visible: false`; no surface may render them. */
-const HIDDEN_FIELDS = [
-	'qualityScore',
-	'statusHistory',
-	'portalSubject',
-]
+const HIDDEN_FIELDS = ['qualityScore', 'statusHistory', 'portalSubject']
 
 const CASE_TYPE_TITLE = `${RUN_PREFIX} Subsidie`
 const START_STATUS = `${RUN_PREFIX} Ontvangen`

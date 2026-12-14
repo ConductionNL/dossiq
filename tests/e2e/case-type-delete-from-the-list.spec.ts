@@ -48,7 +48,10 @@ let seq = 0
  * @param isDraft Whether it is stored as a draft.
  * @return Its id, title and status ids.
  */
-async function seedType(label: string, isDraft: boolean): Promise<{ id: string, title: string, statuses: string[] }> {
+async function seedType(
+	label: string,
+	isDraft: boolean,
+): Promise<{ id: string; title: string; statuses: string[] }> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
 	const row = await createObject(api, token, 'caseType', {
@@ -81,7 +84,9 @@ async function seedType(label: string, isDraft: boolean): Promise<{ id: string, 
  * @return True while it is.
  */
 async function exists(schema: string, id: string): Promise<boolean> {
-	const res = await api.get(`${OBJECTS}/${schema}/${id}`, { headers: { requesttoken: token } })
+	const res = await api.get(`${OBJECTS}/${schema}/${id}`, {
+		headers: { requesttoken: token },
+	})
 
 	return res.ok()
 }
@@ -102,11 +107,18 @@ async function deleteFromList(page: Page, title: string) {
 	if (await all.isVisible().catch(() => false)) {
 		await all.click()
 	}
-	await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(title)
+	await page
+		.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
+		.first()
+		.fill(title)
 	const row = page.getByTestId('cn-object-row').filter({ hasText: title })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	await row.getByRole('button', { name: /^(Actions for|Acties voor)/ }).click()
-	await page.getByRole('menuitem', { name: /^\s*(Delete|Verwijderen)\s*$/ }).click()
+	await page
+		.getByRole('menuitem', { name: /^\s*(Delete|Verwijderen)\s*$/ })
+		.click()
 
 	return row
 }
@@ -117,9 +129,19 @@ async function deleteFromList(page: Page, title: string) {
  * @param page The Playwright page.
  */
 async function confirmDelete(page: Page): Promise<void> {
-	const confirm = page.getByRole('dialog').filter({ hasText: /(delete|verwijder)/i }).last()
-	await expect(confirm, 'a confirmation is asked before deleting').toBeVisible({ timeout: 15_000 })
-	await confirm.getByRole('button', { name: /^\s*(Delete|Verwijderen|Yes, delete|Ja, verwijderen)\s*$/ }).last().click()
+	const confirm = page
+		.getByRole('dialog')
+		.filter({ hasText: /(delete|verwijder)/i })
+		.last()
+	await expect(confirm, 'a confirmation is asked before deleting').toBeVisible({
+		timeout: 15_000,
+	})
+	await confirm
+		.getByRole('button', {
+			name: /^\s*(Delete|Verwijderen|Yes, delete|Ja, verwijderen)\s*$/,
+		})
+		.last()
+		.click()
 }
 
 test.describe('Deleting a case type from the Case types list', () => {
@@ -127,7 +149,10 @@ test.describe('Deleting a case type from the Case types list', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -140,27 +165,43 @@ test.describe('Deleting a case type from the Case types list', () => {
 
 	// @e2e case-types::ct-01c-delete-a-case-type-with-no-active-cases
 	// @e2e case-types::delete-an-unused-draft
-	test('an unused draft is deleted after a confirmation, and its two status types go with it', async ({ page }) => {
+	test('an unused draft is deleted after a confirmation, and its two status types go with it', async ({
+		page,
+	}) => {
 		const type = await seedType('Testtype', true)
 		const row = await deleteFromList(page, type.title)
 		await confirmDelete(page)
 
 		await expect(row).toHaveCount(0, { timeout: 30_000 })
-		await expect.poll(async () => exists('caseType', type.id), { timeout: 30_000 }).toBe(false)
+		await expect
+			.poll(async () => exists('caseType', type.id), { timeout: 30_000 })
+			.toBe(false)
 		for (const status of type.statuses) {
-			expect(await exists('statusType', status), `status type ${status} is removed with its case type`).toBe(false)
+			expect(
+				await exists('statusType', status),
+				`status type ${status} is removed with its case type`,
+			).toBe(false)
 		}
-		expect(await listObjects(api, 'statusType', { caseType: type.id })).toHaveLength(0)
+		expect(
+			await listObjects(api, 'statusType', { caseType: type.id }),
+		).toHaveLength(0)
 	})
 
 	// @e2e case-types::delete-a-published-case-type
-	test('a published case type is not deleted: the page says why, and the type and its statuses stay', async ({ page }) => {
+	test('a published case type is not deleted: the page says why, and the type and its statuses stay', async ({
+		page,
+	}) => {
 		const type = await seedType('Gepubliceerd', false)
 		const row = await deleteFromList(page, type.title)
 		await confirmDelete(page)
 
-		await expect(page.getByText(/A published case type cannot be deleted\. Withdraw it, or make a new version\.|Een gepubliceerd zaaktype kan niet worden verwijderd/).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					/A published case type cannot be deleted\. Withdraw it, or make a new version\.|Een gepubliceerd zaaktype kan niet worden verwijderd/,
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(row).toHaveCount(1)
 		expect(await exists('caseType', type.id)).toBe(true)
 		for (const status of type.statuses) {
@@ -169,28 +210,44 @@ test.describe('Deleting a case type from the Case types list', () => {
 	})
 
 	// @e2e case-types::ct-01d-delete-a-case-type-with-active-cases-blocked
-	test('a draft that a case uses is not deleted: the page says cases use it, and the type stays', async ({ page }) => {
+	test('a draft that a case uses is not deleted: the page says cases use it, and the type stays', async ({
+		page,
+	}) => {
 		// Published to take a case, then back to draft: the in-use refusal is
 		// the one left to give.
 		const type = await seedType('In gebruik', false)
-		await seedCase(api, token, { title: `${RUN_PREFIX} Zaak in gebruik`, caseType: type.id })
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Zaak in gebruik`,
+			caseType: type.id,
+		})
 		await updateObject(api, token, 'caseType', type.id, { isDraft: true })
 
 		const row = await deleteFromList(page, type.title)
 		await confirmDelete(page)
 
-		await expect(page.getByText(/Cases use this case type, so it cannot be deleted\.|Zaken gebruiken dit zaaktype/).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					/Cases use this case type, so it cannot be deleted\.|Zaken gebruiken dit zaaktype/,
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(row).toHaveCount(1)
 		expect(await exists('caseType', type.id)).toBe(true)
 	})
 
 	// @e2e case-types::ct-16d-delete-case-type-with-closed-cases
-	test('a draft whose only case is closed is not deleted: closed cases count as use, and the type and its statuses stay', async ({ page }) => {
+	test('a draft whose only case is closed is not deleted: closed cases count as use, and the type and its statuses stay', async ({
+		page,
+	}) => {
 		// A machine with a lifecycle, so the case can be closed the way an
 		// administrator closes it.
 		const sm = await seedStateMachine(api, token)
-		const type = { id: sm.caseTypeId, title: sm.caseTypeTitle, statuses: [sm.statusReceived, sm.statusInProgress, sm.statusDone] }
+		const type = {
+			id: sm.caseTypeId,
+			title: sm.caseTypeTitle,
+			statuses: [sm.statusReceived, sm.statusInProgress, sm.statusDone],
+		}
 		const result = await createObject(api, token, 'resultType', {
 			name: `${RUN_PREFIX} Toegekend`,
 			caseType: type.id,
@@ -204,14 +261,22 @@ test.describe('Deleting a case type from the Case types list', () => {
 			status: sm.statusDone,
 			resultTypeId,
 		})
-		expect((await showObject(api, 'case', objectId(closed))).isFinalStatus, 'the only case is closed').toBe(true)
+		expect(
+			(await showObject(api, 'case', objectId(closed))).isFinalStatus,
+			'the only case is closed',
+		).toBe(true)
 		await updateObject(api, token, 'caseType', type.id, { isDraft: true })
 
 		const row = await deleteFromList(page, type.title)
 		await confirmDelete(page)
 
-		await expect(page.getByText(/Cases use this case type, so it cannot be deleted\.|Zaken gebruiken dit zaaktype/).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					/Cases use this case type, so it cannot be deleted\.|Zaken gebruiken dit zaaktype/,
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(row).toHaveCount(1)
 		expect(await exists('caseType', type.id)).toBe(true)
 		for (const status of type.statuses) {

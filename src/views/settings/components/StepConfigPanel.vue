@@ -348,7 +348,10 @@
 
 		<!-- Done closes the panel; every field above already wrote through (board DqCaseTypeFlow, flow-page-list-beside-canvas) -->
 		<div class="step-config-panel__footer">
-			<NcButton variant="primary" data-testid="step-config-done" @click="$emit('close')">
+			<NcButton
+				variant="primary"
+				data-testid="step-config-done"
+				@click="$emit('close')">
 				{{ t('dossiq', 'Done') }}
 			</NcButton>
 		</div>
@@ -370,12 +373,22 @@ let nextCheckId = 1
  * @return {object|undefined} The config to save.
  */
 function stepConfigPayload(localConfig, escalationEnabled) {
-	const out = Object.fromEntries([
-		['sla', slaPayload(localConfig.sla)],
-		['requiredFields', filledFields(localConfig.requiredFields)],
-		['autoActions', isNonEmptyList(localConfig.autoActions) ? localConfig.autoActions : undefined],
-		['escalationRule', escalationEnabled ? { ...localConfig.escalationRule } : undefined],
-	].filter((part) => part[1] !== undefined))
+	const out = Object.fromEntries(
+		[
+			['sla', slaPayload(localConfig.sla)],
+			['requiredFields', filledFields(localConfig.requiredFields)],
+			[
+				'autoActions',
+				isNonEmptyList(localConfig.autoActions)
+					? localConfig.autoActions
+					: undefined,
+			],
+			[
+				'escalationRule',
+				escalationEnabled ? { ...localConfig.escalationRule } : undefined,
+			],
+		].filter((part) => part[1] !== undefined),
+	)
 	return Object.keys(out).length > 0 ? out : undefined
 }
 
@@ -412,9 +425,7 @@ function hasSla(sla) {
  * @return {Array<string>|undefined} The non-blank names.
  */
 function filledFields(fields) {
-	const filled = fields.filter(
-		(f) => typeof f === 'string' && f.trim() !== '',
-	)
+	const filled = fields.filter((f) => typeof f === 'string' && f.trim() !== '')
 	return filled.length > 0 ? filled : undefined
 }
 

@@ -103,8 +103,10 @@ const USER_SETTINGS_HASH = '#user-settings'
  *
  * @spec openspec/specs/performance-hardening/spec.md
  */
-export const LazyObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then((m) => m.default),
+export const LazyObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 export default {

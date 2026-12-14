@@ -26,7 +26,9 @@ function isEmpty(value) {
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
 export function stepFields(step, values) {
-	return (step.fields ?? []).filter((field) => !field.when || field.when.in.includes(values[field.when.field]))
+	return (step.fields ?? []).filter(
+		(field) => !field.when || field.when.in.includes(values[field.when.field]),
+	)
 }
 
 /**
@@ -37,7 +39,11 @@ export function stepFields(step, values) {
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
 export function firstMissingField(step, values) {
-	return stepFields(step, values).find((field) => field.required && isEmpty(values[field.key])) ?? null
+	return (
+		stepFields(step, values).find(
+			(field) => field.required && isEmpty(values[field.key]),
+		) ?? null
+	)
 }
 
 /**
@@ -47,9 +53,12 @@ export function firstMissingField(step, values) {
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
 export function defaultValues(steps) {
-	return Object.fromEntries(steps.flatMap((step) => step.fields ?? [])
-		.filter((field) => field.default !== undefined)
-		.map((field) => [field.key, field.default]))
+	return Object.fromEntries(
+		steps
+			.flatMap((step) => step.fields ?? [])
+			.filter((field) => field.default !== undefined)
+			.map((field) => [field.key, field.default]),
+	)
 }
 
 /**
@@ -61,12 +70,19 @@ export function defaultValues(steps) {
  * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
  */
 export function prefillValues(source, map, steps) {
-	const fields = new Map(steps.flatMap((step) => step.fields ?? []).map((field) => [field.key, field]))
+	const fields = new Map(
+		steps
+			.flatMap((step) => step.fields ?? [])
+			.map((field) => [field.key, field]),
+	)
 	const values = {}
 	Object.entries(map ?? {}).forEach(([from, key]) => {
 		const value = source?.[from]
 		const options = fields.get(key)?.options
-		if (!isEmpty(value) && (!options || options.some((option) => option.value === value))) {
+		if (
+			!isEmpty(value)
+			&& (!options || options.some((option) => option.value === value))
+		) {
 			values[key] = value
 		}
 	})
@@ -83,11 +99,16 @@ export function prefillValues(source, map, steps) {
  */
 export function recordFromValues(values, steps, caseId) {
 	const record = { case: caseId }
-	steps.flatMap((step) => stepFields(step, values)).forEach((field) => {
-		if (!field.transient && !isEmpty(values[field.key])) {
-			record[field.key] = field.type === 'number' ? Number(values[field.key]) : values[field.key]
-		}
-	})
+	steps
+		.flatMap((step) => stepFields(step, values))
+		.forEach((field) => {
+			if (!field.transient && !isEmpty(values[field.key])) {
+				record[field.key] =
+					field.type === 'number'
+						? Number(values[field.key])
+						: values[field.key]
+			}
+		})
 	return record
 }
 
@@ -105,7 +126,8 @@ export function followUpTask(task, values, caseId, now = Date.now()) {
 		return null
 	}
 	const days = Number(values[task.dueInDaysField])
-	const due = days > 0 ? new Date(now + days * DAY_MS).toISOString().slice(0, 10) : ''
+	const due =
+		days > 0 ? new Date(now + days * DAY_MS).toISOString().slice(0, 10) : ''
 	return {
 		case: caseId,
 		title: task.title,

@@ -43,7 +43,10 @@ import {
 	seedCase,
 } from '../helpers/fixtures.ts'
 import { dismissSupportDialog, expectSort } from '../helpers/nav.ts'
-import { CasesSavedView, VIEW_OVERRIDES_APPLIED } from '../helpers/page-components.ts'
+import {
+	CasesSavedView,
+	VIEW_OVERRIDES_APPLIED,
+} from '../helpers/page-components.ts'
 
 /** The seeded case. Assigned to the signed-in user, found by its title. */
 const TITLE = `${RUN_PREFIX} My work case`
@@ -93,25 +96,42 @@ test.describe('My Work spec coverage', () => {
 	// Board DqAssignedToMe (built, layout match 0 %, compdiff r45) draws
 	// the list as cards, with Table, Cards, Board and Map in the view choice
 	// and Cards selected; the same cases as a table are one click away.
-	test('opens as one list of cards, most urgent first, with the table one click away', async ({ page }) => {
-		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
+	test('opens as one list of cards, most urgent first, with the table one click away', async ({
+		page,
+	}) => {
+		test.fixme(
+			!VIEW_OVERRIDES_APPLIED,
+			'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2',
+		)
 		await openMyWork(page)
 
 		// The DEFAULT is the claim, so nothing is clicked before it is read.
 		const card = page.locator('.cn-object-card', { hasText: TITLE })
-		await expect(card, 'Assigned to me must open as cards, as the board draws it').toBeVisible({ timeout: 60_000 })
+		await expect(
+			card,
+			'Assigned to me must open as cards, as the board draws it',
+		).toBeVisible({ timeout: 60_000 })
 		await expect(page.locator('table')).toHaveCount(0)
-		await expect(page.getByRole('button', { name: /^(Cards|Kaarten)$/ })).toHaveAttribute('aria-pressed', 'true')
-		await expect(page.getByText(/most urgent first|meest urgente eerst/).first()).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /^(Cards|Kaarten)$/ }),
+		).toHaveAttribute('aria-pressed', 'true')
+		await expect(
+			page.getByText(/most urgent first|meest urgente eerst/).first(),
+		).toBeVisible()
 
 		await page.getByRole('button', { name: /^(Table|Tabel)$/ }).click()
-		await expect(page.locator('table').getByText(TITLE)).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('table').getByText(TITLE)).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	// Not a citation of my-work "Row fields": it reads the identifier and title of
 	// the six fields that scenario names (group 3 of e2e-citation-integrity).
 	test('a card shows the identifier and title of the case', async ({ page }) => {
-		test.fixme(!VIEW_OVERRIDES_APPLIED, 'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2')
+		test.fixme(
+			!VIEW_OVERRIDES_APPLIED,
+			'needs view overrides: openspec/changes/archive/2026-10-30-lists-are-views/restore.md section 2',
+		)
 		await openMyWork(page)
 		const card = page.locator('.cn-object-card', { hasText: TITLE })
 		await expect(card).toHaveCount(1, { timeout: 60_000 })

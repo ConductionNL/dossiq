@@ -14,8 +14,12 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
-const thread = simple.configAppend.widgets.find((widget) => widget.id === 'case-resident-thread').content
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
+const thread = simple.configAppend.widgets.find(
+	(widget) => widget.id === 'case-resident-thread',
+).content
 const nl = read('l10n/source/nl.json').translations
 
 describe('the conversation with the resident', () => {
@@ -30,11 +34,17 @@ describe('the conversation with the resident', () => {
 	it('says the direction, draws channel chips and a line under the title', () => {
 		expect(thread.showDirection).toBe(true)
 		expect(thread.channelChips).toBe(true)
-		expect(nl[thread.subtitle]).toBe('Oudste bovenaan, met het kanaal per bericht')
+		expect(nl[thread.subtitle]).toBe(
+			'Oudste bovenaan, met het kanaal per bericht',
+		)
 	})
 
-	it('logs a contact from beside the title, with the page action\'s own dialog', () => {
-		expect(thread.headerAction).toMatchObject({ label: 'Record contact', type: 'open-modal', target: 'LogContactDialog' })
+	it("logs a contact from beside the title, with the page action's own dialog", () => {
+		expect(thread.headerAction).toMatchObject({
+			label: 'Record contact',
+			type: 'open-modal',
+			target: 'LogContactDialog',
+		})
 		expect(nl['Record contact']).toBe('Contact vastleggen')
 	})
 })

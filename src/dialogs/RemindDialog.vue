@@ -232,7 +232,6 @@ export default {
 	padding: 8px 0;
 }
 
-
 .remind__error {
 	color: var(--color-error-text, var(--color-error));
 	margin: 0;

@@ -12,7 +12,9 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 
 /**
  * Every widget definition in the manifest, however deeply nested.
@@ -35,7 +37,9 @@ function widgets(node, found = []) {
 
 describe('the pages linked to a case', () => {
 	it('are drawn only where Collectives is installed', () => {
-		const pages = widgets(manifest).filter((widget) => widget.id === 'case-knowledge-pages')
+		const pages = widgets(manifest).filter(
+			(widget) => widget.id === 'case-knowledge-pages',
+		)
 		expect(pages.length).toBeGreaterThan(0)
 		for (const widget of pages) {
 			expect(widget.visibleWhen).toEqual({ appInstalled: 'collectives' })

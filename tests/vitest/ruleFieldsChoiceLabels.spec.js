@@ -10,12 +10,28 @@ import { ruleFields } from '../../src/services/caseTypeRules.js'
 
 describe('ruleFields and enumLabels', () => {
 	it('labels each choice and keeps the stored value as its id', () => {
-		const [field] = ruleFields({ propertyDefinitions: [{ name: 'stadsdeel', propertyType: 'string', enumValues: ['N', 'Z'], enumLabels: { N: 'Noord' } }] })
-		expect(field.options).toEqual([{ id: 'N', label: 'Noord' }, { id: 'Z', label: 'Z' }])
+		const [field] = ruleFields({
+			propertyDefinitions: [
+				{
+					name: 'stadsdeel',
+					propertyType: 'string',
+					enumValues: ['N', 'Z'],
+					enumLabels: { N: 'Noord' },
+				},
+			],
+		})
+		expect(field.options).toEqual([
+			{ id: 'N', label: 'Noord' },
+			{ id: 'Z', label: 'Z' },
+		])
 	})
 
 	it('shows the values as they are without labels', () => {
-		const [field] = ruleFields({ propertyDefinitions: [{ name: 'stadsdeel', propertyType: 'string', enumValues: ['Noord'] }] })
+		const [field] = ruleFields({
+			propertyDefinitions: [
+				{ name: 'stadsdeel', propertyType: 'string', enumValues: ['Noord'] },
+			],
+		})
 		expect(field.options).toEqual([{ id: 'Noord', label: 'Noord' }])
 	})
 })

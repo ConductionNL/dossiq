@@ -127,14 +127,49 @@ export default {
 			const channels = channelLabels()
 			const directions = directionLabels()
 			const facts = [
-				{ key: 'startTime', label: t('dossiq', 'Start time'), value: moment.startTime ? formatMoment(moment.startTime) : '' },
-				{ key: 'endTime', label: t('dossiq', 'End time'), value: moment.endTime ? formatMoment(moment.endTime) : '' },
-				{ key: 'channel', label: t('dossiq', 'Channel'), value: channels[moment.notificationChannel] || moment.notificationChannel || '' },
-				{ key: 'direction', label: t('dossiq', 'Direction'), value: directions[moment.direction] || moment.direction || '' },
-				{ key: 'subject', label: t('dossiq', 'Subject'), value: moment.subject || '' },
-				{ key: 'summary', label: t('dossiq', 'Summary'), value: moment.summary || '' },
-				{ key: 'message', label: t('dossiq', 'Message'), value: moment.message || '' },
-				{ key: 'note', label: t('dossiq', 'Note'), value: moment.note || '' },
+				{
+					key: 'startTime',
+					label: t('dossiq', 'Start time'),
+					value: moment.startTime ? formatMoment(moment.startTime) : '',
+				},
+				{
+					key: 'endTime',
+					label: t('dossiq', 'End time'),
+					value: moment.endTime ? formatMoment(moment.endTime) : '',
+				},
+				{
+					key: 'channel',
+					label: t('dossiq', 'Channel'),
+					value:
+						channels[moment.notificationChannel]
+						|| moment.notificationChannel
+						|| '',
+				},
+				{
+					key: 'direction',
+					label: t('dossiq', 'Direction'),
+					value: directions[moment.direction] || moment.direction || '',
+				},
+				{
+					key: 'subject',
+					label: t('dossiq', 'Subject'),
+					value: moment.subject || '',
+				},
+				{
+					key: 'summary',
+					label: t('dossiq', 'Summary'),
+					value: moment.summary || '',
+				},
+				{
+					key: 'message',
+					label: t('dossiq', 'Message'),
+					value: moment.message || '',
+				},
+				{
+					key: 'note',
+					label: t('dossiq', 'Note'),
+					value: moment.note || '',
+				},
 			]
 			return facts.filter((fact) => String(fact.value).trim() !== '')
 		},
@@ -170,7 +205,8 @@ export default {
 .contact-moment-detail {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
+	gap: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 4);
 	margin: 0;
 }
 

@@ -241,7 +241,9 @@ test.describe('New case type dialog', () => {
 		// wider than one field, which is what this used to assert, also holds
 		// for a field one and a half columns wide.
 		const geometry = await dialog.evaluate((root, prose) => {
-			const single = Array.from(root.querySelectorAll('[data-cn-field]') as NodeListOf<HTMLElement>)
+			const single = Array.from(
+				root.querySelectorAll('[data-cn-field]') as NodeListOf<HTMLElement>,
+			)
 				.filter((n) => !n.className.includes('--wide'))
 				.map((n) => n.getBoundingClientRect())
 			const box = (key: string) => {
@@ -261,8 +263,14 @@ test.describe('New case type dialog', () => {
 			'the two columns have a measurable extent',
 		).toBeGreaterThan(0)
 		for (const { key, left, right } of geometry.prose) {
-			expect(Math.abs(left - geometry.columnsLeft), `${key} starts at the first column`).toBeLessThanOrEqual(2)
-			expect(Math.abs(right - geometry.columnsRight), `${key} ends at the second column`).toBeLessThanOrEqual(2)
+			expect(
+				Math.abs(left - geometry.columnsLeft),
+				`${key} starts at the first column`,
+			).toBeLessThanOrEqual(2)
+			expect(
+				Math.abs(right - geometry.columnsRight),
+				`${key} ends at the second column`,
+			).toBeLessThanOrEqual(2)
 		}
 	})
 

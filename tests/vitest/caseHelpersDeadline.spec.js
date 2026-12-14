@@ -37,12 +37,16 @@ describe('parseJsonArray', () => {
 describe('calculateDeadline', () => {
 	it('adds every part of the duration to the start date', () => {
 		const date = calculateDeadline(new Date(2026, 0, 31), 'P1Y1M1W2D')
-		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2027, 2, 12])
+		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+			2027, 2, 12,
+		])
 	})
 
 	it('adds days alone', () => {
 		const date = calculateDeadline(new Date(2026, 9, 1), 'P56D')
-		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 10, 26])
+		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+			2026, 10, 26,
+		])
 	})
 
 	it('does not change the start date it was given', () => {
@@ -74,7 +78,10 @@ describe('formatDeadlineCountdown', () => {
 	})
 
 	it('draws a dash for a case without a deadline', () => {
-		expect(formatDeadlineCountdown({ deadline: null })).toEqual({ text: '—', style: '' })
+		expect(formatDeadlineCountdown({ deadline: null })).toEqual({
+			text: '—',
+			style: '',
+		})
 		expect(formatDeadlineCountdown({}, true)).toEqual({ text: '—', style: '' })
 	})
 
@@ -92,6 +99,9 @@ describe('formatDeadlineCountdown', () => {
 		['2026-10-08', 0, 'Due tomorrow', 'deadline--tomorrow'],
 		['2026-10-17', null, '10 days remaining', 'deadline--ok'],
 	])('draws deadline %s (final %s) as "%s"', (deadline, isFinal, text, style) => {
-		expect(formatDeadlineCountdown({ deadline }, isFinal)).toEqual({ text, style })
+		expect(formatDeadlineCountdown({ deadline }, isFinal)).toEqual({
+			text,
+			style,
+		})
 	})
 })

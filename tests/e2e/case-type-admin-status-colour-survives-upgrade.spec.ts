@@ -64,7 +64,9 @@ async function openStatuses(page: Page): Promise<Locator> {
 	const list = page.locator('.cn-widget-wrapper').filter({
 		has: page.getByRole('button', { name: /^(Add status|Status toevoegen)$/ }),
 	})
-	await expect(list.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(list.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 	return list
 }
 
@@ -76,7 +78,9 @@ async function openStatuses(page: Page): Promise<Locator> {
  * @return The row.
  */
 function statusRow(list: Locator, name: RegExp): Locator {
-	return list.getByTestId('cn-object-row').filter({ has: list.page().getByText(name) })
+	return list
+		.getByTestId('cn-object-row')
+		.filter({ has: list.page().getByText(name) })
 }
 
 const IN_PROGRESS = /^\s*(In behandeling|In progress)\s*$/
@@ -87,34 +91,58 @@ test.describe('A colour an administrator chose survives the upgrade', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		for (const id of [WOO_RECEIVED, WOO_IN_PROGRESS]) {
-			before[id] = String((await showObject(api, 'statusType', id)).colour ?? '')
+			before[id] = String(
+				(await showObject(api, 'statusType', id)).colour ?? '',
+			)
 		}
-		doneBefore = (await occRun(['config:app:get', 'dossiq', DONE_KEY])).output.trim()
+		doneBefore = (
+			await occRun(['config:app:get', 'dossiq', DONE_KEY])
+		).output.trim()
 	})
 
 	test.afterAll(async () => {
 		for (const [id, colour] of Object.entries(before)) {
-			await updateObject(api, token, 'statusType', id, { colour }).catch(() => undefined)
+			await updateObject(api, token, 'statusType', id, { colour }).catch(
+				() => undefined,
+			)
 		}
 		if (doneBefore !== '') {
-			await occRun(['config:app:set', 'dossiq', DONE_KEY, '--value', doneBefore]).catch(() => undefined)
+			await occRun([
+				'config:app:set',
+				'dossiq',
+				DONE_KEY,
+				'--value',
+				doneBefore,
+			]).catch(() => undefined)
 		}
 		await api.dispose()
 	})
 
 	// @e2e case-types::a-colour-an-administrator-chose
-	test('a shipped status set to red on the Statuses tab is still red after the upgrade step', async ({ page }) => {
+	test('a shipped status set to red on the Statuses tab is still red after the upgrade step', async ({
+		page,
+	}) => {
 		// The shipped rows are dossiq's own, which is what the step walks.
 		const progress = await showObject(api, 'statusType', WOO_IN_PROGRESS)
-		expect(progress['@self']?.owner, 'the shipped status is system-owned').toBe('__system__')
-		expect(progress.colour, 'the shipped status starts on its board colour').toBe('purple')
+		expect(progress['@self']?.owner, 'the shipped status is system-owned').toBe(
+			'__system__',
+		)
+		expect(
+			progress.colour,
+			'the shipped status starts on its board colour',
+		).toBe('purple')
 
 		// The control: a shipped status back on the schema's grey.
-		await updateObject(api, token, 'statusType', WOO_RECEIVED, { colour: 'grey' })
+		await updateObject(api, token, 'statusType', WOO_RECEIVED, {
+			colour: 'grey',
+		})
 
 		// The administrator picks red for In behandeling on the Statuses tab.
 		const list = await openStatuses(page)
@@ -122,12 +150,20 @@ test.describe('A colour an administrator chose survives the upgrade', () => {
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await row.getByRole('button', { name: /^(Actions|Acties)$/ }).click()
 		await page.getByRole('menuitem', { name: /^(Edit|Bewerken)$/ }).click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="publicLabel"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-cn-field="publicLabel"]') })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await expect(field(dialog, 'name').getByRole('textbox')).toHaveValue(IN_PROGRESS)
+		await expect(field(dialog, 'name').getByRole('textbox')).toHaveValue(
+			IN_PROGRESS,
+		)
 		await field(dialog, 'colour').getByRole('combobox').click()
 		// By text: NcSelect splits a label in two spans, which breaks name matching.
-		await page.getByRole('option').filter({ hasText: /^\s*(Red|Rood)\s*$/ }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: /^\s*(Red|Rood)\s*$/ })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 		await expect(row).toContainText(/(Red|Rood)/, { timeout: 15_000 })
@@ -143,16 +179,24 @@ test.describe('A colour an administrator chose survives the upgrade', () => {
 		await occRun(['config:app:delete', 'dossiq', DONE_KEY])
 		const repair = await occRun(['maintenance:repair'])
 		expect(repair.code, repair.output.slice(-800)).toBe(0)
-		expect(repair.output).toMatch(/Dossiq status colours: [1-9]\d* shipped status\(es\) took their board colour/)
+		expect(repair.output).toMatch(
+			/Dossiq status colours: [1-9]\d* shipped status\(es\) took their board colour/,
+		)
 
 		// The step ran: the control took its board colour back.
-		expect((await showObject(api, 'statusType', WOO_RECEIVED)).colour).toBe('blue')
+		expect((await showObject(api, 'statusType', WOO_RECEIVED)).colour).toBe(
+			'blue',
+		)
 
 		// THEN the status the administrator chose stays red, stored and on screen.
-		expect((await showObject(api, 'statusType', WOO_IN_PROGRESS)).colour).toBe('red')
+		expect((await showObject(api, 'statusType', WOO_IN_PROGRESS)).colour).toBe(
+			'red',
+		)
 		await page.reload()
 		const after = await openStatuses(page)
-		await expect(statusRow(after, IN_PROGRESS)).toContainText(/(Red|Rood)/, { timeout: 15_000 })
+		await expect(statusRow(after, IN_PROGRESS)).toContainText(/(Red|Rood)/, {
+			timeout: 15_000,
+		})
 		await expect(statusRow(after, RECEIVED)).toContainText(/(Blue|Blauw)/)
 	})
 })

@@ -39,7 +39,9 @@ async function newCaseFor(page: Page): Promise<Locator> {
 	await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await page.getByTestId('cn-action-new-case').click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 
 	const combo = dialog.getByRole('combobox', { name: /Case type/ })
@@ -70,7 +72,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 test.afterAll(async () => {
 	test.setTimeout(180_000)
-	for (const row of await listObjects(api, 'propertyDefinition', { caseType: caseTypeId })) {
+	for (const row of await listObjects(api, 'propertyDefinition', {
+		caseType: caseTypeId,
+	})) {
 		trackCreatedObject('propertyDefinition', objectId(row))
 	}
 	await cleanupRunObjects(api, token)
@@ -81,12 +85,16 @@ test.describe.serial('CT-09e: a field with a maximum length', () => {
 	test.setTimeout(240_000)
 
 	// @e2e case-types::ct-09e-property-with-maxlength-validation
-	test('a 25-character value for a field capped at 20 is refused and the dialog stays open', async ({ page }) => {
+	test('a 25-character value for a field capped at 20 is refused and the dialog stays open', async ({
+		page,
+	}) => {
 		const dialog = await newCaseFor(page)
 		const question = dialog.locator('[data-cn-field]').filter({ hasText: FIELD })
 		await expect(question).toBeVisible({ timeout: 20_000 })
 		const input = question.locator('input, textarea').first()
-		const refusal = question.getByText(/Maximum 20 characters|Maximaal 20 tekens/)
+		const refusal = question.getByText(
+			/Maximum 20 characters|Maximaal 20 tekens/,
+		)
 
 		// Twenty characters is allowed: no refusal.
 		await input.fill('x'.repeat(20))
@@ -96,10 +104,14 @@ test.describe.serial('CT-09e: a field with a maximum length', () => {
 		// Twenty-five is not: the field says so, and Create case does not close the dialog.
 		await input.fill('x'.repeat(25))
 		await input.blur()
-		await dialog.getByRole('button', { name: /^(Create case|Zaak aanmaken)$/ }).click()
+		await dialog
+			.getByRole('button', { name: /^(Create case|Zaak aanmaken)$/ })
+			.click()
 		await expect(refusal.first()).toBeVisible({ timeout: 15_000 })
 		await expect(dialog).toBeVisible()
-		expect(await listObjects(api, 'case', { caseType: caseTypeId, _limit: 5 })).toHaveLength(0)
+		expect(
+			await listObjects(api, 'case', { caseType: caseTypeId, _limit: 5 }),
+		).toHaveLength(0)
 
 		// Back inside the cap the refusal goes away.
 		await input.fill('x'.repeat(20))

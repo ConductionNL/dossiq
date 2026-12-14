@@ -2,7 +2,11 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl> -->
 <template>
 	<CnDialog
-		:name="isEdit ? t('dossiq', 'Document properties') : t('dossiq', 'Document metadata')"
+		:name="
+			isEdit
+				? t('dossiq', 'Document properties')
+				: t('dossiq', 'Document metadata')
+		"
 		width="form"
 		size="normal"
 		@closing="$emit('close')">
@@ -51,7 +55,9 @@
 				<NcSelect
 					v-if="name === 'documentType' && uploadShown('documentType')"
 					v-model="selectedType"
-					:inputLabel="uploadLabel('documentType', t('dossiq', 'Document type'))"
+					:inputLabel="
+						uploadLabel('documentType', t('dossiq', 'Document type'))
+					"
 					:disabled="uploadLocked('documentType')"
 					:options="typeOptions"
 					:reduce="(option) => option.id"
@@ -71,24 +77,36 @@
 					:clearable="false" />
 
 				<NcSelect
-					v-if="name === 'sender' && allowed.sender && uploadShown('sender')"
+					v-if="
+						name === 'sender' && allowed.sender && uploadShown('sender')
+					"
 					v-model="sender"
 					data-testid="document-sender"
 					:inputLabel="uploadLabel('sender', t('dossiq', 'Sender'))"
 					:placeholder="senderPlaceholder"
 					:options="partyOptions"
 					label="label"
-					:disabled="partyOptions.length === 0 || uploadLocked('sender')" />
+					:disabled="
+						partyOptions.length === 0 || uploadLocked('sender')
+					" />
 
 				<NcSelect
-					v-if="name === 'recipients' && allowed.recipients && uploadShown('recipients')"
+					v-if="
+						name === 'recipients'
+						&& allowed.recipients
+						&& uploadShown('recipients')
+					"
 					v-model="recipients"
 					data-testid="document-recipients"
-					:inputLabel="uploadLabel('recipients', t('dossiq', 'Recipients'))"
+					:inputLabel="
+						uploadLabel('recipients', t('dossiq', 'Recipients'))
+					"
 					:placeholder="recipientsPlaceholder"
 					:options="partyOptions"
 					label="label"
-					:disabled="partyOptions.length === 0 || uploadLocked('recipients')"
+					:disabled="
+						partyOptions.length === 0 || uploadLocked('recipients')
+					"
 					multiple />
 
 				<p
@@ -104,9 +122,16 @@
 				</p>
 
 				<NcSelect
-					v-if="name === 'confidentiality' && uploadShown('confidentiality')"
+					v-if="
+						name === 'confidentiality' && uploadShown('confidentiality')
+					"
 					v-model="selectedClassification"
-					:inputLabel="uploadLabel('confidentiality', t('dossiq', 'Confidentiality'))"
+					:inputLabel="
+						uploadLabel(
+							'confidentiality',
+							t('dossiq', 'Confidentiality'),
+						)
+					"
 					:disabled="uploadLocked('confidentiality')"
 					:options="classificationOptions"
 					:reduce="(option) => option.id"
@@ -244,7 +269,16 @@ import {
  *
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
-const UPLOAD_FIELD_NAMES = Object.freeze(['documentType', 'direction', 'sender', 'recipients', 'confidentiality', 'title', 'keywords', 'description'])
+const UPLOAD_FIELD_NAMES = Object.freeze([
+	'documentType',
+	'direction',
+	'sender',
+	'recipients',
+	'confidentiality',
+	'title',
+	'keywords',
+	'description',
+])
 
 export default {
 	name: 'DocumentMetadataDialog',
@@ -511,10 +545,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
 		 */
 		uploadFieldOrder() {
-			const served = UPLOAD_FIELD_NAMES
-				.filter((name) => Number.isFinite(this.uploadFields[name]?.order))
-				.sort((a, b) => this.uploadFields[a].order - this.uploadFields[b].order)
-			return [...served, ...UPLOAD_FIELD_NAMES.filter((name) => !served.includes(name))]
+			const served = UPLOAD_FIELD_NAMES.filter((name) =>
+				Number.isFinite(this.uploadFields[name]?.order),
+			).sort((a, b) => this.uploadFields[a].order - this.uploadFields[b].order)
+			return [
+				...served,
+				...UPLOAD_FIELD_NAMES.filter((name) => !served.includes(name)),
+			]
 		},
 	},
 
@@ -632,22 +669,57 @@ export default {
 				if (!field || field.default === null || value === undefined) {
 					return current
 				}
-				const empty = current === '' || current === null || (Array.isArray(current) && current.length === 0)
+				const empty =
+					current === ''
+					|| current === null
+					|| (Array.isArray(current) && current.length === 0)
 				return field.visibility !== 'editable' || empty ? value : current
 			}
 			const wanted = (name) => fields[name]?.default ?? null
-			const confidentiality = this.classificationOptions.find((option) => option.id === wanted('confidentiality'))
-			this.selectedClassification = fill('confidentiality', this.selectedClassification, confidentiality?.id)
-			const type = this.typeOptions.find((option) => wanted('documentType') !== null && [option.id, option.label].includes(String(wanted('documentType'))))
+			const confidentiality = this.classificationOptions.find(
+				(option) => option.id === wanted('confidentiality'),
+			)
+			this.selectedClassification = fill(
+				'confidentiality',
+				this.selectedClassification,
+				confidentiality?.id,
+			)
+			const type = this.typeOptions.find(
+				(option) =>
+					wanted('documentType') !== null
+					&& [option.id, option.label].includes(
+						String(wanted('documentType')),
+					),
+			)
 			this.selectedType = fill('documentType', this.selectedType, type?.id)
-			const direction = DOCUMENT_DIRECTIONS.includes(wanted('direction')) ? wanted('direction') : undefined
+			const direction = DOCUMENT_DIRECTIONS.includes(wanted('direction'))
+				? wanted('direction')
+				: undefined
 			// The direction starts at the schema default, which counts as empty here.
-			const untouched = this.selectedDirection === DEFAULT_DIRECTION ? '' : this.selectedDirection
-			this.selectedDirection = fill('direction', untouched, direction) || this.selectedDirection
-			this.title = fill('title', this.title, wanted('title') === null ? undefined : String(wanted('title')))
-			this.description = fill('description', this.description, wanted('description') === null ? undefined : String(wanted('description')))
+			const untouched =
+				this.selectedDirection === DEFAULT_DIRECTION
+					? ''
+					: this.selectedDirection
+			this.selectedDirection =
+				fill('direction', untouched, direction) || this.selectedDirection
+			this.title = fill(
+				'title',
+				this.title,
+				wanted('title') === null ? undefined : String(wanted('title')),
+			)
+			this.description = fill(
+				'description',
+				this.description,
+				wanted('description') === null
+					? undefined
+					: String(wanted('description')),
+			)
 			const keywords = wanted('keywords')
-			this.keywords = fill('keywords', this.keywords, keywords === null ? undefined : [].concat(keywords).map(String))
+			this.keywords = fill(
+				'keywords',
+				this.keywords,
+				keywords === null ? undefined : [].concat(keywords).map(String),
+			)
 		},
 
 		/**

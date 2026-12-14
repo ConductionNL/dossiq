@@ -19,26 +19,42 @@ import { expect, test } from '@playwright/test'
 import { PAGE_LOAD } from './helpers/nav.ts'
 
 test.describe('Integrations without integriq', () => {
-	test('the page names Integriq as missing and the menu does not list it', async ({ page, request }) => {
-		const apps = await request.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
+	test('the page names Integriq as missing and the menu does not list it', async ({
+		page,
+		request,
+	}) => {
+		const apps = await request.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(apps.ok()).toBeTruthy()
 		const enabled = ((await apps.json()).ocs?.data?.apps ?? []) as string[]
-		test.skip(enabled.includes('integriq'), 'integriq is enabled here; integrations-page.spec.ts covers that side')
+		test.skip(
+			enabled.includes('integriq'),
+			'integriq is enabled here; integrations-page.spec.ts covers that side',
+		)
 
 		await page.goto('/index.php/apps/dossiq/settings/integrations', PAGE_LOAD)
 
-		await expect(page.getByText('This feature needs another app')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('This feature needs another app')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByText('Integriq', { exact: true })).toBeVisible()
 
 		const navigation = page.getByRole('navigation', { name: 'Main navigation' })
-		const advanced = navigation.getByRole('button', { name: 'Advanced', exact: true })
+		const advanced = navigation.getByRole('button', {
+			name: 'Advanced',
+			exact: true,
+		})
 		await advanced.click()
 		await expect(
 			navigation.getByRole('link', { name: 'Map layers' }),
 			'an admin entry of the same menu section is listed',
 		).toBeVisible()
-		await expect(navigation.getByRole('link', { name: 'Integrations', exact: true })).toHaveCount(0)
+		await expect(
+			navigation.getByRole('link', { name: 'Integrations', exact: true }),
+		).toHaveCount(0)
 	})
 })

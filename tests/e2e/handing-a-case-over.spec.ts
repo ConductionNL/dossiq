@@ -258,20 +258,34 @@ test.describe('handing a case over', () => {
 		const linked = await api.post(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.seats}/contacts`,
 			{
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-				data: { userId: 'admin', role: objectId(coordinator), note: `${RUN_PREFIX} casemanager` },
+				headers: {
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: {
+					userId: 'admin',
+					role: objectId(coordinator),
+					note: `${RUN_PREFIX} casemanager`,
+				},
 			},
 		)
-		expect(linked.ok(), `the coordinator link must be created, got ${linked.status()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`the coordinator link must be created, got ${linked.status()}`,
+		).toBeTruthy()
 
 		await expect
-			.poll(async () => {
-				const seats = await api.get(
-					`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
-					{ headers: { requesttoken: token } },
-				)
-				return seats.ok() ? (await seats.json()).coordinator : null
-			}, { timeout: 20_000, message: 'the link must seat the coordinator' })
+			.poll(
+				async () => {
+					const seats = await api.get(
+						`/index.php/apps/${REGISTER}/api/case/${cases.seats}/seats`,
+						{ headers: { requesttoken: token } },
+					)
+					return seats.ok() ? (await seats.json()).coordinator : null
+				},
+				{ timeout: 20_000, message: 'the link must seat the coordinator' },
+			)
 			.toBe('admin')
 
 		await page.goto(`${APP_URL}cases/${cases.seats}`, PAGE_LOAD)
@@ -279,7 +293,9 @@ test.describe('handing a case over', () => {
 		// People is folded into the strip's Actions menu on the full profile
 		// (and labelled Parties there); the helper opens it wherever it sits.
 		await openCaseTab(page, /^(People|Parties)\b/)
-		await expect(page.getByRole('heading', { name: 'Seats', exact: true })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Seats', exact: true }),
+		).toBeVisible()
 		// The coordinator is a role binding and renders in Parties, beside
 		// every other person on the case (manifest case-seats _note). That
 		// section is the contacts integration, which says it needs the
@@ -298,7 +314,8 @@ test.describe('handing a case over', () => {
 		if (await needsContacts.isVisible()) {
 			test.info().annotations.push({
 				type: 'stand-down',
-				description: 'Parties needs the Contacts app on this instance; coordinator checked over the API only.',
+				description:
+					'Parties needs the Contacts app on this instance; coordinator checked over the API only.',
 			})
 			return
 		}
@@ -335,14 +352,25 @@ test.describe('handing a case over', () => {
 		// need not be on its first page. The claim is that an externally homed
 		// case is listed like any other, which the same list answers per title.
 		for (const title of [`${RUN_PREFIX} elsewhere`, `${RUN_PREFIX} moved`]) {
-			await page.goto(`${CASES_URL}?title=${encodeURIComponent(title)}`, PAGE_LOAD)
+			await page.goto(
+				`${CASES_URL}?title=${encodeURIComponent(title)}`,
+				PAGE_LOAD,
+			)
 			await dismissSupportDialog(page)
-			await expect(page.getByRole('row', { name: new RegExp(title, 'i') })).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.getByRole('row', { name: new RegExp(title, 'i') }),
+			).toBeVisible({ timeout: 30_000 })
 			// Listed WITH its type, status and term, read under the list's own
 			// column headers: the externally homed case is a row like any other.
-			const headers = (await page.getByRole('columnheader').allInnerTexts()).map((h) => h.trim())
+			const headers = (
+				await page.getByRole('columnheader').allInnerTexts()
+			).map((h) => h.trim())
 			const cells = (
-				await page.getByRole('row', { name: new RegExp(title, 'i') }).first().getByRole('cell').allInnerTexts()
+				await page
+					.getByRole('row', { name: new RegExp(title, 'i') })
+					.first()
+					.getByRole('cell')
+					.allInnerTexts()
 			).map((c) => c.trim())
 			// The case type column is 'Type' in the shipped simple layout
 			// (menu-layout.simple.json, board DqZaken) and 'Case type' in the
@@ -379,10 +407,16 @@ test.describe('handing a case over', () => {
 			await openCaseTab(page, /^(Publication|Publicatie)\b/)
 		}
 		await expect(home).toBeVisible()
-		await expect(home).toHaveAttribute('href', 'https://suite.example.org/zaken/4417')
+		await expect(home).toHaveAttribute(
+			'href',
+			'https://suite.example.org/zaken/4417',
+		)
 		await expect(home).toHaveAttribute('target', '_blank')
-		await expect(home.locator('xpath=ancestor::*[contains(@class, "cn-object-data-widget__value")][1]'))
-			.not.toHaveClass(/cn-object-data-widget__value--editable/)
+		await expect(
+			home.locator(
+				'xpath=ancestor::*[contains(@class, "cn-object-data-widget__value")][1]',
+			),
+		).not.toHaveClass(/cn-object-data-widget__value--editable/)
 	})
 
 	/**

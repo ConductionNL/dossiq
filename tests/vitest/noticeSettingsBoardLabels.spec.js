@@ -18,7 +18,14 @@ import { defineComponent, h } from 'vue'
 
 const Matrix = defineComponent({
 	name: 'CnNotificationMatrix',
-	props: ['events', 'channels', 'groupValues', 'personalValues', 'forcedValues', 'refusals'],
+	props: [
+		'events',
+		'channels',
+		'groupValues',
+		'personalValues',
+		'forcedValues',
+		'refusals',
+	],
 	render() {
 		return h('div')
 	},
@@ -44,11 +51,24 @@ vi.mock('../../src/services/notificationRoutingApi.js', () => ({
 	clearPreference: vi.fn(),
 }))
 
-const { default: NotificationRoutingSettings } = await import('../../src/views/settings/NotificationRoutingSettings.vue')
+const { default: NotificationRoutingSettings } =
+	await import('../../src/views/settings/NotificationRoutingSettings.vue')
 
 const ENTRIES = [
-	{ schema: 'case', schemaTitle: 'Cases', notification: 'caseAssigned', enabled: true, source: 'app-default' },
-	{ schema: 'workDigest', schemaTitle: 'Work digest', notification: 'workDigestReady', enabled: true, source: 'app-default' },
+	{
+		schema: 'case',
+		schemaTitle: 'Cases',
+		notification: 'caseAssigned',
+		enabled: true,
+		source: 'app-default',
+	},
+	{
+		schema: 'workDigest',
+		schemaTitle: 'Work digest',
+		notification: 'workDigestReady',
+		enabled: true,
+		source: 'app-default',
+	},
 ]
 
 /**
@@ -58,7 +78,15 @@ const ENTRIES = [
  */
 async function mountSection() {
 	const wrapper = mount(NotificationRoutingSettings, {
-		global: { stubs: { NcSelect: Select, NcTextField: true, NcButton: true, NcLoadingIcon: true, NcEmptyContent: true } },
+		global: {
+			stubs: {
+				NcSelect: Select,
+				NcTextField: true,
+				NcButton: true,
+				NcLoadingIcon: true,
+				NcEmptyContent: true,
+			},
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -77,6 +105,9 @@ describe('the Notices section on board DqPersonalSettings', () => {
 
 	it('translates the matrix groups', async () => {
 		const events = (await mountSection()).findComponent(Matrix).props('events')
-		expect(events.map((event) => event.groupLabel)).toEqual(['«Cases»', '«Work digest»'])
+		expect(events.map((event) => event.groupLabel)).toEqual([
+			'«Cases»',
+			'«Work digest»',
+		])
 	})
 })
