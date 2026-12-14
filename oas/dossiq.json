@@ -18153,6 +18153,48 @@
                 }
             }
         },
+        "/dso/cases/{caseId}/request": {
+            "get": {
+                "operationId": "dso-request",
+                "summary": "The DSO request a case came in with",
+                "description": "The DSO request a case came in with: its number, submission date, location, applicant, competent authority and status, and its activities with their activity group and rule qualification (regelkwalificatie). Read through the case's permitApplicationRef, under the reader's own rights on the case and on the request: a case or request the reader may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "dso"
+                ],
+                "parameters": [
+                    {
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The UUID of the case.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/dso/cases/{caseId}/samenwerking": {
             "post": {
                 "operationId": "dso-initiate-samenwerking",
