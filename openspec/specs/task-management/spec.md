@@ -278,8 +278,6 @@ rendered; and the due date is a relative label, "Due in {days} days", built by
 
 #### Scenario: Filter tasks by status
 
-@e2e exclude Requires 23 tasks with specific statuses; data-dependent status filter not testable without pre-seeded data.
-
 - GIVEN 23 tasks exist with statuses: 4 available, 6 active, 12 completed, 1 terminated
 - WHEN the user filters by status "active"
 - THEN only the 6 active tasks MUST be shown
