@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const admin = fs.readFileSync(
 	path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'),
@@ -32,7 +33,7 @@ describe('the enforcement strategy card', () => {
 			/<a\s[^>]*href="#section-enforcement-strategy"[^>]*role="button"[^>]*data-testid="enforcement-earlier-versions"/,
 		)
 		expect(card).toContain(':aria-expanded="String(showEarlierMatrices)"')
-		expect(card).toContain(
+		expect(fold(card)).toContain(
 			'@click.prevent="showEarlierMatrices = !showEarlierMatrices"',
 		)
 		expect(card).not.toMatch(/<NcButton[\s\S]*?enforcement-earlier-versions/)

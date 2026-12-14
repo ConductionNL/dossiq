@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -36,8 +37,8 @@ describe('the connections table', () => {
 	})
 
 	it('shows the source by its name, read from integriq', () => {
-		expect(columns).toMatch(
-			/key: 'source',\s+label: this\.t\('dossiq', 'Source'\),\s+resolve: \{ register: 'integriq', schema: 'source', labelField: 'name' \},/,
+		expect(fold(columns)).toMatch(
+			/key: 'source',\s+label: this\.t\('dossiq', 'Source'\),\s+resolve: \{ register: 'integriq', schema: 'source', labelField: 'name' \}/,
 		)
 		expect(nl.Source).toBe('Bron')
 	})

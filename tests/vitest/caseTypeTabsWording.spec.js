@@ -29,6 +29,7 @@ import {
 	folderOf,
 } from '../../src/services/fieldCatalogue.js'
 import { fieldKind } from '../../src/utils/fieldDescription.js'
+import { fold } from './support/foldSource.js'
 
 // The suite aliases @nextcloud/l10n to a stub that never escapes; this file
 // needs the real one, whose escaping is the bug (#6417).
@@ -97,7 +98,7 @@ describe('the Rules tab menu closes when an entry is chosen (#6416)', () => {
 			'case-rule-toggle',
 			'case-rule-delete',
 		]) {
-			expect(source).toMatch(
+			expect(fold(source)).toMatch(
 				new RegExp(`data-testid="${id}" :closeAfterClick="true"`),
 			)
 		}

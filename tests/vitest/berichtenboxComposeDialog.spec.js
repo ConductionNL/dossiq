@@ -25,6 +25,7 @@ import fs from 'fs'
 import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -104,7 +105,7 @@ function open(props = {}) {
 describe('a case can reach the compose dialog at all', () => {
 	it('registers the dialog as a modal', () => {
 		expect(registrySource).toContain('BerichtenboxComposeDialog: {')
-		expect(registrySource).toContain(
+		expect(fold(registrySource)).toContain(
 			"const BerichtenboxComposeDialog = lazyComponent(() => import('./dialogs/BerichtenboxComposeDialog.vue'), 'BerichtenboxComposeDialog')",
 		)
 	})

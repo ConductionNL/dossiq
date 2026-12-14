@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
@@ -61,7 +62,7 @@ describe('the DSO activity table', () => {
 
 	it("keeps a row's note and marks a switched-off row", () => {
 		expect(columns).toContain("secondary: 'note'")
-		expect(columns).toContain(
+		expect(fold(columns)).toContain(
 			"pills: [{ field: 'isActive', equals: false, label: this.t('dossiq', 'Inactive') }]",
 		)
 	})

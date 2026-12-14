@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -26,7 +27,7 @@ describe('the connection row menu', () => {
 		const at = admin.indexOf(':source="connectionsSource"')
 		const table = admin.slice(at, admin.indexOf('</CnWidgetObjectTable>', at))
 		expect(table).toContain('<template #row-actions="{ row }">')
-		expect(table).toContain(
+		expect(fold(table)).toContain(
 			'<CnRowActions v-if="row.settingsUrl" :actions="connectionRowActions" :row="row" />',
 		)
 	})

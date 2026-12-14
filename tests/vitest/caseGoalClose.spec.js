@@ -16,6 +16,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
+import { fold } from './support/foldSource.js'
 
 const stub = vi.hoisted(() => ({ component: null }))
 
@@ -95,7 +96,7 @@ describe('closing a goal from its row', () => {
 
 	it('is a dialog the registry knows', () => {
 		const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-		expect(registry).toContain(
+		expect(fold(registry)).toContain(
 			"const RowRecordActionDialog = lazyComponent(() => import('./dialogs/RowRecordActionDialog.vue'), 'RowRecordActionDialog')",
 		)
 		expect(registry).toMatch(

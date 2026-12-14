@@ -13,6 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { registerMappingGroups } from '../../src/views/settings/adminFields.js'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const adminRoot = fs.readFileSync(
@@ -56,7 +57,7 @@ describe('the Configuratie section', () => {
 		// DqAdminSettings: the register, then the schemas three to a row.
 		const tag = adminRoot.slice(adminRoot.indexOf('<CnRegisterMapping'))
 		expect(tag.slice(0, tag.indexOf('/>'))).toContain('boardLayout="selects"')
-		expect(adminRoot).toContain(
+		expect(fold(adminRoot)).toContain(
 			"axios.put(generateUrl('/apps/dossiq/api/settings'), configuration)",
 		)
 	})

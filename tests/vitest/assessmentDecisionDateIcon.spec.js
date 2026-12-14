@@ -9,6 +9,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const sfc = fs.readFileSync(
 	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
@@ -17,7 +18,7 @@ const sfc = fs.readFileSync(
 
 describe('the decide dialog date field as DqDecision draws it', () => {
 	it('carries a calendar icon at its end and keeps the browser picker under it', () => {
-		expect(sfc).toContain(
+		expect(fold(sfc)).toContain(
 			'<CalendarBlankOutline :size="18" class="assessment-decision__date-icon" aria-hidden="true" />',
 		)
 		const at = sfc.indexOf('&__date {')

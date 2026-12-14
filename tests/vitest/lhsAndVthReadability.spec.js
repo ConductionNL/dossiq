@@ -16,6 +16,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(
@@ -146,10 +147,10 @@ describe('VTH settings tab (dossiq#6028, #6030, #6032, #6026)', () => {
 	})
 
 	it('gives Edit and Delete in the checklist row menu their icons', () => {
-		expect(checklists).toContain(
+		expect(fold(checklists)).toContain(
 			"{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil',",
 		)
-		expect(checklists).toContain(
+		expect(fold(checklists)).toContain(
 			"{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline',",
 		)
 	})

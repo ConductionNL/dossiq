@@ -14,6 +14,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -47,7 +48,7 @@ describe('Kadaster opened from its row', () => {
 			admin.indexOf('connectionColumns() {'),
 			admin.indexOf('intakeActivitySource() {'),
 		)
-		expect(columns).toMatch(
+		expect(fold(columns)).toMatch(
 			/key: 'title',[\s\S]*?widget: 'link',[\s\S]*?widgetProps: \{ href: `\$\{connectionUrlBase\(\)\}\{settingsUrl\}`, target: '_self' \}/,
 		)
 	})

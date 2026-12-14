@@ -30,6 +30,7 @@ import {
 	publicationRows,
 	wooRefusalGroundColumns,
 } from '../../src/views/settings/adminSettingsBlocks.js'
+import { fold } from './support/foldSource.js'
 
 function read(...parts) {
 	return fs.readFileSync(path.resolve(__dirname, '../..', ...parts), 'utf8')
@@ -121,7 +122,7 @@ describe('the Integrations tab blocks', () => {
 	})
 
 	it('adds a connection on integriq, and only when integriq is there', () => {
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			'<div v-if="ownerApps.integriq" class="dq-settings-action-row cn-settings-row-actions">',
 		)
 		expect(admin).toContain('generateUrl(INTEGRIQ_CONNECTIONS_PATH)')
@@ -136,7 +137,7 @@ describe('the Integrations tab blocks', () => {
 			'DeadlineDefinitionsTab.vue',
 		)
 		expect(tab).toContain('<th v-if="!summary" scope="col">')
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			'<DeadlineDefinitionsTab v-if="storesReady" ref="termSummary" :summary="true" />',
 		)
 		expect(admin).toContain('$refs.termSummary.openNew()')

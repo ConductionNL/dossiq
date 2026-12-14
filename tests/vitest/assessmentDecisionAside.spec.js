@@ -9,6 +9,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const sfc = fs.readFileSync(
 	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
@@ -22,7 +23,7 @@ describe('the decide dialog side note', () => {
 		expect(body).toContain('padding: 10px 14px')
 		expect(body).toContain('font-size: 13px')
 		expect(body).toContain('line-height: 1.5')
-		expect(sfc).toContain(
+		expect(fold(sfc)).toContain(
 			'<AccountGroupOutline :size="18" class="assessment-decision__aside-icon" />',
 		)
 	})

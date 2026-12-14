@@ -13,6 +13,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
+import { fold } from './support/foldSource.js'
 
 function source(name) {
 	return fs.readFileSync(
@@ -47,7 +48,7 @@ describe('case dialogs in the words of DqCaseDialogs', () => {
 	it('titles the version move as the menu does and shows the current version in a notice', () => {
 		const move = source('CaseVersionMoveDialog')
 		expect(move).toContain(":name=\"t('dossiq', 'To another version')\"")
-		expect(move).toMatch(/<NcNoteCard v-if="current.version" type="info"/)
+		expect(fold(move)).toMatch(/<NcNoteCard v-if="current.version" type="info"/)
 		expect([
 			dutch('To another version'),
 			dutch('Version to move to'),

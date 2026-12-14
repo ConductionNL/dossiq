@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const SOURCE = fs.readFileSync(
 	path.resolve(__dirname, '../../src/views/settings/tabs/RulesTab.vue'),
@@ -20,11 +21,12 @@ const SOURCE = fs.readFileSync(
 
 describe('the rules card on a board', () => {
 	it('pads its content 12px at the top when it opens on the rule rows', () => {
-		const at = SOURCE.indexOf(
+		const folded = fold(SOURCE)
+		const at = folded.indexOf(
 			'.cn-look-board .cn-detail-page .cn-widget-wrapper__content:has(> .rules-tab > .rules-tab__rows:first-child):not(.cn-look-nextcloud *) {',
 		)
 		expect(at).toBeGreaterThan(-1)
-		expect(SOURCE.slice(at, SOURCE.indexOf('}', at))).toContain(
+		expect(folded.slice(at, folded.indexOf('}', at))).toContain(
 			'padding-top: 12px;',
 		)
 	})

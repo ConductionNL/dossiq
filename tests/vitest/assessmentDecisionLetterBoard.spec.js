@@ -9,6 +9,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const sfc = fs.readFileSync(
 	path.resolve(__dirname, '../../src/dialogs/AssessmentDecisionDialog.vue'),
@@ -33,8 +34,8 @@ describe('the decide dialog letter as DqDecision draws it', () => {
 	})
 
 	it('sets the mark on a 32px success tile and the text on the normal line', () => {
-		expect(sfc).toContain(
-			'<span class="assessment-decision__letter-icon"><FileDocumentCheckOutline :size="18" /></span>',
+		expect(fold(sfc)).toMatch(
+			/<span class="assessment-decision__letter-icon" ?><FileDocumentCheckOutline :size="18" \/><\/span>/,
 		)
 		expect(block('__letter-icon')).toContain('width: 32px')
 		expect(block('__letter-text')).toContain('line-height: normal')

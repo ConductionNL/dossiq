@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -47,7 +48,7 @@ describe('the VTH section header actions', () => {
 	it('opens the checklist editor from the header, and the tab leaves its own button out', () => {
 		expect(admin).toContain('@click="openNewChecklist"')
 		expect(admin).toMatch(/openNewChecklist\(\) \{[\s\S]*?openEditor\(null\)/)
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			'<ChecklistTemplatesTab v-if="storesReady" ref="checklists" :hideAddButton="true" />',
 		)
 		expect(checklists).toContain(
@@ -73,7 +74,7 @@ describe('the VTH section header actions', () => {
 	it("puts Add day in the working days title row and leaves the calendar's own button out", () => {
 		expect(admin).toMatch(/id="section-working-days"\s+:actionsInTitle="true"/)
 		expect(admin).toContain('@click="$refs.workingCalendar.openAdd()"')
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			'<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />',
 		)
 		expect(admin).toMatch(/addButton: false,/)
@@ -83,10 +84,10 @@ describe('the VTH section header actions', () => {
 	it('ends each owned list with a link to the app that manages it, as DqVthSettings does', () => {
 		// "Koppelingen beheren in integriq" and "Leges beheren in shillinq": a
 		// section footer link (nextcloud-vue footerLink), only with the app there.
-		expect(admin).toMatch(
+		expect(fold(admin)).toMatch(
 			/:footerLink="ownerApps\.integriq \? \{ label: t\('dossiq', 'Manage the links in integriq'\), href: integriqAdminUrl \} : null"/,
 		)
-		expect(admin).toMatch(
+		expect(fold(admin)).toMatch(
 			/:footerLink="ownerApps\.shillinq \? \{ label: t\('dossiq', 'Manage fees in shillinq'\), href: feeSchedulesUrl \} : null"/,
 		)
 		expect(nl['Manage the links in integriq']).toBe(

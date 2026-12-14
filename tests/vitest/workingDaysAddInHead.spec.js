@@ -10,6 +10,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -25,7 +26,7 @@ describe('the working days card head', () => {
 		expect(admin).toMatch(
 			/<template #actions>\s*<NcButton[^>]*@click="\$refs\.workingCalendar\.openAdd\(\)">[\s\S]*?'Add day'/,
 		)
-		expect(admin).toContain(
+		expect(fold(admin)).toContain(
 			'<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />',
 		)
 		expect(nl['Add day']).toBe('Dag toevoegen')

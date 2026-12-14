@@ -18,6 +18,7 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DecisionTableAdviceDialog from '../../src/dialogs/DecisionTableAdviceDialog.vue'
 const panels = require('./helpers/casePanels.js')
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/axios', () => ({
 	default: { get: vi.fn(), post: vi.fn() },
@@ -341,7 +342,7 @@ describe('the case page wiring', () => {
 
 	it('registers the dialog under the name the action targets', () => {
 		const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-		expect(registry).toContain(
+		expect(fold(registry)).toContain(
 			"const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')",
 		)
 		expect(registry).toMatch(

@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const source = readFileSync(
 	resolve(
@@ -51,7 +52,7 @@ describe('field rights matrix head look', () => {
 	})
 
 	it("grounds the head as the boards' near-white table head", () => {
-		expect(rule('.case-type-field-rights__table thead th')).toContain(
+		expect(fold(rule('.case-type-field-rights__table thead th'))).toContain(
 			'background: var(--cn-board-table-head-bg',
 		)
 	})

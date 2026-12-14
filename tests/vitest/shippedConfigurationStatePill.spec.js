@@ -11,6 +11,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const view = fs.readFileSync(
@@ -23,7 +24,7 @@ const nl = JSON.parse(
 
 describe('the shipped configuration state', () => {
 	it('is a pill per state', () => {
-		expect(view).toContain(
+		expect(fold(view)).toContain(
 			`<span class="cn-status-badge" :class="'cn-status-badge--' + stateTone(row)">`,
 		)
 		expect(view).toContain(

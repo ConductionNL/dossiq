@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const source = fs.readFileSync(
 	path.resolve(__dirname, '../../src/dialogs/CaseLocationDialog.vue'),
@@ -31,7 +32,7 @@ function ruleFor(selector) {
 	const re = /([^{}]+)\{([^{}]*)\}/g
 	let m
 	while ((m = re.exec(style))) {
-		if (m[1].trim() === selector) {
+		if (fold(m[1]).trim() === selector) {
 			return m[2]
 		}
 	}

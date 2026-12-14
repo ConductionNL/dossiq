@@ -10,6 +10,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -42,7 +43,7 @@ describe('the enforcement strategy card (DqVthSettings)', () => {
 	})
 
 	it('warns when more than one matrix is active (dossiq#6031)', () => {
-		expect(section).toMatch(
+		expect(fold(section)).toMatch(
 			/<NcNoteCard v-if="activeMatrixCount > 1" type="warning" data-testid="enforcement-two-active">/,
 		)
 		expect(admin).toMatch(

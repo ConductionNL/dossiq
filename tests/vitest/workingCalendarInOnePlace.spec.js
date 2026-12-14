@@ -22,6 +22,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const root = path.resolve(__dirname, '../..')
 const admin = fs.readFileSync(
@@ -43,7 +44,7 @@ describe('the working calendar is administered in one place', () => {
 	it('sits on the General tab, not behind a tab an administrator opens later', () => {
 		const general = admin.slice(0, admin.indexOf('<template #tab-'))
 		expect(general).toContain('id="section-working-days"')
-		expect(general).toContain(
+		expect(fold(general)).toContain(
 			'<CnWorkingCalendarWidget ref="workingCalendar" :content="workingCalendarContent" />',
 		)
 	})

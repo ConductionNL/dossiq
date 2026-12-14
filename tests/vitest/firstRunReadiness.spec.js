@@ -16,6 +16,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 
@@ -171,7 +172,7 @@ describe('the screen an administrator reads it on', () => {
 
 	it('draws each item as the board does: title and hint, the badge at the end, in Dutch', () => {
 		expect(tab).toContain("{{ t('dossiq', item.title) }}")
-		expect(tab).toContain("{{ t('dossiq', item.body) }}")
+		expect(fold(tab)).toContain("{{ t('dossiq', item.body) }}")
 		expect(tab.indexOf('first-run-tab__body')).toBeLessThan(
 			tab.indexOf('class="first-run-tab__state"'),
 		)

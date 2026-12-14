@@ -13,6 +13,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const source = fs.readFileSync(
 	path.resolve(__dirname, '../../src/dialogs/GenerateDocumentDialog.vue'),
@@ -39,7 +40,7 @@ describe('the template fills card on board DqGenerateDocument', () => {
 		expect(card).toContain('flex-direction: column;')
 		expect(card).toContain('gap: 8px;')
 		expect(card).toContain('border-radius: var(--border-radius-large);')
-		expect(card).toContain(
+		expect(fold(card)).toContain(
 			'background: color-mix(in srgb, var(--color-background-hover) 60%, var(--color-main-background));',
 		)
 	})
