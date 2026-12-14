@@ -444,3 +444,26 @@ Resolving a translatable value to the reader's language SHALL NOT load the app's
 - **THEN** it SHALL read "Felling permit"
 - **AND** the translator's language code SHALL NOT be asked
 
+
+### Requirement: A duplicate is a new draft case type with the original's parts and none of its links (REQ-ZV-15)
+
+`POST /api/case-definitions/{id}/copy` (admin only) SHALL make a second case type from an existing one, leaving the source untouched. The copy SHALL be a draft with a new id and identifier, version 1 with no previous or next version, and SHALL carry its own copies of the source's status types, result types, role types, property definitions, document types and decision types, each pointing at the copy. It SHALL NOT carry the source's publication setting and text, its workflow definition or workflow templates, its related and sub case types, or the package that shipped it. A child that fails to copy SHALL NOT stop the others. A source that does not resolve SHALL be answered with 404 and nothing created. Duplicating differs from a new version (REQ-ZV-02): a version keeps the identifier and the workflow, a duplicate starts its own chain.
+
+**Feature tier**: V1
+
+#### Scenario: A duplicate carries the parts and starts its own chain
+
+- **GIVEN** a published case type at version 3 with three status types, two property definitions, a workflow definition and a related case type
+- **WHEN** an administrator duplicates it
+- **THEN** a new case type SHALL exist as a draft at version 1 with a new identifier
+- **AND** it SHALL have its own three status types and two property definitions
+- **AND** its workflow definition, related case types and sub case types SHALL be empty
+- **AND** the source case type and its children SHALL be unchanged
+- @unit tests/Unit/Service/CaseTypeCopyServiceTest.php
+
+#### Scenario: Duplicating a case type that does not exist
+
+- **GIVEN** no case type with the id `does-not-exist`
+- **WHEN** an administrator duplicates `does-not-exist`
+- **THEN** the answer SHALL be 404 and no object SHALL be created
+- @unit tests/Unit/Service/CaseTypeCopyServiceTest.php

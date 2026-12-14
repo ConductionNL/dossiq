@@ -154,6 +154,30 @@ class RemedyLodgingTest extends TestCase {
 	}//end testNoDecisionAnswers409AndCreatesNothing()
 
 	/**
+	 * A decision recorded but not made known (no decisionSentOn) answers 409 and creates nothing (dossiq #5387).
+	 *
+	 * The menu entry shows on the same rule, so it is never a form the server can only refuse.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsentDecisionAnswers409AndCreatesNothing(): void {
+		$lodging = $this->lodging();
+		$this->objects->case = ['id' => 'woo-1', 'title' => 'Verlichting fietspad Lindelaan', 'decisionSentOn' => ''];
+		$this->links->expects($this->never())->method('link');
+
+		try {
+			$lodging->lodge('woo-1', ['receivedChannel' => 'brief', 'grounds' => 'x']);
+			$this->fail('a case whose decision was not made known was lodged against');
+		} catch (RefusedException $e) {
+			$this->assertSame(409, $e->getStatus());
+			$this->assertSame('remedy-no-decision', $e->getRule());
+			$this->assertStringContainsString('not been made known', $e->getSentence());
+		}
+
+		$this->assertSame([], $this->objects->saved);
+	}//end testAnUnsentDecisionAnswers409AndCreatesNothing()
+
+	/**
 	 * A case type that names no remedy case type answers 409 and creates nothing.
 	 *
 	 * @return void

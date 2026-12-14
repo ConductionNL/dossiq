@@ -101,16 +101,12 @@ The system SHALL automatically capture GPS coordinates (latitude, longitude, acc
 
 #### Scenario: GPS coordinates captured with checklist answer
 
-@e2e exclude Geolocation API requires a device sensor / fake-geo permission grant; not headless-deterministic. GPS classification logic is unit-tested (classifyGps).
-
 - **GIVEN** an inspector is at case address (52.1601°N, 5.3878°E, estimated ±8 meters accuracy)
 - **WHEN** they answer a checklist question offline
 - **THEN** the system SHALL automatically append GPS coordinates (lat, lon, accuracy, timestamp) to the ChecklistResult record without user interaction
 - **AND** the GPS metadata SHALL be stored in a `gpsAtAnswer` field
 
 #### Scenario: GPS accuracy warning when poor signal
-
-@e2e exclude Requires a controllable Geolocation sensor reading; not headless-deterministic. Poor-accuracy (>50m) warning copy is unit-tested (classifyGps).
 
 - **GIVEN** GPS signal provides coordinates with accuracy worse than 50 meters (e.g., ±200 meters in a shielded basement)
 - **WHEN** an inspector attempts to answer a checklist question or take a photo
@@ -119,8 +115,6 @@ The system SHALL automatically capture GPS coordinates (latitude, longitude, acc
 - **AND** enable an optional manual address/location correction field
 
 #### Scenario: GPS fallback to case address when signal is lost
-
-@e2e exclude Sensor-failure fallback requires simulating Geolocation API denial; not headless-deterministic. Sensorless fallback is unit-tested (classifyGps) + server-side (EvidenceMetadataService).
 
 - **GIVEN** GPS fails entirely (e.g., indoor in metal-framed building with no Geolocation API signal)
 - **WHEN** an inspector captures evidence

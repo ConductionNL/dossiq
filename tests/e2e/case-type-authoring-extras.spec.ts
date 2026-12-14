@@ -37,6 +37,7 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openCaseTab } from './helpers/case-panels.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -115,9 +116,32 @@ async function seedStatus(
 async function openCaseType(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/settings/case-types/${id}`)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
+	await showBlueprint(page)
+}
+
+/**
+ * Bring the blueprint panel on screen, on either structure profile.
+ *
+ * The `full` profile lays the blueprint out as a cell of the page. The
+ * `simple` profile, the default on a fresh instance
+ * (src/utils/structureProfile.js), draws the page as a tab strip and puts the
+ * blueprint on the Statuses tab (`case-type-panels` in
+ * src/menu-layout.simple.json). Tab panels are lazy, so on that profile the
+ * blueprint is not in the DOM at all until the tab is opened: waiting for it
+ * on the Overview times out as if the widget were gone.
+ *
+ * @param page The Playwright page, on a case type.
+ */
+async function showBlueprint(page: Page): Promise<void> {
+	const blueprint = page.getByTestId('case-type-blueprint')
+	const strip = page.locator('.cn-tabs-widget')
+	await expect(blueprint.or(strip.getByRole('tab').first())).toBeVisible({
 		timeout: 30_000,
 	})
+	if (!(await blueprint.isVisible())) {
+		await openCaseTab(page, /^(Statuses|Statussen)\b/)
+	}
+	await expect(blueprint).toBeVisible({ timeout: 30_000 })
 	await unfoldBlueprint(page)
 }
 
@@ -456,10 +480,15 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		// authored hue NAME onto the variants CnStatusBadge accepts: orange is
 		// `warning`. The exact `var(--nl-color-orange)` token and the six
 		// `-light` tints, which fold onto their full hue, are what is lost.
+		// The case page now draws status as a header PILL
+		// (`cn-detail-page-pill-status`, the CnStatusBadge itself) where it
+		// used to be a chip under the title; accept either.
 		await expect(
 			page
 				.getByTestId('cn-detail-header-chip-status')
-				.locator('.cn-status-badge'),
+				.locator('.cn-status-badge')
+				.or(page.getByTestId('cn-detail-page-pill-status'))
+				.first(),
 		).toHaveClass(/cn-status-badge--warning/, { timeout: 30_000 })
 	})
 
@@ -726,6 +755,12 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		page,
 	}) => {
 		await openCaseType(page, parent.caseType)
+		// The simple profile keeps the editable personal data card on its own
+		// Privacy tab; the Overview's summary leaves the processing activity
+		// out. The full profile has no strip and the block is on the page.
+		if ((await page.locator('.cn-tabs-widget').count()) > 0) {
+			await openCaseTab(page, /^Privacy\b/)
+		}
 
 		// The block is a `data` widget, so it renders the schema's own fields
 		// and their values; the values are what this asserts, because a widget
@@ -762,7 +797,16 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		await openCaseType(page, parent.caseType)
 
 		const download = page.waitForEvent('download', { timeout: 30_000 })
-		await clickHeaderAction(page, 'cn-action-case-type-export')
+		// The simple profile lists Export as a quick action
+		// (`quickActions` in src/menu-layout.simple.json): an always visible
+		// "Download" button in the header, and then it is not in the More
+		// menu. The full profile keeps it in the menu.
+		const quick = page.getByTestId('cn-detail-page-quick-case-type-export')
+		if ((await quick.count()) > 0) {
+			await quick.click()
+		} else {
+			await clickHeaderAction(page, 'cn-action-case-type-export')
+		}
 
 		const file = await download
 		// The endpoint names the file after the case type; asserting only that
@@ -803,9 +847,7 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		)
 		await expect(page).toHaveURL(/settings\/case-types\/[^/]+$/)
 
-		await expect(page.getByTestId('case-type-blueprint')).toBeVisible({
-			timeout: 30_000,
-		})
+		await showBlueprint(page)
 		await expect(
 			page
 				.getByTestId('case-type-statuses')
@@ -886,6 +928,12 @@ test.describe('Colour, versions, folders and the AVG fields', () => {
 		// The page's cards mount as they near the viewport, and Versions sits
 		// below the fold: scroll down in steps until the note is on the page.
 		const note = `${RUN_PREFIX} Eerste versie`
+		// The simple profile puts the Versions list (case-type-versions, whose
+		// description column carries the note) on its own Versions tab; the
+		// side card of that name shows version numbers and dates only.
+		if ((await page.locator('.cn-tabs-widget').count()) > 0) {
+			await openCaseTab(page, /^(Versions|Versies)\b/)
+		}
 		for (let i = 0; i < 15; i++) {
 			if ((await page.locator('.cn-detail-page').innerText()).includes(note)) {
 				break
