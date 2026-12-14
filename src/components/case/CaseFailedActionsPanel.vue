@@ -80,6 +80,7 @@
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import logger from '../../logger.js'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import {
@@ -229,11 +230,7 @@ export default {
 				this.runs = runs
 				this.duty = duty
 			} catch (error) {
-				// eslint-disable-next-line no-console
-				console.error(
-					'dossiq: could not read the failed actions of the case',
-					error,
-				)
+				logger.error('dossiq: could not read the failed actions of the case', { error })
 				this.failed = true
 			} finally {
 				this.loading = false
