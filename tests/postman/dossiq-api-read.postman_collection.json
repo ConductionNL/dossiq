@@ -28923,6 +28923,196 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "GET /api/dso/cases/{caseId}/request (admin, unknown case)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/dso/cases/{{missing_id}}/request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"dso",
+								"cases",
+								"{{missing_id}}",
+								"request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/dso/cases/{caseId}/request for a case that does not exist answers 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('the 404 says the case was not found, and carries no request summary', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.equal('Case not found');",
+									"    pm.expect(b).to.not.have.property('reference');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/dso/cases/{caseId}/request (non-admin, unknown case)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/dso/cases/{{missing_id}}/request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"dso",
+								"cases",
+								"{{missing_id}}",
+								"request"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/dso/cases/{caseId}/request as a non-admin for a case that does not exist answers 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test('a non-admin learns nothing but that the case is not there', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.equal('Case not found');",
+									"    pm.expect(b).to.not.have.property('reference');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/dso/cases/{caseId}/request (anonymous refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/dso/cases/{{missing_id}}/request",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"dso",
+								"cases",
+								"{{missing_id}}",
+								"request"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/dso/cases/{caseId}/request refuses an anonymous caller', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"reference\"');",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -41012,6 +41202,133 @@
 									"    const t = pm.response.text();",
 									"    pm.expect(t).to.not.include('id,created');",
 									"    pm.expect(t).to.not.include('# TYPE');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "milestoneBoard",
+			"item": [
+				{
+					"name": "GET /api/milestones/board (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/milestones/board",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"milestones",
+								"board"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/milestones/board as a non-admin answers 200: the board is not admin-only', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test('the board carries its figures', function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.cases).to.be.a('number');",
+									"    pm.expect(b.onSchedule).to.be.a('number');",
+									"    pm.expect(b.late).to.be.a('number');",
+									"    pm.expect(b).to.have.property('onTimePercent');",
+									"    pm.expect(b.milestones).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/milestones/board (anonymous refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/milestones/board",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"milestones",
+								"board"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('GET /api/milestones/board refuses an anonymous caller', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal leaks no figures', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"milestones\"');",
 									"});"
 								]
 							}
