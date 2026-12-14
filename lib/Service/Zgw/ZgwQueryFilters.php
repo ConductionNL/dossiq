@@ -34,6 +34,15 @@ namespace OCA\Dossiq\Service\Zgw;
 class ZgwQueryFilters {
 
 	/**
+	 * Path parameters of nested routes, and the query parameter each one scopes the list by.
+	 *
+	 * `/zaken/{zaakUuid}/zaakeigenschappen` lists the zaakeigenschappen of that zaak only, as `?zaak=` would.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PATH_SCOPES = ['zaakUuid' => 'zaak'];
+
+	/**
 	 * Translate ZGW query parameters to OpenRegister filter parameters.
 	 *
 	 * @param array $params The request query parameters
@@ -68,8 +77,33 @@ class ZgwQueryFilters {
 			}
 		}//end foreach
 
-		return $filters;
+		return $this->scopedByPath(params: $params, queryMapping: $queryMapping, filters: $filters);
 	}//end fromQuery()
+
+	/**
+	 * The filters with a nested route's parent added, over any query parameter that names another parent.
+	 *
+	 * @param array $params       The request parameters, path parameters included
+	 * @param array $queryMapping The mapping's query parameter mapping
+	 * @param array $filters      The filters translated from the query
+	 *
+	 * @return array The filters, scoped to the parent the path names
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 */
+	private function scopedByPath(array $params, array $queryMapping, array $filters): array {
+		foreach (self::PATH_SCOPES as $pathKey => $queryKey) {
+			$parent = $params[$pathKey] ?? null;
+			if (is_string($parent) === false || $parent === '' || isset($queryMapping[$queryKey]) === false) {
+				continue;
+			}
+
+			$mapped = $queryMapping[$queryKey];
+			$filters[$this->filterKeyOf(mapped: $mapped, key: $queryKey)] = $this->filterValueOf(mapped: $mapped, value: $parent);
+		}
+
+		return $filters;
+	}//end scopedByPath()
 
 	/**
 	 * The OpenRegister filter key a mapped ZGW query parameter translates to.

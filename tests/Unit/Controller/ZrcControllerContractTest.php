@@ -259,7 +259,7 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenShowDelegatesWithTheSubResourceUuid(): void {
 		$this->acceptJwt();
-		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1']);
+		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1', 'zaak' => 'https://example.test/zaken/zaak-1']);
 
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('show')

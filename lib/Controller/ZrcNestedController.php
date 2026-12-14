@@ -8,7 +8,9 @@
  * delete, search and audit trail routes of every Zaken resource
  * (method-decomposition slice 8zr4). The
  * zaakeigenschappen routes still run ZrcController's own path, so their
- * checks, mapping and answers are the zaak resource's.
+ * checks, mapping and answers are the zaak resource's; the zaak in the URL
+ * scopes them: the list holds that zaak's zaakeigenschappen only, and a
+ * zaakeigenschap of another zaak is not found under it.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -35,6 +37,7 @@ use OCA\Dossiq\Controller\Support\ZrcCaseDecisions;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -87,12 +90,13 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakeigenschappenIndex(string $zaakUuid): JSONResponse {
+		// The list reads the zaakUuid path parameter as its `zaak` filter (ZgwQueryFilters::PATH_SCOPES).
+		unset($zaakUuid);
+
 		return $this->zaken->index(resource: self::ZAAKEIGENSCHAPPEN);
 	}//end zaakeigenschappenIndex()
 
@@ -107,12 +111,22 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenCreate(string $zaakUuid): JSONResponse {
+		$body = $this->zgwService->requestParts()->body(request: $this->request);
+		$zaak = $body['zaak'] ?? '';
+		if (is_string($zaak) === true && $zaak !== '' && $this->uuidOf(url: $zaak) !== $zaakUuid) {
+			return new JSONResponse(
+				data: [
+					'detail'        => 'The zaak of a zaakeigenschap must be the zaak in the URL.',
+					'invalidParams' => [['name' => 'zaak', 'code' => 'invalid', 'reason' => 'The zaak does not match the zaak in the URL.']],
+				],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
 		return $this->zaken->create(resource: self::ZAAKEIGENSCHAPPEN);
 	}//end zaakeigenschappenCreate()
 
@@ -128,13 +142,13 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakeigenschappenShow(string $zaakUuid, string $uuid): JSONResponse {
-		return $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+
+		return $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown) ?? $shown;
 	}//end zaakeigenschappenShow()
 
 	/**
@@ -149,12 +163,16 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenUpdate(string $zaakUuid, string $uuid): JSONResponse {
+		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		return $this->zaken->update(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
 	}//end zaakeigenschappenUpdate()
 
@@ -170,12 +188,16 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenPatch(string $zaakUuid, string $uuid): JSONResponse {
+		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		return $this->zaken->patch(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
 	}//end zaakeigenschappenPatch()
 
@@ -191,12 +213,16 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenDestroy(string $zaakUuid, string $uuid): JSONResponse {
+		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		return $this->zaken->destroy(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
 	}//end zaakeigenschappenDestroy()
 
@@ -229,4 +255,47 @@ class ZrcNestedController extends ZgwController {
 
 		return $decisions->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
+
+	/**
+	 * Why a zaakeigenschap may not be reached under this zaak, or null.
+	 *
+	 * Only a zaakeigenschap that was read and belongs to another zaak is refused, as not found here.
+	 * A failed read refuses nothing: the route's own path then answers with its checks (scope 403
+	 * before anything else, 401, 404), so a caller without the scope learns nothing from this check.
+	 *
+	 * @param string       $zaakUuid The zaak UUID in the URL
+	 * @param JSONResponse $shown    The zaakeigenschap as the Zaken controller reads it
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function outsideCase(string $zaakUuid, JSONResponse $shown): ?JSONResponse {
+		if ($shown->getStatus() !== Http::STATUS_OK) {
+			return null;
+		}
+
+		$data = $shown->getData();
+		$zaak = '';
+		if (is_array($data) === true && is_string($data['zaak'] ?? null) === true) {
+			$zaak = $data['zaak'];
+		}
+
+		if ($this->uuidOf(url: $zaak) === $zaakUuid) {
+			return null;
+		}
+
+		return $this->zgwService->errorAnswers()->notFound();
+	}//end outsideCase()
+
+	/**
+	 * The last path segment of a URL: the UUID a ZGW resource URL ends in.
+	 *
+	 * @param string $url The resource URL (or a bare UUID)
+	 *
+	 * @return string
+	 */
+	private function uuidOf(string $url): string {
+		$parts = explode('/', rtrim($url, '/'));
+
+		return (string) end($parts);
+	}//end uuidOf()
 }//end class
