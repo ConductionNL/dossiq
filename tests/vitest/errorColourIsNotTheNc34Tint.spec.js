@@ -5,9 +5,9 @@
  * `--color-error` fallback for older Nextcloud. A bare `--color-error` stays
  * allowed only as a pale fill under `--color-error-text` ink.
  */
-import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
+import { describe, expect, it } from 'vitest'
 
 const SRC = path.resolve(__dirname, '../../src')
 

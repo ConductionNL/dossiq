@@ -13,7 +13,7 @@
  * @e2e task-management::a-reminder-is-closed-like-a-task
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import {
