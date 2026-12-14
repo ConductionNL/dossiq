@@ -80,4 +80,16 @@ test.describe('the Dashboard layout for a reader', () => {
 		})
 		expect(locked === null || locked === true, 'the reader\'s grid is not draggable').toBe(true)
 	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-a-reader-is-offered-no-add-widget-dialog
+	test('shows no Add widget button and no in-page Edit button', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 1000 })
+		await page.goto(`/apps/${REGISTER}/dashboard`, PAGE_LOAD)
+		await dismissSupportDialog(page)
+		await expect(page.locator('.grid-stack-item').first()).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByRole('button', { name: /^(New case|Nieuwe zaak)/ }).first()).toBeVisible({ timeout: 30_000 })
+
+		await expect(page.getByRole('button', { name: /^(Add widget|Widget toevoegen)/i })).toHaveCount(0)
+		await expect(page.getByRole('button', { name: /^(Edit|Bewerken)$/i })).toHaveCount(0)
+	})
 })
