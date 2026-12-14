@@ -153,6 +153,7 @@ test.describe('a case holds several dated incidents', () => {
 		}
 	})
 
+	// @e2e case-management::one-report-moves-to-an-inspector
 	test('an incident is handed over without moving the case', async () => {
 		const incidentId = await recordIncident(
 			'Overdracht',

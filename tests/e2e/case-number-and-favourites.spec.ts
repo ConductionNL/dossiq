@@ -192,6 +192,7 @@ test.describe('The case number and the follows that replaced the star', () => {
 	/**
 	 * @e2e REQ-CM-25 a number you supply is kept and pushes the counter on
 	 */
+	// @e2e case-management::a-number-you-supply-is-kept-and-pushes-the-counter-on
 	test('a supplied number is kept, and the next case is not numbered below it', async () => {
 		const year = new Date().getFullYear()
 		const supplied = `${year}-9120`

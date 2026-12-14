@@ -187,6 +187,7 @@ test.describe('REQ-CM-06 / REQ-CM-18: sub-cases on the case page', () => {
 	})
 
 	// @e2e case-management::cm-18a-create-a-sub-case
+	// @e2e case-management::cm-01h-create-sub-case-with-parentcase-context
 	test('Create sub-case stores a case under the parent with its own type, status and deadline', async ({ page }) => {
 		const parentBefore = await showObject(api, 'case', ids.fresh)
 
@@ -210,6 +211,12 @@ test.describe('REQ-CM-06 / REQ-CM-18: sub-cases on the case page', () => {
 		}).toPass({ timeout: 30_000 })
 		trackCreatedObject('case', String(created.id))
 		expect(String(created.parentCase)).toBe(ids.fresh)
+
+		// ... numbered like any new case (CM-01h: the creation rules apply
+		// normally): its own identifier, not the parent's, and a start date.
+		expect(String(created.identifier ?? ''), 'the sub-case is numbered').not.toBe('')
+		expect(String(created.identifier)).not.toBe(String(parentBefore.identifier ?? ''))
+		expect(String(created.startDate ?? ''), 'the sub-case has a start date').not.toBe('')
 
 		// ... with its own lifecycle: its type's first status and its type's
 		// 28-day term, neither of which is the parent's.

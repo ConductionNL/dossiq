@@ -161,6 +161,7 @@ test.describe('handing a case over', () => {
 	/**
 	 * @spec openspec/specs/case-management/spec.md#requirement-the-receiving-team-can-refuse-a-handover-back-req-hand-02
 	 */
+	// @e2e case-management::the-wrong-team-sends-it-back
 	test('the receiving team sends it back, and the refusal is on the custody trail', async () => {
 		const handed = await (await hand(cases.refused, RECEIVING_TEAM)).json()
 		const transferId = objectId(handed)
@@ -177,6 +178,9 @@ test.describe('handing a case over', () => {
 		const settled = await response.json()
 		expect(settled.status).toBe('rejected')
 		expect(settled.rejectionReason).toBe('Dit is wel onze zaak')
+		// The record names who refused it, and nobody as having accepted it.
+		expect(settled.rejectedBy).toBe('admin')
+		expect(settled.acceptedBy ?? '').toBe('')
 		expect(settled.custodyAuditTrail.map((entry: any) => entry.event)).toEqual([
 			'initiated',
 			'rejected',
