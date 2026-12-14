@@ -37,6 +37,7 @@ use OCA\Dossiq\Controller\Support\RegisterInstall;
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstRunReadinessInterface;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
@@ -112,6 +113,7 @@ class SetupController extends Controller {
 	 * @param FirstRunReadinessInterface $readiness The minimum an instance needs, read live.
 	 * @param ActiveOrganisationProfileInterface $organisationProfile The active organisation's name and logo (Organisation step).
 	 * @param CaseTypePackageChoiceInterface $caseTypes The on-request case type packages (Case types step).
+	 * @param ExampleSetLoaderInterface|null $exampleSets The OpenRegister example sets this app ships (none when null).
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
@@ -123,9 +125,10 @@ class SetupController extends Controller {
 		private readonly FirstRunReadinessInterface $readiness,
 		private readonly ActiveOrganisationProfileInterface $organisationProfile,
 		private readonly CaseTypePackageChoiceInterface $caseTypes,
+		?ExampleSetLoaderInterface $exampleSets=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->datasets = new DatasetLoad(appConfig: $appConfig, demoDataService: $demoDataService, caseTypes: $caseTypes);
+		$this->datasets = new DatasetLoad(appConfig: $appConfig, demoDataService: $demoDataService, caseTypes: $caseTypes, exampleSets: $exampleSets);
 	}//end __construct()
 
 	/**
@@ -163,7 +166,7 @@ class SetupController extends Controller {
 			// The choice step reads its options from here: it declares
 			// `optionsSource: datasets` and no options of its own, so a dataset
 			// missing from this list is a dataset nobody can pick.
-			'datasets' => $this->demoDataService->listChoices(),
+			'datasets' => $this->datasets->choices(),
 			'caseTypePackages' => $this->caseTypes->options(),
 			'steps' => $this->stepsDone(wizardDoneBefore: $wizardDoneBefore),
 		];
@@ -476,7 +479,7 @@ class SetupController extends Controller {
 			$named = (string)$submitted;
 		}
 
-		$known = array_column($this->demoDataService->listChoices(), 'id');
+		$known = array_column($this->datasets->choices(), 'id');
 		if (is_scalar($submitted) === false || in_array($named, $known, true) === false) {
 			return new DataResponse(
 				['success' => false, 'message' => 'No dataset is called "' . $named . '".']
