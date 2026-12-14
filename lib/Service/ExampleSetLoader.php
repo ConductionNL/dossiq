@@ -179,8 +179,6 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 * @param string $set The set id.
 	 *
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
-	 *
-	 * @psalm-suppress UndefinedClass OpenRegister's install input is provided at runtime when OpenRegister is installed.
 	 */
 	private function install(string $set): array {
 		$plan      = $this->container->get(self::CATALOGUE)->gather($set);
