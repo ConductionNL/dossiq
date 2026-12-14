@@ -109,10 +109,15 @@ CaseType
 | `name` | string | `schema:name` | `omschrijving` | Yes |
 | `category` | string | -- | `informatieobjectcategorie` | Yes |
 | `caseType` | reference | Parent case type | `zaaktype` | Yes |
-| `direction` | enum: incoming, internal, outgoing | -- | `richting` | Yes |
-| `order` | integer | -- | `volgnummer` | Yes |
 | `confidentiality` | enum | -- | `vertrouwelijkheidaanduiding` | No |
-| `requiredAtStatus` | reference | Status requiring this document | `statustype` | No |
+| `isRequired` | boolean | Whether a case needs a document of this type | -- | No |
+| `allowedMimeTypes` | string[] | -- | -- | No |
+| `description` | string | -- | `omschrijvingGeneriek` | No |
+| `validFrom` / `validUntil` | date | -- | `beginGeldigheid` / `eindeGeldigheid` | No |
+| `requiredAtStatus` | reference | Status requiring this document (CT-10c; not in the documentType schema yet) | `statustype` | No |
+
+Only `name` is required by the documentType schema (`lib/Settings/dossiq_register.json`). The schema carries no
+`direction` (`richting`) or `order` (`volgnummer`): a ZGW export leaves them to the catalogue it maps into.
 
 ### Decision Type Entity (V1)
 
@@ -605,19 +610,20 @@ The system SHALL support defining required document types for each case type. Se
 
 - GIVEN a case type "Omgevingsvergunning" in edit mode
 - WHEN the admin adds document types:
-  - "Bouwtekening" (category: "Tekening", direction: incoming, order: 1, requiredAtStatus: "In behandeling")
-  - "Constructieberekening" (category: "Tekening", direction: incoming, order: 2, requiredAtStatus: "In behandeling")
-  - "Situatietekening" (category: "Tekening", direction: incoming, order: 3, requiredAtStatus: "In behandeling")
-  - "Welstandsadvies" (category: "Advies", direction: internal, order: 4, requiredAtStatus: "Besluitvorming")
-  - "Vergunningsbesluit" (category: "Besluit", direction: outgoing, order: 5, requiredAtStatus: "Afgehandeld")
+  - "Bouwtekening" (category: "Tekening", required)
+  - "Constructieberekening" (category: "Tekening", required)
+  - "Situatietekening" (category: "Tekening")
+  - "Welstandsadvies" (category: "Advies")
+  - "Vergunningsbesluit" (category: "Besluit", required)
 - THEN each document type MUST be created as an OpenRegister object linked to the case type
-- AND the admin list MUST display: name, direction, required at status
+- AND the admin list MUST display: name, category, and whether it is required
 
-#### Scenario CT-10b: Direction options
+#### Scenario CT-10b: Required document type
 
 - GIVEN the document type creation form
-- WHEN the admin selects the `direction` dropdown
-- THEN the options MUST include: incoming, internal, outgoing
+- WHEN the admin switches "Required" on and saves
+- THEN the document type MUST be stored with `isRequired = true`
+- AND the admin list MUST show it as required
 
 #### Scenario CT-10c: Document type required at status blocks status change
 
@@ -765,9 +771,11 @@ The system MUST enforce validation rules when creating or modifying case types.
 #### Scenario CT-14e: Required fields for case type
 
 - GIVEN a case type creation form
-- WHEN the admin leaves any of these fields empty: purpose, trigger, subject, origin, confidentiality, responsibleUnit
-- THEN the system MUST reject the submission
-- AND display validation errors for each missing required field
+- WHEN the admin leaves the title empty
+- THEN the system MUST reject the submission and name the missing title
+- AND a draft MAY be saved with purpose, trigger, subject, origin, confidentiality and responsibleUnit still empty:
+  the caseType schema requires only `title`, and those fields are checked when the case type is published
+  (case-type-publish-validation, "A case type MUST NOT be published while ... is empty")
 
 #### Scenario CT-14f: ValidUntil must be after validFrom
 
