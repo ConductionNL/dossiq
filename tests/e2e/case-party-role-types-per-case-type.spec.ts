@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The Add party form offers the roles the case's own type defines
- * (CM-08b, case-management spec).
+ * (CM-08b, case-management spec; CT-08c, case-types spec).
  *
  * Two case types are seeded, each with role types of its own. A handler adds
  * a party on a case of the first type: the Role picker must list that type's
@@ -73,6 +73,7 @@ test.describe('The Add party form offers the case type\'s roles', () => {
 	})
 
 	// @e2e case-management::cm-08b-add-participant-with-role-type-restriction-v1
+	// @e2e case-types::ct-08c-role-types-restrict-case-role-assignment
 	test('the role picker lists this type\'s roles and not another type\'s', async ({ page }) => {
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
