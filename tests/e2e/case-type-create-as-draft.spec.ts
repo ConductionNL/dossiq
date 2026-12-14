@@ -5,7 +5,8 @@
  * A functional administrator creates a case type through the New case type
  * form on the Case types page (case-types CT-01a, CT-02a): the form saves it
  * as a draft, the register holds it with a generated identifier, and the list
- * marks it as a draft.
+ * marks it as a draft. Without a title the form refuses to create and says
+ * so (CT-14e).
  *
  * The identifier is left EMPTY on purpose: CT-01a says it MUST be generated.
  * Until CaseTypeIdentifierListener a type created here had none at all, which
@@ -136,5 +137,37 @@ test.describe('Creating a case type', () => {
 
 		await chip(/^(Published|Gepubliceerd)\s*\d+/).click()
 		await expect(row).toHaveCount(0, { timeout: 30_000 })
+	})
+
+	// @e2e case-types::ct-14e-required-fields-for-case-type
+	test('without a title the form refuses to create and names the title; filling the title in lets it create', async ({ page }) => {
+		const dialog = await openNewCaseType(page)
+		const field = (key: string) => dialog.locator(`[data-cn-field="${key}"]`)
+		const create = page.getByRole('button', { name: /^\s*(Create as draft|Als concept aanmaken)\s*$/ })
+		const missing = dialog.getByText(/^(Fill in|Vul in):/)
+
+		// Everything the form asks for, except the title.
+		await field('purpose').locator('textarea').fill('Beoordelen bouwplannen')
+		await field('processingDeadline').locator('input[type="number"]').fill('56')
+		await field('responsibleUnit').locator('.vs__dropdown-toggle').click()
+		await page.getByRole('option').first().click()
+
+		// Refused, and the one thing named is the title.
+		await expect(create).toBeDisabled()
+		await expect(missing).toHaveText(/^(Fill in|Vul in):\s*(Title|Titel)\s*$/)
+
+		// With the title typed the refusal goes and Create stores the draft,
+		// trigger, subject, origin and confidentiality still empty.
+		const title = `${TITLE} zonder onderwerp`
+		await field('title').locator('input').fill(title)
+		await expect(missing).toHaveCount(0)
+		await expect(create).toBeEnabled()
+		await create.click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+		await expect.poll(async () => (await storedWithTitle(title)).length, { timeout: 30_000 }).toBe(1)
+		const [stored] = await storedWithTitle(title)
+		trackCreatedObject('caseType', objectId(stored))
+		expect(stored.isDraft).toBe(true)
+		expect(String(stored.subject ?? '')).toBe('')
 	})
 })
