@@ -86,6 +86,8 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * comparison is the assertion: the same creation with `balie` in place of
 	 * `website` must produce no acknowledgement at all.
 	 */
+	// @e2e burger-notifications::an-aanvraag-arrives-through-the-portal
+	// @e2e burger-notifications::an-aanvraag-arrives-by-mail
 	test('an electronic aanvraag is confirmed and a balie case is not', async ({
 		playwright,
 		baseURL,
@@ -141,6 +143,7 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * proved is that a real case write lands a real record, not that the
 	 * background runner is scheduled.
 	 */
+	// @e2e burger-notifications::a-handler-can-see-that-receipt-was-confirmed
 	test('a confirmed case carries the record a handler can read', async ({
 		playwright,
 		baseURL,
@@ -205,6 +208,7 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 	 * in the instance; what the browser proves is the gesture that clears it,
 	 * and that clearing it names who said so.
 	 */
+	// @e2e burger-notifications::an-acknowledgement-that-never-went-out-is-findable
 	test('an unmet duty is findable and a handler can record it met', async ({
 		playwright,
 		baseURL,
