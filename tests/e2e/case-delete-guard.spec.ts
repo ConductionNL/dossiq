@@ -33,6 +33,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { provisioningContext } from './helpers/auth.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -46,7 +47,6 @@ import {
 	showObject,
 	tryDeleteObject,
 } from './helpers/fixtures.ts'
-import { provisioningContext } from './helpers/auth.ts'
 
 /** The status both doors answer a case delete with. */
 const REFUSED = 403
