@@ -75,7 +75,10 @@ interface WorkQueueServiceInterface {
 	 *
 	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
 	 *
-	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}}
+	 * @return array{
+	 *     handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>,
+	 *     unassigned: array{openCaseCount: int, overdueCount: int}
+	 * }
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
 	 */
