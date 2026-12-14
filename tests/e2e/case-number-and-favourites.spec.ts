@@ -304,7 +304,6 @@ test.describe('The case number and the follows that replaced the star', () => {
 	/**
 	 * @e2e REQ-CM-40 following leaves the case untouched
 	 */
-	// @e2e case-management::following-leaves-the-case-untouched
 	test('following cuts no version and writes no audit entry', async () => {
 		const before = await showObject(api, 'case', cases.unstarred)
 		const versionBefore = before['@self']?.version
