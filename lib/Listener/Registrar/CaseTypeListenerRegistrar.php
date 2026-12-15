@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalFactsListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
@@ -41,7 +40,6 @@ use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\EventDispatcher\IEventDispatcher;
 
 /**
  * Registers the case type inheritance listeners.
@@ -129,38 +127,6 @@ class CaseTypeListenerRegistrar {
 		}
 	}//end register()
 
-	/**
-	 * Subscribe the ordered case deadline chain (from boot()).
-	 *
-	 * The inherited deadline (-100), the anchored deadline (-105), the term's
-	 * deadline (-110), the planned end (-115), the term note (-120) and the
-	 * handler's public name (-130) each sit alone at their priority on their
-	 * event and each guards on the case schema first. They subscribe through
-	 * case-schema-narrowed slots at those same priorities, so a write of any
-	 * other object neither builds nor calls them, and their order against every
-	 * other listener is what it was ({@see PrioritisedSubscription}).
-	 *
-	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
-	 * @param PrioritisedSubscription $via        The prioritised case subscription.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/case-types/spec.md
-	 * @spec openspec/specs/termijn-binding/spec.md
-	 */
-	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$via->add(
-				dispatcher: $dispatcher,
-				event: $event,
-				listener: CaseInheritedDeadlineListener::class,
-				priority: self::INHERITED_DEADLINE_PRIORITY
-			);
-		}
-
-		(new CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
-		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
-	}//end subscribe()
 
 	/**
 	 * Register the listeners that guard and complete a case type or case save before it is written.

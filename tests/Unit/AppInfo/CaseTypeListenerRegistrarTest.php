@@ -34,6 +34,7 @@ use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\HandlerPublicNameListener;
 use OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -105,10 +106,13 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeadlineChainSubscribesAtItsPriorities(): void {
-		(new CaseTypeListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
+		$dispatcher = $this->recordingDispatcher();
+		$via        = new PrioritisedSubscription();
+		(new CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
+		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
 
 		self::assertSame(
-			[
+			expected: [
 				[ObjectCreatingEvent::class, CaseInheritedDeadlineListener::class, -100],
 				[ObjectUpdatingEvent::class, CaseInheritedDeadlineListener::class, -100],
 				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105],
@@ -120,7 +124,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY],
 				[ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY],
 			],
-			$this->listeners
+			actual: $this->listeners
 		);
 	}//end testTheDeadlineChainSubscribesAtItsPriorities()
 
@@ -140,7 +144,7 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 			CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY,
 		];
 
-		self::assertSame($priorities, array_values(array_unique($priorities)));
+		self::assertSame(expected: $priorities, actual: array_values(array_unique($priorities)));
 	}//end testEveryChainPriorityIsHeldByOneListener()
 
 	public function testTheDeadlineListenersRunInOrderAfterTheGuards(): void {

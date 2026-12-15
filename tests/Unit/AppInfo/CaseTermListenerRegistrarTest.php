@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CasePlannedEndListener;
 use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
@@ -49,6 +50,8 @@ class CaseTermListenerRegistrarTest extends TestCase {
 
 		self::assertSame(
 			expected: [
+				[ObjectCreatingEvent::class, CaseInheritedDeadlineListener::class, CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY],
+				[ObjectUpdatingEvent::class, CaseInheritedDeadlineListener::class, CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY],
 				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],

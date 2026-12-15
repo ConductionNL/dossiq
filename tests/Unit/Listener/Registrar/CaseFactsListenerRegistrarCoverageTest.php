@@ -74,6 +74,7 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
 	public function testSubscribesTheHandlerPublicNameAtItsPriority(): void {
 		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 

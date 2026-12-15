@@ -34,6 +34,7 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\ApplicantTermNoteListener;
 use OCA\Dossiq\Listener\CaseAnchoredDeadlineListener;
 use OCA\Dossiq\Listener\CaseDeadlineFollowsTermListener;
+use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CasePlannedEndListener;
 use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -80,7 +81,8 @@ class CaseTermListenerRegistrar {
 	}//end register()
 
 	/**
-	 * Subscribe the case term listeners (from boot()).
+	 * Subscribe the case deadline chain (from boot()): inherited (-100),
+	 * anchored (-105), term deadline (-110), planned end (-115), term note (-120).
 	 *
 	 * Each sits alone at its priority on its event, and each guards on the case
 	 * schema first, so it subscribes through a case-schema-narrowed slot at the
@@ -98,6 +100,17 @@ class CaseTermListenerRegistrar {
 	 * @spec openspec/specs/friendly-case-create-form/spec.md#requirement-req-fcf-012-a-new-case-plans-to-end-on-its-deadline
 	 */
 	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
+		// CREATE AND UPDATE: the deadline a case inherits from its case type,
+		// after the calculation has filled in the start date it counts from.
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$via->add(
+				dispatcher: $dispatcher,
+				event: $event,
+				listener: CaseInheritedDeadlineListener::class,
+				priority: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY
+			);
+		}
+
 		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
 		// the case, so a new case gets its window and a changed date moves it.
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
