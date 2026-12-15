@@ -134,8 +134,11 @@ class FormSubmittedListener implements IEventListener {
 	 */
 	private function answers(Event $event): array {
 		$payload = $this->call(subject: $event, method: 'getWebhookSerializable');
-		$id      = (is_array($payload) === true && is_array($payload['submission'] ?? null) === true)
-			? ($payload['submission']['id'] ?? null) : null;
+		$id      = null;
+		if (is_array($payload) === true && is_array($payload['submission'] ?? null) === true) {
+			$id = ($payload['submission']['id'] ?? null);
+		}
+
 		if (is_int($id) === false && (is_string($id) === false || ctype_digit($id) === false)) {
 			$this->logger->warning('FormSubmittedListener: the Forms event names no submission, so no answers were read');
 			return [];
