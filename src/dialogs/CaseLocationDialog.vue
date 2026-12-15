@@ -215,6 +215,7 @@ import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { lookupParcel } from '../services/brkApi.js'
 import {
 	caseLocationRecord,
+	coordinatesOf,
 	designationOf,
 	fetchBagCheck,
 	parcelOf,
@@ -361,10 +362,8 @@ export default {
 		 * @spec openspec/specs/case-dashboard-view/spec.md
 		 */
 		center() {
-			const c = this.chosen?.coordinates
-			return c && Number.isFinite(c.lat) && Number.isFinite(c.lng)
-				? [c.lat, c.lng]
-				: DEFAULT_CENTER
+			const c = coordinatesOf(this.chosen)
+			return c ? [c.lat, c.lng] : DEFAULT_CENTER
 		},
 
 		/**
