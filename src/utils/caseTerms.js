@@ -126,12 +126,16 @@ export function daysLeftSentence(term, t) {
 	}
 	if (term.overdue === true) {
 		const over = Math.abs(term.daysLeft)
-		return n('dossiq', '{days} day over', '{days} days over', over, { days: over })
+		return n('dossiq', '{days} day over', '{days} days over', over, {
+			days: over,
+		})
 	}
 	if (term.daysLeft === 0) {
 		return t('dossiq', 'Due today')
 	}
-	return n('dossiq', '{days} day left', '{days} days left', term.daysLeft, { days: term.daysLeft })
+	return n('dossiq', '{days} day left', '{days} days left', term.daysLeft, {
+		days: term.daysLeft,
+	})
 }
 
 /**
@@ -188,7 +192,13 @@ function unexplainedPauseSentence(term, t) {
 	const chases = chasesOf(term)
 	return chases === 0
 		? t('dossiq', 'Suspended')
-		: n('dossiq', 'Suspended, {chases} reminder sent', 'Suspended, {chases} reminders sent', chases, { chases })
+		: n(
+				'dossiq',
+				'Suspended, {chases} reminder sent',
+				'Suspended, {chases} reminders sent',
+				chases,
+				{ chases },
+			)
 }
 
 /**
@@ -264,12 +274,19 @@ export function conditionLine(term, t) {
 		return ''
 	}
 	const parts = Object.entries(chosenBy)
-		.filter(([field, value]) => field !== '' && value !== null && typeof value !== 'object')
-		.map(([field, value]) => t('dossiq', '{field} equals {value}', { field, value: String(value) }))
+		.filter(
+			([field, value]) =>
+				field !== '' && value !== null && typeof value !== 'object',
+		)
+		.map(([field, value]) =>
+			t('dossiq', '{field} equals {value}', { field, value: String(value) }),
+		)
 	if (parts.length === 0) {
 		return ''
 	}
-	return t('dossiq', 'This term applies because {condition}', { condition: parts.join(', ') })
+	return t('dossiq', 'This term applies because {condition}', {
+		condition: parts.join(', '),
+	})
 }
 
 /**

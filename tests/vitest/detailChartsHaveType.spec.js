@@ -18,7 +18,9 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -38,7 +40,11 @@ function chartsIn(value, where, found = []) {
 	if (Array.isArray(value)) {
 		value.forEach((item, index) => chartsIn(item, `${where}[${index}]`, found))
 	} else if (value && typeof value === 'object') {
-		if (value.type === 'chart' && value.content && typeof value.content === 'object') {
+		if (
+			value.type === 'chart'
+			&& value.content
+			&& typeof value.content === 'object'
+		) {
 			found.push({ where: `${where} ${value.id || ''}`, chart: value })
 		}
 		for (const [key, child] of Object.entries(value)) {
@@ -51,12 +57,19 @@ function chartsIn(value, where, found = []) {
 describe('charts on detail pages', () => {
 	for (const profile of ['menu-layout.json', 'menu-layout.simple.json']) {
 		it(`name their kind as type (${profile})`, () => {
-			const manifest = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', profile))
+			const manifest = buildProfiledManifest(
+				buildManifest,
+				readJson('src', 'manifest.json'),
+				fragments,
+				readJson('src', profile),
+			)
 			const detailCharts = manifest.pages
 				.filter((page) => page.type === 'detail')
 				.flatMap((page) => chartsIn(page.config, page.id))
 			expect(detailCharts.length).toBeGreaterThan(0)
-			const missing = detailCharts.filter(({ chart }) => !chart.content.type).map(({ where }) => where)
+			const missing = detailCharts
+				.filter(({ chart }) => !chart.content.type)
+				.map(({ where }) => where)
 			expect(missing).toEqual([])
 		})
 	}

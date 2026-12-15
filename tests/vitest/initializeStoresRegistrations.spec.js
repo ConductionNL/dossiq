@@ -115,7 +115,9 @@ describe('initializeStores registrations', () => {
 describe('storesReady', () => {
 	it('settles once initializeStores has registered the object types', async () => {
 		let settled = false
-		storesReady.then(() => { settled = true })
+		storesReady.then(() => {
+			settled = true
+		})
 		await Promise.resolve()
 		settings = FULL
 		await initializeStores()

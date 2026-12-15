@@ -16,7 +16,10 @@ export const NEWEST_TERM_DEFINITIONS = 3
  */
 export function newestTermDefinitions(definitions, limit = NEWEST_TERM_DEFINITIONS) {
 	return [...definitions]
-		.sort((a, b) => String(b.validFrom ?? '').localeCompare(String(a.validFrom ?? ''))
-			|| Number(b.version ?? 1) - Number(a.version ?? 1))
+		.sort(
+			(a, b) =>
+				String(b.validFrom ?? '').localeCompare(String(a.validFrom ?? ''))
+				|| Number(b.version ?? 1) - Number(a.version ?? 1),
+		)
 		.slice(0, limit)
 }

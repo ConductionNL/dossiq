@@ -29,20 +29,23 @@ const ROOT = path.resolve(__dirname, '../..')
  * @return {string} The sentence.
  */
 function fill(template, vars) {
-	return template.replace(/\{(\w+)((?:\|[^|}]*){2,3})?\}/g, (match, key, forms) => {
-		if (!(key in vars)) {
-			return match
-		}
-		if (!forms) {
-			return String(vars[key])
-		}
-		const words = forms.slice(1).split('|')
-		const [zero, one, other] = words.length === 3 ? words : [null, ...words]
-		if (Number(vars[key]) === 0 && zero !== null) {
-			return zero
-		}
-		return Number(vars[key]) === 1 ? one : other
-	})
+	return template.replace(
+		/\{(\w+)((?:\|[^|}]*){2,3})?\}/g,
+		(match, key, forms) => {
+			if (!(key in vars)) {
+				return match
+			}
+			if (!forms) {
+				return String(vars[key])
+			}
+			const words = forms.slice(1).split('|')
+			const [zero, one, other] = words.length === 3 ? words : [null, ...words]
+			if (Number(vars[key]) === 0 && zero !== null) {
+				return zero
+			}
+			return Number(vars[key]) === 1 ? one : other
+		},
+	)
 }
 
 describe('the case wording of a bulk job', () => {
@@ -69,7 +72,9 @@ describe('the case wording of a bulk job', () => {
 			'Nothing has been written yet. This is what would happen to 1 case.',
 		)
 		expect(fill(labels.commit, { total: 1 })).toBe('Apply to 1 case')
-		expect(fill(labels.stateCompleted, { processed: 1, total: 1 })).toBe('Finished. 1 of 1 case done.')
+		expect(fill(labels.stateCompleted, { processed: 1, total: 1 })).toBe(
+			'Finished. 1 of 1 case done.',
+		)
 		expect(fill(labels.stateFailed, { processed: 0, total: 1 })).toBe(
 			'The act stopped on an error after 0 of 1 case.',
 		)
@@ -87,7 +92,10 @@ describe('the case wording of a bulk job', () => {
 describe('the bulk dialogs mount the library panel with the case wording', () => {
 	for (const file of ['BulkTransitionDialog.vue', 'ReassignSelectionDialog.vue']) {
 		it(file, () => {
-			const source = fs.readFileSync(path.join(ROOT, 'src', 'dialogs', file), 'utf8')
+			const source = fs.readFileSync(
+				path.join(ROOT, 'src', 'dialogs', file),
+				'utf8',
+			)
 
 			expect(source).toMatch(/<CnBulkJobProgress[^>]*:labels="jobLabels"/)
 			expect(source).toMatch(/<CnSelectionScope[^>]*:labels="scopeLabels"/)

@@ -49,8 +49,12 @@ async function openLifecycleMenu(page: Page, id: string): Promise<void> {
 	await dismissSupportDialog(page)
 	await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
-	await expect(page.getByTestId('case-acts-dialog')).toBeVisible({ timeout: 30_000 })
-	await expect(page.getByTestId('case-acts-loading')).toHaveCount(0, { timeout: 30_000 })
+	await expect(page.getByTestId('case-acts-dialog')).toBeVisible({
+		timeout: 30_000,
+	})
+	await expect(page.getByTestId('case-acts-loading')).toHaveCount(0, {
+		timeout: 30_000,
+	})
 	await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 30_000 })
 }
 
@@ -58,16 +62,20 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(300_000)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	ids.woo = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Woo-verzoek besluit`,
-		caseType: WOO_CASE_TYPE,
-		startDate: new Date().toISOString().slice(0, 10),
-	}))
+	ids.woo = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Woo-verzoek besluit`,
+			caseType: WOO_CASE_TYPE,
+			startDate: new Date().toISOString().slice(0, 10),
+		}),
+	)
 	const other = await ensureCaseType(api, token)
-	ids.other = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Geen Woo-verzoek`,
-		caseType: other.id,
-	}))
+	ids.other = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Geen Woo-verzoek`,
+			caseType: other.id,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -79,7 +87,9 @@ test.describe('Next step links to the decision dialog', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::recording-the-decision-from-next-step
-	test('a Woo request\'s lifecycle menu offers "Record the decision", which opens the Woo decision dialog', async ({ page }) => {
+	test('a Woo request\'s lifecycle menu offers "Record the decision", which opens the Woo decision dialog', async ({
+		page,
+	}) => {
 		await openLifecycleMenu(page, ids.woo)
 		const link = page.getByTestId('case-acts-link-assessment-decide')
 		await expect(link).toBeVisible({ timeout: 30_000 })
@@ -87,16 +97,28 @@ test.describe('Next step links to the decision dialog', () => {
 
 		await link.click()
 		// One gesture: the menu is gone and the decision dialog is open.
-		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 15_000 })
-		await expect(page.getByTestId('assessment-decision-dialog')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, {
+			timeout: 15_000,
+		})
+		await expect(page.getByTestId('assessment-decision-dialog')).toBeVisible(
+			PAGE_LOAD,
+		)
 	})
 
 	// @e2e case-management::another-case-type
-	test('a case of another type offers no "Record the decision" link', async ({ page }) => {
+	test('a case of another type offers no "Record the decision" link', async ({
+		page,
+	}) => {
 		await openLifecycleMenu(page, ids.other)
 		// The menu has drawn its acts, so an empty or unread menu cannot pass.
-		await expect(page.getByTestId('case-acts-list').getByText('Finish', { exact: true })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId('case-acts-link-assessment-decide')).toHaveCount(0)
-		await expect(page.getByTestId('case-acts-dialog').getByText('Record the decision')).toHaveCount(0)
+		await expect(
+			page.getByTestId('case-acts-list').getByText('Finish', { exact: true }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByTestId('case-acts-link-assessment-decide'),
+		).toHaveCount(0)
+		await expect(
+			page.getByTestId('case-acts-dialog').getByText('Record the decision'),
+		).toHaveCount(0)
 	})
 })

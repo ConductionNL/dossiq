@@ -43,7 +43,11 @@ function propertyOf(caseObject, name) {
  */
 function rowValue(row, caseObject, sources = {}) {
 	// A fixed value may be written per language, as a title is.
-	const read = row.field ? (propertyOf(caseObject, row.field) ?? caseObject[row.field]) : (row.value && typeof row.value === 'object' ? labelIn(row.value) : row.value)
+	const read = row.field
+		? (propertyOf(caseObject, row.field) ?? caseObject[row.field])
+		: row.value && typeof row.value === 'object'
+			? labelIn(row.value)
+			: row.value
 	const scalar = typeof read === 'string' || typeof read === 'number'
 	if (sourceOf(row) && (!scalar || read === '')) {
 		// What the case itself holds for the row wins; the endpoint fills in otherwise.
@@ -53,7 +57,9 @@ function rowValue(row, caseObject, sources = {}) {
 		return '—'
 	}
 
-	return typeof read === 'string' && ISO_DATE.test(read) ? formatDate(read) : String(read)
+	return typeof read === 'string' && ISO_DATE.test(read)
+		? formatDate(read)
+		: String(read)
 }
 
 /** The name of a case endpoint a row may read: `/api/cases/{caseId}/<name>`. */
@@ -72,7 +78,9 @@ const PILL_TONES = ['success', 'warning', 'error', 'neutral']
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#3.3
  */
 function sourceOf(row) {
-	return typeof row?.source === 'string' && SOURCE_NAME.test(row.source) ? row.source : ''
+	return typeof row?.source === 'string' && SOURCE_NAME.test(row.source)
+		? row.source
+		: ''
 }
 
 /**
@@ -89,7 +97,16 @@ export function rowSourcesOf(declared) {
 		return []
 	}
 
-	return [...new Set(declared.flatMap((section) => [...(section?.rows || []).map(sourceOf), sourceOf(section?.table)]).filter(Boolean))]
+	return [
+		...new Set(
+			declared
+				.flatMap((section) => [
+					...(section?.rows || []).map(sourceOf),
+					sourceOf(section?.table),
+				])
+				.filter(Boolean),
+		),
+	]
 }
 
 /**
@@ -117,7 +134,12 @@ export function rowSourcePathOf(source, caseId) {
 function euro(amount, language = getLanguage()) {
 	const whole = Number.isInteger(amount)
 	try {
-		return new Intl.NumberFormat(language || 'nl', { style: 'currency', currency: 'EUR', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(amount)
+		return new Intl.NumberFormat(language || 'nl', {
+			style: 'currency',
+			currency: 'EUR',
+			minimumFractionDigits: whole ? 0 : 2,
+			maximumFractionDigits: 2,
+		}).format(amount)
 	} catch {
 		return '€ ' + String(amount)
 	}
@@ -152,7 +174,12 @@ function dayAfter(value, days) {
  * @return {string} The text, '' when there is no value.
  */
 function placeholderText(path, format, context, maps) {
-	const value = path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), context)
+	const value = path
+		.split('.')
+		.reduce(
+			(at, key) => (at === null || at === undefined ? undefined : at[key]),
+			context,
+		)
 	if ((typeof value !== 'string' && typeof value !== 'number') || value === '') {
 		return ''
 	}
@@ -172,7 +199,9 @@ function placeholderText(path, format, context, maps) {
 	}
 	const offset = /^date\+(\d+)([dw])$/.exec(format)
 	if (offset !== null && typeof value === 'string' && ISO_DATE.test(value)) {
-		return formatDate(dayAfter(value, Number(offset[1]) * (offset[2] === 'w' ? 7 : 1)))
+		return formatDate(
+			dayAfter(value, Number(offset[1]) * (offset[2] === 'w' ? 7 : 1)),
+		)
 	}
 	if (format === 'short' && typeof value === 'string' && value.length > 9) {
 		return value.slice(0, 4) + '…' + value.slice(-4)
@@ -201,7 +230,10 @@ function sourcedValue(row, caseObject, answer) {
 		return '—'
 	}
 
-	return templatedText(row.template, { ...answer, '@case': caseObject }, row.maps) || '—'
+	return (
+		templatedText(row.template, { ...answer, '@case': caseObject }, row.maps)
+		|| '—'
+	)
 }
 
 /**
@@ -219,11 +251,16 @@ function templatedText(template, context, maps) {
 	const templates = template === undefined ? [] : [].concat(template)
 	for (const candidate of templates) {
 		let complete = true
-		const text = labelIn(candidate).replace(/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+(?:\+\d+[dw])?))?\}/g, (whole, path, format) => {
-			const filled = placeholderText(path, format || '', context, maps)
-			complete = complete && filled !== ''
-			return filled
-		}).trim()
+		const text = labelIn(candidate)
+			.replace(
+				/\{([@A-Za-z0-9_.]+)(?:\|([a-z]+(?:\+\d+[dw])?))?\}/g,
+				(whole, path, format) => {
+					const filled = placeholderText(path, format || '', context, maps)
+					complete = complete && filled !== ''
+					return filled
+				},
+			)
+			.trim()
 		if (complete && text !== '') {
 			return text
 		}
@@ -255,7 +292,12 @@ export function tableOf(table, caseObject, sources = {}) {
 	}
 	const columns = table.columns.map((column) => labelIn(column?.label))
 	const answer = sources?.[source]
-	const base = { title: labelIn(table.title), columns, rows: [], empty: labelIn(table.emptyText) }
+	const base = {
+		title: labelIn(table.title),
+		columns,
+		rows: [],
+		empty: labelIn(table.emptyText),
+	}
 	if (answer === undefined) {
 		return { ...base, state: 'loading' }
 	}
@@ -263,12 +305,36 @@ export function tableOf(table, caseObject, sources = {}) {
 		return { ...base, state: 'error' }
 	}
 	const path = typeof table.path === 'string' ? table.path : ''
-	const list = path === '' ? answer : path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), answer)
-	const entries = Array.isArray(list) ? list.filter((entry) => entry && typeof entry === 'object') : []
+	const list =
+		path === ''
+			? answer
+			: path
+					.split('.')
+					.reduce(
+						(at, key) =>
+							at === null || at === undefined ? undefined : at[key],
+						answer,
+					)
+	const entries = Array.isArray(list)
+		? list.filter((entry) => entry && typeof entry === 'object')
+		: []
 	const context = (entry) => ({ ...entry, '@case': caseObject })
-	const rows = entries.map((entry) => table.columns.map((column) => templatedText(column?.value, context(entry), table.maps) || '—'))
-	const subs = entries.map((entry) => table.columns.map((column) => (column?.sub === undefined ? '' : templatedText(column.sub, context(entry), table.maps))))
-	const tones = entries.map((entry) => table.columns.map((column) => pillTone(column?.pill, entry)))
+	const rows = entries.map((entry) =>
+		table.columns.map(
+			(column) =>
+				templatedText(column?.value, context(entry), table.maps) || '—',
+		),
+	)
+	const subs = entries.map((entry) =>
+		table.columns.map((column) =>
+			column?.sub === undefined
+				? ''
+				: templatedText(column.sub, context(entry), table.maps),
+		),
+	)
+	const tones = entries.map((entry) =>
+		table.columns.map((column) => pillTone(column?.pill, entry)),
+	)
 
 	return { ...base, rows, subs, tones, state: 'ready' }
 }
@@ -319,7 +385,11 @@ export function labelIn(value, language = getLanguage()) {
 		return ''
 	}
 	const base = String(language || '').split(/[-_]/)[0]
-	const pick = value[language] ?? value[base] ?? value.nl ?? Object.values(value).find((entry) => typeof entry === 'string')
+	const pick =
+		value[language]
+		?? value[base]
+		?? value.nl
+		?? Object.values(value).find((entry) => typeof entry === 'string')
 	return typeof pick === 'string' ? pick : ''
 }
 
@@ -337,7 +407,13 @@ export function recordSchemasOf(declared) {
 		return []
 	}
 
-	return [...new Set(declared.map((section) => section?.record).filter((schema) => typeof schema === 'string' && schema !== ''))]
+	return [
+		...new Set(
+			declared
+				.map((section) => section?.record)
+				.filter((schema) => typeof schema === 'string' && schema !== ''),
+		),
+	]
 }
 
 /**
@@ -356,14 +432,25 @@ export function recordSchemasOf(declared) {
  */
 export function choicesOf(section, record, caseType) {
 	const from = section?.choice?.from
-	if (typeof from !== 'string' || from === '' || !caseType || (record && Object.keys(record).length > 0)) {
+	if (
+		typeof from !== 'string'
+		|| from === ''
+		|| !caseType
+		|| (record && Object.keys(record).length > 0)
+	) {
 		return []
 	}
 	const list = Array.isArray(caseType[from]) ? caseType[from] : []
 
 	return list
-		.filter((entry) => entry && typeof entry.key === 'string' && entry.key !== '')
-		.map((entry) => ({ key: entry.key, label: labelIn(entry.label) || entry.key, hint: labelIn(entry.hint) }))
+		.filter(
+			(entry) => entry && typeof entry.key === 'string' && entry.key !== '',
+		)
+		.map((entry) => ({
+			key: entry.key,
+			label: labelIn(entry.label) || entry.key,
+			hint: labelIn(entry.hint),
+		}))
 }
 
 /** The case endpoints a section action may post to: `/api/cases/{caseId}/...`. */
@@ -396,10 +483,13 @@ function meets(record, condition) {
 	if (!condition || typeof condition !== 'object') {
 		return true
 	}
-	const list = (value) => (Array.isArray(value) ? value : (typeof value === 'string' ? [value] : []))
+	const list = (value) =>
+		Array.isArray(value) ? value : typeof value === 'string' ? [value] : []
 
-	return list(condition.set).every((field) => holds(record, field))
+	return (
+		list(condition.set).every((field) => holds(record, field))
 		&& list(condition.unset).every((field) => !holds(record, field))
+	)
 }
 
 /**
@@ -436,12 +526,23 @@ export function actionsOf(section, record, caseId) {
 	const recordId = recordIdOf(record)
 
 	return section.actions
-		.filter((action) => action?.id && labelIn(action.label) && typeof action.path === 'string' && ACTION_PATH.test(action.path))
+		.filter(
+			(action) =>
+				action?.id
+				&& labelIn(action.label)
+				&& typeof action.path === 'string'
+				&& ACTION_PATH.test(action.path),
+		)
 		.filter((action) => meets(record, action.showWhen))
 		.map((action) => {
 			const needsRecord = action.path.includes('{recordId}')
-			const path = action.path.replace('{caseId}', encodeURIComponent(caseId)).replace('{recordId}', encodeURIComponent(recordId))
-			const enabled = caseId !== '' && (!needsRecord || recordId !== '') && meets(record, action.enabledWhen)
+			const path = action.path
+				.replace('{caseId}', encodeURIComponent(caseId))
+				.replace('{recordId}', encodeURIComponent(recordId))
+			const enabled =
+				caseId !== ''
+				&& (!needsRecord || recordId !== '')
+				&& meets(record, action.enabledWhen)
 			return { id: action.id, label: labelIn(action.label), enabled, path }
 		})
 }
@@ -463,12 +564,20 @@ export function actionsOf(section, record, caseId) {
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  * @spec openspec/specs/case-type-header-actions/spec.md#requirement-the-shipped-complaint-and-grant-types-declare-the-boards-rows
  */
-export function resolveOverviewSections(declared, caseObject, records = {}, lookups = {}, sources = {}, caseType = null) {
+export function resolveOverviewSections(
+	declared,
+	caseObject,
+	records = {},
+	lookups = {},
+	sources = {},
+	caseType = null,
+) {
 	if (!Array.isArray(declared) || !caseObject) {
 		return []
 	}
 
-	const recordOf = (section) => (section.record ? (records?.[section.record] ?? {}) : caseObject)
+	const recordOf = (section) =>
+		section.record ? (records?.[section.record] ?? {}) : caseObject
 
 	return declared
 		.filter((section) => section?.id && labelIn(section.title))
@@ -477,21 +586,41 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
 			// While the choice is still open the record's facts would all read a
 			// dash, so only the fixed rows show (DqComplaints Oordeel: the
 			// Antwoordbrief line under the verdicts).
-			const rows = choices.length > 0 ? (section.rows || []).filter((row) => !row?.field) : (section.rows || [])
+			const rows =
+				choices.length > 0
+					? (section.rows || []).filter((row) => !row?.field)
+					: section.rows || []
 			const resolved = {
 				...section,
 				title: labelIn(section.title),
 				intro: labelIn(section.intro),
 				note: labelIn(section.note),
 				table: tableOf(section.table, caseObject, sources),
-				notes: (Array.isArray(section.notes) ? section.notes : []).map((note) => labelIn(note)).filter((note) => note !== ''),
-				pill: section.pillField ? (propertyOf(recordOf(section), section.pillField) ?? '') : '',
-				rows: rows.map((row) => ({ label: labelIn(row.label), value: rowValue(row, recordOf(section), sources), muted: row.muted === true })),
+				notes: (Array.isArray(section.notes) ? section.notes : [])
+					.map((note) => labelIn(note))
+					.filter((note) => note !== ''),
+				pill: section.pillField
+					? (propertyOf(recordOf(section), section.pillField) ?? '')
+					: '',
+				rows: rows.map((row) => ({
+					label: labelIn(row.label),
+					value: rowValue(row, recordOf(section), sources),
+					muted: row.muted === true,
+				})),
 				choices,
 				pendingAction: labelIn(section.pendingAction),
-				actions: actionsOf(section, recordOf(section), String(caseObject?.uuid ?? caseObject?.id ?? '')),
+				actions: actionsOf(
+					section,
+					recordOf(section),
+					String(caseObject?.uuid ?? caseObject?.id ?? ''),
+				),
 			}
-			return section.lookup ? { ...resolved, ...lookupOutcome(section, caseObject, lookups?.[section.id]) } : resolved
+			return section.lookup
+				? {
+						...resolved,
+						...lookupOutcome(section, caseObject, lookups?.[section.id]),
+					}
+				: resolved
 		})
 }
 
@@ -510,18 +639,28 @@ export function resolveOverviewSections(declared, caseObject, records = {}, look
  */
 export function lookupParamsOf(section, caseObject) {
 	const lookup = section?.lookup
-	if (!lookup?.register || !lookup?.schema || !lookup.match || typeof lookup.match !== 'object' || !caseObject) {
+	if (
+		!lookup?.register
+		|| !lookup?.schema
+		|| !lookup.match
+		|| typeof lookup.match !== 'object'
+		|| !caseObject
+	) {
 		return null
 	}
 	const params = {}
 	for (const [key, field] of Object.entries(lookup.match)) {
 		const value = propertyOf(caseObject, field) ?? caseObject[field]
-		if ((typeof value !== 'string' && typeof value !== 'number') || String(value).trim() === '') {
+		if (
+			(typeof value !== 'string' && typeof value !== 'number')
+			|| String(value).trim() === ''
+		) {
 			return null
 		}
 		params[key] = String(value).trim()
 	}
-	params._limit = Number.isInteger(lookup.limit) && lookup.limit > 0 ? lookup.limit : 10
+	params._limit =
+		Number.isInteger(lookup.limit) && lookup.limit > 0 ? lookup.limit : 10
 	return params
 }
 
@@ -535,7 +674,12 @@ export function lookupParamsOf(section, caseObject) {
  * @spec openspec/specs/case-page/spec.md#requirement-an-overview-card-can-look-the-case-up-in-another-register
  */
 export function lookupPathOf(section) {
-	return '/apps/openregister/api/objects/' + encodeURIComponent(section.lookup.register) + '/' + encodeURIComponent(section.lookup.schema)
+	return (
+		'/apps/openregister/api/objects/'
+		+ encodeURIComponent(section.lookup.register)
+		+ '/'
+		+ encodeURIComponent(section.lookup.schema)
+	)
 }
 
 /**
@@ -547,10 +691,20 @@ export function lookupPathOf(section) {
  * @return {string} The text, with runs of spaces closed up.
  */
 function fill(template, object) {
-	return String(template || '').replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, path) => {
-		const value = path.split('.').reduce((at, key) => (at === null || at === undefined ? undefined : at[key]), object)
-		return value === null || value === undefined ? '' : String(value)
-	}).replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim()
+	return String(template || '')
+		.replace(/\{([A-Za-z0-9_.]+)\}/g, (whole, path) => {
+			const value = path
+				.split('.')
+				.reduce(
+					(at, key) =>
+						at === null || at === undefined ? undefined : at[key],
+					object,
+				)
+			return value === null || value === undefined ? '' : String(value)
+		})
+		.replace(/\s+/g, ' ')
+		.replace(/\s+,/g, ',')
+		.trim()
 }
 
 /**
@@ -576,10 +730,17 @@ function lookupOutcome(section, caseObject, found) {
 		return { rows: [], pill: '', note: '' }
 	}
 	if (found.length === 0) {
-		return { rows: [], pill: labelIn(lookup.notFoundPill), note: labelIn(lookup.notFound) }
+		return {
+			rows: [],
+			pill: labelIn(lookup.notFoundPill),
+			note: labelIn(lookup.notFound),
+		}
 	}
 	return {
-		rows: found.map((object) => ({ label: fill(labelIn(lookup.label), object) || '—', value: fill(labelIn(lookup.value), object) || '—' })),
+		rows: found.map((object) => ({
+			label: fill(labelIn(lookup.label), object) || '—',
+			value: fill(labelIn(lookup.value), object) || '—',
+		})),
 		pill: labelIn(lookup.found),
 		note: labelIn(section.note),
 	}

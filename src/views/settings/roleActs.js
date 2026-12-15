@@ -19,27 +19,66 @@
  */
 export function roleActLabels(t) {
 	return {
-		'handle-assigned-cases': t('dossiq', 'Handle the cases and steps assigned to them'),
-		'advise-on-objections': t('dossiq', 'Give the advisory committee\'s advice on an objection'),
-		'make-any-transition': t('dossiq', 'Make any status transition, whichever group it is authorised for'),
+		'handle-assigned-cases': t(
+			'dossiq',
+			'Handle the cases and steps assigned to them',
+		),
+		'advise-on-objections': t(
+			'dossiq',
+			"Give the advisory committee's advice on an objection",
+		),
+		'make-any-transition': t(
+			'dossiq',
+			'Make any status transition, whichever group it is authorised for',
+		),
 		'handle-data-breaches': t('dossiq', 'Read and handle data breaches'),
-		'handle-social-domain-records': t('dossiq', 'Read and write indications and case meetings'),
-		'read-processing-register': t('dossiq', 'Read the processing register as the data protection officer'),
+		'handle-social-domain-records': t(
+			'dossiq',
+			'Read and write indications and case meetings',
+		),
+		'read-processing-register': t(
+			'dossiq',
+			'Read the processing register as the data protection officer',
+		),
 		'export-ai-audit-log': t('dossiq', 'Read and export the AI audit log'),
 		'read-process-analytics': t('dossiq', 'Read process analytics'),
 		'look-up-citizens': t('dossiq', 'Look up citizens in the base registry'),
 		'read-reports': t('dossiq', 'Read the management reports'),
-		'receive-employee-complaint-alerts': t('dossiq', 'Receive the alerts about complaints against employees'),
-		'receive-coordinator-notices': t('dossiq', 'Receive the case notices addressed to coordinators'),
-		'edit-coordinator-fields': t('dossiq', 'Read and edit the fields a case type gives coordinators'),
-		'move-case-to-other-case-type': t('dossiq', 'Move a case to another case type version'),
+		'receive-employee-complaint-alerts': t(
+			'dossiq',
+			'Receive the alerts about complaints against employees',
+		),
+		'receive-coordinator-notices': t(
+			'dossiq',
+			'Receive the case notices addressed to coordinators',
+		),
+		'edit-coordinator-fields': t(
+			'dossiq',
+			'Read and edit the fields a case type gives coordinators',
+		),
+		'move-case-to-other-case-type': t(
+			'dossiq',
+			'Move a case to another case type version',
+		),
 		'supervise-reviews': t('dossiq', 'Supervise document reviews'),
-		'edit-quality-fields': t('dossiq', 'Read and edit the fields a case type gives quality staff'),
+		'edit-quality-fields': t(
+			'dossiq',
+			'Read and edit the fields a case type gives quality staff',
+		),
 		'read-risk-assessments': t('dossiq', 'Read risk assessments'),
-		'read-sensitive-fields': t('dossiq', 'Read a BSN and the special-category fields'),
-		'work-in-register': t('dossiq', 'Read and write the records of the dossiq register'),
+		'read-sensitive-fields': t(
+			'dossiq',
+			'Read a BSN and the special-category fields',
+		),
+		'work-in-register': t(
+			'dossiq',
+			'Read and write the records of the dossiq register',
+		),
 		'review-documents': t('dossiq', 'Be asked to review a document'),
-		'handle-reintegration-cases': t('dossiq', 'Handle the re-integration case type\'s cases'),
+		'handle-reintegration-cases': t(
+			'dossiq',
+			"Handle the re-integration case type's cases",
+		),
 	}
 }
 
@@ -57,6 +96,8 @@ export function roleActRows(t, table) {
 		.filter((row) => row && typeof row.group === 'string' && row.group !== '')
 		.map((row) => ({
 			group: row.group,
-			acts: (Array.isArray(row.acts) ? row.acts : []).map((act) => labels[act] || act),
+			acts: (Array.isArray(row.acts) ? row.acts : []).map(
+				(act) => labels[act] || act,
+			),
 		}))
 }

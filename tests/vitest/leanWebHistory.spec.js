@@ -14,11 +14,15 @@ describe('the app router history', () => {
 	const source = readFileSync(resolve(__dirname, '../../src/main.js'), 'utf8')
 
 	it('imports createLeanWebHistory from the library', () => {
-		expect(source).toMatch(/import\s*\{[^}]*\bcreateLeanWebHistory\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/)
+		expect(source).toMatch(
+			/import\s*\{[^}]*\bcreateLeanWebHistory\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
+		)
 	})
 
-	it('builds the router history with it, around vue-router\'s createWebHistory', () => {
-		expect(source).toMatch(/history:\s*createLeanWebHistory\(\s*createWebHistory,/)
+	it("builds the router history with it, around vue-router's createWebHistory", () => {
+		expect(source).toMatch(
+			/history:\s*createLeanWebHistory\(\s*createWebHistory,/,
+		)
 		expect(source).not.toMatch(/history:\s*createWebHistory\(/)
 	})
 })

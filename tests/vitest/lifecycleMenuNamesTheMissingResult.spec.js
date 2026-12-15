@@ -12,7 +12,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-const { computed } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const { computed } = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue'))
+	.default
 
 const RESULT_INPUT = { field: 'resultTypeId', required: true }
 
@@ -36,7 +37,9 @@ function note(state = {}) {
 
 describe('the lifecycle menu names the missing result', () => {
 	it('asks for a result while none is picked', () => {
-		expect(note()).toBe('Pick a result first: the case cannot close without one.')
+		expect(note()).toBe(
+			'Pick a result first: the case cannot close without one.',
+		)
 	})
 
 	it('says the case type has none to pick when it declares no result', () => {
@@ -56,6 +59,8 @@ describe('the lifecycle menu names the missing result', () => {
 	})
 
 	it('says nothing for an act that takes no result', () => {
-		expect(note({ form: { inputs: [{ field: 'reason', required: true }] } })).toBe('')
+		expect(
+			note({ form: { inputs: [{ field: 'reason', required: true }] } }),
+		).toBe('')
 	})
 })

@@ -53,21 +53,34 @@ let menuBefore: 'full' | 'simple' = 'simple'
  * @param title      The card title.
  * @return The card.
  */
-async function openCard(page: Page, caseTypeId: string, title: RegExp): Promise<Locator> {
+async function openCard(
+	page: Page,
+	caseTypeId: string,
+	title: RegExp,
+): Promise<Locator> {
 	await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await expect(page.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
 	// At a narrow width Statuses sits in the tab row's More menu.
 	const tab = page.getByRole('tab', { name: /^(Statuses|Statussen)/ })
-	if (await tab.count() > 0) {
+	if ((await tab.count()) > 0) {
 		await tab.first().click()
 	} else {
-		await page.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ }).first().click()
-		await page.getByRole('menuitem', { name: /^(Statuses|Statussen)/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: /^(Statuses|Statussen)/ })
+			.first()
+			.click()
 	}
-	const card = page.locator('.cn-widget-wrapper').filter({
-		has: page.locator('.cn-widget-wrapper__title', { hasText: title }),
-	}).first()
+	const card = page
+		.locator('.cn-widget-wrapper')
+		.filter({
+			has: page.locator('.cn-widget-wrapper__title', { hasText: title }),
+		})
+		.first()
 	await expect(card).toBeVisible({ timeout: 30_000 })
 
 	return card
@@ -81,7 +94,9 @@ async function openCard(page: Page, caseTypeId: string, title: RegExp): Promise<
  * @return The row.
  */
 function row(card: Locator, name: string): Locator {
-	return card.getByTestId('cn-object-row').filter({ hasText: `${RUN_PREFIX} ${name}` })
+	return card
+		.getByTestId('cn-object-row')
+		.filter({ hasText: `${RUN_PREFIX} ${name}` })
 }
 
 /**
@@ -94,7 +109,9 @@ function row(card: Locator, name: string): Locator {
  */
 async function openAdd(page: Page, card: Locator, label: RegExp): Promise<Locator> {
 	await card.getByRole('button', { name: label }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="name"]') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="name"]') })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	return dialog
@@ -121,7 +138,10 @@ async function switchOn(dialog: Locator, field: string): Promise<void> {
  * @param dialog The dialog.
  */
 async function create(dialog: Locator): Promise<void> {
-	await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).last().click()
+	await dialog
+		.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ })
+		.last()
+		.click()
 	await expect(dialog).toBeHidden({ timeout: 30_000 })
 }
 
@@ -143,9 +163,15 @@ test.describe('Adding document and decision types on the case type page', () => 
 	test.setTimeout(300_000)
 
 	// @e2e case-types::ct-10a-add-document-types
-	test('five document types added from the card are stored on the case type and listed with category and Required', async ({ page }) => {
+	test('five document types added from the card are stored on the case type and listed with category and Required', async ({
+		page,
+	}) => {
 		const { caseTypeId } = await seedStateMachine(api, token)
-		const card = await openCard(page, caseTypeId, /^(Document types|Documenttypen)$/)
+		const card = await openCard(
+			page,
+			caseTypeId,
+			/^(Document types|Documenttypen)$/,
+		)
 
 		const types: Array<[string, string, boolean]> = [
 			['Bouwtekening', 'Tekening', true],
@@ -155,9 +181,19 @@ test.describe('Adding document and decision types on the case type page', () => 
 			['Vergunningsbesluit', 'Besluit', true],
 		]
 		for (const [name, category, required] of types) {
-			const dialog = await openAdd(page, card, /^(Add document type|Documenttype toevoegen)$/)
-			await dialog.locator('[data-cn-field="name"] input').first().fill(`${RUN_PREFIX} ${name}`)
-			await dialog.locator('[data-cn-field="category"] input').first().fill(category)
+			const dialog = await openAdd(
+				page,
+				card,
+				/^(Add document type|Documenttype toevoegen)$/,
+			)
+			await dialog
+				.locator('[data-cn-field="name"] input')
+				.first()
+				.fill(`${RUN_PREFIX} ${name}`)
+			await dialog
+				.locator('[data-cn-field="category"] input')
+				.first()
+				.fill(category)
 			if (required) {
 				await switchOn(dialog, 'isRequired')
 			}
@@ -167,42 +203,85 @@ test.describe('Adding document and decision types on the case type page', () => 
 		}
 
 		// Each is a documentType object linked to this case type.
-		const stored = await listObjects(api, 'documentType', { caseType: caseTypeId, _limit: 50 })
+		const stored = await listObjects(api, 'documentType', {
+			caseType: caseTypeId,
+			_limit: 50,
+		})
 		for (const item of stored) {
 			trackCreatedObject('documentType', objectId(item))
 		}
-		expect(stored.map((d: any) => [String(d.name).replace(`${RUN_PREFIX} `, ''), d.category, d.isRequired === true])
-			.sort((a: any[], b: any[]) => String(a[0]).localeCompare(String(b[0]))))
-			.toEqual([...types].sort((a, b) => a[0].localeCompare(b[0])))
+		expect(
+			stored
+				.map((d: any) => [
+					String(d.name).replace(`${RUN_PREFIX} `, ''),
+					d.category,
+					d.isRequired === true,
+				])
+				.sort((a: any[], b: any[]) =>
+					String(a[0]).localeCompare(String(b[0])),
+				),
+		).toEqual([...types].sort((a, b) => a[0].localeCompare(b[0])))
 		for (const item of stored) {
 			expect(item.caseType).toBe(caseTypeId)
 		}
 
 		// After a reload the card still lists all five, in name order.
-		const again = await openCard(page, caseTypeId, /^(Document types|Documenttypen)$/)
+		const again = await openCard(
+			page,
+			caseTypeId,
+			/^(Document types|Documenttypen)$/,
+		)
 		for (const [name] of types) {
 			await expect(row(again, name)).toHaveCount(1, { timeout: 30_000 })
 		}
 		const names = (await again.getByTestId('cn-object-row').allInnerTexts())
-			.map((text) => types.map(([n]) => n).find((n) => text.includes(`${RUN_PREFIX} ${n}`)))
+			.map((text) =>
+				types
+					.map(([n]) => n)
+					.find((n) => text.includes(`${RUN_PREFIX} ${n}`)),
+			)
 			.filter((n): n is string => n !== undefined)
-		expect(names).toEqual(types.map(([n]) => n).sort((a, b) => a.localeCompare(b)))
+		expect(names).toEqual(
+			types.map(([n]) => n).sort((a, b) => a.localeCompare(b)),
+		)
 	})
 
 	// @e2e case-types::ct-11a-add-decision-types
-	test('"Vergunningsbesluit" added from the Decision types card is stored on the case type with publication required', async ({ page }) => {
+	test('"Vergunningsbesluit" added from the Decision types card is stored on the case type with publication required', async ({
+		page,
+	}) => {
 		const { caseTypeId } = await seedStateMachine(api, token)
-		const card = await openCard(page, caseTypeId, /^(Decision types|Besluittypen)$/)
+		const card = await openCard(
+			page,
+			caseTypeId,
+			/^(Decision types|Besluittypen)$/,
+		)
 
-		const dialog = await openAdd(page, card, /^(Add decision type|Besluittype toevoegen)$/)
-		await dialog.locator('[data-cn-field="name"] input').first().fill(`${RUN_PREFIX} Vergunningsbesluit`)
-		await dialog.locator('[data-cn-field="description"] textarea').first()
-			.fill('Besluit op de aanvraag omgevingsvergunning; bezwaartermijn zes weken.')
+		const dialog = await openAdd(
+			page,
+			card,
+			/^(Add decision type|Besluittype toevoegen)$/,
+		)
+		await dialog
+			.locator('[data-cn-field="name"] input')
+			.first()
+			.fill(`${RUN_PREFIX} Vergunningsbesluit`)
+		await dialog
+			.locator('[data-cn-field="description"] textarea')
+			.first()
+			.fill(
+				'Besluit op de aanvraag omgevingsvergunning; bezwaartermijn zes weken.',
+			)
 		await switchOn(dialog, 'publicationRequired')
 		await create(dialog)
-		await expect(row(card, 'Vergunningsbesluit')).toHaveCount(1, { timeout: 30_000 })
+		await expect(row(card, 'Vergunningsbesluit')).toHaveCount(1, {
+			timeout: 30_000,
+		})
 
-		const stored = await listObjects(api, 'decisionType', { caseType: caseTypeId, _limit: 50 })
+		const stored = await listObjects(api, 'decisionType', {
+			caseType: caseTypeId,
+			_limit: 50,
+		})
 		for (const item of stored) {
 			trackCreatedObject('decisionType', objectId(item))
 		}
@@ -213,8 +292,14 @@ test.describe('Adding document and decision types on the case type page', () => 
 
 		// A second case type does not see it: the link is to this case type only.
 		const other = await seedStateMachine(api, token)
-		const otherCard = await openCard(page, other.caseTypeId, /^(Decision types|Besluittypen)$/)
-		await expect(otherCard.getByText(/no decision types yet|nog geen besluittypen/i)).toBeVisible({ timeout: 30_000 })
+		const otherCard = await openCard(
+			page,
+			other.caseTypeId,
+			/^(Decision types|Besluittypen)$/,
+		)
+		await expect(
+			otherCard.getByText(/no decision types yet|nog geen besluittypen/i),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(row(otherCard, 'Vergunningsbesluit')).toHaveCount(0)
 	})
 })

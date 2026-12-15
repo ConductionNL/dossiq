@@ -40,7 +40,11 @@ const HANDLER = 'e2ebehandelaar'
 function dataValue(page: Page, label: string) {
 	return page
 		.locator('.cn-object-data-widget__cell')
-		.filter({ has: page.locator('.cn-object-data-widget__label', { hasText: new RegExp(`^${label}$`) }) })
+		.filter({
+			has: page.locator('.cn-object-data-widget__label', {
+				hasText: new RegExp(`^${label}$`),
+			}),
+		})
 		.first()
 		.locator('.cn-object-data-widget__value')
 }
@@ -93,21 +97,34 @@ test.describe('Case working screen', () => {
 	})
 
 	// @e2e case-dashboard-view::cdv-01a-load-case-dashboard
-	test('a case opens on one page from its own address, and the address reopens it', async ({ page }) => {
+	test('a case opens on one page from its own address, and the address reopens it', async ({
+		page,
+	}) => {
 		await openCase(page, caseId)
 
 		// The address is the case's own, so it can be bookmarked.
-		expect(new URL(page.url()).pathname).toMatch(new RegExp(`/apps/${REGISTER}/cases/${caseId}$`))
+		expect(new URL(page.url()).pathname).toMatch(
+			new RegExp(`/apps/${REGISTER}/cases/${caseId}$`),
+		)
 
 		// One page holds the case's title, its data, its lifecycle and its tabs.
-		await expect(page.getByRole('heading', { name: caseTitle, exact: true }).first()).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: caseTitle, exact: true }).first(),
+		).toBeVisible()
 		await expect(dataValue(page, 'Title|Titel')).toHaveText(caseTitle)
 		await expect(dataValue(page, 'Status')).toContainText('Ontvangen')
 		// The lifecycle beside the data lists every status of the type.
 		for (const status of ['Ontvangen', 'In behandeling', 'Afgehandeld']) {
-			await expect(page.getByText(`${RUN_PREFIX} ${status}`, { exact: true }).first()).toBeVisible()
+			await expect(
+				page.getByText(`${RUN_PREFIX} ${status}`, { exact: true }).first(),
+			).toBeVisible()
 		}
-		for (const tab of [/^(Overview|Overzicht)\b/, /^(Files|Bestanden)\b/, /^(Tasks|Taken)\b/, /^(History|Historie)\b/]) {
+		for (const tab of [
+			/^(Overview|Overzicht)\b/,
+			/^(Files|Bestanden)\b/,
+			/^(Tasks|Taken)\b/,
+			/^(History|Historie)\b/,
+		]) {
 			await expect(page.getByRole('tab', { name: tab }).first()).toBeVisible()
 		}
 
@@ -118,36 +135,57 @@ test.describe('Case working screen', () => {
 	})
 
 	// @e2e case-dashboard-view::cdv-01c-case-not-found
-	test('an address with no case behind it says so and offers the way back', async ({ page }) => {
-		await page.goto(`${APP_URL}cases/00000000-0000-4000-8000-000000000000`, PAGE_LOAD)
+	test('an address with no case behind it says so and offers the way back', async ({
+		page,
+	}) => {
+		await page.goto(
+			`${APP_URL}cases/00000000-0000-4000-8000-000000000000`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
-		await expect(page.getByText(/^(Not found|Niet gevonden|Zaak niet gevonden)$/).first()).toBeVisible({ timeout: 60_000 })
-		const back = page.getByRole('link', { name: /^(Back to Cases|Terug naar (Zaken|overzicht))$/i })
+		await expect(
+			page.getByText(/^(Not found|Niet gevonden|Zaak niet gevonden)$/).first(),
+		).toBeVisible({ timeout: 60_000 })
+		const back = page.getByRole('link', {
+			name: /^(Back to Cases|Terug naar (Zaken|overzicht))$/i,
+		})
 		await expect(back).toBeVisible()
 		// No case data is drawn for a case that does not exist.
 		await expect(page.locator('.cn-object-data-widget__cell')).toHaveCount(0)
 
 		await back.click()
-		await expect(page).toHaveURL(new RegExp(`/apps/${REGISTER}/cases/?$`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/apps/${REGISTER}/cases/?$`), {
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e case-dashboard-view::cdv-03b-quick-note-addition
-	test('a note is added from the History tab, lands on top with its author, and the field clears', async ({ page }) => {
+	test('a note is added from the History tab, lands on top with its author, and the field clears', async ({
+		page,
+	}) => {
 		await openCase(page, caseId)
-		await page.getByRole('tab', { name: /^(History|Historie)\b/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^(History|Historie)\b/ })
+			.first()
+			.click()
 
 		const composer = page.getByTestId('cn-timeline-composer').last()
 		const draft = composer.getByTestId('cn-timeline-draft')
 		await expect(draft).toBeVisible({ timeout: 60_000 })
-		const entries = page.getByTestId('cn-timeline-list').first().getByTestId('cn-timeline-entry')
+		const entries = page
+			.getByTestId('cn-timeline-list')
+			.first()
+			.getByTestId('cn-timeline-entry')
 
 		const first = `${RUN_PREFIX} eerste notitie: aanvrager gebeld`
 		const second = `${RUN_PREFIX} tweede notitie: tekening ontvangen`
 		for (const text of [first, second]) {
 			await draft.fill(text)
 			await composer.getByTestId('cn-timeline-save').click()
-			await expect(entries.filter({ hasText: text })).toHaveCount(1, { timeout: 30_000 })
+			await expect(entries.filter({ hasText: text })).toHaveCount(1, {
+				timeout: 30_000,
+			})
 			// The input is empty again for the next note.
 			await expect(draft).toHaveValue('')
 		}
@@ -156,26 +194,46 @@ test.describe('Case working screen', () => {
 		await expect(entries.first()).toContainText(second)
 		await expect(entries.nth(1)).toContainText(first)
 		const newest = entries.first()
-		await expect(newest.locator('.cn-timeline-manage__author')).toHaveText(/admin/)
+		await expect(newest.locator('.cn-timeline-manage__author')).toHaveText(
+			/admin/,
+		)
 		await expect(newest.locator('.cn-timeline-manage__moment')).not.toBeEmpty()
 
 		// And it is stored: a reload shows both notes, still newest first.
 		await page.reload(PAGE_LOAD)
-		await page.getByRole('tab', { name: /^(History|Historie)\b/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^(History|Historie)\b/ })
+			.first()
+			.click()
 		await expect(entries.first()).toContainText(second, { timeout: 60_000 })
 		await expect(entries.filter({ hasText: first })).toHaveCount(1)
 	})
 
 	// @e2e case-dashboard-view::cdv-03d-quick-handler-assignment
-	test('the handler is changed in place, from the instance users, and stored at once', async ({ page }) => {
+	test('the handler is changed in place, from the instance users, and stored at once', async ({
+		page,
+	}) => {
 		await openCase(page, caseId)
-		await page.getByRole('button', { name: /(Edit Assignee|Bewerk Behandelaar|Behandelaar bewerken)$/ }).click()
+		await page
+			.getByRole('button', {
+				name: /(Edit Assignee|Bewerk Behandelaar|Behandelaar bewerken)$/,
+			})
+			.click()
 
-		const cell = page.locator('.cn-object-data-widget__cell').filter({ has: page.locator('.cn-object-data-widget__label', { hasText: /^(Assignee|Behandelaar)$/ }) }).first()
+		const cell = page
+			.locator('.cn-object-data-widget__cell')
+			.filter({
+				has: page.locator('.cn-object-data-widget__label', {
+					hasText: /^(Assignee|Behandelaar)$/,
+				}),
+			})
+			.first()
 		const search = cell.locator('input[type="search"], input').first()
 		await search.fill(HANDLER)
 		// The choices come from the Nextcloud users, so the seeded account is one.
-		const option = page.getByRole('option', { name: new RegExp(HANDLER) }).first()
+		const option = page
+			.getByRole('option', { name: new RegExp(HANDLER) })
+			.first()
 		await expect(option).toBeVisible({ timeout: 30_000 })
 		await option.click()
 		const confirm = cell.getByRole('button', { name: /^(Save|Opslaan)$/ })
@@ -183,30 +241,56 @@ test.describe('Case working screen', () => {
 			await confirm.click()
 		}
 
-		await expect(dataValue(page, 'Assignee|Behandelaar')).toContainText(HANDLER, { timeout: 30_000 })
-		await expect.poll(async () => (await showObject(api, 'case', caseId)).assignee, { timeout: 30_000 }).toBe(HANDLER)
+		await expect(dataValue(page, 'Assignee|Behandelaar')).toContainText(
+			HANDLER,
+			{ timeout: 30_000 },
+		)
+		await expect
+			.poll(async () => (await showObject(api, 'case', caseId)).assignee, {
+				timeout: 30_000,
+			})
+			.toBe(HANDLER)
 
 		// A reload reads it back from the register.
 		await page.reload(PAGE_LOAD)
-		await expect(dataValue(page, 'Assignee|Behandelaar')).toContainText(HANDLER, { timeout: 60_000 })
+		await expect(dataValue(page, 'Assignee|Behandelaar')).toContainText(
+			HANDLER,
+			{ timeout: 60_000 },
+		)
 	})
 
 	// @e2e case-dashboard-view::cdv-10b-successful-save
-	test('an edited title is saved in place, retitles the page and is written to the audit trail', async ({ page }) => {
+	test('an edited title is saved in place, retitles the page and is written to the audit trail', async ({
+		page,
+	}) => {
 		const renamed = `${RUN_PREFIX} Dakkapel Vondelstraat 12a`
 		await openCase(page, caseId)
-		await page.getByRole('button', { name: /(Edit Title|Bewerk Titel|Titel bewerken)$/ }).click()
+		await page
+			.getByRole('button', {
+				name: /(Edit Title|Bewerk Titel|Titel bewerken)$/,
+			})
+			.click()
 		const input = page.getByRole('textbox', { name: /^(Title|Titel)$/ })
 		await input.fill(renamed)
 		await input.press('Enter')
 
-		await expect(dataValue(page, 'Title|Titel')).toHaveText(renamed, { timeout: 30_000 })
-		await expect.poll(async () => (await showObject(api, 'case', caseId)).title, { timeout: 30_000 }).toBe(renamed)
+		await expect(dataValue(page, 'Title|Titel')).toHaveText(renamed, {
+			timeout: 30_000,
+		})
+		await expect
+			.poll(async () => (await showObject(api, 'case', caseId)).title, {
+				timeout: 30_000,
+			})
+			.toBe(renamed)
 		// The save leaves nothing pending.
-		await expect(page.getByRole('button', { name: /^(Discard|Verwerpen|Annuleren)$/ })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', { name: /^(Discard|Verwerpen|Annuleren)$/ }),
+		).toHaveCount(0)
 
 		await page.reload(PAGE_LOAD)
-		await expect(page.getByRole('heading', { name: renamed, exact: true }).first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.getByRole('heading', { name: renamed, exact: true }).first(),
+		).toBeVisible({ timeout: 60_000 })
 
 		// The write is on the case's history, as an update by the user.
 		const sidebar = await openCaseSidebar(page)
@@ -223,18 +307,28 @@ test.describe('Case working screen', () => {
 	// message (the shared data widget shows none for a refused save). Before the
 	// schema's minLength an emptied title was STORED, and the case lost its name.
 	// @e2e case-dashboard-view::cdv-10a-validate-required-fields
-	test('an emptied title is refused and the stored title stays', async ({ page }) => {
+	test('an emptied title is refused and the stored title stays', async ({
+		page,
+	}) => {
 		await openCase(page, caseId)
 		const before = String((await showObject(api, 'case', caseId)).title)
-		await page.getByRole('button', { name: /(Edit Title|Bewerk Titel|Titel bewerken)$/ }).click()
+		await page
+			.getByRole('button', {
+				name: /(Edit Title|Bewerk Titel|Titel bewerken)$/,
+			})
+			.click()
 		const input = page.getByRole('textbox', { name: /^(Title|Titel)$/ })
-		const refused = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes(caseId))
+		const refused = page.waitForResponse(
+			(r) => r.request().method() === 'PATCH' && r.url().includes(caseId),
+		)
 		await input.fill('')
 		await input.press('Enter')
 		expect((await refused).status()).toBe(400)
 
 		expect(String((await showObject(api, 'case', caseId)).title)).toBe(before)
 		await page.reload(PAGE_LOAD)
-		await expect(dataValue(page, 'Title|Titel')).toHaveText(before, { timeout: 60_000 })
+		await expect(dataValue(page, 'Title|Titel')).toHaveText(before, {
+			timeout: 60_000,
+		})
 	})
 })

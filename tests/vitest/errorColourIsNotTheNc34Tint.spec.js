@@ -5,9 +5,9 @@
  * `--color-error` fallback for older Nextcloud. A bare `--color-error` stays
  * allowed only as a pale fill under `--color-error-text` ink.
  */
-import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
+import { describe, expect, it } from 'vitest'
 
 const SRC = path.resolve(__dirname, '../../src')
 
@@ -21,16 +21,29 @@ function files(dir) {
 	})
 }
 
-const sources = files(SRC).map((f) => [path.relative(SRC, f), fs.readFileSync(f, 'utf8')])
+const sources = files(SRC).map((f) => [
+	path.relative(SRC, f),
+	fs.readFileSync(f, 'utf8'),
+])
 
 describe('dossiq error colours on Nextcloud 34', () => {
 	it('no style draws text in the bare --color-error', () => {
-		const offenders = sources.filter(([, css]) => /(^|[\s;{])color:\s*var\(--color-error[,)]/m.test(css)).map(([f]) => f)
+		const offenders = sources
+			.filter(([, css]) =>
+				/(^|[\s;{])color:\s*var\(--color-error[,)]/m.test(css),
+			)
+			.map(([f]) => f)
 		expect(offenders).toEqual([])
 	})
 
 	it('no border or outline is drawn in the bare --color-error', () => {
-		const offenders = sources.filter(([, css]) => /(border|outline)[\w-]*:[^;]*(?<!element-error, )var\(--color-error[,)]/.test(css)).map(([f]) => f)
+		const offenders = sources
+			.filter(([, css]) =>
+				/(border|outline)[\w-]*:[^;]*(?<!element-error, )var\(--color-error[,)]/.test(
+					css,
+				),
+			)
+			.map(([f]) => f)
 		expect(offenders).toEqual([])
 	})
 })

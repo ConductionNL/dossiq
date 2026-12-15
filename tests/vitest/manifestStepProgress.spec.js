@@ -27,26 +27,44 @@ function page(id) {
 	return manifest.pages.find((entry) => entry.id === id)
 }
 
-const BLUEPRINT = '/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId'
+const BLUEPRINT =
+	'/apps/dossiq/api/case-types/@object.caseType/blueprint?case=@objectId'
 
 describe('step progress in the manifest', () => {
 	it('offers a hidden, unsortable steps column on the Cases list, read per case', () => {
-		const column = page('Cases').config.columns.find((col) => col && col.key === 'step')
-		expect(column).toMatchObject({ widget: 'steps', hidden: true, sortable: false })
-		expect(column.widgetProps.stepsSource).toMatchObject({ url: BLUEPRINT, path: 'statusTypes', dateField: 'reachedAt', offPathField: 'offPath' })
+		const column = page('Cases').config.columns.find(
+			(col) => col && col.key === 'step',
+		)
+		expect(column).toMatchObject({
+			widget: 'steps',
+			hidden: true,
+			sortable: false,
+		})
+		expect(column.widgetProps.stepsSource).toMatchObject({
+			url: BLUEPRINT,
+			path: 'statusTypes',
+			dateField: 'reachedAt',
+			offPathField: 'offPath',
+		})
 		expect(column.widgetProps.missedWhenSkipped).toBe('caseType.stepProgress')
 	})
 
 	it('shows the steps chip in the case header only for a case type with stepProgress', () => {
 		const detail = page('CaseDetail').config
 		const chip = detail.headerFields.find((field) => field.format === 'steps')
-		expect(chip.visibleWhen).toEqual({ field: '@context.caseType.stepProgress', op: 'eq', value: true })
+		expect(chip.visibleWhen).toEqual({
+			field: '@context.caseType.stepProgress',
+			op: 'eq',
+			value: true,
+		})
 		expect(chip.widgetProps.stepsSource.url).toBe(BLUEPRINT)
 		expect(detail.visibilityContext.caseType).toBeTruthy()
 	})
 
 	it('marks a skipped status missed in the stage strip where the case type says so', () => {
-		const stages = page('CaseDetail').config.widgets.find((widget) => widget.id === 'case-stages')
+		const stages = page('CaseDetail').config.widgets.find(
+			(widget) => widget.id === 'case-stages',
+		)
 		expect(stages.content.missedWhenSkipped).toBe('caseType.stepProgress')
 		expect(stages.content.stagesEndpoint.url).toBe(BLUEPRINT)
 	})
@@ -54,13 +72,22 @@ describe('step progress in the manifest', () => {
 
 describe('step progress per case type', () => {
 	it('declares stepProgress on the case type schema', () => {
-		const fragment = read('lib/Settings/register.d/99-case-type-step-progress.json')
-		expect(fragment.components.schemas.caseType.properties.stepProgress.type).toBe('boolean')
+		const fragment = read(
+			'lib/Settings/register.d/99-case-type-step-progress.json',
+		)
+		expect(
+			fragment.components.schemas.caseType.properties.stepProgress.type,
+		).toBe('boolean')
 	})
 
 	it('turns it on for every case type of the handelsregister packages', () => {
-		for (const pkg of ['handelsregister-inschrijving', 'handelsregister-mutaties']) {
-			const types = read(`lib/Settings/packages/${pkg}/case-type.json`).caseType
+		for (const pkg of [
+			'handelsregister-inschrijving',
+			'handelsregister-mutaties',
+		]) {
+			const types = read(
+				`lib/Settings/packages/${pkg}/case-type.json`,
+			).caseType
 			expect(types.length).toBeGreaterThan(0)
 			expect(types.every((type) => type.stepProgress === true)).toBe(true)
 		}

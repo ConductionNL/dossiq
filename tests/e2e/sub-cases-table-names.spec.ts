@@ -35,7 +35,9 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
 const OCS = { 'OCS-APIRequest': 'true' }
-const SUFFIX = RUN_PREFIX.slice(-10).toLowerCase().replace(/[^a-z0-9]/g, '')
+const SUFFIX = RUN_PREFIX.slice(-10)
+	.toLowerCase()
+	.replace(/[^a-z0-9]/g, '')
 const LARS = `e2e-lars-${SUFFIX}`
 const PIETER = `e2e-pieter-${SUFFIX}`
 const PASSWORD = 'Behandelaar-wachtwoord-2026!'
@@ -84,7 +86,9 @@ async function person(uid: string, name: string): Promise<void> {
 async function subCasesCard(page: Page): Promise<Locator> {
 	const card = page
 		.locator('section, article, .cn-card, [class*="card"]')
-		.filter({ has: page.getByText('Cases that hang under this case', { exact: true }) })
+		.filter({
+			has: page.getByText('Cases that hang under this case', { exact: true }),
+		})
 		.last()
 	await expect(card).toBeVisible({ timeout: 60_000 })
 	return card
@@ -97,28 +101,43 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	await person(LARS, 'Lars de Koning')
 	await person(PIETER, 'Pieter Jansen')
 
-	const caseTypeId = objectId(await createObject(api, token, 'caseType', {
-		title: `${RUN_PREFIX} Omgevingsvergunning`,
-		identifier: `${RUN_PREFIX.toLowerCase()}-subcases`,
-		description: 'Throwaway case type for the sub-cases table e2e.',
-		isDraft: false,
-	}))
-	received = objectId(await createObject(api, token, 'statusType', {
-		name: 'Ontvangen', caseType: caseTypeId, order: 1, isFinal: false,
-	}))
-	inProgress = objectId(await createObject(api, token, 'statusType', {
-		name: 'In behandeling', caseType: caseTypeId, order: 2, isFinal: false,
-	}))
+	const caseTypeId = objectId(
+		await createObject(api, token, 'caseType', {
+			title: `${RUN_PREFIX} Omgevingsvergunning`,
+			identifier: `${RUN_PREFIX.toLowerCase()}-subcases`,
+			description: 'Throwaway case type for the sub-cases table e2e.',
+			isDraft: false,
+		}),
+	)
+	received = objectId(
+		await createObject(api, token, 'statusType', {
+			name: 'Ontvangen',
+			caseType: caseTypeId,
+			order: 1,
+			isFinal: false,
+		}),
+	)
+	inProgress = objectId(
+		await createObject(api, token, 'statusType', {
+			name: 'In behandeling',
+			caseType: caseTypeId,
+			order: 2,
+			isFinal: false,
+		}),
+	)
 	await seedLinearLifecycle(api, token, caseTypeId, [received, inProgress])
 
-	parentId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Hoofdzaak met deelzaken`,
-		caseType: caseTypeId,
-		assignee: 'admin',
-	}))
+	parentId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Hoofdzaak met deelzaken`,
+			caseType: caseTypeId,
+			assignee: 'admin',
+		}),
+	)
 	// The sooner deadline is the In behandeling sub-case, so the table's
 	// deadline order puts it first.
-	const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+	const day = (n: number) =>
+		new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
 	await seedCase(api, token, {
 		title: `${RUN_PREFIX} Deelzaak bouw`,
 		caseType: caseTypeId,
@@ -145,7 +164,9 @@ test.afterAll(async () => {
 	await saveMenuStructure(menuBefore === 'full' ? 'full' : 'simple')
 	await cleanupRunObjects(api, token)
 	for (const uid of [LARS, PIETER]) {
-		await api.delete(`/ocs/v2.php/cloud/users/${uid}`, { headers: { ...OCS, requesttoken: token } })
+		await api.delete(`/ocs/v2.php/cloud/users/${uid}`, {
+			headers: { ...OCS, requesttoken: token },
+		})
 	}
 	await api.dispose()
 })
@@ -154,13 +175,22 @@ test.describe('the sub-cases table', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::two-sub-cases
-	test('names each sub-case status and handler, never a uuid or a uid', async ({ page }) => {
-		await page.goto(`${APP_URL}cases/${parentId}#case-related-cases-card`, PAGE_LOAD)
+	test('names each sub-case status and handler, never a uuid or a uid', async ({
+		page,
+	}) => {
+		await page.goto(
+			`${APP_URL}cases/${parentId}#case-related-cases-card`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		const card = await subCasesCard(page)
-		const first = card.getByRole('row').filter({ hasText: `${RUN_PREFIX} Deelzaak bouw` })
-		const second = card.getByRole('row').filter({ hasText: `${RUN_PREFIX} Deelzaak milieu` })
+		const first = card
+			.getByRole('row')
+			.filter({ hasText: `${RUN_PREFIX} Deelzaak bouw` })
+		const second = card
+			.getByRole('row')
+			.filter({ hasText: `${RUN_PREFIX} Deelzaak milieu` })
 		await expect(first).toBeVisible({ timeout: 60_000 })
 		await expect(second).toBeVisible()
 
@@ -173,6 +203,8 @@ test.describe('the sub-cases table', () => {
 		for (const raw of [received, inProgress, LARS, PIETER]) {
 			expect(text, `the table does not draw ${raw}`).not.toContain(raw)
 		}
-		expect(text).toContain('A sub-case is a case, with a number and a term of its own.')
+		expect(text).toContain(
+			'A sub-case is a case, with a number and a term of its own.',
+		)
 	})
 })

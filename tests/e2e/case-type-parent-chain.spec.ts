@@ -237,7 +237,11 @@ test.describe('A case type that derives from a parent', () => {
 			.locator('[data-cn-field="title"]')
 			.getByRole('textbox')
 			.fill(title)
-		await dialog.getByRole('button', { name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/ }).click()
+		await dialog
+			.getByRole('button', {
+				name: /^(Create( case)?|Aanmaken|Zaak aanmaken)$/,
+			})
+			.click()
 
 		let filed: any = null
 		await expect(async () => {

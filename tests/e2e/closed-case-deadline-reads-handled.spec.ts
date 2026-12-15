@@ -55,7 +55,10 @@ async function setLanguage(value: string): Promise<void> {
 		headers: { 'OCS-APIRequest': 'true', requesttoken: token },
 		form: { key: 'language', value },
 	})
-	expect(res.ok(), `PUT ${USER_API}/admin language=${value} -> ${res.status()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`PUT ${USER_API}/admin language=${value} -> ${res.status()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -65,12 +68,26 @@ async function setLanguage(value: string): Promise<void> {
  * @param id     The object.
  * @param data   The fields to change.
  */
-async function patch(schema: string, id: string, data: Record<string, unknown>): Promise<void> {
-	const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/${schema}/${id}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json', 'OCS-APIREQUEST': 'true' },
-		data,
-	})
-	expect(res.ok(), `PATCH ${schema} ${id} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+async function patch(
+	schema: string,
+	id: string,
+	data: Record<string, unknown>,
+): Promise<void> {
+	const res = await api.patch(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/${schema}/${id}`,
+		{
+			headers: {
+				requesttoken: token,
+				'Content-Type': 'application/json',
+				'OCS-APIREQUEST': 'true',
+			},
+			data,
+		},
+	)
+	expect(
+		res.ok(),
+		`PATCH ${schema} ${id} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -96,7 +113,9 @@ test.describe('a closed case past its deadline', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 
-		const me = await api.get(`${USER_API}/admin?format=json`, { headers: { 'OCS-APIRequest': 'true' } })
+		const me = await api.get(`${USER_API}/admin?format=json`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(me.ok()).toBeTruthy()
 		languageBefore = String((await me.json())?.ocs?.data?.language ?? '')
 		await setLanguage('nl')
@@ -104,34 +123,44 @@ test.describe('a closed case past its deadline', () => {
 		sm = await seedStateMachine(api, token)
 		// The deadline is computed: startDate + the case type's processing
 		// deadline. Ten days of term and a start 34 days back put it 24 days ago.
-		await patch('caseType', sm.caseTypeId, { processingDeadline: `P${TERM_DAYS}D` })
-		const result = objectId(await createObject(api, token, 'resultType', {
-			name: `${RUN_PREFIX} Verleend`,
-			caseType: sm.caseTypeId,
-			archivalAction: 'blijvend_bewaren',
-			archivalPeriod: 'P20Y',
-		}))
-		ids.open = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Termijn verstreken open`,
-			caseType: sm.caseTypeId,
-			assignee: 'admin',
-			startDate: daysAgo(24 + TERM_DAYS),
-			status: sm.statusInProgress,
-		}))
-		ids.closed = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Termijn verstreken gesloten`,
-			caseType: sm.caseTypeId,
-			assignee: 'admin',
-			startDate: daysAgo(24 + TERM_DAYS),
-			status: sm.statusDone,
-			resultTypeId: result,
-		}))
+		await patch('caseType', sm.caseTypeId, {
+			processingDeadline: `P${TERM_DAYS}D`,
+		})
+		const result = objectId(
+			await createObject(api, token, 'resultType', {
+				name: `${RUN_PREFIX} Verleend`,
+				caseType: sm.caseTypeId,
+				archivalAction: 'blijvend_bewaren',
+				archivalPeriod: 'P20Y',
+			}),
+		)
+		ids.open = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijn verstreken open`,
+				caseType: sm.caseTypeId,
+				assignee: 'admin',
+				startDate: daysAgo(24 + TERM_DAYS),
+				status: sm.statusInProgress,
+			}),
+		)
+		ids.closed = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijn verstreken gesloten`,
+				caseType: sm.caseTypeId,
+				assignee: 'admin',
+				startDate: daysAgo(24 + TERM_DAYS),
+				status: sm.statusDone,
+				resultTypeId: result,
+			}),
+		)
 		const deadline = daysAgo(24)
 
 		const closed = await showObject(api, 'case', ids.closed)
 		expect(closed.isFinalStatus).toBe(true)
 		expect(String(closed.deadline ?? '')).toContain(deadline)
-		expect(String((await showObject(api, 'case', ids.open)).deadline ?? '')).toContain(deadline)
+		expect(
+			String((await showObject(api, 'case', ids.open)).deadline ?? ''),
+		).toContain(deadline)
 	})
 
 	test.afterAll(async () => {
@@ -140,13 +169,17 @@ test.describe('a closed case past its deadline', () => {
 		await api?.dispose()
 	})
 
-	test('the open case\'s tile counts the days it is late (control)', async ({ page }) => {
+	test("the open case's tile counts the days it is late (control)", async ({
+		page,
+	}) => {
 		const tile = await deadlineTile(page, ids.open)
 		await expect(tile).toContainText(/te laat/, { timeout: 30_000 })
 	})
 
 	// @e2e case-management::a-closed-case-past-its-deadline
-	test('the closed case\'s tile reads "Afgehandeld" and counts no days late', async ({ page }) => {
+	test('the closed case\'s tile reads "Afgehandeld" and counts no days late', async ({
+		page,
+	}) => {
 		const tile = await deadlineTile(page, ids.closed)
 		await expect(tile).toContainText('Afgehandeld', { timeout: 30_000 })
 		await expect(tile).not.toContainText(/te laat/)

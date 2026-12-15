@@ -117,7 +117,11 @@ const createdCases: string[] = []
  * @param value  The identifying number.
  * @return The uuid, or null when there is none.
  */
-async function findParty(schema: string, field: string, value: string): Promise<string | null> {
+async function findParty(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<string | null> {
 	if (schema === 'brpPerson') {
 		const res = await api.post('/apps/dossiq/api/people/lookup', {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
@@ -394,7 +398,9 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
 		// The options list is teleported to <body>, outside the dialog.
 		const result = page
-			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: PERSON.name,
+			})
 			.first()
 		// "listed with name and birthdate": the name matched above, the date
 		// out of the result's detail line. The BSN is not listed: since
@@ -416,7 +422,9 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		await dialog.getByLabel('Search initiator').fill(COMPANY.kvk)
 		// The options list is teleported to <body>, outside the dialog.
 		const result = page
-			.locator('[data-testid="cn-search-select-row"]', { hasText: COMPANY.name })
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: COMPANY.name,
+			})
 			.first()
 		await expect(result).toBeVisible({ timeout: 15_000 })
 		await expect(result).toContainText(`KVK ${COMPANY.kvk}`)
@@ -480,7 +488,9 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		// no-match search shows no rows too, and only this line tells the
 		// reader the source itself may be missing.
 		await expect(
-			dialog.getByText('Contact could not be searched, so this list may be incomplete.'),
+			dialog.getByText(
+				'Contact could not be searched, so this list may be incomplete.',
+			),
 			'the picker must say the contacts source could not be searched',
 		).toBeVisible({ timeout: 15_000 })
 
@@ -505,7 +515,9 @@ test.describe('Initiator selection (brp-kvk-register-sets)', () => {
 		await dialog.getByLabel('Search initiator').fill(PERSON.surname)
 		// The options list is teleported to <body>, outside the dialog.
 		await page
-			.locator('[data-testid="cn-search-select-row"]', { hasText: PERSON.name })
+			.locator('[data-testid="cn-search-select-row"]', {
+				hasText: PERSON.name,
+			})
 			.first()
 			.click()
 		await expect(dialog.getByTestId('initiator-picker-selection')).toContainText(

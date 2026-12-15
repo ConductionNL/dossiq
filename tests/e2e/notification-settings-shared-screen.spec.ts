@@ -29,12 +29,14 @@ import { expect, test } from '@playwright/test'
 import { getRequestToken } from './helpers/fixtures.ts'
 
 const PERSONAL_SETTINGS = '/apps/dossiq/#user-settings'
-const PREFERENCES = /\/apps\/openregister\/api\/(v1\/)?notification-preferences(\?|$)/
+const PREFERENCES =
+	/\/apps\/openregister\/api\/(v1\/)?notification-preferences(\?|$)/
 const CASE_ASSIGNED = 'case-caseAssigned'
 const IN_APP = 'nc-notification'
 
 const FORCED_BY = 'Functioneel beheer'
-const FORCED_REASON = 'Een toegewezen zaak moet de behandelaar altijd bereiken (Awb-termijn).'
+const FORCED_REASON =
+	'Een toegewezen zaak moet de behandelaar altijd bereiken (Awb-termijn).'
 const REFUSAL = 'Deze melding gaat niet naar een ontvanger buiten de organisatie.'
 
 type Entry = Record<string, unknown>
@@ -47,7 +49,9 @@ type Entry = Record<string, unknown>
  * @param channel The channel id.
  */
 function cell(page: Page, event: string, channel: string = IN_APP) {
-	return page.locator(`[data-testid="cn-nm-cell"][data-event="${event}"][data-channel="${channel}"]`)
+	return page.locator(
+		`[data-testid="cn-nm-cell"][data-event="${event}"][data-channel="${channel}"]`,
+	)
 }
 
 /**
@@ -56,7 +60,11 @@ function cell(page: Page, event: string, channel: string = IN_APP) {
  * @param page The page, on the user settings dialog.
  */
 function otherCell(page: Page) {
-	return page.locator(`[data-testid="cn-nm-cell"]:not([data-event="${CASE_ASSIGNED}"])[data-channel="${IN_APP}"]`).first()
+	return page
+		.locator(
+			`[data-testid="cn-nm-cell"]:not([data-event="${CASE_ASSIGNED}"])[data-channel="${IN_APP}"]`,
+		)
+		.first()
 }
 
 /**
@@ -66,7 +74,10 @@ function otherCell(page: Page) {
  * @param page   The page.
  * @param change Rewrites one entry (return it changed) or every entry.
  */
-async function stageAnswer(page: Page, change: (entry: Entry) => Entry): Promise<void> {
+async function stageAnswer(
+	page: Page,
+	change: (entry: Entry) => Entry,
+): Promise<void> {
 	await page.route(PREFERENCES, async (route: Route) => {
 		if (route.request().method() !== 'GET') {
 			await route.fallback()
@@ -74,7 +85,9 @@ async function stageAnswer(page: Page, change: (entry: Entry) => Entry): Promise
 		}
 		const response = await route.fetch()
 		const body = await response.json()
-		body.results = (body.results ?? []).map((entry: Entry) => change({ ...entry }))
+		body.results = (body.results ?? []).map((entry: Entry) =>
+			change({ ...entry }),
+		)
 		await route.fulfill({ response, json: body })
 	})
 }
@@ -85,11 +98,20 @@ async function stageAnswer(page: Page, change: (entry: Entry) => Entry): Promise
  * @param api          A request context signed in as the reader.
  * @param notification The rule's own key on the case schema.
  */
-async function handBack(api: APIRequestContext, notification: string): Promise<void> {
-	const res = await api.put('/index.php/apps/openregister/api/notification-preferences', {
-		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
-		data: { schema: 'case', notification, reset: true },
-	})
+async function handBack(
+	api: APIRequestContext,
+	notification: string,
+): Promise<void> {
+	const res = await api.put(
+		'/index.php/apps/openregister/api/notification-preferences',
+		{
+			headers: {
+				requesttoken: await getRequestToken(api),
+				'Content-Type': 'application/json',
+			},
+			data: { schema: 'case', notification, reset: true },
+		},
+	)
 	expect(res.ok(), await res.text()).toBeTruthy()
 }
 
@@ -99,11 +121,17 @@ async function handBack(api: APIRequestContext, notification: string): Promise<v
  * @param api A request context signed in as the reader.
  */
 async function storedRow(api: APIRequestContext): Promise<Entry | undefined> {
-	const res = await api.get('/index.php/apps/openregister/api/notification-preferences')
-	return (await res.json()).results.find((r: Entry) => r.schema === 'case' && r.notification === 'caseAssigned')
+	const res = await api.get(
+		'/index.php/apps/openregister/api/notification-preferences',
+	)
+	return (await res.json()).results.find(
+		(r: Entry) => r.schema === 'case' && r.notification === 'caseAssigned',
+	)
 }
 
-const isCaseAssigned = (entry: Entry): boolean => entry.schema === 'case' && entry.notification === 'caseAssigned'
+function isCaseAssigned(entry: Entry): boolean {
+	return entry.schema === 'case' && entry.notification === 'caseAssigned'
+}
 
 test.describe("dossiq's notification settings are the shared screen", () => {
 	test.setTimeout(120_000)
@@ -114,18 +142,40 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		request,
 	}) => {
 		// GIVEN the handler has switched the notice off for themselves (real).
-		const off = await request.put('/index.php/apps/openregister/api/notification-preferences', {
-			headers: { requesttoken: await getRequestToken(request), 'Content-Type': 'application/json' },
-			data: { schema: 'case', notification: 'caseAssigned', enabled: false },
-		})
+		const off = await request.put(
+			'/index.php/apps/openregister/api/notification-preferences',
+			{
+				headers: {
+					requesttoken: await getRequestToken(request),
+					'Content-Type': 'application/json',
+				},
+				data: {
+					schema: 'case',
+					notification: 'caseAssigned',
+					enabled: false,
+				},
+			},
+		)
 		expect(off.ok(), await off.text()).toBeTruthy()
 		try {
-			expect((await storedRow(request))?.source, 'the off is the handler\'s own').toBe('user-override')
+			expect(
+				(await storedRow(request))?.source,
+				"the off is the handler's own",
+			).toBe('user-override')
 
 			// AND an administrator has forced it on.
-			await stageAnswer(page, (entry) => isCaseAssigned(entry)
-				? { ...entry, forced: { value: true, by: FORCED_BY, reason: FORCED_REASON } }
-				: entry)
+			await stageAnswer(page, (entry) =>
+				isCaseAssigned(entry)
+					? {
+							...entry,
+							forced: {
+								value: true,
+								by: FORCED_BY,
+								reason: FORCED_REASON,
+							},
+						}
+					: entry,
+			)
 
 			// WHEN the handler opens their notification settings.
 			await page.goto(PERSONAL_SETTINGS)
@@ -137,7 +187,9 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 			await expect(toggle).toBeDisabled()
 			await expect(toggle).toBeChecked()
 			// ... it names who forced it and the reason they gave ...
-			await expect(target.getByTestId('cn-nm-source')).toHaveText(`Set by ${FORCED_BY}: ${FORCED_REASON}`)
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				`Set by ${FORCED_BY}: ${FORCED_REASON}`,
+			)
 			// ... and it does not read as a setting the handler made.
 			await expect(target).not.toHaveAttribute('data-level', 'personal')
 			await expect(target).not.toContainText('Your choice')
@@ -156,18 +208,40 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 	}) => {
 		// The handler's own value is ON (real), so a forced row read as "always
 		// on" would show this cell checked: the scenario's failure is visible.
-		const on = await request.put('/index.php/apps/openregister/api/notification-preferences', {
-			headers: { requesttoken: await getRequestToken(request), 'Content-Type': 'application/json' },
-			data: { schema: 'case', notification: 'caseAssigned', enabled: true },
-		})
+		const on = await request.put(
+			'/index.php/apps/openregister/api/notification-preferences',
+			{
+				headers: {
+					requesttoken: await getRequestToken(request),
+					'Content-Type': 'application/json',
+				},
+				data: {
+					schema: 'case',
+					notification: 'caseAssigned',
+					enabled: true,
+				},
+			},
+		)
 		expect(on.ok(), await on.text()).toBeTruthy()
 		try {
-			expect((await storedRow(request))?.source, 'the on is the handler\'s own').toBe('user-override')
+			expect(
+				(await storedRow(request))?.source,
+				"the on is the handler's own",
+			).toBe('user-override')
 
 			// GIVEN an administrator has forced the notice OFF.
-			await stageAnswer(page, (entry) => isCaseAssigned(entry)
-				? { ...entry, forced: { value: false, by: FORCED_BY, reason: FORCED_REASON } }
-				: entry)
+			await stageAnswer(page, (entry) =>
+				isCaseAssigned(entry)
+					? {
+							...entry,
+							forced: {
+								value: false,
+								by: FORCED_BY,
+								reason: FORCED_REASON,
+							},
+						}
+					: entry,
+			)
 
 			// WHEN the handler opens their notification settings.
 			await page.goto(PERSONAL_SETTINGS)
@@ -179,14 +253,20 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 			await expect(toggle).toBeDisabled()
 			await expect(toggle).not.toBeChecked()
 			// ... says who forced it ...
-			await expect(target.getByTestId('cn-nm-source')).toHaveText(`Set by ${FORCED_BY}: ${FORCED_REASON}`)
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				`Set by ${FORCED_BY}: ${FORCED_REASON}`,
+			)
 			// ... and is not the handler's "on" read through.
 			await expect(target).not.toHaveAttribute('data-level', 'personal')
 
 			// A click on the locked cell switches nothing on and writes nothing.
 			let writes = 0
 			page.on('request', (req) => {
-				if (PREFERENCES.test(req.url()) && ['PUT', 'POST'].includes(req.method())) writes++
+				if (
+					PREFERENCES.test(req.url())
+					&& ['PUT', 'POST'].includes(req.method())
+				)
+					writes++
 			})
 			await toggle.click({ force: true })
 			await expect(toggle).not.toBeChecked()
@@ -200,7 +280,11 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 	test('a channel the platform refuses for this recipient states the rule, not a missing configuration', async ({
 		page,
 	}) => {
-		await stageAnswer(page, (entry) => isCaseAssigned(entry) ? { ...entry, refused: { reason: REFUSAL } } : entry)
+		await stageAnswer(page, (entry) =>
+			isCaseAssigned(entry)
+				? { ...entry, refused: { reason: REFUSAL } }
+				: entry,
+		)
 
 		await page.goto(PERSONAL_SETTINGS)
 		const target = cell(page, CASE_ASSIGNED)
@@ -212,11 +296,15 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 
 		// A row the platform does not refuse is untouched by it.
 		await expect(otherCell(page).getByTestId('cn-nm-toggle')).toBeEnabled()
-		await expect(otherCell(page).getByTestId('cn-nm-source')).not.toHaveText(REFUSAL)
+		await expect(otherCell(page).getByTestId('cn-nm-source')).not.toHaveText(
+			REFUSAL,
+		)
 	})
 
 	// @e2e case-management::the-platform-has-no-channel-axis
-	test('a platform without a channel axis gets exactly one column, called Notifications', async ({ page }) => {
+	test('a platform without a channel axis gets exactly one column, called Notifications', async ({
+		page,
+	}) => {
 		await stageAnswer(page, (entry) => {
 			const { availableChannels, optInChannels, channels, ...rest } = entry
 			void availableChannels
@@ -225,7 +313,9 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 			return {
 				...rest,
 				layers: Array.isArray(entry.layers)
-					? (entry.layers as Entry[]).map(({ channels: c, ...layer }) => (void c, layer))
+					? (entry.layers as Entry[]).map(
+							({ channels: c, ...layer }) => (void c, layer),
+						)
 					: entry.layers,
 			}
 		})
@@ -237,7 +327,11 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		await expect(headers.first()).toHaveText(/^\s*Notifications\s*$/)
 
 		// One cell per notification: no per-channel column was made up.
-		await expect(page.locator(`[data-testid="cn-nm-cell"][data-event="${CASE_ASSIGNED}"]`)).toHaveCount(1)
+		await expect(
+			page.locator(
+				`[data-testid="cn-nm-cell"][data-event="${CASE_ASSIGNED}"]`,
+			),
+		).toHaveCount(1)
 		await expect(cell(page, CASE_ASSIGNED, 'email')).toHaveCount(0)
 		await expect(page.getByText('By email')).toHaveCount(0)
 	})
@@ -260,21 +354,34 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		await page.route(PREFERENCES, async (route: Route) => {
 			if (route.request().method() === 'PUT' && refused === 0) {
 				refused++
-				await route.fulfill({ status: 500, json: { message: 'Database unavailable' } })
+				await route.fulfill({
+					status: 500,
+					json: { message: 'Database unavailable' },
+				})
 				return
 			}
 			await route.fallback()
 		})
-		const reread = page.waitForRequest((req) => PREFERENCES.test(req.url()) && req.method() === 'GET' && refused === 1)
+		const reread = page.waitForRequest(
+			(req) =>
+				PREFERENCES.test(req.url())
+				&& req.method() === 'GET'
+				&& refused === 1,
+		)
 
 		// WHEN the handler changes the setting.
 		await email.getByTestId('cn-nm-toggle').click()
 
 		// THEN the screen says so ...
-		await expect(page.getByTestId('notification-routing-message')).toHaveText('That setting was not saved.', { timeout: 20_000 })
+		await expect(page.getByTestId('notification-routing-message')).toHaveText(
+			'That setting was not saved.',
+			{ timeout: 20_000 },
+		)
 		// ... and re-reads, so the switch shows what was stored, not where the click put it.
 		await reread
-		await expect(email.getByTestId('cn-nm-toggle')).not.toBeChecked({ timeout: 20_000 })
+		await expect(email.getByTestId('cn-nm-toggle')).not.toBeChecked({
+			timeout: 20_000,
+		})
 		expect(refused).toBe(1)
 		const after = await storedRow(request)
 		expect(after?.channels).toEqual(before?.channels)
@@ -287,9 +394,17 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 	}) => {
 		// GIVEN the platform says the handler's own override decided, and sends
 		// no record of the layers underneath.
-		await stageAnswer(page, (entry) => isCaseAssigned(entry)
-			? { ...entry, enabled: true, channels: [IN_APP], source: 'user-override', layers: [] }
-			: entry)
+		await stageAnswer(page, (entry) =>
+			isCaseAssigned(entry)
+				? {
+						...entry,
+						enabled: true,
+						channels: [IN_APP],
+						source: 'user-override',
+						layers: [],
+					}
+				: entry,
+		)
 
 		await page.goto(PERSONAL_SETTINGS)
 		const target = cell(page, CASE_ASSIGNED)
@@ -302,6 +417,8 @@ test.describe("dossiq's notification settings are the shared screen", () => {
 		// THEN the shipped default underneath is not made up from that value:
 		// "Default: on" would be the effective value copied onto a layer the
 		// platform never answered for.
-		await expect(target.getByTestId('cn-nm-underneath')).not.toHaveText('Default: on')
+		await expect(target.getByTestId('cn-nm-underneath')).not.toHaveText(
+			'Default: on',
+		)
 	})
 })

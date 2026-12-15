@@ -198,14 +198,22 @@ async function seedParentWithChildren(options: {
 		const statusNames: string[] = []
 		if (children.length > 0) {
 			const statusId = String(children[0].status ?? '')
-			statusNames.push(String((await showObject(api, 'statusType', statusId)).name ?? ''))
+			statusNames.push(
+				String((await showObject(api, 'statusType', statusId)).name ?? ''),
+			)
 			const english = await api.get(
 				`/index.php/apps/openregister/api/objects/dossiq/statusType/${statusId}`,
 				{ headers: { 'OCS-APIRequest': 'true', 'Accept-Language': 'en' } },
 			)
-			statusNames.push(String((await english.json().catch(() => ({})))?.name ?? ''))
+			statusNames.push(
+				String((await english.json().catch(() => ({})))?.name ?? ''),
+			)
 		}
-		return { parentId, children, statusNames: statusNames.filter((name) => name !== '') }
+		return {
+			parentId,
+			children,
+			statusNames: statusNames.filter((name) => name !== ''),
+		}
 	} finally {
 		await api.dispose()
 	}
@@ -264,10 +272,18 @@ function deadlineSpellings(iso: string): RegExp {
 			escapeForRegExp(`${day}/${month}/${year}`),
 			// The medium forms the list's date formatter prints in the two
 			// languages the suite runs in ("Jan 20, 2027", "20 jan 2027").
-			...['en-US', 'nl-NL'].map((locale) => escapeForRegExp(
-				new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
-					.toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric' }),
-			)),
+			...['en-US', 'nl-NL'].map((locale) =>
+				escapeForRegExp(
+					new Date(
+						Date.UTC(Number(year), Number(month) - 1, Number(day)),
+					).toLocaleDateString(locale, {
+						day: 'numeric',
+						month: 'short',
+						timeZone: 'UTC',
+						year: 'numeric',
+					}),
+				),
+			),
 		].join('|'),
 	)
 }
@@ -343,9 +359,7 @@ async function openSubCasesSectionOrSkip(page, onCase?: string) {
 			async () =>
 				(await panel.locator('.viewTable, table').count())
 				+ (await panel
-					.getByText(
-						/No sub-cases yet|Nog geen deelzaken|geen deelzaken/i,
-					)
+					.getByText(/No sub-cases yet|Nog geen deelzaken|geen deelzaken/i)
 					.count()),
 			{
 				timeout: 20_000,
@@ -560,7 +574,9 @@ test.describe('Sub-cases list + create (deelzaak-support REQ — section / creat
 			'the row must carry the status the sub-case was seeded with',
 		).toContainText(
 			new RegExp(
-				[String(child.status), ...statusNames].map(escapeForRegExp).join('|'),
+				[String(child.status), ...statusNames]
+					.map(escapeForRegExp)
+					.join('|'),
 			),
 		)
 
@@ -669,8 +685,12 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
 		await api.dispose()
 		const parentNumber = String(parent?.identifier ?? '')
 		const childNumber = String(child?.identifier ?? '')
-		expect(parentNumber, 'the seeded parent must carry a case number').not.toBe('')
-		expect(childNumber, 'the seeded sub-case must carry a case number').not.toBe('')
+		expect(parentNumber, 'the seeded parent must carry a case number').not.toBe(
+			'',
+		)
+		expect(childNumber, 'the seeded sub-case must carry a case number').not.toBe(
+			'',
+		)
 
 		await page.goto(`/index.php/apps/dossiq/cases/${objectId(child)}`, {
 			waitUntil: 'domcontentloaded',
@@ -681,13 +701,23 @@ test.describe('Sub-case breadcrumb + roll-up (deelzaak-support REQ — navigatio
 		await expect(
 			trail(page).locator('[data-testid^="cn-breadcrumbs-crumb-"]'),
 			'the trail must read All cases / parent number / own number',
-		).toHaveText([/^(All cases|Alle zaken)$/, parentNumber, childNumber], { timeout: 30_000 })
+		).toHaveText([/^(All cases|Alle zaken)$/, parentNumber, childNumber], {
+			timeout: 30_000,
+		})
 
 		// The parent's number is the way BACK.
-		const back = trail(page).getByRole('link', { name: parentNumber, exact: true })
-		await expect(back, 'the parent number in the trail must be a link').toHaveCount(1)
+		const back = trail(page).getByRole('link', {
+			name: parentNumber,
+			exact: true,
+		})
+		await expect(
+			back,
+			'the parent number in the trail must be a link',
+		).toHaveCount(1)
 		await back.click()
-		await expect(page).toHaveURL(new RegExp(`/cases/${parentId}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/cases/${parentId}`), {
+			timeout: 30_000,
+		})
 
 		await expect(page.locator('body')).not.toContainText('Internal Server Error')
 	})
@@ -836,7 +866,10 @@ async function validateSubCase(
  * @param id   The case to open.
  */
 async function openSubCasesPage(page, id: string): Promise<void> {
-	expect(await openSubCasesSectionOrSkip(page, id), 'the case page must open').toBe(true)
+	expect(
+		await openSubCasesSectionOrSkip(page, id),
+		'the case page must open',
+	).toBe(true)
 	await expect(subCasesSection(page)).toBeVisible({ timeout: 30_000 })
 	await expect(page.locator('body')).not.toContainText('Internal Server Error')
 }
@@ -907,7 +940,6 @@ test.describe('Deelzaak creation eligibility', () => {
 				parentCase: eligibleParentId,
 			}),
 		)
-
 	})
 
 	test.afterAll(async () => {
@@ -1020,11 +1052,17 @@ test.describe('Deelzaak creation eligibility', () => {
 		// failed to draw.
 		await openSubCasesPage(page, barrenParentId)
 		await createControl(page).first().click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /Create sub-case|Deelzaak aanmaken/ })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: /Create sub-case|Deelzaak aanmaken/ })
 		await expect(
 			dialog.getByText(/The parent case type does not allow any sub-cases/i),
 		).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByRole('button', { name: /^(Create sub-case|Deelzaak aanmaken)$/ })).toHaveCount(0)
+		await expect(
+			dialog.getByRole('button', {
+				name: /^(Create sub-case|Deelzaak aanmaken)$/,
+			}),
+		).toHaveCount(0)
 	})
 
 	// @e2e deelzaak-support::sub-case-creation-blocked-when-parent-case-is-closed
@@ -1049,7 +1087,9 @@ test.describe('Deelzaak creation eligibility', () => {
 		// The section SAYS why, which is how a refusal is told apart from a
 		// section that failed to draw the control.
 		await expect(
-			subCasesSection(page).getByText(/This case is closed; sub-cases can no longer be added|Deze zaak is gesloten; er kunnen geen deelzaken meer worden toegevoegd/),
+			subCasesSection(page).getByText(
+				/This case is closed; sub-cases can no longer be added|Deze zaak is gesloten; er kunnen geen deelzaken meer worden toegevoegd/,
+			),
 		).toBeVisible({ timeout: 15_000 })
 	})
 
@@ -1074,7 +1114,9 @@ test.describe('Deelzaak creation eligibility', () => {
 		await openSubCasesPage(page, subCaseId)
 		await expect(createControl(page)).toHaveCount(0)
 		await expect(
-			subCasesSection(page).getByText(/Sub-cases cannot themselves have sub-cases|Deelzaken kunnen zelf geen deelzaken hebben/),
+			subCasesSection(page).getByText(
+				/Sub-cases cannot themselves have sub-cases|Deelzaken kunnen zelf geen deelzaken hebben/,
+			),
 		).toBeVisible({ timeout: 15_000 })
 	})
 })

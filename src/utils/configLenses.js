@@ -23,7 +23,9 @@ const CONFIG_TOKEN = /@config\.([A-Za-z0-9_.-]*[A-Za-z0-9_])(\?)?/g
  */
 function requiredKeys(lens) {
 	const text = JSON.stringify([lens.label, lens.activeLabel, lens.filter])
-	return [...text.matchAll(CONFIG_TOKEN)].filter((match) => !match[2]).map((match) => match[1])
+	return [...text.matchAll(CONFIG_TOKEN)]
+		.filter((match) => !match[2])
+		.map((match) => match[1])
 }
 
 /**
@@ -34,7 +36,12 @@ function requiredKeys(lens) {
  * @return {boolean}
  */
 function holds(config, key) {
-	const value = key.split('.').reduce((at, part) => (at && typeof at === 'object' ? at[part] : undefined), config)
+	const value = key
+		.split('.')
+		.reduce(
+			(at, part) => (at && typeof at === 'object' ? at[part] : undefined),
+			config,
+		)
 	return value !== undefined && value !== null && String(value).trim() !== ''
 }
 
@@ -51,7 +58,11 @@ function dropUnsetDefaultFilters(pageConfig, config) {
 	if (!defaults || typeof defaults !== 'object' || Array.isArray(defaults)) {
 		return
 	}
-	const kept = Object.fromEntries(Object.entries(defaults).filter(([, value]) => requiredKeys({ filter: value }).every((key) => holds(config, key))))
+	const kept = Object.fromEntries(
+		Object.entries(defaults).filter(([, value]) =>
+			requiredKeys({ filter: value }).every((key) => holds(config, key)),
+		),
+	)
 	if (Object.keys(kept).length === 0) {
 		delete pageConfig.defaultFilters
 	} else {
@@ -75,7 +86,12 @@ export function withConfiguredLenses(manifest, config) {
 		if (!Array.isArray(lenses)) {
 			continue
 		}
-		const kept = lenses.filter((lens) => !lens || typeof lens !== 'object' || requiredKeys(lens).every((key) => holds(values, key)))
+		const kept = lenses.filter(
+			(lens) =>
+				!lens
+				|| typeof lens !== 'object'
+				|| requiredKeys(lens).every((key) => holds(values, key)),
+		)
 		if (kept.length === lenses.length) {
 			continue
 		}

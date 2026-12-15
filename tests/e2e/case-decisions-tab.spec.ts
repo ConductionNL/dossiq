@@ -56,8 +56,14 @@ async function decisionsSection(page: Page, id: string): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await openCaseTab(page, /^(Decisions|Besluiten)\b/)
-	const section = page.getByTestId('cn-section-case-decisions-panel-0')
-		.or(page.locator('.cn-widget-wrapper, section').filter({ has: page.getByRole('heading', { name: /^(Decision|Besluit)$/ }) }).first())
+	const section = page.getByTestId('cn-section-case-decisions-panel-0').or(
+		page
+			.locator('.cn-widget-wrapper, section')
+			.filter({
+				has: page.getByRole('heading', { name: /^(Decision|Besluit)$/ }),
+			})
+			.first(),
+	)
 	await expect(section.first()).toBeVisible({ timeout: 60_000 })
 	return section.first()
 }
@@ -70,7 +76,12 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 	const caseType = await ensureCaseType(api, token)
 	for (const key of ['decided', 'open'] as const) {
-		ids[key] = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} Besluiten ${key}`, caseType: caseType.id }))
+		ids[key] = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Besluiten ${key}`,
+				caseType: caseType.id,
+			}),
+		)
 	}
 	await createObject(api, token, 'decision', { ...DECISION, case: ids.decided })
 })
@@ -85,7 +96,9 @@ test.describe('REQ-CM-12: the Decisions tab of a case', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-12a-display-decisions
-	test('a case with one decision shows its title, decision date and who decided', async ({ page }) => {
+	test('a case with one decision shows its title, decision date and who decided', async ({
+		page,
+	}) => {
 		const section = await decisionsSection(page, ids.decided)
 		const row = section.getByRole('row').filter({ hasText: DECISION.title })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
@@ -93,15 +106,25 @@ test.describe('REQ-CM-12: the Decisions tab of a case', () => {
 		await expect(cells.nth(0)).toHaveText(DECISION.title)
 		// The date column is formatted for the reader, without the year when
 		// it is this year's: 20 February reads "Feb 20" (or "20 feb").
-		await expect(cells.nth(1).locator('time')).toHaveText(/^\s*(Feb\s+20|20\s+feb\.?)(,?\s+2026)?\s*$/i)
+		await expect(cells.nth(1).locator('time')).toHaveText(
+			/^\s*(Feb\s+20|20\s+feb\.?)(,?\s+2026)?\s*$/i,
+		)
 		await expect(cells.nth(2)).toHaveText(DECISION.governingBody)
-		await expect(section.getByText(/No decisions taken on this case yet/i)).toHaveCount(0)
+		await expect(
+			section.getByText(/No decisions taken on this case yet/i),
+		).toHaveCount(0)
 	})
 
 	// @e2e case-management::cm-12b-no-decisions
 	test('a case without decisions says none were taken yet', async ({ page }) => {
 		const section = await decisionsSection(page, ids.open)
-		await expect(section.getByText(/No decisions taken on this case yet|Nog geen besluiten/i)).toBeVisible({ timeout: 30_000 })
-		await expect(section.getByRole('row').filter({ hasText: RUN_PREFIX })).toHaveCount(0)
+		await expect(
+			section.getByText(
+				/No decisions taken on this case yet|Nog geen besluiten/i,
+			),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			section.getByRole('row').filter({ hasText: RUN_PREFIX }),
+		).toHaveCount(0)
 	})
 })

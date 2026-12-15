@@ -79,7 +79,6 @@ function action(list, id) {
 	return found
 }
 
-
 describe('the Unread lens on the Cases index', () => {
 	const chips = page('Cases').config.quickFilters
 
@@ -115,7 +114,6 @@ describe('the Unread lens on the Cases index', () => {
 		expect(defaults).toHaveLength(1)
 		expect(defaults[0].label).toBe('All')
 	})
-
 })
 
 describe('unread rows on the case lists', () => {
@@ -127,10 +125,17 @@ describe('unread rows on the case lists', () => {
 	})
 
 	it('carry no unread column of their own, which nothing could sort on', () => {
-		const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.json'), 'utf8'))
-		const teamQueue = layout.pages.find((p) => p.id === 'Cases').configPatch.defaultSavedViews['team-queue'].overrides
+		const layout = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.json'), 'utf8'),
+		)
+		const teamQueue = layout.pages.find((p) => p.id === 'Cases').configPatch
+			.defaultSavedViews['team-queue'].overrides
 		for (const columns of [page('Cases').config.columns, teamQueue.columns]) {
-			expect(columns.find((c) => typeof c === 'object' && c.key === '@self.unread')).toBeUndefined()
+			expect(
+				columns.find(
+					(c) => typeof c === 'object' && c.key === '@self.unread',
+				),
+			).toBeUndefined()
 		}
 	})
 })

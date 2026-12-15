@@ -23,7 +23,20 @@ function control(name) {
 	return defineComponent({
 		name,
 		inheritAttrs: false,
-		props: ['name', 'size', 'modelValue', 'options', 'disabled', 'variant', 'type', 'error', 'helperText', 'inputLabel', 'placeholder', 'taggable'],
+		props: [
+			'name',
+			'size',
+			'modelValue',
+			'options',
+			'disabled',
+			'variant',
+			'type',
+			'error',
+			'helperText',
+			'inputLabel',
+			'placeholder',
+			'taggable',
+		],
 		emits: ['close', 'update:modelValue', 'click'],
 		render() {
 			return h('div', { class: name, id: this.$attrs.id }, [
@@ -34,7 +47,9 @@ function control(name) {
 	})
 }
 
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcCheckboxRadioSwitch: control('NcCheckboxRadioSwitch'),
@@ -42,10 +57,13 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSelect: control('NcSelect'),
 	NcTextField: control('NcTextField'),
 }))
-vi.mock('vue-material-design-icons/ContentSave.vue', () => ({ default: control('ContentSave') }))
+vi.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	default: control('ContentSave'),
+}))
 
 const { default: MandaatEditor } = await import('../../src/modals/MandaatEditor.vue')
-const { default: DeadlineDefinitionEditor } = await import('../../src/modals/DeadlineDefinitionEditor.vue')
+const { default: DeadlineDefinitionEditor } =
+	await import('../../src/modals/DeadlineDefinitionEditor.vue')
 
 /**
  * The control rendered with the given id.
@@ -56,7 +74,9 @@ const { default: DeadlineDefinitionEditor } = await import('../../src/modals/Dea
  * @return {object} The component wrapper.
  */
 function byId(wrapper, name, id) {
-	const found = wrapper.findAllComponents({ name }).find((c) => c.attributes('id') === id)
+	const found = wrapper
+		.findAllComponents({ name })
+		.find((c) => c.attributes('id') === id)
 	if (!found) {
 		throw new Error(`no ${name}#${id}`)
 	}
@@ -116,18 +136,29 @@ describe('MandaatEditor form bindings', () => {
 
 		expect(w.findAll('.field-error')).toHaveLength(3)
 		expect(byId(w, 'NcTextField', 'me-num').props('error')).toBe(true)
-		expect(byId(w, 'NcTextField', 'me-grond').props('helperText')).toBe(w.vm.errors.legalBasis)
+		expect(byId(w, 'NcTextField', 'me-grond').props('helperText')).toBe(
+			w.vm.errors.legalBasis,
+		)
 		expect(w.emitted('save')).toBeUndefined()
 	})
 
 	it('saves through the Save button and closes on Cancel and on the modal close', async () => {
-		const mandaat = { mandateNumber: 'M-1', description: 'Permits', competenceType: 'doormandaat', legalBasis: 'Awb 10:3', terms: {} }
+		const mandaat = {
+			mandateNumber: 'M-1',
+			description: 'Permits',
+			competenceType: 'doormandaat',
+			legalBasis: 'Awb 10:3',
+			terms: {},
+		}
 		const w = mount(MandaatEditor, { props: { mandaat } })
 		const [cancel, save] = w.findAllComponents({ name: 'NcButton' })
 
 		save.vm.$emit('click')
 		await flushPromises()
-		expect(w.emitted('save')[0][0]).toMatchObject({ mandateNumber: 'M-1', competenceType: 'doormandaat' })
+		expect(w.emitted('save')[0][0]).toMatchObject({
+			mandateNumber: 'M-1',
+			competenceType: 'doormandaat',
+		})
 
 		cancel.vm.$emit('click')
 		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
@@ -137,15 +168,26 @@ describe('MandaatEditor form bindings', () => {
 
 describe('DeadlineDefinitionEditor form bindings', () => {
 	it('writes every field from its input', async () => {
-		const w = mount(DeadlineDefinitionEditor, { props: { caseTypes: [{ id: 'ct-1', slug: 'omgevingsvergunning' }] } })
+		const w = mount(DeadlineDefinitionEditor, {
+			props: { caseTypes: [{ id: 'ct-1', slug: 'omgevingsvergunning' }] },
+		})
 
-		input(w, 'NcSelect', 'td-zaaktype', { id: 'ct-1', label: 'Omgevingsvergunning' })
+		input(w, 'NcSelect', 'td-zaaktype', {
+			id: 'ct-1',
+			label: 'Omgevingsvergunning',
+		})
 		input(w, 'NcTextField', 'td-grondslag', 'Wabo 3.9')
 		input(w, 'NcTextField', 'td-duur', '56')
 		input(w, 'NcSelect', 'td-counting-mode', { id: 'workingDays' })
 		input(w, 'NcSelect', 'td-categorie', { id: 'beslis' })
 
-		expect(w.vm.form).toMatchObject({ case_type: 'ct-1', basis: 'Wabo 3.9', duurDagen: 56, countingMode: 'workingDays', category: 'beslis' })
+		expect(w.vm.form).toMatchObject({
+			case_type: 'ct-1',
+			basis: 'Wabo 3.9',
+			duurDagen: 56,
+			countingMode: 'workingDays',
+			category: 'beslis',
+		})
 	})
 
 	it('takes a typed zaaktype slug, and falls back when a select is cleared or a number is not one', () => {
@@ -186,13 +228,22 @@ describe('DeadlineDefinitionEditor form bindings', () => {
 	})
 
 	it('saves through the Save button and closes on Cancel and on the modal close', async () => {
-		const definition = { case_type: 'ct-1', basis: 'Awb 4:13', duurDagen: 56, category: 'beslis' }
+		const definition = {
+			case_type: 'ct-1',
+			basis: 'Awb 4:13',
+			duurDagen: 56,
+			category: 'beslis',
+		}
 		const w = mount(DeadlineDefinitionEditor, { props: { definition } })
 		const [cancel, save] = w.findAllComponents({ name: 'NcButton' })
 
 		save.vm.$emit('click')
 		await flushPromises()
-		expect(w.emitted('save')[0][0]).toMatchObject({ case_type: 'ct-1', basis: 'Awb 4:13', duurDagen: 56 })
+		expect(w.emitted('save')[0][0]).toMatchObject({
+			case_type: 'ct-1',
+			basis: 'Awb 4:13',
+			duurDagen: 56,
+		})
 
 		cancel.vm.$emit('click')
 		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')

@@ -12,7 +12,9 @@ SPDX-License-Identifier: EUPL-1.2
 		data-testid="aanvulling-vragen-modal"
 		@close="$emit('close')">
 		<div class="aanvulling-vragen">
-			<fieldset class="aanvulling-vragen__items" data-testid="aanvulling-vragen-items">
+			<fieldset
+				class="aanvulling-vragen__items"
+				data-testid="aanvulling-vragen-items">
 				<legend class="aanvulling-vragen__label">
 					{{ t('dossiq', 'What is missing') }}
 				</legend>
@@ -50,7 +52,12 @@ SPDX-License-Identifier: EUPL-1.2
 					</NcButton>
 				</div>
 				<p class="aanvulling-vragen__hint">
-					{{ t('dossiq', 'At least one item. The applicant sees this list as written.') }}
+					{{
+						t(
+							'dossiq',
+							'At least one item. The applicant sees this list as written.',
+						)
+					}}
 				</p>
 			</fieldset>
 			<div class="aanvulling-vragen__row">
@@ -73,7 +80,10 @@ SPDX-License-Identifier: EUPL-1.2
 						type="email"
 						data-testid="aanvulling-vragen-recipient"
 						@update:modelValue="(v) => (form.recipient = v)" />
-					<p v-if="recipientHint !== ''" class="aanvulling-vragen__hint" data-testid="aanvulling-vragen-recipient-hint">
+					<p
+						v-if="recipientHint !== ''"
+						class="aanvulling-vragen__hint"
+						data-testid="aanvulling-vragen-recipient-hint">
 						{{ recipientHint }}
 					</p>
 				</div>
@@ -87,7 +97,10 @@ SPDX-License-Identifier: EUPL-1.2
 						:error="refusal === 'durationDays'"
 						data-testid="aanvulling-vragen-days"
 						@update:modelValue="chooseTerm" />
-					<p v-if="durationHelp !== ''" class="aanvulling-vragen__hint" data-testid="aanvulling-vragen-days-hint">
+					<p
+						v-if="durationHelp !== ''"
+						class="aanvulling-vragen__hint"
+						data-testid="aanvulling-vragen-days-hint">
 						{{ durationHelp }}
 					</p>
 				</div>
@@ -97,7 +110,11 @@ SPDX-License-Identifier: EUPL-1.2
 						:options="pauseReasons"
 						label="name"
 						:disabled="pauseReasons.length === 0"
-						:placeholder="pauseReasons.length === 0 ? t('dossiq', 'This case type names no reasons') : ''"
+						:placeholder="
+							pauseReasons.length === 0
+								? t('dossiq', 'This case type names no reasons')
+								: ''
+						"
 						:inputLabel="t('dossiq', 'Reason for suspension')"
 						data-testid="aanvulling-vragen-reason"
 						@update:modelValue="chooseReason" />
@@ -106,7 +123,9 @@ SPDX-License-Identifier: EUPL-1.2
 			<NcTextArea
 				:modelValue="form.rationale"
 				:label="t('dossiq', 'Motivation')"
-				:helperText="t('dossiq', 'Goes into the letter and into the case history.')"
+				:helperText="
+					t('dossiq', 'Goes into the letter and into the case history.')
+				"
 				:error="refusal === 'rationale'"
 				rows="3"
 				data-testid="aanvulling-vragen-rationale"
@@ -115,8 +134,22 @@ SPDX-License-Identifier: EUPL-1.2
 				type="info"
 				:heading="t('dossiq', 'What the applicant receives')"
 				data-testid="aanvulling-vragen-notice">
-				<p>{{ t('dossiq', 'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.') }}</p>
-				<p>{{ t('dossiq', 'The term runs again once the items are in or the term for the applicant lapses.') }}</p>
+				<p>
+					{{
+						t(
+							'dossiq',
+							'The summary and the list of missing items go to the applicant. The term is suspended once the letter has gone out.',
+						)
+					}}
+				</p>
+				<p>
+					{{
+						t(
+							'dossiq',
+							'The term runs again once the items are in or the term for the applicant lapses.',
+						)
+					}}
+				</p>
 			</NcNoteCard>
 			<div v-if="error" role="alert">
 				<NcNoteCard
@@ -135,7 +168,11 @@ SPDX-License-Identifier: EUPL-1.2
 					:disabled="sending"
 					data-testid="aanvulling-vragen-send"
 					@click="send">
-					{{ sending ? t('dossiq', 'Sending…') : t('dossiq', 'Send and suspend the term') }}
+					{{
+						sending
+							? t('dossiq', 'Sending…')
+							: t('dossiq', 'Send and suspend the term')
+					}}
 				</NcButton>
 			</div>
 		</div>
@@ -203,9 +240,7 @@ export function maxSuspensionDaysOf(caseType) {
  */
 export function refusalSentenceOf(body) {
 	const sentence = String(body?.message || body?.error || '').trim()
-	return sentence !== ''
-		? sentence
-		: t('dossiq', 'The request could not be made.')
+	return sentence !== '' ? sentence : t('dossiq', 'The request could not be made.')
 }
 
 /**
@@ -239,7 +274,11 @@ export function termOptionsOf(maxDays, current) {
 		}
 		days.push(maxDays)
 	}
-	if (Number.isInteger(current) && current > 0 && (maxDays === 0 || current <= maxDays)) {
+	if (
+		Number.isInteger(current)
+		&& current > 0
+		&& (maxDays === 0 || current <= maxDays)
+	) {
 		days.push(current)
 	}
 	return [...new Set(days)]
@@ -276,7 +315,9 @@ export function recipientOptionsOf(listing) {
  */
 function recipientOptionOf(row, id) {
 	const name = String(row.displayName || row.contactUid || id).trim()
-	const role = String(row.roleLabel || row.role || '').trim().toLowerCase()
+	const role = String(row.roleLabel || row.role || '')
+		.trim()
+		.toLowerCase()
 	return {
 		id,
 		label: role === '' ? name : `${name}, ${role}`,
@@ -356,10 +397,15 @@ export default {
 				return ''
 			}
 			if (this.suspended === true) {
-				return t('dossiq', '{case} · term suspended', { case: this.caseTitle })
+				return t('dossiq', '{case} · term suspended', {
+					case: this.caseTitle,
+				})
 			}
 			if (this.caseTerm !== '') {
-				return t('dossiq', '{case} · term running, {term}', { case: this.caseTitle, term: this.caseTerm })
+				return t('dossiq', '{case} · term running, {term}', {
+					case: this.caseTitle,
+					term: this.caseTerm,
+				})
 			}
 			return t('dossiq', '{case} · term running', { case: this.caseTitle })
 		},
@@ -372,7 +418,11 @@ export default {
 		 */
 		durationHelp() {
 			if (this.maxDays > 0) {
-				return t('dossiq', 'This case type allows a suspension of at most {max}.', { max: termLabelOf(this.maxDays) })
+				return t(
+					'dossiq',
+					'This case type allows a suspension of at most {max}.',
+					{ max: termLabelOf(this.maxDays) },
+				)
 			}
 			return ''
 		},
@@ -384,7 +434,10 @@ export default {
 		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		termOptions() {
-			return termOptionsOf(this.maxDays, Number.parseInt(this.form.durationDays, 10))
+			return termOptionsOf(
+				this.maxDays,
+				Number.parseInt(this.form.durationDays, 10),
+			)
 		},
 
 		/**
@@ -405,7 +458,10 @@ export default {
 		 * @spec openspec/specs/termijn-pause-extension/spec.md#requirement-the-handler-asks-for-missing-information-from-the-case-page-req-avr-05
 		 */
 		selectedRecipient() {
-			return this.recipientOptions.find((option) => option.id === this.form.party) || null
+			return (
+				this.recipientOptions.find((option) => option.id === this.form.party)
+				|| null
+			)
 		},
 
 		/**
@@ -421,7 +477,10 @@ export default {
 			}
 			return option.email !== ''
 				? t('dossiq', 'By email to {email}.', { email: option.email })
-				: t('dossiq', 'No email address on record; the server says whether it can go by letter.')
+				: t(
+						'dossiq',
+						'No email address on record; the server says whether it can go by letter.',
+					)
 		},
 
 		/**
@@ -430,7 +489,11 @@ export default {
 		 * @return {object|null}
 		 */
 		selectedReason() {
-			return this.pauseReasons.find((reason) => reason.key === this.form.pauseReason) || null
+			return (
+				this.pauseReasons.find(
+					(reason) => reason.key === this.form.pauseReason,
+				) || null
+			)
 		},
 	},
 
@@ -472,9 +535,13 @@ export default {
 			let caseTypeId = ''
 			try {
 				const { data } = await axios.get(
-					generateUrl(`/apps/dossiq/api/case/${encodeURIComponent(this.resolvedCaseId)}/lifecycle`),
+					generateUrl(
+						`/apps/dossiq/api/case/${encodeURIComponent(this.resolvedCaseId)}/lifecycle`,
+					),
 				)
-				this.pauseReasons = Array.isArray(data?.pauseReasons) ? data.pauseReasons : []
+				this.pauseReasons = Array.isArray(data?.pauseReasons)
+					? data.pauseReasons
+					: []
 				this.suspended = data?.suspended === true
 				caseTypeId = String(data?.caseType || '')
 			} catch {
@@ -485,10 +552,14 @@ export default {
 			}
 			try {
 				const { data } = await axios.get(
-					generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}`),
+					generateUrl(
+						`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}`,
+					),
 				)
 				this.maxDays = maxSuspensionDaysOf(data)
-				this.caseTerm = data?.processingDeadline ? formatDuration(String(data.processingDeadline)) : ''
+				this.caseTerm = data?.processingDeadline
+					? formatDuration(String(data.processingDeadline))
+					: ''
 			} catch {
 				this.maxDays = 0
 			}
@@ -577,7 +648,10 @@ export default {
 		 */
 		chooseReason(reason) {
 			this.form.pauseReason = String(reason?.key || '')
-			if (Number.isInteger(reason?.defaultDays) && this.form.durationDays === String(DEFAULT_DAYS)) {
+			if (
+				Number.isInteger(reason?.defaultDays)
+				&& this.form.durationDays === String(DEFAULT_DAYS)
+			) {
 				this.form.durationDays = String(reason.defaultDays)
 			}
 		},
@@ -611,22 +685,47 @@ export default {
 		 */
 		formRefusal(payload) {
 			if (payload.items.length === 0) {
-				return { field: 'items', sentence: t('dossiq', 'Name at least one thing the applicant has to send.') }
+				return {
+					field: 'items',
+					sentence: t(
+						'dossiq',
+						'Name at least one thing the applicant has to send.',
+					),
+				}
 			}
 			if (payload.recipient === '') {
-				return { field: 'recipient', sentence: t('dossiq', 'Name who the request goes to.') }
+				return {
+					field: 'recipient',
+					sentence: t('dossiq', 'Name who the request goes to.'),
+				}
 			}
-			if (Number.isInteger(payload.durationDays) === false || payload.durationDays < 1) {
-				return { field: 'durationDays', sentence: t('dossiq', 'Give the applicant a term of at least one day.') }
+			if (
+				Number.isInteger(payload.durationDays) === false
+				|| payload.durationDays < 1
+			) {
+				return {
+					field: 'durationDays',
+					sentence: t(
+						'dossiq',
+						'Give the applicant a term of at least one day.',
+					),
+				}
 			}
 			if (this.maxDays > 0 && payload.durationDays > this.maxDays) {
 				return {
 					field: 'durationDays',
-					sentence: t('dossiq', 'This case type allows a suspension of at most {max}.', { max: termLabelOf(this.maxDays) }),
+					sentence: t(
+						'dossiq',
+						'This case type allows a suspension of at most {max}.',
+						{ max: termLabelOf(this.maxDays) },
+					),
 				}
 			}
 			if (payload.rationale === '') {
-				return { field: 'rationale', sentence: t('dossiq', 'Say why the information is needed.') }
+				return {
+					field: 'rationale',
+					sentence: t('dossiq', 'Say why the information is needed.'),
+				}
 			}
 			return null
 		},

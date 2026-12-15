@@ -36,12 +36,20 @@
 			class="dso-dialog__done"
 			role="status"
 			data-testid="dso-collaborate-sent">
-			{{ t('dossiq', '{authority} was asked to collaborate on this case. The case history records it.', { authority: sent }) }}
+			{{
+				t(
+					'dossiq',
+					'{authority} was asked to collaborate on this case. The case history records it.',
+					{ authority: sent },
+				)
+			}}
 		</p>
 
 		<template #actions>
 			<template v-if="sent === null">
-				<NcButton data-testid="dso-collaborate-cancel" @click="$emit('close')">
+				<NcButton
+					data-testid="dso-collaborate-cancel"
+					@click="$emit('close')">
 					{{ t('dossiq', 'Cancel') }}
 				</NcButton>
 				<NcButton

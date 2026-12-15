@@ -18,13 +18,18 @@ const store = {
 	resetMapping: vi.fn(),
 }
 
-vi.mock('../../src/store/modules/zgwMapping.js', () => ({ useZgwMappingStore: () => store }))
+vi.mock('../../src/store/modules/zgwMapping.js', () => ({
+	useZgwMappingStore: () => store,
+}))
 vi.mock('../../src/dialogs/ZgwMappingDialog.vue', () => ({
 	default: { name: 'ZgwMappingDialog', render: () => null },
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: { name: 'NcButton', render: () => null } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: { name: 'NcButton', render: () => null },
+}))
 
-const { default: ZgwMappingSettings } = await import('../../src/views/settings/ZgwMappingSettings.vue')
+const { default: ZgwMappingSettings } =
+	await import('../../src/views/settings/ZgwMappingSettings.vue')
 
 /**
  * Mount the section after the first load settles.
@@ -67,7 +72,10 @@ describe('the ZGW mapping section', () => {
 
 		await wrapper.vm.saveMapping({ enabled: true, sourceId: 'src-1' })
 
-		expect(store.saveMapping).toHaveBeenCalledWith('caseType', { enabled: true, sourceId: 'src-1' })
+		expect(store.saveMapping).toHaveBeenCalledWith('caseType', {
+			enabled: true,
+			sourceId: 'src-1',
+		})
 		expect(wrapper.vm.editingKey).toBeNull()
 		expect(wrapper.vm.saved).toBe(true)
 		vi.advanceTimersByTime(3000)

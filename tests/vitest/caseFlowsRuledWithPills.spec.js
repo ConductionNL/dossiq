@@ -14,8 +14,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(root, 'src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
+const layout = JSON.parse(
+	fs.readFileSync(path.join(root, 'src/menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * The first object at any depth that holds `key`.
@@ -54,7 +58,9 @@ describe('the case Flows card', () => {
 	it('names the statuses and triggers in Dutch as the board does', () => {
 		expect(nl[content.statusLabels.completed]).toBe('Gelukt')
 		expect(nl[content.statusLabels.failed]).toBe('Mislukt')
-		expect(nl[content.triggerLabels['object.created']]).toBe('Gestart bij het aanmaken van de zaak')
+		expect(nl[content.triggerLabels['object.created']]).toBe(
+			'Gestart bij het aanmaken van de zaak',
+		)
 		expect(nl[content.triggerLabels['object.updated']]).toBeTruthy()
 	})
 })
@@ -63,8 +69,11 @@ describe('the Werkinstructie card', () => {
 	it('names the page, where it lives and where more pages are (DqCase), from the case type', () => {
 		const text = JSON.stringify(layout)
 		expect(text).toContain('"label":"{knowledgeBasePage:last-segment}"')
-		const note = 'From Collectives, team {knowledgeBasePage:first-segment}. More pages under More, Knowledge.'
+		const note =
+			'From Collectives, team {knowledgeBasePage:first-segment}. More pages under More, Knowledge.'
 		expect(text).toContain(`"note":"${note}"`)
-		expect(nl[note]).toBe('Uit Collectives, team {knowledgeBasePage:first-segment}. Meer pagina\'s onder Meer, Kennis.')
+		expect(nl[note]).toBe(
+			"Uit Collectives, team {knowledgeBasePage:first-segment}. Meer pagina's onder Meer, Kennis.",
+		)
 	})
 })

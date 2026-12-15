@@ -18,11 +18,23 @@ describe('approval marker label golden', () => {
 		[null, ''],
 		[{}, ''],
 		[{ routed: 'yes', cleared: true }, ''],
-		[{ routed: true, cleared: true, waitingOn: [{ stage: 2 }], stepCount: 3 }, 'Approved'],
-		[{ routed: true, waitingOn: [{ stage: 2 }], stepCount: 3 }, 'In approval, step 2 of 3'],
-		[{ routed: true, waitingOn: [{ stage: '2' }], stepCount: '3' }, 'In approval, step 2 of 3'],
+		[
+			{ routed: true, cleared: true, waitingOn: [{ stage: 2 }], stepCount: 3 },
+			'Approved',
+		],
+		[
+			{ routed: true, waitingOn: [{ stage: 2 }], stepCount: 3 },
+			'In approval, step 2 of 3',
+		],
+		[
+			{ routed: true, waitingOn: [{ stage: '2' }], stepCount: '3' },
+			'In approval, step 2 of 3',
+		],
 		[{ routed: true, waitingOn: [{ stage: 2 }] }, 'In approval, step 2'],
-		[{ routed: true, waitingOn: [{ stage: 2 }], stepCount: 0 }, 'In approval, step 2'],
+		[
+			{ routed: true, waitingOn: [{ stage: 2 }], stepCount: 0 },
+			'In approval, step 2',
+		],
 		[{ routed: true, waitingOn: [{ stage: 0 }], stepCount: 3 }, 'In approval'],
 		[{ routed: true, waitingOn: [null], stepCount: 3 }, 'In approval'],
 		[{ routed: true, waitingOn: 'x', stepCount: 3 }, 'In approval'],

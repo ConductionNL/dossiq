@@ -19,7 +19,14 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @type {Array<string>}
  */
-export const PACKAGE_LISTS = ['caseTypes', 'flows', 'feeRules', 'templates', 'connections', 'checklists']
+export const PACKAGE_LISTS = [
+	'caseTypes',
+	'flows',
+	'feeRules',
+	'templates',
+	'connections',
+	'checklists',
+]
 
 /**
  * The heading of a list.
@@ -55,16 +62,16 @@ export function packageListLabel(list) {
 export function packageItemUrl(list, id) {
 	const item = encodeURIComponent(String(id ?? ''))
 	switch (list) {
-	case 'caseTypes':
-		return generateUrl(`/apps/dossiq/settings/case-types/${item}`)
-	case 'flows':
-		return generateUrl(`/apps/dossiq/flows/${item}`)
-	case 'feeRules':
-		return generateUrl('/apps/shillinq/overheid/fee-schedules')
-	case 'connections':
-		return generateUrl('/apps/dossiq/settings/integrations')
-	default:
-		return ''
+		case 'caseTypes':
+			return generateUrl(`/apps/dossiq/settings/case-types/${item}`)
+		case 'flows':
+			return generateUrl(`/apps/dossiq/flows/${item}`)
+		case 'feeRules':
+			return generateUrl('/apps/shillinq/overheid/fee-schedules')
+		case 'connections':
+			return generateUrl('/apps/dossiq/settings/integrations')
+		default:
+			return ''
 	}
 }
 

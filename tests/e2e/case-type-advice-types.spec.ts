@@ -60,7 +60,11 @@ test.describe('A mandatory advice type on the case type', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS, 'obligation', 'advisoryBody'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS,
+			'obligation',
+			'advisoryBody',
+		])
 		await api.dispose()
 	})
 
@@ -76,7 +80,9 @@ test.describe('A mandatory advice type on the case type', () => {
 		})
 		expect(res.status(), `GET consultations of ${caseId}`).toBe(200)
 		const body = await res.json()
-		return Array.isArray(body) ? body : (body.results ?? body.consultations ?? [])
+		return Array.isArray(body)
+			? body
+			: (body.results ?? body.consultations ?? [])
 	}
 
 	test('a received case carries the request, and the decision waits for the answer', async () => {
@@ -84,14 +90,22 @@ test.describe('A mandatory advice type on the case type', () => {
 
 		// The step to the decision declares that open advice holds it.
 		const transitions = [
-			{ id: 't1', label: 'Start behandeling', fromStatus: machine.statusReceived, toStatus: machine.statusInProgress, guards: [] },
+			{
+				id: 't1',
+				label: 'Start behandeling',
+				fromStatus: machine.statusReceived,
+				toStatus: machine.statusInProgress,
+				guards: [],
+			},
 			{
 				id: 't2',
 				label: 'Besluit',
 				fromStatus: machine.statusInProgress,
 				toStatus: machine.statusDone,
 				guards: [],
-				requiresSettled: [{ kind: 'obligationOpen', obligationKind: 'advice' }],
+				requiresSettled: [
+					{ kind: 'obligationOpen', obligationKind: 'advice' },
+				],
 			},
 		]
 		const wf = await createObject(api, token, 'workflowTemplate', {
@@ -103,7 +117,13 @@ test.describe('A mandatory advice type on the case type', () => {
 			transitions: JSON.stringify(transitions),
 		})
 		expect(objectId(wf)).toBeTruthy()
-		await patchObject(api, token, 'workflowTemplate', machine.workflowTemplateId, { isActive: false })
+		await patchObject(
+			api,
+			token,
+			'workflowTemplate',
+			machine.workflowTemplateId,
+			{ isActive: false },
+		)
 
 		const brandweer = await createObject(api, token, 'advisoryBody', {
 			name: `${RUN_PREFIX} Brandweer`,
@@ -114,8 +134,18 @@ test.describe('A mandatory advice type on the case type', () => {
 
 		await patchObject(api, token, 'caseType', machine.caseTypeId, {
 			adviceTypes: [
-				{ name: ADVICE, mandatory: true, advisoryBody: brandweerId, defaultTerm: 'P4W' },
-				{ name: 'Welstandstoets', mandatory: false, advisoryBody: brandweerId, defaultTerm: 'P3W' },
+				{
+					name: ADVICE,
+					mandatory: true,
+					advisoryBody: brandweerId,
+					defaultTerm: 'P4W',
+				},
+				{
+					name: 'Welstandstoets',
+					mandatory: false,
+					advisoryBody: brandweerId,
+					defaultTerm: 'P3W',
+				},
 			],
 		})
 
@@ -127,11 +157,19 @@ test.describe('A mandatory advice type on the case type', () => {
 
 		// The job is queued on receipt; run it now rather than wait for cron.
 		let requests: any[] = []
-		await expect.poll(async () => {
-			const ran = await occRunQueuedJobs('OCA\\Dossiq\\BackgroundJob\\MandatoryAdviceJob', caseId)
-			requests = await consultationsOn(caseId)
-			return requests.length > 0 ? requests.length : -ran.length
-		}, { timeout: 60_000, intervals: [1_000, 2_000, 3_000] }).toBeGreaterThan(0)
+		await expect
+			.poll(
+				async () => {
+					const ran = await occRunQueuedJobs(
+						'OCA\\Dossiq\\BackgroundJob\\MandatoryAdviceJob',
+						caseId,
+					)
+					requests = await consultationsOn(caseId)
+					return requests.length > 0 ? requests.length : -ran.length
+				},
+				{ timeout: 60_000, intervals: [1_000, 2_000, 3_000] },
+			)
+			.toBeGreaterThan(0)
 
 		expect(requests, 'only the mandatory advice type is placed').toHaveLength(1)
 		const request = requests[0]
@@ -140,10 +178,13 @@ test.describe('A mandatory advice type on the case type', () => {
 		expect(String(request.adviceAuthority)).toContain('Brandweer')
 		const due = new Date()
 		due.setDate(due.getDate() + 28)
-		expect(String(request.latestResponseDate).slice(0, 10)).toBe(due.toISOString().slice(0, 10))
+		expect(String(request.latestResponseDate).slice(0, 10)).toBe(
+			due.toISOString().slice(0, 10),
+		)
 
 		const obligations = await listObjects(api, 'obligation', { case: caseId })
-		for (const row of obligations) trackCreatedObject('obligation', objectId(row))
+		for (const row of obligations)
+			trackCreatedObject('obligation', objectId(row))
 
 		// Into handling, where the decision is the next step.
 		const started = await executeTransition(api, token, caseId, 't1')
@@ -151,31 +192,57 @@ test.describe('A mandatory advice type on the case type', () => {
 
 		const held = await getAvailableTransitions(api, token, caseId)
 		expect(held.status).toBe(200)
-		expect(held.body.transitions.map((entry: any) => entry.id)).not.toContain('t2')
-		const withheld = (held.body.withheld ?? []).find((row: any) => row.id === 't2')
+		expect(held.body.transitions.map((entry: any) => entry.id)).not.toContain(
+			't2',
+		)
+		const withheld = (held.body.withheld ?? []).find(
+			(row: any) => row.id === 't2',
+		)
 		expect(withheld, 'the decision is withheld with its reason').toBeTruthy()
 		expect(withheld.reasons.join(' ')).toContain(ADVICE)
 
 		const refused = await executeTransition(api, token, caseId, 't2')
-		expect(refused.status, 'the step to the decision is refused').toBeGreaterThanOrEqual(400)
+		expect(
+			refused.status,
+			'the step to the decision is refused',
+		).toBeGreaterThanOrEqual(400)
 
 		// The Brandweer acknowledges, works on it and answers: the request's own
 		// lifecycle walks open, received, in handling, advice given.
 		for (const status of ['received', 'in_handling']) {
-			const moved = await api.post(`${API}/consultations/${objectId(request)}/status`, {
-				headers: { requesttoken: token, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true' },
-				data: { status },
-			})
-			expect(moved.status(), `request to ${status}: ${await moved.text()}`).toBe(200)
+			const moved = await api.post(
+				`${API}/consultations/${objectId(request)}/status`,
+				{
+					headers: {
+						requesttoken: token,
+						'Content-Type': 'application/json',
+						'OCS-APIRequest': 'true',
+					},
+					data: { status },
+				},
+			)
+			expect(
+				moved.status(),
+				`request to ${status}: ${await moved.text()}`,
+			).toBe(200)
 		}
-		const answered = await api.post(`${API}/consultations/${objectId(request)}/response`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json', 'OCS-APIRequest': 'true' },
-			data: { advice: 'positive', notes: 'Geen bezwaar.' },
-		})
+		const answered = await api.post(
+			`${API}/consultations/${objectId(request)}/response`,
+			{
+				headers: {
+					requesttoken: token,
+					'Content-Type': 'application/json',
+					'OCS-APIRequest': 'true',
+				},
+				data: { advice: 'positive', notes: 'Geen bezwaar.' },
+			},
+		)
 		expect(answered.status(), await answered.text()).toBe(200)
 
 		const released = await getAvailableTransitions(api, token, caseId)
-		expect(released.body.transitions.map((entry: any) => entry.id)).toContain('t2')
+		expect(released.body.transitions.map((entry: any) => entry.id)).toContain(
+			't2',
+		)
 		expect(released.body.withheld ?? []).toEqual([])
 
 		const decided = await executeTransition(api, token, caseId, 't2')

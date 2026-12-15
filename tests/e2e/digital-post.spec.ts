@@ -119,8 +119,14 @@ test.describe('digital post reaches integriq, or says why it did not', () => {
 		const dialog = page.locator('.compose-dialog')
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await dialog.locator('textarea').fill('De tekst van de brief')
-		await dialog.getByRole('textbox', { name: /^(Subject|Onderwerp)/ }).fill('Besluit dakkapel')
-		await page.getByRole('button', { name: /^(Send( the message)?|Verstuur( het bericht)?)$/ }).click()
+		await dialog
+			.getByRole('textbox', { name: /^(Subject|Onderwerp)/ })
+			.fill('Besluit dakkapel')
+		await page
+			.getByRole('button', {
+				name: /^(Send( the message)?|Verstuur( het bericht)?)$/,
+			})
+			.click()
 
 		// The dialog is STILL OPEN, which is half the assertion: a dialog that
 		// closed would have told the handler the letter went out.

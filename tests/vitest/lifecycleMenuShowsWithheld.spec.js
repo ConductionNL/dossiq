@@ -13,14 +13,27 @@ import { describe, expect, it } from 'vitest'
 import { buildActsMenu } from '../../src/utils/caseActsMenu.js'
 
 const WITHHELD = [
-	{ id: 't-publish', label: 'Naar publicatie', toStatus: 's-pub', reasons: ['het besluit (stel het besluit op)', ' '] },
+	{
+		id: 't-publish',
+		label: 'Naar publicatie',
+		toStatus: 's-pub',
+		reasons: ['het besluit (stel het besluit op)', ' '],
+	},
 	{ id: '', label: 'no id', reasons: ['x'] },
 ]
 
 describe('the lifecycle menu shows withheld moves', () => {
 	it('lists each withheld move disabled, with its reasons, after the offered moves', () => {
-		const entries = buildActsMenu({ transitions: [{ id: 't-decide', label: 'Naar Besluit', guardsPassed: true }], withheld: WITHHELD })
-		expect(entries.map((entry) => entry.id).slice(0, 2)).toEqual(['t-decide', 't-publish'])
+		const entries = buildActsMenu({
+			transitions: [
+				{ id: 't-decide', label: 'Naar Besluit', guardsPassed: true },
+			],
+			withheld: WITHHELD,
+		})
+		expect(entries.map((entry) => entry.id).slice(0, 2)).toEqual([
+			't-decide',
+			't-publish',
+		])
 		expect(entries[1]).toMatchObject({
 			kind: 'transition',
 			label: 'Naar publicatie',
@@ -33,6 +46,8 @@ describe('the lifecycle menu shows withheld moves', () => {
 	})
 
 	it('adds nothing when the answer withholds nothing', () => {
-		expect(buildActsMenu({ transitions: [], withheld: undefined })).toEqual(buildActsMenu({ transitions: [] }))
+		expect(buildActsMenu({ transitions: [], withheld: undefined })).toEqual(
+			buildActsMenu({ transitions: [] }),
+		)
 	})
 })

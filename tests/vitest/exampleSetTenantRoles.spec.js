@@ -14,7 +14,10 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const set = JSON.parse(
-	fs.readFileSync(path.resolve(__dirname, '../../lib/Settings/example-sets/zuiddrecht.json'), 'utf8'),
+	fs.readFileSync(
+		path.resolve(__dirname, '../../lib/Settings/example-sets/zuiddrecht.json'),
+		'utf8',
+	),
 )
 
 /**
@@ -45,12 +48,16 @@ describe('example set tenant users', () => {
 
 	it('gives each a role the mandate matrix recognises', () => {
 		tenantUsers.forEach((entry) => {
-			expect(['tenant_admin', 'case_handler', 'viewer']).toContain(entry.data.role)
+			expect(['tenant_admin', 'case_handler', 'viewer']).toContain(
+				entry.data.role,
+			)
 		})
 	})
 
-	it('names Waterland\'s administrator as tenant_admin', () => {
-		const admin = tenantUsers.find((entry) => entry.key === 'waterland-beheerder')
+	it("names Waterland's administrator as tenant_admin", () => {
+		const admin = tenantUsers.find(
+			(entry) => entry.key === 'waterland-beheerder',
+		)
 		expect(admin.data.role).toBe('tenant_admin')
 	})
 })

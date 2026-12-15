@@ -11,7 +11,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const sfc = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/tabs/TenantOnboardingTab.vue'), 'utf8')
+const sfc = fs.readFileSync(
+	path.resolve(__dirname, '../../src/views/settings/tabs/TenantOnboardingTab.vue'),
+	'utf8',
+)
 
 describe('the tenant onboarding controls (DqAdminAdvanced)', () => {
 	it('stacks the tenant field and Refresh 16px apart', () => {

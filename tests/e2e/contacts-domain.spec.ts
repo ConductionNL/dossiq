@@ -179,8 +179,15 @@ function maskedBsn(bsn: string): string {
  * @param testId The menu entry's testid.
  * @param name   The button's label.
  */
-async function clickContactAction(page: Page, testId: string, name: string): Promise<void> {
-	const inline = page.locator('.cn-detail-page').getByRole('button', { name, exact: true }).first()
+async function clickContactAction(
+	page: Page,
+	testId: string,
+	name: string,
+): Promise<void> {
+	const inline = page
+		.locator('.cn-detail-page')
+		.getByRole('button', { name, exact: true })
+		.first()
 	if (await inline.isVisible()) {
 		await inline.click()
 		return
@@ -432,7 +439,9 @@ test.describe('Contacts', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.click()
 
-		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}(\\?|$)`))
+		await expect(page).toHaveURL(
+			new RegExp(`/organisations/${companyId}(\\?|$)`),
+		)
 		await expect(page.locator('.cn-detail-page')).toBeVisible({
 			timeout: 30_000,
 		})
@@ -515,7 +524,9 @@ test.describe('Contacts', () => {
 
 		// And it is a real in-app route, not an href that reads right and 404s.
 		await companyLink.click()
-		await expect(page).toHaveURL(new RegExp(`/organisations/${companyId}(\\?|$)`))
+		await expect(page).toHaveURL(
+			new RegExp(`/organisations/${companyId}(\\?|$)`),
+		)
 		await expect(page.getByText(COMPANY_KVK).first()).toBeVisible({
 			timeout: 30_000,
 		})
@@ -608,12 +619,17 @@ test.describe('Contacts', () => {
 		// for this contact" and "the filter is wrong" look identical.
 		// The Overview's latest-documents card carries the same row and stays in
 		// the DOM while Files is open, so only the one on screen counts.
-		const row = page.getByText(`${RUN_PREFIX} Besluit dakkapel`).filter({ visible: true }).first()
+		const row = page
+			.getByText(`${RUN_PREFIX} Besluit dakkapel`)
+			.filter({ visible: true })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		// The direction is what tells a letter sent out from one received, and
 		// it is rendered as a sentence rather than as the stored code.
-		await expect(page.getByText('Sent to this contact').filter({ visible: true }).first()).toBeVisible()
+		await expect(
+			page.getByText('Sent to this contact').filter({ visible: true }).first(),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/kcc-klantcontact-integratie/spec.md#a-document-on-nobodys-behalf-does-not-appear
@@ -624,7 +640,10 @@ test.describe('Contacts', () => {
 		await openFilesTab(page)
 
 		await expect(
-			page.getByText('No letters or documents on file for this contact yet').filter({ visible: true }).first(),
+			page
+				.getByText('No letters or documents on file for this contact yet')
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible({ timeout: 30_000 })
 	})
 

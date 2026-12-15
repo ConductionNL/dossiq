@@ -35,22 +35,33 @@ async function openRunCard(page: Page): Promise<void> {
 	const section = page.locator('#section-search-index-run')
 	await expect(section).toBeAttached({ timeout: 30_000 })
 	await section.scrollIntoViewIfNeeded()
-	await expect(section.locator('.search-index-facts')).toBeVisible({ timeout: 30_000 })
+	await expect(section.locator('.search-index-facts')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('Update now on the search index card', () => {
 	// @e2e admin-settings::update-now
-	test('asks OpenRegister to queue a run and says what it answered', async ({ page }) => {
+	test('asks OpenRegister to queue a run and says what it answered', async ({
+		page,
+	}) => {
 		await openRunCard(page)
-		const button = page.locator('#section-search-index-run').getByRole('button', { name: /^(Update now|Nu bijwerken)$/ })
+		const button = page
+			.locator('#section-search-index-run')
+			.getByRole('button', { name: /^(Update now|Nu bijwerken)$/ })
 		await expect(button).toBeEnabled({ timeout: 30_000 })
 
 		const [request] = await Promise.all([
-			page.waitForRequest((req) => req.method() === 'POST' && /search-index/.test(req.url()), { timeout: 30_000 }),
+			page.waitForRequest(
+				(req) => req.method() === 'POST' && /search-index/.test(req.url()),
+				{ timeout: 30_000 },
+			),
 			button.click(),
 		])
 		const response = await request.response()
-		expect(response?.ok(), `the run request ${request.url()} is answered`).toBe(true)
+		expect(response?.ok(), `the run request ${request.url()} is answered`).toBe(
+			true,
+		)
 		const body = await response?.json()
 		const said = body?.alreadyQueued === true ? WAITING : QUEUED
 		const other = said === QUEUED ? WAITING : QUEUED
@@ -59,20 +70,32 @@ test.describe('Update now on the search index card', () => {
 	})
 
 	// @e2e admin-settings::update-now
-	test('shows OpenRegister\'s refusal when the run is not queued', async ({ page }) => {
-		await page.route((url) => /search-index/.test(url.pathname), async (route) => {
-			if (route.request().method() !== 'POST') {
-				return route.fallback()
-			}
-			return route.fulfill({
-				status: 500,
-				contentType: 'application/json',
-				body: JSON.stringify({ message: 'Maintenance is switched off on this instance' }),
-			})
-		})
+	test("shows OpenRegister's refusal when the run is not queued", async ({
+		page,
+	}) => {
+		await page.route(
+			(url) => /search-index/.test(url.pathname),
+			async (route) => {
+				if (route.request().method() !== 'POST') {
+					return route.fallback()
+				}
+				return route.fulfill({
+					status: 500,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						message: 'Maintenance is switched off on this instance',
+					}),
+				})
+			},
+		)
 		await openRunCard(page)
-		await page.locator('#section-search-index-run').getByRole('button', { name: /^(Update now|Nu bijwerken)$/ }).click()
-		await expect(page.getByText(/^The search index could not be updated: /).first()).toBeVisible({ timeout: 30_000 })
+		await page
+			.locator('#section-search-index-run')
+			.getByRole('button', { name: /^(Update now|Nu bijwerken)$/ })
+			.click()
+		await expect(
+			page.getByText(/^The search index could not be updated: /).first(),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByText(QUEUED)).toHaveCount(0)
 		await expect(page.getByText(WAITING)).toHaveCount(0)
 	})

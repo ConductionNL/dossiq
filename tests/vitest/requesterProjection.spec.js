@@ -17,7 +17,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 
-const { initializeStores } = vi.hoisted(() => ({ initializeStores: vi.fn(async () => ({})) }))
+const { initializeStores } = vi.hoisted(() => ({
+	initializeStores: vi.fn(async () => ({})),
+}))
 
 vi.mock('../../src/store/store.js', () => ({
 	initializeStores,
@@ -74,7 +76,10 @@ async function mountProjection({
 describe('RequesterProjection', () => {
 	it('waits for the store start-up of the app instead of starting a second one', async () => {
 		initializeStores.mockClear()
-		await mountProjection({ fetchObject: vi.fn(async () => ({ id: 'case-1' })), saveObject: vi.fn() })
+		await mountProjection({
+			fetchObject: vi.fn(async () => ({ id: 'case-1' })),
+			saveObject: vi.fn(),
+		})
 		expect(initializeStores).not.toHaveBeenCalled()
 	})
 
@@ -113,11 +118,23 @@ describe('RequesterProjection', () => {
 		// Live 2 Dec (KVK set, HR-2026-0412): a uuid is found under any schema
 		// path of the register, so asking brpPerson for a company returned the
 		// company, and the case was saved as a person with no name and no number.
-		const company = { id: 'uuid-company-1', kvkNumber: '90412736', tradeName: 'Bakkerij De Gouden Korst' }
+		const company = {
+			id: 'uuid-company-1',
+			kvkNumber: '90412736',
+			tradeName: 'Bakkerij De Gouden Korst',
+		}
 		const saveObject = vi.fn().mockResolvedValue({})
-		const fetchObject = vi.fn().mockImplementation(async (type) => (type === 'case'
-			? { id: 'case-1', requester: 'uuid-company-1', initiatorType: 'company', initiatorSourceId: '90412736', initiatorDisplayName: 'Bakkerij De Gouden Korst' }
-			: company))
+		const fetchObject = vi.fn().mockImplementation(async (type) =>
+			type === 'case'
+				? {
+						id: 'case-1',
+						requester: 'uuid-company-1',
+						initiatorType: 'company',
+						initiatorSourceId: '90412736',
+						initiatorDisplayName: 'Bakkerij De Gouden Korst',
+					}
+				: company,
+		)
 
 		await mountProjection({ fetchObject, saveObject })
 
@@ -147,7 +164,11 @@ describe('RequesterProjection', () => {
 
 	it('rewrites the projection when a form replaced a person by a company', async () => {
 		const saveObject = vi.fn().mockResolvedValue({})
-		const company = { id: 'uuid-company-1', tradeName: 'Visser Bouw B.V.', kvkNumber: '24157431' }
+		const company = {
+			id: 'uuid-company-1',
+			tradeName: 'Visser Bouw B.V.',
+			kvkNumber: '24157431',
+		}
 		const fetchObject = vi.fn().mockImplementation(async (type, uuid) => {
 			if (type === 'case') {
 				// The form wrote the company's uuid; the projection still names the person.
@@ -189,9 +210,17 @@ describe('RequesterProjection', () => {
 		const saveObject = vi.fn().mockResolvedValue({})
 		const fetchObject = vi.fn().mockImplementation(async (type) => {
 			if (type === 'case') {
-				return { id: 'case-1', requester: 'uuid-person-1', initiatorType: 'person', initiatorSourceId: '999990627', initiatorDisplayName: 'Stephan Janssen' }
+				return {
+					id: 'case-1',
+					requester: 'uuid-person-1',
+					initiatorType: 'person',
+					initiatorSourceId: '999990627',
+					initiatorDisplayName: 'Stephan Janssen',
+				}
 			}
-			return type === 'brpPerson' ? { ...PERSON_ROW, citizenServiceNumber: '*****0627' } : null
+			return type === 'brpPerson'
+				? { ...PERSON_ROW, citizenServiceNumber: '*****0627' }
+				: null
 		})
 		await mountProjection({ fetchObject, saveObject })
 		expect(saveObject).not.toHaveBeenCalled()
@@ -203,11 +232,15 @@ describe('RequesterProjection', () => {
 			if (type === 'case') {
 				return { id: 'case-1', requester: 'uuid-person-1' }
 			}
-			return type === 'brpPerson' ? { ...PERSON_ROW, citizenServiceNumber: '*****0627' } : null
+			return type === 'brpPerson'
+				? { ...PERSON_ROW, citizenServiceNumber: '*****0627' }
+				: null
 		})
 		await mountProjection({ fetchObject, saveObject })
 		expect(saveObject).toHaveBeenCalledTimes(1)
 		expect(saveObject.mock.calls[0][1].initiatorSourceId).toBe('')
-		expect(saveObject.mock.calls[0][1].initiatorDisplayName).toBe('Stephan Janssen')
+		expect(saveObject.mock.calls[0][1].initiatorDisplayName).toBe(
+			'Stephan Janssen',
+		)
 	})
 })

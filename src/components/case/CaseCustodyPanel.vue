@@ -85,11 +85,13 @@
 							class="case-custody__pill"
 							:class="{
 								'case-custody__pill--holder': holding.open === true,
-							}">{{
+							}"
+							>{{
 								holding.open === true
 									? t('dossiq', 'Holder now')
 									: t('dossiq', 'Handed over')
-							}}</span>
+							}}</span
+						>
 					</li>
 				</ol>
 			</section>
@@ -121,7 +123,9 @@
 						}}</span>
 						<span class="case-custody__text">
 							<span class="case-custody__unit">{{
-								t('dossiq', '{asker} asks for this case', { asker: askerOf(request) })
+								t('dossiq', '{asker} asks for this case', {
+									asker: askerOf(request),
+								})
 							}}</span>
 							<span class="case-custody__meta">{{
 								requestMetaOf(request)
@@ -144,7 +148,9 @@
 							<NcButton
 								variant="secondary"
 								:disabled="answering"
-								:aria-expanded="isKeeping(request) ? 'true' : 'false'"
+								:aria-expanded="
+									isKeeping(request) ? 'true' : 'false'
+								"
 								data-testid="case-custody-keep"
 								@click="startKeeping(request)">
 								{{ t('dossiq', 'Keep, with a reason') }}
@@ -468,7 +474,9 @@ export default {
 				// A stored reason is shown as written; the backfill's own
 				// sentence is a source string with a translation.
 				reason === BACKFILL_REASON ? t('dossiq', BACKFILL_REASON) : reason,
-			].filter((part) => part !== '').join(' · ')
+			]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 
 		/**
@@ -481,7 +489,9 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 		 */
 		unitOf(holding) {
-			return String(holding?.organisationUnitName || holding?.organisationUnit || '')
+			return String(
+				holding?.organisationUnitName || holding?.organisationUnit || '',
+			)
 		},
 
 		/**
@@ -517,16 +527,28 @@ export default {
 		 */
 		requestMetaOf(request) {
 			return [
-				request?.requestedAt ? t('dossiq', 'Since {date}', { date: this.dateOf(request.requestedAt) }) : '',
-				request?.reason ? t('dossiq', 'reason: {reason}', { reason: request.reason }) : '',
+				request?.requestedAt
+					? t('dossiq', 'Since {date}', {
+							date: this.dateOf(request.requestedAt),
+						})
+					: '',
+				request?.reason
+					? t('dossiq', 'reason: {reason}', { reason: request.reason })
+					: '',
 				request?.status === 'pending' ? '' : this.statusOf(request),
-			].filter((part) => part !== '').join(' · ')
+			]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 
 		initialsOf(name) {
 			return String(name ?? '')
 				.split(/[\s_-]+/)
-				.filter((word) => /^[A-Za-zÀ-ÿ]/.test(word) && !/^(team|en|of|van|de|het|and|the)$/i.test(word))
+				.filter(
+					(word) =>
+						/^[A-Za-zÀ-ÿ]/.test(word)
+						&& !/^(team|en|of|van|de|het|and|the)$/i.test(word),
+				)
 				.slice(0, 2)
 				.map((word) => word.charAt(0).toUpperCase())
 				.join('')
@@ -591,10 +613,14 @@ export default {
 				return this.dateOf(raw)
 			}
 
-			return this.dateOf(raw) + ' ' + moment.toLocaleTimeString(undefined, {
-				hour: '2-digit',
-				minute: '2-digit',
-			})
+			return (
+				this.dateOf(raw)
+				+ ' '
+				+ moment.toLocaleTimeString(undefined, {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
+			)
 		},
 	},
 }

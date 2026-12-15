@@ -53,7 +53,10 @@ async function setLanguage(value: string): Promise<void> {
 		headers: { 'OCS-APIRequest': 'true', requesttoken: token },
 		form: { key: 'language', value },
 	})
-	expect(res.ok(), `PUT ${USER_API}/admin language=${value} -> ${res.status()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`PUT ${USER_API}/admin language=${value} -> ${res.status()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -78,12 +81,16 @@ async function openViewsTab(page: Page): Promise<Locator> {
 test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const me = await api.get(`${USER_API}/admin?format=json`, { headers: { 'OCS-APIRequest': 'true' } })
+	const me = await api.get(`${USER_API}/admin?format=json`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(me.ok()).toBeTruthy()
 	languageBefore = String((await me.json())?.ocs?.data?.language ?? '')
 	await setLanguage('nl')
 
-	const stored = await api.get(MENU_PREFERENCE, { headers: { requesttoken: token } })
+	const stored = await api.get(MENU_PREFERENCE, {
+		headers: { requesttoken: token },
+	})
 	if (stored.ok()) {
 		const value = (await stored.json())?.value
 		menuBefore = typeof value === 'string' ? value : null
@@ -97,22 +104,36 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 			isPublic: false,
 			isDefault: false,
 			query: {
-				filters: { assignee: '@me', 'deadline[gte]': '@today', 'deadline[lt]': '@today+7d' },
+				filters: {
+					assignee: '@me',
+					'deadline[gte]': '@today',
+					'deadline[lt]': '@today+7d',
+				},
 				scope: `${REGISTER}/case`,
 				registers: [REGISTER],
 				schemas: ['case'],
 			},
 		},
 	})
-	expect(res.status(), `creating the saved view: ${await res.text()}`).toBeLessThan(300)
+	expect(
+		res.status(),
+		`creating the saved view: ${await res.text()}`,
+	).toBeLessThan(300)
 	viewId = String((await res.json()).view.id)
 })
 
 test.afterAll(async () => {
 	if (viewId !== '') {
-		await api.delete(`${VIEWS_API}/${viewId}`, { headers: { requesttoken: token } })
+		await api.delete(`${VIEWS_API}/${viewId}`, {
+			headers: { requesttoken: token },
+		})
 	}
-	await api.put(MENU_PREFERENCE, { headers: { requesttoken: token }, data: { value: menuBefore ?? '' } }).catch(() => undefined)
+	await api
+		.put(MENU_PREFERENCE, {
+			headers: { requesttoken: token },
+			data: { value: menuBefore ?? '' },
+		})
+		.catch(() => undefined)
 	await setLanguage(languageBefore !== '' ? languageBefore : 'en')
 	await api.dispose()
 })
@@ -120,9 +141,13 @@ test.afterAll(async () => {
 test.describe('a view on my own cases reads "Mijn zaken"', () => {
 	test.setTimeout(180_000)
 
-	test('the Views tab line under the view reads "Mijn zaken" alone, not "Case handler: My cases"', async ({ page }) => {
+	test('the Views tab line under the view reads "Mijn zaken" alone, not "Case handler: My cases"', async ({
+		page,
+	}) => {
 		const panel = await openViewsTab(page)
-		const row = panel.locator(`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`)
+		const row = panel.locator(
+			`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`,
+		)
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		const line = row.locator('.cn-saved-views-panel__subline')
 		await expect(line).toContainText(/^Mijn zaken, /, { timeout: 30_000 })
@@ -130,24 +155,43 @@ test.describe('a view on my own cases reads "Mijn zaken"', () => {
 	})
 
 	// @e2e case-management::termijn-deze-week
-	test('the saved view "Termijn deze week" reads "Mijn zaken, termijn binnen 7 dagen" under Views in my menu', async ({ page }) => {
+	test('the saved view "Termijn deze week" reads "Mijn zaken, termijn binnen 7 dagen" under Views in my menu', async ({
+		page,
+	}) => {
 		// Put the view in the menu, as a handler does.
 		const panel = await openViewsTab(page)
-		const row = panel.locator(`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`)
+		const row = panel.locator(
+			`[data-testid="cn-saved-views-item"][data-view-id="${viewId}"]`,
+		)
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await panel.locator(`[data-testid="cn-saved-views-manage"][data-view-id="${viewId}"]`).locator('button').first().click()
-		const add = page.locator(`[data-testid="cn-saved-views-menu"][data-view-id="${viewId}"]`)
+		await panel
+			.locator(
+				`[data-testid="cn-saved-views-manage"][data-view-id="${viewId}"]`,
+			)
+			.locator('button')
+			.first()
+			.click()
+		const add = page.locator(
+			`[data-testid="cn-saved-views-menu"][data-view-id="${viewId}"]`,
+		)
 		await expect(add).toContainText(/Toevoegen aan menu/, { timeout: 10_000 })
 		await add.click()
-		await expect(page.getByTestId(`cn-nav-entry-saved-view-${viewId}`)).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByTestId(`cn-nav-entry-saved-view-${viewId}`),
+		).toBeVisible({ timeout: 20_000 })
 
 		// The personal settings dialog names the view and what it shows.
 		await page.goto(`/apps/${REGISTER}/#user-settings`, PAGE_LOAD)
 		const settings = page.getByTestId('cn-saved-view-menu-settings')
 		await expect(settings).toBeVisible(PAGE_LOAD)
-		const entry = settings.locator('li, [role="listitem"], [class*="item"]').filter({ hasText: VIEW_NAME }).last()
+		const entry = settings
+			.locator('li, [role="listitem"], [class*="item"]')
+			.filter({ hasText: VIEW_NAME })
+			.last()
 		await expect(entry).toBeVisible({ timeout: 30_000 })
-		await expect(entry).toContainText('Mijn zaken, termijn binnen 7 dagen', { timeout: 30_000 })
+		await expect(entry).toContainText('Mijn zaken, termijn binnen 7 dagen', {
+			timeout: 30_000,
+		})
 		await expect(entry).not.toContainText('Behandelaar')
 		await expect(entry).not.toContainText('deadline')
 	})

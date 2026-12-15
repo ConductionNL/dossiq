@@ -55,11 +55,22 @@ afterEach(() => {
 describe('createRequest golden', () => {
 	it('saves an internal request and creates the advisor task after it', async () => {
 		const store = useAdviceStore()
-		const data = { case: 'c1', type: 'intern', advisor: 'ann', subject: 'Brandveiligheid', questions: 'Mag dit?', deadline: '2026-04-01' }
+		const data = {
+			case: 'c1',
+			type: 'intern',
+			advisor: 'ann',
+			subject: 'Brandveiligheid',
+			questions: 'Mag dit?',
+			deadline: '2026-04-01',
+		}
 
 		const saved = await store.createRequest(data)
 
-		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', { ...data, status: 'requested', requestedAt: '2026-03-10T09:00:00.000Z' })
+		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', {
+			...data,
+			status: 'requested',
+			requestedAt: '2026-03-10T09:00:00.000Z',
+		})
 		expect(createTask).toHaveBeenCalledWith({
 			case: 'c1',
 			title: 'Advies uitbrengen: Brandveiligheid',
@@ -76,8 +87,14 @@ describe('createRequest golden', () => {
 	})
 
 	it('falls back on a default subject and an empty description', async () => {
-		await useAdviceStore().createRequest({ case: 'c1', type: 'intern', advisor: 'ann' })
-		expect(createTask.mock.calls[0][0].title).toBe('Advies uitbrengen: Adviesaanvraag')
+		await useAdviceStore().createRequest({
+			case: 'c1',
+			type: 'intern',
+			advisor: 'ann',
+		})
+		expect(createTask.mock.calls[0][0].title).toBe(
+			'Advies uitbrengen: Adviesaanvraag',
+		)
 		expect(createTask.mock.calls[0][0].description).toBe('')
 	})
 
@@ -96,9 +113,14 @@ describe('createRequest golden', () => {
 		saveObject.mockRejectedValue(failure)
 		const store = useAdviceStore()
 
-		expect(await store.createRequest({ type: 'intern', advisor: 'ann' })).toBeNull()
+		expect(
+			await store.createRequest({ type: 'intern', advisor: 'ann' }),
+		).toBeNull()
 		expect(store.error).toBe('save failed')
-		expect(console.error).toHaveBeenCalledWith('Error creating advice request:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Error creating advice request:',
+			failure,
+		)
 		expect(store.requests).toEqual([])
 		expect(store.loading).toBe(false)
 	})
@@ -107,7 +129,9 @@ describe('createRequest golden', () => {
 		createTask.mockRejectedValue(new Error('task failed'))
 		const store = useAdviceStore()
 
-		expect(await store.createRequest({ type: 'intern', advisor: 'ann' })).toBeNull()
+		expect(
+			await store.createRequest({ type: 'intern', advisor: 'ann' }),
+		).toBeNull()
 		expect(store.requests).toHaveLength(1)
 		expect(store.error).toBe('task failed')
 	})
@@ -116,15 +140,31 @@ describe('createRequest golden', () => {
 describe('markExpired golden', () => {
 	it('saves the expiry, creates the follow-up task and replaces the request', async () => {
 		const store = useAdviceStore()
-		store.requests = [{ id: 'r0' }, { id: 'r1', case: 'c1', advisor: 'ann', subject: 'Geluid', status: 'requested' }]
+		store.requests = [
+			{ id: 'r0' },
+			{
+				id: 'r1',
+				case: 'c1',
+				advisor: 'ann',
+				subject: 'Geluid',
+				status: 'requested',
+			},
+		]
 
 		const updated = await store.markExpired('r1')
 
-		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', { id: 'r1', case: 'c1', advisor: 'ann', subject: 'Geluid', status: 'expired' })
+		expect(saveObject).toHaveBeenCalledWith('adviesAanvraag', {
+			id: 'r1',
+			case: 'c1',
+			advisor: 'ann',
+			subject: 'Geluid',
+			status: 'expired',
+		})
 		expect(createTask).toHaveBeenCalledWith({
 			case: 'c1',
 			title: 'Advies verlopen: Geluid',
-			description: 'Advies van ann is verlopen. Beoordeel of procedure kan doorgaan zonder dit advies.',
+			description:
+				'Advies van ann is verlopen. Beoordeel of procedure kan doorgaan zonder dit advies.',
 			status: 'available',
 		})
 		expect(calls).toEqual(['objectStore', 'save', 'task'])

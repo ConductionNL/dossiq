@@ -36,14 +36,16 @@ const STUBS = {
 	NcButton: {
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button v-bind="$attrs" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: { props: ['modelValue', 'options'], template: '<select />' },
 	NcDateTimePicker: { props: ['modelValue'], template: '<input />' },
 	NcTextField: {
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	CalendarClock: true,
 }
@@ -63,7 +65,10 @@ const HEARING = {
  * @return {Promise<object>} The wrapper.
  */
 async function mountDialog() {
-	const wrapper = mount(SessionScheduleDialog, { props: { caseId: 'case-1' }, global: { stubs: STUBS } })
+	const wrapper = mount(SessionScheduleDialog, {
+		props: { caseId: 'case-1' },
+		global: { stubs: STUBS },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -78,25 +83,46 @@ describe('plan a session', () => {
 	it('plans the only declared session with the invitees that have a name', async () => {
 		const wrapper = await mountDialog()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/sessions')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/sessions',
+		)
 		expect(wrapper.vm.sessionKey).toBe('hoorgesprek')
-		expect(wrapper.find('[data-testid="session-schedule-session"]').exists()).toBe(false)
-		expect(wrapper.findAll('[data-testid^="session-schedule-invitee-"]')).toHaveLength(3)
-		expect(wrapper.find('[data-testid="session-schedule-floor"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="session-schedule-submit"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.find('[data-testid="session-schedule-session"]').exists(),
+		).toBe(false)
+		expect(
+			wrapper.findAll('[data-testid^="session-schedule-invitee-"]'),
+		).toHaveLength(3)
+		expect(wrapper.find('[data-testid="session-schedule-floor"]').exists()).toBe(
+			true,
+		)
+		expect(
+			wrapper
+				.find('[data-testid="session-schedule-submit"]')
+				.attributes('disabled'),
+		).toBeDefined()
 
 		wrapper.vm.when = new Date('2026-12-10T09:00:00Z')
-		await wrapper.find('[data-testid="session-schedule-location"]').setValue(' Stadhuis, kamer 2 ')
-		await wrapper.find('[data-testid="session-schedule-invitee-Klager"]').setValue(' Sanne de Vries ')
-		await wrapper.find('[data-testid="session-schedule-submit"]').trigger('click')
+		await wrapper
+			.find('[data-testid="session-schedule-location"]')
+			.setValue(' Stadhuis, kamer 2 ')
+		await wrapper
+			.find('[data-testid="session-schedule-invitee-Klager"]')
+			.setValue(' Sanne de Vries ')
+		await wrapper
+			.find('[data-testid="session-schedule-submit"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-1/sessions', {
-			sessionKey: 'hoorgesprek',
-			scheduledDate: '2026-12-10T09:00:00.000Z',
-			invitees: [{ role: 'Klager', name: 'Sanne de Vries' }],
-			payload: { location: 'Stadhuis, kamer 2' },
-		})
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-1/sessions',
+			{
+				sessionKey: 'hoorgesprek',
+				scheduledDate: '2026-12-10T09:00:00.000Z',
+				invitees: [{ role: 'Klager', name: 'Sanne de Vries' }],
+				payload: { location: 'Stadhuis, kamer 2' },
+			},
+		)
 		expect(mockSuccess).toHaveBeenCalledWith('Hoorgesprek planned.')
 		expect(wrapper.emitted('done')).toHaveLength(1)
 		expect(wrapper.emitted('close')).toHaveLength(1)
@@ -104,59 +130,106 @@ describe('plan a session', () => {
 
 	it('does not plan without a moment or fewer invitees than the session needs', async () => {
 		const wrapper = await mountDialog()
-		await wrapper.find('[data-testid="session-schedule-invitee-Klager"]').setValue('Sanne de Vries')
+		await wrapper
+			.find('[data-testid="session-schedule-invitee-Klager"]')
+			.setValue('Sanne de Vries')
 		expect(wrapper.vm.canPlan).toBe(false)
 
 		wrapper.vm.when = new Date('2026-12-10T09:00:00Z')
-		await wrapper.find('[data-testid="session-schedule-invitee-Klager"]').setValue('  ')
+		await wrapper
+			.find('[data-testid="session-schedule-invitee-Klager"]')
+			.setValue('  ')
 		expect(wrapper.vm.canPlan).toBe(false)
 	})
 
 	it('asks which session when the case type declares more than one', async () => {
-		mockGet.mockResolvedValue({ data: { definitions: [HEARING, { key: 'zitting', label: 'Zitting', inviteeRoles: [], minInvitees: 0 }], sessions: [] } })
+		mockGet.mockResolvedValue({
+			data: {
+				definitions: [
+					HEARING,
+					{
+						key: 'zitting',
+						label: 'Zitting',
+						inviteeRoles: [],
+						minInvitees: 0,
+					},
+				],
+				sessions: [],
+			},
+		})
 		const wrapper = await mountDialog()
 
 		expect(wrapper.vm.sessionKey).toBe(null)
-		expect(wrapper.find('[data-testid="session-schedule-session"]').exists()).toBe(true)
-		expect(wrapper.vm.sessionOptions).toEqual([{ id: 'hoorgesprek', label: 'Hoorgesprek' }, { id: 'zitting', label: 'Zitting' }])
+		expect(
+			wrapper.find('[data-testid="session-schedule-session"]').exists(),
+		).toBe(true)
+		expect(wrapper.vm.sessionOptions).toEqual([
+			{ id: 'hoorgesprek', label: 'Hoorgesprek' },
+			{ id: 'zitting', label: 'Zitting' },
+		])
 	})
 
 	it('says so when the case type declares no session', async () => {
 		mockGet.mockResolvedValue({ data: { definitions: [], sessions: [] } })
 		const wrapper = await mountDialog()
 
-		expect(wrapper.find('[data-testid="session-schedule-empty"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="session-schedule-empty"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.vm.canPlan).toBe(false)
 	})
 
 	it('keeps a refused plan in the dialog as the server words it', async () => {
-		mockPost.mockRejectedValue({ response: { data: { message: 'Hoorgesprek needs 7 days for inspection.' } } })
+		mockPost.mockRejectedValue({
+			response: {
+				data: { message: 'Hoorgesprek needs 7 days for inspection.' },
+			},
+		})
 		const wrapper = await mountDialog()
 		wrapper.vm.when = new Date('2026-11-27T09:00:00Z')
-		await wrapper.find('[data-testid="session-schedule-invitee-Klager"]').setValue('Sanne de Vries')
-		await wrapper.find('[data-testid="session-schedule-submit"]').trigger('click')
+		await wrapper
+			.find('[data-testid="session-schedule-invitee-Klager"]')
+			.setValue('Sanne de Vries')
+		await wrapper
+			.find('[data-testid="session-schedule-submit"]')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="session-schedule-error"]').text()).toBe('Hoorgesprek needs 7 days for inspection.')
+		expect(wrapper.find('[data-testid="session-schedule-error"]').text()).toBe(
+			'Hoorgesprek needs 7 days for inspection.',
+		)
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 
 	it('shows a failed read as a refusal', async () => {
-		mockGet.mockRejectedValue({ response: { data: { message: 'You may not read this case.' } } })
+		mockGet.mockRejectedValue({
+			response: { data: { message: 'You may not read this case.' } },
+		})
 		const wrapper = await mountDialog()
 
-		expect(wrapper.find('[data-testid="session-schedule-error"]').text()).toBe('You may not read this case.')
-		expect(wrapper.find('[data-testid="session-schedule-empty"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="session-schedule-error"]').text()).toBe(
+			'You may not read this case.',
+		)
+		expect(wrapper.find('[data-testid="session-schedule-empty"]').exists()).toBe(
+			false,
+		)
 	})
 })
 
 describe('the session header action', () => {
-	const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 	const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-	const registry = readFileSync(resolve(__dirname, '../../src/registry.js'), 'utf8')
+	const registry = readFileSync(
+		resolve(__dirname, '../../src/registry.js'),
+		'utf8',
+	)
 
 	it('opens SessionScheduleDialog for the case on a case type that declares sessions and is not archived', () => {
-		const action = caseDetail.config.headerActions.find((row) => row.id === 'session-schedule')
+		const action = caseDetail.config.headerActions.find(
+			(row) => row.id === 'session-schedule',
+		)
 
 		expect(action.type).toBe('open-modal')
 		expect(action.target).toBe('SessionScheduleDialog')

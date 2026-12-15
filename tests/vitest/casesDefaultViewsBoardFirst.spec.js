@@ -16,14 +16,20 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const cases = manifest.pages.find((page) => page.id === 'Cases' && page.config)
 const views = cases.config.defaultSavedViews
-const lens = (label) => cases.config.quickFilters.find((tab) => tab.label === label).filter
+function lens(label) {
+	return cases.config.quickFilters.find((tab) => tab.label === label).filter
+}
 
 describe('the case list default views', () => {
-	it('lists the board\'s three first, with their lines in Dutch', () => {
+	it("lists the board's three first, with their lines in Dutch", () => {
 		const first = views.slice(0, 3).map((v) => [nl[v.name], nl[v.description]])
 		expect(first).toEqual([
 			['Mijn zaken', 'Behandelaar is ik'],
@@ -38,10 +44,14 @@ describe('the case list default views', () => {
 		expect(views.slice(3).every((v) => v.secondary === true)).toBe(true)
 	})
 
-	it('filters the three as the list\'s own lenses do', () => {
+	it("filters the three as the list's own lenses do", () => {
 		expect(views[0].filters).toEqual(lens('My cases'))
 		expect(views[2].filters).toEqual(lens('Overdue'))
-		expect(views[1].filters).toEqual({ isFinalStatus: false, statusHiddenInLists: false, isDraft: false })
+		expect(views[1].filters).toEqual({
+			isFinalStatus: false,
+			statusHiddenInLists: false,
+			isDraft: false,
+		})
 	})
 
 	it('gives every default view an icon the app registers and a translated line (Ruben, 23 Oct)', () => {

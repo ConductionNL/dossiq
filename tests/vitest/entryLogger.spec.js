@@ -31,6 +31,9 @@ describe('logger', () => {
 		logger.warn('empty', null)
 		logger.warn('zero', 0)
 
-		expect(spy.mock.calls).toEqual([['[dossiq] empty', null], ['[dossiq] zero', 0]])
+		expect(spy.mock.calls).toEqual([
+			['[dossiq] empty', null],
+			['[dossiq] zero', 0],
+		])
 	})
 })

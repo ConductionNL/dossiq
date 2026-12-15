@@ -107,7 +107,12 @@ export function applyPageOverlay(page, overlay) {
 	patchItems(config, overlay.configPatch || {})
 	appendItems(config, overlay.configAppend || {})
 	orderItems(config, overlay.configOrder || {})
-	return { ...page, ...overlayTitle(overlay), config, ...overlaySlots(page, overlay) }
+	return {
+		...page,
+		...overlayTitle(overlay),
+		config,
+		...overlaySlots(page, overlay),
+	}
 }
 
 /**
@@ -362,7 +367,11 @@ export function buildProfiledManifest(
 	context = {},
 ) {
 	const file = profileFile || {}
-	const builtPages = buildManifest(profiledBase(base, file), fragments, profileLayout(file))
+	const builtPages = buildManifest(
+		profiledBase(base, file),
+		fragments,
+		profileLayout(file),
+	)
 	const built = withNav(builtPages, profileNav(file, context))
 
 	return withPageOverlays(built, Array.isArray(file.pages) ? file.pages : [])
@@ -400,10 +409,7 @@ function profiledBase(base, file) {
 		...base,
 		// Copies, because buildManifest merges into the entries it is
 		// given and the profile file is a shared module object.
-		menu: [
-			...profileMenu.map((entry) => ({ ...entry })),
-			...(base.menu || []),
-		],
+		menu: [...profileMenu.map((entry) => ({ ...entry })), ...(base.menu || [])],
 	}
 }
 
@@ -509,21 +515,29 @@ export function withProfileOverlay(profileFile, overlay) {
 	if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
 		return file
 	}
-	const overlayMenu = listOf(overlay.menu).filter((entry) => entry && typeof entry.id === 'string')
+	const overlayMenu = listOf(overlay.menu).filter(
+		(entry) => entry && typeof entry.id === 'string',
+	)
 	const broughtBack = new Set(overlayMenu.map((entry) => entry.id))
 	const out = { ...file }
 	if (overlayMenu.length > 0) {
 		out.menu = [...overlayMenu, ...listOf(file.menu)]
 	}
 	for (const key of OVERLAY_ID_LISTS) {
-		const own = listOf(file[key]).filter((id) => key === 'integrationsSection' || !broughtBack.has(id))
+		const own = listOf(file[key]).filter(
+			(id) => key === 'integrationsSection' || !broughtBack.has(id),
+		)
 		const added = listOf(overlay[key]).filter((id) => !own.includes(id))
 		if (file[key] !== undefined || added.length > 0) {
 			out[key] = [...own, ...added]
 		}
 	}
 	for (const key of ['relocations', 'nav']) {
-		if (overlay[key] && typeof overlay[key] === 'object' && !Array.isArray(overlay[key])) {
+		if (
+			overlay[key]
+			&& typeof overlay[key] === 'object'
+			&& !Array.isArray(overlay[key])
+		) {
 			out[key] = { ...(file[key] || {}), ...overlay[key] }
 		}
 	}

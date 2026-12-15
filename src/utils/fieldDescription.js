@@ -99,7 +99,10 @@ function typeKind(row) {
  */
 function sourcedKind(row, kind) {
 	if (typeof row.propertySource === 'string' && row.propertySource !== '') {
-		return t('dossiq', '{kind} from {source}', { kind, source: row.propertySource.toUpperCase() })
+		return t('dossiq', '{kind} from {source}', {
+			kind,
+			source: row.propertySource.toUpperCase(),
+		})
 	}
 	return kind
 }
@@ -130,7 +133,9 @@ export function fieldFill(field) {
 	if (typeof row.calculation === 'string' && row.calculation !== '') {
 		return t('dossiq', 'Read only')
 	}
-	return row.isRequired === true ? t('dossiq', 'Required') : t('dossiq', 'Optional')
+	return row.isRequired === true
+		? t('dossiq', 'Required')
+		: t('dossiq', 'Optional')
 }
 
 /**
@@ -157,8 +162,13 @@ export function fieldTitle(field) {
 export function fieldOrigin(field) {
 	const row = field && typeof field === 'object' ? field : {}
 	if (row.origin === 'inherited') {
-		const title = typeof row.originCaseTypeTitle === 'string' ? row.originCaseTypeTitle : ''
-		return title !== '' ? t('dossiq', 'Inherited from {caseType}', { caseType: title }) : t('dossiq', 'Inherited')
+		const title =
+			typeof row.originCaseTypeTitle === 'string'
+				? row.originCaseTypeTitle
+				: ''
+		return title !== ''
+			? t('dossiq', 'Inherited from {caseType}', { caseType: title })
+			: t('dossiq', 'Inherited')
 	}
 	if (row.origin === 'shared') {
 		return t('dossiq', 'Shared')
@@ -175,7 +185,9 @@ export function fieldOrigin(field) {
  * @return {string} Yes or No.
  */
 export function fieldInCaseList(field, caseType) {
-	return fieldShownInCaseList(field, caseType) ? t('dossiq', 'Yes') : t('dossiq', 'No')
+	return fieldShownInCaseList(field, caseType)
+		? t('dossiq', 'Yes')
+		: t('dossiq', 'No')
 }
 
 /**
@@ -187,7 +199,17 @@ export function fieldInCaseList(field, caseType) {
  * @return {boolean} Whether `x-index.columns` names the field.
  */
 export function fieldShownInCaseList(field, caseType) {
-	const columns = caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns) ? caseType['x-index'].columns : []
+	const columns =
+		caseType && caseType['x-index'] && Array.isArray(caseType['x-index'].columns)
+			? caseType['x-index'].columns
+			: []
 	const name = field && typeof field.name === 'string' ? field.name : ''
-	return name !== '' && columns.some((column) => (typeof column === 'string' ? column : column && column.key) === name)
+	return (
+		name !== ''
+		&& columns.some(
+			(column) =>
+				(typeof column === 'string' ? column : column && column.key)
+				=== name,
+		)
+	)
 }

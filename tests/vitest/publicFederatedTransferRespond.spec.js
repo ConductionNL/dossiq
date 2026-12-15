@@ -22,18 +22,25 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: { name: 'NcButton', template: '<button><slot /></button>' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note"><slot /></div>',
+	},
 }))
 
 const { default: PublicFederatedTransferPage } =
 	await import('../../src/views/public/PublicFederatedTransferPage.vue')
-const { publicFederatedTransferEndpoint } = await import('../../src/utils/federatedShareHelpers.js')
+const { publicFederatedTransferEndpoint } =
+	await import('../../src/utils/federatedShareHelpers.js')
 
 /**
  * @return {object} The mounted page.
  */
 function page() {
-	return mount(PublicFederatedTransferPage, { props: { shareToken: 'tok-1', transferId: 'tr-1' } })
+	return mount(PublicFederatedTransferPage, {
+		props: { shareToken: 'tok-1', transferId: 'tr-1' },
+	})
 }
 
 beforeEach(() => {
@@ -66,7 +73,10 @@ describe('PublicFederatedTransferPage respond', () => {
 	})
 
 	it.each([
-		[{ success: false, error: 'Transfer is not addressed to you' }, 'Transfer is not addressed to you'],
+		[
+			{ success: false, error: 'Transfer is not addressed to you' },
+			'Transfer is not addressed to you',
+		],
 		[{ success: false }, 'Could not process this transfer.'],
 		[null, 'Could not process this transfer.'],
 		[{ success: 1 }, 'You have accepted this case transfer.'],
@@ -79,8 +89,14 @@ describe('PublicFederatedTransferPage respond', () => {
 
 	it.each([
 		[{ response: { data: { error: 'Token expired' } } }, 'Token expired'],
-		[{ response: { status: 404 } }, 'This transfer link is invalid, expired or already resolved.'],
-		[new Error('network'), 'This transfer link is invalid, expired or already resolved.'],
+		[
+			{ response: { status: 404 } },
+			'This transfer link is invalid, expired or already resolved.',
+		],
+		[
+			new Error('network'),
+			'This transfer link is invalid, expired or already resolved.',
+		],
 	])('shows a failed call as an invalid link (%j)', async (error, message) => {
 		mockPut.mockRejectedValue(error)
 		const wrapper = page()
@@ -95,6 +111,8 @@ describe('PublicFederatedTransferPage respond', () => {
 		await wrapper.vm.respond('accept')
 		await flushPromises()
 		expect(wrapper.vm.result.success).toBe(false)
-		expect(wrapper.find('.note').text()).toBe('This transfer link is invalid, expired or already resolved.')
+		expect(wrapper.find('.note').text()).toBe(
+			'This transfer link is invalid, expired or already resolved.',
+		)
 	})
 })

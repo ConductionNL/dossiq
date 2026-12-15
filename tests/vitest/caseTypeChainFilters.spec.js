@@ -20,8 +20,14 @@ const FIRST_WOO_VERSION = '3c0f5a00-0000-4000-a000-00000000a001'
 
 describe('the case carries its case type identifier', () => {
 	it('as a read-only property materialised from the case type', () => {
-		expect(caseSchema.properties.caseTypeIdentifier).toMatchObject({ type: 'string', readOnly: true })
-		expect(caseSchema.configuration['x-openregister-calculations'].caseTypeIdentifier).toMatchObject({
+		expect(caseSchema.properties.caseTypeIdentifier).toMatchObject({
+			type: 'string',
+			readOnly: true,
+		})
+		expect(
+			caseSchema.configuration['x-openregister-calculations']
+				.caseTypeIdentifier,
+		).toMatchObject({
 			type: 'string',
 			materialise: true,
 			expression: { prop: '@ref.caseType.identifier' },
@@ -30,13 +36,19 @@ describe('the case carries its case type identifier', () => {
 })
 
 describe('every Woo request, on any version', () => {
-	it('is found by the identifier, not by the first version\'s uuid', () => {
+	it("is found by the identifier, not by the first version's uuid", () => {
 		for (const file of ['src/manifest.json', 'src/menu-layout.simple.json']) {
 			expect(read(file), file).not.toContain(FIRST_WOO_VERSION)
 		}
 		const manifest = JSON.parse(read('src/manifest.json'))
-		const view = JSON.stringify(manifest).match(/"slug":"woo-requests"[^}]*"filters":\{[^}]*\}/)[0]
+		const view = JSON.stringify(manifest).match(
+			/"slug":"woo-requests"[^}]*"filters":\{[^}]*\}/,
+		)[0]
 		expect(view).toContain('"caseTypeIdentifier":"woo-verzoek"')
-		expect(read('src/manifest.json').match(/"field": "caseTypeIdentifier", "op": "eq", "value": "woo-verzoek"/g)).toHaveLength(6)
+		expect(
+			read('src/manifest.json').match(
+				/"field": "caseTypeIdentifier", "op": "eq", "value": "woo-verzoek"/g,
+			),
+		).toHaveLength(6)
 	})
 })

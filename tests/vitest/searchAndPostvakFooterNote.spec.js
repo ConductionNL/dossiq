@@ -15,10 +15,17 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const page = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', file), 'utf8')).pages[0]
+function page(file) {
+	return JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', file), 'utf8'),
+	).pages[0]
+}
 
 describe('search and postvak footer note', () => {
-	it.each(['89-search.json', '88-postvak.json'])('%s carries only the page size', (file) => {
-		expect(page(file).config.footerNote).toBe('20 per page')
-	})
+	it.each(['89-search.json', '88-postvak.json'])(
+		'%s carries only the page size',
+		(file) => {
+			expect(page(file).config.footerNote).toBe('20 per page')
+		},
+	)
 })

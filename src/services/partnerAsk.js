@@ -20,7 +20,10 @@ export const CASE_REGISTER = 'dossiq'
 export const CASE_SCHEMA = 'case'
 
 /** The upload rule of "a PDF must be uploaded". */
-export const PDF_REQUIRED = Object.freeze({ mimeType: 'application/pdf', required: true })
+export const PDF_REQUIRED = Object.freeze({
+	mimeType: 'application/pdf',
+	required: true,
+})
 
 /**
  * An empty ask form.
@@ -28,7 +31,15 @@ export const PDF_REQUIRED = Object.freeze({ mimeType: 'application/pdf', require
  * @return {{title: string, description: string, dueAt: string, kvk: string, email: string, name: string, pdfRequired: boolean}}
  */
 export function emptyAsk() {
-	return { title: '', description: '', dueAt: '', kvk: '', email: '', name: '', pdfRequired: false }
+	return {
+		title: '',
+		description: '',
+		dueAt: '',
+		kvk: '',
+		email: '',
+		name: '',
+		pdfRequired: false,
+	}
 }
 
 /**
@@ -46,10 +57,12 @@ export function askRefusal(form, caseId) {
 		return t('dossiq', 'Say what the partner is asked for.')
 	}
 	if (/^\d{8}$/.test(String(form.kvk || '').trim()) === false) {
-		return t('dossiq', 'Enter the partner\'s KvK number of eight digits.')
+		return t('dossiq', "Enter the partner's KvK number of eight digits.")
 	}
-	if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim()) === false) {
-		return t('dossiq', 'Enter the partner\'s e-mail address.')
+	if (
+		/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(form.email || '').trim()) === false
+	) {
+		return t('dossiq', "Enter the partner's e-mail address.")
 	}
 	if (form.dueAt && /^\d{4}-\d{2}-\d{2}$/.test(String(form.dueAt)) === false) {
 		return t('dossiq', 'Choose the date the answer is wanted by.')
@@ -66,7 +79,10 @@ export function askRefusal(form, caseId) {
  */
 export function askPayload(form, caseId) {
 	const name = String(form.name || '').trim()
-	const partner = { kvk: String(form.kvk).trim(), email: String(form.email).trim() }
+	const partner = {
+		kvk: String(form.kvk).trim(),
+		email: String(form.email).trim(),
+	}
 	if (name !== '') {
 		partner.name = name
 	}
@@ -94,10 +110,16 @@ export function askFailure(status) {
 		return t('dossiq', 'You may not ask a partner on this case.')
 	}
 	if (status === 400) {
-		return t('dossiq', 'The ask was not raised. Check the partner\'s KvK number and e-mail address.')
+		return t(
+			'dossiq',
+			"The ask was not raised. Check the partner's KvK number and e-mail address.",
+		)
 	}
 	if (status === 404) {
-		return t('dossiq', 'Portaliq is not installed here, so a partner cannot be asked.')
+		return t(
+			'dossiq',
+			'Portaliq is not installed here, so a partner cannot be asked.',
+		)
 	}
 	return t('dossiq', 'The ask could not be sent. Try again in a moment.')
 }
@@ -110,7 +132,10 @@ export function askFailure(status) {
  */
 export async function sendAsk(payload) {
 	try {
-		const { data } = await axios.post(generateUrl('/apps/portaliq/api/partner-tasks/ask'), payload)
+		const { data } = await axios.post(
+			generateUrl('/apps/portaliq/api/partner-tasks/ask'),
+			payload,
+		)
 		return { ok: true, data: data || null, error: '' }
 	} catch (e) {
 		return { ok: false, data: null, error: askFailure(e?.response?.status) }

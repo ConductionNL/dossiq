@@ -237,7 +237,10 @@ function subCaseRecord(modal) {
 		caseType: caseType.id,
 		...(initialStatus ? { status: initialStatus } : {}),
 		...dates,
-		...subCaseDefaults(caseType, resolvedParentCase(modal.parentCase, modal.$route)),
+		...subCaseDefaults(
+			caseType,
+			resolvedParentCase(modal.parentCase, modal.$route),
+		),
 		...startedHistory(caseType, now),
 	}
 }
@@ -281,9 +284,7 @@ function subCaseDates(caseType, now) {
  */
 function subCaseDefaults(caseType, parentCase) {
 	return {
-		confidentiality:
-			caseType.confidentiality
-			|| DEFAULT_CASE_CONFIDENTIALITY,
+		confidentiality: caseType.confidentiality || DEFAULT_CASE_CONFIDENTIALITY,
 
 		assignee: caseType.defaultAssignee || null,
 		intakeChannel: 'manual',
@@ -304,7 +305,12 @@ function subCaseDefaults(caseType, parentCase) {
  * @return {{statusHistory: string, activity: string}} The fields.
  */
 function startedHistory(caseType, now) {
-	const started = { now, initialStatus: subCaseInitialStatus(caseType), user: currentUserId(), caseType }
+	const started = {
+		now,
+		initialStatus: subCaseInitialStatus(caseType),
+		user: currentUserId(),
+		caseType,
+	}
 	return {
 		statusHistory: JSON.stringify([
 			{
@@ -328,13 +334,9 @@ function createdActivity(started) {
 	return {
 		date: started.now.toISOString(),
 		type: 'created',
-		description: t(
-			'dossiq',
-			"Sub-case created with type '{type}'",
-			{
-				type: started.caseType.title,
-			},
-		),
+		description: t('dossiq', "Sub-case created with type '{type}'", {
+			type: started.caseType.title,
+		}),
 		user: started.user,
 	}
 }
@@ -355,8 +357,7 @@ async function refusedByServerCheck(modal) {
 		childCaseTypeId: modal.selectedCaseType.id,
 	})
 	if (v && v.ok === false) {
-		modal.serverError =
-			v.reason || t('dossiq', 'Sub-case validation failed.')
+		modal.serverError = v.reason || t('dossiq', 'Sub-case validation failed.')
 		modal.saving = false
 		return true
 	}
@@ -437,7 +438,6 @@ function showCreateFailure(modal, err) {
 		|| err?.message
 		|| t('dossiq', 'Failed to create sub-case.')
 }
-
 
 export default {
 	name: 'SubCaseCreateModal',
@@ -530,7 +530,10 @@ export default {
 				return t('dossiq', 'Sub-cases cannot themselves have sub-cases.')
 			}
 			if (this.parent?.endDate) {
-				return t('dossiq', 'This case is closed; sub-cases can no longer be added.')
+				return t(
+					'dossiq',
+					'This case is closed; sub-cases can no longer be added.',
+				)
 			}
 			return ''
 		},
@@ -587,13 +590,21 @@ export default {
 		 */
 		async loadParent() {
 			try {
-				this.parent = await this.objectStore.fetchObject('case', resolvedParentCase(this.parentCase, this.$route))
+				this.parent = await this.objectStore.fetchObject(
+					'case',
+					resolvedParentCase(this.parentCase, this.$route),
+				)
 				const typeId = this.parent?.caseType
 				if (!this.parentCaseType && typeId) {
-					this.loadedParentCaseType = await this.objectStore.fetchObject('caseType', typeId)
+					this.loadedParentCaseType = await this.objectStore.fetchObject(
+						'caseType',
+						typeId,
+					)
 				}
 			} catch (err) {
-				logger.error('SubCaseCreateModal: failed to load the parent case', { error: err })
+				logger.error('SubCaseCreateModal: failed to load the parent case', {
+					error: err,
+				})
 			} finally {
 				this.loadingParent = false
 			}

@@ -15,10 +15,19 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const full = read('src/manifest.json').pages.find((page) => page.id === 'CaseTypeDetail')
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseTypeDetail')
+const full = read('src/manifest.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseTypeDetail',
+)
 const nl = read('l10n/source/nl.json').translations
-const FIELDS = ['forfeitRaisesInvoice', 'forfeitPayerRoleType', 'forfeitAdministration', 'forfeitRequestType']
+const FIELDS = [
+	'forfeitRaisesInvoice',
+	'forfeitPayerRoleType',
+	'forfeitAdministration',
+	'forfeitRequestType',
+]
 
 describe('the case type collection settings', () => {
 	const widget = full.config.widgets.find((w) => w.id === 'case-type-collection')
@@ -30,13 +39,19 @@ describe('the case type collection settings', () => {
 	})
 
 	it('has a place in the full profile grid', () => {
-		expect(full.config.layout.some((cell) => cell.widgetId === 'case-type-collection')).toBe(true)
+		expect(
+			full.config.layout.some(
+				(cell) => cell.widgetId === 'case-type-collection',
+			),
+		).toBe(true)
 	})
 
 	it('sits behind the Properties tab of the simple profile, after the terms', () => {
 		const tabs = simple.configAppend.widgets[0].content.tabs
 		const properties = tabs.find((tab) => tab.id === 'properties')
 		expect(properties.overflow).toBe(true)
-		expect(properties.widgetIds.indexOf('case-type-collection')).toBe(properties.widgetIds.indexOf('case-type-terms') + 1)
+		expect(properties.widgetIds.indexOf('case-type-collection')).toBe(
+			properties.widgetIds.indexOf('case-type-terms') + 1,
+		)
 	})
 })

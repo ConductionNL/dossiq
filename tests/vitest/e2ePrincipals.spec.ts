@@ -119,7 +119,9 @@ describe('the reader', () => {
 		await readerContext(factory, BASE_URL)
 
 		const basic = Buffer.from('e2ereader:e2e-reader-pass').toString('base64')
-		expect((seen.extraHTTPHeaders as Record<string, string>).Authorization).toBe(`Basic ${basic}`)
+		expect((seen.extraHTTPHeaders as Record<string, string>).Authorization).toBe(
+			`Basic ${basic}`,
+		)
 		expect(seen.storageState).toEqual({ cookies: [], origins: [] })
 	})
 })

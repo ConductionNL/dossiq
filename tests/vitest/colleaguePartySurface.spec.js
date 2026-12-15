@@ -53,7 +53,14 @@ describe.each([
 ])('%s parties card', (file, id) => {
 	it('adds residents, organisations and colleagues', () => {
 		const sources = widgetById(read(file), id).content.manage.add.sources
-		expect(sources.map((source) => source.schema)).toEqual(['brpPerson', 'kvkCompany', 'colleague'])
-		expect(sources[2]).toMatchObject({ register: 'dossiq', title: '{displayName}' })
+		expect(sources.map((source) => source.schema)).toEqual([
+			'brpPerson',
+			'kvkCompany',
+			'colleague',
+		])
+		expect(sources[2]).toMatchObject({
+			register: 'dossiq',
+			title: '{displayName}',
+		})
 	})
 })

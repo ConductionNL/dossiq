@@ -25,12 +25,34 @@ vi.mock('../../src/modals/SubstitutionFormModal.vue', () => ({
 	default: { name: 'SubstitutionFormModal', render: () => null },
 }))
 
-const { default: SubstitutionSettings } = await import('../../src/views/settings/SubstitutionSettings.vue')
+const { default: SubstitutionSettings } =
+	await import('../../src/views/settings/SubstitutionSettings.vue')
 
 const ROWS = [
-	{ id: 's-1', absentee: 'alice', substitute: 'bob', status: 'active', startDate: '2026-11-01', endDate: '2026-11-30' },
-	{ id: 's-2', absentee: 'carol', substitute: 'alice', status: 'active', startDate: '2026-11-01', endDate: '2026-11-30' },
-	{ id: 's-3', absentee: 'alice', substitute: 'dave', status: 'revoked', startDate: '2026-10-01', endDate: '2026-10-10' },
+	{
+		id: 's-1',
+		absentee: 'alice',
+		substitute: 'bob',
+		status: 'active',
+		startDate: '2026-11-01',
+		endDate: '2026-11-30',
+	},
+	{
+		id: 's-2',
+		absentee: 'carol',
+		substitute: 'alice',
+		status: 'active',
+		startDate: '2026-11-01',
+		endDate: '2026-11-30',
+	},
+	{
+		id: 's-3',
+		absentee: 'alice',
+		substitute: 'dave',
+		status: 'revoked',
+		startDate: '2026-10-01',
+		endDate: '2026-10-10',
+	},
 ]
 
 /**
@@ -84,7 +106,10 @@ describe('the substitution section', () => {
 
 		expect(wrapper.vm.substitutions).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
-		expect(consoleError).toHaveBeenCalledWith('[SubstitutionSettings] load failed', expect.any(Error))
+		expect(consoleError).toHaveBeenCalledWith(
+			'[SubstitutionSettings] load failed',
+			expect.any(Error),
+		)
 	})
 
 	it('revokes a substitution and reads the list again', async () => {
@@ -96,7 +121,9 @@ describe('the substitution section', () => {
 		await wrapper.vm.revoke('s-1')
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post.mock.calls[0][0]).toContain('/api/substitutions/s-1/revoke')
+		expect(axios.post.mock.calls[0][0]).toContain(
+			'/api/substitutions/s-1/revoke',
+		)
 		expect(axios.get).toHaveBeenCalledTimes(2)
 		expect(wrapper.vm.ownSubstitutions.map((s) => s.id)).toEqual(['s-3'])
 	})
@@ -110,7 +137,10 @@ describe('the substitution section', () => {
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.ownSubstitutions.map((s) => s.id)).toEqual(['s-1', 's-3'])
-		expect(consoleError).toHaveBeenCalledWith('[SubstitutionSettings] revoke failed', expect.any(Error))
+		expect(consoleError).toHaveBeenCalledWith(
+			'[SubstitutionSettings] revoke failed',
+			expect.any(Error),
+		)
 	})
 
 	it('closes the form and reloads once a substitution is created', async () => {

@@ -26,7 +26,11 @@ export { t }
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export async function loadGrantChain(caseId) {
-	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-chain`))
+	const { data } = await axios.get(
+		generateUrl(
+			`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-chain`,
+		),
+	)
 	return Array.isArray(data?.executions) ? data.executions : []
 }
 
@@ -39,7 +43,11 @@ export async function loadGrantChain(caseId) {
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export async function loadRecoveries(caseId) {
-	const { data } = await axios.get(generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-accountability`))
+	const { data } = await axios.get(
+		generateUrl(
+			`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/grant-accountability`,
+		),
+	)
 	return Array.isArray(data?.recoveries) ? data.recoveries : []
 }
 
@@ -53,7 +61,9 @@ export async function loadRecoveries(caseId) {
  */
 export function executionLabel(execution) {
 	const number = String(execution?.applicationNumber ?? '')
-	return number === '' ? t('dossiq', 'Grant {id}', { id: String(execution?.id ?? '') }) : t('dossiq', 'Grant {number}', { number })
+	return number === ''
+		? t('dossiq', 'Grant {id}', { id: String(execution?.id ?? '') })
+		: t('dossiq', 'Grant {number}', { number })
 }
 
 /**
@@ -65,10 +75,18 @@ export function executionLabel(execution) {
  * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
  */
 export function formatAmount(amount) {
-	if (amount === null || amount === undefined || Number.isFinite(Number(amount)) === false) {
+	if (
+		amount === null
+		|| amount === undefined
+		|| Number.isFinite(Number(amount)) === false
+	) {
 		return ''
 	}
-	return Number(amount).toLocaleString(undefined, { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 })
+	return Number(amount).toLocaleString(undefined, {
+		style: 'currency',
+		currency: 'EUR',
+		maximumFractionDigits: 2,
+	})
 }
 
 /**
@@ -130,7 +148,10 @@ export const grantStep = {
 				this.afterLoad()
 			} catch (e) {
 				this.executions = []
-				this.error = refusalOf(e, t('dossiq', 'The grants of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The grants of this case could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -160,7 +181,10 @@ export const grantStep = {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl(`/apps/dossiq/api/subsidies/${path}`), body)
+				const { data } = await axios.post(
+					generateUrl(`/apps/dossiq/api/subsidies/${path}`),
+					body,
+				)
 				showSuccess(success(data))
 				this.$emit('done', data)
 				this.$emit('close')

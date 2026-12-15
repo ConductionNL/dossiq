@@ -16,14 +16,20 @@ import layout from '../../src/menu-layout.simple.json'
 
 const page = layout.pages.find((p) => p.id === 'CaseTypeDetail')
 const card = page.configAppend.widgets.find((w) => w.id === 'case-type-advice-types')
-const declared = fragment.components.schemas.caseType.properties.adviceTypes.items.properties
+const declared =
+	fragment.components.schemas.caseType.properties.adviceTypes.items.properties
 
 describe('Advice on this case type', () => {
-	it('edits caseType.adviceTypes as the board\'s table of four columns', () => {
+	it("edits caseType.adviceTypes as the board's table of four columns", () => {
 		expect(card.type).toBe('field-list')
 		expect(card.content.field).toBe('adviceTypes')
 		expect(card.content.variant).toBe('table')
-		expect(card.content.columns.map((c) => c.path)).toEqual(['name', 'mandatory', 'advisoryBody', 'defaultTerm'])
+		expect(card.content.columns.map((c) => c.path)).toEqual([
+			'name',
+			'mandatory',
+			'advisoryBody',
+			'defaultTerm',
+		])
 		expect(nl.translations[card.title]).toBe('Adviezen bij dit zaaktype')
 	})
 
@@ -31,12 +37,16 @@ describe('Advice on this case type', () => {
 		const fields = card.content.add.fields
 		fields.forEach((f) => expect(Object.keys(declared)).toContain(f.key))
 		const pattern = new RegExp(declared.defaultTerm.pattern)
-		fields.find((f) => f.key === 'defaultTerm').options.forEach((o) => expect(o.value).toMatch(pattern))
+		fields
+			.find((f) => f.key === 'defaultTerm')
+			.options.forEach((o) => expect(o.value).toMatch(pattern))
 	})
 
 	it('offers the advisory bodies of the registry as the default advisor', () => {
 		const advisor = card.content.add.fields.find((f) => f.key === 'advisoryBody')
 		expect(advisor.optionsSource.url).toContain('/objects/dossiq/advisoryBody')
-		expect(card.content.columns.find((c) => c.path === 'advisoryBody').labelsFrom).toBe('advisoryBody')
+		expect(
+			card.content.columns.find((c) => c.path === 'advisoryBody').labelsFrom,
+		).toBe('advisoryBody')
 	})
 })

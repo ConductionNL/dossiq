@@ -165,7 +165,9 @@ function lodging(dialog) {
  */
 function lodgeRefusal(failure) {
 	const data = failure?.response?.data
-	return String(data?.message || data?.error || t('dossiq', 'This could not be registered.'))
+	return String(
+		data?.message || data?.error || t('dossiq', 'This could not be registered.'),
+	)
 }
 
 export default {
@@ -269,7 +271,15 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl(String(this.lodgeUrl).replace('{caseId}', encodeURIComponent(this.targetCaseId))), lodging(this))
+				const { data } = await axios.post(
+					generateUrl(
+						String(this.lodgeUrl).replace(
+							'{caseId}',
+							encodeURIComponent(this.targetCaseId),
+						),
+					),
+					lodging(this),
+				)
 				this.lodged = data || {}
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {

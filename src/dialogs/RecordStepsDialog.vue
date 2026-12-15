@@ -140,7 +140,10 @@ export default {
 		 * @spec openspec/specs/enforcement-lhs/spec.md#requirement-enforcement-wizard
 		 */
 		wizardSteps() {
-			return this.steps.map((step) => ({ id: step.id, title: t('dossiq', step.title) }))
+			return this.steps.map((step) => ({
+				id: step.id,
+				title: t('dossiq', step.title),
+			}))
 		},
 	},
 
@@ -156,10 +159,25 @@ export default {
 		}
 		try {
 			const { data } = await axios.get(
-				generateUrl(`/apps/openregister/api/objects/dossiq/${this.prefillFrom.schema}`),
-				{ params: { case: this.targetCaseId, _limit: 1, '_order[@self.created]': 'DESC' } },
+				generateUrl(
+					`/apps/openregister/api/objects/dossiq/${this.prefillFrom.schema}`,
+				),
+				{
+					params: {
+						case: this.targetCaseId,
+						_limit: 1,
+						'_order[@self.created]': 'DESC',
+					},
+				},
 			)
-			this.values = { ...this.values, ...prefillValues(data?.results?.[0], this.prefillFrom.map, this.steps) }
+			this.values = {
+				...this.values,
+				...prefillValues(
+					data?.results?.[0],
+					this.prefillFrom.map,
+					this.steps,
+				),
+			}
 		} catch {
 			// Without the record the fields open empty, and the handler fills them in.
 		}
@@ -186,7 +204,10 @@ export default {
 			return {
 				...field,
 				label: t('dossiq', field.label),
-				options: field.options?.map((option) => ({ ...option, label: t('dossiq', option.label) })),
+				options: field.options?.map((option) => ({
+					...option,
+					label: t('dossiq', option.label),
+				})),
 			}
 		},
 
@@ -198,7 +219,11 @@ export default {
 		validateStep(stepId) {
 			const step = this.steps.find((candidate) => candidate.id === stepId)
 			const missing = step ? firstMissingField(step, this.values) : null
-			return missing ? t('dossiq', '{field} is required.', { field: t('dossiq', missing.label) }) : true
+			return missing
+				? t('dossiq', '{field} is required.', {
+						field: t('dossiq', missing.label),
+					})
+				: true
 		},
 
 		/**
@@ -211,19 +236,37 @@ export default {
 		async save() {
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/objects/dossiq/${this.schema}`),
+					generateUrl(
+						`/apps/openregister/api/objects/dossiq/${this.schema}`,
+					),
 					recordFromValues(this.values, this.steps, this.targetCaseId),
 				)
 			} catch (error) {
-				this.$refs.wizard.setError(error?.response?.data?.message || t('dossiq', 'This could not be saved.'))
+				this.$refs.wizard.setError(
+					error?.response?.data?.message
+						|| t('dossiq', 'This could not be saved.'),
+				)
 				return
 			}
 			const task = followUpTask(this.task, this.values, this.targetCaseId)
-			const created = task === null || await this.tasks.create({ ...task, title: t('dossiq', task.title) })
+			const created =
+				task === null
+				|| (await this.tasks.create({
+					...task,
+					title: t('dossiq', task.title),
+				}))
 			emit(PAGE_REFRESH)
-			this.$refs.wizard.setResult(created
-				? { success: true }
-				: { success: false, error: t('dossiq', 'The record is saved, but its task could not be made.') })
+			this.$refs.wizard.setResult(
+				created
+					? { success: true }
+					: {
+							success: false,
+							error: t(
+								'dossiq',
+								'The record is saved, but its task could not be made.',
+							),
+						},
+			)
 		},
 	},
 }

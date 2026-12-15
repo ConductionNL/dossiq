@@ -28,12 +28,20 @@
  * @spec openspec/specs/friendly-case-create-form/spec.md
  */
 
-import { candidateWithoutBlanks, duplicateAffordances, openDuplicateWarning, useObjectStore } from '@conduction/nextcloud-vue'
+import {
+	candidateWithoutBlanks,
+	duplicateAffordances,
+	openDuplicateWarning,
+	useObjectStore,
+} from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { checkForDuplicates, fetchMatchedCases } from './duplicateCheckApi.js'
 import { initiatorChoice } from './initiatorSearch.js'
 import { fetchIntakeRequirements } from './intakeTriageApi.js'
-import { fetchServedRegistrationForm, withServedForm } from './servedRegistrationForm.js'
+import {
+	fetchServedRegistrationForm,
+	withServedForm,
+} from './servedRegistrationForm.js'
 
 /** The case field carrying why a case was filed over a warning. */
 export const FIELD_REASON = 'duplicateOverrideReason'
@@ -63,14 +71,23 @@ export function askAboutDuplicates(state) {
 		mayOverride: state.mayOverride,
 		recordUrl: '/apps/dossiq/cases/{uuid}',
 		rowMeta: [
-			t('dossiq', '{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}'),
+			t(
+				'dossiq',
+				'{identifier} · {caseType.title} · {initiatorDisplayName} · received {receivedAt|date}',
+			),
 			'{identifier} · {caseType.title}',
 			'{identifier}',
 		],
 		matchedText: t('dossiq', 'Found on {fields} ({percentage}%)'),
 		eyebrow: t('dossiq', 'New case · possible duplicate'),
-		reasonHint: t('dossiq', 'The case type asks for a reason. The reason is written on the new case.'),
-		footnote: t('dossiq', 'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.'),
+		reasonHint: t(
+			'dossiq',
+			'The case type asks for a reason. The reason is written on the new case.',
+		),
+		footnote: t(
+			'dossiq',
+			'If the case type does not allow a second case, File it anyway is not offered: open the case it matches or ask a coordinator. Cancel takes you back to the form, with everything you filled in still there.',
+		),
 		fieldLabels: {
 			requester: t('dossiq', 'Requester'),
 			title: t('dossiq', 'Subject'),
@@ -78,8 +95,16 @@ export function askAboutDuplicates(state) {
 			caseType: t('dossiq', 'Case type'),
 		},
 		title: t('dossiq', 'This case may already exist'),
-		headline: n('dossiq', '%n open case looks like this one.', '%n open cases look like this one.', state.matches.length),
-		blockedText: t('dossiq', 'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.'),
+		headline: n(
+			'dossiq',
+			'%n open case looks like this one.',
+			'%n open cases look like this one.',
+			state.matches.length,
+		),
+		blockedText: t(
+			'dossiq',
+			'This case type does not let the same case be filed twice. Open the case it matches, or ask a coordinator.',
+		),
 		reasonLabel: t('dossiq', 'Why file this case anyway'),
 		continueLabel: t('dossiq', 'File it anyway'),
 	})
@@ -125,7 +150,10 @@ async function withRequester(payload) {
 	if (!requesterChoice) {
 		return fields
 	}
-	const candidate = { ...fields, ...(await initiatorChoice(requesterChoice.source, requesterChoice.row)) }
+	const candidate = {
+		...fields,
+		...(await initiatorChoice(requesterChoice.source, requesterChoice.row)),
+	}
 	if (!candidate.requester) {
 		delete candidate.requester
 	}
@@ -179,7 +207,12 @@ async function duplicateVerdict(candidate) {
 		checkForDuplicates(candidateWithoutBlanks(candidate)),
 		duplicatePolicyFor(candidate.caseType),
 	])
-	const affordances = duplicateAffordances({ matches, checked, policy: policy.policy, mayOverride: policy.mayOverride })
+	const affordances = duplicateAffordances({
+		matches,
+		checked,
+		policy: policy.policy,
+		mayOverride: policy.mayOverride,
+	})
 
 	return { matches, policy, affordances }
 }
@@ -193,7 +226,12 @@ async function duplicateVerdict(candidate) {
  */
 async function decisionOn(verdict) {
 	const cases = await fetchMatchedCases(verdict.matches.map((match) => match.uuid))
-	const decision = await askAboutDuplicates({ matches: verdict.matches, cases, policy: verdict.policy.policy, mayOverride: verdict.policy.mayOverride })
+	const decision = await askAboutDuplicates({
+		matches: verdict.matches,
+		cases,
+		policy: verdict.policy.policy,
+		mayOverride: verdict.policy.mayOverride,
+	})
 	if (decision === null) {
 		// The library turns a throw into the dialog's error line and keeps the
 		// form open with everything still typed, which is what Cancel means

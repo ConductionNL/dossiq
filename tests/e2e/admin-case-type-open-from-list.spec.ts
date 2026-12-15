@@ -48,7 +48,12 @@ async function listRow(page: Page, title: string): Promise<Locator> {
 	if (await all.isVisible().catch(() => false)) {
 		await all.click()
 	}
-	await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(title)
+	await page
+		.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
+		.first()
+		.fill(title)
 	const row = page.getByTestId('cn-object-row').filter({ hasText: title })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	return row
@@ -59,7 +64,10 @@ test.describe('Opening a case type from the list', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -71,7 +79,9 @@ test.describe('Opening a case type from the list', () => {
 	})
 
 	// @e2e admin-settings::click-to-edit-case-type
-	test('clicking a type in the list opens that type\'s page, and Edit opens its form', async ({ page }) => {
+	test("clicking a type in the list opens that type's page, and Edit opens its form", async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Omgevingsvergunning`
 		const row = await createObject(api, token, 'caseType', {
 			title,
@@ -83,12 +93,24 @@ test.describe('Opening a case type from the list', () => {
 
 		const listed = await listRow(page, title)
 		await listed.getByRole('link', { name: title }).click()
-		await expect(page).toHaveURL(new RegExp(`/settings/case-types/${id}(\\?|$)`), { timeout: 30_000 })
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title, { timeout: 30_000 })
+		await expect(page).toHaveURL(
+			new RegExp(`/settings/case-types/${id}(\\?|$)`),
+			{ timeout: 30_000 },
+		)
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title, {
+			timeout: 30_000,
+		})
 
-		await page.getByRole('button', { name: /^(Edit|Bewerken)$/ }).first().click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="title"]') })
+		await page
+			.getByRole('button', { name: /^(Edit|Bewerken)$/ })
+			.first()
+			.click()
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-cn-field="title"]') })
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await expect(dialog.locator('[data-cn-field="title"] input')).toHaveValue(title)
+		await expect(dialog.locator('[data-cn-field="title"] input')).toHaveValue(
+			title,
+		)
 	})
 })

@@ -158,8 +158,7 @@ export default {
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */
 		formErrors() {
 			const errs = {}
-			if (!this.form.userId)
-				errs.userId = t('dossiq', 'Person is required')
+			if (!this.form.userId) errs.userId = t('dossiq', 'Person is required')
 			if (!this.form.roleId) errs.roleId = t('dossiq', 'Role is required')
 			return errs
 		},

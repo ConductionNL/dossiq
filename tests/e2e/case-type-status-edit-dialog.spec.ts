@@ -162,7 +162,9 @@ test.describe('A status is edited in a dialog from its row', () => {
 	})
 
 	// @e2e case-types::open-a-status
-	test('Edit on a status row opens its dialog with its fields filled in', async ({ page }) => {
+	test('Edit on a status row opens its dialog with its fields filled in', async ({
+		page,
+	}) => {
 		const list = await openStatusesCard(page)
 		const dialog = await editRow(page, list, 'Ontvangen')
 
@@ -173,14 +175,18 @@ test.describe('A status is edited in a dialog from its row', () => {
 		await expect(field(dialog, 'name').getByRole('textbox')).toHaveValue(
 			`${RUN_PREFIX} Ontvangen`,
 		)
-		await expect(field(dialog, 'order').locator('input').first()).toHaveValue('1')
-		await expect(field(dialog, 'description').locator('textarea').first()).toHaveValue(
-			`${RUN_PREFIX} De aanvraag is binnen`,
+		await expect(field(dialog, 'order').locator('input').first()).toHaveValue(
+			'1',
 		)
+		await expect(
+			field(dialog, 'description').locator('textarea').first(),
+		).toHaveValue(`${RUN_PREFIX} De aanvraag is binnen`)
 		await expect(field(dialog, 'publicLabel').getByRole('textbox')).toHaveValue(
 			`${RUN_PREFIX} Wij hebben uw aanvraag`,
 		)
-		await expect(field(dialog, 'colour')).toContainText(/\b(teal|Teal|Blauwgroen)\b/)
+		await expect(field(dialog, 'colour')).toContainText(
+			/\b(teal|Teal|Blauwgroen)\b/,
+		)
 
 		// A dialog that opens on the stored row edits that row: the other row's
 		// name is nowhere in it.
@@ -188,9 +194,14 @@ test.describe('A status is edited in a dialog from its row', () => {
 	})
 
 	// @e2e case-types::an-older-status-opens-without-inventing-values
-	test('an older status opens with no colour and saves without the retired keys', async ({ page }) => {
+	test('an older status opens with no colour and saves without the retired keys', async ({
+		page,
+	}) => {
 		const before = await showObject(api, 'statusType', seeded.older)
-		expect(before.colour ?? null, 'the seeded older status must have no colour').toBeNull()
+		expect(
+			before.colour ?? null,
+			'the seeded older status must have no colour',
+		).toBeNull()
 
 		const list = await openStatusesCard(page)
 		const dialog = await editRow(page, list, 'Oud in behandeling')
@@ -216,12 +227,18 @@ test.describe('A status is edited in a dialog from its row', () => {
 		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		expect(writes.length, 'the save should have written the status').toBeGreaterThan(0)
+		expect(
+			writes.length,
+			'the save should have written the status',
+		).toBeGreaterThan(0)
 		for (const req of writes) {
 			const body = req.postDataJSON() ?? {}
 			expect(Object.keys(body)).not.toContain('notifyInitiator')
 			expect(Object.keys(body)).not.toContain('notificationText')
-			expect(body.colour ?? null, 'the save must not invent a colour').toBeNull()
+			expect(
+				body.colour ?? null,
+				'the save must not invent a colour',
+			).toBeNull()
 		}
 
 		// The row took the new name.
@@ -238,7 +255,9 @@ test.describe('A status is edited in a dialog from its row', () => {
 	})
 
 	// @e2e case-types::ct-04c-edit-a-status-type
-	test('the public label is edited in the dialog and the stored status reads it after a reload', async ({ page }) => {
+	test('the public label is edited in the dialog and the stored status reads it after a reload', async ({
+		page,
+	}) => {
 		const list = await openStatusesCard(page)
 		const dialog = await editRow(page, list, 'Ontvangen')
 		const label = field(dialog, 'publicLabel').getByRole('textbox')
@@ -253,22 +272,33 @@ test.describe('A status is edited in a dialog from its row', () => {
 		// name and order: only the label changed.
 		await page.reload()
 		const again = await editRow(page, await openStatusesCard(page), 'Ontvangen')
-		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Uw zaak is in behandeling genomen`)
-		await expect(field(again, 'name').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Ontvangen`)
+		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(
+			`${RUN_PREFIX} Uw zaak is in behandeling genomen`,
+		)
+		await expect(field(again, 'name').getByRole('textbox')).toHaveValue(
+			`${RUN_PREFIX} Ontvangen`,
+		)
 		await expect(field(again, 'order').locator('input').first()).toHaveValue('1')
 	})
 
 	// @e2e case-types::ct-04i-status-type-fields-for-the-applicant
-	test('the dialog has a For the applicant section whose empty public label shows the status name', async ({ page }) => {
+	test('the dialog has a For the applicant section whose empty public label shows the status name', async ({
+		page,
+	}) => {
 		const list = await openStatusesCard(page)
 		const dialog = await editRow(page, list, 'Afgehandeld')
 		// The section, with both fields under its heading and before the next one.
 		const heading = dialog.getByText(/^(For the applicant|Voor de aanvrager)$/)
 		await expect(heading).toBeVisible()
 		const label = field(dialog, 'publicLabel').getByRole('textbox')
-		const description = field(dialog, 'publicDescription').locator('textarea').first()
+		const description = field(dialog, 'publicDescription')
+			.locator('textarea')
+			.first()
 		const top = (await heading.boundingBox())!.y
-		const next = (await dialog.getByText(/^Planning$/).first().boundingBox())!.y
+		const next = (await dialog
+			.getByText(/^Planning$/)
+			.first()
+			.boundingBox())!.y
 		for (const input of [label, description]) {
 			const y = (await input.boundingBox())!.y
 			expect(y, 'under For the applicant').toBeGreaterThan(top)
@@ -277,7 +307,10 @@ test.describe('A status is edited in a dialog from its row', () => {
 
 		// An empty public label shows the status name as its placeholder.
 		await expect(label).toHaveValue('')
-		await expect(label).toHaveAttribute('placeholder', `${RUN_PREFIX} Afgehandeld`)
+		await expect(label).toHaveAttribute(
+			'placeholder',
+			`${RUN_PREFIX} Afgehandeld`,
+		)
 
 		// Both are editable: written here, read back after a reload.
 		await expect(label).toBeEditable()
@@ -287,8 +320,16 @@ test.describe('A status is edited in a dialog from its row', () => {
 		await dialog.getByRole('button', { name: /^(Save|Opslaan)$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 		await page.reload()
-		const again = await editRow(page, await openStatusesCard(page), 'Afgehandeld')
-		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(`${RUN_PREFIX} Uw aanvraag is afgehandeld`)
-		await expect(field(again, 'publicDescription').locator('textarea').first()).toHaveValue(`${RUN_PREFIX} U ontvangt het besluit per post`)
+		const again = await editRow(
+			page,
+			await openStatusesCard(page),
+			'Afgehandeld',
+		)
+		await expect(field(again, 'publicLabel').getByRole('textbox')).toHaveValue(
+			`${RUN_PREFIX} Uw aanvraag is afgehandeld`,
+		)
+		await expect(
+			field(again, 'publicDescription').locator('textarea').first(),
+		).toHaveValue(`${RUN_PREFIX} U ontvangt het besluit per post`)
 	})
 })

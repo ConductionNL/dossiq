@@ -247,7 +247,10 @@ test.describe('Cases — full CRUD with persistence', () => {
 		const dialog = page.locator('[role="dialog"], .modal-container').first()
 		const dialogOpened = await dialog
 			.waitFor({ state: 'visible', timeout: 5000 })
-			.then(() => true, () => false)
+			.then(
+				() => true,
+				() => false,
+			)
 		if (dialogOpened === false) {
 			await page.getByTestId('cn-detail-page-edit').click()
 		}
@@ -351,7 +354,9 @@ test.describe('Cases — full CRUD with persistence', () => {
 	}) => {
 		await openCasesList(page)
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ }).click()
+		await page
+			.getByRole('button', { name: /^(Add (Item|Case|Task)|New case)$/ })
+			.click()
 
 		// UNPARKED, AND THE CONDITION IT STOOD DOWN ON COULD NEVER BECOME TRUE.
 		// `test.fixme(!isCustom, …)` waited for `.case-create-dialog` to

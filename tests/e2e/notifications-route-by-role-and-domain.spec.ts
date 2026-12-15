@@ -74,11 +74,21 @@ function cell(page: Page, event: string, channel: string = IN_APP) {
  * @param notification The rule's own key.
  * @return Nothing; the override is gone when it resolves.
  */
-async function handBack(api: APIRequestContext, schema: string, notification: string): Promise<void> {
-	const res = await api.put('/index.php/apps/openregister/api/notification-preferences', {
-		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
-		data: { schema, notification, reset: true },
-	})
+async function handBack(
+	api: APIRequestContext,
+	schema: string,
+	notification: string,
+): Promise<void> {
+	const res = await api.put(
+		'/index.php/apps/openregister/api/notification-preferences',
+		{
+			headers: {
+				requesttoken: await getRequestToken(api),
+				'Content-Type': 'application/json',
+			},
+			data: { schema, notification, reset: true },
+		},
+	)
 	expect(res.ok(), await res.text()).toBeTruthy()
 }
 
@@ -105,7 +115,9 @@ test.describe('notifications routed by role and domain', () => {
 		try {
 			await target.getByTestId('cn-nm-toggle').click()
 			await expect(target).toHaveAttribute('data-level', 'personal')
-			await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				'Your choice',
+			)
 		} finally {
 			// Hand it back, so the instance is left as it was found.
 			await handBack(request, 'case', 'caseAssigned')
@@ -125,11 +137,19 @@ test.describe('notifications routed by role and domain', () => {
 	}) => {
 		const inApp = cell(page, CASE_ASSIGNED)
 		const email = cell(page, CASE_ASSIGNED, 'email')
-		await expect(inApp.getByTestId('cn-nm-toggle'), 'Nextcloud is on').toBeChecked()
-		await expect(email.getByTestId('cn-nm-toggle'), 'e-mail is off until the person checks it').not.toBeChecked()
+		await expect(
+			inApp.getByTestId('cn-nm-toggle'),
+			'Nextcloud is on',
+		).toBeChecked()
+		await expect(
+			email.getByTestId('cn-nm-toggle'),
+			'e-mail is off until the person checks it',
+		).not.toBeChecked()
 		try {
 			const write = page.waitForRequest(
-				(req) => /notification-preferences/.test(req.url()) && ['PUT', 'POST'].includes(req.method()),
+				(req) =>
+					/notification-preferences/.test(req.url())
+					&& ['PUT', 'POST'].includes(req.method()),
 			)
 			await email.getByTestId('cn-nm-toggle').check()
 			const sent = (await write).postDataJSON()
@@ -137,16 +157,32 @@ test.describe('notifications routed by role and domain', () => {
 			expect(sent.enabled).toBe(true)
 			expect([...sent.channels].sort()).toEqual(['email', 'nc-notification'])
 
-			await expect.poll(async () => {
-				const res = await request.get('/index.php/apps/openregister/api/notification-preferences')
-				const row = (await res.json()).results.find(
-					(r: { schema: string, notification: string }) => r.schema === 'case' && r.notification === 'caseAssigned',
+			await expect
+				.poll(
+					async () => {
+						const res = await request.get(
+							'/index.php/apps/openregister/api/notification-preferences',
+						)
+						const row = (await res.json()).results.find(
+							(r: { schema: string; notification: string }) =>
+								r.schema === 'case'
+								&& r.notification === 'caseAssigned',
+						)
+						return row
+							? {
+									enabled: row.enabled,
+									channels: [...row.channels].sort(),
+								}
+							: null
+					},
+					{ timeout: 20_000 },
 				)
-				return row ? { enabled: row.enabled, channels: [...row.channels].sort() } : null
-			}, { timeout: 20_000 }).toEqual({ enabled: true, channels: ['email', 'nc-notification'] })
+				.toEqual({ enabled: true, channels: ['email', 'nc-notification'] })
 
 			await page.reload()
-			await expect(email.getByTestId('cn-nm-toggle')).toBeChecked({ timeout: 30_000 })
+			await expect(email.getByTestId('cn-nm-toggle')).toBeChecked({
+				timeout: 30_000,
+			})
 			await expect(inApp.getByTestId('cn-nm-toggle')).toBeChecked()
 		} finally {
 			await handBack(request, 'case', 'caseAssigned')
@@ -167,7 +203,9 @@ test.describe('notifications routed by role and domain', () => {
 			target,
 			'once the reader has no value of their own, the layer below decides again',
 		).not.toHaveAttribute('data-level', 'personal', { timeout: 30_000 })
-		await expect(target.getByTestId('cn-nm-source')).not.toHaveText('Your choice')
+		await expect(target.getByTestId('cn-nm-source')).not.toHaveText(
+			'Your choice',
+		)
 	})
 
 	test('the settings can be shown as they apply to one domain', async ({
@@ -197,11 +235,16 @@ test.describe('notifications routed by role and domain', () => {
 
 		// The row is on while any of its channels is (notificationPreferenceProps
 		// writeFor), and the Daily overview switch reads that same preference.
-		const toggles = page.locator(`[data-testid="cn-nm-toggle"][data-event="${DIGEST}"]`)
+		const toggles = page.locator(
+			`[data-testid="cn-nm-toggle"][data-event="${DIGEST}"]`,
+		)
 		const states = await toggles.evaluateAll((els) =>
-			els.map((el) => (el as HTMLInputElement).checked))
+			els.map((el) => (el as HTMLInputElement).checked),
+		)
 		const routed = states.some(Boolean)
-		const own = await page.getByRole('switch', { name: /daily digest/ }).isChecked()
+		const own = await page
+			.getByRole('switch', { name: /daily digest/ })
+			.isChecked()
 
 		expect(
 			own,
@@ -220,7 +263,7 @@ test.describe('notifications routed by role and domain', () => {
 	 * really is the one deciding, and the group default is cleared again after.
 	 */
 	// @e2e case-management::a-person-sees-why-they-are-not-being-told
-	test('a group default that switches a notification off is shown as off and as the group\'s', async ({
+	test("a group default that switches a notification off is shown as off and as the group's", async ({
 		page,
 		request,
 	}) => {
@@ -232,9 +275,13 @@ test.describe('notifications routed by role and domain', () => {
 		await expect(target).not.toHaveAttribute('data-level', 'group')
 
 		try {
-			await groupDefault(request, 'admin', 'case', 'caseAssigned', { enabled: false })
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				enabled: false,
+			})
 			await page.reload()
-			await expect(target).toHaveAttribute('data-level', 'group', { timeout: 30_000 })
+			await expect(target).toHaveAttribute('data-level', 'group', {
+				timeout: 30_000,
+			})
 			await expect(
 				target.getByTestId('cn-nm-toggle'),
 				'the team switched it off, so the person reads it off',
@@ -244,7 +291,9 @@ test.describe('notifications routed by role and domain', () => {
 				'and the layer that decided it is named beside the value',
 			).toHaveText('Follows your group')
 		} finally {
-			await groupDefault(request, 'admin', 'case', 'caseAssigned', { reset: true })
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				reset: true,
+			})
 		}
 	})
 
@@ -262,24 +311,34 @@ test.describe('notifications routed by role and domain', () => {
 		const target = cell(page, CASE_ASSIGNED)
 		await handBack(request, 'case', 'caseAssigned')
 		try {
-			await groupDefault(request, 'admin', 'case', 'caseAssigned', { enabled: false })
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				enabled: false,
+			})
 			await page.reload()
-			await expect(target).toHaveAttribute('data-level', 'group', { timeout: 30_000 })
+			await expect(target).toHaveAttribute('data-level', 'group', {
+				timeout: 30_000,
+			})
 
 			await target.getByTestId('cn-nm-toggle').click()
 			await expect(target).toHaveAttribute('data-level', 'personal')
-			await expect(target.getByTestId('cn-nm-source')).toHaveText('Your choice')
+			await expect(target.getByTestId('cn-nm-source')).toHaveText(
+				'Your choice',
+			)
 
 			// The underneath line comes from a fresh read of the layers.
 			await page.reload()
-			await expect(target).toHaveAttribute('data-level', 'personal', { timeout: 30_000 })
+			await expect(target).toHaveAttribute('data-level', 'personal', {
+				timeout: 30_000,
+			})
 			await expect(
 				target.getByTestId('cn-nm-underneath'),
 				'the team default stays visible underneath the person own value',
 			).toHaveText('Your group: off')
 		} finally {
 			await handBack(request, 'case', 'caseAssigned')
-			await groupDefault(request, 'admin', 'case', 'caseAssigned', { reset: true })
+			await groupDefault(request, 'admin', 'case', 'caseAssigned', {
+				reset: true,
+			})
 		}
 	})
 })
@@ -299,11 +358,17 @@ async function groupDefault(
 	group: string,
 	schema: string,
 	notification: string,
-	value: { enabled?: boolean, reset?: boolean },
+	value: { enabled?: boolean; reset?: boolean },
 ): Promise<void> {
-	const res = await api.put('/index.php/apps/openregister/api/notification-group-preferences', {
-		headers: { requesttoken: await getRequestToken(api), 'Content-Type': 'application/json' },
-		data: { group, schema, notification, ...value },
-	})
+	const res = await api.put(
+		'/index.php/apps/openregister/api/notification-group-preferences',
+		{
+			headers: {
+				requesttoken: await getRequestToken(api),
+				'Content-Type': 'application/json',
+			},
+			data: { group, schema, notification, ...value },
+		},
+	)
 	expect(res.ok(), await res.text()).toBeTruthy()
 }

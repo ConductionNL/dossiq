@@ -14,12 +14,14 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
 const nl = read('l10n/source/nl.json').translations
 const en = read('l10n/source/en.json').translations
 const card = (id) => simple.configAppend.widgets.find((widget) => widget.id === id)
 
-function findTab (node) {
+function findTab(node) {
 	if (Array.isArray(node)) {
 		for (const child of node) {
 			const found = findTab(child)
@@ -43,13 +45,21 @@ function findTab (node) {
 
 describe('the People tab', () => {
 	it('opens with Partijen, then Rollen, then the seats, then Toegang, then the shares outside the organisation', () => {
-		expect(findTab(simple).widgetIds).toEqual(['case-parties-card', 'case-party-roles-card', 'case-seats-card', 'case-access-card', 'case-shares-card'])
+		expect(findTab(simple).widgetIds).toEqual([
+			'case-parties-card',
+			'case-party-roles-card',
+			'case-seats-card',
+			'case-access-card',
+			'case-shares-card',
+		])
 	})
 
 	it('lists the people by role in the Partijen card, as the contacts tab', () => {
 		const parties = card('case-parties-card')
 		expect(nl[parties.title]).toBe('Partijen')
-		expect(nl[parties.subtitle]).toBe('Iedereen die bij deze zaak betrokken is, per rol')
+		expect(nl[parties.subtitle]).toBe(
+			'Iedereen die bij deze zaak betrokken is, per rol',
+		)
 		expect(en[parties.subtitle]).toBe(parties.subtitle)
 		expect(parties.content.view).toBe('tab')
 	})
@@ -57,12 +67,16 @@ describe('the People tab', () => {
 	it('reads the party model in the Rollen card', () => {
 		const roles = card('case-party-roles-card')
 		expect(nl[roles.title]).toBe('Rollen')
-		expect(nl[roles.subtitle]).toBe('Uit het partijmodel van OpenRegister, ook voor wie geen account heeft')
+		expect(nl[roles.subtitle]).toBe(
+			'Uit het partijmodel van OpenRegister, ook voor wie geen account heeft',
+		)
 		expect(en[roles.subtitle]).toBe(roles.subtitle)
 	})
 
 	it('puts Betrokkene toevoegen in the Rollen title row, so the accepted kinds come first under the title', () => {
-		expect(card('case-party-roles-card').content.manage.add.placement).toBe('title')
+		expect(card('case-party-roles-card').content.manage.add.placement).toBe(
+			'title',
+		)
 	})
 })
 

@@ -61,22 +61,32 @@ test.describe('A status explains itself on the case', () => {
 	test.setTimeout(240_000)
 
 	// @e2e status-transition-engine::the-status-explanation-reaches-the-case
-	test('the description written on the status is on the case page, and a status without one shows none', async ({ page }) => {
+	test('the description written on the status is on the case page, and a status without one shows none', async ({
+		page,
+	}) => {
 		const described = await seedStateMachine(api, token)
-		await updateObject(api, token, 'statusType', described.statusReceived, { description: DESCRIPTION })
-		const caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} status explained`,
-			caseType: described.caseTypeId,
-			status: described.statusReceived,
-		}))
+		await updateObject(api, token, 'statusType', described.statusReceived, {
+			description: DESCRIPTION,
+		})
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} status explained`,
+				caseType: described.caseTypeId,
+				status: described.statusReceived,
+			}),
+		)
 
 		const plain = await seedStateMachine(api, token)
-		await updateObject(api, token, 'statusType', plain.statusReceived, { description: '' })
-		const controlId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} status not explained`,
-			caseType: plain.caseTypeId,
-			status: plain.statusReceived,
-		}))
+		await updateObject(api, token, 'statusType', plain.statusReceived, {
+			description: '',
+		})
+		const controlId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} status not explained`,
+				caseType: plain.caseTypeId,
+				status: plain.statusReceived,
+			}),
+		)
 
 		// THEN the description is rendered on the case.
 		await openCase(page, caseId)
@@ -86,8 +96,14 @@ test.describe('A status explains itself on the case', () => {
 
 		// CONTROL: a case whose status carries no description shows none.
 		await openCase(page, controlId)
-		await expect(page.getByRole('heading', { name: `${RUN_PREFIX} status not explained` })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId('cn-status-explainer-explanation')).toHaveCount(0)
+		await expect(
+			page.getByRole('heading', {
+				name: `${RUN_PREFIX} status not explained`,
+			}),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByTestId('cn-status-explainer-explanation'),
+		).toHaveCount(0)
 		await expect(page.getByText(DESCRIPTION)).toHaveCount(0)
 	})
 })

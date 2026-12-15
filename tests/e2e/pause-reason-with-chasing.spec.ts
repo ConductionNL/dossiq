@@ -173,10 +173,16 @@ test.describe('A pause names a reason, and the reason chases', () => {
 		// A GET without the OCS header (or a request token) answers 412 from
 		// Nextcloud's CSRF check, and its body has no `terms`; say so by name
 		// rather than as "cannot read properties of undefined".
-		const response = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`, {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		expect(response.ok(), `terms of ${caseId} -> ${response.status()}`).toBeTruthy()
+		const response = await api.get(
+			`/index.php/apps/${REGISTER}/api/cases/${caseId}/terms`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		expect(
+			response.ok(),
+			`terms of ${caseId} -> ${response.status()}`,
+		).toBeTruthy()
 		return await response.json()
 	}
 

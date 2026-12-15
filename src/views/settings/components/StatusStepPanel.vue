@@ -23,18 +23,20 @@
 					class="status-step-panel__input"
 					type="text"
 					:disabled="readOnly"
-					data-testid="status-step-name">
+					data-testid="status-step-name" />
 			</div>
 
 			<div class="status-step-panel__field">
-				<label for="status-step-public-label">{{ t('dossiq', 'Name of the status') }}</label>
+				<label for="status-step-public-label">{{
+					t('dossiq', 'Name of the status')
+				}}</label>
 				<input
 					id="status-step-public-label"
 					v-model="local.publicLabel"
 					class="status-step-panel__input"
 					type="text"
 					:disabled="readOnly"
-					data-testid="status-step-public-label">
+					data-testid="status-step-public-label" />
 			</div>
 
 			<div class="status-step-panel__field">
@@ -50,7 +52,9 @@
 			</div>
 
 			<div class="status-step-panel__field">
-				<label for="status-step-next">{{ t('dossiq', 'Next status') }}</label>
+				<label for="status-step-next">{{
+					t('dossiq', 'Next status')
+				}}</label>
 				<select
 					id="status-step-next"
 					v-model="local.nextStatus"
@@ -60,14 +64,19 @@
 					<option value="">
 						{{ t('dossiq', 'None') }}
 					</option>
-					<option v-for="other in otherStatuses" :key="other.id" :value="other.id">
+					<option
+						v-for="other in otherStatuses"
+						:key="other.id"
+						:value="other.id">
 						{{ other.name }}
 					</option>
 				</select>
 			</div>
 
 			<div class="status-step-panel__field">
-				<label for="status-step-deadline">{{ t('dossiq', 'Deadline in this status (days)') }}</label>
+				<label for="status-step-deadline">{{
+					t('dossiq', 'Deadline in this status (days)')
+				}}</label>
 				<input
 					id="status-step-deadline"
 					v-model.number="local.phaseTermDays"
@@ -75,7 +84,7 @@
 					type="number"
 					min="0"
 					:disabled="readOnly"
-					data-testid="status-step-deadline">
+					data-testid="status-step-deadline" />
 			</div>
 		</div>
 
@@ -196,7 +205,8 @@ export default {
 						...this.status,
 						name: this.local.name.trim() || this.status.name,
 						publicLabel: this.local.publicLabel.trim(),
-						phaseTermDays: typeof days === 'number' && days >= 0 ? days : null,
+						phaseTermDays:
+							typeof days === 'number' && days >= 0 ? days : null,
 					},
 					nextStatus: this.local.nextStatus || null,
 				})

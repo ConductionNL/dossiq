@@ -68,14 +68,33 @@ test.describe('The Overview draws the statuses as coloured tiles', () => {
 
 		const m = await seedStateMachine(api, token)
 		caseTypeId = m.caseTypeId
-		await updateObject(api, token, 'statusType', m.statusReceived, { colour: 'blue', role: 'intake', order: 1 })
-		await createObject(api, token, 'statusType', {
-			name: TILES[1][0], caseType: caseTypeId, order: 2, isFinal: false, colour: 'purple', waitingOn: 'applicant',
+		await updateObject(api, token, 'statusType', m.statusReceived, {
+			colour: 'blue',
+			role: 'intake',
+			order: 1,
 		})
-		await updateObject(api, token, 'statusType', m.statusInProgress, { colour: 'orange', order: 3 })
-		await updateObject(api, token, 'statusType', m.statusDone, { colour: 'green', order: 4 })
 		await createObject(api, token, 'statusType', {
-			name: TILES[4][0], caseType: caseTypeId, order: 5, isFinal: true, colour: 'red',
+			name: TILES[1][0],
+			caseType: caseTypeId,
+			order: 2,
+			isFinal: false,
+			colour: 'purple',
+			waitingOn: 'applicant',
+		})
+		await updateObject(api, token, 'statusType', m.statusInProgress, {
+			colour: 'orange',
+			order: 3,
+		})
+		await updateObject(api, token, 'statusType', m.statusDone, {
+			colour: 'green',
+			order: 4,
+		})
+		await createObject(api, token, 'statusType', {
+			name: TILES[4][0],
+			caseType: caseTypeId,
+			order: 5,
+			isFinal: true,
+			colour: 'red',
 		})
 	})
 
@@ -86,12 +105,15 @@ test.describe('The Overview draws the statuses as coloured tiles', () => {
 	})
 
 	// @e2e case-types::overview-status-tiles-mark-start-and-end
-	test('the intake tile ends in Start, the last two in End, each in its status colour', async ({ page }) => {
+	test('the intake tile ends in Start, the last two in End, each in its status colour', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const card = page.getByRole('region', { name: 'Statuses', exact: true })
+		const card = page
+			.getByRole('region', { name: 'Statuses', exact: true })
 			.filter({ has: page.getByTestId('cn-record-list') })
 		const tiles = card.getByTestId('cn-record-list-item')
 		await expect(tiles).toHaveCount(TILES.length, { timeout: 30_000 })
@@ -107,15 +129,21 @@ test.describe('The Overview draws the statuses as coloured tiles', () => {
 				probe.remove()
 				return rgb
 			}, COLOURS[colour])
-			await expect(tile.getByTestId('cn-record-list-dot'), `${name} is ${colour}`).toHaveCSS('background-color', expected)
+			await expect(
+				tile.getByTestId('cn-record-list-dot'),
+				`${name} is ${colour}`,
+			).toHaveCSS('background-color', expected)
 			if (flag) {
-				await expect(tile.getByTestId('cn-record-list-flag')).toHaveText(flag)
+				await expect(tile.getByTestId('cn-record-list-flag')).toHaveText(
+					flag,
+				)
 			} else {
 				await expect(tile.getByTestId('cn-record-list-flag')).toHaveCount(0)
 			}
 		}
 
-		await expect(card.getByTestId('cn-record-list-footnote').first())
-			.toHaveText(/^Colour and order apply in lists, on the workboard and in the portal/)
+		await expect(card.getByTestId('cn-record-list-footnote').first()).toHaveText(
+			/^Colour and order apply in lists, on the workboard and in the portal/,
+		)
 	})
 })

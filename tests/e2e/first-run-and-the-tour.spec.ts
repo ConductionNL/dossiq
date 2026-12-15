@@ -83,7 +83,10 @@ const ITEM_STATE = { done: /^(Done|Klaar)$/, open: /^(Still open|Nog open)$/ }
  */
 async function openFirstRunCard(page: any) {
 	await page.goto('/index.php/settings/admin/dossiq#advanced')
-	await page.locator('#section-first-run, [data-section="section-first-run"]').first().scrollIntoViewIfNeeded({ timeout: 30_000 })
+	await page
+		.locator('#section-first-run, [data-section="section-first-run"]')
+		.first()
+		.scrollIntoViewIfNeeded({ timeout: 30_000 })
 	const card = page.getByTestId('first-run-readiness')
 	await expect(card).toBeVisible({ timeout: 30_000 })
 	return card
@@ -96,7 +99,9 @@ async function openFirstRunCard(page: any) {
  * @param title The item's title.
  */
 function itemRow(card: any, title: string) {
-	return card.locator('li').filter({ has: card.page().getByRole('link', { name: title, exact: true }) })
+	return card
+		.locator('li')
+		.filter({ has: card.page().getByRole('link', { name: title, exact: true }) })
 }
 
 test.describe('the first run names the minimum', () => {
@@ -142,12 +147,17 @@ test.describe('the first run names the minimum', () => {
 		const card = await openFirstRunCard(page)
 		await expect(card.locator('li')).toHaveCount(body.readiness.length)
 		const missing = body.readiness.filter((entry: any) => entry.done === false)
-		expect(missing.length, 'a seeded instance still misses something (a role holder, a mail account)').toBeGreaterThan(0)
+		expect(
+			missing.length,
+			'a seeded instance still misses something (a role holder, a mail account)',
+		).toBeGreaterThan(0)
 		for (const entry of body.readiness) {
 			const row = itemRow(card, entry.title)
 			await expect(row, `${entry.id} is on the card`).toHaveCount(1)
-			await expect(row.locator('.first-run-tab__state'), `${entry.id} reads ${entry.done ? 'done' : 'still open'}`)
-				.toHaveText(entry.done ? ITEM_STATE.done : ITEM_STATE.open)
+			await expect(
+				row.locator('.first-run-tab__state'),
+				`${entry.id} reads ${entry.done ? 'done' : 'still open'}`,
+			).toHaveText(entry.done ? ITEM_STATE.done : ITEM_STATE.open)
 		}
 	})
 
@@ -155,7 +165,7 @@ test.describe('the first run names the minimum', () => {
 	 * @e2e Scenario: the boot status carries only what the wizard reads
 	 */
 	// @e2e first-time-setup::the-boot-status-carries-only-what-the-wizard-reads
-	test('the boot status carries only the wizard\'s readiness items', async ({
+	test("the boot status carries only the wizard's readiness items", async ({
 		request,
 	}) => {
 		const res = await request.get(`${APP_BASE}/api/setup/status`, {
@@ -165,8 +175,13 @@ test.describe('the first run names the minimum', () => {
 		const body = await res.json()
 
 		// The shipped wizard's closing step names one readiness item, its mail row.
-		expect(body.readiness.map((entry: any) => entry.id)).toEqual(['mail-account'])
-		expect(body.tourSteps, 'the boot status still carries the tour steps').toBeUndefined()
+		expect(body.readiness.map((entry: any) => entry.id)).toEqual([
+			'mail-account',
+		])
+		expect(
+			body.tourSteps,
+			'the boot status still carries the tour steps',
+		).toBeUndefined()
 	})
 
 	/**
@@ -221,8 +236,12 @@ test.describe('the first run names the minimum', () => {
 		await page.goto(mail.screen)
 		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
 		// The card mounts once it comes near the viewport (admin-settings-tabs 2.3).
-		await page.locator('[data-section="section-mailbox"]').scrollIntoViewIfNeeded({ timeout: 30_000 })
-		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+		await page
+			.locator('[data-section="section-mailbox"]')
+			.scrollIntoViewIfNeeded({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	/**
@@ -242,14 +261,22 @@ test.describe('the first run names the minimum', () => {
 		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#system$/)
 
 		const systemTab = page.getByRole('tab', { name: /^(System|Systeem)\b/ })
-		await expect(systemTab).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(systemTab).toHaveAttribute('aria-selected', 'true', {
+			timeout: 30_000,
+		})
 		await expect(systemTab).toBeInViewport({ timeout: 10_000 })
 
 		// The mailbox card mounts once it comes near the viewport; once mounted
 		// its wrapper draws no box of its own, so scroll to the card itself.
-		await page.locator('#section-mailbox, [data-section="section-mailbox"][data-near="false"]').first()
+		await page
+			.locator(
+				'#section-mailbox, [data-section="section-mailbox"][data-near="false"]',
+			)
+			.first()
 			.scrollIntoViewIfNeeded({ timeout: 30_000 })
-		await expect(page.locator('#section-mailbox')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('#section-mailbox')).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	/**

@@ -30,7 +30,10 @@ vi.mock('@nextcloud/router', () => ({
 	generateUrl: (u) => u,
 }))
 const mockShowError = vi.fn()
-vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: (...a) => mockShowError(...a) }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showSuccess: vi.fn(),
+	showError: (...a) => mockShowError(...a),
+}))
 const mockEmit = vi.fn()
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
 
@@ -54,7 +57,9 @@ function control(name) {
 	})
 }
 
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('./helpers/ncFormStubs.js')).ncFormStubs().CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: control('NcButton'),
 	NcEmptyContent: control('NcEmptyContent'),
@@ -67,7 +72,16 @@ vi.mock('vue-material-design-icons/History.vue', () => ({
 const { default: VersionHistoryPanel } =
 	await import('../../src/modals/VersionHistoryPanel.vue')
 
-const VERSIONS = { versions: [{ revision: '1788260800', timestamp: '2026-09-01T10:00:00+00:00', size: 10, author: 'anna' }] }
+const VERSIONS = {
+	versions: [
+		{
+			revision: '1788260800',
+			timestamp: '2026-09-01T10:00:00+00:00',
+			size: 10,
+			author: 'anna',
+		},
+	],
+}
 
 const row = { informatieobject: { fileId: 42, status: 'draft' } }
 
@@ -82,16 +96,23 @@ beforeEach(() => {
 })
 
 describe('VersionHistoryPanel actions', () => {
-	it('opens a version\'s case route in a new tab to download it', async () => {
+	it("opens a version's case route in a new tab to download it", async () => {
 		const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', row },
+		})
 		await flushPromises()
 
-		const download = wrapper.findAll('.NcButton').find((b) => b.text().includes('Download'))
+		const download = wrapper
+			.findAll('.NcButton')
+			.find((b) => b.text().includes('Download'))
 		await download.trigger('click')
 
 		expect(open).toHaveBeenCalledTimes(1)
-		expect(open).toHaveBeenCalledWith('/apps/dossiq/api/cases/case-7/files/42/versions/1788260800', '_blank')
+		expect(open).toHaveBeenCalledWith(
+			'/apps/dossiq/api/cases/case-7/files/42/versions/1788260800',
+			'_blank',
+		)
 	})
 
 	it('downloads nothing for a version without an href', () => {
@@ -117,7 +138,7 @@ describe('VersionHistoryPanel actions', () => {
 		expect(open).toHaveBeenCalledWith('/apps/files', '_blank', 'noopener')
 	})
 
-	it('passes the modal\'s close on to its caller', async () => {
+	it("passes the modal's close on to its caller", async () => {
 		const wrapper = mount(VersionHistoryPanel, { props: { open: true, row } })
 		await flushPromises()
 
@@ -127,7 +148,9 @@ describe('VersionHistoryPanel actions', () => {
 	})
 
 	it('reports a failed restore and leaves the page alone', async () => {
-		const wrapper = mount(VersionHistoryPanel, { props: { open: true, caseId: 'case-7', row } })
+		const wrapper = mount(VersionHistoryPanel, {
+			props: { open: true, caseId: 'case-7', row },
+		})
 		await flushPromises()
 		mockPost.mockRejectedValueOnce(new Error('409 Conflict'))
 
@@ -144,6 +167,8 @@ describe('VersionHistoryPanel actions', () => {
 
 		expect(wrapper.vm.formatDate('')).toBe('---')
 		expect(wrapper.vm.formatDate('gisteren')).toBe('gisteren')
-		expect(wrapper.vm.formatDate(moment)).toBe(new Date(moment).toLocaleString('nl-NL'))
+		expect(wrapper.vm.formatDate(moment)).toBe(
+			new Date(moment).toLocaleString('nl-NL'),
+		)
 	})
 })

@@ -160,11 +160,17 @@ export function statusBadgeStyle(colour) {
 	const name = normaliseStatusColour(colour)
 	if (isLightStatusColour(name)) {
 		const style = statusColourStyle(name)
-		return { ...style, color: statusTextToken(name.replace(/-light$/, ''), style.color) }
+		return {
+			...style,
+			color: statusTextToken(name.replace(/-light$/, ''), style.color),
+		}
 	}
 	return {
 		backgroundColor: statusColourToken(`${name}-light`),
-		color: statusTextToken(name, `color-mix(in srgb, ${statusColourToken(name)} 65%, var(--color-main-text, #1b1c1d))`),
+		color: statusTextToken(
+			name,
+			`color-mix(in srgb, ${statusColourToken(name)} 65%, var(--color-main-text, #1b1c1d))`,
+		),
 	}
 }
 

@@ -80,10 +80,16 @@ describe('pages-seen reporter', () => {
 
 	it('settles: sends what is pending and resolves only once every report in flight is answered', async () => {
 		let answerFirst
-		axios.post.mockImplementationOnce(() => new Promise((resolve) => {
-			answerFirst = resolve
-		}))
-		const reporter = createPagesSeenReporter({ caseId: 'case-x', documentRef: 'doc-1' })
+		axios.post.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					answerFirst = resolve
+				}),
+		)
+		const reporter = createPagesSeenReporter({
+			caseId: 'case-x',
+			documentRef: 'doc-1',
+		})
 
 		// A report on its way when the reviewer acts.
 		reporter.displayed(1, 2)
@@ -374,13 +380,21 @@ describe('DocumentReviewPanel', () => {
 		expect(rows[1].text()).toContain('Switched off')
 
 		const applySelector = '[data-testid="document-review-apply-rules"]'
-		expect(wrapper.find(applySelector).text()).toBe('Apply the rules to 1 document')
+		expect(wrapper.find(applySelector).text()).toBe(
+			'Apply the rules to 1 document',
+		)
 		// Under a loaded runner the button can still be re-rendering: click the current, enabled one.
-		await vi.waitFor(() => expect(wrapper.find(applySelector).attributes('disabled')).toBeUndefined())
+		await vi.waitFor(() =>
+			expect(
+				wrapper.find(applySelector).attributes('disabled'),
+			).toBeUndefined(),
+		)
 		await wrapper.find(applySelector).trigger('click')
-		await vi.waitFor(() => expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/dossiq/api/cases/case-x/review/triage/apply',
-		))
+		await vi.waitFor(() =>
+			expect(axios.post).toHaveBeenCalledWith(
+				'/index.php/apps/dossiq/api/cases/case-x/review/triage/apply',
+			),
+		)
 		await flushPromises()
 		expect(wrapper.find('[data-testid="document-review-applied"]').text()).toBe(
 			'The rules marked 1 document.',
@@ -403,10 +417,30 @@ describe('DocumentReviewPanel', () => {
 		await flushPromises()
 
 		expect(wrapper.vm.tiles).toEqual([
-			{ key: 'in-scope', label: 'Relevant', value: 6, note: '4 with a verdict' },
-			{ key: 'out-of-scope', label: 'Not relevant', value: 3, note: 'no verdict needed' },
-			{ key: 'unmarked', label: 'Not marked yet', value: 1, note: 'waiting for a rule or a reviewer' },
-			{ key: 'outstanding', label: 'Still to assess', value: 3, note: 'relevant without a verdict, and unmarked' },
+			{
+				key: 'in-scope',
+				label: 'Relevant',
+				value: 6,
+				note: '4 with a verdict',
+			},
+			{
+				key: 'out-of-scope',
+				label: 'Not relevant',
+				value: 3,
+				note: 'no verdict needed',
+			},
+			{
+				key: 'unmarked',
+				label: 'Not marked yet',
+				value: 1,
+				note: 'waiting for a rule or a reviewer',
+			},
+			{
+				key: 'outstanding',
+				label: 'Still to assess',
+				value: 3,
+				note: 'relevant without a verdict, and unmarked',
+			},
 		])
 
 		wrapper.vm.summary = { enabled: true }
@@ -433,7 +467,11 @@ describe('DocumentReviewPanel', () => {
 			if (url.endsWith('/review/summary')) {
 				return Promise.resolve({ data: { enabled: true } })
 			}
-			return Promise.resolve({ data: url.endsWith('/review/recall') ? undefined : { results: 'none' } })
+			return Promise.resolve({
+				data: url.endsWith('/review/recall')
+					? undefined
+					: { results: 'none' },
+			})
 		})
 		const wrapper = mountPanel()
 		await flushPromises()
@@ -445,13 +483,17 @@ describe('DocumentReviewPanel', () => {
 		expect(wrapper.vm.samples).toEqual([])
 		expect(wrapper.vm.error).toBe('')
 		expect(wrapper.vm.loading).toBe(false)
-		expect(axios.get.mock.calls.map(([url]) => url.split('/review')[1])).toEqual([
-			'/summary', '/batches', '/recall', '/triage/rules',
-		])
+		expect(axios.get.mock.calls.map(([url]) => url.split('/review')[1])).toEqual(
+			['/summary', '/batches', '/recall', '/triage/rules'],
+		)
 	})
 
 	it('keeps the recall answer and a null summary', async () => {
-		answer(enabledSummary, { rule: { targetRecall: 0.8 }, reviewStarted: true, samples: [{ id: 's-1' }] })
+		answer(enabledSummary, {
+			rule: { targetRecall: 0.8 },
+			reviewStarted: true,
+			samples: [{ id: 's-1' }],
+		})
 		const wrapper = mountPanel()
 		await flushPromises()
 
@@ -467,7 +509,9 @@ describe('DocumentReviewPanel', () => {
 	})
 
 	it('fails closed with the server message or a plain sentence', async () => {
-		axios.get.mockRejectedValue({ response: { data: { message: 'No access.' } } })
+		axios.get.mockRejectedValue({
+			response: { data: { message: 'No access.' } },
+		})
 		const wrapper = mountPanel()
 		await flushPromises()
 		expect(wrapper.vm.error).toBe('No access.')
@@ -483,12 +527,20 @@ describe('DocumentReviewPanel', () => {
 		const wrapper = mountPanel()
 		await flushPromises()
 
-		expect(wrapper.vm.sampleState({ progress: { judged: 2, total: 5 } })).toBe('2 of 5 judged')
+		expect(wrapper.vm.sampleState({ progress: { judged: 2, total: 5 } })).toBe(
+			'2 of 5 judged',
+		)
 		expect(wrapper.vm.sampleState({})).toBe('0 of 0 judged')
-		expect(wrapper.vm.sampleState({ recallLowerBound: 0.7, stoppingRuleMetAt: '2026-10-01' })).toBe('Stopping rule met')
+		expect(
+			wrapper.vm.sampleState({
+				recallLowerBound: 0.7,
+				stoppingRuleMetAt: '2026-10-01',
+			}),
+		).toBe('Stopping rule met')
 		expect(wrapper.vm.sampleState({ recallLowerBound: 0.7 })).toBe('Estimated')
 		wrapper.vm.rule = { targetRecall: 0.8 }
-		expect(wrapper.vm.sampleState({ recallLowerBound: 0.7 })).toBe('Below the target')
+		expect(wrapper.vm.sampleState({ recallLowerBound: 0.7 })).toBe(
+			'Below the target',
+		)
 	})
 })
-

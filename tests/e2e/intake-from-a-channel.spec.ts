@@ -174,9 +174,14 @@ test.describe('A message from a channel', () => {
 
 		// "Which one": the entry links to the case it opened, and the link
 		// lands on that case's page.
-		const link = page.locator(`[data-testid="intake-log-case-${entries.opened}"]`)
+		const link = page.locator(
+			`[data-testid="intake-log-case-${entries.opened}"]`,
+		)
 		await expect(link).toBeVisible()
-		await expect(link).toHaveAttribute('href', new RegExp(`/cases/${entries.case}$`))
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(`/cases/${entries.case}$`),
+		)
 		await link.click()
 		await expect(page).toHaveURL(new RegExp(`/cases/${entries.case}$`))
 	})

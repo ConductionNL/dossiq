@@ -67,7 +67,12 @@ let menuBefore: 'full' | 'simple' = 'full'
  * @param title What to call it.
  * @param extra Further case fields.
  */
-async function caseOfItsOwn(api: any, token: string, title: string, extra: Record<string, unknown> = {}) {
+async function caseOfItsOwn(
+	api: any,
+	token: string,
+	title: string,
+	extra: Record<string, unknown> = {},
+) {
 	return objectId(
 		await seedCase(api, token, {
 			title: `${RUN_PREFIX} ${title}`,
@@ -92,7 +97,9 @@ async function openTaskInFocus(page: Page, caseId: string, title: string) {
 	// The tasks widget is drawn on the case's Tasks tab, not on Overview.
 	await openCasePanel(page, 'tasks')
 	const card = page.getByTestId('cn-tasks-widget-work')
-	await expect(card, 'the first open task is worked on in place').toBeVisible({ timeout: 30_000 })
+	await expect(card, 'the first open task is worked on in place').toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(page.getByTestId('cn-tasks-widget-work-title')).toContainText(title)
 	return card
 }
@@ -197,8 +204,12 @@ test.describe('The task as a first-class record', () => {
 		const token = await getRequestToken(api)
 
 		// The case runs sixty days; the task is due in fourteen.
-		const caseDeadline = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10)
-		const dueCase = await caseOfItsOwn(api, token, 'Taak met eigen termijn', { deadline: caseDeadline })
+		const caseDeadline = new Date(Date.now() + 60 * 86_400_000)
+			.toISOString()
+			.slice(0, 10)
+		const dueCase = await caseOfItsOwn(api, token, 'Taak met eigen termijn', {
+			deadline: caseDeadline,
+		})
 		const due = new Date()
 		due.setDate(due.getDate() + 14)
 		const title = `${RUN_PREFIX} Hoor de belanghebbende`
@@ -208,9 +219,13 @@ test.describe('The task as a first-class record', () => {
 			assignee: ADMIN_USER,
 			dueAt: due.toISOString(),
 		})
-		const stored = (await listFlowTasks(api, { objectUuid: dueCase, scope: 'all' }))
-			.find((row: any) => String(row.uuid) === taskId)
-		expect(String(stored?.dueAt ?? '').slice(0, 10), 'the task keeps its own date').not.toBe(caseDeadline)
+		const stored = (
+			await listFlowTasks(api, { objectUuid: dueCase, scope: 'all' })
+		).find((row: any) => String(row.uuid) === taskId)
+		expect(
+			String(stored?.dueAt ?? '').slice(0, 10),
+			'the task keeps its own date',
+		).not.toBe(caseDeadline)
 
 		await openTaskInFocus(page, dueCase, title)
 		const shown = page.getByTestId('cn-tasks-widget-work-due')
@@ -218,7 +233,10 @@ test.describe('The task as a first-class record', () => {
 		const days = Number((await shown.innerText()).match(/\d+/)?.[0])
 		// "Due in 14 days" (13 once the clock passes midnight UTC): the task's
 		// own fourteen, not the case's sixty.
-		expect(days, `the card says "${await shown.innerText()}"`).toBeGreaterThanOrEqual(13)
+		expect(
+			days,
+			`the card says "${await shown.innerText()}"`,
+		).toBeGreaterThanOrEqual(13)
 		expect(days).toBeLessThanOrEqual(14)
 	})
 
@@ -303,12 +321,24 @@ test.describe('The task as a first-class record', () => {
 		)
 		expect(audit.ok()).toBeTruthy()
 		const entries = await audit.json()
-		const claim = (Array.isArray(entries) ? entries : (entries.results ?? []))
-			.find((entry: any) => String(entry.action ?? '') === 'claim')
+		const claim = (
+			Array.isArray(entries) ? entries : (entries.results ?? [])
+		).find((entry: any) => String(entry.action ?? '') === 'claim')
 		expect(claim, 'the claim is in the audit').toBeTruthy()
 		expect(JSON.stringify(claim), 'it records who').toContain(ADMIN_USER)
-		const when = Date.parse(String(claim.created ?? claim.timestamp ?? claim.at ?? claim.createdAt ?? ''))
-		expect(when, `it records when: ${JSON.stringify(claim)}`).toBeGreaterThanOrEqual(before - 120_000)
+		const when = Date.parse(
+			String(
+				claim.created
+					?? claim.timestamp
+					?? claim.at
+					?? claim.createdAt
+					?? '',
+			),
+		)
+		expect(
+			when,
+			`it records when: ${JSON.stringify(claim)}`,
+		).toBeGreaterThanOrEqual(before - 120_000)
 	})
 
 	// @e2e task-management::the-form-is-filled-in-place
@@ -342,7 +372,9 @@ test.describe('The task as a first-class record', () => {
 		// The form is shown ON THE CASE, so the handler fills it where they
 		// already are.
 		const card = await openTaskInFocus(page, formCase, title)
-		const field = card.getByTestId('cn-tasks-widget-work-form-description').first()
+		const field = card
+			.getByTestId('cn-tasks-widget-work-form-description')
+			.first()
 		await expect(field).toBeVisible({ timeout: 30_000 })
 
 		// Completing with the required field blank is refused, naming it.
@@ -351,7 +383,9 @@ test.describe('The task as a first-class record', () => {
 			toast(page).filter({ hasText: 'description' }).first(),
 			'the refusal names the field, before anything is sent',
 		).toBeVisible()
-		await expect(card.getByTestId('cn-tasks-widget-work-title')).toContainText(title)
+		await expect(card.getByTestId('cn-tasks-widget-work-title')).toContainText(
+			title,
+		)
 		// And the server refuses it too, for every other client.
 		const refused = await api.post(`${DOSSIQ_TASKS}/${taskId}/complete`, {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
@@ -363,30 +397,43 @@ test.describe('The task as a first-class record', () => {
 		expect(body.field).toBe('description')
 
 		// Filled in place, the task completes on the case.
-		const input = (await field.evaluate((el) => ['INPUT', 'TEXTAREA'].includes(el.tagName)))
+		const input = (await field.evaluate((el) =>
+			['INPUT', 'TEXTAREA'].includes(el.tagName),
+		))
 			? field
 			: field.locator('input, textarea').first()
 		await input.fill('Gehoord op 3 maart')
 		const completed = page.waitForResponse(
-			(response) => response.url().includes(taskId) && response.url().includes('complete')
+			(response) =>
+				response.url().includes(taskId)
+				&& response.url().includes('complete')
 				&& response.request().method() === 'POST',
 		)
 		await card.getByTestId('cn-tasks-widget-work-complete').click()
 		const answer = await completed
-		expect(answer.ok(), `complete -> ${answer.status()} ${await answer.text()}`).toBe(true)
+		expect(
+			answer.ok(),
+			`complete -> ${answer.status()} ${await answer.text()}`,
+		).toBe(true)
 		expect(
 			JSON.parse(answer.request().postData() || '{}')?.data?.description,
 			'the verslag went with the completion',
 		).toBe('Gehoord op 3 maart')
-		await expect(page.getByText(title), 'the finished task leaves the case\'s open work').toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			page.getByText(title),
+			"the finished task leaves the case's open work",
+		).toHaveCount(0, { timeout: 30_000 })
 
-		const after = (await listFlowTasks(api, { objectUuid: formCase, scope: 'all' }))
-			.find((row: any) => String(row.uuid) === taskId)
+		const after = (
+			await listFlowTasks(api, { objectUuid: formCase, scope: 'all' })
+		).find((row: any) => String(row.uuid) === taskId)
 		expect(after?.state, 'the task is completed').toBe('completed')
 		// The form declares `schema: case`: its answers are written to the
 		// record the task is about.
 		const stored = await showObject(api, 'case', formCase)
-		expect(stored.description, 'the verslag is stored by the completion').toBe('Gehoord op 3 maart')
+		expect(stored.description, 'the verslag is stored by the completion').toBe(
+			'Gehoord op 3 maart',
+		)
 	})
 
 	test('completing the task publishes its file to the case, naming the task', async ({
@@ -496,9 +543,15 @@ test.describe('The task as a first-class record', () => {
 		// The engine has no task number today. The pane shows its identifier
 		// and says so, and invents nothing: a made-up number gets quoted in an
 		// email and addresses nothing.
-		await expect(reference, 'the engine identifier is shown').toContainText(taskId)
-		await expect(reference, 'and it says there is no number').toContainText(/no number yet|nog geen nummer/i)
-		await expect(card.getByTestId('cn-tasks-widget-work-lock')).not.toHaveText('')
+		await expect(reference, 'the engine identifier is shown').toContainText(
+			taskId,
+		)
+		await expect(reference, 'and it says there is no number').toContainText(
+			/no number yet|nog geen nummer/i,
+		)
+		await expect(card.getByTestId('cn-tasks-widget-work-lock')).not.toHaveText(
+			'',
+		)
 	})
 
 	test('a file uploaded in a task form waits with the task', async ({

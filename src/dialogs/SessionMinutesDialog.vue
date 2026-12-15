@@ -25,7 +25,9 @@
 			<p v-if="loading" data-testid="session-minutes-loading">
 				{{ t('dossiq', 'Loading the sessions of this case …') }}
 			</p>
-			<p v-else-if="open.length === 0 && error === ''" data-testid="session-minutes-empty">
+			<p
+				v-else-if="open.length === 0 && error === ''"
+				data-testid="session-minutes-empty">
 				{{ t('dossiq', 'This case holds no session without minutes.') }}
 			</p>
 			<template v-else-if="open.length > 0">
@@ -37,7 +39,10 @@
 					:options="sessionOptions"
 					:reduce="(option) => option.id"
 					label="label" />
-				<p v-else class="session-minutes__session" data-testid="session-minutes-only">
+				<p
+					v-else
+					class="session-minutes__session"
+					data-testid="session-minutes-only">
 					{{ sessionOptions[0].label }}
 				</p>
 				<NcTextArea
@@ -45,7 +50,7 @@
 					data-testid="session-minutes-summary"
 					:label="t('dossiq', 'Minutes')"
 					resize="vertical"
-					@update:modelValue="(value) => summary = value" />
+					@update:modelValue="(value) => (summary = value)" />
 			</template>
 			<p
 				v-if="error"
@@ -93,7 +98,9 @@ import FileDocumentEditOutline from 'vue-material-design-icons/FileDocumentEditO
  */
 function sessionsUrl(caseId, sessionId = '') {
 	const base = `/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/sessions`
-	return generateUrl(sessionId === '' ? base : `${base}/${encodeURIComponent(sessionId)}/minutes`)
+	return generateUrl(
+		sessionId === '' ? base : `${base}/${encodeURIComponent(sessionId)}/minutes`,
+	)
 }
 
 /**
@@ -120,7 +127,13 @@ function idOf(session) {
 export default {
 	name: 'SessionMinutesDialog',
 
-	components: { FileDocumentEditOutline, NcButton, CnDialog, NcSelect, NcTextArea },
+	components: {
+		FileDocumentEditOutline,
+		NcButton,
+		CnDialog,
+		NcSelect,
+		NcTextArea,
+	},
 
 	props: {
 		/** The case uuid whose session gets its minutes. */
@@ -150,9 +163,18 @@ export default {
 		 */
 		open() {
 			return this.sessions
-				.filter((session) => idOf(session) !== '' && !session.minutesSummary && !session.minutesDocument)
+				.filter(
+					(session) =>
+						idOf(session) !== ''
+						&& !session.minutesSummary
+						&& !session.minutesDocument,
+				)
 				.slice()
-				.sort((a, b) => String(b.scheduledDate ?? '').localeCompare(String(a.scheduledDate ?? '')))
+				.sort((a, b) =>
+					String(b.scheduledDate ?? '').localeCompare(
+						String(a.scheduledDate ?? ''),
+					),
+				)
 		},
 
 		/**
@@ -164,10 +186,23 @@ export default {
 		 */
 		sessionOptions() {
 			return this.open.map((session) => {
-				const when = session.scheduledDate ? new Date(session.scheduledDate) : null
-				const day = when && Number.isNaN(when.getTime()) === false ? when.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
-				const title = session.title || session.sessionKey || t('dossiq', 'Session')
-				return { id: idOf(session), label: day === '' ? title : `${title}, ${day}` }
+				const when = session.scheduledDate
+					? new Date(session.scheduledDate)
+					: null
+				const day =
+					when && Number.isNaN(when.getTime()) === false
+						? when.toLocaleDateString(undefined, {
+								day: 'numeric',
+								month: 'long',
+								year: 'numeric',
+							})
+						: ''
+				const title =
+					session.title || session.sessionKey || t('dossiq', 'Session')
+				return {
+					id: idOf(session),
+					label: day === '' ? title : `${title}, ${day}`,
+				}
 			})
 		},
 
@@ -179,7 +214,11 @@ export default {
 		 * @spec openspec/specs/complaint-management/spec.md#requirement-the-handler-records-a-sessions-minutes-from-the-case-req-cmp-ct-06
 		 */
 		canSave() {
-			return typeof this.sessionId === 'string' && this.sessionId !== '' && this.summary.trim() !== ''
+			return (
+				typeof this.sessionId === 'string'
+				&& this.sessionId !== ''
+				&& this.summary.trim() !== ''
+			)
 		},
 	},
 
@@ -206,7 +245,10 @@ export default {
 				this.sessionId = this.open.length > 0 ? idOf(this.open[0]) : null
 			} catch (e) {
 				this.sessions = []
-				this.error = refusalOf(e, t('dossiq', 'The sessions of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The sessions of this case could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -226,12 +268,18 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(sessionsUrl(this.caseId, this.sessionId), { minutesSummary: this.summary.trim() })
+				const { data } = await axios.post(
+					sessionsUrl(this.caseId, this.sessionId),
+					{ minutesSummary: this.summary.trim() },
+				)
 				showSuccess(t('dossiq', 'Minutes recorded.'))
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = refusalOf(e, t('dossiq', 'The minutes could not be recorded.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The minutes could not be recorded.'),
+				)
 			} finally {
 				this.saving = false
 			}

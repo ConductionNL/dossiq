@@ -8,13 +8,19 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { relationErrorMessage, relationSections } from '../../src/utils/caseRelationHelpers.js'
+import {
+	relationErrorMessage,
+	relationSections,
+} from '../../src/utils/caseRelationHelpers.js'
 
 describe('relationErrorMessage golden', () => {
 	it.each([
 		['self_relation', 'A case cannot be related to itself.'],
 		['duplicate', 'This relation already exists.'],
-		['hierarchy_overlap', 'These cases are already linked through the main/sub-case hierarchy.'],
+		[
+			'hierarchy_overlap',
+			'These cases are already linked through the main/sub-case hierarchy.',
+		],
 		['access_denied', 'You do not have access to one of the cases.'],
 		['invalid_aard_relatie', 'Select a valid relation type.'],
 		['missing_case_id', 'A target case and relation type are required.'],
@@ -32,17 +38,33 @@ describe('relationSections golden', () => {
 			{ caseId: 'c1', title: 'Bouw', aardRelatie: 'vervolg' },
 			{ caseId: '', title: 'No id', aardRelatie: 'vervolg' },
 			{ caseId: 'c2', title: '  ', aardRelatie: 'vervolg' },
-			{ caseId: 'c3', title: '8afb946b-1111-4222-8333-944445555666', aardRelatie: 'vervolg' },
-			{ caseId: 'c4', title: ' Kap ', notes: ' spoed ', aardRelatie: 'samenhang' },
+			{
+				caseId: 'c3',
+				title: '8afb946b-1111-4222-8333-944445555666',
+				aardRelatie: 'vervolg',
+			},
+			{
+				caseId: 'c4',
+				title: ' Kap ',
+				notes: ' spoed ',
+				aardRelatie: 'samenhang',
+			},
 			{ caseId: 'c5', title: 'Sloop', notes: '  ', aardRelatie: 'vervolg' },
 			null,
 		])
 		expect(sections.map((section) => section.items)).toEqual([
-			[{ id: 'c1', label: 'Bouw' }, { id: 'c5', label: 'Sloop' }],
+			[
+				{ id: 'c1', label: 'Bouw' },
+				{ id: 'c5', label: 'Sloop' },
+			],
 			[{ id: 'c4', label: 'Kap (spoed)' }],
 		])
-		expect(sections.map((section) => section.key)).toEqual(sections.map((section) => 'relation-' + section.label))
-		expect(sections.every((section) => section.icon === 'LinkVariant')).toBe(true)
+		expect(sections.map((section) => section.key)).toEqual(
+			sections.map((section) => 'relation-' + section.label),
+		)
+		expect(sections.every((section) => section.icon === 'LinkVariant')).toBe(
+			true,
+		)
 		expect(Object.keys(sections[0])).toEqual(['key', 'label', 'icon', 'items'])
 	})
 

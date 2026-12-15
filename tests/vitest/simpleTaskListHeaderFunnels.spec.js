@@ -13,16 +13,27 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const tasks = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-	.pages.find((entry) => entry.id === 'Tasks').config
-const searchFields = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-	.pages.find((entry) => entry.id === 'Tasks').config.sidebar.fields)
+const tasks = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+).pages.find((entry) => entry.id === 'Tasks').config
+const searchFields = Object.keys(
+	JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+	).pages.find((entry) => entry.id === 'Tasks').config.sidebar.fields,
+)
 
 describe('simple profile task list (DqTasks) header funnels', () => {
 	it('filters Subject, Status, Priority and Deadline through the search fields', () => {
 		const filtering = tasks.columns
-			.filter((column) => searchFields.includes(column.filterField || column.key))
+			.filter((column) =>
+				searchFields.includes(column.filterField || column.key),
+			)
 			.map((column) => [column.key, column.filterField || column.key])
-		expect(filtering).toEqual([['subjectLabel', 'objectUuid'], ['state', 'state'], ['priorityLabel', 'priority'], ['dueAt', 'dueAt']])
+		expect(filtering).toEqual([
+			['subjectLabel', 'objectUuid'],
+			['state', 'state'],
+			['priorityLabel', 'priority'],
+			['dueAt', 'dueAt'],
+		])
 	})
 })

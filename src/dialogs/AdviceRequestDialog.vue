@@ -51,7 +51,9 @@
 					:label="t('dossiq', 'Adviser')"
 					:disabled="busy" />
 				<p class="advice-request__hint">
-					{{ t('dossiq', 'For external advice you type the organisation.') }}
+					{{
+						t('dossiq', 'For external advice you type the organisation.')
+					}}
 				</p>
 			</div>
 
@@ -198,12 +200,23 @@ export default {
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		canSubmit() {
-			return !this.busy && this.targetCaseId !== '' && this.adviserId !== '' && this.deadline instanceof Date
+			return (
+				!this.busy
+				&& this.targetCaseId !== ''
+				&& this.adviserId !== ''
+				&& this.deadline instanceof Date
+			)
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
 		notice() {
-			return this.error ? dialogNotice('error', t('dossiq', 'Advice not requested'), this.error) : null
+			return this.error
+				? dialogNotice(
+						'error',
+						t('dossiq', 'Advice not requested'),
+						this.error,
+					)
+				: null
 		},
 
 		/** @spec openspec/specs/advice-management/spec.md */
@@ -250,7 +263,9 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.post(
-					generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`),
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.targetCaseId)}/advice-requests`,
+					),
 					{
 						kind: this.adviceKind,
 						advisor: this.adviserId,
@@ -259,12 +274,18 @@ export default {
 						question: this.question.trim(),
 					},
 				)
-				emit('dossiq:advice:requested', { caseId: this.targetCaseId, advice: data })
+				emit('dossiq:advice:requested', {
+					caseId: this.targetCaseId,
+					advice: data,
+				})
 				emit('cn:page:refresh', {})
 				this.$emit('requested', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = String(e?.response?.data?.error || t('dossiq', 'The advice request could not be saved.'))
+				this.error = String(
+					e?.response?.data?.error
+						|| t('dossiq', 'The advice request could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

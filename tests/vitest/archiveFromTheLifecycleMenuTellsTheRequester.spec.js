@@ -25,7 +25,9 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 
-const CaseLifecycleMenuDialog = (await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')).default
+const CaseLifecycleMenuDialog = (
+	await import('../../src/dialogs/CaseLifecycleMenuDialog.vue')
+).default
 
 const ARCHIVE = { kind: 'ending', id: 'archive' }
 
@@ -36,7 +38,9 @@ const ARCHIVE = { kind: 'ending', id: 'archive' }
  * @param {object} [scope] What the form is scoped by.
  * @return {object|undefined} The declaration.
  */
-const notifyInput = (act, scope) => actForm(act, scope).inputs.find((row) => row.field === 'notifyRequester')
+function notifyInput(act, scope) {
+	return actForm(act, scope).inputs.find((row) => row.field === 'notifyRequester')
+}
 
 describe('the archive act form', () => {
 	it('offers a ticked checkbox naming the requester, after the reason', () => {
@@ -52,8 +56,17 @@ describe('the archive act form', () => {
 	})
 
 	it('says "the requester" while the case is not read, and is offered on archive only', () => {
-		expect(notifyInput(ARCHIVE).label).toBe('Let the requester know the case is completed')
-		for (const id of ['finish', 'abort', 'suspend', 'extend', 'hold', 'unarchive']) {
+		expect(notifyInput(ARCHIVE).label).toBe(
+			'Let the requester know the case is completed',
+		)
+		for (const id of [
+			'finish',
+			'abort',
+			'suspend',
+			'extend',
+			'hold',
+			'unarchive',
+		]) {
 			expect(notifyInput({ kind: 'gesture', id }), id).toBeUndefined()
 		}
 	})
@@ -63,9 +76,24 @@ describe('archiveNotice', () => {
 	const t = (s) => s
 
 	it('says the requester was told, or why not, and nothing without a notice', () => {
-		expect(archiveNotice({ notice: { noticeStatus: 'sent' } }, t)).toEqual({ told: true, text: 'The case is archived. The requester was told.' })
-		expect(archiveNotice({ notice: { noticeStatus: 'not-sent', noticeReason: 'No address.' } }, t))
-			.toEqual({ told: false, text: 'The case is archived. The requester was not told. No address.' })
+		expect(archiveNotice({ notice: { noticeStatus: 'sent' } }, t)).toEqual({
+			told: true,
+			text: 'The case is archived. The requester was told.',
+		})
+		expect(
+			archiveNotice(
+				{
+					notice: {
+						noticeStatus: 'not-sent',
+						noticeReason: 'No address.',
+					},
+				},
+				t,
+			),
+		).toEqual({
+			told: false,
+			text: 'The case is archived. The requester was not told. No address.',
+		})
 		expect(archiveNotice({ archiveStatus: 'archived' }, t)).toBeNull()
 	})
 })
@@ -81,12 +109,25 @@ describe('archiving from the lifecycle menu', () => {
 	 * @return {Promise<object>} The wrapper.
 	 */
 	async function archiveForm() {
-		axios.get.mockImplementation((url) => Promise.resolve({
-			data: url.endsWith('/lifecycle') ? {} : url.endsWith('/acts') ? { acts: [] } : { transitions: [] },
-		}))
+		axios.get.mockImplementation((url) =>
+			Promise.resolve({
+				data: url.endsWith('/lifecycle')
+					? {}
+					: url.endsWith('/acts')
+						? { acts: [] }
+						: { transitions: [] },
+			}),
+		)
 		const wrapper = shallowMount(CaseLifecycleMenuDialog, {
 			props: { caseId: 'case-1' },
-			global: { stubs: { CnDialog: { template: '<div><slot /><slot name="actions" /></div>' }, CnChoiceCards: true } },
+			global: {
+				stubs: {
+					CnDialog: {
+						template: '<div><slot /><slot name="actions" /></div>',
+					},
+					CnChoiceCards: true,
+				},
+			},
 		})
 		await flushPromises()
 		wrapper.vm.choose(ARCHIVE)
@@ -99,17 +140,30 @@ describe('archiving from the lifecycle menu', () => {
 		expect(wrapper.vm.values.notifyRequester).toBe(true)
 
 		wrapper.vm.values = { ...wrapper.vm.values, reason: 'Dossier compleet' }
-		axios.post.mockResolvedValue({ data: { archiveStatus: 'archived', notice: { noticeStatus: 'sent' } } })
+		axios.post.mockResolvedValue({
+			data: { archiveStatus: 'archived', notice: { noticeStatus: 'sent' } },
+		})
 		await wrapper.vm.confirm()
 
-		expect(axios.post.mock.calls[0][0]).toContain('/apps/dossiq/api/case/case-1/archive')
-		expect(axios.post.mock.calls[0][1]).toMatchObject({ reason: 'Dossier compleet', notifyRequester: true })
-		expect(showSuccess).toHaveBeenCalledWith('The case is archived. The requester was told.')
+		expect(axios.post.mock.calls[0][0]).toContain(
+			'/apps/dossiq/api/case/case-1/archive',
+		)
+		expect(axios.post.mock.calls[0][1]).toMatchObject({
+			reason: 'Dossier compleet',
+			notifyRequester: true,
+		})
+		expect(showSuccess).toHaveBeenCalledWith(
+			'The case is archived. The requester was told.',
+		)
 	})
 
 	it('posts false when the handler unticks it, and says nothing when no notice came back', async () => {
 		const wrapper = await archiveForm()
-		wrapper.vm.values = { ...wrapper.vm.values, reason: 'Dossier compleet', notifyRequester: false }
+		wrapper.vm.values = {
+			...wrapper.vm.values,
+			reason: 'Dossier compleet',
+			notifyRequester: false,
+		}
 		axios.post.mockResolvedValue({ data: { archiveStatus: 'archived' } })
 		await wrapper.vm.confirm()
 		expect(axios.post.mock.calls[0][1]).toMatchObject({ notifyRequester: false })

@@ -31,22 +31,40 @@ const pages = [
 ]
 const nl = readJson('l10n/source/nl.json').translations
 
-describe.each(['Contracts', 'Suppliers', 'SupplierUsers'])('page tabs on %s', (id) => {
-	const tabs = pages.find((page) => page.id === id).config.pageTabs
+describe.each(['Contracts', 'Suppliers', 'SupplierUsers'])(
+	'page tabs on %s',
+	(id) => {
+		const tabs = pages.find((page) => page.id === id).config.pageTabs
 
-	it('are Contracts, Suppliers and Portal accounts, in board order', () => {
-		expect(tabs.map((tab) => tab.route)).toEqual(['Contracts', 'Suppliers', 'SupplierUsers'])
-		expect(tabs.map((tab) => nl[tab.label])).toEqual(['Contracten', 'Leveranciers', 'Portaalaccounts'])
-	})
+		it('are Contracts, Suppliers and Portal accounts, in board order', () => {
+			expect(tabs.map((tab) => tab.route)).toEqual([
+				'Contracts',
+				'Suppliers',
+				'SupplierUsers',
+			])
+			expect(tabs.map((tab) => nl[tab.label])).toEqual([
+				'Contracten',
+				'Leveranciers',
+				'Portaalaccounts',
+			])
+		})
 
-	it('show the accounts tab to an admin only', () => {
-		expect(tabs.find((tab) => tab.route === 'SupplierUsers').adminOnly).toBe(true)
-	})
-})
+		it('show the accounts tab to an admin only', () => {
+			expect(tabs.find((tab) => tab.route === 'SupplierUsers').adminOnly).toBe(
+				true,
+			)
+		})
+	},
+)
 
 describe('the accounts tab on the procurement pages', () => {
-	it.each(['Contracts', 'Suppliers'])('asks no count on %s, where a non-admin may be reading', (id) => {
-		const tab = pages.find((page) => page.id === id).config.pageTabs.find((entry) => entry.route === 'SupplierUsers')
-		expect(tab.countFrom).toBeUndefined()
-	})
+	it.each(['Contracts', 'Suppliers'])(
+		'asks no count on %s, where a non-admin may be reading',
+		(id) => {
+			const tab = pages
+				.find((page) => page.id === id)
+				.config.pageTabs.find((entry) => entry.route === 'SupplierUsers')
+			expect(tab.countFrom).toBeUndefined()
+		},
+	)
 })

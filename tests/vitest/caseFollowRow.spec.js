@@ -11,7 +11,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8')).pages.find((page) => page.id === 'CaseDetail')
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+).pages.find((page) => page.id === 'CaseDetail')
 
 describe('the case follow row', () => {
 	it('says who else is looking and draws no follower count', () => {

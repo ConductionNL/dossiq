@@ -82,7 +82,8 @@ function headers(token: string): Record<string, string> {
 }
 
 /** decidiq's governance bodies, in OpenRegister. */
-const GOVERNANCE_BODIES = '/index.php/apps/openregister/api/objects/decidiq/governance-body'
+const GOVERNANCE_BODIES =
+	'/index.php/apps/openregister/api/objects/decidiq/governance-body'
 
 /** The operations-domain body this run's gates name; '' until made, or without decidiq. */
 let operationsBody = ''
@@ -98,15 +99,25 @@ let operationsBody = ''
  * @param token   CSRF request-token.
  * @return The body's id, or '' when decidiq is not installed.
  */
-async function operationsBodyId(request: APIRequestContext, token: string): Promise<string> {
+async function operationsBodyId(
+	request: APIRequestContext,
+	token: string,
+): Promise<string> {
 	if (operationsBody !== '' || !(await appEnabled(request, 'decidiq'))) {
 		return operationsBody
 	}
 	const res = await request.post(GOVERNANCE_BODIES, {
 		headers: { ...headers(token), 'OCS-APIRequest': 'true' },
-		data: { name: `${RUN_PREFIX} Teamleiders`, bodyType: 'operational', domain: 'operations' },
+		data: {
+			name: `${RUN_PREFIX} Teamleiders`,
+			bodyType: 'operational',
+			domain: 'operations',
+		},
 	})
-	expect(res.ok(), `governance body -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`governance body -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	operationsBody = objectId(await res.json())
 	return operationsBody
 }
@@ -150,7 +161,8 @@ test.describe('decision outcomes on the case', () => {
 					// answers 503 'could not reach the approval service'.
 					decisionType: 'zgw-besluit',
 					label: APPROVAL_LABEL,
-					governanceBody: governanceBody ?? (await operationsBodyId(request, token)),
+					governanceBody:
+						governanceBody ?? (await operationsBodyId(request, token)),
 				},
 			],
 		})
@@ -260,9 +272,12 @@ test.describe('decision outcomes on the case', () => {
 		const token = await getRequestToken(request)
 		const { caseId } = await gatedCase(request, token, '')
 
-		const raised = await request.post(`${DOSSIQ_API}/case/${caseId}/approvals/t1`, {
-			headers: headers(token),
-		})
+		const raised = await request.post(
+			`${DOSSIQ_API}/case/${caseId}/approvals/t1`,
+			{
+				headers: headers(token),
+			},
+		)
 		expect(raised.status(), await raised.text()).toBe(422)
 		const body = await raised.json()
 		expect(JSON.stringify(body)).toContain('approval-governance-body-missing')
@@ -302,7 +317,10 @@ test.describe('decision outcomes on the case', () => {
 				},
 			},
 		)
-		expect(recorded.ok(), `record the result -> ${recorded.status()} ${await recorded.text()}`).toBeTruthy()
+		expect(
+			recorded.ok(),
+			`record the result -> ${recorded.status()} ${await recorded.text()}`,
+		).toBeTruthy()
 		// The gate's body is in the operations domain, which decides from
 		// deliberation without a vote (allowDecideWithoutVote); opening a vote
 		// would leave the decision in voting with no ballots cast.
@@ -388,7 +406,9 @@ test.describe('decision outcomes on the case', () => {
 		// The close writes a result record (ZGW resultaat) of the declared type
 		// and links it; the case carries the record, the record the type.
 		expect(stored.result, 'the close links a result').toBeTruthy()
-		expect((await showObject(request, 'result', String(stored.result))).resultType).toBe(result)
+		expect(
+			(await showObject(request, 'result', String(stored.result))).resultType,
+		).toBe(result)
 		expect(stored.endDate).toBeTruthy()
 		expect(stored.endingAct).toBe('finish')
 		expect(stored.admissibility?.verdict).toBe('inadmissible')

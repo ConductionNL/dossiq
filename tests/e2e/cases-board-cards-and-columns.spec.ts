@@ -77,15 +77,25 @@ function column(page: Page, name: string): Locator {
  * @return The card.
  */
 async function card(page: Page, name: string, title: string): Promise<Locator> {
-	const found = column(page, name).locator('[data-testid="cn-board-card"]', { hasText: title })
+	const found = column(page, name).locator('[data-testid="cn-board-card"]', {
+		hasText: title,
+	})
 	await expect
-		.poll(async () => {
-			const more = column(page, name).locator('[data-testid="cn-board-show-more"]')
-			if ((await more.count()) > 0) {
-				await more.first().click()
-			}
-			return found.count()
-		}, { message: `the card ${title} should be drawn in ${name}`, timeout: 30_000 })
+		.poll(
+			async () => {
+				const more = column(page, name).locator(
+					'[data-testid="cn-board-show-more"]',
+				)
+				if ((await more.count()) > 0) {
+					await more.first().click()
+				}
+				return found.count()
+			},
+			{
+				message: `the card ${title} should be drawn in ${name}`,
+				timeout: 30_000,
+			},
+		)
 		.toBe(1)
 	return found
 }
@@ -98,7 +108,9 @@ async function card(page: Page, name: string, title: string): Promise<Locator> {
 async function openBoard(page: Page): Promise<void> {
 	await page.goto(BOARD_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.locator('[data-testid="cn-board-view"]')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-testid="cn-board-view"]')).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(column(page, STATUS.received)).toBeVisible({ timeout: 30_000 })
 }
 
@@ -117,14 +129,18 @@ test.describe('the Cases board: cards, columns and the card menu', () => {
 		const caseTypeId = objectId(caseType)
 		const ids: Record<string, string> = {}
 		for (const [index, [key, name]] of Object.entries(STATUS).entries()) {
-			ids[key] = objectId(await createObject(api, token, 'statusType', {
-				name,
-				caseType: caseTypeId,
-				order: index + 1,
-				isFinal: false,
-			}))
+			ids[key] = objectId(
+				await createObject(api, token, 'statusType', {
+					name,
+					caseType: caseTypeId,
+					order: index + 1,
+					isFinal: false,
+				}),
+			)
 		}
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: ids.received })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: ids.received,
+		})
 		await createObject(api, token, 'workflowTemplate', {
 			title: `${RUN_PREFIX} Bordworkflow`,
 			caseType: caseTypeId,
@@ -132,7 +148,13 @@ test.describe('the Cases board: cards, columns and the card menu', () => {
 			isDraft: false,
 			version: 1,
 			transitions: JSON.stringify([
-				{ id: 'to-review', label: 'Beoordelen', fromStatus: ids.received, toStatus: ids.review, guards: [] },
+				{
+					id: 'to-review',
+					label: 'Beoordelen',
+					fromStatus: ids.received,
+					toStatus: ids.review,
+					guards: [],
+				},
 				{
 					id: 'to-decision',
 					label: 'Besluiten',
@@ -147,7 +169,9 @@ test.describe('the Cases board: cards, columns and the card menu', () => {
 			title: CARD_TITLE,
 			caseType: caseTypeId,
 			assignee: 'admin',
-			deadline: new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10),
+			deadline: new Date(Date.now() + 10 * 86_400_000)
+				.toISOString()
+				.slice(0, 10),
 			description: 'Seeded with a description.',
 		})
 		cardId = objectId(shown)
@@ -156,18 +180,35 @@ test.describe('the Cases board: cards, columns and the card menu', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'workflowTemplate', 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'workflowTemplate',
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006b-case-cards-show-key-information
-	test('a card shows the case number, title, owner and deadline', async ({ page }) => {
+	test('a card shows the case number, title, owner and deadline', async ({
+		page,
+	}) => {
 		await openBoard(page)
 		const shown = await card(page, STATUS.received, CARD_TITLE)
 		await expect(shown).toContainText(cardIdentifier)
-		await expect(shown.locator('[data-testid="cn-board-card-open"]')).toContainText(CARD_TITLE)
-		await expect(shown.locator('[data-testid="cn-board-card-owner"]')).toBeVisible()
-		await expect(shown.locator('[data-testid="cn-board-card-due"], [data-testid="cn-board-due"]').first()).toBeVisible()
+		await expect(
+			shown.locator('[data-testid="cn-board-card-open"]'),
+		).toContainText(CARD_TITLE)
+		await expect(
+			shown.locator('[data-testid="cn-board-card-owner"]'),
+		).toBeVisible()
+		await expect(
+			shown
+				.locator(
+					'[data-testid="cn-board-card-due"], [data-testid="cn-board-due"]',
+				)
+				.first(),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006d-click-on-case-card-navigates-to-detail
@@ -175,41 +216,61 @@ test.describe('the Cases board: cards, columns and the card menu', () => {
 		await openBoard(page)
 		const shown = await card(page, STATUS.received, CARD_TITLE)
 		await shown.locator('[data-testid="cn-board-card-open"]').click()
-		await expect(page).toHaveURL(new RegExp(`/cases/(split/)?${cardId}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/cases/(split/)?${cardId}`), {
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006e-empty-column
-	test('a status with no cases still has its column, counted 0, with an empty placeholder', async ({ page }) => {
+	test('a status with no cases still has its column, counted 0, with an empty placeholder', async ({
+		page,
+	}) => {
 		await openBoard(page)
 		const empty = column(page, STATUS.empty)
 		await expect(empty).toHaveCount(1, { timeout: 30_000 })
-		await expect(empty.locator('[data-testid="cn-board-count"]')).toHaveText(/^\s*0\b/)
-		await expect(empty.locator('[data-testid="cn-board-column-empty"]')).toBeVisible()
+		await expect(empty.locator('[data-testid="cn-board-count"]')).toHaveText(
+			/^\s*0\b/,
+		)
+		await expect(
+			empty.locator('[data-testid="cn-board-column-empty"]'),
+		).toBeVisible()
 		await expect(empty.locator('[data-testid="cn-board-card"]')).toHaveCount(0)
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-006h-the-card-menu-says-what-the-case-can-reach-new
-	test('the card menu offers only the engine\'s transitions and says why a guarded one is held', async ({ page }) => {
+	test("the card menu offers only the engine's transitions and says why a guarded one is held", async ({
+		page,
+	}) => {
 		await openBoard(page)
 		const shown = await card(page, STATUS.received, MENU_TITLE)
 		await shown.locator('[data-testid="cn-board-card-menu"]').click()
 		const menu = shown.locator('[data-testid="cn-board-card-menu-list"]')
 		await expect(menu).toBeVisible({ timeout: 15_000 })
 
-		const item = (name: string): Locator => menu.locator('[data-testid="cn-board-menu-move"]', { hasText: name })
+		const item = (name: string): Locator =>
+			menu.locator('[data-testid="cn-board-menu-move"]', { hasText: name })
 		// The menu draws before the engine's offer arrives, with every target
 		// still enabled. The guarded target turning disabled with its reason
 		// is what proves the offer has landed; only then is "Beoordelen still
 		// enabled" a statement about the offer rather than about the wait.
 		const held = item(STATUS.decision)
-		await expect(held).toHaveAttribute('aria-disabled', 'true', { timeout: 15_000 })
-		await expect(held.locator('[data-testid="cn-board-menu-reason"]')).not.toBeEmpty()
+		await expect(held).toHaveAttribute('aria-disabled', 'true', {
+			timeout: 15_000,
+		})
+		await expect(
+			held.locator('[data-testid="cn-board-menu-reason"]'),
+		).not.toBeEmpty()
 
 		await expect(item(STATUS.review)).toBeVisible()
-		await expect(item(STATUS.review)).not.toHaveAttribute('aria-disabled', 'true')
+		await expect(item(STATUS.review)).not.toHaveAttribute(
+			'aria-disabled',
+			'true',
+		)
 
 		await expect(item(STATUS.empty)).toHaveAttribute('aria-disabled', 'true')
-		await expect(item(STATUS.empty).locator('[data-testid="cn-board-menu-reason"]')).toHaveCount(0)
+		await expect(
+			item(STATUS.empty).locator('[data-testid="cn-board-menu-reason"]'),
+		).toHaveCount(0)
 
 		// A held item does nothing when chosen.
 		await held.click({ force: true })

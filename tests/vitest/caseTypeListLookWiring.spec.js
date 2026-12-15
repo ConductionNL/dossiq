@@ -18,7 +18,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const casesPage = manifest.pages.find((page) => page.id === 'Cases')
 
 /**
@@ -29,17 +31,26 @@ const casesPage = manifest.pages.find((page) => page.id === 'Cases')
 function caseTypesWithALook() {
 	const files = [
 		path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'),
-		...fs.readdirSync(path.join(ROOT, 'lib', 'Settings', 'register.d'))
+		...fs
+			.readdirSync(path.join(ROOT, 'lib', 'Settings', 'register.d'))
 			.filter((name) => name.endsWith('.json'))
 			.map((name) => path.join(ROOT, 'lib', 'Settings', 'register.d', name)),
 	]
 	const found = []
 	for (const file of files) {
-		const objects = JSON.parse(fs.readFileSync(file, 'utf8'))?.components?.objects
+		const objects = JSON.parse(fs.readFileSync(file, 'utf8'))?.components
+			?.objects
 		for (const object of Array.isArray(objects) ? objects : []) {
 			const xIndex = object['x-index']
-			if (xIndex && typeof xIndex === 'object' && typeof xIndex.title === 'string') {
-				found.push({ slug: object['@self']?.slug ?? path.basename(file), xIndex })
+			if (
+				xIndex
+				&& typeof xIndex === 'object'
+				&& typeof xIndex.title === 'string'
+			) {
+				found.push({
+					slug: object['@self']?.slug ?? path.basename(file),
+					xIndex,
+				})
 			}
 		}
 	}
@@ -74,7 +85,10 @@ describe('the Cases list takes the look of the case type it is narrowed to', () 
 		const declared = new Set(casesPage.config.columns.map(keyOf))
 		for (const { slug, xIndex } of caseTypesWithALook()) {
 			const columns = (xIndex.columns ?? []).map(keyOf)
-			expect(columns.filter((key) => !declared.has(key)), slug).toEqual([])
+			expect(
+				columns.filter((key) => !declared.has(key)),
+				slug,
+			).toEqual([])
 		}
 	})
 })

@@ -89,7 +89,9 @@ function row(page: Page, key: Key): Locator {
 async function openCases(page: Page): Promise<void> {
 	await page.goto(CASES_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -141,17 +143,26 @@ test.describe('REQ-CM-21 and REQ-CM-23: deadlines and search on the Cases list',
 		token = await getRequestToken(api)
 
 		const machine = await seedStateMachine(api, token)
-		await updateObject(api, token, 'caseType', machine.caseTypeId, { processingDeadline: `P${PROCESSING_DAYS}D` })
+		await updateObject(api, token, 'caseType', machine.caseTypeId, {
+			processingDeadline: `P${PROCESSING_DAYS}D`,
+		})
 
 		for (const key of KEYS) {
 			const created = await seedCase(api, token, {
 				title: CASES[key].title,
 				caseType: machine.caseTypeId,
 				startDate: day(CASES[key].due - PROCESSING_DAYS),
-				...(key === 'overdue' ? { description: `Verbouwing woonhuis, 3 ${DESCRIPTION_WORD}, 180 m2` } : {}),
+				...(key === 'overdue'
+					? {
+							description: `Verbouwing woonhuis, 3 ${DESCRIPTION_WORD}, 180 m2`,
+						}
+					: {}),
 			})
 			const stored = await showObject(api, 'case', objectId(created))
-			expect(String(stored.deadline ?? ''), `${key}: deadline derived on save`).toBe(day(CASES[key].due))
+			expect(
+				String(stored.deadline ?? ''),
+				`${key}: deadline derived on save`,
+			).toBe(day(CASES[key].due))
 			identifiers[key] = String(stored.identifier ?? '')
 			expect(identifiers[key], `${key}: the case got a number`).not.toBe('')
 		}
@@ -163,47 +174,75 @@ test.describe('REQ-CM-21 and REQ-CM-23: deadlines and search on the Cases list',
 	})
 
 	// @e2e case-management::cm-21a-days-remaining-display
-	test('a case due in 18 days reads "18 days left" in the plain colour', async ({ page }) => {
+	test('a case due in 18 days reads "18 days left" in the plain colour', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, RUN_PREFIX)
-		await expect(due(page, 'ahead')).toHaveText(/^\s*18 days left\s*$/, { timeout: 30_000 })
-		await expect(due(page, 'ahead')).not.toHaveClass(/cn-cell-renderer__date--(error|warning)/)
+		await expect(due(page, 'ahead')).toHaveText(/^\s*18 days left\s*$/, {
+			timeout: 30_000,
+		})
+		await expect(due(page, 'ahead')).not.toHaveClass(
+			/cn-cell-renderer__date--(error|warning)/,
+		)
 	})
 
 	// @e2e case-management::cm-21b-due-tomorrow
-	test('a case due tomorrow reads "1 day left" in a warning colour', async ({ page }) => {
+	test('a case due tomorrow reads "1 day left" in a warning colour', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, RUN_PREFIX)
-		await expect(due(page, 'tomorrow')).toHaveText(/^\s*1 day left\s*$/, { timeout: 30_000 })
-		await expect(due(page, 'tomorrow')).toHaveClass(/cn-cell-renderer__date--warning/)
+		await expect(due(page, 'tomorrow')).toHaveText(/^\s*1 day left\s*$/, {
+			timeout: 30_000,
+		})
+		await expect(due(page, 'tomorrow')).toHaveClass(
+			/cn-cell-renderer__date--warning/,
+		)
 	})
 
 	// @e2e case-management::cm-21c-overdue-display
-	test('a case five days past its deadline reads "5 days overdue" in red', async ({ page }) => {
+	test('a case five days past its deadline reads "5 days overdue" in red', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, RUN_PREFIX)
-		await expect(due(page, 'overdue')).toHaveText(/^\s*5 days overdue\s*$/, { timeout: 30_000 })
-		await expect(due(page, 'overdue')).toHaveClass(/cn-cell-renderer__date--error/)
+		await expect(due(page, 'overdue')).toHaveText(/^\s*5 days overdue\s*$/, {
+			timeout: 30_000,
+		})
+		await expect(due(page, 'overdue')).toHaveClass(
+			/cn-cell-renderer__date--error/,
+		)
 	})
 
 	// @e2e case-management::cm-21d-due-today
 	test('a case due today says so, in a warning colour', async ({ page }) => {
 		await openCases(page)
 		await search(page, RUN_PREFIX)
-		await expect(due(page, 'today')).toHaveText(/^\s*Due today\s*$/, { timeout: 30_000 })
-		await expect(due(page, 'today')).toHaveClass(/cn-cell-renderer__date--warning/)
+		await expect(due(page, 'today')).toHaveText(/^\s*Due today\s*$/, {
+			timeout: 30_000,
+		})
+		await expect(due(page, 'today')).toHaveClass(
+			/cn-cell-renderer__date--warning/,
+		)
 	})
 
 	// @e2e case-management::cm-23a-search-by-identifier
-	test('searching for a case number finds that case and no other of this run', async ({ page }) => {
+	test('searching for a case number finds that case and no other of this run', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, String(identifiers.tomorrow))
 		await expectOnly(page, ['tomorrow'])
-		await expect(row(page, 'tomorrow')).toContainText(String(identifiers.tomorrow))
+		await expect(row(page, 'tomorrow')).toContainText(
+			String(identifiers.tomorrow),
+		)
 	})
 
 	// @e2e case-management::cm-23b-search-by-title-keyword
-	test('a title word finds its case whatever its case, and not the case beside it', async ({ page }) => {
+	test('a title word finds its case whatever its case, and not the case beside it', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, `${RUN_PREFIX} PRINSENGRACHT`)
 		await expectOnly(page, ['tomorrow'])
@@ -222,12 +261,18 @@ test.describe('REQ-CM-21 and REQ-CM-23: deadlines and search on the Cases list',
 	})
 
 	// @e2e case-management::cm-23d-search-with-no-results
-	test('a search nothing matches empties the list and says so', async ({ page }) => {
+	test('a search nothing matches empties the list and says so', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, RUN_PREFIX)
 		await expect(row(page, 'ahead')).toHaveCount(1, { timeout: 30_000 })
 		await search(page, `zzqx${Date.now().toString(36)}nothing`)
-		await expect(page.getByTestId('cn-object-list-table').getByTestId('cn-object-row')).toHaveCount(0, { timeout: 30_000 })
-		await expect(page.getByText(/No cases|No results|Nothing found|No items/i).first()).toBeVisible()
+		await expect(
+			page.getByTestId('cn-object-list-table').getByTestId('cn-object-row'),
+		).toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			page.getByText(/No cases|No results|Nothing found|No items/i).first(),
+		).toBeVisible()
 	})
 })

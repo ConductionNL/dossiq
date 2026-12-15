@@ -18,7 +18,12 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, seedStateMachine, updateObject } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	seedStateMachine,
+	updateObject,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -49,53 +54,89 @@ test.describe('Adding a variant from the Variants title row', () => {
 	})
 
 	// @e2e case-types::adding-a-variant
-	test('the button stands beside the title, and opens the name and description above the variants', async ({ page }) => {
+	test('the button stands beside the title, and opens the name and description above the variants', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const more = page.getByRole('tab', { name: /^(More|Meer)$/ })
 		await expect(more).toBeVisible({ timeout: 30_000 })
 		await more.click()
-		await page.getByRole('menuitem', { name: /^(Phases and tasks|Fasen en taken)\b/ }).click()
+		await page
+			.getByRole('menuitem', { name: /^(Phases and tasks|Fasen en taken)\b/ })
+			.click()
 
-		const card = page.locator('.cn-widget-wrapper')
-			.filter({ has: page.getByRole('heading', { name: /^(Variants|Varianten)$/, level: 2 }) })
-		const title = card.getByRole('heading', { name: /^(Variants|Varianten)$/, level: 2 })
+		const card = page.locator('.cn-widget-wrapper').filter({
+			has: page.getByRole('heading', {
+				name: /^(Variants|Varianten)$/,
+				level: 2,
+			}),
+		})
+		const title = card.getByRole('heading', {
+			name: /^(Variants|Varianten)$/,
+			level: 2,
+		})
 		await expect(title).toBeVisible({ timeout: 30_000 })
-		const empty = card.getByText(/^(This case type has one route, no variants|Dit zaaktype heeft één route, geen varianten)$/)
+		const empty = card.getByText(
+			/^(This case type has one route, no variants|Dit zaaktype heeft één route, geen varianten)$/,
+		)
 		await expect(empty).toBeVisible()
 
 		// The add button shares the title's row: their vertical extents overlap.
-		const add = card.getByRole('button', { name: /^(Add a variant|Variant toevoegen)$/ }).first()
+		const add = card
+			.getByRole('button', { name: /^(Add a variant|Variant toevoegen)$/ })
+			.first()
 		await expect(add).toBeVisible()
 		const titleBox = await title.boundingBox()
 		const addBox = await add.boundingBox()
 		expect(titleBox && addBox, 'both are drawn').toBeTruthy()
-		expect(addBox!.y, 'the button starts above the title\'s bottom').toBeLessThan(titleBox!.y + titleBox!.height)
-		expect(addBox!.y + addBox!.height, 'the button ends below the title\'s top').toBeGreaterThan(titleBox!.y)
-		expect(addBox!.x, 'the button stands beside the title').toBeGreaterThan(titleBox!.x + titleBox!.width)
+		expect(addBox!.y, "the button starts above the title's bottom").toBeLessThan(
+			titleBox!.y + titleBox!.height,
+		)
+		expect(
+			addBox!.y + addBox!.height,
+			"the button ends below the title's top",
+		).toBeGreaterThan(titleBox!.y)
+		expect(addBox!.x, 'the button stands beside the title').toBeGreaterThan(
+			titleBox!.x + titleBox!.width,
+		)
 
 		// No fields before the press; the press opens them above the variants.
 		const name = card.getByRole('textbox', { name: /^(Name|Naam)$/ })
-		const description = card.getByRole('textbox', { name: /^(Description|Omschrijving|Beschrijving)$/ })
+		const description = card.getByRole('textbox', {
+			name: /^(Description|Omschrijving|Beschrijving)$/,
+		})
 		await expect(name).toHaveCount(0)
 		await add.click()
 		await expect(name).toBeVisible()
 		await expect(description).toBeVisible()
 		const nameBox = await name.boundingBox()
 		const emptyBox = await empty.boundingBox()
-		expect(nameBox!.y, 'the fields open above the variants').toBeLessThan(emptyBox!.y)
+		expect(nameBox!.y, 'the fields open above the variants').toBeLessThan(
+			emptyBox!.y,
+		)
 		expect(nameBox!.y, 'and below the title row').toBeGreaterThan(titleBox!.y)
 	})
 
 	// @e2e case-types::a-variant-is-listed
-	test('the Variants card lists Regulier and Met welstand, with Regulier marked as the default', async ({ page }) => {
+	test('the Variants card lists Regulier and Met welstand, with Regulier marked as the default', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const listed = (await seedStateMachine(api, token)).caseTypeId
 		await updateObject(api, token, 'caseType', listed, {
 			variants: [
-				{ name: 'Regulier', description: 'De gewone route', isDefault: true },
-				{ name: 'Met welstand', description: 'Met advies van de welstandscommissie', isDefault: false },
+				{
+					name: 'Regulier',
+					description: 'De gewone route',
+					isDefault: true,
+				},
+				{
+					name: 'Met welstand',
+					description: 'Met advies van de welstandscommissie',
+					isDefault: false,
+				},
 			],
 		})
 
@@ -104,12 +145,22 @@ test.describe('Adding a variant from the Variants title row', () => {
 		const more = page.getByRole('tab', { name: /^(More|Meer)$/ })
 		await expect(more).toBeVisible({ timeout: 30_000 })
 		await more.click()
-		await page.getByRole('menuitem', { name: /^(Phases and tasks|Fasen en taken)\b/ }).click()
+		await page
+			.getByRole('menuitem', { name: /^(Phases and tasks|Fasen en taken)\b/ })
+			.click()
 
-		const card = page.locator('.cn-widget-wrapper')
-			.filter({ has: page.getByRole('heading', { name: /^(Variants|Varianten)$/, level: 2 }) })
+		const card = page.locator('.cn-widget-wrapper').filter({
+			has: page.getByRole('heading', {
+				name: /^(Variants|Varianten)$/,
+				level: 2,
+			}),
+		})
 		await expect(card).toBeVisible({ timeout: 30_000 })
-		await expect(card.getByText(/^(This case type has one route, no variants|Dit zaaktype heeft één route, geen varianten)$/)).toHaveCount(0)
+		await expect(
+			card.getByText(
+				/^(This case type has one route, no variants|Dit zaaktype heeft één route, geen varianten)$/,
+			),
+		).toHaveCount(0)
 
 		const regulier = card.getByTestId('cn-field-list-row-Regulier')
 		const welstand = card.getByTestId('cn-field-list-row-Met welstand')

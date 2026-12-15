@@ -121,8 +121,12 @@ describe('following is declared on the case page', () => {
 		// People tab listed the same people a second time, and a strip in the
 		// banner row once drew a second Follow button that did not sync.
 		expect(caseDetail.config.follow).not.toBe(false)
-		const people = caseDetail.config.widgets.find((w) => w.id === 'case-people-panel')
-		expect(people.content.sections.some((s) => s.label === 'Followers')).toBe(false)
+		const people = caseDetail.config.widgets.find(
+			(w) => w.id === 'case-people-panel',
+		)
+		expect(people.content.sections.some((s) => s.label === 'Followers')).toBe(
+			false,
+		)
 		expect(JSON.stringify(manifest)).not.toContain('"type": "case-followers"')
 		expect(JSON.stringify(manifest)).not.toContain('"type":"case-followers"')
 		expect(registrySource).not.toContain("'case-followers': {")
@@ -130,10 +134,35 @@ describe('following is declared on the case page', () => {
 	})
 
 	it('leaves no Follow strip in the banner row', () => {
-		const stack = caseDetail.config.widgets.find((w) => w.id === 'case-banner-stack')
-		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories', 'case-milestone-progress'])
-		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'case', 'CaseFollowStrip.vue'))).toBe(false)
-		expect(fs.existsSync(path.join(ROOT, 'src', 'components', 'case', 'CaseFollowersPanel.vue'))).toBe(false)
+		const stack = caseDetail.config.widgets.find(
+			(w) => w.id === 'case-banner-stack',
+		)
+		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(
+			[
+				'case-archived',
+				'case-claim-banner',
+				'case-status-declaration',
+				'case-attention',
+				'case-special-categories',
+				'case-milestone-progress',
+			],
+		)
+		expect(
+			fs.existsSync(
+				path.join(ROOT, 'src', 'components', 'case', 'CaseFollowStrip.vue'),
+			),
+		).toBe(false)
+		expect(
+			fs.existsSync(
+				path.join(
+					ROOT,
+					'src',
+					'components',
+					'case',
+					'CaseFollowersPanel.vue',
+				),
+			),
+		).toBe(false)
 	})
 })
 
@@ -210,7 +239,10 @@ describe('what a follower actually hears', () => {
 		// case with a save. The condition is what keeps a follower from
 		// hearing about every field edit, so it must stay.
 		expect(rule.trigger.type).toBe('updated')
-		expect(rule.trigger.condition).toEqual({ field: 'status', operator: 'changed' })
+		expect(rule.trigger.condition).toEqual({
+			field: 'status',
+			operator: 'changed',
+		})
 		expect(rule.enabled).toBe(true)
 		expect(rule.recipients).toEqual([{ watchers: true }])
 	})

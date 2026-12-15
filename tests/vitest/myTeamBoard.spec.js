@@ -13,7 +13,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const home = manifest.pages.find((page) => page.id === 'MyWorkHome')
 const team = home.config.views.find((view) => view.id === 'team')
 
@@ -26,7 +28,10 @@ describe('the My team view', () => {
 
 	it('shows the titles of the two bar lists', () => {
 		for (const id of ['cases-by-status', 'cases-by-type']) {
-			expect(team.layout.find((item) => item.widgetId === id).showTitle, id).toBe(true)
+			expect(
+				team.layout.find((item) => item.widgetId === id).showTitle,
+				id,
+			).toBe(true)
 		}
 	})
 })

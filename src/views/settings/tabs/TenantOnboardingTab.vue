@@ -407,11 +407,17 @@ export default {
 			this.markingStep = step
 			try {
 				await axios.post(
-					onboardingUrl(this.tenantId, encodeURIComponent(step) + '/complete'),
+					onboardingUrl(
+						this.tenantId,
+						encodeURIComponent(step) + '/complete',
+					),
 				)
 				await this.loadProgress()
 			} catch (e) {
-				this.error = failureMessage(e, t('dossiq', 'Failed to mark step complete'))
+				this.error = failureMessage(
+					e,
+					t('dossiq', 'Failed to mark step complete'),
+				)
 			} finally {
 				this.markingStep = ''
 			}

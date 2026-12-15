@@ -60,7 +60,12 @@ async function rowAct(page: Page, title: string, act: RegExp): Promise<void> {
 	if (await all.isVisible().catch(() => false)) {
 		await all.click()
 	}
-	await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(title)
+	await page
+		.getByPlaceholder(
+			/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+		)
+		.first()
+		.fill(title)
 	const row = page.getByTestId('cn-object-row').filter({ hasText: title })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	await row.getByRole('button', { name: /^(Actions for|Acties voor)/ }).click()
@@ -68,12 +73,19 @@ async function rowAct(page: Page, title: string, act: RegExp): Promise<void> {
 	// instance the first retire/restore took longer than the notice's own
 	// 30 s wait, and the run read an absent toast as a broken Withdraw.
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'POST' && /\/api\/starter\/case-types\/[^/]+\/(retire|restore)$/.test(new URL(response.url()).pathname),
+		(response) =>
+			response.request().method() === 'POST'
+			&& /\/api\/starter\/case-types\/[^/]+\/(retire|restore)$/.test(
+				new URL(response.url()).pathname,
+			),
 		{ timeout: 120_000 },
 	)
 	await page.getByRole('menuitem', { name: act }).click()
 	const response = await answered
-	expect(response.status(), `${title}: the server took the act (${await response.text()})`).toBe(200)
+	expect(
+		response.status(),
+		`${title}: the server took the act (${await response.text()})`,
+	).toBe(200)
 }
 
 /**
@@ -85,16 +97,27 @@ async function rowAct(page: Page, title: string, act: RegExp): Promise<void> {
  * @param expected How many options must carry the title: 1 offered, 0 not.
  * @param message  What the check proves.
  */
-async function expectUnderNewCase(page: Page, title: string, expected: number, message: string): Promise<void> {
+async function expectUnderNewCase(
+	page: Page,
+	title: string,
+	expected: number,
+	message: string,
+): Promise<void> {
 	await page.goto('/apps/dossiq/cases', { timeout: 60_000 })
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i }).first().click()
+	await page
+		.getByRole('button', { name: /^(New case|Nieuwe zaak)$/i })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog')
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	const picker = dialog.getByRole('combobox', { name: /case ?type|zaaktype/i })
 	await expect(picker).toBeVisible({ timeout: 15_000 })
 	await picker.fill(RUN_PREFIX)
-	const option = page.getByRole('listbox').getByRole('option').filter({ hasText: title })
+	const option = page
+		.getByRole('listbox')
+		.getByRole('option')
+		.filter({ hasText: title })
 	if (expected > 0) {
 		await expect(option, message).toHaveCount(expected, { timeout: 30_000 })
 		return
@@ -111,7 +134,10 @@ test.describe('Withdrawing and restoring a published case type', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -123,7 +149,9 @@ test.describe('Withdrawing and restoring a published case type', () => {
 	})
 
 	// @e2e case-types::ct-02f-withdraw-a-published-case-type
-	test('Withdraw takes the type out of New case, its running case stays, and Restore brings it back', async ({ page }) => {
+	test('Withdraw takes the type out of New case, its running case stays, and Restore brings it back', async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Klacht behandeling`
 		const type = await createObject(api, token, 'caseType', {
 			title,
@@ -140,32 +168,64 @@ test.describe('Withdrawing and restoring a published case type', () => {
 			isFinal: false,
 		})
 		const statusId = trackCreatedObject('statusType', objectId(status))
-		await updateObject(api, token, 'caseType', typeId, { initialStatus: statusId })
-		const running = await seedCase(api, token, { title: `${RUN_PREFIX} Klacht over de stoep`, caseType: typeId })
+		await updateObject(api, token, 'caseType', typeId, {
+			initialStatus: statusId,
+		})
+		const running = await seedCase(api, token, {
+			title: `${RUN_PREFIX} Klacht over de stoep`,
+			caseType: typeId,
+		})
 		const caseId = trackCreatedObject('case', objectId(running))
 
-		await expectUnderNewCase(page, title, 1, 'the published type is offered before the withdrawal')
+		await expectUnderNewCase(
+			page,
+			title,
+			1,
+			'the published type is offered before the withdrawal',
+		)
 
 		await rowAct(page, title, /^\s*(Withdraw|Intrekken)\s*$/)
-		await expect(page.getByText(`${title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.`).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					`${title} is withdrawn. It no longer appears under New case; its running cases stay readable and can be finished.`,
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 
-		await expectUnderNewCase(page, title, 0, 'a withdrawn type is not offered under New case')
+		await expectUnderNewCase(
+			page,
+			title,
+			0,
+			'a withdrawn type is not offered under New case',
+		)
 
 		// The running case is untouched: same type, same status, and it opens.
-		const stored = await api.get(`${OBJECTS}/case/${caseId}`, { headers: { requesttoken: token } })
+		const stored = await api.get(`${OBJECTS}/case/${caseId}`, {
+			headers: { requesttoken: token },
+		})
 		expect(stored.ok()).toBe(true)
 		const body = await stored.json()
 		expect(String(body.caseType?.id ?? body.caseType)).toBe(typeId)
 		expect(String(body.status?.id ?? body.status)).toBe(statusId)
 		await page.goto(`/apps/dossiq/cases/${caseId}`, { timeout: 60_000 })
 		await dismissSupportDialog(page)
-		await expect(page.getByText(`${RUN_PREFIX} Klacht over de stoep`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(`${RUN_PREFIX} Klacht over de stoep`).first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		await rowAct(page, title, /^\s*(Restore|Herstellen)\s*$/)
-		await expect(page.getByText(`${title} is restored and appears under New case again.`).first())
-			.toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(`${title} is restored and appears under New case again.`)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 
-		await expectUnderNewCase(page, title, 1, 'a restored type is offered under New case again')
+		await expectUnderNewCase(
+			page,
+			title,
+			1,
+			'a restored type is offered under New case again',
+		)
 	})
 })

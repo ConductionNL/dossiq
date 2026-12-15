@@ -35,7 +35,12 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import {
+	captureStorageState,
+	ensureUser,
+	provisioningContext,
+	storageStatePath,
+} from './helpers/auth.ts'
 import {
 	createObject,
 	getRequestToken,
@@ -266,7 +271,7 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 	 * @spec openspec/specs/case-management/spec.md#requirement-an-edit-takes-the-platform-lock-and-names-its-holder-req-cm-39
 	 */
 	// @e2e case-management::two-handlers-one-lock
-	test('the second handler\'s case page names the holder and offers no Edit', async ({
+	test("the second handler's case page names the holder and offers no Edit", async ({
 		browser,
 		playwright,
 		baseURL,
@@ -275,8 +280,16 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 		const token = await getRequestToken(api)
 
 		const statePath = storageStatePath(OTHER_USER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: OTHER_USER, password: OTHER_PASS, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: OTHER_USER,
+			password: OTHER_PASS,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const page = await context.newPage()
 		try {
 			// Control first: with nobody holding the lock, the assignee's page
@@ -284,7 +297,9 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 			// at all would pass the withdrawn assertion below for the wrong reason.
 			await page.goto(`/index.php/apps/dossiq/cases/${contestedCase}`)
 			await dismissSupportDialog(page)
-			await expect(page.getByTestId('cn-detail-page-edit')).toBeVisible(PAGE_LOAD)
+			await expect(page.getByTestId('cn-detail-page-edit')).toBeVisible(
+				PAGE_LOAD,
+			)
 			await expect(page.getByTestId('cn-locked-banner')).toHaveCount(0)
 
 			const taken = await api.post(lockUrl(contestedCase), {
@@ -297,8 +312,14 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 			await dismissSupportDialog(page)
 			const banner = page.getByTestId('cn-locked-banner')
 			await expect(banner).toBeVisible(PAGE_LOAD)
-			await expect(banner, 'the card names the holder, not only that it is held').toContainText(/Locked by admin/i)
-			await expect(banner, 'and it is the error tone: this is somebody else\'s lock').toHaveAttribute('role', 'alert')
+			await expect(
+				banner,
+				'the card names the holder, not only that it is held',
+			).toContainText(/Locked by admin/i)
+			await expect(
+				banner,
+				"and it is the error tone: this is somebody else's lock",
+			).toHaveAttribute('role', 'alert')
 			await expect(
 				page.getByTestId('cn-detail-page-edit'),
 				'Edit is withdrawn while another handler holds the lock',
@@ -330,8 +351,16 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 		expect(taken.ok(), await taken.text()).toBeTruthy()
 
 		const statePath = storageStatePath(OTHER_USER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: OTHER_USER, password: OTHER_PASS, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: OTHER_USER,
+			password: OTHER_PASS,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const page = await context.newPage()
 		try {
 			await page.goto(`/index.php/apps/dossiq/cases/${contestedCase}`)
@@ -346,7 +375,10 @@ test.describe('An edit takes the lock, and the next handler is told whose it is'
 
 			await page.reload()
 			await dismissSupportDialog(page)
-			await expect(page.getByTestId('cn-detail-page-edit'), 'Edit is back once the lock is released').toBeVisible(PAGE_LOAD)
+			await expect(
+				page.getByTestId('cn-detail-page-edit'),
+				'Edit is back once the lock is released',
+			).toBeVisible(PAGE_LOAD)
 			await expect(page.getByTestId('cn-locked-banner')).toHaveCount(0)
 		} finally {
 			await context.close()

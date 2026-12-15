@@ -57,7 +57,10 @@ async function setLanguage(value: string): Promise<void> {
 		headers: { 'OCS-APIRequest': 'true', requesttoken: token },
 		form: { key: 'language', value },
 	})
-	expect(res.ok(), `PUT ${USER_API}/admin language=${value} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`PUT ${USER_API}/admin language=${value} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -81,7 +84,8 @@ async function openCase(page: Page, id: string): Promise<Locator> {
  * @param title The card's title as drawn.
  */
 function card(page: Page, title: string): Locator {
-	return page.locator('.cn-facts-widget, .cn-widget-wrapper, [class*="cn-data-widget"]')
+	return page
+		.locator('.cn-facts-widget, .cn-widget-wrapper, [class*="cn-data-widget"]')
 		.filter({ has: page.getByText(title, { exact: true }) })
 		.last()
 }
@@ -91,7 +95,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 
-	const me = await api.get(`${USER_API}/admin?format=json`, { headers: { 'OCS-APIRequest': 'true' } })
+	const me = await api.get(`${USER_API}/admin?format=json`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(me.ok(), `GET ${USER_API}/admin`).toBeTruthy()
 	languageBefore = String((await me.json())?.ocs?.data?.language ?? '')
 	await setLanguage('nl')
@@ -107,7 +113,11 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		extensionPeriod: 'P14D',
 		requestFields: [
 			{ as: 'text', path: 'intakeAnswers.onderwerp' },
-			{ as: 'pill', template: 'Periode {intakeAnswers.van:year} tot en met {intakeAnswers.tot:year}' },
+			{
+				as: 'pill',
+				template:
+					'Periode {intakeAnswers.van:year} tot en met {intakeAnswers.tot:year}',
+			},
 			{ as: 'pill', path: 'intakeAnswers.soorten' },
 		],
 	})
@@ -118,27 +128,42 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		isDraft: false,
 	})
 
-	ids.woo = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Woo zwembad`,
-		caseType: objectId(woo),
-		description: DESCRIPTION,
-		initiatorType: 'company',
-		initiatorDisplayName: `${RUN_PREFIX} Bouwbedrijf De Vries`,
-		paymentState: 'notRequired',
-		paymentStateCheckedAt: '2026-11-02T10:00:00+00:00',
-		intakeAnswers: { onderwerp: SCOPE, van: '2025-01-01', tot: '2026-12-31', soorten: 'Correspondentie, Rapporten' },
-	}))
-	ids.plain = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Gewone zaak`,
-		caseType: objectId(plain),
-		description: DESCRIPTION,
-	}))
+	ids.woo = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Woo zwembad`,
+			caseType: objectId(woo),
+			description: DESCRIPTION,
+			initiatorType: 'company',
+			initiatorDisplayName: `${RUN_PREFIX} Bouwbedrijf De Vries`,
+			paymentState: 'notRequired',
+			paymentStateCheckedAt: '2026-11-02T10:00:00+00:00',
+			intakeAnswers: {
+				onderwerp: SCOPE,
+				van: '2025-01-01',
+				tot: '2026-12-31',
+				soorten: 'Correspondentie, Rapporten',
+			},
+		}),
+	)
+	ids.plain = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Gewone zaak`,
+			caseType: objectId(plain),
+			description: DESCRIPTION,
+		}),
+	)
 
 	// The premise of the term row: the case carries its type's term and
 	// extension from the save, not from the page.
 	const stored = await showObject(api, 'case', ids.woo)
-	expect(String(stored.statutoryTerm ?? ''), 'statutoryTerm copied from the case type').toBe('P28D')
-	expect(String(stored.statutoryExtension ?? ''), 'statutoryExtension copied from the case type').toBe('P14D')
+	expect(
+		String(stored.statutoryTerm ?? ''),
+		'statutoryTerm copied from the case type',
+	).toBe('P28D')
+	expect(
+		String(stored.statutoryExtension ?? ''),
+		'statutoryExtension copied from the case type',
+	).toBe('P14D')
 })
 
 test.afterAll(async () => {
@@ -148,21 +173,27 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test.describe('the case page in a Dutch handler\'s words', () => {
+test.describe("the case page in a Dutch handler's words", () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::a-company-initiator
-	test('a company initiator reads "Bedrijf" on the Requester card', async ({ page }) => {
+	test('a company initiator reads "Bedrijf" on the Requester card', async ({
+		page,
+	}) => {
 		await openCase(page, ids.woo)
 		const requester = card(page, 'Aanvrager')
-		await expect(requester).toContainText(`${RUN_PREFIX} Bouwbedrijf De Vries`, { timeout: 60_000 })
+		await expect(requester).toContainText(`${RUN_PREFIX} Bouwbedrijf De Vries`, {
+			timeout: 60_000,
+		})
 		await expect(requester).toContainText('Bedrijf')
 		await expect(requester).not.toContainText('company')
 	})
 
 	// @e2e case-management::a-woo-case
 	// @e2e case-management::a-case-type-without-fees
-	test('Termijn en betaling reads the term with its extension and the payment state in words', async ({ page }) => {
+	test('Termijn en betaling reads the term with its extension and the payment state in words', async ({
+		page,
+	}) => {
 		await openCase(page, ids.woo)
 		const terms = card(page, 'Termijn en betaling')
 		await expect(terms).toBeVisible({ timeout: 60_000 })
@@ -175,18 +206,26 @@ test.describe('the case page in a Dutch handler\'s words', () => {
 	})
 
 	// @e2e case-management::a-woo-request
-	test('the request card draws the case type\'s request fields with the period and kinds as pills', async ({ page }) => {
+	test("the request card draws the case type's request fields with the period and kinds as pills", async ({
+		page,
+	}) => {
 		await openCase(page, ids.woo)
 		const request = card(page, 'Het verzoek')
 		await expect(request).toContainText(SCOPE, { timeout: 60_000 })
-		await expect(request.getByText('Periode 2025 tot en met 2026', { exact: true })).toBeVisible()
-		await expect(request.getByText('Correspondentie, Rapporten', { exact: true })).toBeVisible()
+		await expect(
+			request.getByText('Periode 2025 tot en met 2026', { exact: true }),
+		).toBeVisible()
+		await expect(
+			request.getByText('Correspondentie, Rapporten', { exact: true }),
+		).toBeVisible()
 		// The request fields replace the description.
 		await expect(request).not.toContainText(DESCRIPTION)
 	})
 
 	// @e2e case-management::a-case-type-without-request-fields
-	test('without request fields the request card shows the case description', async ({ page }) => {
+	test('without request fields the request card shows the case description', async ({
+		page,
+	}) => {
 		await openCase(page, ids.plain)
 		const request = card(page, 'Het verzoek')
 		await expect(request).toContainText(DESCRIPTION, { timeout: 60_000 })

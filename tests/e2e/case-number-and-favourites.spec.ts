@@ -66,7 +66,9 @@ const OWN_ROWS_URL = `${CASES_URL}?_search=${encodeURIComponent(`${RUN_PREFIX} f
  * @param key  The key the case was seeded under.
  */
 function rowOf(page: any, key: string) {
-	return page.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite ${key}\\b`) })
+	return page.getByRole('row', {
+		name: new RegExp(`${RUN_PREFIX} favourite ${key}\\b`),
+	})
 }
 
 /**
@@ -337,7 +339,9 @@ test.describe('The case number and the follows that replaced the star', () => {
 		await dismissSupportDialog(page)
 
 		const row = page
-			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite rowStar`) })
+			.getByRole('row', {
+				name: new RegExp(`${RUN_PREFIX} favourite rowStar`),
+			})
 			.first()
 		await expect(row).toBeVisible()
 
@@ -409,7 +413,9 @@ test.describe('The case number and the follows that replaced the star', () => {
 		const firstOwnRow = page
 			.getByRole('row', { name: new RegExp(`${RUN_PREFIX} favourite`) })
 			.first()
-		await expect(firstOwnRow).toContainText(`${RUN_PREFIX} favourite alsoUnstarred`)
+		await expect(firstOwnRow).toContainText(
+			`${RUN_PREFIX} favourite alsoUnstarred`,
+		)
 	})
 
 	// @e2e case-management::the-dashboard-tiles-show-the-same-two-lists
@@ -437,8 +443,12 @@ test.describe('The case number and the follows that replaced the star', () => {
 		// Cases you follow, the case opened last under Recently opened.
 		const tile = (title: string) =>
 			page.locator('.grid-stack-item').filter({ hasText: title }).first()
-		await expect(tile('Cases you follow')).toContainText(`${RUN_PREFIX} favourite starred`)
-		await expect(tile('Recently opened')).toContainText(`${RUN_PREFIX} favourite alsoUnstarred`)
+		await expect(tile('Cases you follow')).toContainText(
+			`${RUN_PREFIX} favourite starred`,
+		)
+		await expect(tile('Recently opened')).toContainText(
+			`${RUN_PREFIX} favourite alsoUnstarred`,
+		)
 
 		expect(errors).toEqual([])
 	})

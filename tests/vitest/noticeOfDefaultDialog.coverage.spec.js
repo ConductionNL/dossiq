@@ -131,13 +131,13 @@ describe('NoticeOfDefaultDialog — remaining paths', () => {
 				sender: 'B. Jansen',
 			},
 		)
-		expect(
-			wrapper.find('[data-testid="notice-of-default-saved"]').text(),
-		).toBe(
+		expect(wrapper.find('[data-testid="notice-of-default-saved"]').text()).toBe(
 			'The notice of default is on this case. An earlier notice already started the penalty.',
 		)
 
-		await wrapper.find('[data-testid="notice-of-default-close"]').trigger('click')
+		await wrapper
+			.find('[data-testid="notice-of-default-close"]')
+			.trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
@@ -153,7 +153,9 @@ describe('NoticeOfDefaultDialog — remaining paths', () => {
 			'/index.php/apps/openregister/api/objects/dossiq/role',
 			{ params: { case: 'route-case', _limit: 100 } },
 		)
-		expect(wrapper.findAll('.stub-select')[1].findAll('.stub-option')).toHaveLength(2)
+		expect(
+			wrapper.findAll('.stub-select')[1].findAll('.stub-option'),
+		).toHaveLength(2)
 	})
 
 	it('reads no parties and refuses to save without a case', async () => {
@@ -167,9 +169,9 @@ describe('NoticeOfDefaultDialog — remaining paths', () => {
 
 		await wrapper.vm.save()
 		expect(axios.post).not.toHaveBeenCalled()
-		expect(wrapper.find('[data-testid="notice-of-default-saved"]').exists()).toBe(
-			false,
-		)
+		expect(
+			wrapper.find('[data-testid="notice-of-default-saved"]').exists(),
+		).toBe(false)
 	})
 
 	it('leaves the sender list empty when the party read fails', async () => {
@@ -178,7 +180,9 @@ describe('NoticeOfDefaultDialog — remaining paths', () => {
 		const wrapper = mountDialog({ caseId: CASE_ID })
 		await flushPromises()
 
-		expect(wrapper.findAll('.stub-select')[1].findAll('.stub-option')).toHaveLength(0)
+		expect(
+			wrapper.findAll('.stub-select')[1].findAll('.stub-option'),
+		).toHaveLength(0)
 		// The form still saves with a typed name.
 		axios.post.mockRejectedValue({ response: { status: 500, data: {} } })
 		await wrapper

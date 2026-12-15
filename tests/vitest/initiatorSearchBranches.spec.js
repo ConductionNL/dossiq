@@ -24,11 +24,13 @@ vi.mock('../../src/services/caseParties.js', () => ({
 
 describe('personResult fallbacks', () => {
 	it('reads the snake_case number, the composed name and the @self id', () => {
-		expect(personResult({
-			citizen_service_number: '123',
-			name: { givenNames: 'Ann', surname: 'Bos' },
-			'@self': { id: 's-1' },
-		})).toEqual({
+		expect(
+			personResult({
+				citizen_service_number: '123',
+				name: { givenNames: 'Ann', surname: 'Bos' },
+				'@self': { id: 's-1' },
+			}),
+		).toEqual({
 			type: 'person',
 			sourceId: '123',
 			displayName: 'Ann Bos',
@@ -39,7 +41,9 @@ describe('personResult fallbacks', () => {
 	})
 
 	it('answers blanks and null for a bare row, and only true is protected', () => {
-		expect(personResult({ birth: { date: '1990-01-01' }, indicatieGeheim: 'yes' })).toEqual({
+		expect(
+			personResult({ birth: { date: '1990-01-01' }, indicatieGeheim: 'yes' }),
+		).toEqual({
 			type: 'person',
 			sourceId: '',
 			displayName: '',
@@ -52,12 +56,14 @@ describe('personResult fallbacks', () => {
 
 describe('companyResult fallbacks', () => {
 	it('reads the snake_case keys and the @self id', () => {
-		expect(companyResult({
-			kvk_number: '6900',
-			trade_name: 'Bakker BV',
-			legal_form: 'BV',
-			'@self': { id: 'c-1' },
-		})).toEqual({
+		expect(
+			companyResult({
+				kvk_number: '6900',
+				trade_name: 'Bakker BV',
+				legal_form: 'BV',
+				'@self': { id: 'c-1' },
+			}),
+		).toEqual({
 			type: 'company',
 			sourceId: '6900',
 			displayName: 'Bakker BV',
@@ -67,21 +73,58 @@ describe('companyResult fallbacks', () => {
 	})
 
 	it('prefers the camelCase keys and answers blanks for a bare row', () => {
-		expect(companyResult({ kvkNumber: '1', kvk_number: '2', tradeName: 'A', trade_name: 'B', legalForm: 'NV', legal_form: 'BV', id: 'i' }))
-			.toEqual({ type: 'company', sourceId: '1', displayName: 'A', detail: 'NV · KVK 1', objectId: 'i' })
-		expect(companyResult({})).toEqual({ type: 'company', sourceId: '', displayName: '', detail: '', objectId: null })
+		expect(
+			companyResult({
+				kvkNumber: '1',
+				kvk_number: '2',
+				tradeName: 'A',
+				trade_name: 'B',
+				legalForm: 'NV',
+				legal_form: 'BV',
+				id: 'i',
+			}),
+		).toEqual({
+			type: 'company',
+			sourceId: '1',
+			displayName: 'A',
+			detail: 'NV · KVK 1',
+			objectId: 'i',
+		})
+		expect(companyResult({})).toEqual({
+			type: 'company',
+			sourceId: '',
+			displayName: '',
+			detail: '',
+			objectId: null,
+		})
 	})
 })
 
 describe('contactResult fallbacks', () => {
 	it.each([
-		[{ uid: 'u', fullName: 'F', emailAddresses: ['e@x'] }, { sourceId: 'u', displayName: 'F', detail: 'e@x' }],
-		[{ emailAddresses: ['e@x'], fullName: 'F' }, { sourceId: 'e@x', displayName: 'F', detail: 'e@x' }],
-		[{ fullName: 'F', topAction: { title: 'Mail F' } }, { sourceId: 'F', displayName: 'F', detail: 'Mail F' }],
-		[{ id: 'i', emailAddresses: [] }, { sourceId: 'i', displayName: 'i', detail: '' }],
+		[
+			{ uid: 'u', fullName: 'F', emailAddresses: ['e@x'] },
+			{ sourceId: 'u', displayName: 'F', detail: 'e@x' },
+		],
+		[
+			{ emailAddresses: ['e@x'], fullName: 'F' },
+			{ sourceId: 'e@x', displayName: 'F', detail: 'e@x' },
+		],
+		[
+			{ fullName: 'F', topAction: { title: 'Mail F' } },
+			{ sourceId: 'F', displayName: 'F', detail: 'Mail F' },
+		],
+		[
+			{ id: 'i', emailAddresses: [] },
+			{ sourceId: 'i', displayName: 'i', detail: '' },
+		],
 		[{}, { sourceId: '', displayName: '', detail: '' }],
 	])('shapes %j', (contact, expected) => {
-		expect(contactResult(contact)).toEqual({ type: 'contact', objectId: null, ...expected })
+		expect(contactResult(contact)).toEqual({
+			type: 'contact',
+			objectId: null,
+			...expected,
+		})
 	})
 })
 
@@ -107,14 +150,26 @@ describe('initiatorChoice branches', () => {
 	})
 
 	it('asks nothing for a contact whose detail is not an address', async () => {
-		const payload = await initiatorChoice('contact', { id: 'c', fullName: 'C', topAction: { title: 'Call' } })
+		const payload = await initiatorChoice('contact', {
+			id: 'c',
+			fullName: 'C',
+			topAction: { title: 'Call' },
+		})
 		expect(resolveParty).not.toHaveBeenCalled()
-		expect(payload).toEqual({ requester: '', initiatorType: 'contact', initiatorSourceId: 'c', initiatorDisplayName: 'C' })
+		expect(payload).toEqual({
+			requester: '',
+			initiatorType: 'contact',
+			initiatorSourceId: 'c',
+			initiatorDisplayName: 'C',
+		})
 	})
 
 	it('asks for a company without a register id whose detail holds an @', async () => {
 		resolveParty.mockResolvedValueOnce({ id: 'p-9' })
-		const payload = await initiatorChoice('company', { tradeName: 'X', legalForm: 'a@b' })
+		const payload = await initiatorChoice('company', {
+			tradeName: 'X',
+			legalForm: 'a@b',
+		})
 		expect(resolveParty).toHaveBeenCalledWith('a@b')
 		expect(payload.requester).toBe('p-9')
 	})

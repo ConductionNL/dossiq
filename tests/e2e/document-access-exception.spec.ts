@@ -124,8 +124,12 @@ async function setMembership(
 	// A DELETE carries its group in the query: not every stack parses a body on it.
 	const res = member
 		? await admin.post(url, { headers, form: { groupid: gid } })
-		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, { headers })
-	const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, {
+				headers,
+			})
+	const status = Number(
+		(await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1,
+	)
 	expect(
 		[100, 200],
 		`${member ? 'adding' : 'removing'} ${uid} ${member ? 'to' : 'from'} ${gid} answered OCS ${status}`,
@@ -164,7 +168,9 @@ test.describe('A document with an access exception is seen only by whom it names
 		}
 
 		documentId = objectId(
-			await seedDocument(api, token, { title: `${RUN_PREFIX} Offerte verlichting` }),
+			await seedDocument(api, token, {
+				title: `${RUN_PREFIX} Offerte verlichting`,
+			}),
 		)
 		expect(documentId, 'the seeded document has an id').not.toBe('')
 	})
@@ -213,7 +219,10 @@ test.describe('A document with an access exception is seen only by whom it names
 
 		const record = await showObject(api, 'informatieobject', documentId)
 		expect(record.accessException ?? null, 'no exception was stored').toBeNull()
-		expect(record.accessExceptionHistory ?? [], 'and no history either').toHaveLength(0)
+		expect(
+			record.accessExceptionHistory ?? [],
+			'and no history either',
+		).toHaveLength(0)
 	})
 
 	/**
@@ -223,7 +232,11 @@ test.describe('A document with an access exception is seen only by whom it names
 		const adminUid = process.env.ADMIN_USER ?? 'admin'
 		const res = await api.put(exceptionUrl(documentId), {
 			headers: { requesttoken: token },
-			data: { users: [adminUid], groups: [team.id], reason: 'Bedrijfsgevoelige prijzen' },
+			data: {
+				users: [adminUid],
+				groups: [team.id],
+				reason: 'Bedrijfsgevoelige prijzen',
+			},
 		})
 		expect(res.status(), await res.text()).toBe(200)
 
@@ -258,7 +271,9 @@ test.describe('A document with an access exception is seen only by whom it names
 			[403, 404],
 			`a direct read answered ${direct.status()} ${await direct.text()}`,
 		).toContain(direct.status())
-		expect(await listedIds(colleague), 'nor is it in the list').not.toContain(documentId)
+		expect(await listedIds(colleague), 'nor is it in the list').not.toContain(
+			documentId,
+		)
 	})
 
 	/**
@@ -270,18 +285,32 @@ test.describe('A document with an access exception is seen only by whom it names
 	}) => {
 		const colleague = await unprivilegedContext(playwright, String(baseURL))
 		const res = await colleague.patch(rawRecordUrl(documentId), {
-			data: { accessException: null, restricted: false, accessUsers: [], accessGroups: [] },
+			data: {
+				accessException: null,
+				restricted: false,
+				accessUsers: [],
+				accessGroups: [],
+			},
 		})
-		expect(res.ok(), `a raw write answered ${res.status()} ${await res.text()}`).toBeFalsy()
+		expect(
+			res.ok(),
+			`a raw write answered ${res.status()} ${await res.text()}`,
+		).toBeFalsy()
 
 		const record = await showObject(api, 'informatieobject', documentId)
-		expect(record.accessException?.groups, 'the exception is still there').toEqual([team.id])
+		expect(
+			record.accessException?.groups,
+			'the exception is still there',
+		).toEqual([team.id])
 	})
 
 	/**
 	 * @spec openspec/specs/document-access-exception/spec.md#listed-people-the-handler-and-an-administrator
 	 */
-	test('a member of a listed group reads the record', async ({ playwright, baseURL }) => {
+	test('a member of a listed group reads the record', async ({
+		playwright,
+		baseURL,
+	}) => {
 		await setMembership(admin, COLLEAGUE, team.id, true)
 		addedMemberships.push(team.id)
 
@@ -305,7 +334,10 @@ test.describe('A document with an access exception is seen only by whom it names
 		const set = await colleague.put(exceptionUrl(documentId), {
 			data: { users: [COLLEAGUE], groups: [], reason: 'Ik wil het zien' },
 		})
-		expect(set.ok(), `set answered ${set.status()} ${await set.text()}`).toBeFalsy()
+		expect(
+			set.ok(),
+			`set answered ${set.status()} ${await set.text()}`,
+		).toBeFalsy()
 		const removed = await colleague.delete(exceptionUrl(documentId))
 		expect(removed.ok(), `remove answered ${removed.status()}`).toBeFalsy()
 

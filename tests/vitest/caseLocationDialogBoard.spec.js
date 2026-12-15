@@ -14,11 +14,22 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import CaseLocationDialog from '../../src/dialogs/CaseLocationDialog.vue'
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: { results: [] } })), post: vi.fn() } }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/axios', () => ({
+	default: {
+		get: vi.fn(() => Promise.resolve({ data: { results: [] } })),
+		post: vi.fn(),
+	},
+}))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 function mountDialog() {
 	return mount(CaseLocationDialog, {
@@ -26,8 +37,21 @@ function mountDialog() {
 		global: {
 			stubs: {
 				CnDialog: { template: '<div><slot /><slot name="actions" /></div>' },
-				CnMapWidget: { name: 'CnMapWidget', props: ['fitControl', 'locateControl', 'fullscreenControl', 'zoomControl'], template: '<div class="map" />' },
-				CnAddressSearch: { name: 'CnAddressSearch', props: ['inputLabel', 'labelOutside'], template: '<div class="search" />' },
+				CnMapWidget: {
+					name: 'CnMapWidget',
+					props: [
+						'fitControl',
+						'locateControl',
+						'fullscreenControl',
+						'zoomControl',
+					],
+					template: '<div class="map" />',
+				},
+				CnAddressSearch: {
+					name: 'CnAddressSearch',
+					props: ['inputLabel', 'labelOutside'],
+					template: '<div class="search" />',
+				},
 				NcButton: { template: '<button><slot /></button>' },
 				NcCheckboxRadioSwitch: { template: '<label><slot /></label>' },
 				NcNoteCard: { template: '<div><slot /></div>' },
@@ -59,9 +83,22 @@ describe('the Locaties card as DqCaseMore draws it', () => {
 	// DqCase and DqCaseMore draw the card's map 120px high with zoom (+, -) and
 	// fit-all buttons, and no locate or fullscreen button.
 	it('is a short map with zoom and fit, without locate or fullscreen', () => {
-		const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+		const layout = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+				'utf8',
+			),
+		)
 		const page = layout.pages.find((entry) => entry.id === 'CaseDetail')
-		const card = page.configAppend.widgets.find((widget) => widget.id === 'case-locations-card')
-		expect(card.content).toMatchObject({ height: '120px', zoomControl: true, fitControl: true, locateControl: false, fullscreenControl: false })
+		const card = page.configAppend.widgets.find(
+			(widget) => widget.id === 'case-locations-card',
+		)
+		expect(card.content).toMatchObject({
+			height: '120px',
+			zoomControl: true,
+			fitControl: true,
+			locateControl: false,
+			fullscreenControl: false,
+		})
 	})
 })

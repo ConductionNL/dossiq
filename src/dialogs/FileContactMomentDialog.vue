@@ -146,10 +146,7 @@ export default {
 
 		/** @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-shows-every-contact-moment-it-is-a-member-of-and-says-when-one-is-shared-req-plq-03 */
 		momentLabel() {
-			return [
-				this.item?.channel,
-				this.item?.subject || this.item?.summary,
-			]
+			return [this.item?.channel, this.item?.subject || this.item?.summary]
 				.filter(Boolean)
 				.join(': ')
 		},

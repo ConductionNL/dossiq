@@ -66,7 +66,11 @@ import {
 	trackCreatedObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, openCaseTypeTab, tickCheckbox } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	openCaseTypeTab,
+	tickCheckbox,
+} from './helpers/nav.ts'
 
 /** Where `StatusesTab` is mounted. See the header. */
 
@@ -481,7 +485,9 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			/--nl-color-orange\b/,
 			{ timeout: 30_000 },
 		)
-		await expect(row.getByRole('cell').nth(1)).toHaveText(/^\s*(Orange|Oranje)\s*$/)
+		await expect(row.getByRole('cell').nth(1)).toHaveText(
+			/^\s*(Orange|Oranje)\s*$/,
+		)
 		// The list draws no role column; the role is read back from the store
 		// below and, which is the point, by a flow.
 
@@ -645,12 +651,12 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		const strip = page.locator('.cn-tabs-widget')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
 		// The case page's Tasks tab; its name carries the open count.
-		await strip.getByRole('tab', { name: /^(Tasks|Taken)\b/ }).first().click()
+		await strip
+			.getByRole('tab', { name: /^(Tasks|Taken)\b/ })
+			.first()
+			.click()
 		const panel = strip.locator('[role="tabpanel"]:not([hidden])')
-		await expect(panel).toContainText(
-			CHECK_IDENTITY,
-			{ timeout: 30_000 },
-		)
+		await expect(panel).toContainText(CHECK_IDENTITY, { timeout: 30_000 })
 	})
 
 	// @e2e case-types::a-child-overrides-one-deadline
@@ -734,7 +740,10 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 			],
 		})
 		const seeded = await showObject(api, 'statusType', authored.intake)
-		expect(seeded.checklist, 'the store must hold the blank row to start from').toHaveLength(2)
+		expect(
+			seeded.checklist,
+			'the store must hold the blank row to start from',
+		).toHaveLength(2)
 
 		const list = await openStatusesTab(page)
 		const editing = await startEditing(page, list, 'Ontvangen')
@@ -743,10 +752,13 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await save(editing)
 
 		// THEN only the filled item is stored.
-		await expect.poll(
-			async () => (await showObject(api, 'statusType', authored.intake)).checklist,
-			{ timeout: 30_000 },
-		).toEqual([{ title: 'Identiteit controleren', required: true }])
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'statusType', authored.intake)).checklist,
+				{ timeout: 30_000 },
+			)
+			.toEqual([{ title: 'Identiteit controleren', required: true }])
 
 		// And the row, reopened, lists the one item.
 		const reopened = await startEditing(page, list, 'Ontvangen')
@@ -754,5 +766,4 @@ test.describe('A status is authored on the page, and what was authored runs', ()
 		await expect(rows).toHaveCount(1)
 		await expect(rows).toContainText('Identiteit controleren')
 	})
-
 })

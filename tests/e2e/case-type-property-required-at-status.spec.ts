@@ -47,7 +47,9 @@ let sm: StateMachine
 async function openCase(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CASE_DATA_CARD).first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -66,14 +68,24 @@ function stages(page: Page): Locator {
  * @param description The case description ('' for none).
  */
 async function caseInProgress(title: string, description: string): Promise<string> {
-	const c = await seedCase(api, token, { title, caseType: sm.caseTypeId, description })
+	const c = await seedCase(api, token, {
+		title,
+		caseType: sm.caseTypeId,
+		description,
+	})
 	const id = objectId(c)
 	const received = await showObject(api, 'case', id)
-	const moved = await api.put(`/index.php/apps/openregister/api/objects/dossiq/case/${id}`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { ...received, status: sm.statusInProgress },
-	})
-	expect(moved.ok(), `received -> in progress: ${moved.status()} ${await moved.text()}`).toBeTruthy()
+	const moved = await api.put(
+		`/index.php/apps/openregister/api/objects/dossiq/case/${id}`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { ...received, status: sm.statusInProgress },
+		},
+	)
+	expect(
+		moved.ok(),
+		`received -> in progress: ${moved.status()} ${await moved.text()}`,
+	).toBeTruthy()
 	return id
 }
 
@@ -101,11 +113,17 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		confidentiality: 'openbaar',
 		responsibleUnit: 'Team Vergunningen',
 	})
-	const published = await api.post(`/index.php/apps/dossiq/api/case-types/${sm.caseTypeId}/publish`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { changeNote: 'CT-09d e2e' },
-	})
-	expect(published.ok(), `publish -> ${published.status()} ${await published.text()}`).toBeTruthy()
+	const published = await api.post(
+		`/index.php/apps/dossiq/api/case-types/${sm.caseTypeId}/publish`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { changeNote: 'CT-09d e2e' },
+		},
+	)
+	expect(
+		published.ok(),
+		`publish -> ${published.status()} ${await published.text()}`,
+	).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -118,7 +136,9 @@ test.describe('REQ-CT-09: a property required at a status blocks the status chan
 	test.setTimeout(180_000)
 
 	// @e2e case-types::ct-09d-property-required-at-status-blocks-status-change
-	test('the stage that requires an unfilled property is refused and names it; clicking it leaves the case where it is', async ({ page }) => {
+	test('the stage that requires an unfilled property is refused and names it; clicking it leaves the case where it is', async ({
+		page,
+	}) => {
 		const id = await caseInProgress(`${RUN_PREFIX} Zonder omschrijving`, '')
 
 		await openCase(page, id)
@@ -127,7 +147,9 @@ test.describe('REQ-CT-09: a property required at a status blocks the status chan
 		await expect(s.nth(1)).toHaveAttribute('aria-current', 'step')
 
 		const last = s.nth(2)
-		await expect(last).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+		await expect(last).toHaveAttribute('aria-disabled', 'true', {
+			timeout: 20_000,
+		})
 		await expect(last).toHaveClass(/stage--blocked/)
 		await expect(last).toContainText('description')
 
@@ -140,8 +162,13 @@ test.describe('REQ-CT-09: a property required at a status blocks the status chan
 	})
 
 	// @e2e case-types::ct-09d-property-required-at-status-blocks-status-change
-	test('with the property filled in, the same stage is offered', async ({ page }) => {
-		const id = await caseInProgress(`${RUN_PREFIX} Met omschrijving`, 'Wat deze zaak inhoudt.')
+	test('with the property filled in, the same stage is offered', async ({
+		page,
+	}) => {
+		const id = await caseInProgress(
+			`${RUN_PREFIX} Met omschrijving`,
+			'Wat deze zaak inhoudt.',
+		)
 
 		await openCase(page, id)
 		const last = stages(page).nth(2)

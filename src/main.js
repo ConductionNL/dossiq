@@ -43,15 +43,28 @@ import { installCaseLiveUpdates } from './services/caseLiveUpdates.js'
 import { installFilesSurfaces } from './services/filesSurfaces.js'
 import formatters from './services/formatters.js'
 import mapFormatters from './services/mapFormatters.js'
-import { installMyTeamNameSource, installMyTeamSource } from './services/myTeamSource.js'
-import { applyOverrides, editBase, loadPersistedOverrides, persistOverrides } from './services/persistedOverrides.js'
+import {
+	installMyTeamNameSource,
+	installMyTeamSource,
+} from './services/myTeamSource.js'
+import {
+	applyOverrides,
+	editBase,
+	loadPersistedOverrides,
+	persistOverrides,
+} from './services/persistedOverrides.js'
 import { installRelatedLabelPrime } from './services/relatedLabelPrime.js'
 import { useObjectStore } from './store/modules/object.js'
 import { storesReady } from './store/store.js'
 import { withConfigLabels } from './utils/configLabels.js'
 import { withConfiguredLenses } from './utils/configLenses.js'
 import { DOSSIQ_FIELD_INSPECTION_CONFIG } from './utils/fieldInspectionConfig.js'
-import { followManifestPages, manifestRouteOptions, permissionGuard, routesFromManifest } from './utils/manifestRoutes.js'
+import {
+	followManifestPages,
+	manifestRouteOptions,
+	permissionGuard,
+	routesFromManifest,
+} from './utils/manifestRoutes.js'
 import { installPageTitles } from './utils/pageTitle.js'
 import { currentPermissions } from './utils/permissions.js'
 import { routerBase } from './utils/routerBase.js'
@@ -263,7 +276,13 @@ const appConfig = loadState('dossiq', 'config', {})
 const builtManifest = markRaw(
 	translateFieldOverrideLabels(
 		translateBannerCopy(
-			translateLensLabels(withConfigLabels(withConfiguredLenses(profiledManifest, appConfig), appConfig), (label) => t('dossiq', label)),
+			translateLensLabels(
+				withConfigLabels(
+					withConfiguredLenses(profiledManifest, appConfig),
+					appConfig,
+				),
+				(label) => t('dossiq', label),
+			),
 			(label) => t('dossiq', label),
 		),
 		(label) => t('dossiq', label),
@@ -302,7 +321,9 @@ const pristineManifest = editBase(builtManifest)
 const savedEditsLanded = loadPersistedOverrides().then((delta) => {
 	savedEdits.value = delta
 })
-const editedManifest = computed(() => applyOverrides(resolvedManifest.value, savedEdits.value))
+const editedManifest = computed(() =>
+	applyOverrides(resolvedManifest.value, savedEdits.value),
+)
 
 /**
  * CnAppRoot's persistManifestDelta: store an edit, then show the stored state.
@@ -311,7 +332,11 @@ const editedManifest = computed(() => applyOverrides(resolvedManifest.value, sav
  * @return {Promise<void>}
  */
 async function persistManifestDelta(edit) {
-	savedEdits.value = await persistOverrides(pristineManifest ?? builtManifest, savedEdits.value, edit)
+	savedEdits.value = await persistOverrides(
+		pristineManifest ?? builtManifest,
+		savedEdits.value,
+		edit,
+	)
 }
 
 // Shallow-clone CnPageRenderer because the lib's barrel exports are
@@ -353,7 +378,10 @@ const addPageRoutes = followManifestPages(
 	// Only the two hooks it feature-detects: passing the whole namespace makes
 	// webpack keep every library export (the manifest validator, every
 	// component) in the chunk every page loads.
-	{ syncManifestRoutes: ncVue.syncManifestRoutes, holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation },
+	{
+		syncManifestRoutes: ncVue.syncManifestRoutes,
+		holdUnmatchedNavigation: ncVue.holdUnmatchedNavigation,
+	},
 )
 if (addPageRoutes) {
 	watch(() => editedManifest.value?.pages, addPageRoutes)
@@ -409,7 +437,12 @@ tryLoadTranslations()
 // The detail page type hears the layout buildiq serves for the record where a
 // page declares `servedLayout`, and passes every other detail page through
 // unchanged (competitor-parity-2026-09 15.2).
-const pageTypesProp = { ...defaultPageTypes, index: CnIndexPage, dashboard: CnDashboardPage, detail: servedLayoutDetailPage(defaultPageTypes.detail) }
+const pageTypesProp = {
+	...defaultPageTypes,
+	index: CnIndexPage,
+	dashboard: CnDashboardPage,
+	detail: servedLayoutDetailPage(defaultPageTypes.detail),
+}
 const registryProp = { ...registry }
 const mapFormattersProp = { ...mapFormatters }
 const formattersProp = { ...formatters }

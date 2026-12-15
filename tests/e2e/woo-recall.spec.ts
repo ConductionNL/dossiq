@@ -135,8 +135,17 @@ async function drawSample(page: Page, caseId: string, size: number): Promise<voi
 	const dialog = page.getByTestId('recall-sample-dialog')
 	await expect(dialog).toBeVisible(PAGE_LOAD)
 	// NcTextField puts the test id on its input, or on its wrapper in an older build.
-	await dialog.locator('input[data-testid="recall-sample-size"], [data-testid="recall-sample-size"] input').first().fill(String(size))
-	const drawn = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/recall/samples`))
+	await dialog
+		.locator(
+			'input[data-testid="recall-sample-size"], [data-testid="recall-sample-size"] input',
+		)
+		.first()
+		.fill(String(size))
+	const drawn = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'POST'
+			&& res.url().endsWith(`/cases/${caseId}/review/recall/samples`),
+	)
 	await dialog.getByTestId('recall-sample-draw').click()
 	expect((await drawn).status()).toBe(201)
 	await expect(dialog).toBeHidden(PAGE_LOAD)
@@ -149,12 +158,23 @@ async function drawSample(page: Page, caseId: string, size: number): Promise<voi
  * @param inScope How many to judge relevant after all.
  * @param halfway Called once after `SAMPLE / 2` judgements, for the in-progress check.
  */
-async function judgeOpenSample(page: Page, inScope: number, halfway: () => Promise<void>): Promise<void> {
+async function judgeOpenSample(
+	page: Page,
+	inScope: number,
+	halfway: () => Promise<void>,
+): Promise<void> {
 	const rows = page.getByTestId('document-review-sample-document')
 	await expect(rows).toHaveCount(SAMPLE, PAGE_LOAD)
 	for (let judged = 0; judged < SAMPLE; judged++) {
-		const answer = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/judgements'))
-		const button = judged < inScope ? 'document-review-judge-in' : 'document-review-judge-out'
+		const answer = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().includes('/judgements'),
+		)
+		const button =
+			judged < inScope
+				? 'document-review-judge-in'
+				: 'document-review-judge-out'
 		await rows.first().getByTestId(button).click()
 		expect((await answer).ok()).toBeTruthy()
 		await expect(rows).toHaveCount(SAMPLE - judged - 1, PAGE_LOAD)
@@ -172,7 +192,9 @@ async function judgeOpenSample(page: Page, inScope: number, halfway: () => Promi
  * @return The entries.
  */
 async function metEntries(api: APIRequestContext, caseId: string): Promise<any[]> {
-	const res = await api.get(`${OBJECTS}/case/${caseId}/audit-trails?_limit=500`, { headers: readHeaders() })
+	const res = await api.get(`${OBJECTS}/case/${caseId}/audit-trails?_limit=500`, {
+		headers: readHeaders(),
+	})
 	expect(res.ok(), `audit trail -> ${res.status()}`).toBeTruthy()
 	const body = await res.json()
 	const entries = (Array.isArray(body) ? body : (body?.results ?? [])) as any[]
@@ -203,11 +225,20 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 
 		// Every document unmarked: a stopping rule is declared before the first marking.
 		for (let n = 1; n <= FOUND + NULL_SET; n++) {
-			const document = await seedDocument(api, token, { title: `${RUN_PREFIX} Recall ${n}` })
+			const document = await seedDocument(api, token, {
+				title: `${RUN_PREFIX} Recall ${n}`,
+			})
 			const ref = objectId(document)
 			documents.push(ref)
-			await createObject(api, token, 'zaakinformatieobject', { case: caseId, informatieobject: ref })
-			await createObject(api, token, 'documentReview', { case: caseId, documentRef: ref, relevance: 'unmarked' })
+			await createObject(api, token, 'zaakinformatieobject', {
+				case: caseId,
+				informatieobject: ref,
+			})
+			await createObject(api, token, 'documentReview', {
+				case: caseId,
+				documentRef: ref,
+				relevance: 'unmarked',
+			})
 		}
 	})
 
@@ -218,8 +249,13 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		// The server-made rows of the case, by id. A stopping rule refuses its delete once
 		// review started (StoppingRuleGuard); the case's cascade takes it with the case.
 		for (const schema of ['recallSample', 'reviewBatch', 'stoppingRule']) {
-			const res = await api.get(`${OBJECTS}/${schema}?case=${caseId}&_limit=200`, { headers: readHeaders() })
-			const rows = res.ok() ? (((await res.json())?.results ?? []) as any[]) : []
+			const res = await api.get(
+				`${OBJECTS}/${schema}?case=${caseId}&_limit=200`,
+				{ headers: readHeaders() },
+			)
+			const rows = res.ok()
+				? (((await res.json())?.results ?? []) as any[])
+				: []
 			for (const row of rows) {
 				await tryDeleteObject(api, token, schema, objectId(row))
 			}
@@ -229,19 +265,29 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 	})
 
 	// @e2e document-review::declared-in-advance
-	test('the handler declares a stopping rule on the page before any document is marked (REQ-WRS-001)', async ({ page }) => {
+	test('the handler declares a stopping rule on the page before any document is marked (REQ-WRS-001)', async ({
+		page,
+	}) => {
 		await openReview(page, caseId)
 		await expect(page.getByTestId('document-review-no-rule')).toBeVisible()
 
 		const form = page.getByTestId('document-review-rule-form')
 		await form.locator('#document-review-target').fill('75')
 		await form.locator('#document-review-confidence').selectOption('0.95')
-		const declared = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/review/stopping-rule`))
+		const declared = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/review/stopping-rule`),
+		)
 		await form.getByRole('button', { name: 'Declare the stopping rule' }).click()
 		expect((await declared).status()).toBe(201)
 
-		await expect(page.getByTestId('document-review-rule')).toContainText('Target: 75% found with 95% confidence.')
-		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
+		await expect(page.getByTestId('document-review-rule')).toContainText(
+			'Target: 75% found with 95% confidence.',
+		)
+		const recall = await (
+			await api.get(review(caseId, '/recall'), { headers: readHeaders() })
+		).json()
 		expect(recall.rule.targetRecall).toBe(0.75)
 		expect(recall.rule.confidence).toBe(0.95)
 		expect(recall.rule.declaredBy).toBe(ADMIN)
@@ -250,15 +296,25 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 	})
 
 	// @e2e document-review::not-changeable-once-review-started
-	test('once a document is marked the rule is locked, on the page and at the route (REQ-WRS-001)', async ({ page }) => {
-		const marked = await api.post(review(caseId, `/documents/${documents[0]}/relevance`), {
-			headers: writeHeaders(token),
-			data: { relevance: 'in-scope' },
-		})
-		expect(marked.ok(), `mark -> ${marked.status()} ${await marked.text()}`).toBeTruthy()
+	test('once a document is marked the rule is locked, on the page and at the route (REQ-WRS-001)', async ({
+		page,
+	}) => {
+		const marked = await api.post(
+			review(caseId, `/documents/${documents[0]}/relevance`),
+			{
+				headers: writeHeaders(token),
+				data: { relevance: 'in-scope' },
+			},
+		)
+		expect(
+			marked.ok(),
+			`mark -> ${marked.status()} ${await marked.text()}`,
+		).toBeTruthy()
 
 		await openReview(page, caseId)
-		await expect(page.getByTestId('document-review-rule')).toContainText('Nobody can change it after that.')
+		await expect(page.getByTestId('document-review-rule')).toContainText(
+			'Nobody can change it after that.',
+		)
 		await expect(page.getByTestId('document-review-rule-form')).toHaveCount(0)
 		await expect(page.getByTestId('document-review-no-rule')).toHaveCount(0)
 
@@ -269,44 +325,65 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 		expect(lowered.status()).toBe(409)
 		expect((await lowered.json()).error).toBe('review-stopping-rule-locked')
 
-		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
+		const recall = await (
+			await api.get(review(caseId, '/recall'), { headers: readHeaders() })
+		).json()
 		expect(recall.reviewStarted).toBe(true)
 		expect(recall.rule.targetRecall).toBe(0.75)
 	})
 
 	// @e2e document-review::no-estimate-before-the-sample-is-judged
 	// @e2e document-review::met
-	test('a sample of 20 with nothing relevant gives the estimate and meets the rule (REQ-WRS-002, REQ-WRS-003)', async ({ page }) => {
+	test('a sample of 20 with nothing relevant gives the estimate and meets the rule (REQ-WRS-002, REQ-WRS-003)', async ({
+		page,
+	}) => {
 		test.setTimeout(10 * 60_000)
 		// The rest of the review: found 20 in scope (the first is already marked), a null set of 40.
 		for (const [n, ref] of documents.entries()) {
 			if (n === 0) {
 				continue
 			}
-			const marked = await api.post(review(caseId, `/documents/${ref}/relevance`), {
-				headers: writeHeaders(token),
-				data: { relevance: n < FOUND ? 'in-scope' : 'out-of-scope' },
-			})
+			const marked = await api.post(
+				review(caseId, `/documents/${ref}/relevance`),
+				{
+					headers: writeHeaders(token),
+					data: { relevance: n < FOUND ? 'in-scope' : 'out-of-scope' },
+				},
+			)
 			expect(marked.ok(), `mark ${n} -> ${marked.status()}`).toBeTruthy()
 		}
 
 		await openReview(page, caseId)
 		await drawSample(page, caseId, SAMPLE)
-		const open = page.getByTestId('document-review-sample').filter({ has: page.getByTestId('document-review-sample-document') })
-		await expect(open.getByTestId('document-review-sample-state')).toHaveText(`0 of ${SAMPLE} judged`)
+		const open = page
+			.getByTestId('document-review-sample')
+			.filter({ has: page.getByTestId('document-review-sample-document') })
+		await expect(open.getByTestId('document-review-sample-state')).toHaveText(
+			`0 of ${SAMPLE} judged`,
+		)
 
 		await judgeOpenSample(page, 0, async () => {
 			// Half-way: in progress, and no estimate yet.
-			await expect(open.getByTestId('document-review-sample-state')).toHaveText(`${SAMPLE / 2} of ${SAMPLE} judged`)
+			await expect(
+				open.getByTestId('document-review-sample-state'),
+			).toHaveText(`${SAMPLE / 2} of ${SAMPLE} judged`)
 			await expect(open).not.toContainText('An estimated')
 		})
 
-		const met = page.getByTestId('document-review-sample').filter({ hasText: 'Stopping rule met' })
+		const met = page
+			.getByTestId('document-review-sample')
+			.filter({ hasText: 'Stopping rule met' })
 		await expect(met).toHaveCount(1, PAGE_LOAD)
-		await expect(met).toContainText('An estimated 100% found. Lower bound 78,2% at 95% confidence.')
-		await expect(met).toContainText(`${SAMPLE} of ${NULL_SET} not relevant or unmarked documents · 0 relevant after all · ${FOUND} found`)
+		await expect(met).toContainText(
+			'An estimated 100% found. Lower bound 78,2% at 95% confidence.',
+		)
+		await expect(met).toContainText(
+			`${SAMPLE} of ${NULL_SET} not relevant or unmarked documents · 0 relevant after all · ${FOUND} found`,
+		)
 
-		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
+		const recall = await (
+			await api.get(review(caseId, '/recall'), { headers: readHeaders() })
+		).json()
 		const sample = (recall.samples as any[]).find((row) => row.stoppingRuleMetAt)
 		expect(sample, JSON.stringify(recall.samples)).toBeTruthy()
 		expect(sample.k).toBe(0)
@@ -321,24 +398,35 @@ test.describe('The stopping rule and the recall estimate, on the Woo case page',
 	})
 
 	// @e2e document-review::not-met
-	test('a sample of 20 with two relevant is below the target and records nothing (REQ-WRS-002, REQ-WRS-003)', async ({ page }) => {
+	test('a sample of 20 with two relevant is below the target and records nothing (REQ-WRS-002, REQ-WRS-003)', async ({
+		page,
+	}) => {
 		test.setTimeout(10 * 60_000)
 		await openReview(page, caseId)
 		await drawSample(page, caseId, SAMPLE)
 		await judgeOpenSample(page, 2, async () => undefined)
 
-		const below = page.getByTestId('document-review-sample').filter({ hasText: 'Below the target' })
+		const below = page
+			.getByTestId('document-review-sample')
+			.filter({ hasText: 'Below the target' })
 		await expect(below).toHaveCount(1, PAGE_LOAD)
-		await expect(below).toContainText('An estimated 83,3% found. Lower bound 63,9% at 95% confidence, against a target of 75%.')
+		await expect(below).toContainText(
+			'An estimated 83,3% found. Lower bound 63,9% at 95% confidence, against a target of 75%.',
+		)
 		await expect(below).toContainText('· 2 relevant after all ·')
 
-		const recall = await (await api.get(review(caseId, '/recall'), { headers: readHeaders() })).json()
+		const recall = await (
+			await api.get(review(caseId, '/recall'), { headers: readHeaders() })
+		).json()
 		const sample = (recall.samples as any[]).find((row) => row.k === 2)
 		expect(sample, JSON.stringify(recall.samples)).toBeTruthy()
 		expect(sample.recallEstimate).toBe(0.8333)
 		expect(sample.recallLowerBound).toBe(0.6389)
 		expect(sample.stoppingRuleMetAt).toBeFalsy()
 
-		expect(await metEntries(api, caseId), 'a sample below the target writes no met entry').toHaveLength(1)
+		expect(
+			await metEntries(api, caseId),
+			'a sample below the target writes no met entry',
+		).toHaveLength(1)
 	})
 })

@@ -14,16 +14,21 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 const pages = expandedManifest().pages
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s Zaken card', (pageId) => {
-	it('colours a case by its status type\'s colour', () => {
-		const pill = pages.find((page) => page.id === pageId).config.widgets.find((widget) => widget.id === 'contact-open-cases').content.pill
+	it("colours a case by its status type's colour", () => {
+		const pill = pages
+			.find((page) => page.id === pageId)
+			.config.widgets.find((widget) => widget.id === 'contact-open-cases')
+			.content.pill
 		expect(pill.colorField).toBe('status.colour')
 		expect(pill.variantWhen).toBeUndefined()
 	})
 })
 
 describe('OrganisationDetail open case side card', () => {
-	it('colours the open case by its status type\'s colour', () => {
-		const side = pages.find((page) => page.id === 'OrganisationDetail').config.sideColumn.find((widget) => widget.id === 'side-open-case')
+	it("colours the open case by its status type's colour", () => {
+		const side = pages
+			.find((page) => page.id === 'OrganisationDetail')
+			.config.sideColumn.find((widget) => widget.id === 'side-open-case')
 		expect(side.content.pill.colorField).toBe('status.colour')
 	})
 })

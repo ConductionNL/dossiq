@@ -22,7 +22,11 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, seedStateMachine } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	seedStateMachine,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -38,7 +42,8 @@ const READS: Record<string, RegExp> = {
 	vocabulary: /\/apps\/openregister\/api\/(v1\/)?rules\/vocabulary(\?|$)/,
 	schema: /\/apps\/openregister\/api\/(v1\/)?schemas\/[^/?]+(\?|$)/,
 	inventory: /\/apps\/openregister\/api\/(v1\/)?schemas\/[^/?]+\/rules(\?|$)/,
-	caseType: /\/apps\/openregister\/api\/(v1\/)?objects\/[^/?]+\/[^/?]+\/[0-9a-f-]{36}(\?|$)/,
+	caseType:
+		/\/apps\/openregister\/api\/(v1\/)?objects\/[^/?]+\/[^/?]+\/[0-9a-f-]{36}(\?|$)/,
 	blueprint: /\/apps\/dossiq\/api\/case-types\/[^/?]+\/blueprint(\?|$)/,
 }
 
@@ -64,7 +69,10 @@ test.describe('The Rules tab reads side by side', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -78,7 +86,9 @@ test.describe('The Rules tab reads side by side', () => {
 	})
 
 	// @e2e case-types::rules-tab-reads-side-by-side
-	test('every read of the Rules tab is under way before any answers, and the rows wait for the slowest', async ({ page }) => {
+	test('every read of the Rules tab is under way before any answers, and the rows wait for the slowest', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -90,11 +100,17 @@ test.describe('The Rules tab reads side by side', () => {
 		// read while nothing has answered.
 		const sent = new Set<string>()
 		let arrive: () => void = () => {}
-		const allSent = new Promise<void>((resolve) => { arrive = resolve })
+		const allSent = new Promise<void>((resolve) => {
+			arrive = resolve
+		})
 		const timer = setTimeout(() => arrive(), 15_000)
-		const gate = allSent.then(() => new Promise<void>((resolve) => setTimeout(resolve, 3_000)))
+		const gate = allSent.then(
+			() => new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
+		)
 		let released = false
-		void gate.then(() => { released = true })
+		void gate.then(() => {
+			released = true
+		})
 		await page.route(/\/apps\/(openregister|dossiq)\/api\//, async (route) => {
 			const name = readOf(route.request().url())
 			if (name === '' || released) {
@@ -114,16 +130,24 @@ test.describe('The Rules tab reads side by side', () => {
 		const panel = page.getByRole('tabpanel', { name: /^(Rules|Regels)/ })
 
 		// While the reads are held the tab shows its spinner, not its rows.
-		await expect(panel.locator('.loading-icon, .material-design-icon.loading-icon').first()).toBeVisible({ timeout: 10_000 })
+		await expect(
+			panel
+				.locator('.loading-icon, .material-design-icon.loading-icon')
+				.first(),
+		).toBeVisible({ timeout: 10_000 })
 		await expect(panel.getByTestId('rules-row')).toHaveCount(0)
 
 		await allSent
 		clearTimeout(timer)
 		expect(released, 'nothing has answered yet').toBe(false)
-		expect([...sent].sort(), 'reads under way before the first answer').toEqual(Object.keys(READS).sort())
+		expect([...sent].sort(), 'reads under way before the first answer').toEqual(
+			Object.keys(READS).sort(),
+		)
 
 		// Once the slowest has answered the rows show.
-		await expect(panel.getByTestId('rules-row').first()).toBeVisible({ timeout: 60_000 })
+		await expect(panel.getByTestId('rules-row').first()).toBeVisible({
+			timeout: 60_000,
+		})
 		await page.unrouteAll({ behavior: 'ignoreErrors' })
 	})
 })

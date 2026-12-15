@@ -14,7 +14,11 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, seedStateMachine } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	seedStateMachine,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -45,25 +49,45 @@ test.describe('Translations beside Privacy on the Overview', () => {
 	})
 
 	// @e2e case-types::vertalingen-card-beside-privacy
-	test('Translations is a card in Privacy\'s row, right of it, with Dutch and English as rows', async ({ page }) => {
+	test("Translations is a card in Privacy's row, right of it, with Dutch and English as rows", async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		const privacy = page.getByRole('heading', { name: /^Privacy$/, level: 2 })
-		const translations = page.getByRole('heading', { name: /^(Translations|Vertalingen)$/, level: 2 })
+		const translations = page.getByRole('heading', {
+			name: /^(Translations|Vertalingen)$/,
+			level: 2,
+		})
 		await expect(privacy).toBeVisible({ timeout: 30_000 })
 		await expect(translations).toBeVisible()
 
 		const p = await privacy.boundingBox()
 		const t = await translations.boundingBox()
 		expect(p && t, 'both cards are drawn').toBeTruthy()
-		expect(Math.abs(t!.y - p!.y), 'the two titles stand in one row').toBeLessThan(24)
-		expect(t!.x, 'Translations stands right of Privacy').toBeGreaterThan(p!.x + p!.width)
+		expect(
+			Math.abs(t!.y - p!.y),
+			'the two titles stand in one row',
+		).toBeLessThan(24)
+		expect(t!.x, 'Translations stands right of Privacy').toBeGreaterThan(
+			p!.x + p!.width,
+		)
 
-		const card = page.getByRole('region', { name: /^(Translations|Vertalingen)$/ })
+		const card = page.getByRole('region', {
+			name: /^(Translations|Vertalingen)$/,
+		})
 		await expect(card).toBeVisible()
-		await expect(card.getByRole('listitem').filter({ hasText: /^\s*(Dutch|Nederlands)(?![a-z])/ })).toBeVisible({ timeout: 30_000 })
-		await expect(card.getByRole('listitem').filter({ hasText: /^\s*(English|Engels)(?![a-z])/ })).toBeVisible()
+		await expect(
+			card
+				.getByRole('listitem')
+				.filter({ hasText: /^\s*(Dutch|Nederlands)(?![a-z])/ }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			card
+				.getByRole('listitem')
+				.filter({ hasText: /^\s*(English|Engels)(?![a-z])/ }),
+		).toBeVisible()
 	})
 })

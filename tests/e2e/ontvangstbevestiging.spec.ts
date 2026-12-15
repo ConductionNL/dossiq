@@ -50,7 +50,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { clickHeaderAction, dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const ACKNOWLEDGEMENT_JOB = 'OCA\\Dossiq\\BackgroundJob\\AcknowledgementDispatchJob'
@@ -313,7 +318,9 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 
 		// Board DqCase (REQ-CDV-16) labels the communication panel's tab
 		// Contact; it holds the receipt confirmation section.
-		const contactTab = page.getByRole('tab', { name: /^(Contact|Communication|Communicatie)$/i })
+		const contactTab = page.getByRole('tab', {
+			name: /^(Contact|Communication|Communicatie)$/i,
+		})
 		await expect(contactTab).toBeVisible(PAGE_LOAD)
 		await contactTab.click()
 
@@ -365,17 +372,27 @@ test.describe('Ontvangstbevestiging (Awb 4:3a)', () => {
 		await clickHeaderAction(page, 'cn-action-case-acknowledgement-met')
 		await page.getByRole('button', { name: /^(Record it|Vastleggen)$/i }).click()
 		await expect(
-			page.getByText(/Receipt confirmation recorded on this case|Ontvangstbevestiging vastgelegd/i).first(),
+			page
+				.getByText(
+					/Receipt confirmation recorded on this case|Ontvangstbevestiging vastgelegd/i,
+				)
+				.first(),
 		).toBeVisible(PAGE_LOAD)
 
 		await expect
-			.poll(async () => (await showObject(api, 'case', id)).acknowledgementDuty?.status)
+			.poll(
+				async () =>
+					(await showObject(api, 'case', id)).acknowledgementDuty?.status,
+			)
 			.toBe('met')
 		const duty = (await showObject(api, 'case', id)).acknowledgementDuty
 		expect(duty.metBy, 'the record names who said so').toBe('admin')
 		expect(duty.metAt, 'the record names when').toBeTruthy()
 		await api.dispose()
 
-		expect(errors, `dossiq errors on the case page: ${errors.join(' | ')}`).toEqual([])
+		expect(
+			errors,
+			`dossiq errors on the case page: ${errors.join(' | ')}`,
+		).toEqual([])
 	})
 })

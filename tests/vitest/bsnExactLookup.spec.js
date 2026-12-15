@@ -37,17 +37,28 @@ function personSources(file) {
 }
 
 describe('zoek op BSN', () => {
-	it.each(['src/manifest.json', 'src/menu-layout.simple.json'])('every person source in %s looks a BSN up exactly', (file) => {
-		const sources = personSources(file)
-		expect(sources.length).toBeGreaterThan(0)
-		for (const source of sources) {
-			expect(source.lookup).toEqual({ url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' })
-		}
-	})
+	it.each(['src/manifest.json', 'src/menu-layout.simple.json'])(
+		'every person source in %s looks a BSN up exactly',
+		(file) => {
+			const sources = personSources(file)
+			expect(sources.length).toBeGreaterThan(0)
+			for (const source of sources) {
+				expect(source.lookup).toEqual({
+					url: '/apps/dossiq/api/people/lookup',
+					when: '^[0-9]{9}$',
+				})
+			}
+		},
+	)
 
 	it('the initiator picker does too, and no longer prints the BSN', () => {
-		const modal = fs.readFileSync(path.join(ROOT, 'src/modals/InitiatorPickerModal.vue'), 'utf8')
-		expect(modal).toContain("lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }")
+		const modal = fs.readFileSync(
+			path.join(ROOT, 'src/modals/InitiatorPickerModal.vue'),
+			'utf8',
+		)
+		expect(modal).toContain(
+			"lookup: { url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' }",
+		)
 		expect(modal).not.toContain('BSN {citizenServiceNumber}')
 	})
 })

@@ -18,7 +18,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/menu-layout.simple.json'), 'utf8'),
+)
 
 /**
  * The column lists in the layout that hold the task list's subject column.
@@ -29,7 +31,10 @@ const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/menu-layout.simpl
  */
 function taskColumnLists(node, out = []) {
 	if (Array.isArray(node)) {
-		if (node.some((col) => col && col.key === 'subjectLabel') && node.some((col) => col && col.key === 'priorityLabel')) {
+		if (
+			node.some((col) => col && col.key === 'subjectLabel')
+			&& node.some((col) => col && col.key === 'priorityLabel')
+		) {
 			out.push(node)
 		}
 		node.forEach((child) => taskColumnLists(child, out))
@@ -40,10 +45,16 @@ function taskColumnLists(node, out = []) {
 }
 
 describe('task list board widths', () => {
-	it('gives each column the board\'s width', () => {
+	it("gives each column the board's width", () => {
 		const [columns] = taskColumnLists(layout)
 		const width = (key) => columns.find((col) => col.key === key).width
-		expect([width('subjectLabel'), width('state'), width('priorityLabel'), width('dueAt'), width('assignee')]).toEqual(['168px', '185px', '133px', '153px', '191px'])
+		expect([
+			width('subjectLabel'),
+			width('state'),
+			width('priorityLabel'),
+			width('dueAt'),
+			width('assignee'),
+		]).toEqual(['168px', '185px', '133px', '153px', '191px'])
 	})
 
 	it('leaves the task title as the one column that takes the rest', () => {

@@ -69,7 +69,9 @@ describe('the audience is declared on the widget definition', () => {
 		// `dossiq-coordinators` joined on the Procesanalyse page only, whose two
 		// reports gate on ReportingAudience::PROCESS_ANALYSIS_GROUPS
 		// (procesanalyse-access, 6 Dec 2026); it is provisioned too.
-		expect(roles).toEqual(new Set(['controllers', 'beheerders', 'admin', 'dossiq-coordinators']))
+		expect(roles).toEqual(
+			new Set(['controllers', 'beheerders', 'admin', 'dossiq-coordinators']),
+		)
 	})
 
 	it('says why, beside every declaration', () => {

@@ -32,16 +32,34 @@ function filesUnder(dir) {
 
 describe('renamed UI names', () => {
 	it('sends the earlier reports address to the document review reports page', () => {
-		expect(RETIRED_ROUTES).toContainEqual({ path: '/woo-reports', redirect: { name: 'DocumentReviewReports' } })
-		const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/86-document-review-reports.json'), 'utf8'))
+		expect(RETIRED_ROUTES).toContainEqual({
+			path: '/woo-reports',
+			redirect: { name: 'DocumentReviewReports' },
+		})
+		const fragment = JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'src/manifest.d/86-document-review-reports.json'),
+				'utf8',
+			),
+		)
 		// The page is a library dashboard, so no app component renders it.
-		expect(fragment.pages[0]).toMatchObject({ id: 'DocumentReviewReports', route: '/document-review-reports', type: 'dashboard' })
-		expect(fragment.menu[0]).toMatchObject({ id: 'DocumentReviewReportsMenu', route: 'DocumentReviewReports' })
-		expect(fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')).not.toContain('WooReportsView')
+		expect(fragment.pages[0]).toMatchObject({
+			id: 'DocumentReviewReports',
+			route: '/document-review-reports',
+			type: 'dashboard',
+		})
+		expect(fragment.menu[0]).toMatchObject({
+			id: 'DocumentReviewReportsMenu',
+			route: 'DocumentReviewReports',
+		})
+		expect(
+			fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8'),
+		).not.toContain('WooReportsView')
 	})
 
 	it('calls no procedure-named URL from the frontend', () => {
-		const old = /api\/vth\/(checklists|cases\/[^'"`]*\/inspection-result)|api\/termijn\/(reports|dashboard|definities|calendar|instances)|api\/woo\/reports/
+		const old =
+			/api\/vth\/(checklists|cases\/[^'"`]*\/inspection-result)|api\/termijn\/(reports|dashboard|definities|calendar|instances)|api\/woo\/reports/
 		const offenders = filesUnder(path.join(ROOT, 'src'))
 			.filter((file) => /\.(js|vue|json)$/.test(file))
 			.filter((file) => old.test(fs.readFileSync(file, 'utf8')))
@@ -50,10 +68,14 @@ describe('renamed UI names', () => {
 	})
 
 	it('reads the deadline reports by their generic keys', () => {
-		const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+		const manifest = JSON.parse(
+			fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+		)
 		const page = manifest.pages.find((p) => p.id === 'TermijnDashboard')
 		const json = JSON.stringify(page.config)
-		expect(json).not.toMatch(/binnenTermijnPct|gemiddeldeDoorlooptijdDagen|withinTermijnPercent|"periode"|"jaar"|\{jaar\}/)
+		expect(json).not.toMatch(
+			/binnenTermijnPct|gemiddeldeDoorlooptijdDagen|withinTermijnPercent|"periode"|"jaar"|\{jaar\}/,
+		)
 		expect(json).toContain('/apps/dossiq/api/deadlines/reports/quarterly')
 	})
 })

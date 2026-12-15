@@ -37,7 +37,10 @@ const RECORDED = [
 function customPages() {
 	const sources = [readJson('src', 'manifest.json')]
 	const dir = path.join(ROOT, 'src', 'manifest.d')
-	for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+	for (const file of fs
+		.readdirSync(dir)
+		.filter((f) => f.endsWith('.json'))
+		.sort()) {
 		sources.push(readJson('src', 'manifest.d', file))
 	}
 
@@ -46,7 +49,10 @@ function customPages() {
 		const fragmentReason = source?._meta?.['why-custom'] ?? ''
 		for (const page of source.pages ?? []) {
 			if (page.type === 'custom') {
-				pages.push({ id: page.id, reason: `${page._note ?? ''} ${fragmentReason}`.trim() })
+				pages.push({
+					id: page.id,
+					reason: `${page._note ?? ''} ${fragmentReason}`.trim(),
+				})
 			}
 		}
 	}
@@ -56,12 +62,18 @@ function customPages() {
 
 describe('custom pages', () => {
 	it('are exactly the recorded Tier-4 exceptions', () => {
-		expect(customPages().map((p) => p.id).sort()).toEqual(RECORDED)
+		expect(
+			customPages()
+				.map((p) => p.id)
+				.sort(),
+		).toEqual(RECORDED)
 	})
 
 	it('each say in the manifest why no typed page carries them', () => {
 		for (const page of customPages()) {
-			expect(page.reason.length, `${page.id} has no reason`).toBeGreaterThan(40)
+			expect(page.reason.length, `${page.id} has no reason`).toBeGreaterThan(
+				40,
+			)
 		}
 	})
 

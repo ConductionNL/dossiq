@@ -29,22 +29,35 @@ vi.mock('../../src/services/starterApi.js', () => ({
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'nl-NL',
-	translate: (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (_, k) => String(vars[k] ?? `{${k}}`)),
+	translate: (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (_, k) => String(vars[k] ?? `{${k}}`)),
 }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note"><slot /></div>',
+	},
 }))
 
 const { default: MunicipalRoleSetCard, adoptionDate } =
 	await import('../../src/views/settings/components/MunicipalRoleSetCard.vue')
 
-const NAMES = ['Behandelaar', 'Coordinator', 'Teamleider', 'Intake', 'Archief', 'Lezer']
+const NAMES = [
+	'Behandelaar',
+	'Coordinator',
+	'Teamleider',
+	'Intake',
+	'Archief',
+	'Lezer',
+]
 
 /**
  * An offer as GET /api/starter/roles answers it.
@@ -86,8 +99,12 @@ describe('the municipal role set card', () => {
 		expect(rows.map((r) => r.find('th').text())).toEqual(NAMES)
 		expect(rows[0].text()).toContain('0')
 		expect(rows[0].text()).toContain('Dormant')
-		expect(wrapper.find('[data-testid="dossiq-role-set-adopt"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="dossiq-role-set-adopt"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('says who took the set into use and when, with the grant counts', async () => {
@@ -95,13 +112,23 @@ describe('the municipal role set card', () => {
 		const wrapper = mount(MunicipalRoleSetCard)
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="dossiq-role-set-grants-Behandelaar"]').text()).toBe('12')
-		expect(wrapper.find('[data-testid="dossiq-role-set-grants-Coordinator"]').text()).toBe('2')
+		expect(
+			wrapper
+				.find('[data-testid="dossiq-role-set-grants-Behandelaar"]')
+				.text(),
+		).toBe('12')
+		expect(
+			wrapper
+				.find('[data-testid="dossiq-role-set-grants-Coordinator"]')
+				.text(),
+		).toBe('2')
 		expect(wrapper.findAll('tbody tr')[0].text()).toContain('In use')
 		const note = wrapper.find('[data-testid="dossiq-role-set-note"]').text()
 		expect(note).toContain('Anouk Bakker')
 		expect(note).toContain(adoptionDate('2026-10-03T09:00:00+00:00'))
-		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('shows an unreadable grant count as a dash, not as zero', async () => {
@@ -109,11 +136,17 @@ describe('the municipal role set card', () => {
 		const wrapper = mount(MunicipalRoleSetCard)
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="dossiq-role-set-grants-Behandelaar"]').text()).toBe('—')
+		expect(
+			wrapper
+				.find('[data-testid="dossiq-role-set-grants-Behandelaar"]')
+				.text(),
+		).toBe('—')
 	})
 
 	it('adopts in one act and reads the set again', async () => {
-		api.readRoleSet.mockResolvedValueOnce(offer()).mockResolvedValueOnce(offer({ adopted: true }))
+		api.readRoleSet
+			.mockResolvedValueOnce(offer())
+			.mockResolvedValueOnce(offer({ adopted: true }))
 		api.adoptRoleSet.mockResolvedValue({ ok: true, reason: '', adopted: 6 })
 		const wrapper = mount(MunicipalRoleSetCard)
 		await flushPromises()
@@ -122,14 +155,19 @@ describe('the municipal role set card', () => {
 		await flushPromises()
 
 		expect(api.adoptRoleSet).toHaveBeenCalledTimes(1)
-		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="dossiq-role-set-undo"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('names the role in use and its grants when the undo is refused', async () => {
 		const adopted = offer({ adopted: true, grants: [12] })
 		api.readRoleSet.mockResolvedValue(adopted)
 		api.undoRoleSet.mockRejectedValue({
-			response: { status: 409, data: { ok: false, reason: 'role_in_use', roleInUse: 'Behandelaar' } },
+			response: {
+				status: 409,
+				data: { ok: false, reason: 'role_in_use', roleInUse: 'Behandelaar' },
+			},
 		})
 		const wrapper = mount(MunicipalRoleSetCard)
 		await flushPromises()
@@ -137,7 +175,9 @@ describe('the municipal role set card', () => {
 		await wrapper.find('[data-testid="dossiq-role-set-undo"]').trigger('click')
 		await flushPromises()
 
-		const refusal = wrapper.find('[data-testid="dossiq-role-set-refusal"]').text()
+		const refusal = wrapper
+			.find('[data-testid="dossiq-role-set-refusal"]')
+			.text()
 		expect(refusal).toContain('Behandelaar')
 		expect(refusal).toContain('12 grants')
 	})
@@ -147,8 +187,12 @@ describe('the municipal role set card', () => {
 		const wrapper = mount(MunicipalRoleSetCard)
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="dossiq-role-set-load-error"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="dossiq-role-set-table"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="dossiq-role-set-load-error"]').exists(),
+		).toBe(true)
+		expect(wrapper.find('[data-testid="dossiq-role-set-table"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('writes the adoption date as the board does, and nothing for a missing one', () => {
@@ -158,9 +202,14 @@ describe('the municipal role set card', () => {
 	})
 
 	it('is the last card of the Advanced tab, as on the board', () => {
-		const root = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'), 'utf8')
+		const root = fs.readFileSync(
+			path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'),
+			'utf8',
+		)
 		const advanced = root.slice(root.indexOf('<template #tab-advanced>'))
-		const sections = [...advanced.matchAll(/id="(section-[\w-]+)"/g)].map((m) => m[1])
+		const sections = [...advanced.matchAll(/id="(section-[\w-]+)"/g)].map(
+			(m) => m[1],
+		)
 		expect(sections.at(-1)).toBe('section-role-set')
 	})
 })

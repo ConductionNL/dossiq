@@ -53,11 +53,7 @@
 						'toewijzingen-table__row--waarnemer': isWaarnemer(a),
 					}">
 					<td>
-						{{
-							a.userId
-							|| a.personLabel
-							|| '—'
-						}}
+						{{ a.userId || a.personLabel || '—' }}
 					</td>
 					<td>{{ roleLabel(a) }}</td>
 					<td>

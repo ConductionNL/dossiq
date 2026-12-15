@@ -60,7 +60,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	caseTypeId = objectId(await ensureCaseType(api, token))
 
 	// The advice card is drawn in the simple layout's Decisions tab only.
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -99,7 +101,10 @@ async function caseWithAdvice(
 			deadline,
 		},
 	})
-	expect(asked.ok(), `POST /api/cases/${caseId}/advice-requests: ${await asked.text()}`).toBeTruthy()
+	expect(
+		asked.ok(),
+		`POST /api/cases/${caseId}/advice-requests: ${await asked.text()}`,
+	).toBeTruthy()
 	return { caseId, adviceId: objectId(await asked.json()) }
 }
 
@@ -142,7 +147,10 @@ test.describe('advice on the case', () => {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
 			data: { to: 'received', adviceText: 'Akkoord' },
 		})
-		expect(answered.ok(), `POST /api/advice/${adviceId}/transition: ${await answered.text()}`).toBeTruthy()
+		expect(
+			answered.ok(),
+			`POST /api/advice/${adviceId}/transition: ${await answered.text()}`,
+		).toBeTruthy()
 
 		const row = await adviceRow(page, caseId, 'Verkeer')
 		await expect(row).toContainText(/Received|Ontvangen/)

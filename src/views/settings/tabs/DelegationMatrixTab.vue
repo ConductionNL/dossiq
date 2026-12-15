@@ -14,7 +14,11 @@
 			:inputLabel="t('dossiq', 'Sections')"
 			:clearable="false"
 			data-testid="mandaat-matrix-sections"
-			@update:modelValue="(opt) => { if (opt) active = opt.id }" />
+			@update:modelValue="
+				(opt) => {
+					if (opt) active = opt.id
+				}
+			" />
 
 		<div class="mandaat-matrix-tab__body">
 			<DelegationMatrixTable
@@ -100,7 +104,10 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		activeOption() {
-			return this.tabOptions.find((opt) => opt.id === this.active) || this.tabOptions[0]
+			return (
+				this.tabOptions.find((opt) => opt.id === this.active)
+				|| this.tabOptions[0]
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-06-13-mandaat-matrix-07-admin-ui/tasks.md */

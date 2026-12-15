@@ -27,7 +27,11 @@
 				<Gavel :size="20" class="case-publish__decision-icon" />
 				<span class="case-publish__decision-text">
 					<strong>{{ kase.title }}</strong>
-					<span class="case-publish__muted">{{ [kase.identifier, kase.resultPublicLabel].filter(Boolean).join(' · ') }}</span>
+					<span class="case-publish__muted">{{
+						[kase.identifier, kase.resultPublicLabel]
+							.filter(Boolean)
+							.join(' · ')
+					}}</span>
 				</span>
 			</div>
 
@@ -37,10 +41,18 @@
 				class="case-publish__group"
 				:class="{ 'case-publish__group--excluded': group.excluded }"
 				:data-testid="'case-publish-group-' + group.value">
-				<span class="case-publish__badge" :class="'case-publish__badge--' + group.tone">{{ t('dossiq', group.label) }}</span>
-				<span v-if="group.note" class="case-publish__muted">{{ t('dossiq', group.note) }}</span>
+				<span
+					class="case-publish__badge"
+					:class="'case-publish__badge--' + group.tone"
+					>{{ t('dossiq', group.label) }}</span
+				>
+				<span v-if="group.note" class="case-publish__muted">{{
+					t('dossiq', group.note)
+				}}</span>
 				<span class="case-publish__spacer" />
-				<strong class="case-publish__count">{{ n('dossiq', '%n document', '%n documents', group.count) }}</strong>
+				<strong class="case-publish__count">{{
+					n('dossiq', '%n document', '%n documents', group.count)
+				}}</strong>
 			</div>
 
 			<p v-if="countsError" class="case-publish__muted" role="status">
@@ -118,7 +130,9 @@ function canCount(source, caseId) {
  */
 async function readAssessedRows(source, caseId) {
 	const { data } = await axios.get(
-		generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`),
+		generateUrl(
+			`/apps/openregister/api/objects/${encodeURIComponent(source.register)}/${encodeURIComponent(source.schema)}`,
+		),
 		{ params: { [source.caseField || 'case']: caseId, _limit: 500 } },
 	)
 	return data?.results || []
@@ -260,7 +274,10 @@ export default {
 				const rows = await readAssessedRows(source, this.targetCaseId)
 				this.tally = tallyBy(rows, field)
 			} catch {
-				this.countsError = t('dossiq', 'The number of documents per assessment could not be read.')
+				this.countsError = t(
+					'dossiq',
+					'The number of documents per assessment could not be read.',
+				)
 			}
 		},
 
@@ -274,12 +291,24 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await axios.post(generateUrl(this.publishUrl.replace('{caseId}', encodeURIComponent(this.targetCaseId))), {})
+				await axios.post(
+					generateUrl(
+						this.publishUrl.replace(
+							'{caseId}',
+							encodeURIComponent(this.targetCaseId),
+						),
+					),
+					{},
+				)
 				this.published = true
 				emit(PAGE_REFRESH, {})
 			} catch (failure) {
 				const data = failure?.response?.data
-				this.error = String(data?.message || data?.error || t('dossiq', 'The decision could not be published.'))
+				this.error = String(
+					data?.message
+						|| data?.error
+						|| t('dossiq', 'The decision could not be published.'),
+				)
 			} finally {
 				this.busy = false
 			}

@@ -36,7 +36,10 @@ function control(name) {
 		],
 		emits: ['select', 'click', 'close', 'closing'],
 		render() {
-			return h('div', { class: name }, [...(this.$slots.default?.() ?? []), ...(this.$slots.actions?.() ?? [])])
+			return h('div', { class: name }, [
+				...(this.$slots.default?.() ?? []),
+				...(this.$slots.actions?.() ?? []),
+			])
 		},
 	})
 }
@@ -96,8 +99,14 @@ describe('InitiatorPickerModal', () => {
 
 		expect(picker.props('inputId')).toBe('initiator-picker-search-input')
 		expect(label.text()).toBe('Search initiator')
-		expect(picker.props('sources')[0].lookup).toEqual({ url: '/apps/dossiq/api/people/lookup', when: '^[0-9]{9}$' })
-		expect(picker.props('sources')[1].lookup).toEqual({ url: '/apps/dossiq/api/companies/lookup', when: '^[0-9]{8}$' })
+		expect(picker.props('sources')[0].lookup).toEqual({
+			url: '/apps/dossiq/api/people/lookup',
+			when: '^[0-9]{9}$',
+		})
+		expect(picker.props('sources')[1].lookup).toEqual({
+			url: '/apps/dossiq/api/companies/lookup',
+			when: '^[0-9]{8}$',
+		})
 	})
 
 	it('turns a pick into the initiator choice and confirms it', async () => {
@@ -151,10 +160,15 @@ describe('InitiatorPickerModal', () => {
 		})
 		const wrapper = mount(InitiatorPickerModal)
 
-		await wrapper.vm.onSelect({ source: 'organisation', row: { id: 'uuid-org-1' } })
+		await wrapper.vm.onSelect({
+			source: 'organisation',
+			row: { id: 'uuid-org-1' },
+		})
 		await flushPromises()
 
-		const text = wrapper.find('[data-testid="initiator-picker-selection"]').text()
+		const text = wrapper
+			.find('[data-testid="initiator-picker-selection"]')
+			.text()
 		expect(text).toContain('Stadt Freiburg')
 		expect(text).not.toContain('(')
 		expect(

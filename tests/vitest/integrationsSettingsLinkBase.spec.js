@@ -12,8 +12,15 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const connections = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../lib/Settings/connections.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
+const connections = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../lib/Settings/connections.json'),
+		'utf8',
+	),
+)
 
 describe('Integrations settings links', () => {
 	it('resolve their Nextcloud path against the web root', () => {
@@ -25,10 +32,16 @@ describe('Integrations settings links', () => {
 	})
 
 	it('are paths inside Nextcloud, which is what base nextcloud resolves', () => {
-		const urls = connections.connections.map((c) => c.settingsUrl).filter(Boolean)
+		const urls = connections.connections
+			.map((c) => c.settingsUrl)
+			.filter(Boolean)
 		expect(urls.length).toBeGreaterThan(0)
 		for (const url of urls) {
-			expect(url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/index.php')).toBe(true)
+			expect(
+				url.startsWith('/')
+					&& !url.startsWith('//')
+					&& !url.startsWith('/index.php'),
+			).toBe(true)
 		}
 	})
 })

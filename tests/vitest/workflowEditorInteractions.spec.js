@@ -29,10 +29,21 @@ function childStub(name, props, tag = 'div') {
 }
 
 vi.mock('../../src/views/settings/components/WorkflowNode.vue', () => ({
-	default: childStub('WorkflowNode', ['status', 'steps', 'position', 'selected', 'otherStatuses', 'outgoingTransitions']),
+	default: childStub('WorkflowNode', [
+		'status',
+		'steps',
+		'position',
+		'selected',
+		'otherStatuses',
+		'outgoingTransitions',
+	]),
 }))
 vi.mock('../../src/views/settings/components/WorkflowTransitionArrow.vue', () => ({
-	default: childStub('WorkflowTransitionArrow', ['transition', 'fromPos', 'toPos', 'selected'], 'g'),
+	default: childStub(
+		'WorkflowTransitionArrow',
+		['transition', 'fromPos', 'toPos', 'selected'],
+		'g',
+	),
 }))
 vi.mock('../../src/views/settings/components/WorkflowPalette.vue', () => ({
 	default: childStub('WorkflowPalette', []),
@@ -44,10 +55,15 @@ vi.mock('../../src/views/settings/components/StepConfigPanel.vue', () => ({
 	default: childStub('StepConfigPanel', ['step', 'roleTypes', 'readOnly']),
 }))
 vi.mock('../../src/views/settings/components/TransitionConfigPanel.vue', () => ({
-	default: childStub('TransitionConfigPanel', ['transition', 'roleTypes', 'documentTypes']),
+	default: childStub('TransitionConfigPanel', [
+		'transition',
+		'roleTypes',
+		'documentTypes',
+	]),
 }))
 
-const { default: WorkflowEditor } = await import('../../src/views/settings/WorkflowEditor.vue')
+const { default: WorkflowEditor } =
+	await import('../../src/views/settings/WorkflowEditor.vue')
 
 const STATUSES = [
 	{ id: 'a', name: 'Intake', isFinal: false },
@@ -97,10 +113,23 @@ function workflowStore(overrides = {}) {
  * @return {object} The store.
  */
 function objectStore(collections = {}, overrides = {}) {
-	const lists = { statusType: STATUSES, roleType: [{ id: 'r1' }], documentType: [{ id: 'd1' }], ...collections }
+	const lists = {
+		statusType: STATUSES,
+		roleType: [{ id: 'r1' }],
+		documentType: [{ id: 'd1' }],
+		...collections,
+	}
 	return {
-		fetchCollection: vi.fn((schema) => Promise.resolve(lists[schema] === undefined ? null : lists[schema].map((x) => ({ ...x })))),
-		saveObject: vi.fn((schema, data) => Promise.resolve({ id: 'new-status', ...data })),
+		fetchCollection: vi.fn((schema) =>
+			Promise.resolve(
+				lists[schema] === undefined
+					? null
+					: lists[schema].map((x) => ({ ...x })),
+			),
+		),
+		saveObject: vi.fn((schema, data) =>
+			Promise.resolve({ id: 'new-status', ...data }),
+		),
 		deleteObject: vi.fn(() => Promise.resolve(true)),
 		...overrides,
 	}
@@ -118,7 +147,11 @@ async function mountEditor(wf, os, props = {}) {
 	const w = mount(
 		{
 			...WorkflowEditor,
-			computed: { ...WorkflowEditor.computed, workflowStore: () => wf, objectStore: () => os },
+			computed: {
+				...WorkflowEditor.computed,
+				workflowStore: () => wf,
+				objectStore: () => os,
+			},
 		},
 		{ props: { caseTypeId: 'ct-1', ...props } },
 	)
@@ -133,7 +166,11 @@ async function mountEditor(wf, os, props = {}) {
  * @param {string} id The status id.
  * @return {object} The component wrapper.
  */
-const node = (w, id) => w.findAllComponents({ name: 'WorkflowNode' }).find((n) => n.props('status').id === id)
+function node(w, id) {
+	return w
+		.findAllComponents({ name: 'WorkflowNode' })
+		.find((n) => n.props('status').id === id)
+}
 
 afterEach(() => {
 	vi.unstubAllGlobals()
@@ -146,7 +183,10 @@ describe('WorkflowEditor loading', () => {
 		const w = await mountEditor(wf, os, { templateId: 'tpl-1' })
 
 		expect(os.fetchCollection.mock.calls).toEqual([
-			['statusType', { caseType: 'ct-1', _limit: 100, _order: { order: 'asc' } }],
+			[
+				'statusType',
+				{ caseType: 'ct-1', _limit: 100, _order: { order: 'asc' } },
+			],
 			['roleType', { caseType: 'ct-1', _limit: 100 }],
 			['documentType', { caseType: 'ct-1', _limit: 100 }],
 		])
@@ -157,15 +197,27 @@ describe('WorkflowEditor loading', () => {
 			c: { x: 600, y: 100 },
 		})
 		expect(w.findAllComponents({ name: 'WorkflowNode' })).toHaveLength(3)
-		expect(node(w, 'a').props('steps').map((s) => s.id)).toEqual(['s1', 's2'])
-		expect(node(w, 'a').props('otherStatuses').map((s) => s.id)).toEqual(['b', 'c'])
+		expect(
+			node(w, 'a')
+				.props('steps')
+				.map((s) => s.id),
+		).toEqual(['s1', 's2'])
+		expect(
+			node(w, 'a')
+				.props('otherStatuses')
+				.map((s) => s.id),
+		).toEqual(['b', 'c'])
 		expect(node(w, 'b').props('outgoingTransitions')).toEqual([TRANSITIONS[1]])
 		expect(node(w, 'b').props('position')).toEqual({ x: 100, y: 100 })
 	})
 
 	it('treats unanswered collections as empty and fetches no template without an id', async () => {
 		const wf = workflowStore({ parsedTransitions: [] })
-		const os = objectStore({ statusType: undefined, roleType: undefined, documentType: undefined })
+		const os = objectStore({
+			statusType: undefined,
+			roleType: undefined,
+			documentType: undefined,
+		})
 		const w = await mountEditor(wf, os)
 
 		expect(w.vm.statusNodes).toEqual([])
@@ -176,7 +228,9 @@ describe('WorkflowEditor loading', () => {
 	})
 
 	it('centres arrows on their nodes and falls back to the origin for an unknown node', async () => {
-		const wf = workflowStore({ parsedNodePositions: { a: { x: 10, y: 20 }, b: { x: 300, y: 100 } } })
+		const wf = workflowStore({
+			parsedNodePositions: { a: { x: 10, y: 20 }, b: { x: 300, y: 100 } },
+		})
 		const w = await mountEditor(wf, objectStore())
 		const arrow = w.findAllComponents({ name: 'WorkflowTransitionArrow' })[0]
 		expect(arrow.props('fromPos')).toEqual({ x: 110, y: 60 })
@@ -198,17 +252,27 @@ describe('WorkflowEditor selection', () => {
 		await flushPromises()
 		expect([w.vm.selectedNode, w.vm.selectedTransition]).toEqual([null, 't2'])
 		expect(arrows[1].props('selected')).toBe(true)
-		expect(w.findComponent({ name: 'TransitionConfigPanel' }).props('transition')).toEqual(TRANSITIONS[1])
+		expect(
+			w.findComponent({ name: 'TransitionConfigPanel' }).props('transition'),
+		).toEqual(TRANSITIONS[1])
 
 		arrows[0].vm.$emit('dblclick')
 		await flushPromises()
-		expect(w.findComponent({ name: 'TransitionConfigPanel' }).props('transition')).toEqual(TRANSITIONS[0])
+		expect(
+			w.findComponent({ name: 'TransitionConfigPanel' }).props('transition'),
+		).toEqual(TRANSITIONS[0])
 
 		node(w, 'b').vm.$emit('stepClick', { id: 's3', title: 'Other' })
 		await flushPromises()
 		expect([w.vm.selectedNode, w.vm.selectedTransition]).toEqual([null, null])
-		expect(w.findComponent({ name: 'TransitionConfigPanel' }).exists()).toBe(false)
-		expect(w.findComponent({ name: 'StepConfigPanel' }).props()).toMatchObject({ step: { id: 's3', title: 'Other' }, roleTypes: [{ id: 'r1' }], readOnly: false })
+		expect(w.findComponent({ name: 'TransitionConfigPanel' }).exists()).toBe(
+			false,
+		)
+		expect(w.findComponent({ name: 'StepConfigPanel' }).props()).toMatchObject({
+			step: { id: 's3', title: 'Other' },
+			roleTypes: [{ id: 'r1' }],
+			readOnly: false,
+		})
 	})
 
 	it('shows no transition panel for a selected transition that no longer exists', async () => {
@@ -216,7 +280,9 @@ describe('WorkflowEditor selection', () => {
 		w.vm.selectTransition('gone')
 		await flushPromises()
 		expect(w.vm.selectedTransitionData).toBeNull()
-		expect(w.findComponent({ name: 'TransitionConfigPanel' }).exists()).toBe(false)
+		expect(w.findComponent({ name: 'TransitionConfigPanel' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('closes the panels from their close events', async () => {
@@ -235,9 +301,15 @@ describe('WorkflowEditor selection', () => {
 	})
 
 	it('passes read-only to the step panel for a published template, and not without a template', async () => {
-		const published = await mountEditor(workflowStore({ currentTemplate: { id: 'tpl', isDraft: false } }), objectStore())
+		const published = await mountEditor(
+			workflowStore({ currentTemplate: { id: 'tpl', isDraft: false } }),
+			objectStore(),
+		)
 		expect(published.vm.isPublished).toBe(true)
-		const none = await mountEditor(workflowStore({ currentTemplate: null }), objectStore())
+		const none = await mountEditor(
+			workflowStore({ currentTemplate: null }),
+			objectStore(),
+		)
 		expect(none.vm.isPublished).toBe(false)
 	})
 
@@ -245,7 +317,9 @@ describe('WorkflowEditor selection', () => {
 		const w = await mountEditor(workflowStore(), objectStore())
 		w.vm.showValidationError('Broken')
 		await flushPromises()
-		expect(w.findComponent({ name: 'WorkflowValidationBanner' }).props('errors')).toEqual([{ type: 'error', message: 'Broken' }])
+		expect(
+			w.findComponent({ name: 'WorkflowValidationBanner' }).props('errors'),
+		).toEqual([{ type: 'error', message: 'Broken' }])
 		w.findComponent({ name: 'WorkflowValidationBanner' }).vm.$emit('dismiss')
 		await flushPromises()
 		expect(w.vm.validationErrors).toEqual([])
@@ -277,21 +351,40 @@ describe('WorkflowEditor canvas', () => {
 		const wf = workflowStore()
 		const w = await mountEditor(wf, objectStore())
 		node(w, 'a').vm.$emit('dragStart', {})
-		await w.find('.workflow-editor__canvas').trigger('mousemove', { clientX: 30, clientY: 40 })
+		await w
+			.find('.workflow-editor__canvas')
+			.trigger('mousemove', { clientX: 30, clientY: 40 })
 		expect(wf.updateNodePosition).toHaveBeenCalledWith('a', 30, 40)
 	})
 
 	it('draws a connection from one node to another, adding the transition', async () => {
-		const wf = workflowStore({ parsedNodePositions: { a: { x: 10, y: 20 }, b: { x: 300, y: 100 }, c: { x: 600, y: 100 } } })
+		const wf = workflowStore({
+			parsedNodePositions: {
+				a: { x: 10, y: 20 },
+				b: { x: 300, y: 100 },
+				c: { x: 600, y: 100 },
+			},
+		})
 		const w = await mountEditor(wf, objectStore())
 		const canvas = w.find('.workflow-editor__canvas')
 
 		node(w, 'a').vm.$emit('connectionStart', new Event('mousedown'))
 		await flushPromises()
-		expect(w.vm.drawingConnection).toEqual({ fromStatus: 'a', startX: 110, startY: 60, currentX: 110, currentY: 60 })
+		expect(w.vm.drawingConnection).toEqual({
+			fromStatus: 'a',
+			startX: 110,
+			startY: 60,
+			currentX: 110,
+			currentY: 60,
+		})
 		await canvas.trigger('mousemove', { clientX: 250, clientY: 90 })
 		const line = w.find('svg line')
-		expect([line.attributes('x1'), line.attributes('y1'), line.attributes('x2'), line.attributes('y2')]).toEqual(['110', '60', '250', '90'])
+		expect([
+			line.attributes('x1'),
+			line.attributes('y1'),
+			line.attributes('x2'),
+			line.attributes('y2'),
+		]).toEqual(['110', '60', '250', '90'])
 
 		node(w, 'c').vm.$emit('connectionEnd')
 		await flushPromises()
@@ -329,7 +422,9 @@ describe('WorkflowEditor canvas', () => {
 		expect(w.vm.selectedNode).toBeNull()
 		await canvas.trigger('mousemove', { clientX: 130, clientY: 80 })
 		expect(w.vm.panOffset).toEqual({ x: 30, y: -20 })
-		expect(canvas.attributes('style')).toContain('translate(30px, -20px) scale(1)')
+		expect(canvas.attributes('style')).toContain(
+			'translate(30px, -20px) scale(1)',
+		)
 
 		await canvas.trigger('mouseup')
 		await canvas.trigger('mousemove', { clientX: 300, clientY: 300 })
@@ -338,12 +433,16 @@ describe('WorkflowEditor canvas', () => {
 
 	it('pans from the transition layer too, but not from a node', async () => {
 		const w = await mountEditor(workflowStore(), objectStore())
-		await w.find('svg.workflow-editor__svg').trigger('mousedown', { clientX: 1, clientY: 1 })
+		await w
+			.find('svg.workflow-editor__svg')
+			.trigger('mousedown', { clientX: 1, clientY: 1 })
 		expect(w.vm.panning).toBe(true)
 		await w.find('.workflow-editor__canvas').trigger('mouseup')
 
 		w.vm.selectNode('a')
-		await w.find('.WorkflowNode-stub').trigger('mousedown', { clientX: 1, clientY: 1 })
+		await w
+			.find('.WorkflowNode-stub')
+			.trigger('mousedown', { clientX: 1, clientY: 1 })
 		expect(w.vm.panning).toBe(false)
 		expect(w.vm.selectedNode).toBe('a')
 	})
@@ -374,15 +473,28 @@ describe('WorkflowEditor adding statuses', () => {
 		await w.trigger('drop', { clientX: 200, clientY: 100 })
 		await flushPromises()
 
-		expect(os.saveObject).toHaveBeenCalledWith('statusType', { name: 'New status', caseType: 'ct-1', order: 4, isFinal: false })
+		expect(os.saveObject).toHaveBeenCalledWith('statusType', {
+			name: 'New status',
+			caseType: 'ct-1',
+			order: 4,
+			isFinal: false,
+		})
 		expect(wf.updateNodePosition).toHaveBeenCalledWith('new-status', 100, 50)
-		expect(w.vm.statusNodes.map((s) => s.id)).toEqual(['a', 'b', 'c', 'new-status'])
+		expect(w.vm.statusNodes.map((s) => s.id)).toEqual([
+			'a',
+			'b',
+			'c',
+			'new-status',
+		])
 		expect(w.emitted('dirty')).toHaveLength(1)
 		expect(w.vm.paletteDragType).toBeNull()
 	})
 
 	it('creates nothing for a drop that did not start on the palette, or a failed save', async () => {
-		const os = objectStore({}, { saveObject: vi.fn(() => Promise.resolve(null)) })
+		const os = objectStore(
+			{},
+			{ saveObject: vi.fn(() => Promise.resolve(null)) },
+		)
 		const w = await mountEditor(workflowStore(), os)
 		await w.trigger('drop', { clientX: 1, clientY: 1 })
 		await flushPromises()
@@ -403,7 +515,10 @@ describe('WorkflowEditor adding statuses', () => {
 		w.findComponent({ name: 'WorkflowPalette' }).vm.$emit('addStatus')
 		await flushPromises()
 
-		expect(os.saveObject).toHaveBeenCalledWith('statusType', expect.objectContaining({ order: 5 }))
+		expect(os.saveObject).toHaveBeenCalledWith(
+			'statusType',
+			expect.objectContaining({ order: 5 }),
+		)
 		expect(wf.updateNodePosition).toHaveBeenCalledWith('new-status', 100, 300)
 		expect(w.vm.selectedNode).toBe('new-status')
 		expect(w.emitted('dirty')).toHaveLength(1)
@@ -411,7 +526,10 @@ describe('WorkflowEditor adding statuses', () => {
 
 	it('adds nothing from the keyboard when the save fails', async () => {
 		const wf = workflowStore()
-		const w = await mountEditor(wf, objectStore({}, { saveObject: vi.fn(() => Promise.resolve(null)) }))
+		const w = await mountEditor(
+			wf,
+			objectStore({}, { saveObject: vi.fn(() => Promise.resolve(null)) }),
+		)
 		w.findComponent({ name: 'WorkflowPalette' }).vm.$emit('addStatus')
 		await flushPromises()
 		expect(wf.updateNodePosition).not.toHaveBeenCalled()
@@ -421,7 +539,7 @@ describe('WorkflowEditor adding statuses', () => {
 })
 
 describe('WorkflowEditor keyboard connections and the panels', () => {
-	it('connects and disconnects from a node\'s keyboard menu', async () => {
+	it("connects and disconnects from a node's keyboard menu", async () => {
 		const wf = workflowStore()
 		const w = await mountEditor(wf, objectStore())
 		node(w, 'a').vm.$emit('keyboardConnect', 'c')
@@ -447,7 +565,10 @@ describe('WorkflowEditor keyboard connections and the panels', () => {
 
 		panel().vm.$emit('update', { id: 'new-step', title: 'Check' })
 		await flushPromises()
-		expect(wf.updateStep).toHaveBeenCalledWith('new-step', { id: 'new-step', title: 'Check' })
+		expect(wf.updateStep).toHaveBeenCalledWith('new-step', {
+			id: 'new-step',
+			title: 'Check',
+		})
 		expect(panel().props('step')).toEqual({ id: 'new-step', title: 'Check' })
 
 		panel().vm.$emit('delete', 'new-step')
@@ -463,10 +584,16 @@ describe('WorkflowEditor keyboard connections and the panels', () => {
 		w.vm.selectTransition('t1')
 		await flushPromises()
 		const panel = () => w.findComponent({ name: 'TransitionConfigPanel' })
-		expect(panel().props()).toMatchObject({ roleTypes: [{ id: 'r1' }], documentTypes: [{ id: 'd1' }] })
+		expect(panel().props()).toMatchObject({
+			roleTypes: [{ id: 'r1' }],
+			documentTypes: [{ id: 'd1' }],
+		})
 
 		panel().vm.$emit('update', { id: 't1', label: 'Go' })
-		expect(wf.updateTransition).toHaveBeenCalledWith('t1', { id: 't1', label: 'Go' })
+		expect(wf.updateTransition).toHaveBeenCalledWith('t1', {
+			id: 't1',
+			label: 'Go',
+		})
 		panel().vm.$emit('delete', 't1')
 		await flushPromises()
 		expect(wf.removeTransition).toHaveBeenCalledWith('t1')
@@ -475,7 +602,10 @@ describe('WorkflowEditor keyboard connections and the panels', () => {
 	})
 
 	it('deletes a status from its node after confirmation', async () => {
-		vi.stubGlobal('confirm', vi.fn(() => true))
+		vi.stubGlobal(
+			'confirm',
+			vi.fn(() => true),
+		)
 		const wf = workflowStore()
 		const os = objectStore()
 		const w = await mountEditor(wf, os)
@@ -486,7 +616,7 @@ describe('WorkflowEditor keyboard connections and the panels', () => {
 		expect(w.findAllComponents({ name: 'WorkflowNode' })).toHaveLength(2)
 	})
 
-	it('reports whether the graph is valid from the store\'s validation', async () => {
+	it("reports whether the graph is valid from the store's validation", async () => {
 		const wf = workflowStore()
 		const w = await mountEditor(wf, objectStore())
 		expect(w.vm.validate()).toBe(true)

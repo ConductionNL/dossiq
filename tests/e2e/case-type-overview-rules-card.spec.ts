@@ -66,22 +66,30 @@ async function setLanguage(language: string): Promise<void> {
  * @return The card.
  */
 function rulesCard(page: Page): Locator {
-	return page.locator('.cn-widget-wrapper').filter({
-		has: page.getByRole('heading', { name: /^Regels$/ }),
-	}).filter({ visible: true })
+	return page
+		.locator('.cn-widget-wrapper')
+		.filter({
+			has: page.getByRole('heading', { name: /^Regels$/ }),
+		})
+		.filter({ visible: true })
 }
 
-test.describe('The Overview\'s Regels card lists the case type\'s own rules', () => {
+test.describe("The Overview's Regels card lists the case type's own rules", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -100,7 +108,14 @@ test.describe('The Overview\'s Regels card lists the case type\'s own rules', ()
 					id: 'constructeur',
 					enabled: true,
 					when: { event: 'saved' },
-					conditions: [{ kind: 'fieldCompare', field: 'bouwkosten', op: 'gt', value: 100000 }],
+					conditions: [
+						{
+							kind: 'fieldCompare',
+							field: 'bouwkosten',
+							op: 'gt',
+							value: 100000,
+						},
+					],
 					actions: [{ action: 'addTask', title: TASK_CONSTRUCTEUR }],
 				},
 				{
@@ -129,7 +144,9 @@ test.describe('The Overview\'s Regels card lists the case type\'s own rules', ()
 	})
 
 	// @e2e case-types::omgevingsvergunning-regulier-with-three-rules
-	test('Overview Regels reads each of the three rules as Als / dan with its pill, and Regel toevoegen opens the Rules tab', async ({ page }) => {
+	test('Overview Regels reads each of the three rules as Als / dan with its pill, and Regel toevoegen opens the Rules tab', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -141,13 +158,21 @@ test.describe('The Overview\'s Regels card lists the case type\'s own rules', ()
 
 		const constructeur = rows.filter({ hasText: TASK_CONSTRUCTEUR })
 		await expect(constructeur).toHaveCount(1)
-		await expect(constructeur).toContainText(/Als\s+Bouwkosten\s+groter is dan\s+€\s*100\.000/)
-		await expect(constructeur).toContainText(`dan taak ${TASK_CONSTRUCTEUR} toevoegen`)
+		await expect(constructeur).toContainText(
+			/Als\s+Bouwkosten\s+groter is dan\s+€\s*100\.000/,
+		)
+		await expect(constructeur).toContainText(
+			`dan taak ${TASK_CONSTRUCTEUR} toevoegen`,
+		)
 		await expect(constructeur.getByTestId('case-rule-pill')).toHaveText('Aan')
 
-		await expect(rows.filter({ hasText: TASK_INTAKE }).getByTestId('case-rule-pill')).toHaveText('Aan')
+		await expect(
+			rows.filter({ hasText: TASK_INTAKE }).getByTestId('case-rule-pill'),
+		).toHaveText('Aan')
 		// The switched-off rule is listed too, with Uit.
-		await expect(rows.filter({ hasText: TASK_ARCHIEF }).getByTestId('case-rule-pill')).toHaveText('Uit')
+		await expect(
+			rows.filter({ hasText: TASK_ARCHIEF }).getByTestId('case-rule-pill'),
+		).toHaveText('Uit')
 
 		// A summary: none of the tab's own Add button, inventory or trial.
 		await expect(card.getByTestId('rules-add')).toHaveCount(0)
@@ -156,9 +181,18 @@ test.describe('The Overview\'s Regels card lists the case type\'s own rules', ()
 
 		// Regel toevoegen in the header opens the Rules tab.
 		await card.getByRole('button', { name: /^\s*Regel toevoegen\s*$/ }).click()
-		await expect(page.getByRole('tab', { name: /^Regels\b/, selected: true })
-			.or(page.getByRole('tab', { name: /^Meer\b/, selected: true }))).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByRole('tab', { name: /^Regels\b/, selected: true })
+				.or(page.getByRole('tab', { name: /^Meer\b/, selected: true })),
+		).toBeVisible({ timeout: 30_000 })
 		const panel = page.getByRole('tabpanel', { name: /^Regels/ })
-		await expect(panel.getByRole('heading', { name: 'Regels op de zaak', exact: true, level: 2 })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			panel.getByRole('heading', {
+				name: 'Regels op de zaak',
+				exact: true,
+				level: 2,
+			}),
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

@@ -13,8 +13,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { withConfiguredLenses } from '../../src/utils/configLenses.js'
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * A page's lenses after the config is applied.
@@ -30,40 +34,107 @@ function lensesOf(id, config) {
 
 describe('withConfiguredLenses', () => {
 	it('keeps a lens whose setting has a value', () => {
-		const lenses = [{ label: 'All', filter: {} }, { label: 'In @config.city', filter: { city: '@config.city' }, default: true }]
-		const out = withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: lenses } }] }, { city: 'Zuiddrecht' })
+		const lenses = [
+			{ label: 'All', filter: {} },
+			{
+				label: 'In @config.city',
+				filter: { city: '@config.city' },
+				default: true,
+			},
+		]
+		const out = withConfiguredLenses(
+			{ pages: [{ id: 'P', config: { quickFilters: lenses } }] },
+			{ city: 'Zuiddrecht' },
+		)
 		expect(out.pages[0].config.quickFilters).toEqual(lenses)
 	})
 
 	it('drops a lens whose setting is empty, and hands its default to the first lens left', () => {
-		const lenses = [{ label: 'All', filter: {} }, { label: 'In @config.city', filter: { city: '@config.city' }, default: true }]
-		const out = withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: lenses } }] }, { city: '  ' })
-		expect(out.pages[0].config.quickFilters).toEqual([{ label: 'All', filter: {}, default: true }])
+		const lenses = [
+			{ label: 'All', filter: {} },
+			{
+				label: 'In @config.city',
+				filter: { city: '@config.city' },
+				default: true,
+			},
+		]
+		const out = withConfiguredLenses(
+			{ pages: [{ id: 'P', config: { quickFilters: lenses } }] },
+			{ city: '  ' },
+		)
+		expect(out.pages[0].config.quickFilters).toEqual([
+			{ label: 'All', filter: {}, default: true },
+		])
 	})
 
 	it('keeps a lens whose token is optional', () => {
 		const lenses = [{ label: 'All', filter: { city: '@config.city?' } }]
-		const out = withConfiguredLenses({ pages: [{ id: 'P', config: { quickFilters: lenses } }] }, {})
+		const out = withConfiguredLenses(
+			{ pages: [{ id: 'P', config: { quickFilters: lenses } }] },
+			{},
+		)
 		expect(out.pages[0].config.quickFilters).toEqual(lenses)
 	})
 })
 
 describe('withConfiguredLenses on default filters', () => {
 	it('keeps a default filter whose setting has a value', () => {
-		const out = withConfiguredLenses({ pages: [{ id: 'P', config: { defaultFilters: { city: '@config.city', kind: 'x' } } }] }, { city: 'Zuiddrecht' })
-		expect(out.pages[0].config.defaultFilters).toEqual({ city: '@config.city', kind: 'x' })
+		const out = withConfiguredLenses(
+			{
+				pages: [
+					{
+						id: 'P',
+						config: {
+							defaultFilters: { city: '@config.city', kind: 'x' },
+						},
+					},
+				],
+			},
+			{ city: 'Zuiddrecht' },
+		)
+		expect(out.pages[0].config.defaultFilters).toEqual({
+			city: '@config.city',
+			kind: 'x',
+		})
 	})
 
 	it('drops a default filter whose setting is empty, and the map when nothing is left', () => {
-		const one = withConfiguredLenses({ pages: [{ id: 'P', config: { defaultFilters: { city: '@config.city', kind: 'x' } } }] }, {})
+		const one = withConfiguredLenses(
+			{
+				pages: [
+					{
+						id: 'P',
+						config: {
+							defaultFilters: { city: '@config.city', kind: 'x' },
+						},
+					},
+				],
+			},
+			{},
+		)
 		expect(one.pages[0].config.defaultFilters).toEqual({ kind: 'x' })
-		const none = withConfiguredLenses({ pages: [{ id: 'P', config: { defaultFilters: { city: '@config.city' } } }] }, {})
+		const none = withConfiguredLenses(
+			{
+				pages: [
+					{
+						id: 'P',
+						config: { defaultFilters: { city: '@config.city' } },
+					},
+				],
+			},
+			{},
+		)
 		expect(none.pages[0].config).not.toHaveProperty('defaultFilters')
 	})
 })
 
 describe.each([
-	['Contacts', 'residence.city', 'Place of residence: @config.municipalityCity', 'Woonplaats: @config.municipalityCity'],
+	[
+		'Contacts',
+		'residence.city',
+		'Place of residence: @config.municipalityCity',
+		'Woonplaats: @config.municipalityCity',
+	],
 ])('the %s list', (id, field, activeLabel, dutch) => {
 	it('opens on the municipality city lens when the city is set', () => {
 		const lenses = lensesOf(id, { municipalityCity: 'Zuiddrecht' })
@@ -89,13 +160,22 @@ describe('the Organisations list (DqOrganisations: All, with "Plaats: Zuiddrecht
 	 * @param {object} config The app config.
 	 * @return {object} The page config.
 	 */
-	const pageOf = (config) => withConfiguredLenses(structuredClone(manifest), config).pages.find((page) => page.id === 'Organisations').config
+	const pageOf = (config) =>
+		withConfiguredLenses(structuredClone(manifest), config).pages.find(
+			(page) => page.id === 'Organisations',
+		).config
 
 	it('has no lens on the city, and opens on All filtered to the municipality city', () => {
 		const config = pageOf({ municipalityCity: 'Zuiddrecht' })
-		expect(config.quickFilters.some((lens) => lens.filter && 'address.place' in lens.filter)).toBe(false)
+		expect(
+			config.quickFilters.some(
+				(lens) => lens.filter && 'address.place' in lens.filter,
+			),
+		).toBe(false)
 		expect(config.quickFilters.some((lens) => lens.default === true)).toBe(false)
-		expect(config.defaultFilters).toEqual({ 'address.place': '@config.municipalityCity' })
+		expect(config.defaultFilters).toEqual({
+			'address.place': '@config.municipalityCity',
+		})
 		expect(nl[config.filterLabels['address.place'].label]).toBe('Plaats')
 	})
 

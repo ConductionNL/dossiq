@@ -50,16 +50,25 @@
 						@update:scope="scope = $event" />
 
 					<div class="bulk-transition-dialog__fields">
-						<div v-if="isTransition" class="bulk-transition-dialog__field">
+						<div
+							v-if="isTransition"
+							class="bulk-transition-dialog__field">
 							<NcSelect
 								v-model="selectedTransition"
 								:options="transitionOptions"
-								:placeholder="t('dossiq', 'Pick a status transition')"
+								:placeholder="
+									t('dossiq', 'Pick a status transition')
+								"
 								:inputLabel="t('dossiq', 'New status')"
 								label="label"
 								trackBy="id" />
 							<span class="bulk-transition-dialog__help">
-								{{ t('dossiq', 'Only statuses every chosen case may get from its current status.') }}
+								{{
+									t(
+										'dossiq',
+										'Only statuses every chosen case may get from its current status.',
+									)
+								}}
 							</span>
 						</div>
 						<div class="bulk-transition-dialog__field">
@@ -68,13 +77,18 @@
 								data-testid="bulk-reason"
 								:label="t('dossiq', 'Reason')" />
 							<span class="bulk-transition-dialog__help">
-								{{ t('dossiq', 'Goes into the history of every case.') }}
+								{{
+									t(
+										'dossiq',
+										'Goes into the history of every case.',
+									)
+								}}
 							</span>
 						</div>
 					</div>
 
 					<div
-v-if="showsChanges"
+						v-if="showsChanges"
 						class="bulk-transition-dialog__changes"
 						data-testid="bulk-changes">
 						<strong>{{ changesTitle }}</strong>
@@ -96,10 +110,15 @@ v-if="showsChanges"
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="row in changeRows" :key="row.id" data-testid="bulk-change-row">
+								<tr
+									v-for="row in changeRows"
+									:key="row.id"
+									data-testid="bulk-change-row">
 									<td>
 										<strong>{{ row.title }}</strong>
-										<span class="bulk-transition-dialog__help">{{ row.identifier }}</span>
+										<span class="bulk-transition-dialog__help">{{
+											row.identifier
+										}}</span>
 									</td>
 									<td>{{ row.status }}</td>
 									<td>{{ becomes }}</td>
@@ -108,7 +127,12 @@ v-if="showsChanges"
 							</tbody>
 						</table>
 						<span class="bulk-transition-dialog__help">
-							{{ t('dossiq', 'The term does not move along: the final date is on the case and follows the statutory term, not the status.') }}
+							{{
+								t(
+									'dossiq',
+									'The term does not move along: the final date is on the case and follows the statutory term, not the status.',
+								)
+							}}
 						</span>
 					</div>
 
@@ -158,13 +182,24 @@ v-if="showsChanges"
 					<NcNoteCard type="success" data-testid="bulk-result">
 						<strong>{{ resultTitle }}</strong>
 						<p v-if="selectedTransition">
-							{{ t('dossiq', 'The cases now stand at {status}. Each case page shows the new status and the reason in the history.', { status: selectedTransition.label }) }}
+							{{
+								t(
+									'dossiq',
+									'The cases now stand at {status}. Each case page shows the new status and the reason in the history.',
+									{ status: selectedTransition.label },
+								)
+							}}
 						</p>
 					</NcNoteCard>
 					<ul class="bulk-transition-dialog__result">
-						<li v-for="row in changeRows" :key="row.id" data-testid="bulk-result-row">
+						<li
+							v-for="row in changeRows"
+							:key="row.id"
+							data-testid="bulk-result-row">
 							<span>{{ row.title }}</span>
-							<span class="bulk-transition-dialog__done">{{ t('dossiq', 'Succeeded') }}</span>
+							<span class="bulk-transition-dialog__done">{{
+								t('dossiq', 'Succeeded')
+							}}</span>
 						</li>
 					</ul>
 					<div class="bulk-transition-dialog__actions">
@@ -194,7 +229,11 @@ v-if="showsChanges"
 </template>
 
 <script>
-import { CnBulkJobProgress, CnDialog, CnSelectionScope } from '@conduction/nextcloud-vue'
+import {
+	CnBulkJobProgress,
+	CnDialog,
+	CnSelectionScope,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
@@ -216,7 +255,12 @@ import {
 	lifecycleParameters,
 	transitionParameters,
 } from '../utils/bulkTransitionHelpers.js'
-import { buildSelection, caseJobLabels, caseScopeLabels, SCOPE_PAGE } from '../utils/selectionScope.js'
+import {
+	buildSelection,
+	caseJobLabels,
+	caseScopeLabels,
+	SCOPE_PAGE,
+} from '../utils/selectionScope.js'
 
 /**
  * The refusals that get a sentence of their own, by reason: both are
@@ -367,15 +411,33 @@ export default {
 			const count = this.caseIds.length
 
 			if (this.mode === 'suspend') {
-				return n('dossiq', 'Suspend {count} case', 'Suspend {count} cases', count, { count })
+				return n(
+					'dossiq',
+					'Suspend {count} case',
+					'Suspend {count} cases',
+					count,
+					{ count },
+				)
 			}
 
 			if (this.mode === 'resume') {
-				return n('dossiq', 'Resume {count} case', 'Resume {count} cases', count, { count })
+				return n(
+					'dossiq',
+					'Resume {count} case',
+					'Resume {count} cases',
+					count,
+					{ count },
+				)
 			}
 
 			if (this.mode === 'extend') {
-				return n('dossiq', 'Extend the term of {count} case', 'Extend the term of {count} cases', count, { count })
+				return n(
+					'dossiq',
+					'Extend the term of {count} case',
+					'Extend the term of {count} cases',
+					count,
+					{ count },
+				)
 			}
 
 			return t('dossiq', 'Other status')
@@ -390,7 +452,13 @@ export default {
 		 */
 		eyebrow() {
 			return this.isTransition
-				? n('dossiq', '{count} case selected · see first what changes', '{count} cases selected · see first what changes', this.caseIds.length, { count: this.caseIds.length })
+				? n(
+						'dossiq',
+						'{count} case selected · see first what changes',
+						'{count} cases selected · see first what changes',
+						this.caseIds.length,
+						{ count: this.caseIds.length },
+					)
 				: ''
 		},
 
@@ -403,7 +471,11 @@ export default {
 		 * @spec openspec/specs/case-bulk-status-transition/spec.md#requirement-the-status-dialog-shows-what-changes
 		 */
 		showsChanges() {
-			return this.isTransition && this.scope === SCOPE_PAGE && this.changeRows.length > 0
+			return (
+				this.isTransition
+				&& this.scope === SCOPE_PAGE
+				&& this.changeRows.length > 0
+			)
 		},
 
 		/**
@@ -412,7 +484,13 @@ export default {
 		 * @spec openspec/specs/case-bulk-status-transition/spec.md#requirement-the-status-dialog-shows-what-changes
 		 */
 		changesTitle() {
-			return n('dossiq', 'What changes: {count} case', 'What changes: {count} cases', this.changeRows.length, { count: this.changeRows.length })
+			return n(
+				'dossiq',
+				'What changes: {count} case',
+				'What changes: {count} cases',
+				this.changeRows.length,
+				{ count: this.changeRows.length },
+			)
 		},
 
 		/**
@@ -445,7 +523,13 @@ export default {
 		 * @spec openspec/specs/case-bulk-status-transition/spec.md#requirement-the-result-names-every-changed-case
 		 */
 		resultTitle() {
-			return n('dossiq', '{applied} of {total} case changed', '{applied} of {total} cases changed', this.job.total, { applied: this.job.counts.applied, total: this.job.total })
+			return n(
+				'dossiq',
+				'{applied} of {total} case changed',
+				'{applied} of {total} cases changed',
+				this.job.total,
+				{ applied: this.job.counts.applied, total: this.job.total },
+			)
 		},
 
 		/**
@@ -522,8 +606,12 @@ export default {
 			}
 
 			try {
-				const offers = await Promise.all(this.caseIds.map((id) => this.readCase(id)))
-				this.transitions = commonTransitions(offers.map((offer) => offer.transitions))
+				const offers = await Promise.all(
+					this.caseIds.map((id) => this.readCase(id)),
+				)
+				this.transitions = commonTransitions(
+					offers.map((offer) => offer.transitions),
+				)
 				this.changeRows = offers.map((offer) => offer.row)
 			} catch (err) {
 				this.transitionsError = err?.response?.data?.error || err.message
@@ -544,8 +632,16 @@ export default {
 		async readCase(id) {
 			const safeId = encodeURIComponent(id)
 			const [offer, object] = await Promise.all([
-				axios.get(generateUrl('/apps/dossiq/api/case/' + safeId + '/available-transitions')),
-				axios.get(generateUrl('/apps/openregister/api/objects/dossiq/case/' + safeId)),
+				axios.get(
+					generateUrl(
+						'/apps/dossiq/api/case/' + safeId + '/available-transitions',
+					),
+				),
+				axios.get(
+					generateUrl(
+						'/apps/openregister/api/objects/dossiq/case/' + safeId,
+					),
+				),
 			])
 
 			return {

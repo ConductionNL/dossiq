@@ -119,12 +119,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
 import { modalForm } from '../mixins/modalForm.js'
 import { createSubstitution } from '../services/substitutionApi.js'
 
@@ -136,9 +131,11 @@ import { createSubstitution } from '../services/substitutionApi.js'
  * @return {string} The sentence to show.
  */
 function registrationFailure(err) {
-	return err?.response?.data?.error
+	return (
+		err?.response?.data?.error
 		|| err?.message
 		|| t('dossiq', 'Failed to register substitution.')
+	)
 }
 
 export default {

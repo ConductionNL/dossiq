@@ -39,9 +39,12 @@ export async function documentTitles(refs) {
 	const titles = {}
 	for (let start = 0; start < wanted.length; start += TITLE_BATCH) {
 		const ids = wanted.slice(start, start + TITLE_BATCH)
-		const { data } = await axios.get(generateUrl(`${OBJECTS}/informatieobject`), {
-			params: { _ids: ids, _limit: ids.length, _fields: 'title' },
-		})
+		const { data } = await axios.get(
+			generateUrl(`${OBJECTS}/informatieobject`),
+			{
+				params: { _ids: ids, _limit: ids.length, _fields: 'title' },
+			},
+		)
 		for (const row of Array.isArray(data?.results) ? data.results : []) {
 			const id = String(row?.id ?? row?.['@self']?.id ?? '')
 			const title = String(row?.title ?? '')
@@ -77,7 +80,9 @@ export async function ruleDocuments(caseId, ruleName) {
 	})
 	const rows = Array.isArray(data?.results) ? data.results : []
 	return {
-		refs: rows.map((row) => String(row?.documentRef ?? '')).filter((ref) => ref !== ''),
+		refs: rows
+			.map((row) => String(row?.documentRef ?? ''))
+			.filter((ref) => ref !== ''),
 		total: Number(data?.total ?? rows.length),
 	}
 }

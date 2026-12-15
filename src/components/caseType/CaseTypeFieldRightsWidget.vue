@@ -11,33 +11,59 @@
 <template>
 	<div class="case-type-field-rights" data-testid="case-type-field-rights">
 		<NcLoadingIcon v-if="loading" :size="24" />
-		<p v-else-if="matrix.rows.length === 0 || matrix.columns.length === 0" class="case-type-field-rights__empty" data-testid="case-type-field-rights-empty">
+		<p
+			v-else-if="matrix.rows.length === 0 || matrix.columns.length === 0"
+			class="case-type-field-rights__empty"
+			data-testid="case-type-field-rights-empty">
 			{{ t('dossiq', 'No field rights declared for this case type yet') }}
 		</p>
 		<table v-else class="case-type-field-rights__table">
 			<thead>
 				<tr>
-					<th scope="col" :aria-sort="sortDir === 'asc' ? 'ascending' : (sortDir === 'desc' ? 'descending' : undefined)">
+					<th
+						scope="col"
+						:aria-sort="
+							sortDir === 'asc'
+								? 'ascending'
+								: sortDir === 'desc'
+									? 'descending'
+									: undefined
+						">
 						<span class="case-type-field-rights__head">
-							<button type="button" class="case-type-field-rights__sort" data-testid="case-type-field-rights-sort" @click="toggleSort">
+							<button
+								type="button"
+								class="case-type-field-rights__sort"
+								data-testid="case-type-field-rights-sort"
+								@click="toggleSort">
 								{{ t('dossiq', 'Field') }}
 								<ChevronUp v-if="sortDir === 'asc'" :size="14" />
 								<ChevronDown v-else :size="14" />
 							</button>
 						</span>
 					</th>
-					<th v-for="(column, index) in matrix.columns" :key="column.id" scope="col">
+					<th
+						v-for="(column, index) in matrix.columns"
+						:key="column.id"
+						scope="col">
 						<span class="case-type-field-rights__head">
 							{{ column.label }}
-							<NcActions class="case-type-field-rights__filter"
-								:aria-label="t('dossiq', 'Filter by {column}', { column: column.label })"
+							<NcActions
+								class="case-type-field-rights__filter"
+								:aria-label="
+									t('dossiq', 'Filter by {column}', {
+										column: column.label,
+									})
+								"
 								:data-testid="`case-type-field-rights-filter-${index}`">
 								<template #icon>
 									<FilterOutline :size="14" />
 								</template>
-								<NcActionCheckbox v-for="state in statesIn(index)"
+								<NcActionCheckbox
+									v-for="state in statesIn(index)"
 									:key="state"
-									:modelValue="(filters[index] || []).includes(state)"
+									:modelValue="
+										(filters[index] || []).includes(state)
+									"
 									@update:modelValue="toggleFilter(index, state)">
 									{{ labelOf(state) }}
 								</NcActionCheckbox>
@@ -47,12 +73,21 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="row in shownRows" :key="row.field" data-testid="case-type-field-rights-row">
+				<tr
+					v-for="row in shownRows"
+					:key="row.field"
+					data-testid="case-type-field-rights-row">
 					<th scope="row" class="case-type-field-rights__field">
 						{{ row.label }}
 					</th>
-					<td v-for="(cell, index) in row.cells" :key="matrix.columns[index].id" data-testid="case-type-field-rights-cell">
-						<CnStatusBadge :label="labelOf(cell.state)" :variant="variantOf(cell.state)" size="small" />
+					<td
+						v-for="(cell, index) in row.cells"
+						:key="matrix.columns[index].id"
+						data-testid="case-type-field-rights-cell">
+						<CnStatusBadge
+							:label="labelOf(cell.state)"
+							:variant="variantOf(cell.state)"
+							size="small" />
 					</td>
 				</tr>
 			</tbody>
@@ -71,7 +106,10 @@ import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import ChevronUp from 'vue-material-design-icons/ChevronUp.vue'
 import FilterOutline from 'vue-material-design-icons/FilterOutline.vue'
 import { caseTypeWidget } from '../../mixins/caseTypeWidget.js'
-import { fetchBlueprintCatalogue, fetchRoleNamesByGroup } from '../../services/caseTypeRules.js'
+import {
+	fetchBlueprintCatalogue,
+	fetchRoleNamesByGroup,
+} from '../../services/caseTypeRules.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { fieldRightsMatrix } from '../../utils/fieldRightsMatrix.js'
 
@@ -80,7 +118,15 @@ const PAGE_REFRESH = 'cn:page:refresh'
 export default {
 	name: 'CaseTypeFieldRightsWidget',
 
-	components: { ChevronDown, ChevronUp, CnStatusBadge, FilterOutline, NcActionCheckbox, NcActions, NcLoadingIcon },
+	components: {
+		ChevronDown,
+		ChevronUp,
+		CnStatusBadge,
+		FilterOutline,
+		NcActionCheckbox,
+		NcActions,
+		NcLoadingIcon,
+	},
 
 	mixins: [caseTypeWidget],
 
@@ -107,13 +153,24 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md
 		 */
 		shownRows() {
-			const kept = this.matrix.rows.filter((row) => Object.entries(this.filters)
-				.every(([index, states]) => states.length === 0 || states.includes(row.cells[Number(index)]?.state)))
+			const kept = this.matrix.rows.filter((row) =>
+				Object.entries(this.filters).every(
+					([index, states]) =>
+						states.length === 0
+						|| states.includes(row.cells[Number(index)]?.state),
+				),
+			)
 			if (this.sortDir === '') {
 				return kept
 			}
 			const sign = this.sortDir === 'desc' ? -1 : 1
-			return [...kept].sort((a, b) => sign * a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
+			return [...kept].sort(
+				(a, b) =>
+					sign
+					* a.label.localeCompare(b.label, undefined, {
+						sensitivity: 'base',
+					}),
+			)
 		},
 
 		/**
@@ -123,7 +180,12 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md
 		 */
 		matrix() {
-			return fieldRightsMatrix({ rules: this.rules, statuses: this.statuses, properties: this.properties, roleNames: this.roleNames })
+			return fieldRightsMatrix({
+				rules: this.rules,
+				statuses: this.statuses,
+				properties: this.properties,
+				roleNames: this.roleNames,
+			})
 		},
 	},
 
@@ -151,8 +213,14 @@ export default {
 		 * @return {Array<string>} The states.
 		 */
 		statesIn(index) {
-			const present = new Set(this.matrix.rows.map((row) => row.cells[index]?.state).filter(Boolean))
-			return ['required', 'edit', 'readOnly', 'hidden'].filter((state) => present.has(state))
+			const present = new Set(
+				this.matrix.rows
+					.map((row) => row.cells[index]?.state)
+					.filter(Boolean),
+			)
+			return ['required', 'edit', 'readOnly', 'hidden'].filter((state) =>
+				present.has(state),
+			)
 		},
 
 		/**
@@ -163,7 +231,12 @@ export default {
 		 */
 		toggleFilter(index, state) {
 			const current = this.filters[index] || []
-			this.filters = { ...this.filters, [index]: current.includes(state) ? current.filter((s) => s !== state) : [...current, state] }
+			this.filters = {
+				...this.filters,
+				[index]: current.includes(state)
+					? current.filter((s) => s !== state)
+					: [...current, state],
+			}
 		},
 
 		/**
@@ -174,11 +247,13 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md
 		 */
 		labelOf(state) {
-			return {
-				hidden: t('dossiq', 'Hidden'),
-				readOnly: t('dossiq', 'Read only'),
-				required: t('dossiq', 'Required'),
-			}[state] || t('dossiq', 'Edit')
+			return (
+				{
+					hidden: t('dossiq', 'Hidden'),
+					readOnly: t('dossiq', 'Read only'),
+					required: t('dossiq', 'Required'),
+				}[state] || t('dossiq', 'Edit')
+			)
 		},
 
 		/**
@@ -189,7 +264,10 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md
 		 */
 		variantOf(state) {
-			return { hidden: 'error', readOnly: 'default', required: 'info' }[state] || 'success'
+			return (
+				{ hidden: 'error', readOnly: 'default', required: 'info' }[state]
+				|| 'success'
+			)
 		},
 
 		/**
@@ -209,7 +287,9 @@ export default {
 				store.fetchObject('caseType', this.caseTypeId).catch(() => null),
 				fetchBlueprintCatalogue(this.caseTypeId),
 			])
-			this.rules = Array.isArray(caseType?.fieldRoleRules) ? caseType.fieldRoleRules : []
+			this.rules = Array.isArray(caseType?.fieldRoleRules)
+				? caseType.fieldRoleRules
+				: []
 			this.statuses = blueprint ? blueprint.statusTypes : []
 			this.properties = blueprint ? blueprint.propertyDefinitions : []
 			this.roleNames = await fetchRoleNamesByGroup(this.caseTypeId)
@@ -246,7 +326,14 @@ export default {
 .case-type-field-rights__table thead th {
 	border-top: 0;
 	/* The boards' near-white table head (#fafbfc), as CnDataTable's in the board look. */
-	background: var(--cn-board-table-head-bg, color-mix(in srgb, var(--color-background-hover) 40%, var(--color-main-background)));
+	background: var(
+		--cn-board-table-head-bg,
+		color-mix(
+			in srgb,
+			var(--color-background-hover) 40%,
+			var(--color-main-background)
+		)
+	);
 	color: var(--color-text-maxcontrast);
 	font-weight: 600;
 	white-space: normal;

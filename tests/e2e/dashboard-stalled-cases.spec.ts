@@ -67,7 +67,9 @@ let idlestId: string
  * @return The grid item.
  */
 function stalledCard(page: Page): Locator {
-	return page.locator('.grid-stack-item').filter({ has: page.getByText(/^(Stuck cases|Vastgelopen zaken|Stilstaande zaken)$/) })
+	return page.locator('.grid-stack-item').filter({
+		has: page.getByText(/^(Stuck cases|Vastgelopen zaken|Stilstaande zaken)$/),
+	})
 }
 
 /**
@@ -104,7 +106,9 @@ test.describe('the Stuck cases card on the Dashboard', () => {
 			isFinal: false,
 			description: 'Starting status seeded by the stalled cases e2e spec.',
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 
 		for (const [key, seed] of Object.entries(CASES)) {
 			const stamp = new Date(Date.now() - seed.idleDays * DAY).toISOString()
@@ -121,20 +125,35 @@ test.describe('the Stuck cases card on the Dashboard', () => {
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-003a-stalled-cases-identified-by-inactivity
-	test('an idle case shows with its days inactive, a recent one does not, idlest first', async ({ page }) => {
+	test('an idle case shows with its days inactive, a recent one does not, idlest first', async ({
+		page,
+	}) => {
 		const card = await openStalled(page)
 		const idlest = card.getByRole('row').filter({ hasText: CASES.idlest.title })
 		await expect(idlest).toBeVisible({ timeout: 30_000 })
-		const days = Number(((await idlest.innerText()).match(/(\d+)\s+(days|dagen)/) ?? [])[1])
-		expect(Math.abs(days - CASES.idlest.idleDays), `days inactive read ${days}`).toBeLessThanOrEqual(1)
+		const days = Number(
+			((await idlest.innerText()).match(/(\d+)\s+(days|dagen)/) ?? [])[1],
+		)
+		expect(
+			Math.abs(days - CASES.idlest.idleDays),
+			`days inactive read ${days}`,
+		).toBeLessThanOrEqual(1)
 
-		await expect(card.getByRole('row').filter({ hasText: CASES.idle.title })).toBeVisible()
-		await expect(card.getByRole('row').filter({ hasText: CASES.recent.title })).toHaveCount(0)
+		await expect(
+			card.getByRole('row').filter({ hasText: CASES.idle.title }),
+		).toBeVisible()
+		await expect(
+			card.getByRole('row').filter({ hasText: CASES.recent.title }),
+		).toHaveCount(0)
 
 		const titles = await card.getByRole('row').allInnerTexts()
 		const first = titles.findIndex((text) => text.includes(CASES.idlest.title))
@@ -146,15 +165,22 @@ test.describe('the Stuck cases card on the Dashboard', () => {
 	test('a stalled row opens the case', async ({ page }) => {
 		const card = await openStalled(page)
 		await card.getByRole('row').filter({ hasText: CASES.idlest.title }).click()
-		await expect(page).toHaveURL(new RegExp(`/cases/${idlestId}`), { timeout: 30_000 })
-		await expect(page.getByText(CASES.idlest.title).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/cases/${idlestId}`), {
+			timeout: 30_000,
+		})
+		await expect(page.getByText(CASES.idlest.title).first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	test.describe('for a reader with nothing stalled', () => {
 		test.use({ storageState: EMPTY_STATE })
 
 		test.beforeAll(async ({ playwright, browser, baseURL }) => {
-			const provisioning = await provisioningContext(playwright, String(baseURL))
+			const provisioning = await provisioningContext(
+				playwright,
+				String(baseURL),
+			)
 			try {
 				await ensureUser(provisioning, '', EMPTY_USER, EMPTY_PASSWORD)
 			} finally {
@@ -169,10 +195,16 @@ test.describe('the Stuck cases card on the Dashboard', () => {
 		})
 
 		// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-003c-no-stalled-cases
-		test('the card says every case is active instead of an empty box', async ({ page }) => {
+		test('the card says every case is active instead of an empty box', async ({
+			page,
+		}) => {
 			const card = await openStalled(page)
-			await expect(card).toContainText(/All cases active|Alle zaken actief/, { timeout: 30_000 })
-			await expect(card.getByRole('row').filter({ hasText: CASES.idlest.title })).toHaveCount(0)
+			await expect(card).toContainText(/All cases active|Alle zaken actief/, {
+				timeout: 30_000,
+			})
+			await expect(
+				card.getByRole('row').filter({ hasText: CASES.idlest.title }),
+			).toHaveCount(0)
 		})
 	})
 })

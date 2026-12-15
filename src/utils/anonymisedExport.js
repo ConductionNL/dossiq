@@ -48,7 +48,9 @@ export function csvCell(value) {
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export function anonymisedCsv(cases) {
-	const rows = (Array.isArray(cases) ? cases : []).filter((row) => row && typeof row === 'object')
+	const rows = (Array.isArray(cases) ? cases : []).filter(
+		(row) => row && typeof row === 'object',
+	)
 	if (rows.length === 0) {
 		return ''
 	}
@@ -76,7 +78,9 @@ export function anonymisedCsv(cases) {
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 function saveFile(text, filename) {
-	const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
+	const url = URL.createObjectURL(
+		new Blob([text], { type: 'text/csv;charset=utf-8' }),
+	)
 	const link = document.createElement('a')
 	link.href = url
 	link.download = filename
@@ -94,16 +98,22 @@ function saveFile(text, filename) {
  * @spec openspec/changes/archive/2026-12-03-social-domain-consent-and-safeguards/specs/dossiq-sociaal-domein-avg-consent/spec.md
  */
 export async function exportCasesAnonymised(selectedIds) {
-	const caseIds = (Array.isArray(selectedIds) ? selectedIds : []).map(String).filter((id) => id !== '')
+	const caseIds = (Array.isArray(selectedIds) ? selectedIds : [])
+		.map(String)
+		.filter((id) => id !== '')
 	if (caseIds.length === 0) {
 		return false
 	}
 	let cases
 	try {
-		const { data } = await axios.post(generateUrl(ANONYMISED_EXPORT_URL), { caseIds })
+		const { data } = await axios.post(generateUrl(ANONYMISED_EXPORT_URL), {
+			caseIds,
+		})
 		cases = Array.isArray(data?.cases) ? data.cases : []
 	} catch (e) {
-		showError(e?.response?.data?.error || t('dossiq', 'The anonymised export failed'))
+		showError(
+			e?.response?.data?.error || t('dossiq', 'The anonymised export failed'),
+		)
 		return false
 	}
 	const csv = anonymisedCsv(cases)
@@ -112,6 +122,13 @@ export async function exportCasesAnonymised(selectedIds) {
 		return false
 	}
 	saveFile(csv, `cases-anonymised-${new Date().toISOString().slice(0, 10)}.csv`)
-	showSuccess(n('dossiq', 'Exported %n case anonymised', 'Exported %n cases anonymised', cases.length))
+	showSuccess(
+		n(
+			'dossiq',
+			'Exported %n case anonymised',
+			'Exported %n cases anonymised',
+			cases.length,
+		),
+	)
 	return true
 }

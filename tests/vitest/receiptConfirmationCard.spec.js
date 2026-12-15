@@ -15,9 +15,15 @@ import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 
 let pageConfig = {}
-vi.mock('@nextcloud/initial-state', () => ({ loadState: (app, key, fallback) => (key === 'config' ? pageConfig : fallback) }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ collections: {} }) }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({ subCaseCounts: {} }) }))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'config' ? pageConfig : fallback),
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ collections: {} }),
+}))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({ subCaseCounts: {} }),
+}))
 
 const { default: formatters } = await import('../../src/services/formatters.js')
 
@@ -52,21 +58,41 @@ function findWidget(node, id) {
 	return null
 }
 
-const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
 
 describe('the outboundMessages formatter', () => {
 	it('writes each message as what, through which channel and when', () => {
 		const sentAt = '2026-10-03T12:32:00Z'
-		const when = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(sentAt))
-		expect(formatters.outboundMessages([{ moment: 'acknowledgement', channel: 'portal-inbox', sentAt }]))
-			.toBe(`Receipt confirmation via the portal, ${when}`)
+		const when = new Intl.DateTimeFormat(undefined, {
+			day: 'numeric',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit',
+		}).format(new Date(sentAt))
+		expect(
+			formatters.outboundMessages([
+				{ moment: 'acknowledgement', channel: 'portal-inbox', sentAt },
+			]),
+		).toBe(`Receipt confirmation via the portal, ${when}`)
 	})
 
 	it('names the portal as portaliq names it', () => {
 		pageConfig = { portalName: 'Mijn Zuiddrecht' }
 		try {
-			expect(formatters.outboundMessages([{ moment: 'acknowledgement', channel: 'portal-inbox', sentAt: '2026-10-03T12:32:00Z' }]))
-				.toMatch(/^Receipt confirmation via Mijn Zuiddrecht, /)
+			expect(
+				formatters.outboundMessages([
+					{
+						moment: 'acknowledgement',
+						channel: 'portal-inbox',
+						sentAt: '2026-10-03T12:32:00Z',
+					},
+				]),
+			).toMatch(/^Receipt confirmation via Mijn Zuiddrecht, /)
 		} finally {
 			pageConfig = {}
 		}
@@ -93,7 +119,13 @@ describe('the receipt confirmation card', () => {
 
 	it('lists its facts in the board order', () => {
 		const order = (key) => card.content.overrides[key].order
-		const keys = ['receivedAt', 'receivedOutsideWorkingHours', 'termStartsAt', 'outboundCommunications', 'acknowledgementDuty']
+		const keys = [
+			'receivedAt',
+			'receivedOutsideWorkingHours',
+			'termStartsAt',
+			'outboundCommunications',
+			'acknowledgementDuty',
+		]
 		expect([...keys].sort((a, b) => order(a) - order(b))).toEqual(keys)
 		expect(keys.every((key) => typeof order(key) === 'number')).toBe(true)
 	})
@@ -101,26 +133,41 @@ describe('the receipt confirmation card', () => {
 	it('reads the dates and the messages through formatters', () => {
 		expect(card.content.overrides.receivedAt.formatter).toBe('datetime')
 		expect(card.content.overrides.termStartsAt.formatter).toBe('date')
-		expect(card.content.overrides.outboundCommunications.formatter).toBe('outboundMessages')
+		expect(card.content.overrides.outboundCommunications.formatter).toBe(
+			'outboundMessages',
+		)
 	})
 })
 
 describe('the receipt confirmation section of the full case page', () => {
-	const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+	const manifest = JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+	)
 	const card = findWidget(manifest, 'case-acknowledgement')
 
 	it('reads the same way', () => {
 		expect(card.content.overrides.receivedAt.formatter).toBe('datetime')
 		expect(card.content.overrides.termStartsAt.formatter).toBe('date')
-		expect(card.content.overrides.outboundCommunications.formatter).toBe('outboundMessages')
+		expect(card.content.overrides.outboundCommunications.formatter).toBe(
+			'outboundMessages',
+		)
 	})
 })
 
 describe('the receipt confirmation card footnote', () => {
 	it('says how to record a confirmation sent outside dossiq, in Dutch too', () => {
 		const card = findWidget(layout, 'case-acknowledgement-card')
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
-		expect(card.content.footnote).toBe('If the confirmation went outside dossiq, record it with Record confirmation of receipt, under More.')
-		expect(nl[card.content.footnote]).toBe('Ging de bevestiging buiten dossiq om, dan legt u hem vast met Ontvangst bevestigd vastleggen, onder Meer.')
+		const nl = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../../l10n/source/nl.json'),
+				'utf8',
+			),
+		).translations
+		expect(card.content.footnote).toBe(
+			'If the confirmation went outside dossiq, record it with Record confirmation of receipt, under More.',
+		)
+		expect(nl[card.content.footnote]).toBe(
+			'Ging de bevestiging buiten dossiq om, dan legt u hem vast met Ontvangst bevestigd vastleggen, onder Meer.',
+		)
 	})
 })

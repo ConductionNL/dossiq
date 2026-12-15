@@ -114,9 +114,10 @@ async function openTaskEdit(page: Page): Promise<void> {
  */
 async function draftKeys(page: Page): Promise<string[]> {
 	return page.evaluate(
-		({ app, uid }) => Object.keys(window.localStorage).filter(
-			(key) => key.includes(`:${app}:`) && key.endsWith(`:${uid}`),
-		),
+		({ app, uid }) =>
+			Object.keys(window.localStorage).filter(
+				(key) => key.includes(`:${app}:`) && key.endsWith(`:${uid}`),
+			),
 		{ app: REGISTER, uid: HANDLER },
 	)
 }
@@ -129,9 +130,12 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 		await ensureUser(admin, '', HANDLER, HANDLER_PASS)
 		// Membership of the staff group, so the app opens for the handler. A
 		// rig without the group answers OCS 102/103 and the handler stays as is.
-		await admin.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(HANDLER)}/groups?format=json`, {
-			form: { groupid: STAFF_GROUP },
-		})
+		await admin.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(HANDLER)}/groups?format=json`,
+			{
+				form: { groupid: STAFF_GROUP },
+			},
+		)
 
 		const api = await playwright.request.newContext({ baseURL })
 		const token = await getRequestToken(api)
@@ -156,12 +160,18 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 
 		await openTaskEdit(page)
 		const typed = `${RUN_PREFIX} half ingevuld`
-		const title = formDialog(page).locator('[data-cn-field="title"] input, [data-cn-field="title"] textarea').first()
+		const title = formDialog(page)
+			.locator(
+				'[data-cn-field="title"] input, [data-cn-field="title"] textarea',
+			)
+			.first()
 		await title.fill(typed)
 
 		// The draft is written after a short debounce; wait for it to land
 		// rather than racing the close against the timer.
-		await expect.poll(() => draftKeys(page), { timeout: 10_000 }).not.toHaveLength(0)
+		await expect
+			.poll(() => draftKeys(page), { timeout: 10_000 })
+			.not.toHaveLength(0)
 
 		// The handler leaves the half-filled form by reloading the page.
 		await page.reload(PAGE_LOAD)
@@ -169,12 +179,16 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 
 		await openTaskEdit(page)
 		const offer = formDialog(page).getByTestId('cn-form-dialog-draft-offer')
-		await expect(offer, 'the form says unsaved input was kept').toBeVisible({ timeout: 10_000 })
+		await expect(offer, 'the form says unsaved input was kept').toBeVisible({
+			timeout: 10_000,
+		})
 		// OFFERED, not applied: before Restore the field holds the stored title.
 		await expect(title).not.toHaveValue(typed)
 
 		await offer.getByTestId('cn-form-dialog-draft-restore').click()
-		await expect(title, 'the typed value is back after Restore').toHaveValue(typed)
+		await expect(title, 'the typed value is back after Restore').toHaveValue(
+			typed,
+		)
 
 		await page.context().close()
 	})
@@ -197,12 +211,15 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 		// Title and case type are the case's required fields; both stay empty.
 		const marker = `${RUN_PREFIX} voorlopige omschrijving`
 		await dialog
-			.locator('[data-cn-field="description"] textarea, [data-cn-field="description"] input')
+			.locator(
+				'[data-cn-field="description"] textarea, [data-cn-field="description"] input',
+			)
 			.first()
 			.fill(marker)
 
 		const saved = page.waitForResponse(
-			(res) => res.request().method() === 'POST'
+			(res) =>
+				res.request().method() === 'POST'
 				&& /\/api\/(v1\/)?objects\/dossiq\/case(\?|$)/.test(res.url()),
 			{ timeout: 30_000 },
 		)
@@ -216,7 +233,9 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 		trackCreatedObject('case', id)
 
 		await expect(
-			dialog.locator('.input-field__helper-text-message--error, [role="alert"]'),
+			dialog.locator(
+				'.input-field__helper-text-message--error, [role="alert"]',
+			),
 			'no required-field error is shown',
 		).toHaveCount(0)
 
@@ -225,7 +244,10 @@ test.describe('A form keeps what the handler typed (REQ-TM-DRAFT-01)', () => {
 		const asHandler = await playwright.request.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
-			extraHTTPHeaders: { Authorization: `Basic ${basic}`, 'OCS-APIRequest': 'true' },
+			extraHTTPHeaders: {
+				Authorization: `Basic ${basic}`,
+				'OCS-APIRequest': 'true',
+			},
 		})
 		const stored = await showObject(asHandler, 'case', id)
 		expect(stored?.isDraft, 'the case is stored in status draft').toBe(true)

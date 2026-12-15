@@ -56,7 +56,8 @@ import { PAGE_LOAD } from '../helpers/nav.ts'
  * card's rows as queue rows. The Cases index draws a table: its rows count, as
  * long as the table is not inside the side panel.
  */
-const MAIN_TABLE = '[data-testid="cn-index-page"] table:not([data-testid="cn-index-page-side-panel"] *)'
+const MAIN_TABLE =
+	'[data-testid="cn-index-page"] table:not([data-testid="cn-index-page-side-panel"] *)'
 const MAIN_ROWS = `[data-testid="cn-index-page"] .cn-object-list__item, ${MAIN_TABLE} tbody tr`
 
 let api: APIRequestContext
@@ -359,7 +360,9 @@ test.describe('Queue', () => {
 		// page's language ("Environmental permit" on an English page), while
 		// the fixture read it without one ("Omgevingsvergunning"); so the label
 		// is read again in the language the page is drawn in.
-		const language = await page.evaluate(() => document.documentElement.lang || navigator.language)
+		const language = await page.evaluate(
+			() => document.documentElement.lang || navigator.language,
+		)
 		const labelled = await api.get(
 			`/index.php/apps/openregister/api/v1/objects/dossiq/caseType/${caseTypeId}`,
 			{ headers: { 'Accept-Language': language, 'OCS-APIRequest': 'true' } },
@@ -444,7 +447,10 @@ test.describe('Queue', () => {
 		const answered = narrowed.results.map((row: any) => String(row.title))
 		const drawn = await rows.allInnerTexts()
 		expect(
-			drawn.filter((text) => answered.some((title: string) => text.includes(title)) === false),
+			drawn.filter(
+				(text) =>
+					answered.some((title: string) => text.includes(title)) === false,
+			),
 			'every row drawn after the pick is a row of the narrowed answer',
 		).toEqual([])
 	})

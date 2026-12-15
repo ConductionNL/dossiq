@@ -13,7 +13,10 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const admin = fs.readFileSync(path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'), 'utf8')
+const admin = fs.readFileSync(
+	path.resolve(__dirname, '../../src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
 
 /**
  * @param {string} name The computed that returns the columns.

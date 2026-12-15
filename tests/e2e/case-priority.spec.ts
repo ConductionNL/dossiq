@@ -460,7 +460,8 @@ test.describe('A case carries a priority it did not have to be told', () => {
 		const header = page.getByRole('columnheader', { name: /Priorit/i }).first()
 		await expect(header).toBeVisible({ timeout: 30_000 })
 		const column = await header.evaluate(
-			(cell) => Array.from(cell.parentElement?.children ?? []).indexOf(cell) + 1,
+			(cell) =>
+				Array.from(cell.parentElement?.children ?? []).indexOf(cell) + 1,
 		)
 		const cells = page.locator(`tbody tr td:nth-child(${column})`)
 		await expect(cells.first()).toBeVisible({ timeout: 30_000 })

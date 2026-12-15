@@ -116,9 +116,30 @@ test.describe('a case holds several dated incidents', () => {
 		// reporter and an outcome of its own, so a row that showed another
 		// report's values (or the case's) cannot pass.
 		const reports = [
-			{ key: 'Maart', event: '2026-03-04T10:00:00+01:00', recorded: '2026-03-04T10:30:00+01:00', reporter: `${RUN_PREFIX} melder buurman`, outcome: 'Waarschuwing gegeven', when: /Mar 4|4 mrt/i },
-			{ key: 'September', event: '2026-09-02T09:00:00+02:00', recorded: '2026-09-02T09:15:00+02:00', reporter: `${RUN_PREFIX} melder wijkagent`, outcome: 'Last onder dwangsom opgelegd', when: /Sep 2|2 sep/i },
-			{ key: 'Juni', event: '2026-06-11T18:00:00+02:00', recorded: '2026-09-30T16:00:00+02:00', reporter: `${RUN_PREFIX} melder bewoner`, outcome: 'Geen overtreding vastgesteld', when: /Jun 11|11 jun/i },
+			{
+				key: 'Maart',
+				event: '2026-03-04T10:00:00+01:00',
+				recorded: '2026-03-04T10:30:00+01:00',
+				reporter: `${RUN_PREFIX} melder buurman`,
+				outcome: 'Waarschuwing gegeven',
+				when: /Mar 4|4 mrt/i,
+			},
+			{
+				key: 'September',
+				event: '2026-09-02T09:00:00+02:00',
+				recorded: '2026-09-02T09:15:00+02:00',
+				reporter: `${RUN_PREFIX} melder wijkagent`,
+				outcome: 'Last onder dwangsom opgelegd',
+				when: /Sep 2|2 sep/i,
+			},
+			{
+				key: 'Juni',
+				event: '2026-06-11T18:00:00+02:00',
+				recorded: '2026-09-30T16:00:00+02:00',
+				reporter: `${RUN_PREFIX} melder bewoner`,
+				outcome: 'Geen overtreding vastgesteld',
+				when: /Jun 11|11 jun/i,
+			},
 		]
 		for (const report of reports) {
 			await recordIncident(report.key, report.event, report.recorded, {
@@ -138,15 +159,26 @@ test.describe('a case holds several dated incidents', () => {
 		// rows are read by their reporter (this spec's run-prefixed ones; the
 		// case holds only these three when this test runs first).
 		const section = page.getByTestId('cn-section-case-incidents')
-		await expect(section.getByRole('columnheader', { name: /^(Outcome|Uitkomst)$/ })).toBeVisible(PAGE_LOAD)
+		await expect(
+			section.getByRole('columnheader', { name: /^(Outcome|Uitkomst)$/ }),
+		).toBeVisible(PAGE_LOAD)
 		const rows = section.getByRole('row').filter({ hasText: RUN_PREFIX })
 		await expect(rows).toHaveCount(3, { timeout: 30_000 })
 		// Ordered by when it happened: March, June, September.
 		const inOrder = [reports[0], reports[2], reports[1]]
 		for (const [i, report] of inOrder.entries()) {
-			await expect(rows.nth(i), `row ${i + 1} is the ${report.key} report`).toContainText(report.when)
-			await expect(rows.nth(i), `row ${i + 1} names its own reporter`).toContainText(report.reporter)
-			await expect(rows.nth(i), `row ${i + 1} names its own outcome`).toContainText(report.outcome)
+			await expect(
+				rows.nth(i),
+				`row ${i + 1} is the ${report.key} report`,
+			).toContainText(report.when)
+			await expect(
+				rows.nth(i),
+				`row ${i + 1} names its own reporter`,
+			).toContainText(report.reporter)
+			await expect(
+				rows.nth(i),
+				`row ${i + 1} names its own outcome`,
+			).toContainText(report.outcome)
 			for (const other of reports.filter((r) => r !== report)) {
 				await expect(rows.nth(i)).not.toContainText(other.outcome)
 			}
@@ -165,7 +197,9 @@ test.describe('a case holds several dated incidents', () => {
 		// The schema is `caseIncident` (as recordIncident creates it); the
 		// write is checked, so a refused hand-over fails here and not as an
 		// `undefined` owner below.
-		await updateObject(api, token, 'caseIncident', incidentId, { assignee: 'inspecteur' })
+		await updateObject(api, token, 'caseIncident', incidentId, {
+			assignee: 'inspecteur',
+		})
 
 		const incident = await showObject(api, 'caseIncident', incidentId)
 		const after = await showObject(api, 'case', caseId)

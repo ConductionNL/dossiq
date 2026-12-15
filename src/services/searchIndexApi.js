@@ -31,7 +31,8 @@ import { generateUrl } from '@nextcloud/router'
 export const SEARCH_INDEX_COMMAND = 'occ openregister:tables:search-index'
 
 /** Where openregister queues a maintenance run as a background job. */
-export const SEARCH_INDEX_RUN_URL = '/apps/openregister/api/settings/search-index/run'
+export const SEARCH_INDEX_RUN_URL =
+	'/apps/openregister/api/settings/search-index/run'
 
 /**
  * What openregister says about the indexes behind object search.
@@ -103,7 +104,9 @@ function tablesOf(tables) {
  * @return {object|null} The counts.
  */
 function indexedOf(indexed) {
-	return indexed && typeof indexed === 'object' && !Array.isArray(indexed) ? indexed : null
+	return indexed && typeof indexed === 'object' && !Array.isArray(indexed)
+		? indexed
+		: null
 }
 
 /**
@@ -116,7 +119,10 @@ function indexedOf(indexed) {
  */
 export async function queueSearchIndexRun() {
 	const { data } = await axios.post(generateUrl(SEARCH_INDEX_RUN_URL))
-	return { queued: data?.queued === true, alreadyQueued: data?.alreadyQueued === true }
+	return {
+		queued: data?.queued === true,
+		alreadyQueued: data?.alreadyQueued === true,
+	}
 }
 
 /**
@@ -127,7 +133,12 @@ export async function queueSearchIndexRun() {
  */
 function countOrNull(value) {
 	const number = Number(value)
-	return value === null || value === undefined || value === '' || !Number.isFinite(number) ? null : number
+	return value === null
+		|| value === undefined
+		|| value === ''
+		|| !Number.isFinite(number)
+		? null
+		: number
 }
 
 /**

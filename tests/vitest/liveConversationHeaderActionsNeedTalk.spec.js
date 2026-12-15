@@ -19,7 +19,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -75,9 +77,14 @@ const card = findById(manifest, 'case-conversations-card')
  */
 async function labelsWith(apps, object = {}) {
 	vi.resetModules()
-	globalThis.OC = { appswebroots: Object.fromEntries(apps.map((app) => [app, `/apps/${app}`])) }
-	const { resolveWidgetHeaderActions } = await import('@conduction/nextcloud-vue/src/utils/widgetHeaderActions.js')
-	return resolveWidgetHeaderActions(card, { object, objectId: 'c1' }).map((action) => action.label)
+	globalThis.OC = {
+		appswebroots: Object.fromEntries(apps.map((app) => [app, `/apps/${app}`])),
+	}
+	const { resolveWidgetHeaderActions } =
+		await import('@conduction/nextcloud-vue/src/utils/widgetHeaderActions.js')
+	return resolveWidgetHeaderActions(card, { object, objectId: 'c1' }).map(
+		(action) => action.label,
+	)
 }
 
 describe('The Live conversation card offers Talk buttons only with Talk', () => {
@@ -102,6 +109,8 @@ describe('The Live conversation card offers Talk buttons only with Talk', () => 
 	})
 
 	it('still leaves Report a major incident out on a major case', async () => {
-		expect(await labelsWith(['dossiq', 'spreed'], { isMajor: true })).toEqual(['Start conversation'])
+		expect(await labelsWith(['dossiq', 'spreed'], { isMajor: true })).toEqual([
+			'Start conversation',
+		])
 	})
 })

@@ -19,7 +19,13 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { deleteObject, getRequestToken, listObjects, objectId, REGISTER } from './helpers/fixtures.ts'
+import {
+	deleteObject,
+	getRequestToken,
+	listObjects,
+	objectId,
+	REGISTER,
+} from './helpers/fixtures.ts'
 import { openAdminTab } from './helpers/nav.ts'
 
 const YEAR = 2047
@@ -72,7 +78,10 @@ async function expectShell(dialog: Locator, title: string): Promise<void> {
  */
 async function footerEnd(dialog: Locator): Promise<string[]> {
 	const labels = await dialog.locator('.dialog__actions button').allInnerTexts()
-	return labels.map((label) => label.trim()).filter((label) => label !== '').slice(-2)
+	return labels
+		.map((label) => label.trim())
+		.filter((label) => label !== '')
+		.slice(-2)
 }
 
 test.describe('dialog shell: a form dialog and a confirm dialog in dossiq', () => {
@@ -81,22 +90,31 @@ test.describe('dialog shell: a form dialog and a confirm dialog in dossiq', () =
 	test.beforeAll(async ({ request }) => {
 		token = await getRequestToken(request)
 		// The supervision plan card lives on the VTH package's admin tab.
-		const res = await request.post(`/index.php/apps/${REGISTER}/api/packages/vth/install`, { headers: { requesttoken: token } })
+		const res = await request.post(
+			`/index.php/apps/${REGISTER}/api/packages/vth/install`,
+			{ headers: { requesttoken: token } },
+		)
 		expect([200, 201, 409]).toContain(res.status())
 	})
 
 	test.afterAll(async ({ request }) => {
 		for (const schema of ['supervisionPlanCategory', 'supervisionPlan']) {
-			const rows = await listObjects(request, schema, { _search: schema === 'supervisionPlan' ? PLAN_TITLE : CATEGORY }).catch(() => [])
+			const rows = await listObjects(request, schema, {
+				_search: schema === 'supervisionPlan' ? PLAN_TITLE : CATEGORY,
+			}).catch(() => [])
 			for (const row of rows as any[]) {
 				if (row.title === PLAN_TITLE || row.name === CATEGORY) {
-					await deleteObject(request, token, schema, objectId(row)).catch(() => {})
+					await deleteObject(request, token, schema, objectId(row)).catch(
+						() => {},
+					)
 				}
 			}
 		}
 	})
 
-	test('the form dialog and the destructive confirm are drawn by the shell', async ({ page }) => {
+	test('the form dialog and the destructive confirm are drawn by the shell', async ({
+		page,
+	}) => {
 		await openAdminTab(page, /^VTH/)
 		const card = page.getByTestId('plan-categories-settings')
 		await card.scrollIntoViewIfNeeded()
@@ -126,14 +144,21 @@ test.describe('dialog shell: a form dialog and a confirm dialog in dossiq', () =
 		await expect(row).toBeVisible({ timeout: 20_000 })
 
 		// Confirm dialog: the destructive delete.
-		await row.getByRole('button', { name: /Actions|More/ }).first().click()
+		await row
+			.getByRole('button', { name: /Actions|More/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		dialog = await openDialog(page)
 		await expectShell(dialog, 'Delete category')
-		await expect(dialog).toContainText(`Delete category “${CATEGORY}” from this plan?`)
+		await expect(dialog).toContainText(
+			`Delete category “${CATEGORY}” from this plan?`,
+		)
 		expect(await footerEnd(dialog)).toEqual(['Cancel', 'Delete'])
 		await expect(dialog.getByTestId('cn-confirm-dialog-cancel')).toBeFocused()
-		await expect(dialog.getByTestId('cn-confirm-dialog-confirm')).toHaveClass(/button-vue--(error|danger)/)
+		await expect(dialog.getByTestId('cn-confirm-dialog-confirm')).toHaveClass(
+			/button-vue--(error|danger)/,
+		)
 		await dialog.getByTestId('cn-confirm-dialog-confirm').click()
 		await expect(row).toHaveCount(0, { timeout: 20_000 })
 	})

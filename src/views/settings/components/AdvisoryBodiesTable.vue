@@ -18,21 +18,38 @@
 				class="advisory-bodies__search"
 				:label="t('dossiq', 'Search by name or specialisation')"
 				data-testid="advisory-bodies-search" />
-			<NcButton variant="secondary" data-testid="advisory-bodies-add" @click="openForm(null)">
+			<NcButton
+				variant="secondary"
+				data-testid="advisory-bodies-add"
+				@click="openForm(null)">
 				{{ t('dossiq', 'Add advisory body') }}
 			</NcButton>
 		</div>
 
-		<p v-if="matchNote" class="advisory-bodies__note" data-testid="advisory-bodies-match-note">
+		<p
+			v-if="matchNote"
+			class="advisory-bodies__note"
+			data-testid="advisory-bodies-match-note">
 			{{ matchNote }}
 		</p>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
-		<p v-else-if="loadError" class="advisory-bodies__note" data-testid="advisory-bodies-error">
+		<p
+			v-else-if="loadError"
+			class="advisory-bodies__note"
+			data-testid="advisory-bodies-error">
 			{{ loadError }}
 		</p>
-		<p v-else-if="bodies.length === 0" class="advisory-bodies__note" data-testid="advisory-bodies-empty">
-			{{ t('dossiq', 'No advisory bodies yet. Add the departments and outside bodies a handler can ask for advice.') }}
+		<p
+			v-else-if="bodies.length === 0"
+			class="advisory-bodies__note"
+			data-testid="advisory-bodies-empty">
+			{{
+				t(
+					'dossiq',
+					'No advisory bodies yet. Add the departments and outside bodies a handler can ask for advice.',
+				)
+			}}
 		</p>
 		<table v-else class="advisory-bodies__table">
 			<thead>
@@ -42,7 +59,11 @@
 					<th scope="col">{{ t('dossiq', 'Contact group') }}</th>
 					<th scope="col">{{ t('dossiq', 'E-mail address') }}</th>
 					<th scope="col">{{ t('dossiq', 'Specialisations') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span></th>
+					<th scope="col">
+						<span class="hidden-visually">{{
+							t('dossiq', 'Actions')
+						}}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -53,14 +74,20 @@
 					data-testid="advisory-bodies-row">
 					<td class="advisory-bodies__name">
 						{{ row.name }}
-						<span v-if="!row.active" class="advisory-bodies__inactive">{{ t('dossiq', 'inactive') }}</span>
+						<span v-if="!row.active" class="advisory-bodies__inactive">{{
+							t('dossiq', 'inactive')
+						}}</span>
 					</td>
 					<td>{{ row.kind }}</td>
 					<td>{{ row.group }}</td>
 					<td>{{ row.email }}</td>
 					<td>{{ row.specialisations }}</td>
 					<td class="advisory-bodies__actions">
-						<NcButton variant="tertiary" size="small" data-testid="advisory-bodies-edit" @click="openForm(row.body)">
+						<NcButton
+							variant="tertiary"
+							size="small"
+							data-testid="advisory-bodies-edit"
+							@click="openForm(row.body)">
 							{{ t('dossiq', 'Edit') }}
 						</NcButton>
 					</td>
@@ -68,13 +95,20 @@
 			</tbody>
 		</table>
 
-		<p v-if="!loading && bodies.length > 0" class="advisory-bodies__footer" data-testid="advisory-bodies-footer">
+		<p
+			v-if="!loading && bodies.length > 0"
+			class="advisory-bodies__footer"
+			data-testid="advisory-bodies-footer">
 			{{ footer }}
 		</p>
 
 		<CnDialog
 			v-if="form"
-			:name="editing ? t('dossiq', 'Edit advisory body') : t('dossiq', 'Add advisory body')"
+			:name="
+				editing
+					? t('dossiq', 'Edit advisory body')
+					: t('dossiq', 'Add advisory body')
+			"
 			:error="saveError"
 			:loading="saving"
 			:showClose="true"
@@ -85,7 +119,10 @@
 			@close="closeForm"
 			@closing="closeForm">
 			<div class="advisory-bodies__form">
-				<NcTextField v-model="form.name" :label="t('dossiq', 'Name')" data-testid="advisory-body-name" />
+				<NcTextField
+					v-model="form.name"
+					:label="t('dossiq', 'Name')"
+					data-testid="advisory-body-name" />
 				<fieldset class="advisory-bodies__kind">
 					<legend>{{ t('dossiq', 'Kind') }}</legend>
 					<NcCheckboxRadioSwitch
@@ -106,23 +143,48 @@
 				<NcTextField
 					v-model="form.defaultGroup"
 					:label="t('dossiq', 'Contact group')"
-					:helperText="t('dossiq', 'The Nextcloud group that receives a request to this department.')"
+					:helperText="
+						t(
+							'dossiq',
+							'The Nextcloud group that receives a request to this department.',
+						)
+					"
 					data-testid="advisory-body-group" />
 				<NcTextField
 					v-model="form.email"
 					type="email"
 					:label="t('dossiq', 'E-mail address')"
-					:helperText="t('dossiq', 'An outside body without a Nextcloud account receives the request here.')"
+					:helperText="
+						t(
+							'dossiq',
+							'An outside body without a Nextcloud account receives the request here.',
+						)
+					"
 					data-testid="advisory-body-email" />
 				<NcTextField
 					v-model="form.specializations"
 					:label="t('dossiq', 'Specialisations')"
-					:helperText="t('dossiq', 'Separate them with commas, for example fire safety, events.')"
+					:helperText="
+						t(
+							'dossiq',
+							'Separate them with commas, for example fire safety, events.',
+						)
+					"
 					data-testid="advisory-body-specialisations" />
-				<NcCheckboxRadioSwitch v-model="form.active" data-testid="advisory-body-active">
-					{{ t('dossiq', 'Active: a handler can choose it for an advice request') }}
+				<NcCheckboxRadioSwitch
+					v-model="form.active"
+					data-testid="advisory-body-active">
+					{{
+						t(
+							'dossiq',
+							'Active: a handler can choose it for an advice request',
+						)
+					}}
 				</NcCheckboxRadioSwitch>
-				<p v-if="problem" class="advisory-bodies__note" data-testid="advisory-body-problem">
+				<p
+					v-if="problem"
+					class="advisory-bodies__note"
+					data-testid="advisory-body-problem">
 					{{ problem }}
 				</p>
 			</div>
@@ -155,7 +217,13 @@ const ADVISORY_BODIES_URL = '/apps/openregister/api/objects/dossiq/advisoryBody'
 export default {
 	name: 'AdvisoryBodiesTable',
 
-	components: { CnDialog, NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcTextField },
+	components: {
+		CnDialog,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcLoadingIcon,
+		NcTextField,
+	},
 
 	data() {
 		return {
@@ -248,11 +316,16 @@ export default {
 			this.loading = true
 			this.loadError = ''
 			try {
-				const { data } = await axios.get(generateUrl(ADVISORY_BODIES_URL), { params: { _limit: 500 } })
+				const { data } = await axios.get(generateUrl(ADVISORY_BODIES_URL), {
+					params: { _limit: 500 },
+				})
 				this.bodies = Array.isArray(data?.results) ? data.results : []
 			} catch {
 				this.bodies = []
-				this.loadError = t('dossiq', 'The advisory bodies could not be read.')
+				this.loadError = t(
+					'dossiq',
+					'The advisory bodies could not be read.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -297,7 +370,12 @@ export default {
 			const id = this.editing ? advisoryBodyRow(t, this.editing).id : ''
 			try {
 				if (id !== '') {
-					await axios.put(generateUrl(`${ADVISORY_BODIES_URL}/${encodeURIComponent(id)}`), payload)
+					await axios.put(
+						generateUrl(
+							`${ADVISORY_BODIES_URL}/${encodeURIComponent(id)}`,
+						),
+						payload,
+					)
 				} else {
 					await axios.post(generateUrl(ADVISORY_BODIES_URL), payload)
 				}
@@ -305,7 +383,8 @@ export default {
 				await this.load()
 			} catch (error) {
 				this.saving = false
-				this.saveError = error?.response?.data?.message
+				this.saveError =
+					error?.response?.data?.message
 					|| error?.response?.data?.error
 					|| t('dossiq', 'The advisory body could not be saved.')
 			}

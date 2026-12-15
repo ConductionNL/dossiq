@@ -68,7 +68,10 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 			data: { reason: 'Afgerond voor de e2e', resultTypeId: '' },
 		},
 	)
-	expect(finished.ok(), `finish -> ${finished.status()} ${await finished.text()}`).toBeTruthy()
+	expect(
+		finished.ok(),
+		`finish -> ${finished.status()} ${await finished.text()}`,
+	).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -119,8 +122,12 @@ test.describe('Archiveren opens its own dialog', () => {
 		// The case has ended, so its "Case ended" check is met and, being
 		// `hideWhenMet` in the case-archive checklist, not drawn; the checks
 		// still to look at are.
-		await expect(dialog.getByTestId('cn-action-dialog-check-result')).toBeVisible()
-		await expect(dialog.getByTestId('cn-action-dialog-check-ended')).toHaveCount(0)
+		await expect(
+			dialog.getByTestId('cn-action-dialog-check-result'),
+		).toBeVisible()
+		await expect(dialog.getByTestId('cn-action-dialog-check-ended')).toHaveCount(
+			0,
+		)
 		await expect(dialog.getByTestId('cn-action-dialog-reason')).toBeVisible()
 
 		await dialog.getByTestId('cn-action-dialog-cancel').click()
@@ -128,9 +135,12 @@ test.describe('Archiveren opens its own dialog', () => {
 		expect(errors, 'no dossiq errors while opening the dialog').toEqual([])
 
 		// Cancelled, nothing was written.
-		const acts = await api.get(`/index.php/apps/${REGISTER}/api/case/${caseId}/acts`, {
-			headers: { requesttoken: token },
-		})
+		const acts = await api.get(
+			`/index.php/apps/${REGISTER}/api/case/${caseId}/acts`,
+			{
+				headers: { requesttoken: token },
+			},
+		)
 		expect(acts.ok()).toBeTruthy()
 		expect((await acts.json()).archived).toBe(false)
 	})

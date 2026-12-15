@@ -13,12 +13,19 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const text = fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8')
+const text = fs.readFileSync(
+	path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+	'utf8',
+)
 
 describe('the term and payment card', () => {
 	it('writes the last check as a board date with the year', () => {
-		const at = text.indexOf('"paymentStateCheckedAt": {\n\t\t\t\t\t\t\t\t\t"label": "Last checked"')
+		const at = text.indexOf(
+			'"paymentStateCheckedAt": {\n\t\t\t\t\t\t\t\t\t"label": "Last checked"',
+		)
 		expect(at).toBeGreaterThan(-1)
-		expect(text.slice(at, text.indexOf('}', at))).toContain('"format": "date-long"')
+		expect(text.slice(at, text.indexOf('}', at))).toContain(
+			'"format": "date-long"',
+		)
 	})
 })

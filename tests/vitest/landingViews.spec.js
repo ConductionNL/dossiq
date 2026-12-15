@@ -126,7 +126,9 @@ describe('the landing page in the full structure', () => {
 		expect(team[0].type).toBe(preset.widget.type)
 		expect(team[0].content.filter).toEqual(preset.widget.content.filter)
 		expect(team[0].content.filter).toEqual({
-			...page(manifest.pages, 'Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters,
+			...page(manifest.pages, 'Cases').config.defaultSavedViews.find(
+				(view) => view.slug === 'team-queue',
+			).overrides.lockedFilters,
 			assignedGroup: '@myGroups',
 		})
 		// The deadline reads as a date, not as the stored ISO string
@@ -141,7 +143,9 @@ describe('the landing page in the full structure', () => {
 		expect(page(builtSimple.pages, 'MyWorkHome').config.gridFloat).toBe(false)
 		const layout = pageView(home, 'team').layout
 		for (const id of ['t4', 't5', 't6', 't7']) {
-			expect(layout.find((item) => item.id === id).sizeToContent, id).toBe(true)
+			expect(layout.find((item) => item.id === id).sizeToContent, id).toBe(
+				true,
+			)
 		}
 	})
 
@@ -154,9 +158,11 @@ describe('My team in the simple structure', () => {
 	const team = pageView(page(builtSimple.pages, 'MyWorkHome'), 'team')
 	const fullTeam = pageView(home, 'team')
 
-	it('draws the stalled cases as DqMyTeam\'s rows: title, number and handler, days idle at the end, no chevron', () => {
+	it("draws the stalled cases as DqMyTeam's rows: title, number and handler, days idle at the end, no chevron", () => {
 		const stalled = team.widgets.find((widget) => widget.id === 'stalled-cases')
-		const table = dashboard.config.widgets.find((widget) => widget.id === 'stalled-cases')
+		const table = dashboard.config.widgets.find(
+			(widget) => widget.id === 'stalled-cases',
+		)
 		expect(stalled.type).toBe('record-list')
 		expect(stalled.content).toMatchObject({
 			register: table.content.source.register,
@@ -173,12 +179,18 @@ describe('My team in the simple structure', () => {
 			rowRoute: 'CaseDetail',
 		})
 		const { name, ...rest } = table.content.viewAllRoute
-		expect(stalled.headerLink).toEqual({ label: 'View all', route: name, ...rest })
+		expect(stalled.headerLink).toEqual({
+			label: 'View all',
+			route: name,
+			...rest,
+		})
 	})
 
-	it('draws the team queue as DqMyTeam\'s rows: number, case type and deadline, Pick up at the end', () => {
+	it("draws the team queue as DqMyTeam's rows: number, case type and deadline, Pick up at the end", () => {
 		const queue = team.widgets.find((widget) => widget.id === 'your-teams-queue')
-		const full = fullTeam.widgets.find((widget) => widget.id === 'your-teams-queue')
+		const full = fullTeam.widgets.find(
+			(widget) => widget.id === 'your-teams-queue',
+		)
 		expect(queue.type).toBe('record-list')
 		expect(queue.content).toMatchObject({
 			register: full.content.register,
@@ -188,35 +200,65 @@ describe('My team in the simple structure', () => {
 			limit: 3,
 			presentation: 'rows',
 			title: '{title}',
-			meta: { parts: ['{identifier}', '{caseType.title}', 'deadline {deadline|date}'] },
-			rowAction: { id: 'claim', label: 'Pick up', type: 'handler', handler: 'claimCase' },
+			meta: {
+				parts: [
+					'{identifier}',
+					'{caseType.title}',
+					'deadline {deadline|date}',
+				],
+			},
+			rowAction: {
+				id: 'claim',
+				label: 'Pick up',
+				type: 'handler',
+				handler: 'claimCase',
+			},
 			chevron: false,
 			rowRoute: 'CaseDetail',
 			emptyText: full.content.emptyText,
 		})
-		expect(queue.headerLink).toEqual({ label: 'To the queue', route: 'Cases', query: { savedView: 'default:team-queue' } })
+		expect(queue.headerLink).toEqual({
+			label: 'To the queue',
+			route: 'Cases',
+			query: { savedView: 'default:team-queue' },
+		})
 	})
 
 	it('keeps every other team widget as the full structure declares it', () => {
-		expect(team.widgets.map((widget) => widget.id)).toEqual(fullTeam.widgets.map((widget) => widget.id))
-		for (const widget of team.widgets.filter((item) => !['stalled-cases', 'your-teams-queue'].includes(item.id))) {
-			const full = withoutNotes(fullTeam.widgets.find((item) => item.id === widget.id))
+		expect(team.widgets.map((widget) => widget.id)).toEqual(
+			fullTeam.widgets.map((widget) => widget.id),
+		)
+		for (const widget of team.widgets.filter(
+			(item) => !['stalled-cases', 'your-teams-queue'].includes(item.id),
+		)) {
+			const full = withoutNotes(
+				fullTeam.widgets.find((item) => item.id === widget.id),
+			)
 			// The overdue tile reads DqMyTeam's Te laat (Late) in the simple structure.
-			const expected = widget.id === 'kpi-overdue' ? { ...full, title: 'Late', content: { ...full.content, label: 'Late' } } : full
+			const expected =
+				widget.id === 'kpi-overdue'
+					? {
+							...full,
+							title: 'Late',
+							content: { ...full.content, label: 'Late' },
+						}
+					: full
 			expect(withoutNotes(widget), widget.id).toEqual(expected)
 		}
 		expect(team.layout).toEqual(fullTeam.layout)
 	})
 })
 
-describe('My work in the simple structure keeps the board\'s side column', () => {
+describe("My work in the simple structure keeps the board's side column", () => {
 	it('draws the side cards 320px wide and the cards beside them in the rest, the tiles untouched', () => {
 		// DqMyWork: Mijn taken and Recente activiteit 320px, Termijnen deze
 		// week, per stap and Verder werken filling the rest; the four counts and
 		// the two half-width cards keep their twelve shares.
 		const mine = pageView(page(builtSimple.pages, 'MyWorkHome'), 'mine')
 		expect(mine.gridSideColumn).toEqual({ width: 320 })
-		const tracks = Object.fromEntries(mine.layout.map((cell) => [cell.widgetId, cell.track]))
+		const tracks = Object.fromEntries(
+			mine.layout.map((cell) => [cell.widgetId, cell.track]),
+		)
 		expect(tracks).toMatchObject({
 			'simple-week': 'main',
 			'simple-per-step': 'main',
@@ -226,7 +268,10 @@ describe('My work in the simple structure keeps the board\'s side column', () =>
 		})
 		for (const cell of mine.layout) {
 			if (cell.track === 'main') {
-				expect(cell.gridX + cell.gridWidth, cell.widgetId).toBeLessThanOrEqual(8)
+				expect(
+					cell.gridX + cell.gridWidth,
+					cell.widgetId,
+				).toBeLessThanOrEqual(8)
 			} else if (cell.track === 'side') {
 				expect(cell.gridX, cell.widgetId).toBeGreaterThanOrEqual(8)
 			} else {

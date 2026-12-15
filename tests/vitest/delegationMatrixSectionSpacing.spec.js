@@ -14,18 +14,30 @@ function styleOf(file) {
 }
 
 function rule(style, selector) {
-	const m = style.match(new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}'))
+	const m = style.match(
+		new RegExp(
+			selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}',
+		),
+	)
 	return m ? m[1] : ''
 }
 
 describe('the Mandaatmatrix card against DqAdminAdvanced', () => {
 	it('stands the section body 14px under the picker', () => {
-		const style = styleOf('../../src/views/settings/tabs/DelegationMatrixTab.vue')
-		expect(rule(style, '.mandaat-matrix-tab__body')).toContain('margin-top: 18px;')
+		const style = styleOf(
+			'../../src/views/settings/tabs/DelegationMatrixTab.vue',
+		)
+		expect(rule(style, '.mandaat-matrix-tab__body')).toContain(
+			'margin-top: 18px;',
+		)
 	})
 
 	it('stands the table 14px under the buttons', () => {
-		const style = styleOf('../../src/views/settings/components/DelegationMatrixTable.vue')
-		expect(rule(style, '.mandaat-matrix-table__toolbar')).toContain('margin-bottom: 14px;')
+		const style = styleOf(
+			'../../src/views/settings/components/DelegationMatrixTable.vue',
+		)
+		expect(rule(style, '.mandaat-matrix-table__toolbar')).toContain(
+			'margin-bottom: 14px;',
+		)
 	})
 })

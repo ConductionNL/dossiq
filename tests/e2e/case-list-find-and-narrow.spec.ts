@@ -92,7 +92,9 @@ function row(page: Page, key: Key): Locator {
 async function openCases(page: Page): Promise<void> {
 	await page.goto(CASES_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -129,7 +131,9 @@ async function narrowToThisRun(page: Page): Promise<void> {
  */
 async function openFilterPanel(page: Page): Promise<void> {
 	await page.getByTestId('cn-actions-bar-filter-button').click()
-	await expect(page.getByTestId('cn-index-sidebar-filters-head')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-index-sidebar-filters-head')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -158,9 +162,13 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		const a = await seedStateMachine(api, token)
 		const b = await seedStateMachine(api, token)
 		typeBTitle = b.caseTypeTitle
-		statusInProgressName = String((await showObject(api, 'statusType', a.statusInProgress)).name)
+		statusInProgressName = String(
+			(await showObject(api, 'statusType', a.statusInProgress)).name,
+		)
 		for (const id of [a.caseTypeId, b.caseTypeId]) {
-			await updateObject(api, token, 'caseType', id, { processingDeadline: `P${PROCESSING_DAYS}D` })
+			await updateObject(api, token, 'caseType', id, {
+				processingDeadline: `P${PROCESSING_DAYS}D`,
+			})
 		}
 
 		const keizer = await seedCase(api, token, {
@@ -203,11 +211,24 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 	})
 
 	// @e2e case-management::cm-04a-default-case-list
-	test('the list shows the case columns, and an overdue case reads red', async ({ page }) => {
+	test('the list shows the case columns, and an overdue case reads red', async ({
+		page,
+	}) => {
 		await openCases(page)
 		const header = page.getByTestId('cn-object-list-table').locator('thead')
-		for (const column of ['Identifier', 'Title', 'Case type', 'Status', 'Deadline', 'Assignee']) {
-			await expect(header.getByRole('columnheader', { name: new RegExp(`^${column}\\b`) }).first()).toBeVisible()
+		for (const column of [
+			'Identifier',
+			'Title',
+			'Case type',
+			'Status',
+			'Deadline',
+			'Assignee',
+		]) {
+			await expect(
+				header
+					.getByRole('columnheader', { name: new RegExp(`^${column}\\b`) })
+					.first(),
+			).toBeVisible()
 		}
 		await narrowToThisRun(page)
 
@@ -220,7 +241,9 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 	})
 
 	// @e2e case-management::cm-04b-filter-by-case-type
-	test('ticking a case type in Filters shows only that type\'s cases', async ({ page }) => {
+	test("ticking a case type in Filters shows only that type's cases", async ({
+		page,
+	}) => {
 		await openCases(page)
 		await narrowToThisRun(page)
 		await openFilterPanel(page)
@@ -231,31 +254,46 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 			.getByRole('checkbox')
 			.check({ force: true })
 		await expectOnly(page, ['subsidie'])
-		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'subsidie'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04c-filter-by-status
-	test('choosing a status in Filters shows only the cases in it', async ({ page }) => {
+	test('choosing a status in Filters shows only the cases in it', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await narrowToThisRun(page)
 		await openFilterPanel(page)
 		await chooseFacet(page, 'status', 'Status', statusInProgressName)
 		await expectOnly(page, ['prinsen'])
-		await expect(row(page, 'prinsen'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'prinsen'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04d-filter-by-handler
-	test('choosing a handler in Filters shows only that handler\'s cases', async ({ page }) => {
+	test("choosing a handler in Filters shows only that handler's cases", async ({
+		page,
+	}) => {
 		await openCases(page)
 		await narrowToThisRun(page)
 		await openFilterPanel(page)
 		await chooseFacet(page, 'assignee', 'Assignee', ME)
 		await expectOnly(page, ['keizer'])
-		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'keizer'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04e-filter-by-priority
-	test('ticking a priority in Filters shows only the cases with it', async ({ page }) => {
+	test('ticking a priority in Filters shows only the cases with it', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await narrowToThisRun(page)
 		await openFilterPanel(page)
@@ -264,34 +302,56 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 			.getByRole('checkbox', { name: /^high\b/i })
 			.check({ force: true })
 		await expectOnly(page, ['keizer'])
-		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'keizer'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04f-filter-overdue-cases
-	test('the Deadline passed view shows the overdue case and not the ones on time', async ({ page }) => {
+	test('the Deadline passed view shows the overdue case and not the ones on time', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await openFilterPanel(page)
 		await page.getByRole('tab', { name: /^Views$/ }).click()
-		await page.getByTestId('cn-saved-views-item').filter({ hasText: /^\s*Deadline passed/ }).first().click()
+		await page
+			.getByTestId('cn-saved-views-item')
+			.filter({ hasText: /^\s*Deadline passed/ })
+			.first()
+			.click()
 		await search(page, RUN_PREFIX)
 		await expectOnly(page, ['subsidie'])
-		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'subsidie'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04g-search-cases-by-keyword
-	test('searching finds a case by a word in its title and by one in its description', async ({ page }) => {
+	test('searching finds a case by a word in its title and by one in its description', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await search(page, `${RUN_PREFIX} Keizersgracht`)
 		await expectOnly(page, ['keizer'])
-		await expect(row(page, 'keizer'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'keizer'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 
 		await search(page, DESCRIPTION_WORD)
 		await expectOnly(page, ['subsidie'])
-		await expect(row(page, 'subsidie'), 'the case the filter keeps stays on screen').toBeVisible()
+		await expect(
+			row(page, 'subsidie'),
+			'the case the filter keeps stays on screen',
+		).toBeVisible()
 	})
 
 	// @e2e case-management::cm-04h-sort-by-deadline-ascending
-	test('sorting by Deadline ascending puts the nearest deadline first', async ({ page }) => {
+	test('sorting by Deadline ascending puts the nearest deadline first', async ({
+		page,
+	}) => {
 		await openCases(page)
 		await narrowToThisRun(page)
 		// Beside the open side panel the table takes the auto layout and every
@@ -302,7 +362,10 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		// its control (NOTE in the coordinator queue: the board has six).
 		await page.setViewportSize({ width: 1920, height: 1080 })
 		await openFilterPanel(page)
-		const deadline = page.getByTestId('cn-object-list-table').locator('th', { hasText: /^\s*Deadline/ }).first()
+		const deadline = page
+			.getByTestId('cn-object-list-table')
+			.locator('th', { hasText: /^\s*Deadline/ })
+			.first()
 		const sort = deadline.getByTestId('cn-table-header-sort')
 		await sort.click()
 		if ((await deadline.getAttribute('aria-sort')) !== 'ascending') {
@@ -310,10 +373,19 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
 		}
 		await expect(deadline).toHaveAttribute('aria-sort', 'ascending')
 
-		const titles = page.getByTestId('cn-object-list-table').getByTestId('cn-object-row').filter({ hasText: RUN_PREFIX })
+		const titles = page
+			.getByTestId('cn-object-list-table')
+			.getByTestId('cn-object-row')
+			.filter({ hasText: RUN_PREFIX })
 		await expect(titles).toHaveCount(3)
 		await expect
-			.poll(async () => (await titles.allInnerTexts()).map((t) => (Object.keys(TITLES) as Key[]).find((k) => t.includes(TITLES[k]))))
+			.poll(async () =>
+				(await titles.allInnerTexts()).map((t) =>
+					(Object.keys(TITLES) as Key[]).find((k) =>
+						t.includes(TITLES[k]),
+					),
+				),
+			)
 			.toEqual(['subsidie', 'keizer', 'prinsen'])
 	})
 })
@@ -330,7 +402,12 @@ test.describe('REQ-CM-04: finding and narrowing cases on the Cases list', () => 
  * @param label The facet's label in the panel (Status, Assignee).
  * @param value The value to choose, as the panel names it.
  */
-async function chooseFacet(page: Page, field: string, label: string, value: string): Promise<void> {
+async function chooseFacet(
+	page: Page,
+	field: string,
+	label: string,
+	value: string,
+): Promise<void> {
 	const checklist = page.getByTestId(`cn-index-sidebar-checklist-${field}`)
 	// The panel first draws an empty select and swaps in the checklist once the
 	// facet counts arrive, so the checklist is waited for, not counted at once.
@@ -341,18 +418,29 @@ async function chooseFacet(page: Page, field: string, label: string, value: stri
 	if (drawn === true) {
 		await checklist
 			.getByTestId('cn-index-sidebar-checklist-row')
-			.filter({ has: page.locator('.cn-index-sidebar__checklist-label', { hasText: new RegExp(`^${escape(value)}$`) }) })
+			.filter({
+				has: page.locator('.cn-index-sidebar__checklist-label', {
+					hasText: new RegExp(`^${escape(value)}$`),
+				}),
+			})
 			.getByRole('checkbox')
 			.check({ force: true })
 		return
 	}
 	const group = page
 		.locator('.cn-index-sidebar__filter-group')
-		.filter({ has: page.locator('.cn-index-sidebar__filter-label', { hasText: new RegExp(`^${label}$`) }) })
+		.filter({
+			has: page.locator('.cn-index-sidebar__filter-label', {
+				hasText: new RegExp(`^${label}$`),
+			}),
+		})
 		.first()
 	await group.getByRole('combobox').first().click()
 	await page.keyboard.type(value)
-	await page.getByRole('option', { name: new RegExp(escape(value)) }).first().click()
+	await page
+		.getByRole('option', { name: new RegExp(escape(value)) })
+		.first()
+		.click()
 }
 
 /**

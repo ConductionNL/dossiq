@@ -36,7 +36,9 @@ class FakeObserver {
 
 const Card = { name: 'Card', render: () => h('p', { class: 'card' }, 'card') }
 
-const mountIt = (props = {}) => mount(WhenNearView, { props, slots: { default: () => h(Card) } })
+function mountIt(props = {}) {
+	return mount(WhenNearView, { props, slots: { default: () => h(Card) } })
+}
 
 describe('WhenNearView', () => {
 	const original = window.IntersectionObserver

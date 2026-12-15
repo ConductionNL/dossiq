@@ -17,7 +17,14 @@ const page = (id) => manifest.pages.find((item) => item.id === id)
 
 describe('dashboard grid margins', () => {
 	it('spaces the cards 20px on the boards that draw 20px', () => {
-		for (const id of ['Dashboard', 'MyWorkHome', 'EndOfDay', 'Doorlooptijd', 'ProcessMiningDashboard', 'TermijnDashboard']) {
+		for (const id of [
+			'Dashboard',
+			'MyWorkHome',
+			'EndOfDay',
+			'Doorlooptijd',
+			'ProcessMiningDashboard',
+			'TermijnDashboard',
+		]) {
 			expect(page(id).config.gridMargin, id).toBe(10)
 		}
 	})

@@ -12,11 +12,16 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(path.resolve(__dirname, '../../src/assets/app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = readFileSync(
+	path.resolve(__dirname, '../../src/assets/app.css'),
+	'utf8',
+).replace(/\/\*[\s\S]*?\*\//g, '')
 
 describe('the case card track in the board look', () => {
 	it('takes a 232px minimum on dossiq index pages only', () => {
-		const rule = css.match(/\.cn-look-board \.cn-index-page,\s*\.cn-index-page\.cn-look-board \{([^}]*)\}/)
+		const rule = css.match(
+			/\.cn-look-board \.cn-index-page,\s*\.cn-index-page\.cn-look-board \{([^}]*)\}/,
+		)
 		expect(rule).not.toBeNull()
 		expect(rule[1]).toContain('--cn-card-grid-min: 232px;')
 	})

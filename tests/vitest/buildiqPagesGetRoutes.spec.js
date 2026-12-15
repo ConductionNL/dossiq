@@ -11,10 +11,18 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { followManifestPages, manifestRouteOptions } from '../../src/utils/manifestRoutes.js'
+import {
+	followManifestPages,
+	manifestRouteOptions,
+} from '../../src/utils/manifestRoutes.js'
 
 const Renderer = { name: 'RoutePageRenderer' }
-const ADDED = { id: 'CompanyQueue', route: '/company-queue', type: 'index', permission: 'admin' }
+const ADDED = {
+	id: 'CompanyQueue',
+	route: '/company-queue',
+	type: 'index',
+	permission: 'admin',
+}
 
 describe('followManifestPages', () => {
 	it('adds the routes of the edited manifest once the saved edits land, and holds unmatched links until then', async () => {
@@ -28,7 +36,10 @@ describe('followManifestPages', () => {
 		})
 		const options = manifestRouteOptions(Renderer)
 
-		followManifestPages(router, () => manifest, landed, options, { syncManifestRoutes, holdUnmatchedNavigation })
+		followManifestPages(router, () => manifest, landed, options, {
+			syncManifestRoutes,
+			holdUnmatchedNavigation,
+		})
 		expect(holdUnmatchedNavigation).toHaveBeenCalledTimes(1)
 		expect(syncManifestRoutes).not.toHaveBeenCalled()
 
@@ -42,7 +53,13 @@ describe('followManifestPages', () => {
 	it('still adds the routes when loading the edits failed', async () => {
 		const syncManifestRoutes = vi.fn(() => [])
 		const holdUnmatchedNavigation = vi.fn()
-		followManifestPages({}, () => ({ pages: [] }), Promise.reject(new Error('buildiq is down')), {}, { syncManifestRoutes, holdUnmatchedNavigation })
+		followManifestPages(
+			{},
+			() => ({ pages: [] }),
+			Promise.reject(new Error('buildiq is down')),
+			{},
+			{ syncManifestRoutes, holdUnmatchedNavigation },
+		)
 
 		await holdUnmatchedNavigation.mock.calls[0][1]
 
@@ -51,7 +68,13 @@ describe('followManifestPages', () => {
 
 	it('returns a function that adds the routes of the pages there are now', () => {
 		const syncManifestRoutes = vi.fn(() => [])
-		const add = followManifestPages({}, () => ({ pages: [ADDED] }), new Promise(() => {}), {}, { syncManifestRoutes })
+		const add = followManifestPages(
+			{},
+			() => ({ pages: [ADDED] }),
+			new Promise(() => {}),
+			{},
+			{ syncManifestRoutes },
+		)
 
 		add()
 
@@ -59,12 +82,24 @@ describe('followManifestPages', () => {
 	})
 
 	it('does nothing with a library that predates the helpers', () => {
-		expect(followManifestPages({}, () => ({ pages: [] }), Promise.resolve(), {}, {})).toBeNull()
+		expect(
+			followManifestPages(
+				{},
+				() => ({ pages: [] }),
+				Promise.resolve(),
+				{},
+				{},
+			),
+		).toBeNull()
 	})
 
 	it('gives a late page the same permission meta as a bundled one', () => {
 		const { decorate } = manifestRouteOptions(Renderer)
-		const record = decorate(ADDED, { name: ADDED.id, path: ADDED.route, meta: { cnPageId: ADDED.id } })
+		const record = decorate(ADDED, {
+			name: ADDED.id,
+			path: ADDED.route,
+			meta: { cnPageId: ADDED.id },
+		})
 
 		expect(record.meta.permission).toBe('admin')
 		expect(record.props).toBe(false)

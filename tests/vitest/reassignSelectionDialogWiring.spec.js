@@ -15,7 +15,11 @@ import { defineComponent, h } from 'vue'
 
 vi.mock('../../src/services/bulkJobApi.js', async (importOriginal) => {
 	const real = await importOriginal()
-	return { ACTION_REASSIGN: real.ACTION_REASSIGN, readRefusal: real.readRefusal, previewBulkJob: vi.fn() }
+	return {
+		ACTION_REASSIGN: real.ACTION_REASSIGN,
+		readRefusal: real.readRefusal,
+		previewBulkJob: vi.fn(),
+	}
 })
 
 /**
@@ -39,9 +43,14 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextArea: plain('NcTextArea'),
 	NcTextField: plain('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnBulkJobProgress: plain('CnBulkJobProgress'), CnDialog: plain('CnDialog'), CnSelectionScope: plain('CnSelectionScope') }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnBulkJobProgress: plain('CnBulkJobProgress'),
+	CnDialog: plain('CnDialog'),
+	CnSelectionScope: plain('CnSelectionScope'),
+}))
 
-const { default: ReassignSelectionDialog } = await import('../../src/dialogs/ReassignSelectionDialog.vue')
+const { default: ReassignSelectionDialog } =
+	await import('../../src/dialogs/ReassignSelectionDialog.vue')
 
 /**
  * Mount the dialog over a selection.
@@ -57,14 +66,20 @@ function dialog() {
 describe('ReassignSelectionDialog controls', () => {
 	it('takes the scope the scope picker chooses', async () => {
 		const w = dialog()
-		await w.findComponent({ name: 'CnSelectionScope' }).vm.$emit('update:scope', 'all')
+		await w
+			.findComponent({ name: 'CnSelectionScope' })
+			.vm.$emit('update:scope', 'all')
 		expect(w.vm.scope).toBe('all')
 	})
 
 	it('takes the handler and the justification as they are typed', async () => {
 		const w = dialog()
-		await w.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'marieke')
-		await w.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', 'Vertrek collega')
+		await w
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'marieke')
+		await w
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', 'Vertrek collega')
 		expect(w.vm.handler).toBe('marieke')
 		expect(w.vm.justification).toBe('Vertrek collega')
 		expect(w.vm.canRehearse).toBe(true)

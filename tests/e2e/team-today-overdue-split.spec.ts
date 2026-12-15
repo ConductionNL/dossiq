@@ -56,7 +56,7 @@ function day(offset: number): string {
 	return date.toISOString().slice(0, 10)
 }
 
-test.describe('Team today splits a handler\'s bar into overdue and the rest', () => {
+test.describe("Team today splits a handler's bar into overdue and the rest", () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
@@ -70,7 +70,8 @@ test.describe('Team today splits a handler\'s bar into overdue and the rest', ()
 		const caseType = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Werkverdeling`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-werkverdeling`,
-			description: 'Case type seeded by the Team today overdue split e2e spec.',
+			description:
+				'Case type seeded by the Team today overdue split e2e spec.',
 			isDraft: false,
 		})
 		const caseTypeId = objectId(caseType)
@@ -80,7 +81,9 @@ test.describe('Team today splits a handler\'s bar into overdue and the rest', ()
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
 		for (let i = 0; i < OPEN; i++) {
 			// The first three are late, the rest are due in a month.
 			const late = i < OVERDUE
@@ -94,39 +97,73 @@ test.describe('Team today splits a handler\'s bar into overdue and the rest', ()
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-013b-workload-with-overdue-breakdown
-	test('a handler with 8 open cases, 3 late, reads "8 cases · 3 overdue" and a bar of 5 plain and 3 overdue', async ({ page }) => {
+	test('a handler with 8 open cases, 3 late, reads "8 cases · 3 overdue" and a bar of 5 plain and 3 overdue', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1440, height: 1000 })
-		await page.goto(`/apps/${REGISTER}/cases?savedView=default:team-queue`, PAGE_LOAD)
+		await page.goto(
+			`/apps/${REGISTER}/cases?savedView=default:team-queue`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		const panel = page.getByTestId('cn-team-workload')
 		await expect(panel).toBeVisible({ timeout: 60_000 })
-		const member = panel.getByTestId('cn-team-workload-member').filter({ hasText: HANDLER })
+		const member = panel
+			.getByTestId('cn-team-workload-member')
+			.filter({ hasText: HANDLER })
 		await expect(member).toHaveCount(1, { timeout: 30_000 })
 
-		await expect(member.getByTestId('cn-team-workload-row')).toContainText(`${OPEN} cases`)
-		await expect(member.getByTestId('cn-team-workload-overdue')).toHaveText(`· ${OVERDUE} overdue`)
+		await expect(member.getByTestId('cn-team-workload-row')).toContainText(
+			`${OPEN} cases`,
+		)
+		await expect(member.getByTestId('cn-team-workload-overdue')).toHaveText(
+			`· ${OVERDUE} overdue`,
+		)
 
 		// The bar: the overdue stretch and the rest, each its share of the capacity.
 		const overdue = member.getByTestId('cn-team-workload-bar-overdue')
-		const plain = member.locator('.cn-team-workload__bar-fill:not(.cn-team-workload__bar-fill--overdue)')
+		const plain = member.locator(
+			'.cn-team-workload__bar-fill:not(.cn-team-workload__bar-fill--overdue)',
+		)
 		await expect(overdue).toBeVisible()
 		await expect(plain).toBeVisible()
 		const whole = Math.round((OPEN / CAPACITY) * 100)
 		const late = Math.round((OVERDUE / CAPACITY) * 100)
-		await expect(overdue).toHaveAttribute('style', new RegExp(`width:\\s*${late}%`))
-		await expect(plain).toHaveAttribute('style', new RegExp(`width:\\s*${whole - late}%`))
+		await expect(overdue).toHaveAttribute(
+			'style',
+			new RegExp(`width:\\s*${late}%`),
+		)
+		await expect(plain).toHaveAttribute(
+			'style',
+			new RegExp(`width:\\s*${whole - late}%`),
+		)
 
 		// Drawn: the two stretches are side by side, in two colours.
-		const [overdueBox, plainBox] = [await overdue.boundingBox(), await plain.boundingBox()]
+		const [overdueBox, plainBox] = [
+			await overdue.boundingBox(),
+			await plain.boundingBox(),
+		]
 		expect(overdueBox && plainBox, 'both stretches are drawn').toBeTruthy()
-		expect(Math.round(overdueBox!.width / plainBox!.width * 100) / 100).toBeCloseTo(late / (whole - late), 1)
-		const colours = await Promise.all([overdue, plain].map((fill) => fill.evaluate((el) => getComputedStyle(el).backgroundColor)))
-		expect(colours[0], 'the overdue stretch has its own colour').not.toBe(colours[1])
+		expect(
+			Math.round((overdueBox!.width / plainBox!.width) * 100) / 100,
+		).toBeCloseTo(late / (whole - late), 1)
+		const colours = await Promise.all(
+			[overdue, plain].map((fill) =>
+				fill.evaluate((el) => getComputedStyle(el).backgroundColor),
+			),
+		)
+		expect(colours[0], 'the overdue stretch has its own colour').not.toBe(
+			colours[1],
+		)
 	})
 })

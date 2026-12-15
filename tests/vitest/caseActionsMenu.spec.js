@@ -254,11 +254,17 @@ describe('Planning a series', () => {
 	it('says nothing about repeating for a follow-up that happens once', () => {
 		// The planned row names the recurrence through the related widget's
 		// value labels, with `none` mapped to nothing.
-		const planned = panels.caseWidget('case-related').content.extraSources.find((source) => source.key === 'planned')
+		const planned = panels
+			.caseWidget('case-related')
+			.content.extraSources.find((source) => source.key === 'planned')
 		expect(planned.valueLabels.recurrence.none).toBe('')
 		expect(planned.valueLabels.recurrence.yearly).toBe('Every year')
-		for (const option of recurrenceOptions(t).filter((entry) => entry.id !== 'none')) {
-			expect(planned.valueLabels.recurrence[option.id], option.id).toBe(option.label)
+		for (const option of recurrenceOptions(t).filter(
+			(entry) => entry.id !== 'none',
+		)) {
+			expect(planned.valueLabels.recurrence[option.id], option.id).toBe(
+				option.label,
+			)
 		}
 	})
 
@@ -490,10 +496,17 @@ describe('the planned rows', () => {
 	// The row label is library config now: the related widget fills each part
 	// and leaves the empty ones out (nextcloud-vue CnRelatedObjectsWidget,
 	// `itemLabel.parts`, with the label cases ported to its spec).
-	const planned = panels.caseWidget('case-related').content.extraSources.find((source) => source.key === 'planned')
+	const planned = panels
+		.caseWidget('case-related')
+		.content.extraSources.find((source) => source.key === 'planned')
 
 	it('carries the title, how often it comes back, the next date and how many it opened', () => {
-		expect(planned.itemLabel.parts).toEqual(['{title}', '{recurrence|lower}', 'next on {date}', '{occurrences|count} opened so far'])
+		expect(planned.itemLabel.parts).toEqual([
+			'{title}',
+			'{recurrence|lower}',
+			'next on {date}',
+			'{occurrences|count} opened so far',
+		])
 		expect(planned.itemLabel.separator).toBe(', ')
 	})
 
@@ -506,19 +519,32 @@ describe('the planned rows', () => {
 })
 
 describe('The series row on the Related tab', () => {
-	const planned = panels.caseWidget('case-related').content.extraSources.find((source) => source.key === 'planned')
+	const planned = panels
+		.caseWidget('case-related')
+		.content.extraSources.find((source) => source.key === 'planned')
 
 	it('offers Stop series, and posts it to the endpoint the routes declare', () => {
-		expect(planned.rowActions[0]).toMatchObject({ label: 'Stop series', endpoint: '/apps/dossiq/api/case/@objectId/planned/{id}/stop' })
+		expect(planned.rowActions[0]).toMatchObject({
+			label: 'Stop series',
+			endpoint: '/apps/dossiq/api/case/@objectId/planned/{id}/stop',
+		})
 		expect(routes).toContain('/api/case/{caseId}/planned/{flowId}/stop')
 	})
 
 	it('lists the occurrences under the series row, each opening its case', () => {
-		expect(planned.children).toEqual({ path: 'occurrences', label: '{title}', route: { name: 'CaseDetail', params: { id: '{id}' } } })
+		expect(planned.children).toEqual({
+			path: 'occurrences',
+			label: '{title}',
+			route: { name: 'CaseDetail', params: { id: '{id}' } },
+		})
 	})
 
 	it('offers Stop series only on the rows that repeat', () => {
-		expect(planned.rowActions[0].when).toEqual({ field: 'recurrence', op: 'neq', value: 'none' })
+		expect(planned.rowActions[0].when).toEqual({
+			field: 'recurrence',
+			op: 'neq',
+			value: 'none',
+		})
 	})
 
 	it('opens nothing for a planned row, which is a flow and not a case', () => {
@@ -770,12 +796,17 @@ describe('Archive and Restore on the case page', () => {
 		// `objectData`, which the banner reads (nextcloud-vue CnBannerWidget).
 		const strip = panels.allCaseWidgets().find((w) => w.id === 'case-archived')
 		expect(strip.type).toBe('banner')
-		expect(strip.content.visibleWhen).toEqual({ field: '@self.archived', op: 'notEmpty' })
+		expect(strip.content.visibleWhen).toEqual({
+			field: '@self.archived',
+			op: 'notEmpty',
+		})
 		expect(JSON.stringify(strip.content)).not.toContain('archiveStatus')
 	})
 
 	it('leads the banner stack, which is the one row the page mounts the strips in', () => {
-		const stack = caseDetail().config.widgets.find((w) => w.id === 'case-banner-stack')
+		const stack = caseDetail().config.widgets.find(
+			(w) => w.id === 'case-banner-stack',
+		)
 		expect(stack.content.sections[0].widgetId).toBe('case-archived')
 
 		const banners = caseDetail().config.layout.find(

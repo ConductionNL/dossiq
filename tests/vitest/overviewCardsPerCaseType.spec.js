@@ -18,7 +18,9 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -33,10 +35,26 @@ const simple = buildProfiledManifest(
 ).pages.find((page) => page.id === 'CaseDetail').config
 
 const widget = (id) => simple.widgets.find((candidate) => candidate.id === id)
-const overview = simple.widgets.find((candidate) => candidate.id === 'case-panels').content.tabs[0].widgetIds
-const GENERIC = ['case-request', 'case-details', 'case-priority-card', 'case-locations-card', 'case-plan-card', 'case-terms', 'case-flow-runs', 'case-kpis-hours']
+const overview = simple.widgets.find((candidate) => candidate.id === 'case-panels')
+	.content.tabs[0].widgetIds
+const GENERIC = [
+	'case-request',
+	'case-details',
+	'case-priority-card',
+	'case-locations-card',
+	'case-plan-card',
+	'case-terms',
+	'case-flow-runs',
+	'case-kpis-hours',
+]
 const STEPS_ASIDE = { field: '@context.caseType.overviewCards', op: 'empty' }
-const optedIn = (id) => ({ field: '@context.caseType.overviewCards', op: 'contains', value: id })
+function optedIn(id) {
+	return {
+		field: '@context.caseType.overviewCards',
+		op: 'contains',
+		value: id,
+	}
+}
 
 /**
  * The case types a package ships.
@@ -53,7 +71,9 @@ describe('overview cards per case type', () => {
 	it('shows every generic Overview card while the case type lists no cards of its own, or where it lists that card', () => {
 		for (const id of GENERIC) {
 			expect(overview, id).toContain(id)
-			expect(widget(id).visibleWhen, id).toEqual({ any: [STEPS_ASIDE, optedIn(id)] })
+			expect(widget(id).visibleWhen, id).toEqual({
+				any: [STEPS_ASIDE, optedIn(id)],
+			})
 		}
 	})
 
@@ -61,40 +81,80 @@ describe('overview cards per case type', () => {
 		// A card only a case type's own list brings in (case-type-terms-at-risk,
 		// complaints-are-a-case-type REQ-CMP-CT-08; case-documents-list and
 		// case-approval-route, board DqNota Documenten and Parafen) shows on that list alone.
-		const listedOnly = overview.filter((candidate) => JSON.stringify(widget(candidate).visibleWhen) === JSON.stringify(optedIn(candidate)))
-		expect(listedOnly).toEqual(['case-approval-route', 'case-documents-list', 'case-type-terms-at-risk'])
-		for (const id of overview.filter((candidate) => !GENERIC.includes(candidate) && candidate !== 'case-overview-sections' && !listedOnly.includes(candidate))) {
-			expect(JSON.stringify(widget(id).visibleWhen), id).toMatch(/@context\.caseType\.(category|tenderChain)/)
+		const listedOnly = overview.filter(
+			(candidate) =>
+				JSON.stringify(widget(candidate).visibleWhen)
+				=== JSON.stringify(optedIn(candidate)),
+		)
+		expect(listedOnly).toEqual([
+			'case-approval-route',
+			'case-documents-list',
+			'case-type-terms-at-risk',
+		])
+		for (const id of overview.filter(
+			(candidate) =>
+				!GENERIC.includes(candidate)
+				&& candidate !== 'case-overview-sections'
+				&& !listedOnly.includes(candidate),
+		)) {
+			expect(JSON.stringify(widget(id).visibleWhen), id).toMatch(
+				/@context\.caseType\.(category|tenderChain)/,
+			)
 		}
-		expect(JSON.stringify(widget('case-overview-sections').visibleWhen)).toContain('@context.caseType.overviewSections')
-		expect(overview.slice(0, 3)).toEqual(['case-objection-grounds', 'case-objection-advice-card', 'case-summary'])
+		expect(
+			JSON.stringify(widget('case-overview-sections').visibleWhen),
+		).toContain('@context.caseType.overviewSections')
+		expect(overview.slice(0, 3)).toEqual([
+			'case-objection-grounds',
+			'case-objection-advice-card',
+			'case-summary',
+		])
 	})
 
 	// 1.6b: the cards a case type lists take their places in the list's
 	// order (nextcloud-vue CnTabsWidget `orderFrom`), every other card keeps
 	// its own place.
 	it('draws the listed cards in the order the case type lists them', () => {
-		expect(simple.widgets.find((candidate) => candidate.id === 'case-panels').content.tabs[0].orderFrom)
-			.toBe('@context.caseType.overviewCards')
+		expect(
+			simple.widgets.find((candidate) => candidate.id === 'case-panels')
+				.content.tabs[0].orderFrom,
+		).toBe('@context.caseType.overviewCards')
 	})
 
 	it('lets the packages list cards of the Overview tab', () => {
-		expect(packageCaseTypes('jeugdwet')[0].overviewCards).toEqual(['case-summary'])
-		const objection = packageCaseTypes('bezwaar-beroep').find((caseType) => caseType.identifier === 'bezwaar')
-		expect(objection.overviewCards).toEqual(['case-objection-grounds', 'case-objection-advice-card'])
+		expect(packageCaseTypes('jeugdwet')[0].overviewCards).toEqual([
+			'case-summary',
+		])
+		const objection = packageCaseTypes('bezwaar-beroep').find(
+			(caseType) => caseType.identifier === 'bezwaar',
+		)
+		expect(objection.overviewCards).toEqual([
+			'case-objection-grounds',
+			'case-objection-advice-card',
+		])
 		for (const caseType of [packageCaseTypes('jeugdwet')[0], objection]) {
 			for (const id of caseType.overviewCards) {
 				expect(overview).toContain(id)
 			}
 		}
-		const seeded = readJson('lib', 'Settings', 'register.d', '84-woo-bezwaar-case-type.json')
-			.components.objects.find((row) => row['@self'].schema === 'caseType' && row.identifier === 'bezwaar')
+		const seeded = readJson(
+			'lib',
+			'Settings',
+			'register.d',
+			'84-woo-bezwaar-case-type.json',
+		).components.objects.find(
+			(row) =>
+				row['@self'].schema === 'caseType' && row.identifier === 'bezwaar',
+		)
 		expect(seeded.overviewCards).toEqual(objection.overviewCards)
 		for (const caseType of packageCaseTypes('vth')) {
 			expect(caseType.overviewCards).toBeUndefined()
 		}
 		const grant = packageCaseTypes('subsidie')[0]
-		expect(grant.overviewCards).toEqual(['case-overview-sections', 'case-payment-schedule'])
+		expect(grant.overviewCards).toEqual([
+			'case-overview-sections',
+			'case-payment-schedule',
+		])
 		for (const id of grant.overviewCards) {
 			expect(overview).toContain(id)
 		}

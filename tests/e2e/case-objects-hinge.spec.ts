@@ -102,10 +102,14 @@ async function openReferencedBy(page: Page): Promise<void> {
 			const modal = page.locator(`[data-testid-modal="${id}"]`)
 			if (await modal.isVisible().catch(() => false)) {
 				await page.keyboard.press('Escape')
-				await modal.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {})
+				await modal
+					.waitFor({ state: 'hidden', timeout: 3000 })
+					.catch(() => {})
 			}
 		}
-		await page.getByRole('tab', { name: /^Referenced by/ }).click({ timeout: 3000 })
+		await page
+			.getByRole('tab', { name: /^Referenced by/ })
+			.click({ timeout: 3000 })
 	}).toPass({ timeout: 60_000 })
 }
 
@@ -298,7 +302,9 @@ test.describe('Objects as the hinge between cases', () => {
 			}),
 		)
 		const title = `${RUN_PREFIX} Sloopmelding Molenweg`
-		const freshCase = objectId(await seedCase(request, token, { title, caseType: caseType.id }))
+		const freshCase = objectId(
+			await seedCase(request, token, { title, caseType: caseType.id }),
+		)
 		const link = await createObject(request, token, 'caseObject', {
 			case: freshCase,
 			objectType: 'pand',
@@ -308,20 +314,35 @@ test.describe('Objects as the hinge between cases', () => {
 		// Never edited: nothing below writes the link again before it is read.
 		expect(objectId(link)).toBeTruthy()
 
-		await page.goto(`/index.php/apps/openregister/objects/${REGISTER}/${TARGET_SCHEMA}/${object}`, PAGE_LOAD)
+		await page.goto(
+			`/index.php/apps/openregister/objects/${REGISTER}/${TARGET_SCHEMA}/${object}`,
+			PAGE_LOAD,
+		)
 		await openReferencedBy(page)
-		const group = page.locator('.referenced-by-tab .referenced-by-tab__group').filter({
-			has: page.locator('.referenced-by-tab__heading', { hasText: /case object/i }),
-		})
-		await expect(group.locator('.referenced-by-tab__count'), 'one record points at the object').toHaveText('1', PAGE_LOAD)
-		await expect(group.getByText(title, { exact: true }), 'the never-edited record carries its case title').toBeVisible()
+		const group = page
+			.locator('.referenced-by-tab .referenced-by-tab__group')
+			.filter({
+				has: page.locator('.referenced-by-tab__heading', {
+					hasText: /case object/i,
+				}),
+			})
+		await expect(
+			group.locator('.referenced-by-tab__count'),
+			'one record points at the object',
+		).toHaveText('1', PAGE_LOAD)
+		await expect(
+			group.getByText(title, { exact: true }),
+			'the never-edited record carries its case title',
+		).toBeVisible()
 		// Not the fallbacks: the identification or the object type would mean
 		// the title was not there at the first save.
-		await expect(group.getByText('0363010000000008', { exact: true })).toHaveCount(0)
+		await expect(
+			group.getByText('0363010000000008', { exact: true }),
+		).toHaveCount(0)
 	})
 
 	// @e2e case-management::a-building-with-three-cases-on-it
-	test('the building\'s Referenced by tab lists its three cases by title', async ({
+	test("the building's Referenced by tab lists its three cases by title", async ({
 		request,
 		page,
 	}) => {
@@ -329,7 +350,9 @@ test.describe('Objects as the hinge between cases', () => {
 		const titles = [`${RUN_PREFIX} Handhaving Kerkstraat`]
 		for (const suffix of ['Bouwvergunning Kerkstraat', 'Melding Kerkstraat']) {
 			const title = `${RUN_PREFIX} ${suffix}`
-			const other = objectId(await seedCase(request, token, { title, caseType: caseType.id }))
+			const other = objectId(
+				await seedCase(request, token, { title, caseType: caseType.id }),
+			)
 			await createObject(request, token, 'caseObject', {
 				case: other,
 				objectType: 'pand',
@@ -346,11 +369,19 @@ test.describe('Objects as the hinge between cases', () => {
 		await openReferencedBy(page)
 		const tab = page.locator('.referenced-by-tab')
 		const group = tab.locator('.referenced-by-tab__group').filter({
-			has: page.locator('.referenced-by-tab__heading', { hasText: /case object/i }),
+			has: page.locator('.referenced-by-tab__heading', {
+				hasText: /case object/i,
+			}),
 		})
-		await expect(group.locator('.referenced-by-tab__count'), 'three records point at the building').toHaveText('3', PAGE_LOAD)
+		await expect(
+			group.locator('.referenced-by-tab__count'),
+			'three records point at the building',
+		).toHaveText('3', PAGE_LOAD)
 		for (const title of titles) {
-			await expect(group.getByText(title, { exact: true }), `a row carries the case title ${title}`).toBeVisible()
+			await expect(
+				group.getByText(title, { exact: true }),
+				`a row carries the case title ${title}`,
+			).toBeVisible()
 		}
 	})
 })

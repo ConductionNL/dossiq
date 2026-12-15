@@ -54,7 +54,12 @@
 				v-else-if="documents.length === 0 && caseHasDocuments === false"
 				role="status"
 				data-testid="document-assess-none">
-				{{ t('dossiq', 'This case has no documents yet. Add them on the Files tab, or choose Gather documents in More.') }}
+				{{
+					t(
+						'dossiq',
+						'This case has no documents yet. Add them on the Files tab, or choose Gather documents in More.',
+					)
+				}}
 			</p>
 			<p
 				v-else-if="documents.length === 0"
@@ -116,7 +121,9 @@
 											title: titleOf(document),
 										})
 									"
-									:data-testid="'document-assess-read-' + document.id"
+									:data-testid="
+										'document-assess-read-' + document.id
+									"
 									@click="read(document.id)">
 									{{ t('dossiq', 'Read') }}
 								</NcButton>
@@ -131,9 +138,10 @@
 								</span>
 							</td>
 							<td>
-								<span class="document-assess__pill cn-status-badge cn-status-badge--default">{{
-									t('dossiq', 'No assessment yet')
-								}}</span>
+								<span
+									class="document-assess__pill cn-status-badge cn-status-badge--default"
+									>{{ t('dossiq', 'No assessment yet') }}</span
+								>
 							</td>
 						</tr>
 					</tbody>
@@ -250,10 +258,7 @@ function assessmentFailureSentence(refusals, failure) {
 			'The server refused part of this assessment. What it said is shown with each document.',
 		)
 	}
-	return sentenceOf(
-		failure,
-		t('dossiq', 'The assessment could not be saved.'),
-	)
+	return sentenceOf(failure, t('dossiq', 'The assessment could not be saved.'))
 }
 
 export default {
@@ -513,7 +518,8 @@ export default {
 					)
 				const still = this.documents.map((document) => document.id)
 				this.selected = this.selected.filter((id) => still.includes(id))
-				this.caseHasDocuments = this.documents.length > 0 || (await this.anyDocument())
+				this.caseHasDocuments =
+					this.documents.length > 0 || (await this.anyDocument())
 			} catch (failure) {
 				this.documents = []
 				this.loadError = sentenceOf(

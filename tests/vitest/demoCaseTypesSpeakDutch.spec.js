@@ -34,10 +34,14 @@ function translatable(schema) {
 		.map(([key]) => key)
 }
 
-const objectsOf = (schema) => seed.components.objects.filter((o) => o['@self'].schema === schema)
+function objectsOf(schema) {
+	return seed.components.objects.filter((o) => o['@self'].schema === schema)
+}
 
 function versionAbove(version, floor) {
-	const a = String(version || '0.0.0').split('.').map(Number)
+	const a = String(version || '0.0.0')
+		.split('.')
+		.map(Number)
 	const b = floor.split('.').map(Number)
 	for (let i = 0; i < 3; i++) {
 		if ((a[i] || 0) !== (b[i] || 0)) {
@@ -59,23 +63,32 @@ describe.each([
 		expect(keys.length).toBeGreaterThan(0)
 	})
 
-	it.each(objects.map((o) => [o['@self'].slug, o]))('%s has a Dutch and an English value for each label it sets', (slug, object) => {
-		for (const key of keys) {
-			if (object[key] === undefined) {
-				continue
+	it.each(objects.map((o) => [o['@self'].slug, o]))(
+		'%s has a Dutch and an English value for each label it sets',
+		(slug, object) => {
+			for (const key of keys) {
+				if (object[key] === undefined) {
+					continue
+				}
+				expect(object[key], `${slug}.${key}`).toEqual({
+					nl: expect.any(String),
+					en: expect.any(String),
+				})
+				expect(object[key].nl.trim(), `${slug}.${key}.nl`).not.toBe('')
+				expect(object[key].en.trim(), `${slug}.${key}.en`).not.toBe('')
 			}
-			expect(object[key], `${slug}.${key}`).toEqual({
-				nl: expect.any(String),
-				en: expect.any(String),
-			})
-			expect(object[key].nl.trim(), `${slug}.${key}.nl`).not.toBe('')
-			expect(object[key].en.trim(), `${slug}.${key}.en`).not.toBe('')
-		}
-	})
+		},
+	)
 
-	it.each(objects.map((o) => [o['@self'].slug, o]))(`%s ships at a version above ${shippedVersion}`, (slug, object) => {
-		expect(versionAbove(object['@self'].version, shippedVersion), `${slug} @self.version`).toBe(true)
-	})
+	it.each(objects.map((o) => [o['@self'].slug, o]))(
+		`%s ships at a version above ${shippedVersion}`,
+		(slug, object) => {
+			expect(
+				versionAbove(object['@self'].version, shippedVersion),
+				`${slug} @self.version`,
+			).toBe(true)
+		},
+	)
 })
 
 describe('the Dutch case type titles', () => {
@@ -84,14 +97,31 @@ describe('the Dutch case type titles', () => {
 	it('differ from every other shipped case type title, so no list shows two of one name', () => {
 		const dir = path.join(ROOT, 'lib/Settings')
 		const others = new Set()
-		const files = ['dossiq_register.json', ...fs.readdirSync(path.join(dir, 'register.d')).map((f) => `register.d/${f}`)]
+		const files = [
+			'dossiq_register.json',
+			...fs
+				.readdirSync(path.join(dir, 'register.d'))
+				.map((f) => `register.d/${f}`),
+		]
 		for (const file of files) {
-			if (file === 'register.d/46-demo-cases-english.json' || !file.endsWith('.json')) {
+			if (
+				file === 'register.d/46-demo-cases-english.json'
+				|| !file.endsWith('.json')
+			) {
 				continue
 			}
-			const objects = (JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')).components || {}).objects || []
+			const objects =
+				(
+					JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
+						.components || {}
+				).objects || []
 			for (const o of objects) {
-				if (o && o['@self'] && o['@self'].schema === 'caseType' && typeof o.title === 'string') {
+				if (
+					o
+					&& o['@self']
+					&& o['@self'].schema === 'caseType'
+					&& typeof o.title === 'string'
+				) {
 					others.add(o.title)
 				}
 			}
@@ -108,8 +138,14 @@ describe('the Dutch labels of the demo case types', () => {
 		for (const object of objectsOf('caseType')) {
 			for (const key of translatable('caseType')) {
 				const value = object[key]
-				if (value && typeof value === 'object' && typeof value.nl === 'string') {
-					expect(value.nl).not.toMatch(/Baugenehmigung|Förderantrag|Bürgerbeschwerde|Informationsfreiheitsgesetz/u)
+				if (
+					value
+					&& typeof value === 'object'
+					&& typeof value.nl === 'string'
+				) {
+					expect(value.nl).not.toMatch(
+						/Baugenehmigung|Förderantrag|Bürgerbeschwerde|Informationsfreiheitsgesetz/u,
+					)
 				}
 			}
 			expect(versionAbove(object['@self'].version, '1.2.0')).toBe(true)

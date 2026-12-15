@@ -11,7 +11,14 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { choiceListOn, create, field, fillChoices, openAddField, openFieldsTab } from './helpers/field-form.ts'
+import {
+	choiceListOn,
+	create,
+	field,
+	fillChoices,
+	openAddField,
+	openFieldsTab,
+} from './helpers/field-form.ts'
 import {
 	cleanupRunObjects,
 	getRequestToken,
@@ -41,7 +48,9 @@ async function newCaseFor(page: Page): Promise<Locator> {
 	await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await page.getByTestId('cn-action-new-case').click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-testid-modal="cn-form-dialog"]') })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 
 	const combo = dialog.getByRole('combobox', { name: /Case type/ })
@@ -66,7 +75,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 test.afterAll(async () => {
 	test.setTimeout(180_000)
-	for (const row of await listObjects(api, 'propertyDefinition', { caseType: caseTypeId })) {
+	for (const row of await listObjects(api, 'propertyDefinition', {
+		caseType: caseTypeId,
+	})) {
 		trackCreatedObject('propertyDefinition', objectId(row))
 	}
 	await cleanupRunObjects(api, token)
@@ -77,7 +88,9 @@ test.describe.serial('CT-09c: a field with a choice list', () => {
 	test.setTimeout(240_000)
 
 	// @e2e case-types::ct-09c-property-with-allowed-values-enum
-	test('a case of the type offers only the four choices for Bouwtype', async ({ page }) => {
+	test('a case of the type offers only the four choices for Bouwtype', async ({
+		page,
+	}) => {
 		// The admin declares the field with its choices on the Fields tab.
 		const list = await openFieldsTab(page, caseTypeTitle)
 		const form = await openAddField(page, list)
@@ -85,16 +98,23 @@ test.describe.serial('CT-09c: a field with a choice list', () => {
 		await choiceListOn(form)
 		// The form settles first (it asks for the choices) before they are
 		// typed: a fill that lands during that re-render is dropped.
-		await expect(form.getByRole('button', { name: /^(Create|Aanmaken)$/ })).toBeDisabled()
+		await expect(
+			form.getByRole('button', { name: /^(Create|Aanmaken)$/ }),
+		).toBeDisabled()
 		// The draft autosave can re-render the form under the first fill, so
 		// the choices are typed again until they stay.
 		await expect(async () => {
 			await fillChoices(form, CHOICES)
-			await expect(form.getByTestId('cn-form-lines-enumValues')).toHaveValue(CHOICES.join('\n'), { timeout: 2_000 })
+			await expect(form.getByTestId('cn-form-lines-enumValues')).toHaveValue(
+				CHOICES.join('\n'),
+				{ timeout: 2_000 },
+			)
 		}).toPass({ timeout: 30_000 })
 		await create(form)
 		await page.keyboard.press('Escape')
-		await expect(list.getByRole('row').filter({ hasText: FIELD })).toBeVisible({ timeout: 30_000 })
+		await expect(list.getByRole('row').filter({ hasText: FIELD })).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// A new case of this type asks Bouwtype as a pick list of exactly
 		// those four values.
@@ -112,7 +132,9 @@ test.describe.serial('CT-09c: a field with a choice list', () => {
 
 		// A value outside the list finds nothing to pick.
 		await picker.pressSequentially('Sloop', { delay: 30 })
-		await expect(page.getByRole('option').filter({ hasText: 'Sloop' })).toHaveCount(0)
+		await expect(
+			page.getByRole('option').filter({ hasText: 'Sloop' }),
+		).toHaveCount(0)
 		await picker.press('Enter')
 		await expect(question).not.toContainText('Sloop')
 

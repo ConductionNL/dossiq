@@ -58,7 +58,9 @@ function countedDeadlineWords(days) {
 		return t('dossiq', 'deadline in {days} days', { days })
 	}
 	const ago = Math.abs(days)
-	return n('dossiq', 'deadline {days} day ago', 'deadline {days} days ago', ago, { days: ago })
+	return n('dossiq', 'deadline {days} day ago', 'deadline {days} days ago', ago, {
+		days: ago,
+	})
 }
 
 /**

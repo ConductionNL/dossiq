@@ -36,8 +36,9 @@ describe('the wording of an optional field', () => {
 		// field "(niet verplicht)" and its empty select reads "Kies een sjabloon (optioneel)".
 		const boardPlaceholders = ['Choose a template (optional)']
 		const nl = read(path.join(ROOT, 'l10n', 'source', 'nl.json')).translations
-		const off = Object.entries(nl).filter(([key, value]) =>
-			/\(optioneel\)/i.test(value) && !boardPlaceholders.includes(key),
+		const off = Object.entries(nl).filter(
+			([key, value]) =>
+				/\(optioneel\)/i.test(value) && !boardPlaceholders.includes(key),
 		)
 		expect(off).toEqual([])
 	})

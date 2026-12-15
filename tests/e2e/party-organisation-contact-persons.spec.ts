@@ -31,12 +31,24 @@ import {
 } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 
-const PARTIES = (id: string): string => `/index.php/apps/openregister/api/objects/${REGISTER}/kvkCompany/${id}/parties`
+function PARTIES(id: string): string {
+	return `/index.php/apps/openregister/api/objects/${REGISTER}/kvkCompany/${id}/parties`
+}
 
 const ORG = `Buurtvereniging Oost ${RUN_PREFIX}`
 const ORG_MAIL = 'info@buurtvereniging-oost.example'
-const MARJA = { givenNames: `Marja ${RUN_PREFIX}`, surname: 'Verbeek', bsn: '999991231', mail: 'marja.verbeek@zuiddrecht.example' }
-const KEES = { givenNames: `Kees ${RUN_PREFIX}`, surname: 'de Wit', bsn: '999991243', mail: 'kees.dewit@zuiddrecht.example' }
+const MARJA = {
+	givenNames: `Marja ${RUN_PREFIX}`,
+	surname: 'Verbeek',
+	bsn: '999991231',
+	mail: 'marja.verbeek@zuiddrecht.example',
+}
+const KEES = {
+	givenNames: `Kees ${RUN_PREFIX}`,
+	surname: 'de Wit',
+	bsn: '999991243',
+	mail: 'kees.dewit@zuiddrecht.example',
+}
 
 let api: APIRequestContext
 let token = ''
@@ -49,12 +61,19 @@ const ids = { org: '', marja: '', kees: '' }
  * @param person Given names, surname, BSN and mailbox.
  * @return The new row's id.
  */
-async function seedPerson(person: { givenNames: string, surname: string, bsn: string, mail: string }): Promise<string> {
+async function seedPerson(person: {
+	givenNames: string
+	surname: string
+	bsn: string
+	mail: string
+}): Promise<string> {
 	const created = await createObject(api, token, 'brpPerson', {
 		citizenServiceNumber: person.bsn,
 		name: { givenNames: person.givenNames, surname: person.surname },
 		displayName: `${person.givenNames} ${person.surname}`,
-		contactAddresses: [{ kind: 'correspondence', type: 'email', value: person.mail }],
+		contactAddresses: [
+			{ kind: 'correspondence', type: 'email', value: person.mail },
+		],
 		description: `Seeded by party-organisation-contact-persons.spec.ts (${RUN_PREFIX}).`,
 	})
 	return objectId(created)
@@ -72,7 +91,12 @@ async function seedCompany(tradeName: string, kvkNumber: string): Promise<string
 		kvkNumber,
 		tradeName,
 		legalForm: 'Vereniging',
-		address: { streetName: 'Oosthavenweg', houseNumber: 14, postcode: '2999AJ', place: 'Zuiddrecht' },
+		address: {
+			streetName: 'Oosthavenweg',
+			houseNumber: 14,
+			postcode: '2999AJ',
+			place: 'Zuiddrecht',
+		},
 		contactDetails: { email: ORG_MAIL },
 		description: `Seeded by party-organisation-contact-persons.spec.ts (${RUN_PREFIX}).`,
 	})
@@ -87,12 +111,20 @@ async function seedCompany(tradeName: string, kvkNumber: string): Promise<string
  * @param role    The role key the organisation schema declares.
  * @param primary Whether this person is the main contact.
  */
-async function link(org: string, person: string, role: string, primary: boolean): Promise<void> {
+async function link(
+	org: string,
+	person: string,
+	role: string,
+	primary: boolean,
+): Promise<void> {
 	const res = await api.post(PARTIES(org), {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
 		data: { partyUuid: person, role, primary },
 	})
-	expect(res.ok(), `link ${role} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`link ${role} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -105,10 +137,12 @@ async function openOrganisation(page: Page, id: string): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/organisations/${id}`)
 	await dismissSupportDialog(page)
 	await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
-	await expect(page.getByTestId('cn-detail-page-side-side-main-contact')).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByTestId('cn-detail-page-side-side-main-contact'),
+	).toBeVisible({ timeout: 30_000 })
 }
 
-test.describe('an organisation\'s contact persons', () => {
+test.describe("an organisation's contact persons", () => {
 	test.setTimeout(120_000)
 	// The board is drawn at 1440 wide.
 	test.use({ viewport: { width: 1440, height: 1000 } })
@@ -116,7 +150,10 @@ test.describe('an organisation\'s contact persons', () => {
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		test.setTimeout(180_000)
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 
@@ -131,8 +168,12 @@ test.describe('an organisation\'s contact persons', () => {
 		for (const person of [ids.marja, ids.kees]) {
 			const listed = await api.get(PARTIES(ids.org))
 			const links = listed.ok() ? ((await listed.json()).results ?? []) : []
-			for (const row of links.filter((l: any) => [l.partyUuid, l.party?.uuid, l.uuid].includes(person))) {
-				await api.delete(`${PARTIES(ids.org)}/${row.partyUuid ?? person}`, { headers: { requesttoken: token } })
+			for (const row of links.filter((l: any) =>
+				[l.partyUuid, l.party?.uuid, l.uuid].includes(person),
+			)) {
+				await api.delete(`${PARTIES(ids.org)}/${row.partyUuid ?? person}`, {
+					headers: { requesttoken: token },
+				})
 			}
 		}
 		await cleanupRunObjects(api, token, ['brpPerson', 'kvkCompany'])
@@ -143,7 +184,9 @@ test.describe('an organisation\'s contact persons', () => {
 	// party-pages::dqorganisation-six-tabs is not covered: at 1440 the strip
 	// shows Overview, Cases and Contact moments and folds the other three
 	// under More (NOTE cov-unit-7, 11 Dec).
-	test('the Main contact card names the chair with her own mailbox, and the tab lists both by role', async ({ page }) => {
+	test('the Main contact card names the chair with her own mailbox, and the tab lists both by role', async ({
+		page,
+	}) => {
 		await openOrganisation(page, ids.org)
 		const side = page.getByTestId('cn-detail-page-side-side-main-contact')
 		await expect(side).toContainText('MV')
@@ -156,25 +199,48 @@ test.describe('an organisation\'s contact persons', () => {
 
 		// The link opens the Contact persons tab, counting the two of them, in
 		// place of Overview.
-		const tab = (name: RegExp) => page.locator('.cn-detail-page').getByRole('tab', { name })
-		await expect(tab(/^(Overview|Overzicht)\b/)).toHaveAttribute('aria-selected', 'true')
-		await side.getByText(/^\s*(All 2 contact persons|Alle 2 contactpersonen)\s*$/).click()
+		const tab = (name: RegExp) =>
+			page.locator('.cn-detail-page').getByRole('tab', { name })
+		await expect(tab(/^(Overview|Overzicht)\b/)).toHaveAttribute(
+			'aria-selected',
+			'true',
+		)
+		await side
+			.getByText(/^\s*(All 2 contact persons|Alle 2 contactpersonen)\s*$/)
+			.click()
 		const persons = tab(/^(Contact persons|Contactpersonen)\b/)
-		await expect(persons).toHaveAttribute('aria-selected', 'true', { timeout: 15_000 })
+		await expect(persons).toHaveAttribute('aria-selected', 'true', {
+			timeout: 15_000,
+		})
 		await expect(persons).toContainText('2')
-		await expect(tab(/^(Overview|Overzicht)\b/)).toHaveAttribute('aria-selected', 'false')
-		const panel = page.locator('.cn-detail-page').getByRole('tabpanel').filter({ visible: true }).first()
-		await expect(panel.getByRole('heading', { name: /^(Organisation|Organisatie)$/ })).toHaveCount(0)
+		await expect(tab(/^(Overview|Overzicht)\b/)).toHaveAttribute(
+			'aria-selected',
+			'false',
+		)
+		const panel = page
+			.locator('.cn-detail-page')
+			.getByRole('tabpanel')
+			.filter({ visible: true })
+			.first()
+		await expect(
+			panel.getByRole('heading', { name: /^(Organisation|Organisatie)$/ }),
+		).toHaveCount(0)
 		// Each person with their role and own mailbox, the main contact first.
 		const rows = panel.getByTestId('cn-object-parties-party')
 		await expect(rows).toHaveCount(2)
-		await expect(rows.nth(0)).toContainText(`${MARJA.givenNames} ${MARJA.surname}`)
+		await expect(rows.nth(0)).toContainText(
+			`${MARJA.givenNames} ${MARJA.surname}`,
+		)
 		await expect(rows.nth(0)).toContainText(/(Chair|Voorzitter)/)
 		await expect(rows.nth(0)).toContainText(MARJA.mail)
-		await expect(rows.nth(0).getByTestId('cn-object-parties-primary')).toHaveText(/^(Main contact|Hoofdcontact)$/)
+		await expect(
+			rows.nth(0).getByTestId('cn-object-parties-primary'),
+		).toHaveText(/^(Main contact|Hoofdcontact)$/)
 		await expect(rows.nth(1)).toContainText(`${KEES.givenNames} ${KEES.surname}`)
 		await expect(rows.nth(1)).toContainText(/(Secretary|Secretaris)/)
 		await expect(rows.nth(1)).toContainText(KEES.mail)
-		await expect(rows.nth(1).getByTestId('cn-object-parties-primary')).toHaveCount(0)
+		await expect(
+			rows.nth(1).getByTestId('cn-object-parties-primary'),
+		).toHaveCount(0)
 	})
 })

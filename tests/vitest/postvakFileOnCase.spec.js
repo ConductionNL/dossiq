@@ -19,17 +19,24 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
-const fragment = JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.d/88-postvak.json'), 'utf8'))
+const fragment = JSON.parse(
+	fs.readFileSync(path.join(root, 'src/manifest.d/88-postvak.json'), 'utf8'),
+)
 const config = fragment.pages[0].config
 const action = config.actions.find((candidate) => candidate.id === 'file-on-case')
 const routes = fs.readFileSync(path.join(root, 'appinfo/routes.php'), 'utf8')
 const registry = fs.readFileSync(path.join(root, 'src/registry.js'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.join(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 describe('filing a mailbox message on a case', () => {
 	it('is offered on every row as the one Link to case, before New case', () => {
 		const cell = config.columns.find((column) => column.key === 'actions')
-		expect(cell.widgetProps.actions).toEqual(['file-on-case', 'new-case-from-message'])
+		expect(cell.widgetProps.actions).toEqual([
+			'file-on-case',
+			'new-case-from-message',
+		])
 		expect(action.visibleWhen).toBeUndefined()
 		expect(action.label).toBe('Link to case')
 	})
@@ -41,13 +48,25 @@ describe('filing a mailbox message on a case', () => {
 	})
 
 	it('posts to the intake log route that files by hand', () => {
-		const dialog = fs.readFileSync(path.join(root, 'src/modals/LinkToCaseDialog.vue'), 'utf8')
-		expect(dialog).toContain('/apps/dossiq/api/mail-intake/log/${this.objectId}/file-on-case')
-		expect(routes).toMatch(/'name' => 'mailIntake#fileOnCase', 'url' => '\/api\/mail-intake\/log\/\{entryId\}\/file-on-case', 'verb' => 'POST'/)
+		const dialog = fs.readFileSync(
+			path.join(root, 'src/modals/LinkToCaseDialog.vue'),
+			'utf8',
+		)
+		expect(dialog).toContain(
+			'/apps/dossiq/api/mail-intake/log/${this.objectId}/file-on-case',
+		)
+		expect(routes).toMatch(
+			/'name' => 'mailIntake#fileOnCase', 'url' => '\/api\/mail-intake\/log\/\{entryId\}\/file-on-case', 'verb' => 'POST'/,
+		)
 	})
 
 	it('reads in Dutch', () => {
-		for (const text of [action.label, 'When linking', 'Link to case {number}', 'Or search another case']) {
+		for (const text of [
+			action.label,
+			'When linking',
+			'Link to case {number}',
+			'Or search another case',
+		]) {
 			expect(nl[text], text).toBeTruthy()
 		}
 	})

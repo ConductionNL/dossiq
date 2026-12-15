@@ -20,15 +20,21 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnLeafDependencySettings: {
 		name: 'CnLeafDependencySettings',
 		props: ['dependencies', 'sectionName', 'sectionDescription'],
-		template: '<section><h3>{{ sectionName }}</h3><p>{{ sectionDescription }}</p></section>',
+		template:
+			'<section><h3>{{ sectionName }}</h3><p>{{ sectionDescription }}</p></section>',
 	},
 }))
 
-const { default: RequiredAppsSection } = await import('../../src/views/settings/components/RequiredAppsSection.vue')
+const { default: RequiredAppsSection } =
+	await import('../../src/views/settings/components/RequiredAppsSection.vue')
 
-const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const integrations = manifest.pages.find((page) => page.id === 'Integrations')
-const footer = (integrations.widgets || []).filter((widget) => widget.slot === 'footer')
+const footer = (integrations.widgets || []).filter(
+	(widget) => widget.slot === 'footer',
+)
 
 describe('Required apps on the Integrations page', () => {
 	it('is one footer widget under the connections, naming the registry section', () => {
@@ -39,8 +45,16 @@ describe('Required apps on the Integrations page', () => {
 
 	it('declares Openregister and Integriq as required, the siblings as optional', () => {
 		const declared = footer[0].props.dependencies
-		expect(declared.filter((d) => d.required).map((d) => d.id)).toEqual(['openregister', 'integriq'])
-		expect(declared.filter((d) => !d.required).map((d) => d.id)).toEqual(['filinq', 'pipelinq', 'portaliq', 'humaniq'])
+		expect(declared.filter((d) => d.required).map((d) => d.id)).toEqual([
+			'openregister',
+			'integriq',
+		])
+		expect(declared.filter((d) => !d.required).map((d) => d.id)).toEqual([
+			'filinq',
+			'pipelinq',
+			'portaliq',
+			'humaniq',
+		])
 	})
 
 	it('hands the declared apps and its translated title to the shared section', () => {
@@ -50,7 +64,9 @@ describe('Required apps on the Integrations page', () => {
 
 		expect(section.props('dependencies')).toEqual(dependencies)
 		expect(section.props('sectionName')).toBe('Required apps')
-		expect(wrapper.text()).toContain('Only the ones this instance is missing are listed.')
+		expect(wrapper.text()).toContain(
+			'Only the ones this instance is missing are listed.',
+		)
 		expect(wrapper.attributes('data-testid')).toBe('required-apps-section')
 	})
 })

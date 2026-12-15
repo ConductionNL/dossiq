@@ -41,7 +41,8 @@ async function openByReference(page: Page, ref: string): Promise<void> {
 	const applied = page.waitForRequest(
 		// OpenRegister's object list answers under /api/v1/objects/ now; the
 		// unversioned /api/objects/ address is kept for older clients.
-		(request) => /\/api\/(?:v1\/)?objects\//.test(request.url())
+		(request) =>
+			/\/api\/(?:v1\/)?objects\//.test(request.url())
 			&& new URL(request.url()).searchParams.get('_search') === RUN_PREFIX,
 		{ timeout: 45_000 },
 	)
@@ -68,7 +69,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	viewId = String(view.id)
 	viewUuid = String(view.uuid ?? '')
 	if (viewUuid === '') {
-		const shown = await api.get(`${VIEWS_API}/${viewId}`, { headers: { requesttoken: token } })
+		const shown = await api.get(`${VIEWS_API}/${viewId}`, {
+			headers: { requesttoken: token },
+		})
 		const body = await shown.json()
 		viewUuid = String(body?.view?.uuid ?? body?.uuid ?? '')
 	}
@@ -78,7 +81,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 test.afterAll(async () => {
 	if (viewId !== '') {
-		await api.delete(`${VIEWS_API}/${viewId}`, { headers: { requesttoken: token } })
+		await api.delete(`${VIEWS_API}/${viewId}`, {
+			headers: { requesttoken: token },
+		})
 	}
 	await api.dispose()
 })

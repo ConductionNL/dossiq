@@ -32,15 +32,26 @@ function dutch(crumbs) {
 
 describe('settings record pages: breadcrumb trail', () => {
 	it('case type page reads Instellingen / Zaaktypen', () => {
-		const crumbs = simple.pages.find((entry) => entry.id === 'CaseTypeDetail').config.breadcrumb
-		expect(crumbs).toEqual([SETTINGS, { label: 'Case types', route: 'CaseTypes' }])
-		expect(simple.pages.find((entry) => entry.id === 'CaseTypes').config.breadcrumb).toEqual(SETTINGS)
+		const crumbs = simple.pages.find((entry) => entry.id === 'CaseTypeDetail')
+			.config.breadcrumb
+		expect(crumbs).toEqual([
+			SETTINGS,
+			{ label: 'Case types', route: 'CaseTypes' },
+		])
+		expect(
+			simple.pages.find((entry) => entry.id === 'CaseTypes').config.breadcrumb,
+		).toEqual(SETTINGS)
 		expect(dutch(crumbs)).toEqual(['Instellingen', 'Zaaktypen'])
 	})
 
 	it('organisation page reads Instellingen / Organisaties', () => {
-		const crumbs = organisations.pages.find((entry) => entry.id === 'EnvironmentOrganisationDetail').config.breadcrumb
-		expect(crumbs).toEqual([SETTINGS, { label: 'Organisations', route: 'EnvironmentOrganisations' }])
+		const crumbs = organisations.pages.find(
+			(entry) => entry.id === 'EnvironmentOrganisationDetail',
+		).config.breadcrumb
+		expect(crumbs).toEqual([
+			SETTINGS,
+			{ label: 'Organisations', route: 'EnvironmentOrganisations' },
+		])
 		expect(dutch(crumbs)).toEqual(['Instellingen', 'Organisaties'])
 	})
 })

@@ -38,10 +38,16 @@ let sm: StateMachine
  * @param id    The case.
  * @param label The action's label.
  */
-async function openHeaderAction(page: Page, id: string, label: string): Promise<void> {
+async function openHeaderAction(
+	page: Page,
+	id: string,
+	label: string,
+): Promise<void> {
 	await page.goto(`/apps/${REGISTER}/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByRole('button', { name: 'More', exact: true }).first()).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByRole('button', { name: 'More', exact: true }).first(),
+	).toBeVisible({ timeout: 60_000 })
 	const direct = page.getByRole('button', { name: label, exact: true })
 	if (await direct.isVisible().catch(() => false)) {
 		await direct.click()
@@ -63,7 +69,9 @@ async function historyEntry(page: Page, id: string, text: string): Promise<Locat
 	await page.goto(`/apps/${REGISTER}/cases/${id}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	await openCaseTab(page, /^(History|Historie)\b/)
-	const list = page.locator('[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)')
+	const list = page.locator(
+		'[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)',
+	)
 	await expect(list).toBeVisible(PAGE_LOAD)
 	const entry = list.getByRole('listitem').filter({ hasText: text })
 	await expect(entry.first()).toBeVisible({ timeout: 60_000 })
@@ -88,12 +96,16 @@ test.describe('a DSO case is forwarded or shared from the case page', () => {
 	test.setTimeout(180_000)
 
 	// @e2e dso-omgevingsloket::forwarding-verzoek-to-another-bevoegd-gezag
-	test('a handler forwards a DSO case and the case history records to whom', async ({ page }) => {
-		const id = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} DSO doorsturen`,
-			caseType: sm.caseTypeId,
-			dsoStatus: 'submitted',
-		}))
+	test('a handler forwards a DSO case and the case history records to whom', async ({
+		page,
+	}) => {
+		const id = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} DSO doorsturen`,
+				caseType: sm.caseTypeId,
+				dsoStatus: 'submitted',
+			}),
+		)
 		const authority = `Waterschap Rivierenland ${Date.now()}`
 
 		await openHeaderAction(page, id, 'Forward to another competent authority')
@@ -104,40 +116,62 @@ test.describe('a DSO case is forwarded or shared from the case page', () => {
 		await expect(confirm).toBeDisabled()
 		await dialog.getByLabel('Competent authority').fill(authority)
 		await expect(confirm).toBeDisabled()
-		await dialog.getByLabel('Reason').fill('Lozing op oppervlaktewater, niet ons bevoegd gezag')
+		await dialog
+			.getByLabel('Reason')
+			.fill('Lozing op oppervlaktewater, niet ons bevoegd gezag')
 		await confirm.click()
 
 		// THEN the forward went through the DSO route and the dialog says to whom.
-		await expect(dialog.getByTestId('dso-forward-sent')).toContainText(`The case was forwarded to ${authority}.`, { timeout: 30_000 })
+		await expect(dialog.getByTestId('dso-forward-sent')).toContainText(
+			`The case was forwarded to ${authority}.`,
+			{ timeout: 30_000 },
+		)
 		await dialog.getByTestId('dso-forward-close').click()
 
 		// AND the case history records who forwarded it, and to which authority.
-		const entry = await historyEntry(page, id, `Forwarded through the DSO to ${authority}`)
+		const entry = await historyEntry(
+			page,
+			id,
+			`Forwarded through the DSO to ${authority}`,
+		)
 		await expect(entry).toContainText('Lozing op oppervlaktewater')
 	})
 
 	// @e2e dso-omgevingsloket::dso-lv-samenwerkfunctionaliteit-via-openconnector
-	test('a handler starts a collaboration with another authority and the case history records it', async ({ page }) => {
-		const id = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} DSO samenwerking`,
-			caseType: sm.caseTypeId,
-			dsoStatus: 'submitted',
-			competentAuthority: 'Gemeente Vaartveld',
-		}))
+	test('a handler starts a collaboration with another authority and the case history records it', async ({
+		page,
+	}) => {
+		const id = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} DSO samenwerking`,
+				caseType: sm.caseTypeId,
+				dsoStatus: 'submitted',
+				competentAuthority: 'Gemeente Vaartveld',
+			}),
+		)
 		const authority = `Waterschap De Dommel ${Date.now()}`
 
 		await openHeaderAction(page, id, 'Start a collaboration')
 		const dialog = page.getByTestId('dso-collaborate-dialog')
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await dialog.getByLabel('Competent authority').fill(authority)
-		await dialog.getByLabel('What the collaboration is about').fill('Advies gevraagd over de watervergunning')
+		await dialog
+			.getByLabel('What the collaboration is about')
+			.fill('Advies gevraagd over de watervergunning')
 		await dialog.getByTestId('dso-collaborate-confirm').click()
 
 		// THEN the request is stored and the dialog says with whom.
-		await expect(dialog.getByTestId('dso-collaborate-sent')).toContainText(authority, { timeout: 30_000 })
+		await expect(dialog.getByTestId('dso-collaborate-sent')).toContainText(
+			authority,
+			{ timeout: 30_000 },
+		)
 		await dialog.getByTestId('dso-collaborate-close').click()
 
 		// AND the case history references the samenwerkverzoek for the audit trail.
-		await historyEntry(page, id, `Collaboration requested through the DSO from ${authority}`)
+		await historyEntry(
+			page,
+			id,
+			`Collaboration requested through the DSO from ${authority}`,
+		)
 	})
 })

@@ -32,7 +32,11 @@ function stub(name, tag = 'div') {
 	return {
 		name,
 		render() {
-			return h(tag, { class: name }, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				tag,
+				{ class: name },
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	}
 }
@@ -44,7 +48,11 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		emits: ['click'],
 		render() {
-			return h('button', { class: 'NcButton', onClick: () => this.$emit('click') }, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				'button',
+				{ class: 'NcButton', onClick: () => this.$emit('click') },
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	},
 	NcLoadingIcon: stub('NcLoadingIcon', 'span'),
@@ -79,7 +87,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnObjectRow',
 		props: ['object', 'config'],
 		render() {
-			return h('div', { class: 'row' }, [this.object.name, this.$slots.actions ? this.$slots.actions() : null])
+			return h('div', { class: 'row' }, [
+				this.object.name,
+				this.$slots.actions ? this.$slots.actions() : null,
+			])
 		},
 	},
 	// The row menu: one button per action, calling its handler with the row.
@@ -87,10 +98,20 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnRowActions',
 		props: ['actions', 'row', 'rowLabel'],
 		render() {
-			return h('span', {}, this.actions.map((action) => h('button', {
-				class: 'row-action row-action--' + action.id,
-				onClick: () => action.handler(this.row),
-			}, action.label)))
+			return h(
+				'span',
+				{},
+				this.actions.map((action) =>
+					h(
+						'button',
+						{
+							class: 'row-action row-action--' + action.id,
+							onClick: () => action.handler(this.row),
+						},
+						action.label,
+					),
+				),
+			)
 		},
 	},
 }))
@@ -99,7 +120,13 @@ const ChecklistTemplatesTab = (
 	await import('../../src/views/settings/tabs/ChecklistTemplatesTab.vue')
 ).default
 
-const CHECKLIST = { id: 'chk/1', name: 'Bouw', active: true, version: 2, items: [{ question: 'Fundering?' }] }
+const CHECKLIST = {
+	id: 'chk/1',
+	name: 'Bouw',
+	active: true,
+	version: 2,
+	items: [{ question: 'Fundering?' }],
+}
 
 /**
  * Mount the tab against a list response and let it settle.
@@ -133,7 +160,11 @@ describe('ChecklistTemplatesTab row actions', () => {
 		const wrapper = await open()
 
 		const menu = wrapper.findComponent({ name: 'CnRowActions' })
-		expect(menu.props('actions').map((a) => [a.id, a.label, a.destructive === true])).toEqual([
+		expect(
+			menu
+				.props('actions')
+				.map((a) => [a.id, a.label, a.destructive === true]),
+		).toEqual([
 			['edit', 'Edit', false],
 			['delete', 'Delete', true],
 		])
@@ -162,7 +193,12 @@ describe('ChecklistTemplatesTab row actions', () => {
 		const form = wrapper.findComponent({ name: 'CnFormDialog' })
 		expect(form.props('dialogTitle')).toBe('New checklist')
 		expect(form.props('item')).toBeNull()
-		expect(form.props('initialData')).toMatchObject({ name: '', version: 1, items: [], active: false })
+		expect(form.props('initialData')).toMatchObject({
+			name: '',
+			version: 1,
+			items: [],
+			active: false,
+		})
 	})
 
 	it('asks before deleting, then deletes through the checklist route and reloads', async () => {
@@ -177,9 +213,13 @@ describe('ChecklistTemplatesTab row actions', () => {
 		dialog.vm.$emit('confirm')
 		await flushPromises()
 
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/dossiq/api/checklists/chk%2F1')
+		expect(axios.delete).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/checklists/chk%2F1',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Checklist deleted')
-		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(
+			false,
+		)
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 
@@ -192,8 +232,12 @@ describe('ChecklistTemplatesTab row actions', () => {
 		await flushPromises()
 
 		expect(showError).toHaveBeenCalledWith('Failed to delete checklist')
-		expect(confirmSetResult).toHaveBeenCalledWith({ error: 'Failed to delete checklist' })
-		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(true)
+		expect(confirmSetResult).toHaveBeenCalledWith({
+			error: 'Failed to delete checklist',
+		})
+		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(
+			true,
+		)
 		expect(axios.get).toHaveBeenCalledTimes(1)
 	})
 
@@ -204,7 +248,9 @@ describe('ChecklistTemplatesTab row actions', () => {
 		wrapper.findComponent({ name: 'CnConfirmDialog' }).vm.$emit('close')
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnConfirmDialog' }).exists()).toBe(
+			false,
+		)
 		expect(axios.delete).not.toHaveBeenCalled()
 	})
 })

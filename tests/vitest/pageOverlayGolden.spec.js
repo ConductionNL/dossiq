@@ -32,16 +32,37 @@ describe('applyPageOverlay golden', () => {
 			id: 'P',
 			title: 'New',
 			slots: { b: 'B' },
-			config: { pane: null, added: true, actions: [{ id: 'one' }, { id: 'two' }, { id: 'three' }, { id: 'four' }] },
+			config: {
+				pane: null,
+				added: true,
+				actions: [
+					{ id: 'one' },
+					{ id: 'two' },
+					{ id: 'three' },
+					{ id: 'four' },
+				],
+			},
 			configPatch: {
-				columns: { gone: null, status: { width: 2 }, title: { ignored: true } },
+				columns: {
+					gone: null,
+					status: { width: 2 },
+					title: { ignored: true },
+				},
 				defaultSavedViews: { mine: { overrides: { b: { d: 3 } } } },
 				missing: { x: { y: 1 } },
 				notAList: { x: {} },
 				empty: null,
 			},
-			configAppend: { actions: [{ id: 'five' }], fresh: 'not a list', notAList: [{ id: 'x' }] },
-			configOrder: { actions: ['four', 'nope', 'one'], columns: 'not a list', unknown: ['a'] },
+			configAppend: {
+				actions: [{ id: 'five' }],
+				fresh: 'not a list',
+				notAList: [{ id: 'x' }],
+			},
+			configOrder: {
+				actions: ['four', 'nope', 'one'],
+				columns: 'not a list',
+				unknown: ['a'],
+			},
 		})
 		expect(out).toEqual({
 			id: 'P',
@@ -50,8 +71,16 @@ describe('applyPageOverlay golden', () => {
 			config: {
 				keep: 1,
 				columns: ['title', { key: 'status', width: 2 }, { key: 'owner' }],
-				actions: [{ id: 'four' }, { id: 'one' }, { id: 'two' }, { id: 'three' }, { id: 'five' }],
-				defaultSavedViews: [{ slug: 'mine', overrides: { a: 1, b: { c: 2, d: 3 } } }],
+				actions: [
+					{ id: 'four' },
+					{ id: 'one' },
+					{ id: 'two' },
+					{ id: 'three' },
+					{ id: 'five' },
+				],
+				defaultSavedViews: [
+					{ slug: 'mine', overrides: { a: 1, b: { c: 2, d: 3 } } },
+				],
 				notAList: [{ id: 'x' }],
 				added: true,
 				missing: [],
@@ -61,7 +90,16 @@ describe('applyPageOverlay golden', () => {
 			},
 		})
 		expect(Object.keys(out.config)).toEqual([
-			'keep', 'columns', 'actions', 'defaultSavedViews', 'notAList', 'added', 'missing', 'empty', 'fresh', 'unknown',
+			'keep',
+			'columns',
+			'actions',
+			'defaultSavedViews',
+			'notAList',
+			'added',
+			'missing',
+			'empty',
+			'fresh',
+			'unknown',
 		])
 		expect(Object.keys(out)).toEqual(['id', 'title', 'slots', 'config'])
 		expect(PAGE.config.pane).toEqual({ on: true })
@@ -78,7 +116,12 @@ describe('applyPageOverlay golden', () => {
 	})
 
 	it('reads a page without config or slots', () => {
-		expect(applyPageOverlay({ id: 'Q' }, { id: 'Q', slots: { s: 1 }, title: 7 })).toEqual({ id: 'Q', config: {}, slots: { s: 1 } })
-		expect(applyPageOverlay({ id: 'Q' }, { id: 'Q', slots: 'x' })).toEqual({ id: 'Q', config: {} })
+		expect(
+			applyPageOverlay({ id: 'Q' }, { id: 'Q', slots: { s: 1 }, title: 7 }),
+		).toEqual({ id: 'Q', config: {}, slots: { s: 1 } })
+		expect(applyPageOverlay({ id: 'Q' }, { id: 'Q', slots: 'x' })).toEqual({
+			id: 'Q',
+			config: {},
+		})
 	})
 })

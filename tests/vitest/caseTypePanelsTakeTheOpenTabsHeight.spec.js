@@ -16,7 +16,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
+function read(file) {
+	return JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'),
+	)
+}
 
 /**
  * The layout item of the case type page's tabs in the simple structure.
@@ -24,13 +28,13 @@ const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..
  * @return {object} The layout item.
  */
 function panelsItem() {
-	return read('src/menu-layout.simple.json').pages
-		.find((page) => page.id === 'CaseTypeDetail')
+	return read('src/menu-layout.simple.json')
+		.pages.find((page) => page.id === 'CaseTypeDetail')
 		.config.layout.find((item) => item.widgetId === 'case-type-panels')
 }
 
-describe('the case type page\'s tabs in the simple structure', () => {
-	it('take the open tab\'s height', () => {
+describe("the case type page's tabs in the simple structure", () => {
+	it("take the open tab's height", () => {
 		expect(panelsItem().sizeToContent).toBe(true)
 	})
 

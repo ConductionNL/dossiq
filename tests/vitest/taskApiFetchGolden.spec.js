@@ -18,7 +18,8 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => ({ objectTypeRegistry: registry.value }),
 }))
 
-const { fetchTasksForCases, normalizeCalDavTask } = await import('../../src/services/taskApi.js')
+const { fetchTasksForCases, normalizeCalDavTask } =
+	await import('../../src/services/taskApi.js')
 
 describe('fetchTasksForCases golden', () => {
 	beforeEach(() => {
@@ -50,23 +51,40 @@ describe('fetchTasksForCases golden', () => {
 				throw new Error('offline')
 			}
 			if (url.endsWith('/c3/tasks')) {
-				return { ok: true, json: async () => ({ results: [{ uid: 'b' }, { uid: 'c' }] }) }
+				return {
+					ok: true,
+					json: async () => ({ results: [{ uid: 'b' }, { uid: 'c' }] }),
+				}
 			}
-			return { ok: true, json: async () => (url.endsWith('/c0/tasks') ? [{ uid: 'a' }] : { results: [] }) }
+			return {
+				ok: true,
+				json: async () =>
+					url.endsWith('/c0/tasks') ? [{ uid: 'a' }] : { results: [] },
+			}
 		})
 
 		const tasks = await fetchTasksForCases(cases)
 
 		expect(globalThis.fetch).toHaveBeenCalledTimes(20)
-		expect(globalThis.fetch.mock.calls[0][0]).toBe('/apps/openregister/api/objects/r1/s1/c0/tasks')
-		expect(globalThis.fetch.mock.calls[19][0]).toBe('/apps/openregister/api/objects/r1/s1/c19/tasks')
+		expect(globalThis.fetch.mock.calls[0][0]).toBe(
+			'/apps/openregister/api/objects/r1/s1/c0/tasks',
+		)
+		expect(globalThis.fetch.mock.calls[19][0]).toBe(
+			'/apps/openregister/api/objects/r1/s1/c19/tasks',
+		)
 		expect(tasks.map((task) => task.id)).toEqual(['a', 'b', 'c'])
 	})
 })
 
 describe('normalizeCalDavTask fallbacks', () => {
 	it('falls back from uid to id and keeps falsy fields as null', () => {
-		const item = normalizeCalDavTask({ uid: '', id: 'task.ics', calendarId: '', objectUuid: '', summary: '' })
+		const item = normalizeCalDavTask({
+			uid: '',
+			id: 'task.ics',
+			calendarId: '',
+			objectUuid: '',
+			summary: '',
+		})
 		expect(item.id).toBe('task.ics')
 		expect(item.calendarId).toBe(null)
 		expect(item.taskUri).toBe('task.ics')

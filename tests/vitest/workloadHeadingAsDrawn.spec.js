@@ -9,7 +9,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const sfc = readFileSync(new URL('../../src/views/WorkloadSummaryBar.vue', import.meta.url), 'utf8')
+const sfc = readFileSync(
+	new URL('../../src/views/WorkloadSummaryBar.vue', import.meta.url),
+	'utf8',
+)
 const style = sfc.slice(sfc.indexOf('<style'))
 
 /**
@@ -24,7 +27,9 @@ function headingBlock() {
 
 describe('the workload heading', () => {
 	it('leaves the space below it to the page gap', () => {
-		expect(headingBlock()).toMatch(/^\.workload-summary--heading \{\n\tmargin-bottom: 0;/)
+		expect(headingBlock()).toMatch(
+			/^\.workload-summary--heading \{\n\tmargin-bottom: 0;/,
+		)
 	})
 
 	it('sets the title and the hint on the normal line height', () => {

@@ -28,29 +28,75 @@ describe('resolveTranslatable golden', () => {
 
 	it('walks the requested, fallback, app default and English locales in order', () => {
 		const value = { de: 'Antrag', en: 'Request', nl: 'Aanvraag', fr: 'Demande' }
-		expect(resolveTranslatable(value, 'de')).toEqual({ text: 'Antrag', lang: 'de', isFallback: false })
-		expect(resolveTranslatable(value, 'es', 'fr')).toEqual({ text: 'Demande', lang: 'fr', isFallback: true })
-		expect(resolveTranslatable(value, 'es')).toEqual({ text: 'Aanvraag', lang: 'nl', isFallback: true })
-		expect(resolveTranslatable({ en: 'Request', fr: 'Demande' }, 'es')).toEqual({ text: 'Request', lang: 'en', isFallback: true })
+		expect(resolveTranslatable(value, 'de')).toEqual({
+			text: 'Antrag',
+			lang: 'de',
+			isFallback: false,
+		})
+		expect(resolveTranslatable(value, 'es', 'fr')).toEqual({
+			text: 'Demande',
+			lang: 'fr',
+			isFallback: true,
+		})
+		expect(resolveTranslatable(value, 'es')).toEqual({
+			text: 'Aanvraag',
+			lang: 'nl',
+			isFallback: true,
+		})
+		expect(resolveTranslatable({ en: 'Request', fr: 'Demande' }, 'es')).toEqual({
+			text: 'Request',
+			lang: 'en',
+			isFallback: true,
+		})
 	})
 
 	it('skips empty, null and undefined values in the chain', () => {
-		expect(resolveTranslatable({ nl: '', en: null, de: 0 }, 'nl')).toEqual({ text: '', lang: 'nl', isFallback: true })
-		expect(resolveTranslatable({ nl: '', de: 0 }, 'de')).toEqual({ text: '0', lang: 'de', isFallback: false })
-		expect(resolveTranslatable({ nl: undefined, fr: 'Demande' }, 'nl')).toEqual({ text: 'undefined', lang: 'nl', isFallback: true })
+		expect(resolveTranslatable({ nl: '', en: null, de: 0 }, 'nl')).toEqual({
+			text: '',
+			lang: 'nl',
+			isFallback: true,
+		})
+		expect(resolveTranslatable({ nl: '', de: 0 }, 'de')).toEqual({
+			text: '0',
+			lang: 'de',
+			isFallback: false,
+		})
+		expect(resolveTranslatable({ nl: undefined, fr: 'Demande' }, 'nl')).toEqual({
+			text: 'undefined',
+			lang: 'nl',
+			isFallback: true,
+		})
 	})
 
 	it('falls back to the first available language', () => {
-		expect(resolveTranslatable({ fr: 'Demande', de: 'Antrag' }, 'es', 'it')).toEqual({ text: 'Demande', lang: 'fr', isFallback: true })
-		expect(resolveTranslatable({ fr: null }, 'es')).toEqual({ text: 'null', lang: 'fr', isFallback: true })
+		expect(
+			resolveTranslatable({ fr: 'Demande', de: 'Antrag' }, 'es', 'it'),
+		).toEqual({ text: 'Demande', lang: 'fr', isFallback: true })
+		expect(resolveTranslatable({ fr: null }, 'es')).toEqual({
+			text: 'null',
+			lang: 'fr',
+			isFallback: true,
+		})
 	})
 
 	it('reads the user locale from Nextcloud when none is given', () => {
 		globalThis.OC = { getLanguage: () => 'en_GB' }
-		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({ text: 'Request', lang: 'en', isFallback: false })
+		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({
+			text: 'Request',
+			lang: 'en',
+			isFallback: false,
+		})
 		globalThis.OC = { getLanguage: () => '' }
-		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({ text: 'Aanvraag', lang: 'nl', isFallback: false })
+		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({
+			text: 'Aanvraag',
+			lang: 'nl',
+			isFallback: false,
+		})
 		delete globalThis.OC
-		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({ text: 'Aanvraag', lang: 'nl', isFallback: false })
+		expect(resolveTranslatable({ nl: 'Aanvraag', en: 'Request' })).toEqual({
+			text: 'Aanvraag',
+			lang: 'nl',
+			isFallback: false,
+		})
 	})
 })

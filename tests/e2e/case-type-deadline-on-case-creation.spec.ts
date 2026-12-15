@@ -41,10 +41,17 @@ test.describe('The deadline of a new case is calculated from the case type', () 
 		const sm = await seedStateMachine(api, token)
 		caseTypeId = sm.caseTypeId
 		statusId = sm.statusInProgress
-		const res = await api.patch(`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${caseTypeId}`, {
-			headers: { requesttoken: token, 'Content-Type': 'application/json', 'OCS-APIREQUEST': 'true' },
-			data: { processingDeadline: 'P56D' },
-		})
+		const res = await api.patch(
+			`/index.php/apps/openregister/api/objects/${REGISTER}/caseType/${caseTypeId}`,
+			{
+				headers: {
+					requesttoken: token,
+					'Content-Type': 'application/json',
+					'OCS-APIREQUEST': 'true',
+				},
+				data: { processingDeadline: 'P56D' },
+			},
+		)
 		expect(res.ok(), `PATCH caseType -> ${res.status()}`).toBeTruthy()
 	})
 
@@ -55,30 +62,44 @@ test.describe('The deadline of a new case is calculated from the case type', () 
 	})
 
 	// @e2e case-types::ct-05d-deadline-calculation-on-case-creation
-	test('P56D from 2026-03-01 is 2026-04-26, stored on the case and shown on its page; another start date moves it', async ({ page }) => {
-		const march = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Termijn maart`,
-			caseType: caseTypeId,
-			assignee: 'admin',
-			startDate: '2026-03-01',
-			status: statusId,
-		}))
-		const june = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} Termijn juni`,
-			caseType: caseTypeId,
-			assignee: 'admin',
-			startDate: '2026-06-01',
-			status: statusId,
-		}))
+	test('P56D from 2026-03-01 is 2026-04-26, stored on the case and shown on its page; another start date moves it', async ({
+		page,
+	}) => {
+		const march = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijn maart`,
+				caseType: caseTypeId,
+				assignee: 'admin',
+				startDate: '2026-03-01',
+				status: statusId,
+			}),
+		)
+		const june = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Termijn juni`,
+				caseType: caseTypeId,
+				assignee: 'admin',
+				startDate: '2026-06-01',
+				status: statusId,
+			}),
+		)
 
-		expect(String((await showObject(api, 'case', march)).deadline ?? '')).toContain('2026-04-26')
+		expect(
+			String((await showObject(api, 'case', march)).deadline ?? ''),
+		).toContain('2026-04-26')
 		// Control: 56 days after 1 June is 27 July.
-		expect(String((await showObject(api, 'case', june)).deadline ?? '')).toContain('2026-07-27')
+		expect(
+			String((await showObject(api, 'case', june)).deadline ?? ''),
+		).toContain('2026-07-27')
 
 		await page.goto(`/apps/${REGISTER}/cases/${march}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		const tile = page.getByRole('region', { name: /^(Deadline|Termijn)$/ }).first()
+		const tile = page
+			.getByRole('region', { name: /^(Deadline|Termijn)$/ })
+			.first()
 		await expect(tile).toBeVisible({ timeout: 60_000 })
-		await expect(tile).toContainText(/26\s*(Apr|april)|(Apr|April)\w*\s*26|2026-04-26|26-04-2026|26\/04\/2026/i)
+		await expect(tile).toContainText(
+			/26\s*(Apr|april)|(Apr|April)\w*\s*26|2026-04-26|26-04-2026|26\/04\/2026/i,
+		)
 	})
 })
