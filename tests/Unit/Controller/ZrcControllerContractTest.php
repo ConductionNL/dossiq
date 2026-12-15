@@ -187,6 +187,17 @@ class ZrcControllerContractTest extends TestCase {
 	}//end acceptJwt()
 
 	/**
+	 * The Zaken path shows zaakeigenschap `e-1` as one of zaak `zaak-1`, as the nested write routes read it first.
+	 *
+	 * @return void
+	 */
+	private function showZaakeigenschapOfZaak1(): void {
+		$this->resourcesOf($this->zgwService)->method('show')
+			->with($this->request, 'zaken', 'zaakeigenschappen', 'e-1')
+			->willReturn(new JSONResponse(data: ['url' => 'https://example.test/e-1', 'zaak' => 'https://example.test/zaken/v1/zaken/zaak-1']));
+	}//end showZaakeigenschapOfZaak1()
+
+	/**
 	 * Every anonymous-reachable endpoint must return the JWT gate's refusal.
 	 *
 	 * This is the single most important property of the controller: all eight
@@ -259,7 +270,7 @@ class ZrcControllerContractTest extends TestCase {
 	 */
 	public function testZaakeigenschappenShowDelegatesWithTheSubResourceUuid(): void {
 		$this->acceptJwt();
-		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1', 'zaak' => 'https://example.test/zaken/zaak-1']);
+		$expected = new JSONResponse(data: ['url' => 'https://example.test/e-1', 'zaak' => 'https://example.test/zaken/v1/zaken/zaak-1']);
 
 		$this->resourcesOf($this->zgwService)->expects($this->once())
 			->method('show')
@@ -304,6 +315,8 @@ class ZrcControllerContractTest extends TestCase {
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
 
+		$this->showZaakeigenschapOfZaak1();
+
 		$response = $this->nested->zaakeigenschappenUpdate(zaakUuid: 'zaak-1', uuid: 'e-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
@@ -322,6 +335,8 @@ class ZrcControllerContractTest extends TestCase {
 			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.bijwerken')
 			->willReturn(false);
+
+		$this->showZaakeigenschapOfZaak1();
 
 		$response = $this->nested->zaakeigenschappenPatch(zaakUuid: 'zaak-1', uuid: 'e-1');
 
@@ -343,6 +358,8 @@ class ZrcControllerContractTest extends TestCase {
 			->method('hasScope')
 			->with($this->request, 'zrc', 'zaken.verwijderen')
 			->willReturn(false);
+
+		$this->showZaakeigenschapOfZaak1();
 
 		$response = $this->nested->zaakeigenschappenDestroy(zaakUuid: 'zaak-1', uuid: 'e-1');
 

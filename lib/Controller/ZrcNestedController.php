@@ -115,16 +115,9 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenCreate(string $zaakUuid): JSONResponse {
-		$body = $this->zgwService->requestParts()->body(request: $this->request);
-		$zaak = $body['zaak'] ?? '';
-		if (is_string($zaak) === true && $zaak !== '' && $this->uuidOf(url: $zaak) !== $zaakUuid) {
-			return new JSONResponse(
-				data: [
-					'detail'        => 'The zaak of a zaakeigenschap must be the zaak in the URL.',
-					'invalidParams' => [['name' => 'zaak', 'code' => 'invalid', 'reason' => 'The zaak does not match the zaak in the URL.']],
-				],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		$mismatch = $this->bodyCaseMismatch(zaakUuid: $zaakUuid);
+		if ($mismatch !== null) {
+			return $mismatch;
 		}
 
 		return $this->zaken->create(resource: self::ZAAKEIGENSCHAPPEN);
@@ -147,8 +140,15 @@ class ZrcNestedController extends ZgwController {
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakeigenschappenShow(string $zaakUuid, string $uuid): JSONResponse {
 		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
+		if ($shown->getStatus() !== Http::STATUS_OK) {
+			return $shown;
+		}
 
-		return $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown) ?? $shown;
+		if ($this->ofCase(record: $shown, zaakUuid: $zaakUuid) === false) {
+			return $this->zgwService->errorAnswers()->notFound();
+		}
+
+		return $shown;
 	}//end zaakeigenschappenShow()
 
 	/**
@@ -167,8 +167,7 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenUpdate(string $zaakUuid, string $uuid): JSONResponse {
-		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
-		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		$refusal = $this->refusalOutsideCase(zaakUuid: $zaakUuid, uuid: $uuid);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -192,8 +191,7 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenPatch(string $zaakUuid, string $uuid): JSONResponse {
-		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
-		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		$refusal = $this->refusalOutsideCase(zaakUuid: $zaakUuid, uuid: $uuid);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -217,8 +215,7 @@ class ZrcNestedController extends ZgwController {
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
 	public function zaakeigenschappenDestroy(string $zaakUuid, string $uuid): JSONResponse {
-		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
-		$refusal = $this->outsideCase(zaakUuid: $zaakUuid, shown: $shown);
+		$refusal = $this->refusalOutsideCase(zaakUuid: $zaakUuid, uuid: $uuid);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -255,47 +252,71 @@ class ZrcNestedController extends ZgwController {
 
 		return $decisions->decisionsOfCase(zaakUuid: $zaakUuid);
 	}//end zaakbesluitenIndex()
+	/**
+	 * Whether a shown zaakeigenschap belongs to the zaak in the URL: its `zaak` URL ends in that UUID.
+	 *
+	 * @param JSONResponse $record   The zaakeigenschap as the Zaken path showed it.
+	 * @param string       $zaakUuid The zaak UUID from the URL.
+	 *
+	 * @return bool
+	 */
+	private function ofCase(JSONResponse $record, string $zaakUuid): bool {
+		$data = $record->getData();
+		if (is_array($data) === false || is_string($data['zaak'] ?? null) === false || $data['zaak'] === '') {
+			return false;
+		}
+
+		return basename((string)parse_url($data['zaak'], PHP_URL_PATH)) === $zaakUuid;
+	}//end ofCase()
 
 	/**
-	 * Why a zaakeigenschap may not be reached under this zaak, or null.
+	 * The answer that stops a write to a zaakeigenschap of another zaak, or null when it is this zaak's.
 	 *
-	 * Only a zaakeigenschap that was read and belongs to another zaak is refused, as not found here.
-	 * A failed read refuses nothing: the route's own path then answers with its checks (scope 403
-	 * before anything else, 401, 404), so a caller without the scope learns nothing from this check.
+	 * The zaakeigenschap is read through the Zaken path first, so its own refusals (token, 404) come back
+	 * unchanged; one of another zaak answers 404 as an unknown one would.
 	 *
-	 * @param string       $zaakUuid The zaak UUID in the URL
-	 * @param JSONResponse $shown    The zaakeigenschap as the Zaken controller reads it
+	 * @param string $zaakUuid The zaak UUID from the URL.
+	 * @param string $uuid     The zaakeigenschap UUID.
 	 *
 	 * @return JSONResponse|null
 	 */
-	private function outsideCase(string $zaakUuid, JSONResponse $shown): ?JSONResponse {
+	private function refusalOutsideCase(string $zaakUuid, string $uuid): ?JSONResponse {
+		$shown = $this->zaken->show(resource: self::ZAAKEIGENSCHAPPEN, uuid: $uuid);
 		if ($shown->getStatus() !== Http::STATUS_OK) {
-			return null;
+			return $shown;
 		}
 
-		$data = $shown->getData();
-		$zaak = '';
-		if (is_array($data) === true && is_string($data['zaak'] ?? null) === true) {
-			$zaak = $data['zaak'];
-		}
-
-		if ($this->uuidOf(url: $zaak) === $zaakUuid) {
+		if ($this->ofCase(record: $shown, zaakUuid: $zaakUuid) === true) {
 			return null;
 		}
 
 		return $this->zgwService->errorAnswers()->notFound();
-	}//end outsideCase()
+	}//end refusalOutsideCase()
 
 	/**
-	 * The last path segment of a URL: the UUID a ZGW resource URL ends in.
+	 * The 400 for a create whose body names another zaak than the URL, or null when it names none or this one.
 	 *
-	 * @param string $url The resource URL (or a bare UUID)
+	 * @param string $zaakUuid The zaak UUID from the URL.
 	 *
-	 * @return string
+	 * @return JSONResponse|null
 	 */
-	private function uuidOf(string $url): string {
-		$parts = explode('/', rtrim($url, '/'));
+	private function bodyCaseMismatch(string $zaakUuid): ?JSONResponse {
+		$caseUrl = $this->request->getParam('zaak');
+		if (is_string($caseUrl) === false || $caseUrl === '' || basename((string)parse_url($caseUrl, PHP_URL_PATH)) === $zaakUuid) {
+			return null;
+		}
 
-		return (string) end($parts);
-	}//end uuidOf()
+		$reason = 'The zaak in the body is not the zaak in the URL.';
+
+		return new JSONResponse(
+			data: $this->zgwService->errorAnswers()->validationError(
+				ruleResult: [
+					'detail' => $reason,
+					'code' => 'invalid',
+					'invalidParams' => [['name' => 'zaak', 'code' => 'invalid', 'reason' => $reason]],
+				]
+			),
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end bodyCaseMismatch()
 }//end class
