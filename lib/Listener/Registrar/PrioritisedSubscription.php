@@ -3,9 +3,10 @@
 /**
  * Dossiq prioritised case subscription (boot-time).
  *
- * Subscribes a pre-persist case listener that carries a dispatcher priority
+ * Subscribes a pre-persist listener that carries a dispatcher priority
  * through OpenRegister's `ObjectEventSubscription`, in a slot at that same
- * priority, narrowed to the case schema. A write of any other object no longer
+ * priority, narrowed to the case schema or to the schemas the caller names
+ * (or unfiltered, to keep a listener's place in the slot). A write of any other object no longer
  * builds the listener from the container nor calls it, while its position
  * against the other listeners on the event stays what it was.
  *
@@ -55,13 +56,14 @@ class PrioritisedSubscription {
 	private const SUBSCRIPTION = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
 
 	/**
-	 * The case schema's slug: the slug `SchemaKeyReconciler` resolves the
-	 * `case_schema` setting from (SchemaSlugMap), so every schema the listeners'
-	 * own case guard accepts carries it.
+	 * The case schema: its setting key mapped to its slug, the slug
+	 * `SchemaKeyReconciler` resolves the `case_schema` setting from
+	 * (SchemaSlugMap), so every schema the listeners' own case guard accepts
+	 * carries it. The default narrowing of {@see add()}.
 	 *
-	 * @var string
+	 * @var array<string,string>
 	 */
-	private const CASE_SLUG = 'case';
+	public const CASE = ['case_schema' => 'case'];
 
 	/**
 	 * Whether OpenRegister's subscribe() takes a priority (null until asked).
@@ -71,11 +73,11 @@ class PrioritisedSubscription {
 	private ?bool $prioritySupported = null;
 
 	/**
-	 * The schema tokens the subscriptions are narrowed to (null until built).
+	 * The configured schema ids already read, by setting key.
 	 *
-	 * @var array<int,string>|null
+	 * @var array<string,string>
 	 */
-	private ?array $schemas = null;
+	private array $configured = [];
 
 	/**
 	 * Constructor.
@@ -101,12 +103,16 @@ class PrioritisedSubscription {
 	 * @param string           $event      OpenRegister event class name.
 	 * @param string           $listener   Listener class name.
 	 * @param int              $priority   Dispatcher priority, as the listener had before.
+	 * @param array<string,string>|null $schemas Setting key => slug of each schema the listener's own guard
+	 *                                           accepts (default: the case schema); null subscribes it
+	 *                                           unfiltered, in the same slot, so a listener that cannot be
+	 *                                           narrowed keeps its place among the ones that are.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
-	public function add(IEventDispatcher $dispatcher, string $event, string $listener, int $priority): void {
+	public function add(IEventDispatcher $dispatcher, string $event, string $listener, int $priority, ?array $schemas = self::CASE): void {
 		if ($this->prioritySupported() === false) {
 			$dispatcher->addServiceListener($event, $listener, $priority);
 			return;
@@ -118,7 +124,7 @@ class PrioritisedSubscription {
 			event: $event,
 			listener: $listener,
 			registers: null,
-			schemas: $this->caseSchemas(),
+			schemas: $this->schemaTokens(schemas: $schemas),
 			priority: $priority
 		);
 	}//end add()
@@ -130,14 +136,15 @@ class PrioritisedSubscription {
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 * @param string           $listener   Listener class name.
 	 * @param int              $priority   Dispatcher priority, as the listener had before.
+	 * @param array<string,string>|null $schemas As in {@see add()}.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
-	public function addOnSaves(IEventDispatcher $dispatcher, string $listener, int $priority): void {
+	public function addOnSaves(IEventDispatcher $dispatcher, string $listener, int $priority, ?array $schemas = self::CASE): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$this->add(dispatcher: $dispatcher, event: $event, listener: $listener, priority: $priority);
+			$this->add(dispatcher: $dispatcher, event: $event, listener: $listener, priority: $priority, schemas: $schemas);
 		}
 	}//end addOnSaves()
 
@@ -172,42 +179,67 @@ class PrioritisedSubscription {
 	}//end prioritySupported()
 
 	/**
-	 * The schema tokens: the case slug, plus the configured case schema id.
+	 * The schema tokens for a subscription: per schema its slug, plus its
+	 * configured id; null (unfiltered) stays null.
 	 *
-	 * The id is compared directly by OpenRegister, so a case schema imported
+	 * The id is compared directly by OpenRegister, so a schema imported
 	 * moments ago is matched before OpenRegister's cached slug map knows it.
 	 *
-	 * @return array<int,string>
+	 * @param array<string,string>|null $schemas Setting key => slug, or null for unfiltered.
+	 *
+	 * @return array<int,string>|null
+	 *
+	 * @spec openspec/specs/case-priority/spec.md
 	 */
-	private function caseSchemas(): array {
-		if ($this->schemas !== null) {
-			return $this->schemas;
+	public function schemaTokens(?array $schemas): ?array {
+		if ($schemas === null) {
+			return null;
 		}
 
-		$this->schemas = [self::CASE_SLUG];
-		$configured = $this->configuredCaseSchema();
-		if ($configured !== '' && ctype_digit($configured) === true) {
-			$this->schemas[] = $configured;
+		$tokens = [];
+		foreach ($schemas as $key => $slug) {
+			$tokens[] = $slug;
+			$configured = $this->configuredSchema(key: (string)$key);
+			if ($configured !== '' && ctype_digit($configured) === true) {
+				$tokens[] = $configured;
+			}
 		}
 
-		return $this->schemas;
-	}//end caseSchemas()
+		return array_values(array_unique($tokens));
+	}//end schemaTokens()
 
 	/**
-	 * The configured `case_schema` id, or '' when it cannot be read.
+	 * A configured schema id, or '' when it cannot be read; read once per key.
+	 *
+	 * @param string $key The setting key, for example `case_schema`.
 	 *
 	 * @return string
 	 */
-	private function configuredCaseSchema(): string {
+	private function configuredSchema(string $key): string {
+		if (isset($this->configured[$key]) === false) {
+			$this->configured[$key] = $this->readSetting(key: $key);
+		}
+
+		return $this->configured[$key];
+	}//end configuredSchema()
+
+	/**
+	 * Read one app setting, or '' when it cannot be read.
+	 *
+	 * @param string $key The setting key.
+	 *
+	 * @return string
+	 */
+	private function readSetting(string $key): string {
 		try {
 			$config = $this->container?->get(IAppConfig::class);
 			if ($config instanceof IAppConfig) {
-				return trim($config->getValueString(AppIdentity::APP_ID, 'case_schema', ''));
+				return trim($config->getValueString(AppIdentity::APP_ID, $key, ''));
 			}
 		} catch (Throwable) {
 			return '';
 		}
 
 		return '';
-	}//end configuredCaseSchema()
+	}//end readSetting()
 }//end class
