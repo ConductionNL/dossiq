@@ -45,6 +45,10 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class PlatformHookRegistrarTest extends TestCase {
 
