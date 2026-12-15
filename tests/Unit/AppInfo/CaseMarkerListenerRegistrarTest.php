@@ -11,6 +11,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\CaseMarkerDerivationListener;
 use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\TestCase;
@@ -23,12 +24,13 @@ use PHPUnit\Framework\TestCase;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class CaseMarkerListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 
 	public function testTheMarkerDerivationListensToBothPreSaveEvents(): void {
-		(new CaseMarkerListenerRegistrar())->register(context: $this->recordingContext());
+		(new CaseMarkerListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 
 		self::assertSame(
 			[
@@ -37,6 +39,5 @@ class CaseMarkerListenerRegistrarTest extends TestCase {
 			],
 			$this->listeners
 		);
-		self::assertSame([], $this->services);
 	}//end testTheMarkerDerivationListensToBothPreSaveEvents()
 }//end class

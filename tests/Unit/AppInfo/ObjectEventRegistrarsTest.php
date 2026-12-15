@@ -17,6 +17,7 @@ use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\Dossiq\Listener\PagesSeenGuard;
 use OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @covers \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
@@ -74,7 +76,7 @@ class ObjectEventRegistrarsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkerDerivationRunsBeforeSaveAtItsPriority(): void {
-		(new CaseMarkerListenerRegistrar())->register(context: $this->recordingContext());
+		(new CaseMarkerListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 
 		self::assertSame(expected: -300, actual: CaseMarkerListenerRegistrar::DERIVATION_PRIORITY);
 		self::assertSame(
@@ -84,7 +86,6 @@ class ObjectEventRegistrarsTest extends TestCase {
 			],
 			actual: $this->listeners
 		);
-		self::assertSame(expected: [], actual: $this->services);
 	}//end testMarkerDerivationRunsBeforeSaveAtItsPriority()
 
 	/**
