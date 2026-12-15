@@ -13,12 +13,20 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 const page = layout.pages.find((entry) => entry.id === 'CaseTypeDetail')
-const variants = page.configAppend.widgets.find((widget) => widget.id === 'case-type-variants').content
+const variants = page.configAppend.widgets.find(
+	(widget) => widget.id === 'case-type-variants',
+).content
 
 describe('the Variants card (DqCaseType)', () => {
 	it('puts Add a variant in the card title row', () => {
-		expect(variants.add).toMatchObject({ label: 'Add a variant', trigger: 'button', placement: 'title' })
+		expect(variants.add).toMatchObject({
+			label: 'Add a variant',
+			trigger: 'button',
+			placement: 'title',
+		})
 	})
 })

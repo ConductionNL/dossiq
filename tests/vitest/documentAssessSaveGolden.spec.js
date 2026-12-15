@@ -18,7 +18,8 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } })
 const mockEmit = vi.fn()
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => mockEmit(...a) }))
 
-const { default: Dialog } = await import('../../src/dialogs/DocumentAssessDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/DocumentAssessDialog.vue')
 
 /**
  * A stand-in for the dialog instance, carrying every method.
@@ -60,27 +61,37 @@ describe('document assess save golden', () => {
 		axios.post.mockResolvedValue({ data: { saved: [{ documentRef: 'd1' }] } })
 		const vm = instance()
 		await vm.save()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/dossiq/api/cases/case%201/assess', {
-			assessments: [
-				{ documentRef: 'd1', classification: 'openbaar', grounds: [] },
-				{ documentRef: 'd2', classification: 'openbaar', grounds: [] },
-			],
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/dossiq/api/cases/case%201/assess',
+			{
+				assessments: [
+					{ documentRef: 'd1', classification: 'openbaar', grounds: [] },
+					{ documentRef: 'd2', classification: 'openbaar', grounds: [] },
+				],
+			},
+		)
 		expect(vm.stored).toEqual(['d0', 'd1'])
 		expect(vm.documents.map((d) => d.id)).toEqual(['d0', 'd2', 'd3'])
 		expect(vm.selected).toEqual(['d2'])
 		expect(vm.notice).toBe('%n document assessed.')
 		expect(vm.error).toBe('')
 		expect(vm.refusals).toEqual({})
-		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh', { source: 'document-assessment REQ-DAS-002' })
+		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh', {
+			source: 'document-assessment REQ-DAS-002',
+		})
 		expect(vm.load).toHaveBeenCalledTimes(1)
 		expect(vm.loadedWhileBusy).toBe(true)
 		expect(vm.busy).toBe(false)
 	})
 
 	it('names its own fields and sends the grounds when they are needed', async () => {
-		axios.post.mockResolvedValue({ data: { saved: [{ doc: 'd2' }, { doc: 'd2' }] } })
-		const vm = instance({ fields: { document: 'doc', classification: 'cls', grounds: 'grd' }, needsGrounds: true })
+		axios.post.mockResolvedValue({
+			data: { saved: [{ doc: 'd2' }, { doc: 'd2' }] },
+		})
+		const vm = instance({
+			fields: { document: 'doc', classification: 'cls', grounds: 'grd' },
+			needsGrounds: true,
+		})
 		await vm.save()
 		expect(axios.post.mock.calls[0][1]).toEqual({
 			assessments: [
@@ -94,12 +105,21 @@ describe('document assess save golden', () => {
 
 	it('shows each refusal of a partly refused answer and keeps what was stored', async () => {
 		axios.post.mockRejectedValue({
-			response: { data: { saved: [{ documentRef: 'd1' }], errors: [{ documentRef: 'd2', errors: { a: 'No.', b: 'Never.' } }] } },
+			response: {
+				data: {
+					saved: [{ documentRef: 'd1' }],
+					errors: [
+						{ documentRef: 'd2', errors: { a: 'No.', b: 'Never.' } },
+					],
+				},
+			},
 		})
 		const vm = instance()
 		await vm.save()
 		expect(vm.refusals).toEqual({ d2: 'No. Never.' })
-		expect(vm.error).toBe('The server refused part of this assessment. What it said is shown with each document.')
+		expect(vm.error).toBe(
+			'The server refused part of this assessment. What it said is shown with each document.',
+		)
 		expect(vm.stored).toEqual(['d0', 'd1'])
 		expect(vm.notice).toBe('%n document assessed.')
 		expect(vm.load).toHaveBeenCalledTimes(1)

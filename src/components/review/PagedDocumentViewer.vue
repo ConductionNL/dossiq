@@ -28,10 +28,16 @@
 				role="status"
 				data-testid="paged-document-progress">
 				{{
-					n('dossiq', 'Seen {seen} of {total} page', 'Seen {seen} of {total} pages', pageCount, {
-						seen: seenCount,
-						total: pageCount,
-					})
+					n(
+						'dossiq',
+						'Seen {seen} of {total} page',
+						'Seen {seen} of {total} pages',
+						pageCount,
+						{
+							seen: seenCount,
+							total: pageCount,
+						},
+					)
 				}}
 			</span>
 		</div>
@@ -86,15 +92,32 @@
 				<img
 					v-if="kind === 'image' && imageUrl"
 					:src="imageUrl"
-					:alt="t('dossiq', 'Page {page} of {title}', { page, title: titleText })"
+					:alt="
+						t('dossiq', 'Page {page} of {title}', {
+							page,
+							title: titleText,
+						})
+					"
 					@load="onImageLoad" />
 				<canvas
 					v-else-if="kind === 'pdf'"
-					:aria-label="t('dossiq', 'Page {page} of {title}', { page, title: titleText })"
+					:aria-label="
+						t('dossiq', 'Page {page} of {title}', {
+							page,
+							title: titleText,
+						})
+					"
 					role="img" />
 				<figcaption>
-					{{ t('dossiq', 'Page {page} of {total}', { page, total: pageCount }) }}
-					<span v-if="seen.includes(page)" data-testid="paged-document-seen">
+					{{
+						t('dossiq', 'Page {page} of {total}', {
+							page,
+							total: pageCount,
+						})
+					}}
+					<span
+						v-if="seen.includes(page)"
+						data-testid="paged-document-seen">
 						· {{ t('dossiq', 'seen') }}
 					</span>
 				</figcaption>
@@ -168,7 +191,9 @@ export default {
 
 		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */
 		pageStyle() {
-			return this.kind === 'pdf' ? { aspectRatio: String(1 / this.aspect) } : {}
+			return this.kind === 'pdf'
+				? { aspectRatio: String(1 / this.aspect) }
+				: {}
 		},
 
 		/** @spec openspec/specs/document-review/spec.md#requirement-nothing-is-decided-or-published-before-the-required-pages-are-seen-req-wrt-005 */

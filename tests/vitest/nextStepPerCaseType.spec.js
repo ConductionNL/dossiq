@@ -14,12 +14,16 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
-const simple = read('src', 'menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail').config
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
+const simple = read('src', 'menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+).config
 const fragment = read('lib', 'Settings', 'register.d', '99-case-type-next-step.json')
 
 describe('the "Wat nu?" stages per case type', () => {
-	it('are read from the case type, the page\'s stages staying for a case type without them', () => {
+	it("are read from the case type, the page's stages staying for a case type without them", () => {
 		expect(simple.nextStep.stagesFrom).toBe('@context.caseType.nextStep')
 		expect(Object.keys(simple.nextStep.stages).length).toBeGreaterThan(0)
 	})
@@ -33,9 +37,17 @@ describe('the "Wat nu?" stages per case type', () => {
 	it('takes a case type version of its own, which the fragment merger keeps when it is the highest', () => {
 		// The version register (one number per change) and RegisterFragmentMerger keeping the highest
 		// x.y.z replace the old rule that the newest fragment sorts last.
-		const versions = fs.readdirSync(path.join(ROOT, 'lib', 'Settings', 'register.d'))
-			.filter((name) => name.endsWith('.json') && name !== '99-case-type-next-step.json')
-			.map((name) => read('lib', 'Settings', 'register.d', name).components?.schemas?.caseType?.version)
+		const versions = fs
+			.readdirSync(path.join(ROOT, 'lib', 'Settings', 'register.d'))
+			.filter(
+				(name) =>
+					name.endsWith('.json') && name !== '99-case-type-next-step.json',
+			)
+			.map(
+				(name) =>
+					read('lib', 'Settings', 'register.d', name).components?.schemas
+						?.caseType?.version,
+			)
 			.filter(Boolean)
 		expect(versions).not.toContain(fragment.components.schemas.caseType.version)
 	})

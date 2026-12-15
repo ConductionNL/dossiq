@@ -32,10 +32,12 @@ export function dsoCaseDialog(noteField, sendToDso) {
 		computed: {
 			/** @spec openspec/changes/archive/2026-12-04-vth-cases-run-end-to-end */
 			canSend() {
-				return this.busy === false
+				return (
+					this.busy === false
 					&& this.targetCaseId !== ''
 					&& this.authority.trim() !== ''
 					&& this[noteField].trim() !== ''
+				)
 			},
 		},
 
@@ -54,7 +56,11 @@ export function dsoCaseDialog(noteField, sendToDso) {
 				this.error = ''
 				try {
 					const authority = this.authority.trim()
-					await sendToDso(this.targetCaseId, authority, this[noteField].trim())
+					await sendToDso(
+						this.targetCaseId,
+						authority,
+						this[noteField].trim(),
+					)
 					this.sent = authority
 					this.$emit('done', { authority })
 				} catch (error) {

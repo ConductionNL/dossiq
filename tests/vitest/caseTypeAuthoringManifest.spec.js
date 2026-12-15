@@ -398,15 +398,23 @@ describe('the Case types index shows one row per case type', () => {
 
 	it('counts All, Published and Draft as board DqCaseTypes draws them', () => {
 		const tabs = chips().filter((chip) => chip.showCount === true)
-		expect(tabs.map((chip) => [chip.label, chip.filter.isDraft])).toEqual([['All', undefined], ['Published', false], ['Draft', true]])
-		expect(tabs.every((chip) => chip.filter.supersededBy === 'IS NULL')).toBe(true)
+		expect(tabs.map((chip) => [chip.label, chip.filter.isDraft])).toEqual([
+			['All', undefined],
+			['Published', false],
+			['Draft', true],
+		])
+		expect(tabs.every((chip) => chip.filter.supersededBy === 'IS NULL')).toBe(
+			true,
+		)
 	})
 
 	it('spells the empty test as the sentinel the team queue uses', () => {
 		// `assignee: "IS NULL"` is the literal sentinel every OpenRegister
 		// condition builder matches by value. A different spelling here would
 		// contribute no condition at all and list every version.
-		const queue = page('Cases').config.defaultSavedViews.find((view) => view.slug === 'team-queue').overrides.lockedFilters.assignee
+		const queue = page('Cases').config.defaultSavedViews.find(
+			(view) => view.slug === 'team-queue',
+		).overrides.lockedFilters.assignee
 		expect(chips()[0].filter.supersededBy).toBe(queue)
 	})
 
@@ -423,16 +431,24 @@ describe('the Case types index shows one row per case type', () => {
 		const shipped = chips().find((chip) => chip.label === 'Shipped')
 		expect(shipped.filter).toEqual({ supersededBy: 'IS NULL', shipped: true })
 		expect(shipped.default).toBeUndefined()
-		expect(labels.indexOf('Shipped')).toBeLessThan(labels.indexOf('All versions'))
+		expect(labels.indexOf('Shipped')).toBeLessThan(
+			labels.indexOf('All versions'),
+		)
 		expect(labels.at(-1)).toBe('All versions')
 		expect(schema('caseType').properties.shipped.facetable).toBe(true)
 	})
 
 	// @spec openspec/specs/case-types/spec.md#requirement-a-case-type-a-package-placed-reads-as-shipped
 	it('reads each row as Shipped or Own', () => {
-		const origin = page('CaseTypes').config.columns.find((column) => column.key === 'shipped')
+		const origin = page('CaseTypes').config.columns.find(
+			(column) => column.key === 'shipped',
+		)
 		expect(origin.label).toBe('Origin')
-		expect(origin.widgetProps).toEqual({ trueLabel: 'Shipped', falseLabel: 'Own', pill: true })
+		expect(origin.widgetProps).toEqual({
+			trueLabel: 'Shipped',
+			falseLabel: 'Own',
+			pill: true,
+		})
 		expect(schema('caseType').properties.shipped.type).toBe('boolean')
 	})
 
@@ -567,7 +583,9 @@ describe('attributes are in folders', () => {
 	})
 
 	it('shows the category as a column too', () => {
-		const keys = attributes().config.columns.map((column) => (typeof column === 'string' ? column : column.key))
+		const keys = attributes().config.columns.map((column) =>
+			typeof column === 'string' ? column : column.key,
+		)
 		expect(keys).toContain('category')
 		expect(keys).toContain('name')
 	})
@@ -576,10 +594,9 @@ describe('attributes are in folders', () => {
 		const properties = Object.keys(schema('propertyDefinition').properties)
 		for (const column of attributes().config.columns) {
 			const key = typeof column === 'string' ? column : column.key
-			expect(
-				properties,
-				`${key} is a propertyDefinition property`,
-			).toContain(key)
+			expect(properties, `${key} is a propertyDefinition property`).toContain(
+				key,
+			)
 		}
 	})
 

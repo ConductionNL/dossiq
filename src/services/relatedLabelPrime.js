@@ -58,6 +58,8 @@ export function installRelatedLabelPrime(router, ready, prime = primeRelatedLabe
 		primeForRoute(to, prime)
 	})
 	return Promise.resolve(ready)
-		.then(() => primeForRoute(router.currentRoute && router.currentRoute.value, prime))
+		.then(() =>
+			primeForRoute(router.currentRoute && router.currentRoute.value, prime),
+		)
 		.catch(() => [])
 }

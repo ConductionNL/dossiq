@@ -18,10 +18,14 @@
 								class="cn-status-badge cn-status-badge--success">
 								{{ t('dossiq', 'Enabled') }}
 							</span>
-							<span v-else-if="mappings[key]" class="cn-status-badge cn-status-badge--warning">
+							<span
+								v-else-if="mappings[key]"
+								class="cn-status-badge cn-status-badge--warning">
 								{{ t('dossiq', 'Disabled') }}
 							</span>
-							<span v-else class="cn-status-badge cn-status-badge--default">
+							<span
+								v-else
+								class="cn-status-badge cn-status-badge--default">
 								{{ t('dossiq', 'Not configured') }}
 							</span>
 						</td>

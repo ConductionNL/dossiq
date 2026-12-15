@@ -65,4 +65,3 @@ export async function savePersonalStage(caseId, stage) {
 
 	return String(data?.stage ?? '')
 }
-

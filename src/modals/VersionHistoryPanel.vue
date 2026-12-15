@@ -292,15 +292,25 @@ export default {
 		 */
 		async fetchRecord() {
 			const handed = this.row && this.row.informatieobject
-			if ((handed && typeof handed === 'object') || this.resolvedFileId === 0 || this.resolvedCaseId === '') {
+			if (
+				(handed && typeof handed === 'object')
+				|| this.resolvedFileId === 0
+				|| this.resolvedCaseId === ''
+			) {
 				return
 			}
 			try {
-				const { data } = await axios.get(generateUrl(
-					`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/dossier`,
-				))
-				const rows = Array.isArray(data?.informatieobjecten) ? data.informatieobjecten : []
-				this.record = rows.find((row) => Number(row.fileId) === this.resolvedFileId) || null
+				const { data } = await axios.get(
+					generateUrl(
+						`/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/dossier`,
+					),
+				)
+				const rows = Array.isArray(data?.informatieobjecten)
+					? data.informatieobjecten
+					: []
+				this.record =
+					rows.find((row) => Number(row.fileId) === this.resolvedFileId)
+					|| null
 			} catch {
 				this.record = null
 			}
@@ -345,7 +355,9 @@ export default {
 		 */
 		versionsUrl(revision = '') {
 			const base = `/apps/dossiq/api/cases/${encodeURIComponent(this.resolvedCaseId)}/files/${this.resolvedFileId}/versions`
-			return generateUrl(revision === '' ? base : `${base}/${encodeURIComponent(revision)}`)
+			return generateUrl(
+				revision === '' ? base : `${base}/${encodeURIComponent(revision)}`,
+			)
 		},
 
 		/**
@@ -357,7 +369,10 @@ export default {
 		 */
 		parseVersions(data) {
 			const rows = Array.isArray(data?.versions) ? data.versions : []
-			const versions = rows.filter((row) => row && typeof row.revision === 'string' && row.revision !== '')
+			const versions = rows.filter(
+				(row) =>
+					row && typeof row.revision === 'string' && row.revision !== '',
+			)
 			return versions.map((row, index) => ({
 				id: row.revision,
 				number: versions.length - index,

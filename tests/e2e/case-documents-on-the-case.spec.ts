@@ -230,8 +230,14 @@ test.describe('Documents live on the case', () => {
 		).toBeLessThan(400)
 
 		const put = await dropFile(caseA, FILE_BODY)
-		expect(put.ok(), `the upload must succeed, got ${put.status()} ${await put.text()}`).toBeTruthy()
-		expect((await put.json())?.stored ?? [], 'the upload stored the file').toHaveLength(1)
+		expect(
+			put.ok(),
+			`the upload must succeed, got ${put.status()} ${await put.text()}`,
+		).toBeTruthy()
+		expect(
+			(await put.json())?.stored ?? [],
+			'the upload stored the file',
+		).toHaveLength(1)
 
 		// The record appears within the request that stored the file; the
 		// poll is for the list, not for a job.
@@ -271,7 +277,10 @@ test.describe('Documents live on the case', () => {
 			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			data: { content: FILE_BODY + '% second write\n' },
 		})
-		expect(again.ok(), `the second write must succeed, got ${again.status()} ${await again.text()}`).toBeTruthy()
+		expect(
+			again.ok(),
+			`the second write must succeed, got ${again.status()} ${await again.text()}`,
+		).toBeTruthy()
 		await expect
 			.poll(
 				async () =>
@@ -377,7 +386,9 @@ test.describe('Documents live on the case', () => {
 		// files_antivirus has a working scanner, REQ-UMS-001) the folder is
 		// empty and this says so, instead of failing on a missing hint.
 		await expect(
-			page.locator(`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`),
+			page.locator(
+				`[data-testid="cn-files-browser-row"][data-name="${FILE_NAME}"]`,
+			),
 			'the case folder holds the file the first test dropped; without it there is no list to stand under',
 		).toHaveCount(1, { timeout: 20_000 })
 		await expect(page.getByTestId('cn-files-browser-drop-hint')).toHaveText(
@@ -460,7 +471,10 @@ test.describe('Documents live on the case', () => {
 		// for ZGW clients with a token and signs a session user out.
 		await expect(
 			page.getByTestId('cn-files-browser-linked-download').locator('a'),
-		).toHaveAttribute('href', /\/api\/informatieobjecten\/[0-9a-f-]{36}\/download$/)
+		).toHaveAttribute(
+			'href',
+			/\/api\/informatieobjecten\/[0-9a-f-]{36}\/download$/,
+		)
 		await expect(page.getByTestId('cn-files-browser-action-rename')).toHaveCount(
 			0,
 		)

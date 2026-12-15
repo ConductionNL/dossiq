@@ -46,9 +46,24 @@ const ADMIN = process.env.ADMIN_USER ?? 'admin'
 
 /** The parties, by the role code they are linked with and the label it shows. */
 const PARTIES = [
-	{ role: 'aanvrager', label: /^(Requester|Aanvrager)$/, name: `${RUN_PREFIX} Petra Jansen (Acme Corp)`, kvk: '90000011' },
-	{ role: 'gemachtigde', label: /^(Authorised representative|Gemachtigde)$/, name: `${RUN_PREFIX} Dr. K. Bakker`, kvk: '90000012' },
-	{ role: 'belanghebbende', label: /^(Interested party|Belanghebbende)$/, name: `${RUN_PREFIX} Buurtvereniging Keizersgracht`, kvk: '90000013' },
+	{
+		role: 'aanvrager',
+		label: /^(Requester|Aanvrager)$/,
+		name: `${RUN_PREFIX} Petra Jansen (Acme Corp)`,
+		kvk: '90000011',
+	},
+	{
+		role: 'gemachtigde',
+		label: /^(Authorised representative|Gemachtigde)$/,
+		name: `${RUN_PREFIX} Dr. K. Bakker`,
+		kvk: '90000012',
+	},
+	{
+		role: 'belanghebbende',
+		label: /^(Interested party|Belanghebbende)$/,
+		name: `${RUN_PREFIX} Buurtvereniging Keizersgracht`,
+		kvk: '90000013',
+	},
 ] as const
 
 let api: APIRequestContext
@@ -62,10 +77,17 @@ let caseId = ''
  * @param role      The role code.
  */
 async function linkParty(partyUuid: string, role: string): Promise<void> {
-	const res = await api.post(`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/parties`, {
-		headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-		data: { partyUuid, role },
-	})
+	const res = await api.post(
+		`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/parties`,
+		{
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: { partyUuid, role },
+		},
+	)
 	expect(res.status(), `link ${role}: ${await res.text()}`).toBe(201)
 }
 
@@ -78,7 +100,9 @@ async function openParties(page: Page): Promise<Locator> {
 	await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	const panel = await openCasePanel(page, 'parties')
-	await expect(panel.locator('[data-testid="cn-object-parties-party"]')).toHaveCount(PARTIES.length, { timeout: 30_000 })
+	await expect(
+		panel.locator('[data-testid="cn-object-parties-party"]'),
+	).toHaveCount(PARTIES.length, { timeout: 30_000 })
 	return panel
 }
 
@@ -87,14 +111,21 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const sm = await seedStateMachine(api, token)
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Bouwvergunning Keizersgracht 100`,
-		caseType: sm.caseTypeId,
-		status: sm.statusInProgress,
-		assignee: ADMIN,
-	}))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Bouwvergunning Keizersgracht 100`,
+			caseType: sm.caseTypeId,
+			status: sm.statusInProgress,
+			assignee: ADMIN,
+		}),
+	)
 	for (const party of PARTIES) {
-		const partyId = objectId(await createObject(api, token, 'kvkCompany', { tradeName: party.name, kvkNumber: party.kvk }))
+		const partyId = objectId(
+			await createObject(api, token, 'kvkCompany', {
+				tradeName: party.name,
+				kvkNumber: party.kvk,
+			}),
+		)
 		await linkParty(partyId, party.role)
 	}
 })
@@ -108,34 +139,49 @@ test.describe('REQ-CM-08: the participants panel', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-08a-display-participants
-	test('each participant is listed under its role label, the handler can be reassigned and a participant added', async ({ page }) => {
+	test('each participant is listed under its role label, the handler can be reassigned and a participant added', async ({
+		page,
+	}) => {
 		const panel = await openParties(page)
 
 		// THEN each participant is shown with its role label and name: the
 		// party's row sits in the section its role heads, and only there.
 		for (const party of PARTIES) {
-			const section = panel.locator(`[data-testid="cn-object-parties-role"][data-role="${party.role}"]`)
+			const section = panel.locator(
+				`[data-testid="cn-object-parties-role"][data-role="${party.role}"]`,
+			)
 			await expect(section).toHaveCount(1)
-			await expect(section.locator('.cn-object-parties__role-label')).toHaveText(party.label)
-			await expect(page.getByRole('region', { name: party.label })).toContainText(party.name)
+			await expect(
+				section.locator('.cn-object-parties__role-label'),
+			).toHaveText(party.label)
+			await expect(
+				page.getByRole('region', { name: party.label }),
+			).toContainText(party.name)
 			const rows = section.locator('[data-testid="cn-object-parties-party"]')
 			await expect(rows).toHaveCount(1)
 			await expect(rows).toContainText(party.name)
 		}
 
 		// AND an Add participant button is displayed, and it opens the form.
-		const add = panel.getByRole('button', { name: /^(Add party|Betrokkene toevoegen)$/ })
+		const add = panel.getByRole('button', {
+			name: /^(Add party|Betrokkene toevoegen)$/,
+		})
 		await expect(add).toBeVisible()
 		await add.click()
-		await expect(page.getByRole('dialog', { name: /^(Add party|Betrokkene toevoegen)$/ })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByRole('dialog', { name: /^(Add party|Betrokkene toevoegen)$/ }),
+		).toBeVisible({ timeout: 20_000 })
 		await page.keyboard.press('Escape')
 
 		// AND the handler has a reassign action: the Assignee names the
 		// handler, and its edit opens the user picker.
 		await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		const cell = page.locator('.cn-object-data-widget__cell')
-			.filter({ has: page.locator('.cn-object-data-widget__label', { hasText: /^Assignee$/ }) })
+		const cell = page.locator('.cn-object-data-widget__cell').filter({
+			has: page.locator('.cn-object-data-widget__label', {
+				hasText: /^Assignee$/,
+			}),
+		})
 		await expect(cell).toContainText(ADMIN, PAGE_LOAD)
 		await page.getByRole('button', { name: 'Edit Assignee' }).click()
 		await expect(cell.getByRole('combobox')).toBeVisible({ timeout: 20_000 })

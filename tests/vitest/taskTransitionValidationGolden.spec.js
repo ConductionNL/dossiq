@@ -7,23 +7,44 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { validateTaskCreate, validateTaskTransition, validateTaskUpdate } from '../../src/utils/taskValidation.js'
+import {
+	validateTaskCreate,
+	validateTaskTransition,
+	validateTaskUpdate,
+} from '../../src/utils/taskValidation.js'
 
-const STATUSES = ['', 'available', 'active', 'completed', 'terminated', 'disabled', 'onbekend']
+const STATUSES = [
+	'',
+	'available',
+	'active',
+	'completed',
+	'terminated',
+	'disabled',
+	'onbekend',
+]
 
 describe('validateTaskTransition', () => {
 	it('answers every pair of statuses as before', () => {
 		const answers = {}
 		for (const from of STATUSES) {
 			for (const to of STATUSES) {
-				answers[`${from || '-'} -> ${to || '-'}`] = validateTaskTransition(from, to)
+				answers[`${from || '-'} -> ${to || '-'}`] = validateTaskTransition(
+					from,
+					to,
+				)
 			}
 		}
 		answers['null -> active'] = validateTaskTransition(null, 'active')
 		expect(answers).toMatchSnapshot()
 	})
 	it('answers the create and update forms as before', () => {
-		const forms = [{}, { title: ' ' }, { title: 'Bel terug' }, { title: 'Bel terug', case: 'case-1' }, { case: 'case-1' }]
+		const forms = [
+			{},
+			{ title: ' ' },
+			{ title: 'Bel terug' },
+			{ title: 'Bel terug', case: 'case-1' },
+			{ case: 'case-1' },
+		]
 		expect({
 			create: forms.map((form) => validateTaskCreate(form)),
 			update: forms.map((form) => validateTaskUpdate(form)),

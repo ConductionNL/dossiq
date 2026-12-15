@@ -19,7 +19,10 @@ import { DYNAMIC_KEY_PREFIX } from '@conduction/nextcloud-vue'
  */
 export function findNewCaseAction(manifest) {
 	for (const page of manifest?.pages || []) {
-		const action = (page?.config?.headerActions || []).find((candidate) => candidate?.id === 'new-case' && candidate?.type === 'open-form')
+		const action = (page?.config?.headerActions || []).find(
+			(candidate) =>
+				candidate?.id === 'new-case' && candidate?.type === 'open-form',
+		)
 		if (action) {
 			return action
 		}
@@ -54,7 +57,9 @@ export function actionFromMail(action, initialData) {
  * @return {string}
  */
 export function fillFromMail(template, values) {
-	return template.replace(/\{\{(\w+)\}\}/g, (match, key) => (values && key in values ? String(values[key]) : match))
+	return template.replace(/\{\{(\w+)\}\}/g, (match, key) =>
+		values && key in values ? String(values[key]) : match,
+	)
 }
 
 /**
@@ -70,7 +75,11 @@ export function fillFromMail(template, values) {
 export function questionAnswersFromMail(questions, values) {
 	const answers = {}
 	for (const question of questions || []) {
-		if (typeof question?.mailValue !== 'string' || question.mailValue === '' || !question.id) {
+		if (
+			typeof question?.mailValue !== 'string'
+			|| question.mailValue === ''
+			|| !question.id
+		) {
 			continue
 		}
 		const answer = fillFromMail(question.mailValue, values).trim()

@@ -337,9 +337,9 @@ test.describe('Every date on a case is written through one path', () => {
 			tenantRef: BRUSSELS_TENANT,
 		})
 		expect(created.status, created.text).toBeLessThan(300)
-		expect(String(created.json?.contactmoment?.startTime ?? '').slice(-6)).toMatch(
-			/^\+0[12]:00$/,
-		)
+		expect(
+			String(created.json?.contactmoment?.startTime ?? '').slice(-6),
+		).toMatch(/^\+0[12]:00$/)
 
 		// The StUF half: a message built for this tenant carries the same
 		// offset, rather than the Europe/Amsterdam literal the five StUF sites

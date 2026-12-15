@@ -28,7 +28,9 @@ export function subCaseCountBadge(count) {
 	if (!Number.isFinite(total) || total <= 0) {
 		return ''
 	}
-	return n('dossiq', '{count} sub-case', '{count} sub-cases', total, { count: total })
+	return n('dossiq', '{count} sub-case', '{count} sub-cases', total, {
+		count: total,
+	})
 }
 
 /**

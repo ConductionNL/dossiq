@@ -55,14 +55,22 @@ async function openPhasesTab(page: Page, title = TITLE): Promise<void> {
 	// before that opens nothing: try again until the item shows.
 	await expect(async () => {
 		const inStrip = page.getByRole('tablist').getByRole('tab', { name: PHASES })
-		if (await inStrip.first().isVisible().catch(() => false)) {
+		if (
+			await inStrip
+				.first()
+				.isVisible()
+				.catch(() => false)
+		) {
 			await inStrip.first().click()
 			return
 		}
 		const item = page.getByRole('menuitem', { name: PHASES })
 		if (!(await item.isVisible().catch(() => false))) {
 			await page.keyboard.press('Escape')
-			await page.getByRole('tablist').getByRole('tab', { name: /^(More|Meer)$/ }).click()
+			await page
+				.getByRole('tablist')
+				.getByRole('tab', { name: /^(More|Meer)$/ })
+				.click()
 		}
 		await item.click({ timeout: 5_000 })
 	}).toPass({ timeout: 60_000 })
@@ -88,7 +96,13 @@ function termsCard(page: Page): Locator {
  * @return The selected tab's text.
  */
 async function selectedTab(page: Page): Promise<string> {
-	return (await page.getByRole('tablist').getByRole('tab', { selected: true }).first().innerText()).trim()
+	return (
+		await page
+			.getByRole('tablist')
+			.getByRole('tab', { selected: true })
+			.first()
+			.innerText()
+	).trim()
 }
 
 test.describe('The Terms card on Phases and tasks edits the terms in place', () => {
@@ -96,26 +110,34 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 		profileBefore = await pinMenuStructure(api, token, 'simple')
 
-		typeId = objectId(await createObject(api, token, 'caseType', {
-			title: TITLE,
-			identifier: `${RUN_PREFIX.toLowerCase()}-terms-card-edit`,
-			description: 'Throwaway caseType for case-type-terms-card-edit.',
-			isDraft: false,
-			processingDeadline: 'P56D',
-		}))
-		penaltyTypeId = objectId(await createObject(api, token, 'caseType', {
-			title: PENALTY_TITLE,
-			identifier: `${RUN_PREFIX.toLowerCase()}-terms-card-penalty`,
-			description: 'Throwaway caseType with a penalty on a late decision, for case-type-terms-card-edit.',
-			isDraft: false,
-			processingDeadline: 'P56D',
-			penaltyOnLateDecision: true,
-		}))
+		typeId = objectId(
+			await createObject(api, token, 'caseType', {
+				title: TITLE,
+				identifier: `${RUN_PREFIX.toLowerCase()}-terms-card-edit`,
+				description: 'Throwaway caseType for case-type-terms-card-edit.',
+				isDraft: false,
+				processingDeadline: 'P56D',
+			}),
+		)
+		penaltyTypeId = objectId(
+			await createObject(api, token, 'caseType', {
+				title: PENALTY_TITLE,
+				identifier: `${RUN_PREFIX.toLowerCase()}-terms-card-penalty`,
+				description:
+					'Throwaway caseType with a penalty on a late decision, for case-type-terms-card-edit.',
+				isDraft: false,
+				processingDeadline: 'P56D',
+				penaltyOnLateDecision: true,
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
@@ -125,7 +147,9 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 	})
 
 	// @e2e case-types::editing-the-raw-terms
-	test('Edit on the Terms card opens the terms for editing over Phases and tasks, and no Properties tab opens', async ({ page }) => {
+	test('Edit on the Terms card opens the terms for editing over Phases and tasks, and no Properties tab opens', async ({
+		page,
+	}) => {
 		await openPhasesTab(page)
 		const card = termsCard(page)
 		await expect(card).toBeVisible({ timeout: 30_000 })
@@ -136,17 +160,32 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 
 		// The terms open for editing: the dialog asks the processing deadline
 		// and the switches the card's sentences read.
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		for (const key of ['serviceTarget', 'suspensionAllowed', 'extensionAllowed', 'penaltyOnLateDecision']) {
-			await expect(dialog.locator(`[data-cn-field="${key}"]`), `the terms dialog asks ${key}`).toHaveCount(1)
+		for (const key of [
+			'serviceTarget',
+			'suspensionAllowed',
+			'extensionAllowed',
+			'penaltyOnLateDecision',
+		]) {
+			await expect(
+				dialog.locator(`[data-cn-field="${key}"]`),
+				`the terms dialog asks ${key}`,
+			).toHaveCount(1)
 		}
 		await expect(card).toContainText(/(?<!\d)8\s+(weeks|weken)/)
 		const deadline = dialog.locator('[data-cn-field="processingDeadline"]')
 		await expect(deadline.locator('input[type="number"]')).toHaveValue('56')
 
 		// No Properties tab opened behind it: the page stays on Phases and tasks.
-		await expect(page.getByRole('tab', { name: /^(Properties|Eigenschappen)$/, selected: true })).toHaveCount(0)
+		await expect(
+			page.getByRole('tab', {
+				name: /^(Properties|Eigenschappen)$/,
+				selected: true,
+			}),
+		).toHaveCount(0)
 		expect(await selectedTab(page)).toBe(tabBefore)
 		expect(page.url().split('#')[0]).toBe(urlBefore.split('#')[0])
 
@@ -154,19 +193,35 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 		await deadline.locator('input[type="number"]').fill('42')
 		await dialog.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
-		await expect.poll(async () => (await showObject(api, 'caseType', typeId)).processingDeadline, { timeout: 30_000 })
+		await expect
+			.poll(
+				async () =>
+					(await showObject(api, 'caseType', typeId)).processingDeadline,
+				{ timeout: 30_000 },
+			)
 			.toBe('P42D')
-		await expect(page.getByRole('tab', { name: /^(Properties|Eigenschappen)$/, selected: true })).toHaveCount(0)
+		await expect(
+			page.getByRole('tab', {
+				name: /^(Properties|Eigenschappen)$/,
+				selected: true,
+			}),
+		).toHaveCount(0)
 		// The card writes the term as a sentence: 56 days read as 8 weeks,
 		// 42 days as 6 weeks.
 		await page.reload()
 		await openPhasesTab(page)
-		await expect(termsCard(page)).toContainText(/(?<!\d)6\s+(weeks|weken)/, { timeout: 30_000 })
+		await expect(termsCard(page)).toContainText(/(?<!\d)6\s+(weeks|weken)/, {
+			timeout: 30_000,
+		})
 	})
 	// @e2e case-types::terms-card-says-a-late-decision-costs-a-penalty
 	// @e2e case-types::termijnen-card-in-board-order
-	test('a case type whose late decision costs a penalty says so on its Terms card', async ({ page }) => {
-		expect((await showObject(api, 'caseType', penaltyTypeId)).penaltyOnLateDecision).toBe(true)
+	test('a case type whose late decision costs a penalty says so on its Terms card', async ({
+		page,
+	}) => {
+		expect(
+			(await showObject(api, 'caseType', penaltyTypeId)).penaltyOnLateDecision,
+		).toBe(true)
 		await openPhasesTab(page, PENALTY_TITLE)
 		const card = termsCard(page)
 		await expect(card).toBeVisible({ timeout: 30_000 })
@@ -192,12 +247,17 @@ test.describe('The Terms card on Phases and tasks edits the terms in place', () 
 			/(Dwangsom bij niet tijdig beslissen|Penalty for a late decision)/,
 			/(Opschorten|Suspension)/,
 		].map((label) => text.search(label))
-		expect(at, `board order Beslistermijn, Dwangsom, Opschorten in: ${text}`).toEqual([...at].sort((a, b) => a - b))
+		expect(
+			at,
+			`board order Beslistermijn, Dwangsom, Opschorten in: ${text}`,
+		).toEqual([...at].sort((a, b) => a - b))
 
 		// The case type without the flag does not read Yes.
 		await openPhasesTab(page)
 		const plain = termsCard(page)
 		await expect(plain).toBeVisible({ timeout: 30_000 })
-		await expect(plain).not.toContainText(/(Ja, na een ingebrekestelling|Yes, after a notice of default)/)
+		await expect(plain).not.toContainText(
+			/(Ja, na een ingebrekestelling|Yes, after a notice of default)/,
+		)
 	})
 })

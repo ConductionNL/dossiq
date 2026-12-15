@@ -28,7 +28,12 @@ import {
 	seedStateMachine,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActReason, clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActReason,
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 let api: APIRequestContext
 let token = ''
@@ -61,7 +66,9 @@ async function openSuspend(page: Page): Promise<void> {
 	await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
 	await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
 	await caseActReason(page, 'suspend').click()
-	await expect(page.getByTestId('case-act-comes-back')).toBeVisible({ timeout: 15_000 })
+	await expect(page.getByTestId('case-act-comes-back')).toBeVisible({
+		timeout: 15_000,
+	})
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -69,13 +76,19 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	const machine = await seedStateMachine(api, token)
-	await updateObject(api, token, 'caseType', machine.caseTypeId, { suspensionAllowed: true })
-	caseId = objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} Opschorten terugkomdatum`,
-		caseType: machine.caseTypeId,
-		assignee: 'admin',
-	}))
-	await updateObject(api, token, 'case', caseId, { status: machine.statusInProgress })
+	await updateObject(api, token, 'caseType', machine.caseTypeId, {
+		suspensionAllowed: true,
+	})
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Opschorten terugkomdatum`,
+			caseType: machine.caseTypeId,
+			assignee: 'admin',
+		}),
+	)
+	await updateObject(api, token, 'case', caseId, {
+		status: machine.statusInProgress,
+	})
 })
 
 test.afterAll(async () => {
@@ -87,11 +100,19 @@ test.describe('Suspending asks when the case comes back', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::a-later-return-day
-	test('14 days reads today plus 14, and a date six days later posts 20 days', async ({ page }) => {
+	test('14 days reads today plus 14, and a date six days later posts 20 days', async ({
+		page,
+	}) => {
 		await openSuspend(page)
 		const dialog = page.getByTestId('case-acts-dialog')
-		const days = dialog.getByTestId('case-act-days-input').locator('input').or(dialog.locator('input[data-testid="case-act-days-input"]')).first()
-		const comesBack = dialog.getByTestId('case-act-comes-back').locator('input[type="date"]')
+		const days = dialog
+			.getByTestId('case-act-days-input')
+			.locator('input')
+			.or(dialog.locator('input[data-testid="case-act-days-input"]'))
+			.first()
+		const comesBack = dialog
+			.getByTestId('case-act-comes-back')
+			.locator('input[type="date"]')
 
 		await days.fill('14')
 		await expect(comesBack).toHaveValue(await localDay(page, 14))
@@ -99,18 +120,34 @@ test.describe('Suspending asks when the case comes back', () => {
 		await comesBack.fill(await localDay(page, 20))
 		await expect(days).toHaveValue('20')
 
-		await dialog.getByTestId('case-act-reason-input').locator('textarea, input').first()
-			.or(dialog.locator('[data-testid="case-act-reason-input"]:is(textarea, input)'))
+		await dialog
+			.getByTestId('case-act-reason-input')
+			.locator('textarea, input')
+			.first()
+			.or(
+				dialog.locator(
+					'[data-testid="case-act-reason-input"]:is(textarea, input)',
+				),
+			)
 			.first()
 			.fill(`${RUN_PREFIX} wacht op de aanvrager`)
 
 		const posted: Promise<Request> = page.waitForRequest(
-			(request) => request.method() !== 'GET' && /suspend/i.test(request.url() + (request.postData() ?? '')),
+			(request) =>
+				request.method() !== 'GET'
+				&& /suspend/i.test(request.url() + (request.postData() ?? '')),
 			{ timeout: 30_000 },
 		)
 		await page.getByTestId('case-acts-confirm').click()
 		const body = (await posted).postDataJSON() ?? {}
-		const sent = body.days ?? body.parameters?.days ?? body.input?.days ?? body.inputs?.days
-		expect(Number(sent), `the suspend act posts the days, got ${JSON.stringify(body)}`).toBe(20)
+		const sent =
+			body.days
+			?? body.parameters?.days
+			?? body.input?.days
+			?? body.inputs?.days
+		expect(
+			Number(sent),
+			`the suspend act posts the days, got ${JSON.stringify(body)}`,
+		).toBe(20)
 	})
 })

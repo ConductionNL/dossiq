@@ -47,8 +47,7 @@ async function keepPublishedDefinition(store, response) {
 	const body = await response.json().catch(() => null)
 	if (!response.ok || !body?.success) {
 		store.error =
-			body?.error
-			|| t('dossiq', 'Could not publish workflow definition')
+			body?.error || t('dossiq', 'Could not publish workflow definition')
 		return null
 	}
 
@@ -179,10 +178,7 @@ function templateAsText(templateData) {
  * @return {number} The next version number
  */
 function nextVersion(versions) {
-	const maxVersion = versions.reduce(
-		(max, v) => Math.max(max, v.version || 0),
-		0,
-	)
+	const maxVersion = versions.reduce((max, v) => Math.max(max, v.version || 0), 0)
 	return maxVersion + 1
 }
 
@@ -469,7 +465,10 @@ export const useWorkflowStore = defineStore('workflow', {
 		async saveTemplate(templateData) {
 			return this.whileLoading(null, async () => {
 				const objectStore = useObjectStore()
-				const result = await objectStore.saveObject('workflowTemplate', templateAsText(templateData))
+				const result = await objectStore.saveObject(
+					'workflowTemplate',
+					templateAsText(templateData),
+				)
 				this.currentTemplate = result
 				return result
 			})
@@ -554,7 +553,10 @@ export const useWorkflowStore = defineStore('workflow', {
 					return null
 				}
 
-				const draft = await objectStore.saveObject('workflowTemplate', draftOf(source, nextVersion(this.versions)))
+				const draft = await objectStore.saveObject(
+					'workflowTemplate',
+					draftOf(source, nextVersion(this.versions)),
+				)
 				this.currentTemplate = draft
 				return draft
 			})
@@ -823,7 +825,9 @@ export const useWorkflowStore = defineStore('workflow', {
 		async dispatchActions(actions, caseData, transition) {
 			const results = []
 			for (const action of actions) {
-				results.push(await this.dispatchAction(action, { caseData, transition }))
+				results.push(
+					await this.dispatchAction(action, { caseData, transition }),
+				)
 			}
 			return results
 		},
@@ -1198,7 +1202,11 @@ export const useWorkflowStore = defineStore('workflow', {
 				(name) => !docNames.has(name),
 			)
 
-			if (missingStatuses.length > 0 || missingRoles.length > 0 || missingDocs.length > 0) {
+			if (
+				missingStatuses.length > 0
+				|| missingRoles.length > 0
+				|| missingDocs.length > 0
+			) {
 				return {
 					success: false,
 					missingTypes: {
@@ -1268,15 +1276,25 @@ export const useWorkflowStore = defineStore('workflow', {
 			let created = 0
 			const statuses = missingTypes?.statusTypes || []
 			for (let i = 0; i < statuses.length; i++) {
-				await objectStore.saveObject('statusType', { name: statuses[i], caseType: caseTypeId, order: statusCount + i + 1 })
+				await objectStore.saveObject('statusType', {
+					name: statuses[i],
+					caseType: caseTypeId,
+					order: statusCount + i + 1,
+				})
 				created++
 			}
 			for (const name of missingTypes?.roleTypes || []) {
-				await objectStore.saveObject('roleType', { name, caseType: caseTypeId })
+				await objectStore.saveObject('roleType', {
+					name,
+					caseType: caseTypeId,
+				})
 				created++
 			}
 			for (const name of missingTypes?.documentTypes || []) {
-				await objectStore.saveObject('documentType', { name, caseType: caseTypeId })
+				await objectStore.saveObject('documentType', {
+					name,
+					caseType: caseTypeId,
+				})
 				created++
 			}
 			return created

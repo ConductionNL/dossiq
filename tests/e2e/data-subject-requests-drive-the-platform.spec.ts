@@ -147,18 +147,22 @@ test.describe('data subject requests drive the platform', () => {
 		// TransitionPreconditions), as a data subject request's case type does.
 		// The generic machine declares none, so its closing move is given one.
 		const workflowId = String(
-			(machine.created.find(([schema]) => schema === 'workflowTemplate') ?? [])[1] ?? '',
+			(machine.created.find(([schema]) => schema === 'workflowTemplate')
+				?? [])[1] ?? '',
 		)
 		expect(workflowId, 'the seeded machine has a workflow template').not.toBe('')
 		const workflow = await showObject(request, 'workflowTemplate', workflowId)
-		const moves = typeof workflow.transitions === 'string'
-			? JSON.parse(workflow.transitions)
-			: workflow.transitions
+		const moves =
+			typeof workflow.transitions === 'string'
+				? JSON.parse(workflow.transitions)
+				: workflow.transitions
 		await updateObject(request, token, 'workflowTemplate', workflowId, {
 			transitions: JSON.stringify(
-				moves.map((move: any) => (move.id === 't2'
-					? { ...move, requiresSettled: [{ kind: 'erasureComplete' }] }
-					: move)),
+				moves.map((move: any) =>
+					move.id === 't2'
+						? { ...move, requiresSettled: [{ kind: 'erasureComplete' }] }
+						: move,
+				),
 			),
 		})
 		const created = await seedCase(request, token, {
@@ -201,7 +205,9 @@ test.describe('data subject requests drive the platform', () => {
 		// to answer the data subject about. A reason reading "a condition
 		// failed" would pass a weaker assertion and help nobody.
 		const reasons = JSON.stringify(body.withheld ?? [])
-		expect(reasons, JSON.stringify(body).slice(0, 1500)).toContain(`${RUN_PREFIX} subsidiedossier`)
+		expect(reasons, JSON.stringify(body).slice(0, 1500)).toContain(
+			`${RUN_PREFIX} subsidiedossier`,
+		)
 	})
 
 	test('an inzage case is handed the platform export, not an erasure', async ({

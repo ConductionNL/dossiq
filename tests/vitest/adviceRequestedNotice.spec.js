@@ -13,8 +13,15 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const layout = JSON.parse(
+	fs.readFileSync(
+		path.join(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * The page overlay whose side column holds the case tiles.
@@ -23,7 +30,13 @@ const nl = JSON.parse(fs.readFileSync(path.join(__dirname, '../../l10n/source/nl
  */
 function caseSideColumn() {
 	const pages = Object.values(layout.pages || {})
-	const page = pages.find((p) => p && p.config && Array.isArray(p.config.sideColumn) && p.config.sideColumn.includes('case-tile-deadline'))
+	const page = pages.find(
+		(p) =>
+			p
+			&& p.config
+			&& Array.isArray(p.config.sideColumn)
+			&& p.config.sideColumn.includes('case-tile-deadline'),
+	)
 	return page.config.sideColumn
 }
 
@@ -43,7 +56,11 @@ describe('the advice requested notice', () => {
 			filter: { case: '@objectId', status: 'requested' },
 			order: { deadline: 'asc' },
 		})
-		expect([visibleWhen.field, visibleWhen.op, visibleWhen.value]).toEqual(['@total', 'gt', 0])
+		expect([visibleWhen.field, visibleWhen.op, visibleWhen.value]).toEqual([
+			'@total',
+			'gt',
+			0,
+		])
 		expect(text).toContain('{subject.advisor}')
 		expect(text).toContain('{subject.deadline|longdate}')
 		expect(nl[lead]).toBe('Advies gevraagd')

@@ -51,11 +51,13 @@ const A_RUN = {
 
 /** Answer OpenRegister's search index status with a fixed body (or a failure). */
 async function answer(page: Page, body: unknown, status = 200): Promise<void> {
-	await page.route(STATUS_URL, (route) => route.fulfill({
-		status,
-		contentType: 'application/json',
-		body: JSON.stringify(body),
-	}))
+	await page.route(STATUS_URL, (route) =>
+		route.fulfill({
+			status,
+			contentType: 'application/json',
+			body: JSON.stringify(body),
+		}),
+	)
 }
 
 /**
@@ -71,13 +73,18 @@ async function openSection(page: Page, tab: string, section: string): Promise<vo
 
 /** The value next to a label in the Integrations tab's run facts. */
 function fact(page: Page, label: string) {
-	return page.locator('#section-search-index-run .settings-facts__row').filter({
-		has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }),
-	}).locator('dd')
+	return page
+		.locator('#section-search-index-run .settings-facts__row')
+		.filter({
+			has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }),
+		})
+		.locator('dd')
 }
 
 test.describe('the search index on the admin settings page', () => {
-	test('a run that never happened reads Never in the System tab, never blank', async ({ page }) => {
+	test('a run that never happened reads Never in the System tab, never blank', async ({
+		page,
+	}) => {
 		await answer(page, NO_RUN)
 		await openSection(page, 'system', 'section-search-index')
 
@@ -86,7 +93,9 @@ test.describe('the search index on the admin settings page', () => {
 		await expect(lastRun).toHaveText('Never')
 	})
 
-	test('a finished run reads its date in the System tab, not an object', async ({ page }) => {
+	test('a finished run reads its date in the System tab, not an object', async ({
+		page,
+	}) => {
 		await answer(page, A_RUN)
 		await openSection(page, 'system', 'section-search-index')
 
@@ -98,7 +107,9 @@ test.describe('the search index on the admin settings page', () => {
 		await expect(lastRun).not.toHaveText('Never')
 	})
 
-	test('on Integrations, no run reads Never, no run yet and nothing yet', async ({ page }) => {
+	test('on Integrations, no run reads Never, no run yet and nothing yet', async ({
+		page,
+	}) => {
 		await answer(page, NO_RUN)
 		await openSection(page, 'integrations', 'section-search-index-run')
 
@@ -110,7 +121,9 @@ test.describe('the search index on the admin settings page', () => {
 		await expect(fact(page, 'Indexed')).toContainText('nothing yet')
 	})
 
-	test('on Integrations, a run reads its duration and the case and document counts only', async ({ page }) => {
+	test('on Integrations, a run reads its duration and the case and document counts only', async ({
+		page,
+	}) => {
 		await answer(page, A_RUN)
 		await openSection(page, 'integrations', 'section-search-index-run')
 
@@ -120,24 +133,36 @@ test.describe('the search index on the admin settings page', () => {
 		await expect(fact(page, 'Latest run')).toContainText('2026')
 		await expect(fact(page, 'Duration')).toContainText('3 min 0 s')
 		await expect(fact(page, 'Indexed')).toContainText('118 cases, 7 documents')
-		await expect(facts, 'a slug other than case or document is not named').not.toContainText(/inspection|42/)
+		await expect(
+			facts,
+			'a slug other than case or document is not named',
+		).not.toContainText(/inspection|42/)
 	})
 
-	test('when OpenRegister does not answer, the Advanced card says so and draws no figures', async ({ page }) => {
+	test('when OpenRegister does not answer, the Advanced card says so and draws no figures', async ({
+		page,
+	}) => {
 		await answer(page, { error: 'Search index status is not available' }, 500)
 		await openSection(page, 'advanced', 'section-search-index-rows')
 
-		const error = page.getByTestId('search-index-facts-rows').getByTestId('search-index-facts-error')
+		const error = page
+			.getByTestId('search-index-facts-rows')
+			.getByTestId('search-index-facts-error')
 		await expect(error).toBeVisible({ timeout: 30_000 })
 		await expect(error).toContainText('OpenRegister does not answer')
-		await expect(page.getByTestId('search-index-facts-rows')).not.toContainText('Rows in the index')
+		await expect(page.getByTestId('search-index-facts-rows')).not.toContainText(
+			'Rows in the index',
+		)
 
 		// Control: with an answer, the same card draws its rows.
 		await page.unroute(STATUS_URL)
 		await answer(page, A_RUN)
 		await page.reload(PAGE_LOAD)
 		await openSection(page, 'advanced', 'section-search-index-rows')
-		await expect(page.getByTestId('search-index-facts-rows')).toContainText('Rows in the index', { timeout: 30_000 })
+		await expect(page.getByTestId('search-index-facts-rows')).toContainText(
+			'Rows in the index',
+			{ timeout: 30_000 },
+		)
 		await expect(page.getByTestId('search-index-facts-error')).toHaveCount(0)
 	})
 })

@@ -42,14 +42,17 @@ let token = ''
 let structureBefore: 'full' | 'simple' = 'simple'
 let caseId = ''
 
-test.describe('The Add party form offers the case type\'s roles', () => {
+test.describe("The Add party form offers the case type's roles", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
 		// The full structure carries Add party in the case page's Actions menu.
@@ -57,12 +60,27 @@ test.describe('The Add party form offers the case type\'s roles', () => {
 
 		const own = (await seedStateMachine(api, token)).caseTypeId
 		const other = (await seedStateMachine(api, token)).caseTypeId
-		await createObject(api, token, 'roleType', { name: OWN_ROLES[0], caseType: own, genericRole: 'initiator' })
-		await createObject(api, token, 'roleType', { name: OWN_ROLES[1], caseType: own, genericRole: 'advisor' })
-		await createObject(api, token, 'roleType', { name: OTHER_ROLE, caseType: other, genericRole: 'decision_maker' })
+		await createObject(api, token, 'roleType', {
+			name: OWN_ROLES[0],
+			caseType: own,
+			genericRole: 'initiator',
+		})
+		await createObject(api, token, 'roleType', {
+			name: OWN_ROLES[1],
+			caseType: own,
+			genericRole: 'advisor',
+		})
+		await createObject(api, token, 'roleType', {
+			name: OTHER_ROLE,
+			caseType: other,
+			genericRole: 'decision_maker',
+		})
 
 		caseId = objectId(
-			await seedCase(api, token, { title: `${RUN_PREFIX} Omgevingsvergunning met eigen rollen`, caseType: own }),
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} Omgevingsvergunning met eigen rollen`,
+				caseType: own,
+			}),
 		)
 	})
 
@@ -74,10 +92,14 @@ test.describe('The Add party form offers the case type\'s roles', () => {
 
 	// @e2e case-management::cm-08b-add-participant-with-role-type-restriction-v1
 	// @e2e case-types::ct-08c-role-types-restrict-case-role-assignment
-	test('the role picker lists this type\'s roles and not another type\'s', async ({ page }) => {
+	test("the role picker lists this type's roles and not another type's", async ({
+		page,
+	}) => {
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.locator('.cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.cn-detail-page')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await clickHeaderAction(page, 'cn-action-add-party')
 		const dialog = page.getByRole('dialog').filter({
@@ -85,15 +107,28 @@ test.describe('The Add party form offers the case type\'s roles', () => {
 		})
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 
-		await dialog.locator('[data-cn-field="roleType"]').getByRole('combobox').click()
+		await dialog
+			.locator('[data-cn-field="roleType"]')
+			.getByRole('combobox')
+			.click()
 		const options = page.getByRole('option')
 		for (const name of OWN_ROLES) {
-			await expect(options.filter({ hasText: name }), `${name} is a role of this case type`).toHaveCount(1, { timeout: 20_000 })
+			await expect(
+				options.filter({ hasText: name }),
+				`${name} is a role of this case type`,
+			).toHaveCount(1, { timeout: 20_000 })
 		}
-		await expect(options.filter({ hasText: OTHER_ROLE }), 'a role of another case type is not offered').toHaveCount(0)
+		await expect(
+			options.filter({ hasText: OTHER_ROLE }),
+			'a role of another case type is not offered',
+		).toHaveCount(0)
 
 		// Nor can it be typed in: searching for it finds nothing to pick.
-		await dialog.locator('[data-cn-field="roleType"]').locator('input').first().fill(OTHER_ROLE)
+		await dialog
+			.locator('[data-cn-field="roleType"]')
+			.locator('input')
+			.first()
+			.fill(OTHER_ROLE)
 		await expect(options.filter({ hasText: OTHER_ROLE })).toHaveCount(0)
 		await expect(options.filter({ hasText: OWN_ROLES[0] })).toHaveCount(0)
 	})

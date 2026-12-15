@@ -31,7 +31,8 @@ import { PAGE_LOAD } from './helpers/nav.ts'
 /** Anything that offers to record or capture, in either language. */
 // "Record contact" logs a contact moment and is not a recorder, so a bare
 // "record" is not in the pattern.
-const RECORD = /voice ?note|audio|recording|record (a |an )?(voice|audio|video|screen)|screen ?capture|capture|spraak ?(memo|bericht|notitie)|geluidsopname|opname|opnemen|schermopname/i
+const RECORD =
+	/voice ?note|audio|recording|record (a |an )?(voice|audio|video|screen)|screen ?capture|capture|spraak ?(memo|bericht|notitie)|geluidsopname|opname|opnemen|schermopname/i
 
 let caseId = ''
 let token = ''
@@ -79,7 +80,9 @@ test.describe('A capture without a recorder', () => {
 		// Nor does the case page offer one anywhere else: not as a button and
 		// not in the case's actions menu.
 		await expect(page.getByRole('button', { name: RECORD })).toHaveCount(0)
-		const actions = page.getByRole('button', { name: /^(Actions|Acties)$/ }).first()
+		const actions = page
+			.getByRole('button', { name: /^(Actions|Acties)$/ })
+			.first()
 		if (await actions.isVisible()) {
 			await actions.click()
 			const menu = page.getByRole('menu').last()

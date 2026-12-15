@@ -326,7 +326,10 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 *
 	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
 	 *
-	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}}
+	 * @return array{
+	 *     handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>,
+	 *     unassigned: array{openCaseCount: int, overdueCount: int}
+	 * }
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
 	 */
@@ -365,7 +368,10 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	 * @param array<int, array<string, mixed>> $cases The raw case rows.
 	 * @param string                           $today Today as Y-m-d.
 	 *
-	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}} Unsorted.
+	 * @return array{
+	 *     handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>,
+	 *     unassigned: array{openCaseCount: int, overdueCount: int}
+	 * } Unsorted.
 	 */
 	private function countOpenCasesByHandler(array $cases, string $today): array {
 		$counts     = [];

@@ -238,7 +238,10 @@ test.describe('A case type declares field rules per status', () => {
 			headers: { requesttoken: token, 'Content-Type': 'application/json' },
 			data: { ...received, status: machine.statusInProgress },
 		})
-		expect(moved.ok(), `received -> in progress: ${moved.status()} ${await moved.text()}`).toBeTruthy()
+		expect(
+			moved.ok(),
+			`received -> in progress: ${moved.status()} ${await moved.text()}`,
+		).toBeTruthy()
 
 		const stored = await showObject(api, 'case', objectId(seeded))
 		const refused = await api.put(caseUrl, {
@@ -304,7 +307,10 @@ test.describe('A case type declares field rules per status', () => {
 			},
 		)
 
-		expect(trial.ok(), `evaluate -> ${trial.status()} ${await trial.text()}`).toBeTruthy()
+		expect(
+			trial.ok(),
+			`evaluate -> ${trial.status()} ${await trial.text()}`,
+		).toBeTruthy()
 		const body = await trial.json()
 		expect(body.committed).toBe(false)
 		expect(body.trace?.verdict).toBeTruthy()

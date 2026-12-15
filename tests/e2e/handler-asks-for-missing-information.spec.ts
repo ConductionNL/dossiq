@@ -140,7 +140,10 @@ test.describe('The handler asks for missing information from the case page', () 
 		baseURL,
 	}) => {
 		const errors = trackDossiqErrors(page)
-		await page.goto(`/index.php/apps/${REGISTER}/cases/${cases.notice}`, PAGE_LOAD)
+		await page.goto(
+			`/index.php/apps/${REGISTER}/cases/${cases.notice}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		await clickHeaderAction(page, 'cn-action-request-information')
@@ -158,7 +161,10 @@ test.describe('The handler asks for missing information from the case page', () 
 			'aanvulling-vragen-days',
 			'aanvulling-vragen-rationale',
 		]) {
-			await expect(form.getByTestId(field), `${field} is on the form`).toBeVisible()
+			await expect(
+				form.getByTestId(field),
+				`${field} is on the form`,
+			).toBeVisible()
 		}
 
 		// Opening the form sends nothing.
@@ -176,7 +182,10 @@ test.describe('The handler asks for missing information from the case page', () 
 		playwright,
 		baseURL,
 	}) => {
-		await page.goto(`/index.php/apps/${REGISTER}/cases/${cases.refused}`, PAGE_LOAD)
+		await page.goto(
+			`/index.php/apps/${REGISTER}/cases/${cases.refused}`,
+			PAGE_LOAD,
+		)
 		await dismissSupportDialog(page)
 
 		await clickHeaderAction(page, 'cn-action-request-information')
@@ -198,7 +207,10 @@ test.describe('The handler asks for missing information from the case page', () 
 				},
 			},
 		)
-		expect(first.ok(), `the colleague’s ask must succeed, got ${first.status()} ${await first.text()}`).toBeTruthy()
+		expect(
+			first.ok(),
+			`the colleague’s ask must succeed, got ${first.status()} ${await first.text()}`,
+		).toBeTruthy()
 
 		// The missing items are a list: each is typed and added. The test ids
 		// of the text fields sit on the input elements themselves (NcTextArea /
@@ -206,14 +218,18 @@ test.describe('The handler asks for missing information from the case page', () 
 		await form.getByTestId('aanvulling-vragen-item-new').fill('Huurcontract')
 		await form.getByTestId('aanvulling-vragen-item-add').click()
 		await expect(form.getByTestId('aanvulling-vragen-item')).toHaveCount(1)
-		await form.getByTestId('aanvulling-vragen-recipient').fill('aanvrager@example.org')
+		await form
+			.getByTestId('aanvulling-vragen-recipient')
+			.fill('aanvrager@example.org')
 		await form
 			.getByTestId('aanvulling-vragen-rationale')
 			.fill(`${RUN_PREFIX} de tweede vraag`)
 
 		const refusal = page.waitForResponse(
 			(response) =>
-				response.url().includes(`/api/cases/${cases.refused}/information-request`)
+				response
+					.url()
+					.includes(`/api/cases/${cases.refused}/information-request`)
 				&& response.request().method() === 'POST',
 		)
 		await form.getByTestId('aanvulling-vragen-send').click()
@@ -224,7 +240,9 @@ test.describe('The handler asks for missing information from the case page', () 
 		const body = await answered.json()
 		const sentence = String(body.message ?? body.error ?? '')
 		expect(sentence, 'the refusal names its reason').not.toBe('')
-		await expect(form.getByTestId('aanvulling-vragen-error')).toContainText(sentence)
+		await expect(form.getByTestId('aanvulling-vragen-error')).toContainText(
+			sentence,
+		)
 
 		// The case keeps its one open request: the colleague's.
 		const state = await requestsOn(api, cases.refused)

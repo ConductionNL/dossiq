@@ -123,14 +123,23 @@ async function groupsOf(admin: APIRequestContext, uid: string): Promise<string[]
  * @param gid    The group.
  * @param member True to add, false to remove.
  */
-async function setMembership(admin: APIRequestContext, uid: string, gid: string, member: boolean): Promise<void> {
+async function setMembership(
+	admin: APIRequestContext,
+	uid: string,
+	gid: string,
+	member: boolean,
+): Promise<void> {
 	const url = `/ocs/v2.php/cloud/users/${encodeURIComponent(uid)}/groups?format=json`
 	const headers = { 'OCS-APIRequest': 'true' }
 	// A DELETE carries its group in the query: not every stack parses a body on it.
 	const res = member
 		? await admin.post(url, { headers, form: { groupid: gid } })
-		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, { headers })
-	const status = Number((await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1)
+		: await admin.delete(`${url}&groupid=${encodeURIComponent(gid)}`, {
+				headers,
+			})
+	const status = Number(
+		(await res.json().catch(() => ({})))?.ocs?.meta?.statuscode ?? -1,
+	)
 	expect(
 		[100, 200],
 		`${member ? 'adding' : 'removing'} ${uid} ${member ? 'to' : 'from'} ${gid} answered OCS ${status}`,
@@ -191,16 +200,25 @@ function isoDay(days: number): string {
  * @param objectId The object the notification is about.
  * @return The subjects, in the order Nextcloud lists them.
  */
-async function notificationSubjectsAbout(ctx: APIRequestContext, objectId: string): Promise<string[]> {
-	const res = await ctx.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+async function notificationSubjectsAbout(
+	ctx: APIRequestContext,
+	objectId: string,
+): Promise<string[]> {
+	const res = await ctx.get(
+		'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	if (!res.ok()) {
 		return []
 	}
 	const rows = (await res.json().catch(() => ({})))?.ocs?.data ?? []
 	return rows
-		.filter((row: { object_id?: string }) => String(row?.object_id ?? '') === objectId)
+		.filter(
+			(row: { object_id?: string }) =>
+				String(row?.object_id ?? '') === objectId,
+		)
 		.map((row: { subject?: string }) => String(row?.subject ?? ''))
 }
 
@@ -338,7 +356,10 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		// membership is added, over basic auth, and removed in afterAll.
 		provisioning = await provisioningContext(playwright, String(baseURL))
 		const held = await groupsOf(provisioning, PLAIN_USER)
-		expect(held, `${PLAIN_USER} must be an ordinary account; ci-seed.sh refuses one in admin`).not.toContain('admin')
+		expect(
+			held,
+			`${PLAIN_USER} must be an ordinary account; ci-seed.sh refuses one in admin`,
+		).not.toContain('admin')
 		if (held.includes(STAFF_GROUP) === false) {
 			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, true)
 			addedStaffMembership = true
@@ -460,7 +481,9 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			await deleteObject(api, token, schema, id).catch(() => {})
 		}
 		if (provisioning !== undefined && addedStaffMembership === true) {
-			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, false).catch(() => undefined)
+			await setMembership(provisioning, PLAIN_USER, STAFF_GROUP, false).catch(
+				() => undefined,
+			)
 		}
 		await provisioning?.dispose()
 		await api?.dispose()
@@ -670,12 +693,18 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		// `substitutionRegisteredForSubstitute` rule after the response (a
 		// deferred job when deferral is on), so the queued job for this row is
 		// run now rather than waiting on the instance's cron.
-		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await occRunQueuedJobs(
+			'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob',
+			id,
+		)
 		await expect
-			.poll(async () => (await notificationSubjectsAbout(api, id)).join(' | '), {
-				message: `the waarnemer (${ADMIN_USER}) must be notified of this registration`,
-				timeout: 60_000,
-			})
+			.poll(
+				async () => (await notificationSubjectsAbout(api, id)).join(' | '),
+				{
+					message: `the waarnemer (${ADMIN_USER}) must be notified of this registration`,
+					timeout: 60_000,
+				},
+			)
 			.toMatch(new RegExp(`waarnemer (for|voor) ${PLAIN_USER}`))
 	})
 
@@ -799,12 +828,19 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		// RegisteredOnBehalfRecipients only when someone else registered the
 		// cover, and its subject names the waarnemer. The queued dispatch job
 		// for this row is run now rather than waiting on the instance's cron.
-		await occRunQueuedJobs('OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob', id)
+		await occRunQueuedJobs(
+			'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob',
+			id,
+		)
 		await expect
-			.poll(async () => (await notificationSubjectsAbout(plainApi, id)).join(' | '), {
-				message: `the absentee (${PLAIN_USER}) must be notified of a registration a coordinator made for them`,
-				timeout: 60_000,
-			})
+			.poll(
+				async () =>
+					(await notificationSubjectsAbout(plainApi, id)).join(' | '),
+				{
+					message: `the absentee (${PLAIN_USER}) must be notified of a registration a coordinator made for them`,
+					timeout: 60_000,
+				},
+			)
 			.toMatch(new RegExp(`${deputy} (neemt je werk waar|stands in for you)`))
 	})
 
@@ -862,7 +898,11 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 			plainApi,
 			plainToken,
 			'/substitutions/release-caseload',
-			{ fromUser: PLAIN_USER, toUser: ADMIN_USER, justification: 'e2e: a non-coordinator tries to move work' },
+			{
+				fromUser: PLAIN_USER,
+				toUser: ADMIN_USER,
+				justification: 'e2e: a non-coordinator tries to move work',
+			},
 		)
 		expect(
 			execute.status(),
@@ -978,10 +1018,14 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		await expect(
 			row,
 			`the row must say whose work it is (${PLAIN_USER}) and until when (day ${lastDay})`,
-		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\D*\\b${lastDay}\\b`))
+		).toContainText(
+			new RegExp(`For ${PLAIN_USER_SHOWN}, until \\D*\\b${lastDay}\\b`),
+		)
 
 		// And a case OUTSIDE the substitution scope must not have come with it.
-		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+		await expect(
+			page.getByText(OUT_OF_SCOPE_CASE, { exact: false }),
+		).toHaveCount(0)
 	})
 
 	/**
@@ -1010,23 +1054,41 @@ test.describe('Handler vervanging/waarneming spec coverage', () => {
 		await dismissSupportDialog(page)
 		const ownCase = page.getByText(OWN_CASE, { exact: false })
 		const covered = page.getByText(IN_SCOPE_CASE, { exact: false })
-		const chip = page.getByRole('button', { name: 'Remove filter: Including work you cover as stand-in' })
+		const chip = page.getByRole('button', {
+			name: 'Remove filter: Including work you cover as stand-in',
+		})
 
-		await expect(chip, 'Assigned to me opens including the covered work').toBeVisible({ timeout: 30_000 })
-		await expect(ownCase, 'the waarnemer own case is there').toBeVisible({ timeout: 30_000 })
-		await expect(covered, 'the covered case of the absentee is added').toBeVisible()
+		await expect(
+			chip,
+			'Assigned to me opens including the covered work',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(ownCase, 'the waarnemer own case is there').toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			covered,
+			'the covered case of the absentee is added',
+		).toBeVisible()
 		// Marked with whose it is and until when, the cover's last day.
 		await expect(
 			page.locator('body'),
 			`the covered case says it is ${PLAIN_USER}'s, until the substitution's last day`,
 		).toContainText(new RegExp(`For ${PLAIN_USER_SHOWN}, until \\w+ \\d+`))
 		// Never the case outside the substitution scope.
-		await expect(page.getByText(OUT_OF_SCOPE_CASE, { exact: false })).toHaveCount(0)
+		await expect(
+			page.getByText(OUT_OF_SCOPE_CASE, { exact: false }),
+		).toHaveCount(0)
 
 		// Hide the covered work: only the waarnemer's own case is left.
 		await chip.click()
-		await expect(covered, 'removing the stand-in chip hides the covered work').toHaveCount(0, { timeout: 30_000 })
-		await expect(ownCase, 'and leaves the waarnemer own case unchanged').toBeVisible()
+		await expect(
+			covered,
+			'removing the stand-in chip hides the covered work',
+		).toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			ownCase,
+			'and leaves the waarnemer own case unchanged',
+		).toBeVisible()
 	})
 
 	/**

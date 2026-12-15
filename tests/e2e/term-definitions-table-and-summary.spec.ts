@@ -47,7 +47,10 @@ test.describe('The AWB term definitions in the admin settings', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -58,7 +61,9 @@ test.describe('The AWB term definitions in the admin settings', () => {
 	})
 
 	// @e2e admin-settings::two-definitions
-	test('two definitions are two table rows with basis, duration, version, counting, closed day, validity and state', async ({ page }) => {
+	test('two definitions are two table rows with basis, duration, version, counting, closed day, validity and state', async ({
+		page,
+	}) => {
 		await createObject(api, token, 'deadlineDefinition', {
 			caseType: SLUG,
 			legalBasis: 'Awb 4:13',
@@ -85,24 +90,54 @@ test.describe('The AWB term definitions in the admin settings', () => {
 
 		// The case type column is drawn, because these definitions name one.
 		await expect(table.locator('thead th')).toHaveText([
-			'Case type', 'Basis', 'Duration', 'Version', 'Counting', 'Closed day', 'Valid', 'State', 'Actions',
+			'Case type',
+			'Basis',
+			'Duration',
+			'Version',
+			'Counting',
+			'Closed day',
+			'Valid',
+			'State',
+			'Actions',
 		])
-		const ours = table.locator('tbody tr').filter({ has: page.locator('td', { hasText: SLUG }) })
+		const ours = table
+			.locator('tbody tr')
+			.filter({ has: page.locator('td', { hasText: SLUG }) })
 		await expect(ours).toHaveCount(2)
 
 		const active = ours.filter({ hasText: 'Awb 4:13' })
 		expect(await cells(active)).toEqual([
-			SLUG, 'Awb 4:13', '8 weeks', 'v1', 'Calendar days', 'Moves off a closed day', '2026-01-01 → ∞', 'Active', 'New version',
+			SLUG,
+			'Awb 4:13',
+			'8 weeks',
+			'v1',
+			'Calendar days',
+			'Moves off a closed day',
+			'2026-01-01 → ∞',
+			'Active',
+			'New version',
 		])
 		const ended = ours.filter({ hasText: 'Awb 6:7' })
 		expect(await cells(ended)).toEqual([
-			SLUG, 'Awb 6:7', '42 days', 'v1', 'Working days', '—', '2020-01-01 → 2020-12-31', 'Inactive', 'New version',
+			SLUG,
+			'Awb 6:7',
+			'42 days',
+			'v1',
+			'Working days',
+			'—',
+			'2020-01-01 → 2020-12-31',
+			'Inactive',
+			'New version',
 		])
-		await expect(active.getByRole('button', { name: 'New version' })).toBeVisible()
+		await expect(
+			active.getByRole('button', { name: 'New version' }),
+		).toBeVisible()
 	})
 
 	// @e2e admin-settings::more-than-three-definitions
-	test('Integrations draws the three newest definitions and "All term definitions" opens the full table on Advanced', async ({ page }) => {
+	test('Integrations draws the three newest definitions and "All term definitions" opens the full table on Advanced', async ({
+		page,
+	}) => {
 		for (const month of ['01', '02', '03', '04']) {
 			await createObject(api, token, 'deadlineDefinition', {
 				caseType: SLUG,
@@ -116,7 +151,9 @@ test.describe('The AWB term definitions in the admin settings', () => {
 		await openAdminTab(page, /^(Integrations|Integraties)/)
 		const card = page.locator('#section-term-definitions')
 		await card.scrollIntoViewIfNeeded()
-		const rows = card.getByTestId('deadline-definitions-table').locator('tbody tr')
+		const rows = card
+			.getByTestId('deadline-definitions-table')
+			.locator('tbody tr')
 		await expect(rows).toHaveCount(3, { timeout: 30_000 })
 		// Latest validity first; the oldest of the four is left out.
 		await expect(rows.nth(0)).toContainText('2099-04-01 → ∞')
@@ -124,15 +161,23 @@ test.describe('The AWB term definitions in the admin settings', () => {
 		await expect(rows.nth(2)).toContainText('2099-02-01 → ∞')
 		await expect(card).not.toContainText('Awb 2099-01')
 		// The summary carries no row actions: those are on the full table.
-		await expect(card.getByRole('button', { name: 'New version' })).toHaveCount(0)
+		await expect(card.getByRole('button', { name: 'New version' })).toHaveCount(
+			0,
+		)
 
 		await card.getByRole('link', { name: 'All term definitions' }).click()
-		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#advanced$/, { timeout: 30_000 })
-		await expect(page.getByRole('tab', { selected: true })).toHaveText(/^(Advanced|Geavanceerd)/)
+		await expect(page).toHaveURL(/\/settings\/admin\/dossiq#advanced$/, {
+			timeout: 30_000,
+		})
+		await expect(page.getByRole('tab', { selected: true })).toHaveText(
+			/^(Advanced|Geavanceerd)/,
+		)
 		const full = page.locator('#section-term-definitions-all')
 		await expect(full).toBeInViewport({ timeout: 30_000 })
 		for (const month of ['01', '02', '03', '04']) {
-			await expect(full.getByTestId('deadline-definitions-table')).toContainText(`Awb 2099-${month}`)
+			await expect(
+				full.getByTestId('deadline-definitions-table'),
+			).toContainText(`Awb 2099-${month}`)
 		}
 	})
 })

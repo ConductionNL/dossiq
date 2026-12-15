@@ -13,7 +13,9 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const simple = read('src/menu-layout.simple.json').pages.find((page) => page.id === 'CaseDetail')
+const simple = read('src/menu-layout.simple.json').pages.find(
+	(page) => page.id === 'CaseDetail',
+)
 const nl = read('l10n/source/nl.json').translations
 const card = (id) => simple.configAppend.widgets.find((widget) => widget.id === id)
 
@@ -27,7 +29,9 @@ describe('the parent case card', () => {
 	it('shows the parent and nothing else', () => {
 		expect(parent.content.showObjects).toBe(false)
 		expect(parent.content.showFiles).toBe(false)
-		expect(parent.content.referenceSections.map((section) => section.key)).toEqual(['parent'])
+		expect(
+			parent.content.referenceSections.map((section) => section.key),
+		).toEqual(['parent'])
 		expect(parent.content.footerActions ?? []).toEqual([])
 	})
 })
@@ -40,6 +44,10 @@ describe('Gerelateerde zaken', () => {
 		expect(nl[link.label]).toBe('Zaak koppelen')
 		expect(link.action.type).toBe('open-modal')
 		expect(link.action.target).toBe('CnActionDialog')
-		expect(link.action.props.config.fields.map((field) => field.field)).toEqual(['targetId', 'aardRelatie', 'notes'])
+		expect(link.action.props.config.fields.map((field) => field.field)).toEqual([
+			'targetId',
+			'aardRelatie',
+			'notes',
+		])
 	})
 })

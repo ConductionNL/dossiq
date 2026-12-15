@@ -73,8 +73,12 @@ describe('the caseTitle formatter', () => {
 	})
 
 	it('shows a dash rather than an empty cell for a missing reference', () => {
-		expect(formatters.caseTitle('', {}, undefined, undefined, undefined)).toBe('-')
-		expect(formatters.caseTitle(undefined, {}, undefined, undefined, undefined)).toBe('-')
+		expect(formatters.caseTitle('', {}, undefined, undefined, undefined)).toBe(
+			'-',
+		)
+		expect(
+			formatters.caseTitle(undefined, {}, undefined, undefined, undefined),
+		).toBe('-')
 	})
 
 	it('leaves a missing reference out of a row template, separator and all (#5310)', () => {
@@ -131,13 +135,25 @@ describe('the case type list formatters', () => {
 	})
 
 	it('processingTime writes whole weeks as weeks, and the extension in the same unit as a bare number (DqCaseTypes)', () => {
-		expect(formatters.processingTime('P28D', { extensionPeriod: 'P14D' })).toBe('4 weeks, +2')
-		expect(formatters.processingTime('P1M', { extensionPeriod: 'P2M' })).toBe('1 month, +2')
+		expect(formatters.processingTime('P28D', { extensionPeriod: 'P14D' })).toBe(
+			'4 weeks, +2',
+		)
+		expect(formatters.processingTime('P1M', { extensionPeriod: 'P2M' })).toBe(
+			'1 month, +2',
+		)
 		expect(formatters.processingTime('P13W')).toBe('13 weeks')
 		expect(formatters.processingTime('P10D')).toBe('10 days')
-		expect(formatters.processingTime('P56D', { extensionPeriod: 'P1M' })).toBe('8 weeks, +1 month')
-		expect(formatters.processingTime('P56D', { extensionPeriod: 'P10D' })).toBe('8 weeks, +10 days')
-		expect(formatters.processingTime('Termijn van de rechtbank', { extensionPeriod: 'P14D' })).toBe('Termijn van de rechtbank, +2 weeks')
+		expect(formatters.processingTime('P56D', { extensionPeriod: 'P1M' })).toBe(
+			'8 weeks, +1 month',
+		)
+		expect(formatters.processingTime('P56D', { extensionPeriod: 'P10D' })).toBe(
+			'8 weeks, +10 days',
+		)
+		expect(
+			formatters.processingTime('Termijn van de rechtbank', {
+				extensionPeriod: 'P14D',
+			}),
+		).toBe('Termijn van de rechtbank, +2 weeks')
 	})
 
 	it('isoDuration puts a statutory term in words and leaves other text alone', () => {
@@ -174,8 +190,12 @@ describe('the case type list formatters', () => {
 		expect(formatters.draftState(false)).toBe('Published')
 		expect(formatters.draftState(undefined)).toBe('Published')
 		// A replaced version, listed under All versions, is not Published (#5833).
-		expect(formatters.draftState(false, { supersededBy: 'ct-v2' })).toBe('Replaced')
-		expect(formatters.draftState(false, { supersededBy: null })).toBe('Published')
+		expect(formatters.draftState(false, { supersededBy: 'ct-v2' })).toBe(
+			'Replaced',
+		)
+		expect(formatters.draftState(false, { supersededBy: null })).toBe(
+			'Published',
+		)
 		expect(formatters.draftState(true, { supersededBy: 'ct-v2' })).toBe('Draft')
 	})
 })
@@ -251,10 +271,16 @@ describe('year (DqGrant Beschikkingen "Jaar")', () => {
 describe('specialCategory (DqSocialDomain, the special categories on the case)', () => {
 	it('names each GDPR special category as the side warning does, and nothing for an unknown code', () => {
 		expect(formatters.specialCategory('health')).toBe('health')
-		expect(formatters.specialCategory('ethnicity')).toBe('racial or ethnic origin')
+		expect(formatters.specialCategory('ethnicity')).toBe(
+			'racial or ethnic origin',
+		)
 		expect(formatters.specialCategory('religion')).toBe('religion or belief')
-		expect(formatters.specialCategory('politicalOpinion')).toBe('political opinions')
-		expect(formatters.specialCategory('criminal')).toBe('criminal convictions and offences')
+		expect(formatters.specialCategory('politicalOpinion')).toBe(
+			'political opinions',
+		)
+		expect(formatters.specialCategory('criminal')).toBe(
+			'criminal convictions and offences',
+		)
 		expect(formatters.specialCategory('other')).toBe('')
 		expect(formatters.specialCategory(['health'])).toBe('')
 	})

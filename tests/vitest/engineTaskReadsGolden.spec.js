@@ -20,9 +20,8 @@ vi.mock('@nextcloud/axios', () => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 
-const { useEngineTaskStore, asTaskRow, signedDaysUntilDue } = await import(
-	'../../src/store/modules/engineTask.js'
-)
+const { useEngineTaskStore, asTaskRow, signedDaysUntilDue } =
+	await import('../../src/store/modules/engineTask.js')
 
 beforeEach(() => {
 	setActivePinia(createPinia())
@@ -41,7 +40,9 @@ describe('list golden', () => {
 
 		const rows = await store.list({ scope: 'all' })
 
-		expect(get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks', { params: { scope: 'all' } })
+		expect(get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks', {
+			params: { scope: 'all' },
+		})
 		expect(rows).toBe(store.tasks)
 		expect(store.total).toBe(total)
 		expect(store.error).toBeNull()
@@ -53,7 +54,9 @@ describe('list golden', () => {
 		const store = useEngineTaskStore()
 
 		expect(await store.list()).toEqual([])
-		expect(get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks', { params: {} })
+		expect(get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks', {
+			params: {},
+		})
 		expect(store.total).toBe(0)
 	})
 
@@ -74,7 +77,11 @@ describe('list golden', () => {
 
 	it('is loading while the request runs', async () => {
 		let release
-		get.mockReturnValue(new Promise((resolve) => { release = resolve }))
+		get.mockReturnValue(
+			new Promise((resolve) => {
+				release = resolve
+			}),
+		)
 		const store = useEngineTaskStore()
 
 		const pending = store.list()
@@ -87,7 +94,9 @@ describe('list golden', () => {
 
 describe('fetch golden', () => {
 	it('trims and encodes the id, and unwraps a results envelope', async () => {
-		get.mockResolvedValue({ data: { results: { uuid: 'a b', state: 'active' } } })
+		get.mockResolvedValue({
+			data: { results: { uuid: 'a b', state: 'active' } },
+		})
 		const store = useEngineTaskStore()
 
 		const task = await store.fetch('  a b ')
@@ -126,9 +135,12 @@ describe('fetch golden', () => {
 })
 
 describe('row guards golden', () => {
-	it.each([null, undefined, 'row', 3])('passes %j through asTaskRow untouched', (row) => {
-		expect(asTaskRow(row)).toBe(row)
-	})
+	it.each([null, undefined, 'row', 3])(
+		'passes %j through asTaskRow untouched',
+		(row) => {
+			expect(asTaskRow(row)).toBe(row)
+		},
+	)
 
 	it.each([null, undefined, 'task', 3])('answers null days for %j', (task) => {
 		expect(signedDaysUntilDue(task)).toBeNull()

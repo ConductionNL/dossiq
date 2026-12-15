@@ -20,25 +20,33 @@ import manifest from '../../src/manifest.json'
 const page = (id) => manifest.pages.find((p) => p.id === id)
 
 describe('forms that keep a draft', () => {
-	it.each(['TaskDetail', 'CaseDetail'])('%s keeps unsaved input under dossiq\'s key', (id) => {
-		const config = page(id).config
-		expect(config.draftAppId).toBe('dossiq')
-		expect(config.draftField).toBe('isDraft')
-	})
+	it.each(['TaskDetail', 'CaseDetail'])(
+		"%s keeps unsaved input under dossiq's key",
+		(id) => {
+			const config = page(id).config
+			expect(config.draftAppId).toBe('dossiq')
+			expect(config.draftField).toBe('isDraft')
+		},
+	)
 
 	it('marks a case draft with a property the case schema declares as a boolean', () => {
 		const field = page('CaseDetail').config.draftField
-		expect(register.components.schemas.case.properties[field]).toMatchObject({ type: 'boolean' })
+		expect(register.components.schemas.case.properties[field]).toMatchObject({
+			type: 'boolean',
+		})
 	})
 })
 
 describe('the case forms offer Save draft', () => {
-	it.each(['Cases', 'CaseDetail'])('%s offers Save draft on the case draft marker, under dossiq\'s key', (id) => {
-		const config = page(id).config
-		expect(config.draftAppId).toBe('dossiq')
-		expect(config.allowDraft).toBe(true)
-		expect(config.draftField).toBe('isDraft')
-	})
+	it.each(['Cases', 'CaseDetail'])(
+		"%s offers Save draft on the case draft marker, under dossiq's key",
+		(id) => {
+			const config = page(id).config
+			expect(config.draftAppId).toBe('dossiq')
+			expect(config.allowDraft).toBe(true)
+			expect(config.draftField).toBe('isDraft')
+		},
+	)
 
 	it('the task page offers no Save draft: an engine task has no draft marker', () => {
 		expect(page('TaskDetail').config.allowDraft).toBeUndefined()

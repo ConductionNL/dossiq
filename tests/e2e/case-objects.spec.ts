@@ -127,11 +127,16 @@ async function makeObjectType(title: string): Promise<void> {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 		data: {
 			title,
-			slug: `${RUN_PREFIX}-type-${title}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
+			slug: `${RUN_PREFIX}-type-${title}`
+				.toLowerCase()
+				.replace(/[^a-z0-9-]/g, '-'),
 			properties: { name: { type: 'string' } },
 		},
 	})
-	expect(res.ok(), `create schema ${title} -> ${res.status()} ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`create schema ${title} -> ${res.status()} ${await res.text()}`,
+	).toBeTruthy()
 	madeSchemas.push(String((await res.json()).id))
 }
 
@@ -313,9 +318,11 @@ test.describe('Case objects', () => {
 		// a 403 it was never going to win.
 		await cleanupRunObjects(api, token, ['caseObject'])
 		for (const id of madeSchemas) {
-			await api.delete(`/index.php/apps/openregister/api/schemas/${id}`, {
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			}).catch(() => undefined)
+			await api
+				.delete(`/index.php/apps/openregister/api/schemas/${id}`, {
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				})
+				.catch(() => undefined)
 		}
 		await api.dispose()
 	})
@@ -538,13 +545,23 @@ test.describe('Case objects', () => {
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 		const field = dialog.locator('[data-cn-field="objectType"]')
-		await expect(field.locator('.v-select'), 'the object type is a choice once object types exist').toHaveCount(1, { timeout: 20_000 })
+		await expect(
+			field.locator('.v-select'),
+			'the object type is a choice once object types exist',
+		).toHaveCount(1, { timeout: 20_000 })
 		await field.locator('.vs__dropdown-toggle').click()
 		const options = page.getByRole('option')
-		await expect(options.filter({ hasText: NEW_TYPE }), 'the new object type is offered').toHaveCount(1, { timeout: 20_000 })
+		await expect(
+			options.filter({ hasText: NEW_TYPE }),
+			'the new object type is offered',
+		).toHaveCount(1, { timeout: 20_000 })
 		// dossiq's own records (case, task) are not object types a case links.
-		await expect(page.getByRole('option', { name: 'Case', exact: true })).toHaveCount(0)
-		await expect(page.getByRole('option', { name: 'Task', exact: true })).toHaveCount(0)
+		await expect(
+			page.getByRole('option', { name: 'Case', exact: true }),
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('option', { name: 'Task', exact: true }),
+		).toHaveCount(0)
 		await page.keyboard.press('Escape')
 		await page.keyboard.press('Escape')
 	})

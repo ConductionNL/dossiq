@@ -161,7 +161,9 @@ test.describe('Task Management spec coverage', () => {
 		// defaultFilters dueAt @monthStart..@monthEnd) as a removable chip. The
 		// seeded task is due far out on purpose, so lift the window first, as
 		// a reader would, to see every task.
-		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		const clearAll = page.getByRole('button', {
+			name: /^(Clear all|Alles wissen)$/,
+		})
 		await expect(clearAll.first()).toBeVisible({ timeout: 30_000 })
 		await clearAll.first().click()
 
@@ -214,7 +216,11 @@ test.describe('Task Management spec coverage', () => {
 			'the task row must show its state',
 		).toContainText(/available|beschikbaar/i)
 		await expect(
-			await cellUnder(page, row, /^(Assignee|Case handler|Behandelaar|Toegewezen aan)\b/),
+			await cellUnder(
+				page,
+				row,
+				/^(Assignee|Case handler|Behandelaar|Toegewezen aan)\b/,
+			),
 			'the task row must show its assignee',
 		).toContainText(ASSIGNEE)
 		// The Deadline column draws the due date as a date ("Dec 31, 2099" on
@@ -258,37 +264,61 @@ test.describe('Task Management spec coverage', () => {
 		const asked: URL[] = []
 		page.on('request', (req) => {
 			const url = new URL(req.url())
-			if (req.method() === 'GET' && /\/api\/(v1\/)?flow-tasks$/.test(url.pathname) && url.searchParams.has('offset')) {
+			if (
+				req.method() === 'GET'
+				&& /\/api\/(v1\/)?flow-tasks$/.test(url.pathname)
+				&& url.searchParams.has('offset')
+			) {
 				asked.push(url)
 			}
 		})
 
 		await page.goto('/index.php/apps/dossiq/tasks')
-		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		const clearAll = page.getByRole('button', {
+			name: /^(Clear all|Alles wissen)$/,
+		})
 		await expect(clearAll.first()).toBeVisible({ timeout: 30_000 })
 		await clearAll.first().click()
 
 		const rows = page.locator('tbody tr')
 		await expect(rows.first()).toBeVisible({ timeout: 30_000 })
 		const pager = page.getByTestId('cn-pagination')
-		await expect(pager, 'more than one page of tasks draws a pager').toBeVisible({ timeout: 30_000 })
+		await expect(pager, 'more than one page of tasks draws a pager').toBeVisible(
+			{ timeout: 30_000 },
+		)
 
 		// The list asked for one page, and drew no more rows than it asked for.
-		await expect.poll(() => asked.length, { message: 'the inbox is read a page at a time' }).toBeGreaterThan(0)
+		await expect
+			.poll(() => asked.length, {
+				message: 'the inbox is read a page at a time',
+			})
+			.toBeGreaterThan(0)
 		const limit = Number(asked[asked.length - 1].searchParams.get('limit'))
-		expect(limit, 'the page size is a positive number below the seeded count').toBeGreaterThan(0)
+		expect(
+			limit,
+			'the page size is a positive number below the seeded count',
+		).toBeGreaterThan(0)
 		expect(limit).toBeLessThan(21)
-		expect(await rows.count(), 'one page of rows, not the whole inbox').toBeLessThanOrEqual(limit)
+		expect(
+			await rows.count(),
+			'one page of rows, not the whole inbox',
+		).toBeLessThanOrEqual(limit)
 		const firstPage = await rows.allInnerTexts()
 
 		// Next asks the inbox for the following page and draws other rows.
 		asked.length = 0
 		await pager.getByTestId('cn-pagination-next').first().click()
 		await expect
-			.poll(() => asked.some((url) => Number(url.searchParams.get('offset')) === limit), {
-				message: `Next asks the inbox for offset ${limit}`,
-				timeout: 30_000,
-			})
+			.poll(
+				() =>
+					asked.some(
+						(url) => Number(url.searchParams.get('offset')) === limit,
+					),
+				{
+					message: `Next asks the inbox for offset ${limit}`,
+					timeout: 30_000,
+				},
+			)
 			.toBe(true)
 		await expect
 			.poll(async () => JSON.stringify(await rows.allInnerTexts()), {

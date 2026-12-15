@@ -13,7 +13,6 @@
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 
-
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -53,16 +52,33 @@ function control(name) {
 	return defineComponent({
 		name,
 		props: [
-			'modelValue', 'inputLabel', 'label', 'options', 'reduce', 'clearable',
-			'required', 'placeholder', 'multiple', 'taggable', 'pushTags', 'size',
-			'value', 'error', 'disabled', 'type',
+			'modelValue',
+			'inputLabel',
+			'label',
+			'options',
+			'reduce',
+			'clearable',
+			'required',
+			'placeholder',
+			'multiple',
+			'taggable',
+			'pushTags',
+			'size',
+			'value',
+			'error',
+			'disabled',
+			'type',
 		],
 		emits: ['update:modelValue', 'click'],
 		render() {
-			return h('div', {
-				class: name,
-				onClick: () => this.$emit('click'),
-			}, this.$slots.default ? this.$slots.default() : [])
+			return h(
+				'div',
+				{
+					class: name,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default ? this.$slots.default() : [],
+			)
 		},
 	})
 }
@@ -77,18 +93,32 @@ vi.mock('@nextcloud/vue', () => ({
 	NcTextField: control('NcTextField'),
 }))
 
-
-const { default: DocumentMetadataDialog } = await import('../../src/modals/DocumentMetadataDialog.vue')
+const { default: DocumentMetadataDialog } =
+	await import('../../src/modals/DocumentMetadataDialog.vue')
 
 const TYPES = [
-	{ id: 'iot-1', description: 'Aanvraag', vertrouwelijkheidaanduiding: 'openbaar' },
-	{ id: 'iot-2', description: 'Advies', vertrouwelijkheidaanduiding: 'zaakvertrouwelijk' },
+	{
+		id: 'iot-1',
+		description: 'Aanvraag',
+		vertrouwelijkheidaanduiding: 'openbaar',
+	},
+	{
+		id: 'iot-2',
+		description: 'Advies',
+		vertrouwelijkheidaanduiding: 'zaakvertrouwelijk',
+	},
 ]
 
 beforeEach(() => {
 	mockGet.mockReset()
 	mockUploadFields.mockReset()
-	mockGet.mockImplementation((url) => Promise.resolve({ data: url.includes('informatieobjecttype') ? { results: TYPES } : { results: [] } }))
+	mockGet.mockImplementation((url) =>
+		Promise.resolve({
+			data: url.includes('informatieobjecttype')
+				? { results: TYPES }
+				: { results: [] },
+		}),
+	)
 	mockUploadFields.mockResolvedValue({})
 })
 
@@ -99,7 +129,9 @@ beforeEach(() => {
  * @return {Promise<object>} The mounted wrapper.
  */
 async function mountDialog(props = {}) {
-	const wrapper = mount(DocumentMetadataDialog, { props: { files: [], caseId: 'case-1', ...props } })
+	const wrapper = mount(DocumentMetadataDialog, {
+		props: { files: [], caseId: 'case-1', ...props },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -112,15 +144,25 @@ async function mountDialog(props = {}) {
  * @return {object|undefined} The control's component wrapper.
  */
 function labelled(wrapper, label) {
-	return [...wrapper.findAllComponents({ name: 'NcSelect' }), ...wrapper.findAllComponents({ name: 'NcTextField' }), ...wrapper.findAllComponents({ name: 'NcTextArea' })]
-		.find((c) => (c.props('inputLabel') || c.props('label')) === label)
+	return [
+		...wrapper.findAllComponents({ name: 'NcSelect' }),
+		...wrapper.findAllComponents({ name: 'NcTextField' }),
+		...wrapper.findAllComponents({ name: 'NcTextArea' }),
+	].find((c) => (c.props('inputLabel') || c.props('label')) === label)
 }
 
 describe('DocumentMetadataDialog with served upload fields', () => {
 	it('asks for the case it uploads to, and is unchanged without an answer', async () => {
 		const wrapper = await mountDialog()
 		expect(mockUploadFields).toHaveBeenCalledWith('case-1')
-		for (const label of ['Document type', 'Direction', 'Confidentiality', 'Title', 'Keywords', 'Description']) {
+		for (const label of [
+			'Document type',
+			'Direction',
+			'Confidentiality',
+			'Title',
+			'Keywords',
+			'Description',
+		]) {
 			expect(labelled(wrapper, label)?.props('disabled')).toBeFalsy()
 		}
 		expect(wrapper.vm.selectedClassification).toBe('')
@@ -128,8 +170,16 @@ describe('DocumentMetadataDialog with served upload fields', () => {
 
 	it('shows a readOnly default locked, and a served label', async () => {
 		mockUploadFields.mockResolvedValue({
-			confidentiality: { label: '', visibility: 'readOnly', default: 'intern' },
-			documentType: { label: 'Soort document', visibility: 'editable', default: null },
+			confidentiality: {
+				label: '',
+				visibility: 'readOnly',
+				default: 'intern',
+			},
+			documentType: {
+				label: 'Soort document',
+				visibility: 'editable',
+				default: null,
+			},
 		})
 		const wrapper = await mountDialog()
 		expect(wrapper.vm.selectedClassification).toBe('intern')
@@ -160,12 +210,21 @@ describe('DocumentMetadataDialog with served upload fields', () => {
 
 	it('fills an editable default only while the control is empty, and the direction over its schema default', async () => {
 		let answer
-		mockUploadFields.mockImplementation(() => new Promise((resolve) => { answer = resolve }))
+		mockUploadFields.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					answer = resolve
+				}),
+		)
 		const wrapper = await mountDialog()
 		wrapper.vm.title = 'Mijn titel'
 		answer({
 			title: { label: '', visibility: 'editable', default: 'Aanvraag' },
-			description: { label: '', visibility: 'editable', default: 'Ingekomen aan de balie' },
+			description: {
+				label: '',
+				visibility: 'editable',
+				default: 'Ingekomen aan de balie',
+			},
 			direction: { label: '', visibility: 'editable', default: 'incoming' },
 			keywords: { label: '', visibility: 'readOnly', default: 'bouw' },
 		})
@@ -179,7 +238,11 @@ describe('DocumentMetadataDialog with served upload fields', () => {
 
 	it('leaves out a default that names no option', async () => {
 		mockUploadFields.mockResolvedValue({
-			confidentiality: { label: '', visibility: 'readOnly', default: 'heel-geheim' },
+			confidentiality: {
+				label: '',
+				visibility: 'readOnly',
+				default: 'heel-geheim',
+			},
 			documentType: { label: '', visibility: 'readOnly', default: 'Onbekend' },
 			direction: { label: '', visibility: 'readOnly', default: 'sideways' },
 		})
@@ -189,20 +252,61 @@ describe('DocumentMetadataDialog with served upload fields', () => {
 		expect(wrapper.vm.selectedDirection).toBe('internal')
 	})
 
-	it('draws the served fields first, in the served order, then the rest in dossiq\'s order', async () => {
-		const labels = (wrapper) => [...wrapper.vm.$el.querySelectorAll('.NcSelect, .NcTextField, .NcTextArea')]
-			.map((el) => el.__vueParentComponent.props.inputLabel || el.__vueParentComponent.props.label)
+	it("draws the served fields first, in the served order, then the rest in dossiq's order", async () => {
+		const labels = (wrapper) =>
+			[
+				...wrapper.vm.$el.querySelectorAll(
+					'.NcSelect, .NcTextField, .NcTextArea',
+				),
+			].map(
+				(el) =>
+					el.__vueParentComponent.props.inputLabel
+					|| el.__vueParentComponent.props.label,
+			)
 		const plain = await mountDialog()
-		expect(labels(plain)).toEqual(['Document type', 'Direction', 'Sender', 'Recipients', 'Confidentiality', 'Title', 'Keywords', 'Description'])
+		expect(labels(plain)).toEqual([
+			'Document type',
+			'Direction',
+			'Sender',
+			'Recipients',
+			'Confidentiality',
+			'Title',
+			'Keywords',
+			'Description',
+		])
 
 		mockUploadFields.mockResolvedValue({
 			title: { label: '', order: 1, visibility: 'editable', default: null },
-			confidentiality: { label: '', order: 3, visibility: 'editable', default: null },
-			documentType: { label: '', order: 2, visibility: 'editable', default: null },
-			keywords: { label: '', order: null, visibility: 'editable', default: null },
+			confidentiality: {
+				label: '',
+				order: 3,
+				visibility: 'editable',
+				default: null,
+			},
+			documentType: {
+				label: '',
+				order: 2,
+				visibility: 'editable',
+				default: null,
+			},
+			keywords: {
+				label: '',
+				order: null,
+				visibility: 'editable',
+				default: null,
+			},
 		})
 		const served = await mountDialog()
-		expect(labels(served)).toEqual(['Title', 'Document type', 'Confidentiality', 'Direction', 'Sender', 'Recipients', 'Keywords', 'Description'])
+		expect(labels(served)).toEqual([
+			'Title',
+			'Document type',
+			'Confidentiality',
+			'Direction',
+			'Sender',
+			'Recipients',
+			'Keywords',
+			'Description',
+		])
 	})
 
 	it('never asks on an existing file', async () => {

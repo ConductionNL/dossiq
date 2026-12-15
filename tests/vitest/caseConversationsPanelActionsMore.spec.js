@@ -23,10 +23,15 @@ vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => url.replace('{caseId}', params.caseId),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@nextcloud/l10n', () => ({
 	getLanguage: () => 'en',
-	translate: (_app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m),
+	translate: (_app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m),
 	translatePlural: (_app, one, other, n) => (n === 1 ? one : other),
 }))
 vi.mock('@nextcloud/vue', () => {
@@ -39,7 +44,11 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnStatusBadge: { name: 'CnStatusBadge', props: ['label', 'variant', 'size'], render: () => null },
+	CnStatusBadge: {
+		name: 'CnStatusBadge',
+		props: ['label', 'variant', 'size'],
+		render: () => null,
+	},
 }))
 
 const { default: CaseConversationsPanel } =
@@ -67,7 +76,9 @@ describe('CaseConversationsPanel asks whether Talk is there', () => {
 		await flushPromises()
 
 		expect(mockGet).toHaveBeenCalledTimes(1)
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/conversations/availability')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/conversations/availability',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 		expect(wrapper.vm.talkUnavailable).toBe(false)
 	})
@@ -107,15 +118,30 @@ describe('CaseConversationsPanel starts a conversation', () => {
 
 	it('posts to the case, opens the room and appends the recorded conversation', async () => {
 		const existing = { roomId: '1', subject: 'Earlier', participants: [] }
-		const started = { roomId: '2', subject: 'New', roomUrl: 'https://talk/2', participants: [] }
+		const started = {
+			roomId: '2',
+			subject: 'New',
+			roomUrl: 'https://talk/2',
+			participants: [],
+		}
 		mockPost.mockResolvedValue({ data: { conversation: started } })
-		const wrapper = mountPanel({ caseId: CASE_ID, caseObject: { conversations: [existing] } })
+		const wrapper = mountPanel({
+			caseId: CASE_ID,
+			caseObject: { conversations: [existing] },
+		})
 		await flushPromises()
 
 		await wrapper.vm.startConversation()
 
-		expect(mockPost).toHaveBeenCalledWith(`/apps/dossiq/api/cases/${CASE_ID}/conversations`, {})
-		expect(window.open).toHaveBeenCalledWith('https://talk/2', '_blank', 'noopener')
+		expect(mockPost).toHaveBeenCalledWith(
+			`/apps/dossiq/api/cases/${CASE_ID}/conversations`,
+			{},
+		)
+		expect(window.open).toHaveBeenCalledWith(
+			'https://talk/2',
+			'_blank',
+			'noopener',
+		)
 		expect(wrapper.vm.conversations).toEqual([existing, started])
 		expect(wrapper.vm.starting).toBe(false)
 		expect(wrapper.vm.error).toBe('')
@@ -132,8 +158,10 @@ describe('CaseConversationsPanel starts a conversation', () => {
 		expect(window.open).not.toHaveBeenCalled()
 	})
 
-	it('shows the server\'s reason when the start is refused, and clears an earlier error first', async () => {
-		mockPost.mockRejectedValue({ response: { data: { reason: 'Talk refused the room' } } })
+	it("shows the server's reason when the start is refused, and clears an earlier error first", async () => {
+		mockPost.mockRejectedValue({
+			response: { data: { reason: 'Talk refused the room' } },
+		})
 		const wrapper = mountPanel({ caseId: CASE_ID })
 		await flushPromises()
 		wrapper.vm.error = 'stale'
@@ -144,7 +172,9 @@ describe('CaseConversationsPanel starts a conversation', () => {
 		expect(wrapper.vm.starting).toBe(false)
 		const note = wrapper.findComponent({ name: 'NcNoteCard' })
 		expect(note.exists()).toBe(true)
-		expect(note.attributes('heading')).toBe('We could not start the conversation')
+		expect(note.attributes('heading')).toBe(
+			'We could not start the conversation',
+		)
 	})
 
 	it('does nothing without a case id', async () => {
@@ -171,28 +201,39 @@ describe('CaseConversationsPanel declares the case major', () => {
 	})
 
 	it('posts the declaration, keeps the channel address and marks the case major', async () => {
-		mockPost.mockResolvedValue({ data: { channel: { roomUrl: 'https://talk/major' } } })
+		mockPost.mockResolvedValue({
+			data: { channel: { roomUrl: 'https://talk/major' } },
+		})
 		const wrapper = mountPanel({ caseId: CASE_ID })
 		await flushPromises()
 
 		await wrapper.vm.declareMajor()
 
-		expect(mockPost).toHaveBeenCalledWith(`/apps/dossiq/api/cases/${CASE_ID}/major`, {})
+		expect(mockPost).toHaveBeenCalledWith(
+			`/apps/dossiq/api/cases/${CASE_ID}/major`,
+			{},
+		)
 		expect(wrapper.vm.isMajor).toBe(true)
 		expect(wrapper.vm.majorChannelUrl).toBe('https://talk/major')
 		expect(wrapper.vm.declaring).toBe(false)
-		expect(wrapper.find('[data-testid="open-major-channel"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="open-major-channel"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.find('[data-testid="declare-major"]').exists()).toBe(false)
 	})
 
 	it('names the responders it could not find and leaves the case not major', async () => {
-		mockPost.mockRejectedValue({ response: { data: { unresolved: ['Team brandweer', 'GHOR'] } } })
+		mockPost.mockRejectedValue({
+			response: { data: { unresolved: ['Team brandweer', 'GHOR'] } },
+		})
 		const wrapper = mountPanel({ caseId: CASE_ID })
 		await flushPromises()
 
 		await wrapper.vm.declareMajor()
 
-		expect(wrapper.vm.error).toBe('We could not find these responders: Team brandweer, GHOR')
+		expect(wrapper.vm.error).toBe(
+			'We could not find these responders: Team brandweer, GHOR',
+		)
 		expect(wrapper.vm.isMajor).toBe(false)
 		expect(wrapper.vm.declaring).toBe(false)
 	})
@@ -232,17 +273,27 @@ describe('CaseConversationsPanel opens the working channel', () => {
 	it('opens the one channel the case has in a new tab', async () => {
 		const wrapper = mountPanel({
 			caseId: CASE_ID,
-			caseObject: { isMajor: true, majorChannel: { roomUrl: 'https://talk/major' } },
+			caseObject: {
+				isMajor: true,
+				majorChannel: { roomUrl: 'https://talk/major' },
+			},
 		})
 		await flushPromises()
 
 		wrapper.vm.openMajorChannel()
 
-		expect(window.open).toHaveBeenCalledWith('https://talk/major', '_blank', 'noopener')
+		expect(window.open).toHaveBeenCalledWith(
+			'https://talk/major',
+			'_blank',
+			'noopener',
+		)
 	})
 
 	it('opens nothing while the case has no channel address', async () => {
-		const wrapper = mountPanel({ caseId: CASE_ID, caseObject: { isMajor: true } })
+		const wrapper = mountPanel({
+			caseId: CASE_ID,
+			caseObject: { isMajor: true },
+		})
 		await flushPromises()
 
 		wrapper.vm.openMajorChannel()
@@ -252,7 +303,10 @@ describe('CaseConversationsPanel opens the working channel', () => {
 	})
 
 	it('reads a non-array conversations field as no conversations and isMajor only when true', async () => {
-		const wrapper = mountPanel({ caseId: CASE_ID, caseObject: { conversations: 'x', isMajor: 'true' } })
+		const wrapper = mountPanel({
+			caseId: CASE_ID,
+			caseObject: { conversations: 'x', isMajor: 'true' },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.conversations).toEqual([])

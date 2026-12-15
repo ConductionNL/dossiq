@@ -31,15 +31,25 @@
 						<th>{{ t('dossiq', 'Workflow') }}</th>
 						<th>{{ t('dossiq', 'Version') }}</th>
 						<th>{{ t('dossiq', 'Standing') }}</th>
-						<th><span class="hidden-visually">{{ t('dossiq', 'Actions') }}</span></th>
+						<th>
+							<span class="hidden-visually">{{
+								t('dossiq', 'Actions')
+							}}</span>
+						</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in rows" :key="row.id" data-testid="package-workflow-row">
+					<tr
+						v-for="row in rows"
+						:key="row.id"
+						data-testid="package-workflow-row">
 						<td>{{ row.title }}</td>
 						<td>{{ row.version }}</td>
 						<td>
-							<CnStatusBadge :label="row.state" :variant="row.active ? 'success' : 'default'" size="small" />
+							<CnStatusBadge
+								:label="row.state"
+								:variant="row.active ? 'success' : 'default'"
+								size="small" />
 						</td>
 						<td>
 							<div class="dq-workflows-band__acts">
@@ -49,12 +59,22 @@
 									variant="secondary"
 									:disabled="busy === row.id"
 									@click="runAct(row)">
-									{{ row.act === 'deactivate' ? t('dossiq', 'Deactivate') : t('dossiq', 'Activate') }}
+									{{
+										row.act === 'deactivate'
+											? t('dossiq', 'Deactivate')
+											: t('dossiq', 'Activate')
+									}}
 								</NcButton>
-								<NcButton size="small" variant="tertiary" :href="flowUrl(row.id)">
+								<NcButton
+									size="small"
+									variant="tertiary"
+									:href="flowUrl(row.id)">
 									{{ t('dossiq', 'View') }}
 								</NcButton>
-								<NcButton size="small" variant="tertiary" @click="download(row.id)">
+								<NcButton
+									size="small"
+									variant="tertiary"
+									@click="download(row.id)">
 									{{ t('dossiq', 'Download JSON') }}
 								</NcButton>
 							</div>
@@ -63,7 +83,12 @@
 				</tbody>
 			</table>
 			<p class="dq-workflows-band__muted">
-				{{ t('dossiq', 'View opens the diagram in the flow editor. A workflow is configuration of the case type, not code.') }}
+				{{
+					t(
+						'dossiq',
+						'View opens the diagram in the flow editor. A workflow is configuration of the case type, not code.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -71,15 +96,28 @@
 			<h3 class="dq-workflows-band__heading">
 				{{ t('dossiq', 'Mobile preview of a checklist') }}
 			</h3>
-			<div v-if="checklist" class="dq-workflows-band__phone" data-testid="package-checklist-preview">
+			<div
+				v-if="checklist"
+				class="dq-workflows-band__phone"
+				data-testid="package-checklist-preview">
 				<p class="dq-workflows-band__phone-title">
 					{{ checklist.name }}
 				</p>
 				<ol class="dq-workflows-band__questions">
 					<li v-for="question in questions" :key="question.number">
 						{{ question.label }}
-						<span class="dq-workflows-band__muted">({{ question.required ? t('dossiq', '{kind}, required', { kind: question.kind }) : question.kind }})</span>
-						<span v-if="question.help" class="dq-workflows-band__help">{{ t('dossiq', 'Help text: {text}', { text: question.help }) }}</span>
+						<span class="dq-workflows-band__muted"
+							>({{
+								question.required
+									? t('dossiq', '{kind}, required', {
+											kind: question.kind,
+										})
+									: question.kind
+							}})</span
+						>
+						<span v-if="question.help" class="dq-workflows-band__help">{{
+							t('dossiq', 'Help text: {text}', { text: question.help })
+						}}</span>
 					</li>
 				</ol>
 			</div>
@@ -93,10 +131,18 @@
 				{{ t('dossiq', 'DSO field mapping') }}
 			</h3>
 			<p v-if="!integriqUrl" class="dq-workflows-band__muted">
-				{{ t('dossiq', 'The {app} app is not installed, so there is nothing to list here.', { app: 'integriq' }) }}
+				{{
+					t(
+						'dossiq',
+						'The {app} app is not installed, so there is nothing to list here.',
+						{ app: 'integriq' },
+					)
+				}}
 			</p>
 			<p v-else>
-				<a :href="integriqUrl">{{ t('dossiq', 'Manage the field mapping in integriq') }}</a>
+				<a :href="integriqUrl">{{
+					t('dossiq', 'Manage the field mapping in integriq')
+				}}</a>
 			</p>
 		</div>
 	</div>
@@ -109,7 +155,11 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
-import { previewChecklist, previewQuestions, workflowRows } from '../../../utils/packageWorkflows.js'
+import {
+	previewChecklist,
+	previewQuestions,
+	workflowRows,
+} from '../../../utils/packageWorkflows.js'
 
 const OBJECTS = '/apps/openregister/api/objects/dossiq'
 
@@ -180,8 +230,13 @@ export default {
 			this.error = ''
 			try {
 				const [flows, checklists] = await Promise.all([
-					axios.get(generateUrl(`${OBJECTS}/workflowTemplate`), { params: { _limit: 500 } }),
-					axios.get(generateUrl(`${OBJECTS}/inspectionChecklistTemplate`), { params: { _limit: 200 } }),
+					axios.get(generateUrl(`${OBJECTS}/workflowTemplate`), {
+						params: { _limit: 500 },
+					}),
+					axios.get(
+						generateUrl(`${OBJECTS}/inspectionChecklistTemplate`),
+						{ params: { _limit: 200 } },
+					),
 				])
 				this.flows = flows.data?.results ?? []
 				this.checklists = checklists.data?.results ?? []
@@ -207,13 +262,25 @@ export default {
 			const route = row.act === 'deactivate' ? 'deprecate' : 'publish'
 			this.busy = row.id
 			try {
-				await axios.post(generateUrl(`/apps/dossiq/api/workflow-definitions/${encodeURIComponent(row.id)}/${route}`))
-				showSuccess(row.act === 'deactivate'
-					? t('dossiq', '{name} is no longer active.', { name: row.title })
-					: t('dossiq', '{name} is active.', { name: row.title }))
+				await axios.post(
+					generateUrl(
+						`/apps/dossiq/api/workflow-definitions/${encodeURIComponent(row.id)}/${route}`,
+					),
+				)
+				showSuccess(
+					row.act === 'deactivate'
+						? t('dossiq', '{name} is no longer active.', {
+								name: row.title,
+							})
+						: t('dossiq', '{name} is active.', { name: row.title }),
+				)
 				await this.load()
 			} catch (e) {
-				showError(e?.response?.data?.message || e?.response?.data?.error || t('dossiq', 'That change could not be saved.'))
+				showError(
+					e?.response?.data?.message
+						|| e?.response?.data?.error
+						|| t('dossiq', 'That change could not be saved.'),
+				)
 			} finally {
 				this.busy = ''
 			}
@@ -230,10 +297,17 @@ export default {
 			if (!flow) {
 				return
 			}
-			const blob = new Blob([JSON.stringify(flow, null, 2)], { type: 'application/json' })
+			const blob = new Blob([JSON.stringify(flow, null, 2)], {
+				type: 'application/json',
+			})
 			const link = document.createElement('a')
 			link.href = URL.createObjectURL(blob)
-			link.download = `${(flow.title || id).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || id}.json`
+			link.download = `${
+				(flow.title || id)
+					.replace(/[^\p{L}\p{N}]+/gu, '-')
+					.replace(/^-|-$/g, '')
+					.toLowerCase() || id
+			}.json`
 			link.click()
 			URL.revokeObjectURL(link.href)
 		},

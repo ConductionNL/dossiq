@@ -16,7 +16,10 @@
 -->
 <template>
 	<div class="dq-role-set" data-testid="dossiq-role-set">
-		<p v-if="loadError" class="dq-role-set__error" data-testid="dossiq-role-set-load-error">
+		<p
+			v-if="loadError"
+			class="dq-role-set__error"
+			data-testid="dossiq-role-set-load-error">
 			{{ loadError }}
 		</p>
 
@@ -31,7 +34,9 @@
 							{{ t('dossiq', 'Grants') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('dossiq', 'State') }}</span>
+							<span class="hidden-visually">{{
+								t('dossiq', 'State')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -46,8 +51,15 @@
 						<td>
 							<span
 								class="cn-status-badge"
-								:class="'cn-status-badge--' + (role.dormant ? 'default' : 'success')">
-								{{ role.dormant ? t('dossiq', 'Dormant') : t('dossiq', 'In use') }}
+								:class="
+									'cn-status-badge--'
+									+ (role.dormant ? 'default' : 'success')
+								">
+								{{
+									role.dormant
+										? t('dossiq', 'Dormant')
+										: t('dossiq', 'In use')
+								}}
 							</span>
 						</td>
 					</tr>
@@ -90,7 +102,11 @@
 import { showSuccess } from '@nextcloud/dialogs'
 import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import { adoptRoleSet, readRoleSet, undoRoleSet } from '../../../services/starterApi.js'
+import {
+	adoptRoleSet,
+	readRoleSet,
+	undoRoleSet,
+} from '../../../services/starterApi.js'
 
 /**
  * The adoption date as the board writes it: '3 okt 2026'.
@@ -107,7 +123,13 @@ export function adoptionDate(iso) {
 	if (Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return date.toLocaleDateString(getCanonicalLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')
+	return date
+		.toLocaleDateString(getCanonicalLocale(), {
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+		})
+		.replace('.', '')
 }
 
 export default {
@@ -132,12 +154,19 @@ export default {
 		 */
 		stateNote() {
 			if (!this.offer?.adopted) {
-				return t('dossiq', 'Dormant. Nobody can be given one of these roles until an administrator takes the set into use.')
+				return t(
+					'dossiq',
+					'Dormant. Nobody can be given one of these roles until an administrator takes the set into use.',
+				)
 			}
 			const name = this.offer.adoptedByName || this.offer.adoptedBy
 			const date = adoptionDate(this.offer.adoptedAt)
 			if (name && date) {
-				return t('dossiq', 'Taken into use by {name} on {date}. Undoing puts the set back to dormant.', { name, date })
+				return t(
+					'dossiq',
+					'Taken into use by {name} on {date}. Undoing puts the set back to dormant.',
+					{ name, date },
+				)
 			}
 			return t('dossiq', 'In use. Undoing puts the set back to dormant.')
 		},
@@ -162,7 +191,10 @@ export default {
 				this.loadError = ''
 			} catch {
 				this.offer = null
-				this.loadError = t('dossiq', 'The role set could not be read: OpenRegister did not answer.')
+				this.loadError = t(
+					'dossiq',
+					'The role set could not be read: OpenRegister did not answer.',
+				)
 			}
 		},
 
@@ -194,7 +226,10 @@ export default {
 		 * @spec openspec/changes/starter-content-and-templates/specs/case-type-seed-data/spec.md
 		 */
 		async undo() {
-			await this.act(undoRoleSet, t('dossiq', 'The role set is dormant again.'))
+			await this.act(
+				undoRoleSet,
+				t('dossiq', 'The role set is dormant again.'),
+			)
 		},
 
 		/**
@@ -228,11 +263,21 @@ export default {
 		 */
 		refusalText(answer) {
 			if (answer?.reason === 'role_in_use' && answer.roleInUse) {
-				const role = (this.offer?.roles ?? []).find((r) => r.name === answer.roleInUse)
+				const role = (this.offer?.roles ?? []).find(
+					(r) => r.name === answer.roleInUse,
+				)
 				if (Number.isInteger(role?.grants) && role.grants > 0) {
-					return t('dossiq', 'Undo refused: the role {role} is in use ({count} grants). Remove those grants first.', { role: answer.roleInUse, count: role.grants })
+					return t(
+						'dossiq',
+						'Undo refused: the role {role} is in use ({count} grants). Remove those grants first.',
+						{ role: answer.roleInUse, count: role.grants },
+					)
 				}
-				return t('dossiq', 'Undo refused: the role {role} is in use. Remove its grants first.', { role: answer.roleInUse })
+				return t(
+					'dossiq',
+					'Undo refused: the role {role} is in use. Remove its grants first.',
+					{ role: answer.roleInUse },
+				)
 			}
 			if (answer?.reason === 'already_adopted') {
 				return t('dossiq', 'The role set is already in use.')

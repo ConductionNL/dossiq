@@ -40,17 +40,23 @@ test.describe('Texts and access in the admin settings', () => {
 
 		// The two texts the block does ask for are inputs.
 		await expect(block.getByLabel('Sender of messages')).toBeEditable()
-		await expect(block.getByLabel('Text above My cases in the portal')).toBeEditable()
+		await expect(
+			block.getByLabel('Text above My cases in the portal'),
+		).toBeEditable()
 
 		// The allowed websites are named, and sent elsewhere.
 		await expect(block).toContainText('Allowed websites (CORS)')
-		await expect(block).toContainText('Set in the portal app (portaliq) and in Nextcloud, not here.')
+		await expect(block).toContainText(
+			'Set in the portal app (portaliq) and in Nextcloud, not here.',
+		)
 
 		// And nothing in the block takes a value for them.
 		await expect(
 			block.getByLabel('Allowed websites (CORS)'),
 			'the CORS entry must be a line of text, not a field',
 		).toHaveCount(0)
-		await expect(block.getByRole('textbox', { name: /CORS|websites/i })).toHaveCount(0)
+		await expect(
+			block.getByRole('textbox', { name: /CORS|websites/i }),
+		).toHaveCount(0)
 	})
 })

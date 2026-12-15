@@ -221,6 +221,7 @@ use OCA\Dossiq\Kernel\Contracts\SubCaseServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadReportInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoCaseloadSeedDataServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Dossiq\Kernel\Contracts\DependentTermOfferInterface;
 use OCA\Dossiq\Kernel\Contracts\DerivedStatusServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestDispatcherInterface;
@@ -1069,6 +1070,7 @@ final class ContractBindings {
 		DemoCaseloadReportInterface::class => DemoCaseloadReport::class,
 		DemoCaseloadSeedDataServiceInterface::class => DemoCaseloadSeedDataService::class,
 		DemoDataServiceInterface::class => DemoDataService::class,
+		ExampleSetLoaderInterface::class => ExampleSetLoader::class,
 		DependentTermOfferInterface::class => DependentTermOffer::class,
 		DerivedStatusServiceInterface::class => DerivedStatusService::class,
 		DigestDispatcherInterface::class => DigestDispatcher::class,

@@ -122,7 +122,9 @@ export async function confirmSessionPassword(api: APIRequestContext): Promise<vo
 		form: { password },
 	})
 	if (!res.ok()) {
-		throw new Error(`confirming the admin password answered ${res.status()}: ${await res.text()}`)
+		throw new Error(
+			`confirming the admin password answered ${res.status()}: ${await res.text()}`,
+		)
 	}
 }
 

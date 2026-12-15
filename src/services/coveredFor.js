@@ -24,10 +24,14 @@ export function coveredForLabel(value, locale = getLanguage()) {
 		return ''
 	}
 	const until = typeof value.until === 'string' ? value.until : ''
-	const day = /^\d{4}-\d{2}-\d{2}/.test(until) ? new Date(`${until.slice(0, 10)}T12:00:00`) : null
+	const day = /^\d{4}-\d{2}-\d{2}/.test(until)
+		? new Date(`${until.slice(0, 10)}T12:00:00`)
+		: null
 	if (!day || Number.isNaN(day.getTime())) {
 		return t('dossiq', 'For {name}', { name })
 	}
-	const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(day).replace(/\.$/, '')
+	const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+		.format(day)
+		.replace(/\.$/, '')
 	return t('dossiq', 'For {name}, until {date}', { name, date })
 }

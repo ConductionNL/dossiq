@@ -39,17 +39,30 @@
 			:collapseLabel="t('dossiq', 'Collapse')"
 			@update:expandedIds="expandedIds = $event">
 			<template #actions="{ node }">
-				<span v-if="node.role.roleType" class="role-manager__pill">{{ node.role.roleType }}</span>
-				<span v-if="node.role.mandateLevel" class="role-manager__pill role-manager__pill--alt">{{
-					t('dossiq', 'level {n}', { n: node.role.mandateLevel })
+				<span v-if="node.role.roleType" class="role-manager__pill">{{
+					node.role.roleType
 				}}</span>
-				<span v-if="node.role.department" class="role-manager__pill">{{ node.role.department }}</span>
-				<span v-if="node.role.team" class="role-manager__pill">{{ node.role.team }}</span>
+				<span
+					v-if="node.role.mandateLevel"
+					class="role-manager__pill role-manager__pill--alt"
+					>{{
+						t('dossiq', 'level {n}', { n: node.role.mandateLevel })
+					}}</span
+				>
+				<span v-if="node.role.department" class="role-manager__pill">{{
+					node.role.department
+				}}</span>
+				<span v-if="node.role.team" class="role-manager__pill">{{
+					node.role.team
+				}}</span>
 				<span class="role-manager__actions">
 					<NcButton size="small" @click.stop="openEditor(node.role)">
 						{{ t('dossiq', 'Edit') }}
 					</NcButton>
-					<NcButton size="small" variant="error" @click.stop="confirmDelete(node.role)">
+					<NcButton
+						size="small"
+						variant="error"
+						@click.stop="confirmDelete(node.role)">
 						{{ t('dossiq', 'Delete') }}
 					</NcButton>
 				</span>
@@ -143,7 +156,9 @@ export default {
 				role,
 				children: seen.has(role.id)
 					? []
-					: (this.childrenByParent[role.id] || []).map((child) => toNode(child, new Set([...seen, role.id]))),
+					: (this.childrenByParent[role.id] || []).map((child) =>
+							toNode(child, new Set([...seen, role.id])),
+						),
 			})
 			return this.roots.map((role) => toNode(role, new Set()))
 		},
@@ -258,7 +273,8 @@ export default {
 			} catch (error) {
 				// A role a mandate or an active assignment still points at is
 				// refused (409): keep the dialog open and say why.
-				this.deleteRefusal = error?.response?.data?.message
+				this.deleteRefusal =
+					error?.response?.data?.message
 					|| t('dossiq', 'The role could not be deleted.')
 				return
 			}

@@ -86,11 +86,20 @@ describe('the getting-started tour', () => {
 })
 
 describe('the tour follows board DqTour', () => {
-	const tour = manifest.walkthrough.tours.find((t) => t.id === 'dossiq:getting-started')
+	const tour = manifest.walkthrough.tours.find(
+		(t) => t.id === 'dossiq:getting-started',
+	)
 
-	it('has six steps: welcome, then the five menu items in the board\'s order', () => {
-		expect(tour.steps.map((step) => step.target.ref ?? step.target.kind)).toEqual([
-			'Dashboard', 'Dashboard', 'Cases', 'Tasks', 'CaseTypes', 'Dashboard',
+	it("has six steps: welcome, then the five menu items in the board's order", () => {
+		expect(
+			tour.steps.map((step) => step.target.ref ?? step.target.kind),
+		).toEqual([
+			'Dashboard',
+			'Dashboard',
+			'Cases',
+			'Tasks',
+			'CaseTypes',
+			'Dashboard',
 		])
 	})
 
@@ -98,7 +107,9 @@ describe('the tour follows board DqTour', () => {
 		for (const step of tour.steps.slice(1)) {
 			expect(step.target.kind, step.id).toBe('nav-item')
 			expect(step.task, step.id).toBeTruthy()
-			expect(['route-match', 'click-target'], step.id).toContain(step.advanceOn.type)
+			expect(['route-match', 'click-target'], step.id).toContain(
+				step.advanceOn.type,
+			)
 			expect(step.allowManualNext, step.id).toBeFalsy()
 		}
 	})

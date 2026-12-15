@@ -10,7 +10,11 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { readScoringSheet, refusalOf, walkBidTransition } from '../../src/services/bidAwardApi.js'
+import {
+	readScoringSheet,
+	refusalOf,
+	walkBidTransition,
+} from '../../src/services/bidAwardApi.js'
 
 const mockGet = vi.fn()
 const mockPost = vi.fn()
@@ -29,7 +33,9 @@ describe('bidAwardApi', () => {
 	})
 
 	it('reads the scoring sheet of the case', async () => {
-		mockGet.mockResolvedValue({ data: { submissions: [{ id: 'b1' }], refusal: 'no formula' } })
+		mockGet.mockResolvedValue({
+			data: { submissions: [{ id: 'b1' }], refusal: 'no formula' },
+		})
 		const sheet = await readScoringSheet('c 1')
 		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/cases/c%201/scoring')
 		expect(sheet).toEqual({ submissions: [{ id: 'b1' }], refusal: 'no formula' })
@@ -37,18 +43,28 @@ describe('bidAwardApi', () => {
 
 	it('answers an empty sheet when the server sends no list', async () => {
 		mockGet.mockResolvedValue({ data: { submissions: null } })
-		expect(await readScoringSheet('c1')).toEqual({ submissions: [], refusal: '' })
+		expect(await readScoringSheet('c1')).toEqual({
+			submissions: [],
+			refusal: '',
+		})
 	})
 
 	it('walks a bid transition on OpenRegister', async () => {
 		mockPost.mockResolvedValue({ data: {} })
 		await walkBidTransition('b/1', 'proposeAward')
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/objects/b%2F1/transition', { action: 'proposeAward' })
+		expect(mockPost).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/b%2F1/transition',
+			{ action: 'proposeAward' },
+		)
 	})
 
 	it('keeps the refusal as the server words it, else the fallback', () => {
-		expect(refusalOf({ response: { data: { message: 'Closed' } } }, 'x')).toBe('Closed')
-		expect(refusalOf({ response: { data: { error: 'Nope' } } }, 'x')).toBe('Nope')
+		expect(refusalOf({ response: { data: { message: 'Closed' } } }, 'x')).toBe(
+			'Closed',
+		)
+		expect(refusalOf({ response: { data: { error: 'Nope' } } }, 'x')).toBe(
+			'Nope',
+		)
 		expect(refusalOf(new Error('net'), 'fallback')).toBe('fallback')
 	})
 })

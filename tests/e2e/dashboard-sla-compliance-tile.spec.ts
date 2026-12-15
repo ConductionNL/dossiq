@@ -77,7 +77,10 @@ function tile(page: Page): Locator {
  * @param element The element.
  * @return Its colour, and the token colours by variant.
  */
-async function colours(page: Page, element: Locator): Promise<{ drawn: string, tokens: Record<string, string> }> {
+async function colours(
+	page: Page,
+	element: Locator,
+): Promise<{ drawn: string; tokens: Record<string, string> }> {
 	const drawn = await element.evaluate((el) => getComputedStyle(el).color)
 	const tokens = await page.evaluate((map) => {
 		const out: Record<string, string> = {}
@@ -127,53 +130,109 @@ test.describe('the SLA Compliance tile', () => {
 	test.beforeAll(async ({ playwright, baseURL }) => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
-		const caseTypeId = objectId(await createObject(api, token, 'caseType', {
-			title: `${RUN_PREFIX} Termijnnorm`,
-			identifier: `${RUN_PREFIX.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-termijnnorm`,
-			description: 'Case type seeded by the SLA compliance tile e2e spec.',
-			isDraft: false,
-		}))
-		const open = await createObject(api, token, 'statusType', { name: `${RUN_PREFIX} Open`, caseType: caseTypeId, order: 1, isFinal: false })
-		const done = await createObject(api, token, 'statusType', { name: `${RUN_PREFIX} Klaar`, caseType: caseTypeId, order: 2, isFinal: true })
-		await seedLinearLifecycle(api, token, caseTypeId, [objectId(open), objectId(done)])
+		const caseTypeId = objectId(
+			await createObject(api, token, 'caseType', {
+				title: `${RUN_PREFIX} Termijnnorm`,
+				identifier: `${RUN_PREFIX.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-termijnnorm`,
+				description: 'Case type seeded by the SLA compliance tile e2e spec.',
+				isDraft: false,
+			}),
+		)
+		const open = await createObject(api, token, 'statusType', {
+			name: `${RUN_PREFIX} Open`,
+			caseType: caseTypeId,
+			order: 1,
+			isFinal: false,
+		})
+		const done = await createObject(api, token, 'statusType', {
+			name: `${RUN_PREFIX} Klaar`,
+			caseType: caseTypeId,
+			order: 2,
+			isFinal: true,
+		})
+		await seedLinearLifecycle(api, token, caseTypeId, [
+			objectId(open),
+			objectId(done),
+		])
 		// Closed today: one within its deadline, one past it.
-		await seedCase(api, token, { title: `${RUN_PREFIX} Op tijd`, caseType: caseTypeId, status: objectId(done), startDate: day(-10), deadline: day(5), endDate: day() })
-		await seedCase(api, token, { title: `${RUN_PREFIX} Te laat`, caseType: caseTypeId, status: objectId(done), startDate: day(-30), deadline: day(-5), endDate: day() })
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Op tijd`,
+			caseType: caseTypeId,
+			status: objectId(done),
+			startDate: day(-10),
+			deadline: day(5),
+			endDate: day(),
+		})
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Te laat`,
+			caseType: caseTypeId,
+			status: objectId(done),
+			startDate: day(-30),
+			deadline: day(-5),
+			endDate: day(),
+		})
 	})
 
 	test.afterAll(async () => {
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-012a-sla-compliance-percentage
-	test('says this month\'s share met in time as a percentage, tinted green, yellow or red by band', async ({ page }) => {
+	test("says this month's share met in time as a percentage, tinted green, yellow or red by band", async ({
+		page,
+	}) => {
 		// The real figure, with this run's two closed cases in it.
-		const response = await api.get(KPI_URL, { headers: { requesttoken: token, 'OCS-APIRequest': 'true' } })
+		const response = await api.get(KPI_URL, {
+			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+		})
 		expect(response.status()).toBe(200)
 		const real = (await response.json()).slaCompliance
-		expect(real, 'two cases with a deadline closed this month, so there is a figure').not.toBeNull()
+		expect(
+			real,
+			'two cases with a deadline closed this month, so there is a figure',
+		).not.toBeNull()
 
 		await openDashboard(page)
 		const value = tile(page).locator('.cn-kpi-card__value')
-		await expect(value).toHaveText(new RegExp(`^\\s*${Math.round(Number(real))}\\s*%\\s*$`))
+		await expect(value).toHaveText(
+			new RegExp(`^\\s*${Math.round(Number(real))}\\s*%\\s*$`),
+		)
 		let seen = await colours(page, value)
-		expect(seen.drawn, `${real}% is drawn as ${band(Number(real))}`).toBe(seen.tokens[band(Number(real))])
+		expect(seen.drawn, `${real}% is drawn as ${band(Number(real))}`).toBe(
+			seen.tokens[band(Number(real))],
+		)
 
 		// Each band, and no figure at all.
 		let served: number | null = 0
 		// The page asks without index.php where pretty URLs are on, with it elsewhere.
-		await page.route(/\/apps\/dossiq\/api\/dashboard\/kpis(\?|$)/, async (route) => {
-			const original = await route.fetch()
-			const body = await original.json()
-			await route.fulfill({ response: original, json: { ...body, slaCompliance: served } })
-		})
-		for (const [figure, variant] of [[84, 'success'], [70, 'warning'], [50, 'error']] as const) {
+		await page.route(
+			/\/apps\/dossiq\/api\/dashboard\/kpis(\?|$)/,
+			async (route) => {
+				const original = await route.fetch()
+				const body = await original.json()
+				await route.fulfill({
+					response: original,
+					json: { ...body, slaCompliance: served },
+				})
+			},
+		)
+		for (const [figure, variant] of [
+			[84, 'success'],
+			[70, 'warning'],
+			[50, 'error'],
+		] as const) {
 			served = figure
 			await openDashboard(page)
 			await expect(value).toHaveText(new RegExp(`^\\s*${figure}\\s*%\\s*$`))
 			seen = await colours(page, value)
-			expect(seen.drawn, `${figure}% is drawn as ${variant}`).toBe(seen.tokens[variant])
+			expect(seen.drawn, `${figure}% is drawn as ${variant}`).toBe(
+				seen.tokens[variant],
+			)
 		}
 
 		served = null
@@ -183,7 +242,9 @@ test.describe('the SLA Compliance tile', () => {
 		const empty = tile(page).getByText('No data', { exact: true })
 		seen = await colours(page, empty)
 		for (const variant of ['success', 'warning', 'error']) {
-			expect(seen.drawn, `No data carries no ${variant} tint`).not.toBe(seen.tokens[variant])
+			expect(seen.drawn, `No data carries no ${variant} tint`).not.toBe(
+				seen.tokens[variant],
+			)
 		}
 	})
 })

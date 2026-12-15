@@ -98,7 +98,18 @@ const stored = { config: {} }
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnCountTablesReport: {
 		name: 'CnCountTablesReport',
-		props: ['url', 'objectId', 'lists', 'totals', 'emptyField', 'csvParam', 'emptyText', 'title', 'objectLabel', 'note'],
+		props: [
+			'url',
+			'objectId',
+			'lists',
+			'totals',
+			'emptyField',
+			'csvParam',
+			'emptyText',
+			'title',
+			'objectLabel',
+			'note',
+		],
 		template: '<input data-testid="case-mail-parties-case" :value="objectId">',
 	},
 }))
@@ -117,10 +128,18 @@ vi.mock('../../src/store/modules/settings.js', () => ({
 	}),
 }))
 
-const { mailPartiesReport } = await import('../../src/views/reports/mailPartiesReport.js')
-const { default: MailPartiesReportWidget } = await import('../../src/views/reports/MailPartiesReportWidget.vue')
+const { mailPartiesReport } =
+	await import('../../src/views/reports/mailPartiesReport.js')
+const { default: MailPartiesReportWidget } =
+	await import('../../src/views/reports/MailPartiesReportWidget.vue')
 const reportsPage = JSON.parse(
-	readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/manifest.d/86-document-review-reports.json'), 'utf8'),
+	readFileSync(
+		resolve(
+			dirname(fileURLToPath(import.meta.url)),
+			'../../src/manifest.d/86-document-review-reports.json',
+		),
+		'utf8',
+	),
 ).pages[0]
 const pageWidget = (id) => reportsPage.config.widgets.find((w) => w.id === id)
 
@@ -146,28 +165,54 @@ describe('Woo throughput on the reports page (REQ-WRR-002)', () => {
 	})
 
 	it('shows one row per reviewer per day with the three verdicts and the total', () => {
-		expect(table.content.columns.map((c) => c.key)).toEqual(['displayName', 'day', 'openbaar', 'deels_openbaar', 'niet_openbaar', 'total'])
+		expect(table.content.columns.map((c) => c.key)).toEqual([
+			'displayName',
+			'day',
+			'openbaar',
+			'deels_openbaar',
+			'niet_openbaar',
+			'total',
+		])
 		expect(table.content.emptyText).toBe('No assessments in this period')
-		expect(source.truncatedText).toBe('This period holds more assessments than one report reads. Choose a shorter period.')
+		expect(source.truncatedText).toBe(
+			'This period holds more assessments than one report reads. Choose a shorter period.',
+		)
 	})
 
 	it('downloads the CSV of the same period from the header', () => {
-		const csv = reportsPage.config.headerActions.find((a) => a.id === 'throughput-csv')
-		expect(csv.href).toBe('/apps/dossiq/api/document-review/reports/throughput?format=csv&from=@workspace.dateFrom&to=@workspace.dateTo')
+		const csv = reportsPage.config.headerActions.find(
+			(a) => a.id === 'throughput-csv',
+		)
+		expect(csv.href).toBe(
+			'/apps/dossiq/api/document-review/reports/throughput?format=csv&from=@workspace.dateFrom&to=@workspace.dateTo',
+		)
 	})
 })
 
 describe('The reports page draws the halves on offer (REQ-WRR-001)', () => {
 	it('shows the throughput table and its CSV only while the throughput report is offered', () => {
-		const gate = { endpoint: '/apps/dossiq/api/reports/offered', field: 'throughput', op: 'eq', value: true }
+		const gate = {
+			endpoint: '/apps/dossiq/api/reports/offered',
+			field: 'throughput',
+			op: 'eq',
+			value: true,
+		}
 		expect(pageWidget('throughput').visibleWhen).toEqual(gate)
 		expect(reportsPage.config.headerActions[0].visibleWhen).toEqual(gate)
 	})
 
 	it('shows the mail parties report only while it is offered, through its registered widget', () => {
-		expect(pageWidget('mail-parties').visibleWhen).toMatchObject({ field: 'parties', value: true })
-		expect(reportsPage.slots['widget-mail-parties']).toBe('MailPartiesReportWidget')
-		expect(reportsPage.config.layout.map((l) => l.widgetId)).toEqual(['throughput', 'mail-parties'])
+		expect(pageWidget('mail-parties').visibleWhen).toMatchObject({
+			field: 'parties',
+			value: true,
+		})
+		expect(reportsPage.slots['widget-mail-parties']).toBe(
+			'MailPartiesReportWidget',
+		)
+		expect(reportsPage.config.layout.map((l) => l.widgetId)).toEqual([
+			'throughput',
+			'mail-parties',
+		])
 	})
 
 	it('starts the parties report on the case the address names', () => {
@@ -175,13 +220,17 @@ describe('The reports page draws the halves on offer (REQ-WRR-001)', () => {
 			global: { mocks: { $route: { query: { case: 'case-7' } } } },
 		})
 
-		expect(wrapper.findComponent({ name: 'CnCountTablesReport' }).props('objectId')).toBe('case-7')
+		expect(
+			wrapper.findComponent({ name: 'CnCountTablesReport' }).props('objectId'),
+		).toBe('case-7')
 	})
 })
 
 describe('Mail parties of a case (REQ-WRR-004)', () => {
 	it('asks the case report endpoint, and its CSV form', () => {
-		expect(mailPartiesReport.url).toBe('/apps/dossiq/api/cases/{id}/reports/mail-parties')
+		expect(mailPartiesReport.url).toBe(
+			'/apps/dossiq/api/cases/{id}/reports/mail-parties',
+		)
 		expect(mailPartiesReport.csvParam).toBe('format=csv')
 	})
 

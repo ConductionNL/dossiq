@@ -42,7 +42,10 @@ let child: StateMachine
  * @param title The case title.
  */
 function row(page: Page, title: string): Locator {
-	return page.getByTestId('cn-object-list-table').getByTestId('cn-object-row').filter({ hasText: title })
+	return page
+		.getByTestId('cn-object-list-table')
+		.getByTestId('cn-object-row')
+		.filter({ hasText: title })
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
@@ -51,11 +54,19 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	sm = await seedStateMachine(api, token)
 	child = await seedStateMachine(api, token)
-	await updateObject(api, token, 'caseType', sm.caseTypeId, { subCaseTypes: [child.caseTypeId] })
-	const parent = objectId(await seedCase(api, token, { title: PARENT, caseType: sm.caseTypeId }))
+	await updateObject(api, token, 'caseType', sm.caseTypeId, {
+		subCaseTypes: [child.caseTypeId],
+	})
+	const parent = objectId(
+		await seedCase(api, token, { title: PARENT, caseType: sm.caseTypeId }),
+	)
 	await seedCase(api, token, { title: LONE, caseType: sm.caseTypeId })
 	for (const title of CHILDREN) {
-		await seedCase(api, token, { title, caseType: child.caseTypeId, parentCase: parent })
+		await seedCase(api, token, {
+			title,
+			caseType: child.caseTypeId,
+			parentCase: parent,
+		})
 	}
 })
 
@@ -69,12 +80,16 @@ test.describe('REQ-CM-04: the Cases list counts sub-cases', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-management::cm-04j-case-list-shows-sub-case-count-badge
-	test('a case with three sub-cases shows "3 sub-cases"; a case without any shows no badge', async ({ page }) => {
+	test('a case with three sub-cases shows "3 sub-cases"; a case without any shows no badge', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const table = page.getByTestId('cn-object-list-table')
 		await expect(table).toBeVisible({ timeout: 30_000 })
-		const box = page.getByTestId('cn-actions-bar-row-search').getByRole('searchbox')
+		const box = page
+			.getByTestId('cn-actions-bar-row-search')
+			.getByRole('searchbox')
 			.or(page.getByTestId('cn-actions-bar-row-search').getByRole('textbox'))
 			.first()
 		await box.fill(RUN_PREFIX)
@@ -83,8 +98,12 @@ test.describe('REQ-CM-04: the Cases list counts sub-cases', () => {
 		}
 
 		// The column is there, and the parent's row counts its three.
-		await expect(table.getByRole('columnheader', { name: /Sub-cases/ })).toBeVisible()
-		await expect(row(page, PARENT)).toContainText(/\b3 sub-cases\b/, { timeout: 30_000 })
+		await expect(
+			table.getByRole('columnheader', { name: /Sub-cases/ }),
+		).toBeVisible()
+		await expect(row(page, PARENT)).toContainText(/\b3 sub-cases\b/, {
+			timeout: 30_000,
+		})
 
 		// No badge on a case without sub-cases, nor on the sub-cases themselves.
 		for (const title of [LONE, ...CHILDREN]) {

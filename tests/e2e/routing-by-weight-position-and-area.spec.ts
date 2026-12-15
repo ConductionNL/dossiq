@@ -89,7 +89,12 @@ const ADMIN = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
  * @param weight The share this membership takes.
  * @param team The team the membership belongs to.
  */
-async function bindMember(caseId: string, participant: string, weight: number, team = '') {
+async function bindMember(
+	caseId: string,
+	participant: string,
+	weight: number,
+	team = '',
+) {
 	return await createObject(api, token, 'role', {
 		name: `${RUN_PREFIX} ${participant}`,
 		roleType,
@@ -107,7 +112,10 @@ async function bindMember(caseId: string, participant: string, weight: number, t
  * @param title The case title, after the run prefix.
  * @return The case id.
  */
-async function seedRoutedCase(title: string, data: Record<string, unknown> = {}): Promise<string> {
+async function seedRoutedCase(
+	title: string,
+	data: Record<string, unknown> = {},
+): Promise<string> {
 	return objectId(
 		await seedCase(api, token, {
 			title: `${RUN_PREFIX} ${title}`,

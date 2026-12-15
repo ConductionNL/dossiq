@@ -327,11 +327,20 @@ export async function pinAppConfig(
 ): Promise<string | null> {
 	const headers = { 'OCS-APIRequest': 'true', requesttoken: token }
 	const read = await api.get(`${APP_CONFIG}/${key}?format=json`, { headers })
-	const before = String((await read.json().catch(() => ({})))?.ocs?.data?.data ?? '')
-	const written = value === null
-		? await api.delete(`${APP_CONFIG}/${key}?format=json`, { headers })
-		: await api.post(`${APP_CONFIG}/${key}?format=json`, { headers, form: { value } })
-	expect(written.ok(), `setting dossiq ${key}: ${await written.text()}`).toBeTruthy()
+	const before = String(
+		(await read.json().catch(() => ({})))?.ocs?.data?.data ?? '',
+	)
+	const written =
+		value === null
+			? await api.delete(`${APP_CONFIG}/${key}?format=json`, { headers })
+			: await api.post(`${APP_CONFIG}/${key}?format=json`, {
+					headers,
+					form: { value },
+				})
+	expect(
+		written.ok(),
+		`setting dossiq ${key}: ${await written.text()}`,
+	).toBeTruthy()
 	return before === '' ? null : before
 }
 
@@ -379,7 +388,9 @@ export async function listObjects(
 ): Promise<any[]> {
 	const qs = new URLSearchParams({
 		_limit: '200',
-		...Object.fromEntries(Object.entries(params).map(([key, value]) => [key, String(value)])),
+		...Object.fromEntries(
+			Object.entries(params).map(([key, value]) => [key, String(value)]),
+		),
 	}).toString()
 	const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${qs}`)
 	expect(res.ok(), `list ${schema} -> ${res.status()}`).toBeTruthy()
@@ -590,7 +601,10 @@ let trashPurgeRefused = false
  * @param res A trash purge response.
  * @return True on 409 DESTRUCTION_REFUSED / recovery-window-open.
  */
-async function refusesForRecoveryWindow(res: { status(): number, json(): Promise<any> }): Promise<boolean> {
+async function refusesForRecoveryWindow(res: {
+	status(): number
+	json(): Promise<any>
+}): Promise<boolean> {
 	if (res.status() !== 409) return false
 	const body = await res.json().catch(() => ({}))
 	return body?.rule === 'recovery-window-open'
@@ -646,7 +660,8 @@ async function httpPurge(
 		const purged = await api
 			.delete(`${TRASH_BASE}/${id}`, { headers: writeHeaders(token) })
 			.catch(() => null)
-		trashPurgeRefused = purged !== null && await refusesForRecoveryWindow(purged)
+		trashPurgeRefused =
+			purged !== null && (await refusesForRecoveryWindow(purged))
 	}
 
 	return (await stillResolves(api, schema, id)) === false
@@ -697,14 +712,22 @@ export async function removeServerMadeWooRows(
 ): Promise<number> {
 	let removed = 0
 	for (const caseId of caseIds.filter((id) => id !== '')) {
-		for (const [schema, field] of [['wooDocumentAssessment', 'caseRef'], ['decision', 'case']]) {
-			const res = await api.get(`${API_BASE}/${REGISTER}/${schema}?${field}=${encodeURIComponent(caseId)}&_limit=200`)
+		for (const [schema, field] of [
+			['wooDocumentAssessment', 'caseRef'],
+			['decision', 'case'],
+		]) {
+			const res = await api.get(
+				`${API_BASE}/${REGISTER}/${schema}?${field}=${encodeURIComponent(caseId)}&_limit=200`,
+			)
 			if (!res.ok()) {
 				continue
 			}
 			for (const row of ((await res.json())?.results ?? []) as unknown[]) {
 				const id = objectId(row)
-				if (id !== '' && (await tryDeleteObject(api, token, schema, id)).status < 300) {
+				if (
+					id !== ''
+					&& (await tryDeleteObject(api, token, schema, id)).status < 300
+				) {
 					removed++
 				}
 			}
@@ -1032,7 +1055,11 @@ export async function ensureCaseType(
 export async function seedCase(
 	api: APIRequestContext,
 	token: string,
-	fields: Record<string, unknown> & { title: string; caseType: string; resultTypeId?: string },
+	fields: Record<string, unknown> & {
+		title: string
+		caseType: string
+		resultTypeId?: string
+	},
 ): Promise<any> {
 	// A case is BORN IN ITS LIFECYCLE'S INITIAL STATUS. OpenRegister refuses a
 	// create that names any other status (422 lifecycle-invalid-initial), so a
@@ -1057,10 +1084,17 @@ export async function seedCase(
 	// edge, and a fixture's status is often one no edge reaches from the
 	// initial one. So the case is moved the way an administrator moves it off
 	// the edges: dossiq's free-form move, audited and recorded.
-	const moved = await api.post(`/index.php/apps/dossiq/api/case/${id}/transition-freeform`, {
-		headers: writeHeaders(token),
-		data: { toStatusId: status, comment: 'e2e fixture', ...(resultTypeId ? { resultTypeId } : {}) },
-	})
+	const moved = await api.post(
+		`/index.php/apps/dossiq/api/case/${id}/transition-freeform`,
+		{
+			headers: writeHeaders(token),
+			data: {
+				toStatusId: status,
+				comment: 'e2e fixture',
+				...(resultTypeId ? { resultTypeId } : {}),
+			},
+		},
+	)
 	expect(
 		moved.ok(),
 		`move seeded case ${id} to status ${String(status)} -> ${moved.status()} ${await moved.text()}`,
@@ -1256,7 +1290,9 @@ export async function seedLinearLifecycle(
 	caseTypeId: string,
 	statuses: string[],
 ): Promise<string> {
-	await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: statuses[0] })
+	await updateObject(api, token, 'caseType', caseTypeId, {
+		initialStatus: statuses[0],
+	})
 	const transitions = statuses.slice(1).map((toStatus, index) => ({
 		id: `e2e-step-${index + 1}`,
 		label: `${RUN_PREFIX} step ${index + 1}`,

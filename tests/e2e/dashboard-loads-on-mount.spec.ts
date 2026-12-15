@@ -22,7 +22,13 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 const DASHBOARD_URL = '/apps/dossiq/dashboard'
 const KPIS = '**/api/dashboard/kpis**'
 
-const KPI_TILES = ['kpi-open-cases', 'kpi-overdue', 'kpi-completed', 'kpi-my-tasks', 'kpi-sla-compliance']
+const KPI_TILES = [
+	'kpi-open-cases',
+	'kpi-overdue',
+	'kpi-completed',
+	'kpi-my-tasks',
+	'kpi-sla-compliance',
+]
 
 let api: APIRequestContext
 let token: string
@@ -54,11 +60,15 @@ test.describe('the Dashboard reads its figures on mount', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-032a-dashboard-loads-data-on-mount
-	test('placeholders until the one KPI read answers, never the figures of an earlier visit', async ({ page }) => {
+	test('placeholders until the one KPI read answers, never the figures of an earlier visit', async ({
+		page,
+	}) => {
 		// An earlier visit in this browser draws its figures.
 		await page.goto(DASHBOARD_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(widget(page, 'kpi-open-cases').locator('.cn-kpi-card__value')).toHaveText(/^\s*\d+\s*$/, { timeout: 30_000 })
+		await expect(
+			widget(page, 'kpi-open-cases').locator('.cn-kpi-card__value'),
+		).toHaveText(/^\s*\d+\s*$/, { timeout: 30_000 })
 
 		// The next visit: hold the KPI read back until the placeholders were seen.
 		const held: Route[] = []
@@ -74,23 +84,42 @@ test.describe('the Dashboard reads its figures on mount', () => {
 
 		for (const id of KPI_TILES) {
 			const tile = widget(page, id)
-			await expect(tile.getByTestId('cn-stat-widget-loading'), `${id} shows a placeholder`).toBeVisible()
-			await expect(tile.locator('.cn-stat-widget__bone').first(), `${id} draws a loading bone`).toBeAttached()
-			await expect(tile.locator('.cn-kpi-card__value-row'), `${id} draws no figure yet`).not.toContainText(/\d/)
+			await expect(
+				tile.getByTestId('cn-stat-widget-loading'),
+				`${id} shows a placeholder`,
+			).toBeVisible()
+			await expect(
+				tile.locator('.cn-stat-widget__bone').first(),
+				`${id} draws a loading bone`,
+			).toBeAttached()
+			await expect(
+				tile.locator('.cn-kpi-card__value-row'),
+				`${id} draws no figure yet`,
+			).not.toContainText(/\d/)
 		}
 
 		// Released, the one read fills every tile.
-		const answered = page.waitForResponse((r) => r.url().includes('/api/dashboard/kpis') && r.request().method() === 'GET')
+		const answered = page.waitForResponse(
+			(r) =>
+				r.url().includes('/api/dashboard/kpis')
+				&& r.request().method() === 'GET',
+		)
 		for (const route of held.splice(0)) {
 			await route.continue()
 		}
 		await page.unroute(KPIS)
 		expect((await answered).status()).toBe(200)
 		for (const id of KPI_TILES) {
-			await expect(widget(page, id).getByTestId('cn-stat-widget-loading'), `${id} placeholder gone`).toHaveCount(0, { timeout: 30_000 })
+			await expect(
+				widget(page, id).getByTestId('cn-stat-widget-loading'),
+				`${id} placeholder gone`,
+			).toHaveCount(0, { timeout: 30_000 })
 			// SLA compliance has no figure without a closed case, and says so.
 			const drawn = id === 'kpi-sla-compliance' ? /\d|No data/ : /\d/
-			await expect(widget(page, id).locator('.cn-kpi-card__value-row'), `${id} draws its figure`).toContainText(drawn)
+			await expect(
+				widget(page, id).locator('.cn-kpi-card__value-row'),
+				`${id} draws its figure`,
+			).toContainText(drawn)
 		}
 		expect(requests, 'one KPI read per load').toBe(1)
 	})

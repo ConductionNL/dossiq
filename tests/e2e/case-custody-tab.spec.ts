@@ -57,11 +57,13 @@ function caseApi(caseId: string, verb: string): string {
  * @return The case id.
  */
 async function heldCase(title: string): Promise<string> {
-	return objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} ${title}`,
-		caseType: caseTypeId,
-		assignedGroup: SENDING,
-	}))
+	return objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${title}`,
+			caseType: caseTypeId,
+			assignedGroup: SENDING,
+		}),
+	)
 }
 
 /**
@@ -76,7 +78,10 @@ async function askFor(caseId: string, reason: string): Promise<string> {
 		headers: { requesttoken: token },
 		data: { reason },
 	})
-	expect(asked.ok(), `takeover -> ${asked.status()} ${await asked.text()}`).toBeTruthy()
+	expect(
+		asked.ok(),
+		`takeover -> ${asked.status()} ${await asked.text()}`,
+	).toBeTruthy()
 	return objectId(await asked.json())
 }
 
@@ -107,7 +112,10 @@ test.describe('the Custody tab', () => {
 				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 				form: { groupid: group },
 			})
-			expect(created.ok(), `create group ${group} -> ${created.status()}`).toBeTruthy()
+			expect(
+				created.ok(),
+				`create group ${group} -> ${created.status()}`,
+			).toBeTruthy()
 		}
 		caseTypeId = (await ensureCaseType(api, token)).id
 	})
@@ -115,15 +123,20 @@ test.describe('the Custody tab', () => {
 	test.afterAll(async () => {
 		await cleanupRunObjects(api, token, ['case', 'casetransfer'])
 		for (const group of [SENDING, RECEIVING]) {
-			await api.delete(`/ocs/v2.php/cloud/groups/${encodeURIComponent(group)}?format=json`, {
-				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-			})
+			await api.delete(
+				`/ocs/v2.php/cloud/groups/${encodeURIComponent(group)}?format=json`,
+				{
+					headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+				},
+			)
 		}
 		await api.dispose()
 	})
 
 	// @e2e case-management::a-transfer-closes-one-holding-and-opens-the-next
-	test('a handover closes the sending team\'s holding and opens the next one with its reason', async ({ page }) => {
+	test("a handover closes the sending team's holding and opens the next one with its reason", async ({
+		page,
+	}) => {
 		const caseId = await heldCase('custody chain')
 		const reason = 'Dit is handhaving, geen vergunning'
 
@@ -132,13 +145,20 @@ test.describe('the Custody tab', () => {
 		await clickHeaderAction(page, 'cn-action-case-hand-over')
 		const dialog = page.getByTestId('cn-assign-dialog')
 		await expect(dialog).toBeVisible(PAGE_LOAD)
-		await dialog.getByTestId('cn-assign-dialog-assignee').locator('input').fill(RECEIVING)
-		const option = page.getByRole('option', { name: new RegExp(RECEIVING) }).first()
+		await dialog
+			.getByTestId('cn-assign-dialog-assignee')
+			.locator('input')
+			.fill(RECEIVING)
+		const option = page
+			.getByRole('option', { name: new RegExp(RECEIVING) })
+			.first()
 		await expect(option).toBeVisible(PAGE_LOAD)
 		await option.click()
 		await dialog.getByRole('textbox', { name: 'Why it is moving' }).fill(reason)
 		const answered = page.waitForResponse(
-			(res) => res.url().includes(`/api/case/${caseId}/handover`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/case/${caseId}/handover`)
+				&& res.request().method() === 'POST',
 		)
 		await dialog.getByTestId('cn-assign-dialog-confirm').click()
 		const response = await answered
@@ -164,15 +184,19 @@ test.describe('the Custody tab', () => {
 
 		// The one moment: the first holding ends where the second begins, and
 		// the new holding names who moved it.
-		const chain = await (await api.get(caseApi(caseId, 'custody'), {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		})).json()
+		const chain = await (
+			await api.get(caseApi(caseId, 'custody'), {
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			})
+		).json()
 		expect(chain.holdings[0].until).toBe(chain.holdings[1].from)
 		expect(chain.holdings[1].movedBy).toBe('admin')
 	})
 
 	// @e2e case-management::the-holder-refuses-with-a-reason
-	test('the holder keeps the case and says why, and the refusal reads on the case', async ({ page }) => {
+	test('the holder keeps the case and says why, and the refusal reads on the case', async ({
+		page,
+	}) => {
 		const caseId = await heldCase('custody refused')
 		await askFor(caseId, 'Dit dossier hoort bij mijn wijk')
 		const why = 'Ik ben er al mee bezig, de hoorzitting is volgende week'
@@ -186,23 +210,33 @@ test.describe('the Custody tab', () => {
 		const keep = request.getByTestId('case-custody-refuse')
 		// No reason, no answer.
 		await expect(keep).toBeDisabled()
-		await request.getByRole('textbox', { name: /Why you are keeping it|Waarom je hem houdt/ }).fill(why)
+		await request
+			.getByRole('textbox', {
+				name: /Why you are keeping it|Waarom je hem houdt/,
+			})
+			.fill(why)
 		await expect(keep).toBeEnabled()
 		await keep.click()
 
-		await expect(request).toHaveAttribute('data-status', 'refused', { timeout: 30_000 })
+		await expect(request).toHaveAttribute('data-status', 'refused', {
+			timeout: 30_000,
+		})
 		await expect(request).toContainText(why)
 		await expect(request.getByTestId('case-custody-accept')).toHaveCount(0)
 
 		// Still the holder's: nothing moved, so no second holding.
 		await openCustody(page, caseId)
-		await expect(page.getByTestId('case-custody-request')).toContainText(why, { timeout: 30_000 })
+		await expect(page.getByTestId('case-custody-request')).toContainText(why, {
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('case-custody-holding')).toHaveCount(1)
 		expect((await showObject(api, 'case', caseId)).assignedGroup).toBe(SENDING)
 	})
 
 	// @e2e case-management::accepting-moves-the-case-and-writes-the-next-holding
-	test('the holder hands the case over, and a new holding opens naming the asker', async ({ page }) => {
+	test('the holder hands the case over, and a new holding opens naming the asker', async ({
+		page,
+	}) => {
 		const caseId = await heldCase('custody accepted')
 		await askFor(caseId, 'Mijn wijk')
 
@@ -211,7 +245,9 @@ test.describe('the Custody tab', () => {
 		await expect(request).toHaveCount(1, { timeout: 30_000 })
 		await request.getByTestId('case-custody-accept').click()
 
-		await expect(request).toHaveAttribute('data-status', 'accepted', { timeout: 30_000 })
+		await expect(request).toHaveAttribute('data-status', 'accepted', {
+			timeout: 30_000,
+		})
 		const holdings = pane.getByTestId('case-custody-holding')
 		await expect(holdings).toHaveCount(2, { timeout: 30_000 })
 		await expect(holdings.nth(1)).toContainText(/Holder now|Houder nu/)

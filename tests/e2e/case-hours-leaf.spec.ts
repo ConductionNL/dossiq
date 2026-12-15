@@ -169,7 +169,9 @@ function collectHostFilteredReads(page: Page): HostRead[] {
 		const url = new URL(request.url())
 		// The card reads OpenRegister's objects, and since the week-per-person
 		// redesign humaniq's own week route, both filtered on the host object.
-		const weekRoute = /\/apps\/(humaniq|hrmq)\/api\/time-entries\/week$/.test(url.pathname)
+		const weekRoute = /\/apps\/(humaniq|hrmq)\/api\/time-entries\/week$/.test(
+			url.pathname,
+		)
 		if (!weekRoute && !isOrApiPath(url.pathname, 'objects/')) return
 		if (!url.searchParams.has('domainObjectRef')) return
 		reads.push({
@@ -400,18 +402,29 @@ function weekHours(widget: Locator): Locator {
  * @param caseId The case uuid.
  * @param hours  The hours to book.
  */
-async function seedBooking(api: APIRequestContext, caseId: string, hours: number): Promise<void> {
+async function seedBooking(
+	api: APIRequestContext,
+	caseId: string,
+	hours: number,
+): Promise<void> {
 	const token = await getRequestToken(api)
-	const res = await api.post('/index.php/apps/openregister/api/objects/humaniq/TimeEntry', {
-		headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-		data: {
-			domainObjectType: HOST_TYPE,
-			domainObjectRef: caseId,
-			date: new Date().toISOString().slice(0, 10),
-			hours,
-			description: 'E2E seeded booking',
+	const res = await api.post(
+		'/index.php/apps/openregister/api/objects/humaniq/TimeEntry',
+		{
+			headers: {
+				requesttoken: token,
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+			data: {
+				domainObjectType: HOST_TYPE,
+				domainObjectRef: caseId,
+				date: new Date().toISOString().slice(0, 10),
+				hours,
+				description: 'E2E seeded booking',
+			},
 		},
-	})
+	)
 	expect(
 		res.ok(),
 		`seeding ${hours} hours on the case must be accepted (the caller needs a humaniq employee): ${res.status()} ${await res.text()}`,
@@ -531,7 +544,7 @@ test.describe('Case detail, the manifest names no humaniq register', () => {
 			.filter(({ line }) => /"register"\s*:\s*"(humaniq|hrmq)"/.test(line))
 		expect(
 			found.map(({ line, number }) => `src/manifest.json:${number}: ${line}`),
-			'no part of the manifest may read another app\'s register; place its leaf instead (REQ-HRS-001)',
+			"no part of the manifest may read another app's register; place its leaf instead (REQ-HRS-001)",
 		).toEqual([])
 
 		// And the placement that replaced the query is still there, so the
@@ -549,7 +562,10 @@ test.describe('Case detail, the manifest names no humaniq register', () => {
 			Object.values(record).forEach(walk)
 		}
 		walk(manifest)
-		expect(placements, 'the CaseDetail page places exactly one case-kpis-hours widget').toHaveLength(1)
+		expect(
+			placements,
+			'the CaseDetail page places exactly one case-kpis-hours widget',
+		).toHaveLength(1)
 		expect(placements[0]).toMatchObject({
 			type: 'integration',
 			integrationId: 'humaniq-hours',
@@ -736,7 +752,11 @@ if (!HUMANIQ_DECLARED) {
 				'one person booked on this case, so the week lists one row',
 			).toHaveCount(1)
 			expect(
-				await pollFigure(widget.getByTestId(HOOK.person).locator('.hq-hours__person-hours')),
+				await pollFigure(
+					widget
+						.getByTestId(HOOK.person)
+						.locator('.hq-hours__person-hours'),
+				),
 				"the caller's row must read the hours they booked",
 			).toBeCloseTo(SEEDED_HOURS, 2)
 
@@ -747,8 +767,17 @@ if (!HUMANIQ_DECLARED) {
 			).toHaveCount(1)
 
 			// The booking form sits on the card, and View hours links out.
-			for (const hook of [HOOK.form, HOOK.date, HOOK.hours, HOOK.submit, HOOK.timer]) {
-				await expect(widget.getByTestId(hook), `${hook} must be on the card`).toBeVisible()
+			for (const hook of [
+				HOOK.form,
+				HOOK.date,
+				HOOK.hours,
+				HOOK.submit,
+				HOOK.timer,
+			]) {
+				await expect(
+					widget.getByTestId(hook),
+					`${hook} must be on the card`,
+				).toBeVisible()
 			}
 			await widget.getByTestId(HOOK.actions).click()
 			await expect(
@@ -791,22 +820,38 @@ if (!HUMANIQ_DECLARED) {
 				).toBe(caseId)
 			}
 
-			const before = await readFigure(weekHours(widget), 'the week on this case before booking')
+			const before = await readFigure(
+				weekHours(widget),
+				'the week on this case before booking',
+			)
 
-			await fillField(widget.getByTestId(HOOK.date), new Date().toISOString().slice(0, 10))
+			await fillField(
+				widget.getByTestId(HOOK.date),
+				new Date().toISOString().slice(0, 10),
+			)
 			await fillField(widget.getByTestId(HOOK.hours), String(BOOKED_HOURS))
-			await fillField(widget.getByTestId(HOOK.description), 'E2E booking from the dossiq case page')
+			await fillField(
+				widget.getByTestId(HOOK.description),
+				'E2E booking from the dossiq case page',
+			)
 			await widget.getByTestId(HOOK.submit).click()
 
 			await expect
 				.poll(() => writes.length, {
 					timeout: 15_000,
-					message: 'booking must POST a time entry; nothing was posted to the objects endpoint',
+					message:
+						'booking must POST a time entry; nothing was posted to the objects endpoint',
 				})
 				.toBeGreaterThan(0)
 			for (const write of writes) {
-				expect(write.type, `the booking must carry the host type: ${write.body}`).toBe(HOST_TYPE)
-				expect(write.ref, `the booking must be filed against THIS case: ${write.body}`).toBe(caseId)
+				expect(
+					write.type,
+					`the booking must carry the host type: ${write.body}`,
+				).toBe(HOST_TYPE)
+				expect(
+					write.ref,
+					`the booking must be filed against THIS case: ${write.body}`,
+				).toBe(caseId)
 			}
 
 			await expect
@@ -826,7 +871,10 @@ if (!HUMANIQ_DECLARED) {
 			const widget = page.getByTestId(HOOK.widget)
 			await expect(widget).toBeVisible({ timeout: 30_000 })
 
-			const before = await readFigure(weekHours(widget), 'the week before the timer ran')
+			const before = await readFigure(
+				weekHours(widget),
+				'the week before the timer ran',
+			)
 			await expect(
 				widget.getByTestId(HOOK.running),
 				'no timer may already be running when this test starts',

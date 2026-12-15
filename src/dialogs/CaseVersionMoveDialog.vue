@@ -31,7 +31,10 @@
 		data-testid="case-version-move-dialog"
 		@closing="$emit('close')">
 		<div class="case-version-move">
-			<NcNoteCard v-if="current.version" type="info" class="case-version-move__current">
+			<NcNoteCard
+				v-if="current.version"
+				type="info"
+				class="case-version-move__current">
 				{{
 					t('dossiq', 'This case runs on version {version}.', {
 						version: current.version,

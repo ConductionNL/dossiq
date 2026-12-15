@@ -231,7 +231,8 @@ test.describe('the case list filters on a case type own fields', () => {
 		// openregister's RelatedRowFilterMiddleware gives a refused block
 		// (400, `{ error }`), and the test asserts dossiq's half: the page
 		// shows the refusal, not the empty state.
-		const refusal = "'_element[properties]' must name the fields one of its elements carries."
+		const refusal =
+			"'_element[properties]' must name the fields one of its elements carries."
 		await page.route(
 			(url) =>
 				/\/apps\/openregister\/api\/(v1\/)?objects\//.test(url.pathname)
@@ -287,7 +288,14 @@ test.describe('the case list filters on a case type own fields', () => {
 				route.fulfill({
 					status: 200,
 					contentType: 'application/json',
-					body: JSON.stringify({ results: [], total: 0, page: 1, pages: 1, limit: 20, offset: 0 }),
+					body: JSON.stringify({
+						results: [],
+						total: 0,
+						page: 1,
+						pages: 1,
+						limit: 20,
+						offset: 0,
+					}),
 				}),
 		)
 
@@ -301,6 +309,8 @@ test.describe('the case list filters on a case type own fields', () => {
 			page.locator(EMPTY_STATE),
 			'an empty answer must draw the empty state',
 		).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId('related-field-filters-refusal')).toHaveCount(0)
+		await expect(page.getByTestId('related-field-filters-refusal')).toHaveCount(
+			0,
+		)
 	})
 })

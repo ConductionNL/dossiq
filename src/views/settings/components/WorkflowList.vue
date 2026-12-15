@@ -13,14 +13,20 @@
 		<h3 class="workflow-list__heading">
 			{{ t('dossiq', 'When') }}
 		</h3>
-		<div class="workflow-list__card workflow-list__card--trigger" data-testid="workflow-list-trigger">
+		<div
+			class="workflow-list__card workflow-list__card--trigger"
+			data-testid="workflow-list-trigger">
 			<span class="workflow-list__trigger-icon" aria-hidden="true">
 				<LightningBolt :size="18" />
 			</span>
 			<span class="workflow-list__body">
 				<span class="workflow-list__title-line">
 					<span class="workflow-list__label">{{ triggerLabel }}</span>
-					<CnStatusBadge class="workflow-list__pill" :label="t('dossiq', 'Trigger')" variant="success" size="small" />
+					<CnStatusBadge
+						class="workflow-list__pill"
+						:label="t('dossiq', 'Trigger')"
+						variant="success"
+						size="small" />
 				</span>
 				<span v-if="caseTypeName" class="workflow-list__sub">
 					{{ t('dossiq', 'case type {name}', { name: caseTypeName }) }}
@@ -38,10 +44,16 @@
 				class="workflow-list__card workflow-list__row"
 				:class="['workflow-list__row--' + row.kind]"
 				:data-testid="'workflow-list-row-' + row.id">
-				<span class="workflow-list__number" aria-hidden="true">{{ row.number }}</span>
+				<span class="workflow-list__number" aria-hidden="true">{{
+					row.number
+				}}</span>
 				<span class="workflow-list__body">
 					<span class="workflow-list__title-line">
-						<component :is="kindIcon(row.kind)" :size="16" class="workflow-list__kind-icon" aria-hidden="true" />
+						<component
+							:is="kindIcon(row.kind)"
+							:size="16"
+							class="workflow-list__kind-icon"
+							aria-hidden="true" />
 						<span class="workflow-list__label">{{ row.label }}</span>
 						<CnStatusBadge
 							class="workflow-list__pill"
@@ -50,7 +62,9 @@
 							size="small"
 							data-testid="workflow-list-pill" />
 					</span>
-					<span v-if="subFor(row)" class="workflow-list__sub">{{ subFor(row) }}</span>
+					<span v-if="subFor(row)" class="workflow-list__sub">{{
+						subFor(row)
+					}}</span>
 				</span>
 				<span class="workflow-list__actions">
 					<NcButton
@@ -83,7 +97,12 @@
 				{{ t('dossiq', 'Add a status or step') }}
 			</button>
 			<span class="workflow-list__add-hint">
-				{{ t('dossiq', 'A new status asks for a name and stays a draft until you save.') }}
+				{{
+					t(
+						'dossiq',
+						'A new status asks for a name and stays a draft until you save.',
+					)
+				}}
 			</span>
 		</div>
 	</div>
@@ -136,7 +155,15 @@ export default {
 		},
 	},
 
-	emits: ['moveStep', 'editStep', 'deleteStep', 'addStep', 'editStatus', 'deleteStatus', 'addStatus'],
+	emits: [
+		'moveStep',
+		'editStep',
+		'deleteStep',
+		'addStep',
+		'editStatus',
+		'deleteStatus',
+		'addStatus',
+	],
 
 	computed: {
 		/**
@@ -173,16 +200,65 @@ export default {
 			const ro = this.readOnly
 			if (row.kind !== 'status') {
 				return [
-					{ id: 'up', icon: ChevronUp, ariaLabel: t('dossiq', 'Move {name} up', name), disabled: ro || row.first, event: 'moveStep', args: [row.id, 'up'] },
-					{ id: 'down', icon: ChevronDown, ariaLabel: t('dossiq', 'Move {name} down', name), disabled: ro || row.last, event: 'moveStep', args: [row.id, 'down'] },
-					{ id: 'edit', icon: Pencil, ariaLabel: t('dossiq', 'Edit {name}', name), disabled: false, event: 'editStep', args: [row.id] },
-					{ id: 'delete', icon: TrashCanOutline, ariaLabel: t('dossiq', 'Delete {name}', name), disabled: ro, event: 'deleteStep', args: [row.id] },
+					{
+						id: 'up',
+						icon: ChevronUp,
+						ariaLabel: t('dossiq', 'Move {name} up', name),
+						disabled: ro || row.first,
+						event: 'moveStep',
+						args: [row.id, 'up'],
+					},
+					{
+						id: 'down',
+						icon: ChevronDown,
+						ariaLabel: t('dossiq', 'Move {name} down', name),
+						disabled: ro || row.last,
+						event: 'moveStep',
+						args: [row.id, 'down'],
+					},
+					{
+						id: 'edit',
+						icon: Pencil,
+						ariaLabel: t('dossiq', 'Edit {name}', name),
+						disabled: false,
+						event: 'editStep',
+						args: [row.id],
+					},
+					{
+						id: 'delete',
+						icon: TrashCanOutline,
+						ariaLabel: t('dossiq', 'Delete {name}', name),
+						disabled: ro,
+						event: 'deleteStep',
+						args: [row.id],
+					},
 				]
 			}
 			return [
-				{ id: 'add-step', icon: Plus, ariaLabel: t('dossiq', 'Add a step to {name}', name), disabled: ro, event: 'addStep', args: [row.statusId] },
-				{ id: 'edit-status', icon: Pencil, ariaLabel: t('dossiq', 'Edit {name}', name), disabled: false, event: 'editStatus', args: [row.statusId] },
-				{ id: 'delete-status', icon: TrashCanOutline, ariaLabel: t('dossiq', 'Delete {name}', name), disabled: ro, event: 'deleteStatus', args: [row.statusId] },
+				{
+					id: 'add-step',
+					icon: Plus,
+					ariaLabel: t('dossiq', 'Add a step to {name}', name),
+					disabled: ro,
+					event: 'addStep',
+					args: [row.statusId],
+				},
+				{
+					id: 'edit-status',
+					icon: Pencil,
+					ariaLabel: t('dossiq', 'Edit {name}', name),
+					disabled: false,
+					event: 'editStatus',
+					args: [row.statusId],
+				},
+				{
+					id: 'delete-status',
+					icon: TrashCanOutline,
+					ariaLabel: t('dossiq', 'Delete {name}', name),
+					disabled: ro,
+					event: 'deleteStatus',
+					args: [row.statusId],
+				},
 			]
 		},
 
@@ -205,7 +281,14 @@ export default {
 		 * @return {string} The pill's colour, one per kind as the board draws them.
 		 */
 		kindVariant(kind) {
-			return { status: 'primary', task: 'warning', message: 'info', action: 'primary' }[kind] || 'default'
+			return (
+				{
+					status: 'primary',
+					task: 'warning',
+					message: 'info',
+					action: 'primary',
+				}[kind] || 'default'
+			)
 		},
 
 		/**
@@ -213,7 +296,14 @@ export default {
 		 * @return {object} The icon the board draws before the row's name.
 		 */
 		kindIcon(kind) {
-			return { status: CircleOutline, task: AccountOutline, message: EmailOutline, action: Play }[kind] || AccountOutline
+			return (
+				{
+					status: CircleOutline,
+					task: AccountOutline,
+					message: EmailOutline,
+					action: Play,
+				}[kind] || AccountOutline
+			)
 		},
 
 		/**
@@ -320,7 +410,6 @@ export default {
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
 }
-
 
 .workflow-list__actions {
 	display: flex;

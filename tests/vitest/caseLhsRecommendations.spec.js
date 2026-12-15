@@ -19,15 +19,19 @@ const manifest = readJson('src/manifest.json')
 
 describe('enforcement recommendations on the case page', () => {
 	const sections = panels.caseWidget('case-decisions-panel').content.sections
-	const section = sections.find((entry) => entry.widget.id === 'case-lhs-recommendations')
+	const section = sections.find(
+		(entry) => entry.widget.id === 'case-lhs-recommendations',
+	)
 
 	it('is a section of the Decisions tab, after the decision-table advice', () => {
 		expect(section).toBeDefined()
 		const ids = sections.map((entry) => entry.widget.id)
-		expect(ids.indexOf('case-lhs-recommendations')).toBeGreaterThan(ids.indexOf('case-decision-advice'))
+		expect(ids.indexOf('case-lhs-recommendations')).toBeGreaterThan(
+			ids.indexOf('case-decision-advice'),
+		)
 	})
 
-	it('lists only this case\'s lhsRecommendation objects and never creates one', () => {
+	it("lists only this case's lhsRecommendation objects and never creates one", () => {
 		expect(section.widget.type).toBe('object-list')
 		expect(section.widget.content).toMatchObject({
 			register: 'dossiq',
@@ -39,23 +43,37 @@ describe('enforcement recommendations on the case page', () => {
 
 	it('opens a row on the recommendation detail page, which stays routable', () => {
 		expect(section.widget.content.rowRoute).toBe('LhsRecommendationDetail')
-		expect(manifest.pages.map((page) => page.id)).toContain('LhsRecommendationDetail')
+		expect(manifest.pages.map((page) => page.id)).toContain(
+			'LhsRecommendationDetail',
+		)
 	})
 
 	it('shows the recommended and the final intervention', () => {
 		const keys = section.widget.content.columns.map((column) => column.key)
-		expect(keys).toEqual(expect.arrayContaining(['recommendedIntervention', 'finalIntervention', 'override']))
+		expect(keys).toEqual(
+			expect.arrayContaining([
+				'recommendedIntervention',
+				'finalIntervention',
+				'override',
+			]),
+		)
 	})
 
 	it('names no settings menu entry for a procedure', () => {
 		for (const file of ['src/menu-layout.json', 'src/menu-layout.simple.json']) {
-			expect(readJson(file).settingsSection).not.toContain('LhsRecommendationsMenu')
+			expect(readJson(file).settingsSection).not.toContain(
+				'LhsRecommendationsMenu',
+			)
 		}
 	})
 
 	it('has a Dutch value for every label it shows', () => {
 		const nl = readJson('l10n/source/nl.json').translations
-		for (const label of [section.label, section.widget.content.emptyText, ...section.widget.content.columns.map((c) => c.label)]) {
+		for (const label of [
+			section.label,
+			section.widget.content.emptyText,
+			...section.widget.content.columns.map((c) => c.label),
+		]) {
 			expect(nl[label], label).toBeTruthy()
 		}
 		expect(nl['Enforcement recommendations']).toBe('Handhavingsaanbevelingen')

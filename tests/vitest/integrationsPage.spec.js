@@ -313,10 +313,15 @@ describe('the connection declaration', () => {
 // The schema the page read before adopt-connection-registry is gone
 // (REQ-ADMIN-028, dossiq#2716); RemoveRetiredIntegrationRows deletes its rows.
 describe('the old integration schema', () => {
-	const retired = (schemas) => Object.entries(schemas ?? {}).filter(
-		([, schema]) => schema?._meta?.change === 'openspec/changes/archive/2026-10-10-adopt-connection-registry'
-			|| schema?.title === 'Integration',
-	).map(([slug]) => slug)
+	const retired = (schemas) =>
+		Object.entries(schemas ?? {})
+			.filter(
+				([, schema]) =>
+					schema?._meta?.change
+						=== 'openspec/changes/archive/2026-10-10-adopt-connection-registry'
+					|| schema?.title === 'Integration',
+			)
+			.map(([slug]) => slug)
 
 	it('is no longer in the register or the demo data', () => {
 		const mock = readJson('lib', 'Settings', 'dossiq_mock_register.json')
@@ -325,9 +330,9 @@ describe('the old integration schema', () => {
 	})
 
 	it('is no longer mapped to a config key', () => {
-		expect(read('lib', 'Service', 'Settings', 'SchemaSlugMap.php')).not.toContain(
-			"'dossiq_integration_schema'",
-		)
+		expect(
+			read('lib', 'Service', 'Settings', 'SchemaSlugMap.php'),
+		).not.toContain("'dossiq_integration_schema'")
 	})
 })
 

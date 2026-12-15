@@ -16,7 +16,9 @@ import layout from '../../src/menu-layout.simple.json'
 const page = layout.pages.find((p) => p.id === 'CaseTypeDetail')
 const widgets = page.configAppend.widgets
 const card = widgets.find((w) => w.id === 'case-type-bound-forms')
-const fields = widgets.find((w) => w.type === 'tabs').content.tabs.find((t) => t.id === 'fields')
+const fields = widgets
+	.find((w) => w.type === 'tabs')
+	.content.tabs.find((t) => t.id === 'fields')
 
 describe('Forms that open this case type', () => {
 	it('sits right under Forms and receipt on the Fields tab', () => {
@@ -25,10 +27,17 @@ describe('Forms that open this case type', () => {
 	})
 
 	it('reads the bound forms endpoint, one row per form with its state as the pill', () => {
-		expect(card.content.endpointSource).toEqual({ url: '/apps/dossiq/api/case-types/@objectId/bound-forms', responsePath: 'items' })
+		expect(card.content.endpointSource).toEqual({
+			url: '/apps/dossiq/api/case-types/@objectId/bound-forms',
+			responsePath: 'items',
+		})
 		expect(card.content.title).toBe('{title}')
 		expect(card.content.meta).toBe('{summary}')
-		expect(card.content.pill.cases[0]).toEqual({ when: { field: 'fits', op: 'eq', value: true }, label: 'Mapping fits', variant: 'success' })
+		expect(card.content.pill.cases[0]).toEqual({
+			when: { field: 'fits', op: 'eq', value: true },
+			label: 'Mapping fits',
+			variant: 'success',
+		})
 		expect(card.content.pill.label).toBe('{problem}')
 		expect(nl.translations['Mapping fits']).toBe('Koppeling klopt')
 	})

@@ -33,12 +33,7 @@
 		@closing="$emit('close')">
 		<div class="case-split-dialog">
 			<p class="case-split-dialog__explainer">
-				{{
-					t(
-						'dossiq',
-						'What you tick moves to the new case.',
-					)
-				}}
+				{{ t('dossiq', 'What you tick moves to the new case.') }}
 			</p>
 
 			<NcTextField

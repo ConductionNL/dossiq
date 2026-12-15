@@ -15,7 +15,8 @@ import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 import simple from '../../src/menu-layout.simple.json'
 
-const actions = manifest.pages.find((p) => p.id === 'CaseDetail').config.headerActions
+const actions = manifest.pages.find((p) => p.id === 'CaseDetail').config
+	.headerActions
 const action = (id) => actions.find((a) => a.id === id)
 const dutch = (key) => nl.translations[key]
 
@@ -48,7 +49,11 @@ function withId(node, id) {
  * @return {Array<string>} The field keys.
  */
 function asked(form) {
-	return [...form.includeFields].sort((a, b) => (form.fieldOverrides[a]?.order ?? 99) - (form.fieldOverrides[b]?.order ?? 99))
+	return [...form.includeFields].sort(
+		(a, b) =>
+			(form.fieldOverrides[a]?.order ?? 99)
+			- (form.fieldOverrides[b]?.order ?? 99),
+	)
 }
 
 describe('case dialogs against DqCaseDialogs', () => {
@@ -56,7 +61,14 @@ describe('case dialogs against DqCaseDialogs', () => {
 		const form = action('add-party')
 		expect(dutch(form.formTitle)).toBe('Partij toevoegen')
 		expect(dutch(form.formConfirmLabel)).toBe('Toevoegen')
-		expect(asked(form).slice(0, 6)).toEqual(['name', 'roleType', 'participant', 'representedParty', 'delegateUntil', 'description'])
+		expect(asked(form).slice(0, 6)).toEqual([
+			'name',
+			'roleType',
+			'participant',
+			'representedParty',
+			'delegateUntil',
+			'description',
+		])
 		for (const key of form.includeFields) {
 			expect(form.fieldOverrides[key]?.description, key).toBe('')
 		}
@@ -66,18 +78,30 @@ describe('case dialogs against DqCaseDialogs', () => {
 		const form = action('link-object')
 		expect(dutch(form.formTitle)).toBe('Object koppelen')
 		expect(dutch(form.formConfirmLabel)).toBe('Koppelen')
-		expect(asked(form)).toEqual(['objectType', 'objectIdentification', 'objectUrl', 'description'])
-		expect(dutch(form.fieldOverrides.objectIdentification.label)).toBe('Identificatie')
-		expect(dutch(form.fieldOverrides.objectUrl.label)).toBe('Link naar het object')
+		expect(asked(form)).toEqual([
+			'objectType',
+			'objectIdentification',
+			'objectUrl',
+			'description',
+		])
+		expect(dutch(form.fieldOverrides.objectIdentification.label)).toBe(
+			'Identificatie',
+		)
+		expect(dutch(form.fieldOverrides.objectUrl.label)).toBe(
+			'Link naar het object',
+		)
 		for (const key of form.includeFields) {
 			expect(form.fieldOverrides[key]?.description, key).toBe('')
 		}
 	})
 
-	it('draws the objects card\'s Object koppelen as the same form', () => {
+	it("draws the objects card's Object koppelen as the same form", () => {
 		const from = withId(simple, 'link-object-from-card')
 		const page = action('link-object')
-		expect([from.formTitle, from.formConfirmLabel]).toEqual([page.formTitle, page.formConfirmLabel])
+		expect([from.formTitle, from.formConfirmLabel]).toEqual([
+			page.formTitle,
+			page.formConfirmLabel,
+		])
 		expect(from.fieldOverrides).toEqual(page.fieldOverrides)
 	})
 })

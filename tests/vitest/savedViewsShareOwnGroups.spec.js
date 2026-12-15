@@ -22,22 +22,31 @@ const SRC = resolve(__dirname, '../../src')
  * @return {Array<object>} The pages.
  */
 function pages() {
-	const files = ['manifest.json', ...readdirSync(resolve(SRC, 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => `manifest.d/${f}`)]
+	const files = [
+		'manifest.json',
+		...readdirSync(resolve(SRC, 'manifest.d'))
+			.filter((f) => f.endsWith('.json'))
+			.map((f) => `manifest.d/${f}`),
+	]
 	return files.flatMap((file) => {
 		const doc = JSON.parse(readFileSync(resolve(SRC, file), 'utf8'))
 		return Array.isArray(doc?.pages) ? doc.pages : []
 	})
 }
 
-describe('saved views are shared with the reader\'s own teams', () => {
+describe("saved views are shared with the reader's own teams", () => {
 	const withViews = pages().filter((page) => page.config?.allowSavedViews === true)
 
 	it('finds the list pages that let a reader save a view', () => {
-		expect(withViews.map((page) => page.id)).toEqual(expect.arrayContaining(['Cases', 'Tasks']))
+		expect(withViews.map((page) => page.id)).toEqual(
+			expect.arrayContaining(['Cases', 'Tasks']),
+		)
 	})
 
 	it('limits the share picker to the groups the reader is in on every one of them', () => {
-		const loose = withViews.filter((page) => page.config.savedViewsShareGroups !== 'mine').map((page) => page.id)
+		const loose = withViews
+			.filter((page) => page.config.savedViewsShareGroups !== 'mine')
+			.map((page) => page.id)
 
 		expect(loose).toEqual([])
 	})

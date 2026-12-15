@@ -189,8 +189,12 @@ describe('CaseEmailMatchSettings', () => {
 		const wrapper = await open(body())
 		axios.put.mockResolvedValue({ data: body({ enabled: false }) })
 
-		expect(wrapper.find('[data-testid="case-email-match-save"]').exists()).toBe(false)
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		expect(wrapper.find('[data-testid="case-email-match-save"]').exists()).toBe(
+			false,
+		)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', false)
 		await flushPromises()
 
 		expect(axios.put).toHaveBeenCalledWith(
@@ -203,7 +207,9 @@ describe('CaseEmailMatchSettings', () => {
 		const wrapper = await open(body())
 		axios.put.mockRejectedValue({ response: { status: 403 } })
 
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', false)
 		await flushPromises()
 
 		expect(

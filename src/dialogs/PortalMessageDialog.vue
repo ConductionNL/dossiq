@@ -28,7 +28,9 @@
 				data-testid="portal-message-content"
 				@update:modelValue="(v) => (form.content = v)" />
 			<div class="portal-message__files">
-				<label for="portal-message-files" class="portal-message__files-label">
+				<label
+					for="portal-message-files"
+					class="portal-message__files-label">
 					{{ t('dossiq', 'Attachments') }}
 				</label>
 				<input
@@ -37,7 +39,7 @@
 					multiple
 					:accept="acceptedTypes"
 					data-testid="portal-message-files"
-					@change="pickFiles">
+					@change="pickFiles" />
 			</div>
 			<div v-if="error" role="alert">
 				<NcNoteCard type="error">
@@ -67,12 +69,7 @@ import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcNoteCard,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { caseDialogResolved } from '../mixins/caseDialog.js'
 import { openableDialog } from '../mixins/openable.js'
 import { logContactMoment } from '../services/pipelinqCaseApi.js'
@@ -321,10 +318,13 @@ export default {
 			try {
 				await this.postMessage(payload)
 			} catch (failure) {
-				this.error = serverSentence(failure, t(
-					'dossiq',
-					'The message could not be sent. Try again in a moment.',
-				))
+				this.error = serverSentence(
+					failure,
+					t(
+						'dossiq',
+						'The message could not be sent. Try again in a moment.',
+					),
+				)
 			} finally {
 				this.sending = false
 			}
@@ -377,12 +377,13 @@ export default {
 		 */
 		async postMessage(payload) {
 			const { data } = await axios.post(
-				generateUrl(
-					'/apps/openregister/api/objects/dossiq/portaalBericht',
-				),
+				generateUrl('/apps/openregister/api/objects/dossiq/portaalBericht'),
 				payload,
 			)
-			if (await this.uploadAttachments(String(data?.id || data?.uuid || '')) === false) {
+			if (
+				(await this.uploadAttachments(String(data?.id || data?.uuid || '')))
+				=== false
+			) {
 				this.$emit('sent', data)
 				this.error = t(
 					'dossiq',
@@ -405,7 +406,10 @@ export default {
 			this.$emit('sent', data)
 			// A reply saved as a draft on this case is now sent (the conversation widget clears it).
 			emit('cn:conversation:reply-sent', { objectId: this.resolvedCaseId })
-			if (this.logContactMoment === true && await this.logAsContactMoment(payload) === false) {
+			if (
+				this.logContactMoment === true
+				&& (await this.logAsContactMoment(payload)) === false
+			) {
 				this.error = t(
 					'dossiq',
 					'The message was sent, but it could not be logged as a contact moment.',

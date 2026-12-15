@@ -25,7 +25,9 @@
 			<p v-if="loading" data-testid="session-schedule-loading">
 				{{ t('dossiq', 'Loading the sessions of this case …') }}
 			</p>
-			<p v-else-if="definitions.length === 0 && error === ''" data-testid="session-schedule-empty">
+			<p
+				v-else-if="definitions.length === 0 && error === ''"
+				data-testid="session-schedule-empty">
 				{{ t('dossiq', 'The case type of this case declares no session.') }}
 			</p>
 			<template v-else-if="definitions.length > 0">
@@ -46,7 +48,7 @@
 					:modelValue="location"
 					data-testid="session-schedule-location"
 					:label="t('dossiq', 'Where')"
-					@update:modelValue="(value) => location = value" />
+					@update:modelValue="(value) => (location = value)" />
 				<NcTextField
 					v-for="role in roles"
 					:key="role"
@@ -54,8 +56,18 @@
 					:data-testid="`session-schedule-invitee-${role}`"
 					:label="role"
 					@update:modelValue="(value) => setName(role, value)" />
-				<p v-if="selected && selected.inspectionFloorDays > 0" class="session-schedule__note" data-testid="session-schedule-floor">
-					{{ n('dossiq', 'The parties get at least %n day to inspect the documents before the session.', 'The parties get at least %n days to inspect the documents before the session.', selected.inspectionFloorDays) }}
+				<p
+					v-if="selected && selected.inspectionFloorDays > 0"
+					class="session-schedule__note"
+					data-testid="session-schedule-floor">
+					{{
+						n(
+							'dossiq',
+							'The parties get at least %n day to inspect the documents before the session.',
+							'The parties get at least %n days to inspect the documents before the session.',
+							selected.inspectionFloorDays,
+						)
+					}}
 				</p>
 			</template>
 			<p
@@ -103,7 +115,9 @@ import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
  * @return {string}
  */
 function sessionsUrl(caseId) {
-	return generateUrl(`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/sessions`)
+	return generateUrl(
+		`/apps/dossiq/api/cases/${encodeURIComponent(caseId)}/sessions`,
+	)
 }
 
 /**
@@ -121,7 +135,13 @@ export default {
 	name: 'SessionScheduleDialog',
 
 	components: {
-		LabelledDatePicker, CalendarClock, NcButton, CnDialog, NcSelect, NcTextField },
+		LabelledDatePicker,
+		CalendarClock,
+		NcButton,
+		CnDialog,
+		NcSelect,
+		NcTextField,
+	},
 
 	props: {
 		/** The case uuid whose session is planned. */
@@ -152,7 +172,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		sessionOptions() {
-			return this.definitions.map((def) => ({ id: def.key, label: def.label || def.key }))
+			return this.definitions.map((def) => ({
+				id: def.key,
+				label: def.label || def.key,
+			}))
 		},
 
 		/**
@@ -163,7 +186,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		selected() {
-			return this.definitions.find((def) => def.key === this.sessionKey) ?? null
+			return (
+				this.definitions.find((def) => def.key === this.sessionKey) ?? null
+			)
 		},
 
 		/**
@@ -174,7 +199,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		roles() {
-			return Array.isArray(this.selected?.inviteeRoles) ? this.selected.inviteeRoles : []
+			return Array.isArray(this.selected?.inviteeRoles)
+				? this.selected.inviteeRoles
+				: []
 		},
 
 		/**
@@ -186,7 +213,10 @@ export default {
 		 */
 		invitees() {
 			return this.roles
-				.map((role) => ({ role, name: String(this.names[role] ?? '').trim() }))
+				.map((role) => ({
+					role,
+					name: String(this.names[role] ?? '').trim(),
+				}))
 				.filter((invitee) => invitee.name !== '')
 		},
 
@@ -198,10 +228,12 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-complaints-are-a-case-type/tasks.md#2.3
 		 */
 		canPlan() {
-			return this.selected !== null
+			return (
+				this.selected !== null
 				&& this.when instanceof Date
 				&& Number.isNaN(this.when.getTime()) === false
 				&& this.invitees.length >= Number(this.selected.minInvitees ?? 0)
+			)
 		},
 	},
 
@@ -225,13 +257,18 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.get(sessionsUrl(this.caseId))
-				this.definitions = Array.isArray(data?.definitions) ? data.definitions : []
+				this.definitions = Array.isArray(data?.definitions)
+					? data.definitions
+					: []
 				if (this.definitions.length === 1) {
 					this.sessionKey = this.definitions[0].key
 				}
 			} catch (e) {
 				this.definitions = []
-				this.error = refusalOf(e, t('dossiq', 'The sessions of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The sessions of this case could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -271,11 +308,18 @@ export default {
 					invitees: this.invitees,
 					payload: location === '' ? {} : { location },
 				})
-				showSuccess(t('dossiq', '{session} planned.', { session: this.selected.label || this.selected.key }))
+				showSuccess(
+					t('dossiq', '{session} planned.', {
+						session: this.selected.label || this.selected.key,
+					}),
+				)
 				this.$emit('done', data)
 				this.$emit('close')
 			} catch (e) {
-				this.error = refusalOf(e, t('dossiq', 'The session could not be planned.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The session could not be planned.'),
+				)
 			} finally {
 				this.saving = false
 			}

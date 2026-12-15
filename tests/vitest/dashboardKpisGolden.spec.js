@@ -35,7 +35,11 @@ describe('computeKpis', () => {
 			{ startDate: '2026-03-05', endDate: '2026-03-01' },
 			{ startDate: '2026-03-01' },
 		]
-		const tasks = [{ dueDate: '2026-03-10' }, { dueDate: '2026-03-11T00:00:00Z' }, {}]
+		const tasks = [
+			{ dueDate: '2026-03-10' },
+			{ dueDate: '2026-03-11T00:00:00Z' },
+			{},
+		]
 		expect(computeKpis(open, completed, tasks)).toEqual({
 			openCount: 4,
 			newToday: 1,

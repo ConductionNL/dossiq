@@ -38,7 +38,15 @@ import { unprivilegedContext } from './helpers/principals.ts'
 const PACKAGE_ID = 'bezwaar-beroep'
 
 /** Where the package lives in this checkout. */
-const PACKAGE_DIR = path.join(__dirname, '..', '..', 'lib', 'Settings', 'packages', PACKAGE_ID)
+const PACKAGE_DIR = path.join(
+	__dirname,
+	'..',
+	'..',
+	'lib',
+	'Settings',
+	'packages',
+	PACKAGE_ID,
+)
 
 /**
  * One JSON file of the package.
@@ -54,7 +62,9 @@ const MANIFEST = packageFile('package.json')
 const CASE_TYPES = packageFile('case-type.json')
 
 /** The bezwaar case type as shipped. */
-const BEZWAAR = (CASE_TYPES.caseType as any[]).find((row) => row.identifier === 'bezwaar')
+const BEZWAAR = (CASE_TYPES.caseType as any[]).find(
+	(row) => row.identifier === 'bezwaar',
+)
 
 /** Its statuses, in their shipped order. */
 const BEZWAAR_STATUSES = (CASE_TYPES.statusTypes as any[])
@@ -93,7 +103,10 @@ test.describe('The bezwaar case type comes from its package', () => {
 	/**
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/specs/procedures-are-configuration/spec.md#scenario-the-bezwaar-case-type-comes-from-its-package
 	 */
-	test('an ordinary account cannot install a package', async ({ playwright, baseURL }) => {
+	test('an ordinary account cannot install a package', async ({
+		playwright,
+		baseURL,
+	}) => {
 		const colleague = await unprivilegedContext(playwright, String(baseURL))
 		const res = await colleague.post(`${PACKAGES}/${PACKAGE_ID}/install`)
 		expect(
@@ -113,14 +126,18 @@ test.describe('The bezwaar case type comes from its package', () => {
 		expect(res.status(), body).toBe(200)
 		expect(['installed', 'current']).toContain(JSON.parse(body).status)
 
-		const catalogue = await api.get(PACKAGES, { headers: { requesttoken: token } })
+		const catalogue = await api.get(PACKAGES, {
+			headers: { requesttoken: token },
+		})
 		expect(catalogue.ok(), `catalogue -> ${catalogue.status()}`).toBeTruthy()
 		const entry = ((await catalogue.json()).results as any[]).find(
 			(row) => row.id === PACKAGE_ID,
 		)
 		expect(entry, `the catalogue lists ${PACKAGE_ID}`).toBeTruthy()
 		expect(entry.valid, 'the package validates').toBe(true)
-		expect(entry.installed, 'the installed version is the shipped one').toBe(MANIFEST.version)
+		expect(entry.installed, 'the installed version is the shipped one').toBe(
+			MANIFEST.version,
+		)
 	})
 
 	/**
@@ -135,7 +152,9 @@ test.describe('The bezwaar case type comes from its package', () => {
 
 		for (const status of BEZWAAR_STATUSES) {
 			const res = await api.get(`${OBJECTS}/statusType/${status.id}`)
-			expect(res.status(), `status ${status.name}: ${await res.text()}`).toBe(200)
+			expect(res.status(), `status ${status.name}: ${await res.text()}`).toBe(
+				200,
+			)
 			expect((await res.json()).name).toBe(status.name)
 		}
 
@@ -154,13 +173,17 @@ test.describe('The bezwaar case type comes from its package', () => {
 		})
 		const body = await res.text()
 		expect(res.status(), body).toBe(200)
-		expect(JSON.parse(body).status, 'a second install finds it current').toBe('current')
+		expect(JSON.parse(body).status, 'a second install finds it current').toBe(
+			'current',
+		)
 	})
 
 	/**
 	 * @spec openspec/changes/procedures-are-configuration-dossiq/specs/procedures-are-configuration/spec.md#scenario-the-bezwaar-case-type-comes-from-its-package
 	 */
-	test('a handler finds Bezwaar on the Case types page and opens it', async ({ page }) => {
+	test('a handler finds Bezwaar on the Case types page and opens it', async ({
+		page,
+	}) => {
 		await navToRoute(page, '/settings/case-types')
 		// The list groups case types under their package, and a group's header
 		// row ("Bezwaar en beroep") also contains the word; the case type's own
@@ -178,11 +201,17 @@ test.describe('The bezwaar case type comes from its package', () => {
 		if ((await link.count()) > 0) {
 			await link.first().click()
 		} else {
-			await row.first().getByText(BEZWAAR.title, { exact: true }).first().click()
+			await row
+				.first()
+				.getByText(BEZWAAR.title, { exact: true })
+				.first()
+				.click()
 		}
 		await expect(page).toHaveURL(/\/settings\/case-types\/[^/]+$/, {
 			timeout: PAGE_LOAD_MS,
 		})
-		await expect(page.getByText(BEZWAAR.title).first()).toBeVisible({ timeout: PAGE_LOAD_MS })
+		await expect(page.getByText(BEZWAAR.title).first()).toBeVisible({
+			timeout: PAGE_LOAD_MS,
+		})
 	})
 })

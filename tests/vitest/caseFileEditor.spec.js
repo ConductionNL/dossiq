@@ -12,7 +12,9 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 
 const mockPost = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { post: (...a) => mockPost(...a) } }))
@@ -29,7 +31,9 @@ beforeEach(() => {
 	mockPost.mockReset()
 	mockError.mockReset()
 	assign = vi.fn()
-	vi.stubGlobal('window', { location: { pathname: `/index.php/apps/dossiq/cases/${CASE}`, assign } })
+	vi.stubGlobal('window', {
+		location: { pathname: `/index.php/apps/dossiq/cases/${CASE}`, assign },
+	})
 })
 
 describe('openCaseFileInEditor', () => {
@@ -38,18 +42,28 @@ describe('openCaseFileInEditor', () => {
 
 		await openCaseFileInEditor({}, { fileid: 42, basename: 'report.docx' })
 
-		expect(mockPost).toHaveBeenCalledWith(`/apps/dossiq/api/cases/${CASE}/files/42/editor`)
+		expect(mockPost).toHaveBeenCalledWith(
+			`/apps/dossiq/api/cases/${CASE}/files/42/editor`,
+		)
 		expect(assign).toHaveBeenCalledWith('/index.php/f/42')
 		expect(mockError).not.toHaveBeenCalled()
 	})
 
 	it('shows the server refusal and stays on the case', async () => {
-		mockPost.mockRejectedValue({ response: { data: { error: 'You may not change this case, so its files cannot be edited.' } } })
+		mockPost.mockRejectedValue({
+			response: {
+				data: {
+					error: 'You may not change this case, so its files cannot be edited.',
+				},
+			},
+		})
 
 		await openCaseFileInEditor({ fileid: 42 })
 
 		expect(assign).not.toHaveBeenCalled()
-		expect(mockError).toHaveBeenCalledWith('You may not change this case, so its files cannot be edited.')
+		expect(mockError).toHaveBeenCalledWith(
+			'You may not change this case, so its files cannot be edited.',
+		)
 	})
 
 	it('asks nothing for a row without a file id', async () => {

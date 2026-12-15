@@ -22,7 +22,10 @@ function pendingStore() {
 	const waiting = []
 	return {
 		objectTypeRegistry: { case: {} },
-		subscribe: vi.fn(() => new Promise((resolve, reject) => waiting.push({ resolve, reject }))),
+		subscribe: vi.fn(
+			() =>
+				new Promise((resolve, reject) => waiting.push({ resolve, reject })),
+		),
 		unsubscribe: vi.fn(),
 		answer: (handle) => waiting.shift().resolve(handle),
 		refuse: (error) => waiting.shift().reject(error),

@@ -18,7 +18,12 @@
 <template>
 	<CnFieldCatalogueDialog
 		:title="t('dossiq', 'Choose an attribute from the catalogue')"
-		:description="t('dossiq', 'Attributes sit in folders. An attribute more case types use shows how many; whoever may not read the catalogue gets OpenRegister\'s refusal.')"
+		:description="
+			t(
+				'dossiq',
+				'Attributes sit in folders. An attribute more case types use shows how many; whoever may not read the catalogue gets OpenRegister\'s refusal.',
+			)
+		"
 		:fields="fields"
 		:folders="folders"
 		:excludeIds="excludeIds"
@@ -37,7 +42,11 @@ import { CnFieldCatalogueDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { n, translate as t } from '@nextcloud/l10n'
-import { addToCaseType, buildCatalogue, fetchAttributes } from '../services/fieldCatalogue.js'
+import {
+	addToCaseType,
+	buildCatalogue,
+	fetchAttributes,
+} from '../services/fieldCatalogue.js'
 import { resolveCaseId } from '../utils/resolveCaseId.js'
 
 export default {
@@ -82,9 +91,15 @@ export default {
 	 */
 	async mounted() {
 		try {
-			Object.assign(this, buildCatalogue(await fetchAttributes(), this.targetCaseTypeId))
+			Object.assign(
+				this,
+				buildCatalogue(await fetchAttributes(), this.targetCaseTypeId),
+			)
 		} catch (failure) {
-			this.error = this.refusalOf(failure, t('dossiq', 'The catalogue could not be read.'))
+			this.error = this.refusalOf(
+				failure,
+				t('dossiq', 'The catalogue could not be read.'),
+			)
 		}
 		this.loading = false
 	},
@@ -106,12 +121,23 @@ export default {
 			this.error = ''
 			try {
 				const added = await addToCaseType(picked, this.targetCaseTypeId)
-				showSuccess(n('dossiq', '{count} field added to the case type.', '{count} fields added to the case type.', added, { count: added }))
+				showSuccess(
+					n(
+						'dossiq',
+						'{count} field added to the case type.',
+						'{count} fields added to the case type.',
+						added,
+						{ count: added },
+					),
+				)
 				emit('cn:page:refresh', {})
 				this.$emit('added', added)
 				this.$emit('close')
 			} catch (failure) {
-				this.error = this.refusalOf(failure, t('dossiq', 'The field could not be added.'))
+				this.error = this.refusalOf(
+					failure,
+					t('dossiq', 'The field could not be added.'),
+				)
 			}
 		},
 

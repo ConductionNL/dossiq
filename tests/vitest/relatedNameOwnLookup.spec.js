@@ -12,12 +12,17 @@ const store = {
 	collections: { statusType: [{ id: 'other', title: 'Elders' }] },
 	objectTypeRegistry: { statusType: {} },
 	fetchCollection: vi.fn(() => Promise.resolve()),
-	fetchCollectionForOptions: vi.fn(() => Promise.resolve([{ id: 's-b012', name: 'In behandeling' }])),
+	fetchCollectionForOptions: vi.fn(() =>
+		Promise.resolve([{ id: 's-b012', name: 'In behandeling' }]),
+	),
 }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/modules/subCase.js', () => ({ useSubCaseStore: () => ({}) }))
+vi.mock('../../src/store/modules/subCase.js', () => ({
+	useSubCaseStore: () => ({}),
+}))
 
-const { default: formatters, resetRelatedLabels } = await import('../../src/services/formatters.js')
+const { default: formatters, resetRelatedLabels } =
+	await import('../../src/services/formatters.js')
 
 describe('statusTypeName', () => {
 	beforeEach(() => {
@@ -30,7 +35,9 @@ describe('statusTypeName', () => {
 		await new Promise((resolve) => setTimeout(resolve, 0))
 		expect(formatters.statusTypeName('s-b012')).toBe('In behandeling')
 		expect(store.fetchCollectionForOptions).toHaveBeenCalledTimes(1)
-		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('statusType', { _limit: 500 })
+		expect(store.fetchCollectionForOptions).toHaveBeenCalledWith('statusType', {
+			_limit: 500,
+		})
 	})
 
 	it('reads a row the shared collection holds', () => {

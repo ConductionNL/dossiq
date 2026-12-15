@@ -15,7 +15,12 @@ import WorkflowTransitionArrow from '../../src/views/settings/components/Workflo
 
 function arrow(props = {}) {
 	return mount(WorkflowTransitionArrow, {
-		props: { transition: { label: 'Approve' }, fromPos: { x: 0, y: 0 }, toPos: { x: 100, y: 40 }, ...props },
+		props: {
+			transition: { label: 'Approve' },
+			fromPos: { x: 0, y: 0 },
+			toPos: { x: 100, y: 40 },
+			...props,
+		},
 		attachTo: document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
 	})
 }
@@ -33,7 +38,9 @@ describe('WorkflowTransitionArrow', () => {
 
 	it('points the arrowhead along the line into the end point', () => {
 		const wrapper = arrow({ fromPos: { x: 0, y: 0 }, toPos: { x: 100, y: 0 } })
-		const [tip, left, right] = wrapper.vm.arrowheadPoints.split(' ').map((p) => p.split(',').map(Number))
+		const [tip, left, right] = wrapper.vm.arrowheadPoints
+			.split(' ')
+			.map((p) => p.split(',').map(Number))
 
 		expect(tip).toEqual([100, 0])
 		expect(left[0]).toBeCloseTo(100 - 10 * Math.cos(Math.PI / 6))
@@ -54,11 +61,15 @@ describe('WorkflowTransitionArrow', () => {
 	it('colours a selected arrow with the primary colour', () => {
 		const selected = arrow({ selected: true })
 		expect(selected.classes()).toContain('workflow-transition--selected')
-		expect(selected.find('polygon').attributes('fill')).toBe('var(--color-primary)')
+		expect(selected.find('polygon').attributes('fill')).toBe(
+			'var(--color-primary)',
+		)
 
 		const plain = arrow()
 		expect(plain.classes()).not.toContain('workflow-transition--selected')
-		expect(plain.find('polygon').attributes('fill')).toBe('var(--color-text-maxcontrast)')
+		expect(plain.find('polygon').attributes('fill')).toBe(
+			'var(--color-text-maxcontrast)',
+		)
 	})
 
 	it('emits click and dblclick', async () => {
@@ -66,7 +77,9 @@ describe('WorkflowTransitionArrow', () => {
 		await wrapper.trigger('click')
 		await wrapper.trigger('dblclick')
 
-		expect(Object.keys(wrapper.emitted())).toEqual(expect.arrayContaining(['click', 'dblclick']))
+		expect(Object.keys(wrapper.emitted())).toEqual(
+			expect.arrayContaining(['click', 'dblclick']),
+		)
 		expect(wrapper.emitted('click')).toHaveLength(1)
 		expect(wrapper.emitted('dblclick')).toHaveLength(1)
 	})

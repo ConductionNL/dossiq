@@ -28,7 +28,7 @@ describe('the attributes entry under Advanced', () => {
 		expect(en[folder.label]).toBe('Attributes')
 	})
 
-	it('leaves the blueprint\'s Kenmerken alone', () => {
+	it("leaves the blueprint's Kenmerken alone", () => {
 		expect(nl.Attributes).toBe('Kenmerken')
 	})
 })

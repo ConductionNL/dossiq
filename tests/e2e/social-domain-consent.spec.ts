@@ -72,7 +72,8 @@ const FEDERATED_SHARE = '/index.php/apps/dossiq/api/federation/shares'
 const ANONYMISED_EXPORT = '/index.php/apps/dossiq/api/cases/anonymised-export'
 
 /** The refusal of a share without a covering consent, in either locale. */
-const NO_VALID_CONSENT = /(There is no valid consent for this party|Er is geen geldige toestemming voor deze partij)/
+const NO_VALID_CONSENT =
+	/(There is no valid consent for this party|Er is geen geldige toestemming voor deze partij)/
 
 /** A documented test BSN (passes the eleven-test, belongs to nobody). */
 const TEST_BSN = '999993653'
@@ -110,11 +111,15 @@ let teamOnlyCase = ''
  *
  * @return Its id.
  */
-async function seedCaseType(label: string, fields: Record<string, unknown>): Promise<string> {
+async function seedCaseType(
+	label: string,
+	fields: Record<string, unknown>,
+): Promise<string> {
 	const created = await createObject(api, token, 'caseType', {
 		title: `${RUN_PREFIX} ${label}`,
 		identifier: `${RUN_PREFIX.toLowerCase()}-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-		description: 'Throwaway case type seeded by the social domain safeguards e2e.',
+		description:
+			'Throwaway case type seeded by the social domain safeguards e2e.',
 		isDraft: false,
 		...fields,
 	})
@@ -130,10 +135,18 @@ async function seedCaseType(label: string, fields: Record<string, unknown>): Pro
  *
  * @return The status and body.
  */
-async function share(caseId: string, party: string): Promise<{ status: number; body: any }> {
+async function share(
+	caseId: string,
+	party: string,
+): Promise<{ status: number; body: any }> {
 	const res = await api.post(FEDERATED_SHARE, {
 		headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		data: { caseId, remoteCloudId: party, sharedFields: ['title'], permissionLevel: 'bekijken' },
+		data: {
+			caseId,
+			remoteCloudId: party,
+			sharedFields: ['title'],
+			permissionLevel: 'bekijken',
+		},
 	})
 
 	return { status: res.status(), body: await res.json().catch(() => ({})) }
@@ -157,7 +170,9 @@ test.describe('Social domain consent and safeguards', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 
-		const jeugdwet = await seedCaseType('Jeugdwet', { requiresConsentForSharing: true })
+		const jeugdwet = await seedCaseType('Jeugdwet', {
+			requiresConsentForSharing: true,
+		})
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Jeugdwet consent`,
 			caseType: jeugdwet,
@@ -177,7 +192,10 @@ test.describe('Social domain consent and safeguards', () => {
 	test('sharing a case with a party no consent names is refused, saying why', async () => {
 		const refused = await share(consentCase, 'Veilig Thuis')
 
-		expect(refused.status, `the share must be refused as a decision, not an upstream failure: ${JSON.stringify(refused.body)}`).toBe(409)
+		expect(
+			refused.status,
+			`the share must be refused as a decision, not an upstream failure: ${JSON.stringify(refused.body)}`,
+		).toBe(409)
 		expect(String(refused.body?.error ?? '')).toMatch(NO_VALID_CONSENT)
 		expect(refused.body?.rule).toBe('consent-missing')
 	})
@@ -201,17 +219,26 @@ test.describe('Social domain consent and safeguards', () => {
 			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			data: { withdrawn: true },
 		})
-		expect(revoked.ok(), `revoking the consent: ${revoked.status()} ${await revoked.text()}`).toBeTruthy()
+		expect(
+			revoked.ok(),
+			`revoking the consent: ${revoked.status()} ${await revoked.text()}`,
+		).toBeTruthy()
 
 		const refused = await share(consentCase, 'Wijkteam Noord')
-		expect(refused.status, `a withdrawn consent covers no share: ${JSON.stringify(refused.body)}`).toBe(409)
+		expect(
+			refused.status,
+			`a withdrawn consent covers no share: ${JSON.stringify(refused.body)}`,
+		).toBe(409)
 		expect(String(refused.body?.error ?? '')).toMatch(NO_VALID_CONSENT)
 		expect(refused.body?.rule).toBe('consent-withdrawn')
 	})
 
 	// @e2e openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#scenario-intake-asks-for-the-classification
 	test('a case of a type that requires a classification is not created without one, and the refusal names the field', async () => {
-		const wmo = await seedCaseType('Wmo', { requiresSpecialCategory: true, specialDataCategories: ['health'] })
+		const wmo = await seedCaseType('Wmo', {
+			requiresSpecialCategory: true,
+			specialDataCategories: ['health'],
+		})
 
 		const refused = await api.post(`${OBJECTS}/case`, {
 			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
@@ -229,8 +256,13 @@ test.describe('Social domain consent and safeguards', () => {
 			const leaked: any = JSON.parse(body)
 			trackCreatedObject('case', objectId(leaked))
 		}
-		expect(refused.status(), `the intake refuses it before the save: ${body}`).toBe(422)
-		expect(body, 'the refusal names the field to fill in').toContain('gdprClassification')
+		expect(
+			refused.status(),
+			`the intake refuses it before the save: ${body}`,
+		).toBe(422)
+		expect(body, 'the refusal names the field to fill in').toContain(
+			'gdprClassification',
+		)
 
 		// The control: the same case with its classification is taken in.
 		const classified = await seedCase(api, token, {
@@ -242,13 +274,21 @@ test.describe('Social domain consent and safeguards', () => {
 	})
 
 	// @e2e openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#scenario-another-team-cannot-open-the-case
-	test('a case of a team-only type answers as not found outside the handling team, administrators included', async ({ playwright, baseURL }) => {
+	test('a case of a team-only type answers as not found outside the handling team, administrators included', async ({
+		playwright,
+		baseURL,
+	}) => {
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', OUTSIDER, PASSWORD)
 		const wijkteam = `${RUN_PREFIX}-wijkteam-noord`.toLowerCase()
-		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: wijkteam } })
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: wijkteam },
+		})
 
-		const teamOnly = await seedCaseType('Wmo team only', { handlingTeamOnly: true, handling: { teams: [wijkteam] } })
+		const teamOnly = await seedCaseType('Wmo team only', {
+			handlingTeamOnly: true,
+			handling: { teams: [wijkteam] },
+		})
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Wmo team only`,
 			caseType: teamOnly,
@@ -265,16 +305,28 @@ test.describe('Social domain consent and safeguards', () => {
 			},
 		})
 		try {
-			await expectRefused(await outsider.get(`${OBJECTS}/case/${caseId}`), NOT_FOUND, 'a handler of another team opening the case')
+			await expectRefused(
+				await outsider.get(`${OBJECTS}/case/${caseId}`),
+				NOT_FOUND,
+				'a handler of another team opening the case',
+			)
 			// The admin is not in the handling team either.
-			await expectRefused(await provisioning.get(`${OBJECTS}/case/${caseId}`), NOT_FOUND, 'an administrator outside the team opening the case')
+			await expectRefused(
+				await provisioning.get(`${OBJECTS}/case/${caseId}`),
+				NOT_FOUND,
+				'an administrator outside the team opening the case',
+			)
 		} finally {
 			// The case answers not found to everyone outside the team, the
 			// administrator who cleans up included, so the run's sweep never
 			// sees it, and the case type it points at then cannot be purged
 			// ("Cases use this case type"). occ purges it without a user.
 			await occPurge([caseId])
-			await provisioning.delete(`/ocs/v2.php/cloud/groups/${encodeURIComponent(wijkteam)}?format=json`).catch(() => undefined)
+			await provisioning
+				.delete(
+					`/ocs/v2.php/cloud/groups/${encodeURIComponent(wijkteam)}?format=json`,
+				)
+				.catch(() => undefined)
 			await Promise.all([outsider.dispose(), provisioning.dispose()])
 		}
 	})
@@ -282,7 +334,13 @@ test.describe('Social domain consent and safeguards', () => {
 	// @e2e openspec/specs/dossiq-sociaal-domein-avg-consent/spec.md#scenario-the-anonymised-export-holds-no-bsn
 	test('the anonymised export of a filtered list holds no BSN, no name and years only', async () => {
 		const participatiewet = await seedCaseType('Participatiewet', {
-			identifyingFields: ['subjectBsn', 'initiatorDisplayName', 'initiatorSourceId', 'requester', 'startDate'],
+			identifyingFields: [
+				'subjectBsn',
+				'initiatorDisplayName',
+				'initiatorSourceId',
+				'requester',
+				'startDate',
+			],
 		})
 		for (let index = 0; index < EXPORT_COUNT; index++) {
 			await seedCase(api, token, {
@@ -298,17 +356,24 @@ test.describe('Social domain consent and safeguards', () => {
 		}
 
 		// The filtered list the handler exports: this case type's cases.
-		const listed = await api.get(`${OBJECTS}/case?caseType=${participatiewet}&_limit=100`)
+		const listed = await api.get(
+			`${OBJECTS}/case?caseType=${participatiewet}&_limit=100`,
+		)
 		expect(listed.ok(), `listing the cases: ${listed.status()}`).toBeTruthy()
 		const listBody: any = await listed.json()
 		const caseIds = ((listBody?.results ?? listBody) as any[]).map(objectId)
-		expect(caseIds, 'the filtered list holds the seeded cases').toHaveLength(EXPORT_COUNT)
+		expect(caseIds, 'the filtered list holds the seeded cases').toHaveLength(
+			EXPORT_COUNT,
+		)
 
 		const exported = await api.post(ANONYMISED_EXPORT, {
 			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			data: { caseIds },
 		})
-		expect(exported.ok(), `the anonymised export: ${exported.status()} ${await exported.text()}`).toBeTruthy()
+		expect(
+			exported.ok(),
+			`the anonymised export: ${exported.status()} ${await exported.text()}`,
+		).toBeTruthy()
 		const cases: any[] = (await exported.json()).cases
 		expect(cases).toHaveLength(EXPORT_COUNT)
 
@@ -318,7 +383,9 @@ test.describe('Social domain consent and safeguards', () => {
 		for (const row of cases) {
 			expect(row).not.toHaveProperty('initiatorDisplayName')
 			expect(row).not.toHaveProperty('@self')
-			expect(row.startDate, 'a date is reduced to its year').toBe(TEST_DATE.slice(0, 4))
+			expect(row.startDate, 'a date is reduced to its year').toBe(
+				TEST_DATE.slice(0, 4),
+			)
 		}
 	})
 })

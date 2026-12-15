@@ -181,7 +181,20 @@ describe.each([
 
 	it('carries the card, the cases, the moments and the documents', () => {
 		const p = get()
-		expect(p.config.widgets.map((w) => w.id).filter((id) => !['org-key-facts', 'org-establishments', 'org-officers', 'org-beneficial-owners', 'org-related'].includes(id))).toEqual([
+		expect(
+			p.config.widgets
+				.map((w) => w.id)
+				.filter(
+					(id) =>
+						![
+							'org-key-facts',
+							'org-establishments',
+							'org-officers',
+							'org-beneficial-owners',
+							'org-related',
+						].includes(id),
+				),
+		).toEqual([
 			'contact-card',
 			// The Overview stack of the relation-page shape (DqContact): the
 			// open cases and the latest contact moments under the card.
@@ -248,7 +261,9 @@ describe.each([
 		}
 		const strip = widget(p, 'contact-panels')
 		expect(strip.type).toBe('tabs')
-		expect(strip.content.tabs[0].widgetIds.filter((id) => !id.startsWith('org-'))).toEqual([
+		expect(
+			strip.content.tabs[0].widgetIds.filter((id) => !id.startsWith('org-')),
+		).toEqual([
 			'contact-card',
 			'contact-open-cases',
 			'contact-open-tickets',
@@ -264,10 +279,14 @@ describe.each([
 			'contact-documents',
 			// The register tabs are not on the board: after Files, so a narrow
 			// strip moves them under More before a board tab.
-			...(id === 'OrganisationDetail' ? ['org-establishments', 'org-officers', 'org-beneficial-owners'] : []),
+			...(id === 'OrganisationDetail'
+				? ['org-establishments', 'org-officers', 'org-beneficial-owners']
+				: []),
 			'contact-history',
 		])
-		expect(p.config.sideColumn[p.config.sideColumn.length - 1].id).toBe('side-history')
+		expect(p.config.sideColumn[p.config.sideColumn.length - 1].id).toBe(
+			'side-history',
+		)
 	})
 
 	it('names the page the way the board does: breadcrumb, two quick acts, no follow', () => {
@@ -372,7 +391,10 @@ describe('the contact on a contact moment', () => {
 		const forms = []
 		;(function walk(node) {
 			if (node && typeof node === 'object') {
-				if (node.schema === 'contactmoment' && Array.isArray(node.includeFields)) {
+				if (
+					node.schema === 'contactmoment'
+					&& Array.isArray(node.includeFields)
+				) {
 					forms.push(node)
 				}
 				Object.values(node).forEach(walk)

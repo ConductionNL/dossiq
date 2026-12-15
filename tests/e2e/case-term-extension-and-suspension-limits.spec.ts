@@ -34,7 +34,13 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, caseActReason, clickHeaderAction, dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	caseActReason,
+	clickHeaderAction,
+	dismissSupportDialog,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /** A day in milliseconds. */
 const DAY = 24 * 60 * 60 * 1000
@@ -64,10 +70,18 @@ function iso(ms: number): string {
  * `EXTENSION_DAYS` later are both off the fixed-date holidays.
  */
 function quietWednesday(): string {
-	let t = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) + 40 * DAY
-	while (new Date(t).getUTCDay() !== 3
+	let t =
+		Date.UTC(
+			new Date().getUTCFullYear(),
+			new Date().getUTCMonth(),
+			new Date().getUTCDate(),
+		)
+		+ 40 * DAY
+	while (
+		new Date(t).getUTCDay() !== 3
 		|| FIXED_HOLIDAYS.includes(iso(t).slice(5))
-		|| FIXED_HOLIDAYS.includes(iso(t + EXTENSION_DAYS * DAY).slice(5))) {
+		|| FIXED_HOLIDAYS.includes(iso(t + EXTENSION_DAYS * DAY).slice(5))
+	) {
 		t += DAY
 	}
 	return iso(t)
@@ -109,14 +123,20 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		suspensionAllowed: false,
 	})
 
-	for (const [key, machine] of [['allowed', allowing], ['forbidden', forbidding]] as const) {
+	for (const [key, machine] of [
+		['allowed', allowing],
+		['forbidden', forbidding],
+	] as const) {
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Termijn ${key}`,
 			caseType: machine.caseTypeId,
 			description: 'Seeded for the term limits e2e.',
 		})
 		ids[key] = objectId(created)
-		await updateObject(api, token, 'case', ids[key], { status: machine.statusInProgress, plannedEndDate: startEnd })
+		await updateObject(api, token, 'case', ids[key], {
+			status: machine.statusInProgress,
+			plannedEndDate: startEnd,
+		})
 	}
 })
 
@@ -130,13 +150,19 @@ test.describe('REQ-CM-16, REQ-CM-17: extending and suspending the term from the 
 
 	// @e2e case-management::cm-16b-reject-extension-when-not-allowed
 	// @e2e case-management::cm-17c-reject-suspension-when-not-allowed
-	test('a case type that allows neither offers Extend and Suspend disabled, each with its reason', async ({ page }) => {
+	test('a case type that allows neither offers Extend and Suspend disabled, each with its reason', async ({
+		page,
+	}) => {
 		await openMenu(page, ids.forbidden)
 
 		await expect(caseActOption(page, 'extend')).toBeDisabled()
-		await expect(caseActReason(page, 'extend')).toContainText(/does not allow an extension|staat verlengen niet toe/i)
+		await expect(caseActReason(page, 'extend')).toContainText(
+			/does not allow an extension|staat verlengen niet toe/i,
+		)
 		await expect(caseActOption(page, 'suspend')).toBeDisabled()
-		await expect(caseActReason(page, 'suspend')).toContainText(/does not allow suspension|staat opschorten niet toe/i)
+		await expect(caseActReason(page, 'suspend')).toContainText(
+			/does not allow suspension|staat opschorten niet toe/i,
+		)
 
 		// And nothing moved: the refusal is drawn before the click, not after.
 		const stored = await showObject(api, 'case', ids.forbidden)
@@ -146,28 +172,45 @@ test.describe('REQ-CM-16, REQ-CM-17: extending and suspending the term from the 
 
 	// @e2e case-management::cm-16a-extend-deadline-when-allowed
 	// @e2e case-management::cm-16c-extension-limit-single-extension
-	test('extending moves the end date by the declared period once, and the second extension is refused', async ({ page }) => {
+	test('extending moves the end date by the declared period once, and the second extension is refused', async ({
+		page,
+	}) => {
 		await openMenu(page, ids.allowed)
 		await expect(caseActOption(page, 'extend')).toBeEnabled()
 		await caseActReason(page, 'extend').click()
 
 		const dialog = page.getByTestId('case-acts-dialog')
 		await expect(page.getByTestId('case-acts-confirm')).toBeDisabled()
-		await dialog.getByTestId('case-act-reason-input').fill(`${RUN_PREFIX} wachten op advies`)
+		await dialog
+			.getByTestId('case-act-reason-input')
+			.fill(`${RUN_PREFIX} wachten op advies`)
 		await page.getByTestId('case-acts-confirm').click()
 		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
 
-		const expected = iso(Date.parse(`${startEnd}T00:00:00Z`) + EXTENSION_DAYS * DAY)
-		await expect.poll(async () => String((await showObject(api, 'case', ids.allowed)).plannedEndDate ?? '').slice(0, 10), {
-			timeout: 25_000,
-			message: `the end date moves from ${startEnd} by ${EXTENSION_DAYS} days`,
-		}).toBe(expected)
+		const expected = iso(
+			Date.parse(`${startEnd}T00:00:00Z`) + EXTENSION_DAYS * DAY,
+		)
+		await expect
+			.poll(
+				async () =>
+					String(
+						(await showObject(api, 'case', ids.allowed)).plannedEndDate
+							?? '',
+					).slice(0, 10),
+				{
+					timeout: 25_000,
+					message: `the end date moves from ${startEnd} by ${EXTENSION_DAYS} days`,
+				},
+			)
+			.toBe(expected)
 		const after = await showObject(api, 'case', ids.allowed)
 		expect(Number(after.extensionCount ?? 0)).toBe(1)
 
 		// The second extension: offered, but disabled with the reason.
 		await openMenu(page, ids.allowed)
 		await expect(caseActOption(page, 'extend')).toBeDisabled()
-		await expect(caseActReason(page, 'extend')).toContainText(/already extended as often as its case type allows|al zo vaak verlengd/i)
+		await expect(caseActReason(page, 'extend')).toContainText(
+			/already extended as often as its case type allows|al zo vaak verlengd/i,
+		)
 	})
 })

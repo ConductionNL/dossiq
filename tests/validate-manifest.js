@@ -158,7 +158,9 @@ function newerPageType(err, manifest) {
 	}
 	const type = manifest?.pages?.[Number(match[1])]?.type
 	const listed = newerSchema()?.$defs?.page?.properties?.type?.enum
-	return typeof type === 'string' && Array.isArray(listed) && listed.includes(type) ? type : ''
+	return typeof type === 'string' && Array.isArray(listed) && listed.includes(type)
+		? type
+		: ''
 }
 
 const ACTION_LISTS = ['headerActions', 'actions', 'bulkActions', 'newActions']
@@ -171,7 +173,11 @@ const ACTION_LISTS = ['headerActions', 'actions', 'bulkActions', 'newActions']
  * @return {boolean} True when it is a page-config path of that length.
  */
 function isPageConfigPath(segments, length) {
-	return segments.length === length && segments[0] === 'pages' && segments[2] === 'config'
+	return (
+		segments.length === length
+		&& segments[0] === 'pages'
+		&& segments[2] === 'config'
+	)
 }
 
 /**
@@ -190,28 +196,38 @@ const NEWER_SCHEMA_SHAPES = [
 		def: (schema) => schema.$defs.action,
 	},
 	{
-		matches: (seg) => isPageConfigPath(seg, 6) && ACTION_LISTS.includes(seg[3]) && seg[5] === 'visibleWhen',
+		matches: (seg) =>
+			isPageConfigPath(seg, 6)
+			&& ACTION_LISTS.includes(seg[3])
+			&& seg[5] === 'visibleWhen',
 		def: (schema) => schema.$defs.visibleWhen,
 	},
 	// A detail header pill's `resolve` (pill-color-field, schema 2.134.0).
 	{
-		matches: (seg) => isPageConfigPath(seg, 5) && ['typePill', 'statusPill'].includes(seg[3]) && seg[4] === 'resolve',
+		matches: (seg) =>
+			isPageConfigPath(seg, 5)
+			&& ['typePill', 'statusPill'].includes(seg[3])
+			&& seg[4] === 'resolve',
 		def: (schema) => schema.$defs.headerPill?.properties?.resolve,
 	},
 	// A board card (its pill's `resolve`, pill-color-field, schema 2.135.0).
 	{
-		matches: (seg) => isPageConfigPath(seg, 5) && seg[3] === 'board' && seg[4] === 'card',
+		matches: (seg) =>
+			isPageConfigPath(seg, 5) && seg[3] === 'board' && seg[4] === 'card',
 		def: (schema) => schema.$defs.boardView?.properties?.card,
 	},
 	// A page's default saved view (its `icon`, pill-color-field, schema 2.134.0).
 	{
 		matches: (seg) => isPageConfigPath(seg, 5) && seg[3] === 'defaultSavedViews',
-		def: (schema) => schema.$defs.page?.properties?.config?.properties?.defaultSavedViews?.items,
+		def: (schema) =>
+			schema.$defs.page?.properties?.config?.properties?.defaultSavedViews
+				?.items,
 	},
 	// A walkthrough tour is declared inline, not under $defs (the-getting-
 	// started-tour-starts-on-the-dashboard, `startOn` in schema 2.94.0).
 	{
-		matches: (seg) => seg.length === 3 && seg[0] === 'walkthrough' && seg[1] === 'tours',
+		matches: (seg) =>
+			seg.length === 3 && seg[0] === 'walkthrough' && seg[1] === 'tours',
 		def: (schema) => schema.properties?.walkthrough?.properties?.tours?.items,
 	},
 ]
@@ -237,7 +253,9 @@ function newerSchemaAccepts(instancePath, property) {
 	const segments = String(instancePath || '')
 		.split('/')
 		.filter(Boolean)
-	const shape = NEWER_SCHEMA_SHAPES.find((candidate) => candidate.matches(segments))
+	const shape = NEWER_SCHEMA_SHAPES.find((candidate) =>
+		candidate.matches(segments),
+	)
 	const def = shape ? shape.def(schema) : null
 	if (!def || !def.properties) {
 		return false
@@ -467,14 +485,28 @@ function classifyErrors(errors, manifest) {
  */
 function reclassifyByNewerSchema(context, lagged, real) {
 	const newer = newerSchema()
-	if (!newer || real.length === 0 || compareSchemaVersions(schemaVersion(newer), schemaVersion(context.schema)) <= 0) {
+	if (
+		!newer
+		|| real.length === 0
+		|| compareSchemaVersions(schemaVersion(newer), schemaVersion(context.schema))
+			<= 0
+	) {
 		return
 	}
 	// formats are not what tells a lag from a defect
-	const validateNewer = newAjv(context.Ajv, context.addFormats, () => {}).compile(newer)
+	const validateNewer = newAjv(context.Ajv, context.addFormats, () => {}).compile(
+		newer,
+	)
 	validateNewer(context.manifest)
 	const newerPaths = (validateNewer.errors || []).map((e) => e.instancePath || '')
-	const near = (at) => newerPaths.some((p) => p === at || p.startsWith(at + '/') || at.startsWith(p + '/') || p === '')
+	const near = (at) =>
+		newerPaths.some(
+			(p) =>
+				p === at
+				|| p.startsWith(at + '/')
+				|| at.startsWith(p + '/')
+				|| p === '',
+		)
 	for (let i = real.length - 1; i >= 0; i--) {
 		const at = real[i].instancePath || ''
 		if (at !== '' && !near(at)) {
@@ -499,7 +531,10 @@ function dropLaggedWrappers(lagged, real) {
 	for (let i = real.length - 1; i >= 0; i--) {
 		const err = real[i]
 		const at = err.instancePath || ''
-		if (err.keyword === 'if' && laggedPaths.some((lagPath) => lagPath.startsWith(at + '/'))) {
+		if (
+			err.keyword === 'if'
+			&& laggedPaths.some((lagPath) => lagPath.startsWith(at + '/'))
+		) {
 			real.splice(i, 1)
 		}
 	}

@@ -178,6 +178,9 @@ consults for the day a date lands on, after this change.
 | `lib/Service/DoorlooptijdService.php` | 160 | neither | | the "closed within" filter of the lead-time report turns `30d` or `6m` into the first day of the window it reads. It selects closed cases to count; no term is computed and nobody is held to the date |
 | `lib/Service/Inspection/SupervisionNextVisits.php` | 110 | neither | | the supervision plan spreads its objects over the coming months to say how many visits fall in each month. A planning forecast by calendar month, not a term anyone is owed |
 | `lib/Service/Queue/Source/QualificationRenewalSource.php` | 132 | neither | | the personal queue's horizon: a supplier qualification ending within 90 days shows as a renewal item. The 90 days is a reminder window the board draws, not a statutory term, and the qualification's own end date is read, never computed |
+| `lib/Listener/Registrar/CaseMarkerListenerRegistrar.php` | 74 | neither | | subscribes the marker derivation through `PrioritisedSubscription::add()`, a listener subscription. One of the `->add(` matches the pattern cannot anchor to a date type |
+| `lib/Listener/Registrar/CasePriorityListenerRegistrar.php` | 71 | neither | | subscribes the priority derivation through `PrioritisedSubscription::add()`, a listener subscription. One of the `->add(` matches the pattern cannot anchor to a date type |
+| `lib/Listener/Registrar/DerivedStatusListenerRegistrar.php` | 111 | neither | | subscribes the derived status through `PrioritisedSubscription::add()`, a listener subscription. One of the `->add(` matches the pattern cannot anchor to a date type |
 
 ## Rows added after the reading
 

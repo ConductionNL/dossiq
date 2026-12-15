@@ -20,11 +20,16 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const files = [
 	path.join(ROOT, 'src', 'manifest.json'),
-	...fs.readdirSync(path.join(ROOT, 'src', 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => path.join(ROOT, 'src', 'manifest.d', f)),
+	...fs
+		.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+		.filter((f) => f.endsWith('.json'))
+		.map((f) => path.join(ROOT, 'src', 'manifest.d', f)),
 ]
 const indexPages = files.flatMap((file) => {
 	const doc = read(file)
-	return (Array.isArray(doc.pages) ? doc.pages : []).filter((page) => page.type === 'index')
+	return (Array.isArray(doc.pages) ? doc.pages : []).filter(
+		(page) => page.type === 'index',
+	)
 })
 
 /**
@@ -61,22 +66,34 @@ function offersSavedViews(config) {
 	if (typeof config.allowSavedViews === 'boolean') {
 		return config.allowSavedViews
 	}
-	return Boolean(config.sidebar && config.sidebar.enabled === true && config.sidebar.show !== false) && scopeOf(config) !== ''
+	return (
+		Boolean(
+			config.sidebar
+			&& config.sidebar.enabled === true
+			&& config.sidebar.show !== false,
+		) && scopeOf(config) !== ''
+	)
 }
 
 describe('saved views on every dossiq index page', () => {
 	it('finds the index pages', () => {
 		expect(indexPages.length).toBeGreaterThan(20)
-		expect(indexPages.map((page) => page.id)).toEqual(expect.arrayContaining(['Cases', 'Tasks', 'Contacts', 'Organisations']))
+		expect(indexPages.map((page) => page.id)).toEqual(
+			expect.arrayContaining(['Cases', 'Tasks', 'Contacts', 'Organisations']),
+		)
 	})
 
-	it.each(indexPages.filter((page) => !NO_SAVED_VIEWS.includes(page.id)).map((page) => [page.id, page]))('%s offers saved views', (id, page) => {
+	it.each(
+		indexPages
+			.filter((page) => !NO_SAVED_VIEWS.includes(page.id))
+			.map((page) => [page.id, page]),
+	)('%s offers saved views', (id, page) => {
 		const config = page.config || {}
 		expect(offersSavedViews(config)).toBe(true)
 		expect(scopeOf(config)).not.toBe('')
 	})
 
-	it('keeps the task inbox\'s views to the task inbox', () => {
+	it("keeps the task inbox's views to the task inbox", () => {
 		const tasks = indexPages.find((page) => page.id === 'Tasks').config
 		expect(tasks.allowSavedViews).toBe(true)
 		expect(tasks.savedViewsScope).toBe('source:tasks')

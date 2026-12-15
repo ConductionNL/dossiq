@@ -15,7 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8')).translations
+const en = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/en.json'), 'utf8'),
+).translations
 
 const EXPECTED = {
 	'Open Cases': 'Open cases',
@@ -43,8 +45,17 @@ describe('English catalogue sentence case', () => {
 	it('leaves no short Title Case label of three or more words', () => {
 		const titleCase = /^[A-Z][a-z]+( [A-Z][a-z]+){2,}$/
 		// Dutch names and schema titles, out of scope of the English sentence-case sweep.
-		const names = new Set(['Mijn Overheid Berichtenbox', 'Medewerker Rol Toewijzing', 'Portaal Notificatie Voorkeur'])
-		const left = Object.values(en).filter((value) => typeof value === 'string' && titleCase.test(value) && !names.has(value))
+		const names = new Set([
+			'Mijn Overheid Berichtenbox',
+			'Medewerker Rol Toewijzing',
+			'Portaal Notificatie Voorkeur',
+		])
+		const left = Object.values(en).filter(
+			(value) =>
+				typeof value === 'string'
+				&& titleCase.test(value)
+				&& !names.has(value),
+		)
 		expect(left).toEqual([])
 	})
 })

@@ -104,7 +104,9 @@
 						:ariaLabel="t('dossiq', 'Body')"
 						placeholder=""
 						:variables="variableList"
-						:unknownVariableText="t('dossiq', 'Unresolved variables: {names}')" />
+						:unknownVariableText="
+							t('dossiq', 'Unresolved variables: {names}')
+						" />
 				</div>
 
 				<div class="email-template-admin__actions">
@@ -164,7 +166,14 @@ import { MESSAGE_CHANNELS, MESSAGE_MOMENTS } from '../../../utils/messageDeliver
  *
  * @type {object}
  */
-const DRAFT_FIELDS = { id: null, name: '', subject: '', body: '', moment: null, channel: null }
+const DRAFT_FIELDS = {
+	id: null,
+	name: '',
+	subject: '',
+	body: '',
+	moment: null,
+	channel: null,
+}
 
 /**
  * The path of a case type's email templates.
@@ -223,7 +232,9 @@ function draftFrom(tpl) {
 function saveTarget(draft, caseTypeId) {
 	if (draft.id) {
 		return {
-			url: generateUrl(`/apps/dossiq/api/email-templates/${encodeURIComponent(draft.id)}`),
+			url: generateUrl(
+				`/apps/dossiq/api/email-templates/${encodeURIComponent(draft.id)}`,
+			),
 			method: 'PUT',
 		}
 	}
@@ -299,7 +310,14 @@ export default {
 			activeField: 'body',
 			templates: [],
 			variables: {},
-			draft: { id: null, name: '', subject: '', body: '', moment: null, channel: null },
+			draft: {
+				id: null,
+				name: '',
+				subject: '',
+				body: '',
+				moment: null,
+				channel: null,
+			},
 		}
 	},
 
@@ -319,7 +337,10 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 		 */
 		momentOptions() {
-			return MESSAGE_MOMENTS.map((option) => ({ value: option.value, label: t('dossiq', option.label) }))
+			return MESSAGE_MOMENTS.map((option) => ({
+				value: option.value,
+				label: t('dossiq', option.label),
+			}))
 		},
 
 		/**
@@ -329,7 +350,10 @@ export default {
 		 * @spec openspec/specs/case-types/spec.md#requirement-a-message-template-says-when-and-how-it-goes-out
 		 */
 		channelOptions() {
-			return MESSAGE_CHANNELS.map((option) => ({ value: option.value, label: t('dossiq', option.label) }))
+			return MESSAGE_CHANNELS.map((option) => ({
+				value: option.value,
+				label: t('dossiq', option.label),
+			}))
 		},
 
 		/** @spec openspec/specs/case-email-integration/spec.md */
@@ -354,7 +378,9 @@ export default {
 		 * @spec openspec/specs/case-email-integration/spec.md
 		 */
 		variableList() {
-			return Object.entries(this.variables).flatMap(([group, names]) => names.map((name) => ({ name, description: this.groupLabel(group) })))
+			return Object.entries(this.variables).flatMap(([group, names]) =>
+				names.map((name) => ({ name, description: this.groupLabel(group) })),
+			)
 		},
 
 		/** @spec openspec/specs/case-email-integration/spec.md */
@@ -438,7 +464,14 @@ export default {
 
 		/** @spec openspec/specs/case-email-integration/spec.md */
 		startCreate() {
-			this.draft = { id: null, name: '', subject: '', body: '', moment: null, channel: null }
+			this.draft = {
+				id: null,
+				name: '',
+				subject: '',
+				body: '',
+				moment: null,
+				channel: null,
+			}
 			this.editing = true
 			this.activeField = 'body'
 		},

@@ -29,26 +29,46 @@ const TASKS = /^(Tasks|Taken)$/
 async function menuInOrder(page: Page): Promise<string[]> {
 	const list = page.locator('[id^="app-navigation"] .app-navigation__list').first()
 	await expect(list).toBeVisible({ timeout: 60_000 })
-	await expect(list.locator('.app-navigation-entry__name').first()).toBeVisible({ timeout: 30_000 })
-	return list.evaluate((root) => Array.from(
-		root.querySelectorAll('[data-testid^="cn-nav-caption-"], .app-navigation-entry__name'),
-	).map((node) => {
-		const caption = node.getAttribute('data-testid')
-		return caption ? `#${caption.replace('cn-nav-caption-', '')}` : (node.textContent ?? '').trim()
-	}))
+	await expect(list.locator('.app-navigation-entry__name').first()).toBeVisible({
+		timeout: 30_000,
+	})
+	return list.evaluate((root) =>
+		Array.from(
+			root.querySelectorAll(
+				'[data-testid^="cn-nav-caption-"], .app-navigation-entry__name',
+			),
+		).map((node) => {
+			const caption = node.getAttribute('data-testid')
+			return caption
+				? `#${caption.replace('cn-nav-caption-', '')}`
+				: (node.textContent ?? '').trim()
+		}),
+	)
 }
 
 /** Each top-level entry of the main menu with the names of its children. */
-async function menuTree(page: Page): Promise<Array<{ name: string, children: string[] }>> {
+async function menuTree(
+	page: Page,
+): Promise<Array<{ name: string; children: string[] }>> {
 	const list = page.locator('[id^="app-navigation"] .app-navigation__list').first()
-	await expect(list.locator('.app-navigation-entry__name').first()).toBeVisible({ timeout: 60_000 })
-	return list.evaluate((root) => Array.from(root.children)
-		.map((item) => ({
-			name: (item.querySelector('.app-navigation-entry__name')?.textContent ?? '').trim(),
-			children: Array.from(item.querySelectorAll('.app-navigation-entry__children .app-navigation-entry__name'))
-				.map((node) => (node.textContent ?? '').trim()),
-		}))
-		.filter((entry) => entry.name !== ''))
+	await expect(list.locator('.app-navigation-entry__name').first()).toBeVisible({
+		timeout: 60_000,
+	})
+	return list.evaluate((root) =>
+		Array.from(root.children)
+			.map((item) => ({
+				name: (
+					item.querySelector('.app-navigation-entry__name')?.textContent
+					?? ''
+				).trim(),
+				children: Array.from(
+					item.querySelectorAll(
+						'.app-navigation-entry__children .app-navigation-entry__name',
+					),
+				).map((node) => (node.textContent ?? '').trim()),
+			}))
+			.filter((entry) => entry.name !== ''),
+	)
 }
 
 test.describe.serial('Tasks in the menu', () => {
@@ -69,59 +89,98 @@ test.describe.serial('Tasks in the menu', () => {
 	})
 
 	// @e2e task-management::tasks-stands-under-my-work-in-the-full-menu
-	test('in the full structure Tasks is a child of My work, not a top-level entry', async ({ page }) => {
+	test('in the full structure Tasks is a child of My work, not a top-level entry', async ({
+		page,
+	}) => {
 		// On the Tasks page its group is open, so the entry the page lit up is read where it stands.
 		await page.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		const tree = await menuTree(page)
 		const myWork = tree.find((entry) => /^(My work|Mijn werk)$/.test(entry.name))
-		expect(myWork, `a My work group among ${tree.map((entry) => entry.name).join(' | ')}`).toBeTruthy()
-		expect(myWork!.children.some((name) => TASKS.test(name)), `Tasks among ${myWork!.children.join(', ')}`).toBe(true)
-		expect(tree.filter((entry) => TASKS.test(entry.name)), 'no top-level Tasks entry').toHaveLength(0)
+		expect(
+			myWork,
+			`a My work group among ${tree.map((entry) => entry.name).join(' | ')}`,
+		).toBeTruthy()
+		expect(
+			myWork!.children.some((name) => TASKS.test(name)),
+			`Tasks among ${myWork!.children.join(', ')}`,
+		).toBe(true)
+		expect(
+			tree.filter((entry) => TASKS.test(entry.name)),
+			'no top-level Tasks entry',
+		).toHaveLength(0)
 	})
 
 	// @e2e task-management::task-list-is-reachable-from-mijn-werk
-	test('My work offers View all on its tasks, above the fold, and it opens /tasks', async ({ page }) => {
+	test('My work offers View all on its tasks, above the fold, and it opens /tasks', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const viewAll = page.locator('a[href$="/apps/dossiq/tasks"]').filter({ hasText: /^(View all|Alles bekijken|Bekijk alles)$/ }).first()
+		const viewAll = page
+			.locator('a[href$="/apps/dossiq/tasks"]')
+			.filter({ hasText: /^(View all|Alles bekijken|Bekijk alles)$/ })
+			.first()
 		await expect(viewAll).toBeVisible({ timeout: 30_000 })
 		const box = await viewAll.boundingBox()
 		const viewport = page.viewportSize()
-		expect(box && viewport && box.y + box.height <= viewport.height, 'the link is above the fold').toBeTruthy()
+		expect(
+			box && viewport && box.y + box.height <= viewport.height,
+			'the link is above the fold',
+		).toBeTruthy()
 
 		await viewAll.click()
 		await expect(page).toHaveURL(/\/apps\/dossiq\/tasks(\?|$)/)
-		await expect(page.locator('[id^="app-navigation"] a[aria-current="page"]').first(), 'the menu lights up Tasks').toHaveText(TASKS, { timeout: 30_000 })
+		await expect(
+			page.locator('[id^="app-navigation"] a[aria-current="page"]').first(),
+			'the menu lights up Tasks',
+		).toHaveText(TASKS, { timeout: 30_000 })
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('columnheader', { name: /^(Task|Taak)$/ })).toBeVisible()
+		await expect(
+			page.getByRole('columnheader', { name: /^(Task|Taak)$/ }),
+		).toBeVisible()
 	})
 
 	// @e2e task-management::existing-tasks-deep-links-continue-to-resolve
-	test('an old /tasks link opens the Tasks list itself, with no redirect', async ({ page }) => {
+	test('an old /tasks link opens the Tasks list itself, with no redirect', async ({
+		page,
+	}) => {
 		const response = await page.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
 		expect(response?.status()).toBe(200)
 		await dismissSupportDialog(page)
 
-		await expect(page.locator('[id^="app-navigation"] a[aria-current="page"]').first(), 'the menu lights up Tasks').toHaveText(TASKS, { timeout: 30_000 })
+		await expect(
+			page.locator('[id^="app-navigation"] a[aria-current="page"]').first(),
+			'the menu lights up Tasks',
+		).toHaveText(TASKS, { timeout: 30_000 })
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('columnheader', { name: /^(Task|Taak)$/ })).toBeVisible()
+		await expect(
+			page.getByRole('columnheader', { name: /^(Task|Taak)$/ }),
+		).toBeVisible()
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 		expect(new URL(page.url()).pathname).toBe('/index.php/apps/dossiq/tasks')
-		await expect(page.getByText(/^(Page not found|Pagina niet gevonden)$/)).toHaveCount(0)
+		await expect(
+			page.getByText(/^(Page not found|Pagina niet gevonden)$/),
+		).toHaveCount(0)
 	})
 
 	// @e2e task-management::tasks-stands-under-cases-in-the-simple-menu
-	test('in the simple structure Tasks stands under Cases, after the board and before Objects', async ({ page, playwright, baseURL }) => {
+	test('in the simple structure Tasks stands under Cases, after the board and before Objects', async ({
+		page,
+		playwright,
+		baseURL,
+	}) => {
 		const api = await playwright.request.newContext({ baseURL })
 		await saveMenuStructure(api, await getRequestToken(api), 'simple')
 		await api.dispose()
 
 		await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByTestId('cn-nav-caption-CasesCaption')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-nav-caption-CasesCaption')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		const order = await menuInOrder(page)
 		const at = (pattern: RegExp) => order.findIndex((name) => pattern.test(name))
@@ -132,14 +191,27 @@ test.describe.serial('Tasks in the menu', () => {
 		const objects = at(/^(Objects|Objecten)$/)
 		const seen = order.join(' | ')
 
-		for (const [label, index] of Object.entries({ caption, allCases, board, tasks, objects })) {
+		for (const [label, index] of Object.entries({
+			caption,
+			allCases,
+			board,
+			tasks,
+			objects,
+		})) {
 			expect(index, `${label} is in the menu: ${seen}`).toBeGreaterThan(-1)
 		}
-		expect(caption, `the Cases caption comes before Tasks: ${seen}`).toBeLessThan(tasks)
+		expect(
+			caption,
+			`the Cases caption comes before Tasks: ${seen}`,
+		).toBeLessThan(tasks)
 		expect(allCases, `All cases comes before Tasks: ${seen}`).toBeLessThan(tasks)
-		expect(board, `the work board comes before Tasks: ${seen}`).toBeLessThan(tasks)
+		expect(board, `the work board comes before Tasks: ${seen}`).toBeLessThan(
+			tasks,
+		)
 		expect(tasks, `Tasks comes before Objects: ${seen}`).toBeLessThan(objects)
 		const firstCaption = order.findIndex((name) => name.startsWith('#'))
-		expect(tasks, 'Tasks is not in the captionless first group').toBeGreaterThan(firstCaption)
+		expect(tasks, 'Tasks is not in the captionless first group').toBeGreaterThan(
+			firstCaption,
+		)
 	})
 })

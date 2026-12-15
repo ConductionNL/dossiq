@@ -37,7 +37,6 @@ let token = ''
 let menuBefore = ''
 const ids = { regulier: '', uitgebreid: '' }
 
-
 /**
  * Save the app's menu structure.
  *
@@ -69,14 +68,21 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	test.setTimeout(300_000)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
 
-	for (const [key, term] of [['regulier', 'P8W'], ['uitgebreid', 'P26W']] as const) {
+	for (const [key, term] of [
+		['regulier', 'P8W'],
+		['uitgebreid', 'P26W'],
+	] as const) {
 		const machine = await seedStateMachine(api, token)
-		await updateObject(api, token, 'caseType', machine.caseTypeId, { processingDeadline: term })
+		await updateObject(api, token, 'caseType', machine.caseTypeId, {
+			processingDeadline: term,
+		})
 		const created = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Omgevingsvergunning ${key}`,
 			caseType: machine.caseTypeId,
@@ -85,7 +91,6 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 		})
 		ids[key] = objectId(created)
 	}
-
 })
 
 test.afterAll(async () => {
@@ -98,21 +103,28 @@ test.describe('REQ-VTH-07: the procedure sets the case deadline', () => {
 	test.setTimeout(180_000)
 
 	// @e2e vth-module::reguliere-procedure-deadline
-	test('a reguliere procedure started on 1 March 2026 is due 26 April 2026, on the deadline card', async ({ page }) => {
+	test('a reguliere procedure started on 1 March 2026 is due 26 April 2026, on the deadline card', async ({
+		page,
+	}) => {
 		const stored = await showObject(api, 'case', ids.regulier)
 		expect(String(stored.deadline ?? '')).toMatch(/^2026-04-26/)
 
 		const card = await deadlineCard(page, ids.regulier)
-		await expect(card).toContainText(/26 (April|april|apr\.?) 2026|April 26, 2026|Apr 26, 2026/)
+		await expect(card).toContainText(
+			/26 (April|april|apr\.?) 2026|April 26, 2026|Apr 26, 2026/,
+		)
 	})
 
 	// @e2e vth-module::uitgebreide-procedure-deadline
-	test('an uitgebreide procedure started on 1 March 2026 is due 26 weeks later, 30 August 2026', async ({ page }) => {
+	test('an uitgebreide procedure started on 1 March 2026 is due 26 weeks later, 30 August 2026', async ({
+		page,
+	}) => {
 		const stored = await showObject(api, 'case', ids.uitgebreid)
 		expect(String(stored.deadline ?? '')).toMatch(/^2026-08-30/)
 
 		const card = await deadlineCard(page, ids.uitgebreid)
-		await expect(card).toContainText(/30 (August|augustus|aug\.?) 2026|August 30, 2026|Aug 30, 2026/)
+		await expect(card).toContainText(
+			/30 (August|augustus|aug\.?) 2026|August 30, 2026|Aug 30, 2026/,
+		)
 	})
-
 })

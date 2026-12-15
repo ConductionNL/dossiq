@@ -60,7 +60,12 @@ interface Seeded {
  * @param steps    Its status names, in order.
  * @return Its id and title.
  */
-async function seedType(label: string, isDraft: boolean, deadline: string, steps: string[]): Promise<Seeded> {
+async function seedType(
+	label: string,
+	isDraft: boolean,
+	deadline: string,
+	steps: string[],
+): Promise<Seeded> {
 	seq += 1
 	const title = `${RUN_PREFIX} ${label}`
 	const row = await createObject(api, token, 'caseType', {
@@ -83,7 +88,10 @@ async function seedType(label: string, isDraft: boolean, deadline: string, steps
 		})
 		statuses.push(trackCreatedObject('statusType', objectId(made)))
 	}
-	await updateObject(api, token, 'caseType', id, { initialStatus: statuses[0], ...(isDraft ? { isDraft: true } : {}) })
+	await updateObject(api, token, 'caseType', id, {
+		initialStatus: statuses[0],
+		...(isDraft ? { isDraft: true } : {}),
+	})
 
 	return { id, title }
 }
@@ -109,7 +117,10 @@ test.describe('One row of the Case types list', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 
@@ -127,21 +138,43 @@ test.describe('One row of the Case types list', () => {
 		test.setTimeout(240_000)
 		// A default case type is not deleted: hand the mark back first.
 		for (const id of seededDefaults) {
-			await updateObject(api, token, 'caseType', id, { isDefault: false }).catch(() => undefined)
+			await updateObject(api, token, 'caseType', id, {
+				isDefault: false,
+			}).catch(() => undefined)
 		}
 		for (const id of previousDefaults) {
-			await updateObject(api, token, 'caseType', id, { isDefault: true }).catch(() => undefined)
+			await updateObject(api, token, 'caseType', id, {
+				isDefault: true,
+			}).catch(() => undefined)
 		}
 		await cleanupRunObjects(api, token)
 		await api.dispose()
 	})
 
 	// @e2e case-types::ct-01e-case-type-list-display
-	test('each row reads title, status, deadline, steps and validity; the default has a star and the draft a Draft pill', async ({ page }) => {
-		const permit = await seedType('Omgevingsvergunning', false, 'P56D', ['Ontvangen', 'In behandeling', 'Besluitvorming', 'Afgehandeld'])
-		const grant = await seedType('Subsidieaanvraag', false, 'P8W', ['Ontvangen', 'Beoordeling', 'Afgehandeld'])
-		const complaint = await seedType('Klacht behandeling', false, 'P6W', ['Ontvangen', 'Afgehandeld'])
-		const objection = await seedType('Bezwaarschrift', true, 'P12W', ['Ontvangen', 'Hoorzitting', 'Afgehandeld'])
+	test('each row reads title, status, deadline, steps and validity; the default has a star and the draft a Draft pill', async ({
+		page,
+	}) => {
+		const permit = await seedType('Omgevingsvergunning', false, 'P56D', [
+			'Ontvangen',
+			'In behandeling',
+			'Besluitvorming',
+			'Afgehandeld',
+		])
+		const grant = await seedType('Subsidieaanvraag', false, 'P8W', [
+			'Ontvangen',
+			'Beoordeling',
+			'Afgehandeld',
+		])
+		const complaint = await seedType('Klacht behandeling', false, 'P6W', [
+			'Ontvangen',
+			'Afgehandeld',
+		])
+		const objection = await seedType('Bezwaarschrift', true, 'P12W', [
+			'Ontvangen',
+			'Hoorzitting',
+			'Afgehandeld',
+		])
 		seededDefaults.push(permit.id)
 		await updateObject(api, token, 'caseType', permit.id, { isDefault: true })
 
@@ -152,52 +185,124 @@ test.describe('One row of the Case types list', () => {
 		if (await all.isVisible().catch(() => false)) {
 			await all.click()
 		}
-		await page.getByPlaceholder(/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/).first().fill(RUN_PREFIX)
+		await page
+			.getByPlaceholder(
+				/^(Search in this list|Zoeken in deze lijst|Search a case type|Zoek een zaaktype)/,
+			)
+			.first()
+			.fill(RUN_PREFIX)
 
-		const rowOf = (title: string): Locator => page.getByTestId('cn-object-row').filter({ hasText: title })
+		const rowOf = (title: string): Locator =>
+			page.getByTestId('cn-object-row').filter({ hasText: title })
 		for (const type of [permit, grant, complaint, objection]) {
-			await expect(rowOf(type.title), `${type.title} is listed once`).toHaveCount(1, { timeout: 30_000 })
+			await expect(
+				rowOf(type.title),
+				`${type.title} is listed once`,
+			).toHaveCount(1, { timeout: 30_000 })
 		}
 
 		const expected = [
-			{ type: permit, status: /^(Published|Gepubliceerd)$/i, deadline: /^8\s*(weeks|weken)$/i, steps: ['Ontvangen', 'In behandeling', 'Besluitvorming', 'Afgehandeld'] },
-			{ type: grant, status: /^(Published|Gepubliceerd)$/i, deadline: /^8\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Beoordeling', 'Afgehandeld'] },
-			{ type: complaint, status: /^(Published|Gepubliceerd)$/i, deadline: /^6\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Afgehandeld'] },
-			{ type: objection, status: /^(Draft|Concept)$/i, deadline: /^12\s*(weeks|weken)$/i, steps: ['Ontvangen', 'Hoorzitting', 'Afgehandeld'] },
+			{
+				type: permit,
+				status: /^(Published|Gepubliceerd)$/i,
+				deadline: /^8\s*(weeks|weken)$/i,
+				steps: [
+					'Ontvangen',
+					'In behandeling',
+					'Besluitvorming',
+					'Afgehandeld',
+				],
+			},
+			{
+				type: grant,
+				status: /^(Published|Gepubliceerd)$/i,
+				deadline: /^8\s*(weeks|weken)$/i,
+				steps: ['Ontvangen', 'Beoordeling', 'Afgehandeld'],
+			},
+			{
+				type: complaint,
+				status: /^(Published|Gepubliceerd)$/i,
+				deadline: /^6\s*(weeks|weken)$/i,
+				steps: ['Ontvangen', 'Afgehandeld'],
+			},
+			{
+				type: objection,
+				status: /^(Draft|Concept)$/i,
+				deadline: /^12\s*(weeks|weken)$/i,
+				steps: ['Ontvangen', 'Hoorzitting', 'Afgehandeld'],
+			},
 		]
 		for (const want of expected) {
 			const row = rowOf(want.type.title)
-			expect(await cellUnder(page, row, /^(Case type|Zaaktype|Title|Titel)$/i)).toContain(want.type.title)
-			expect(await cellUnder(page, row, /^Status$/i), `${want.type.title} reads its status`).toMatch(want.status)
-			expect(await cellUnder(page, row, /^(Processing deadline|Lead time|Doorlooptijd|Behandeltermijn)/i)).toMatch(want.deadline)
+			expect(
+				await cellUnder(page, row, /^(Case type|Zaaktype|Title|Titel)$/i),
+			).toContain(want.type.title)
+			expect(
+				await cellUnder(page, row, /^Status$/i),
+				`${want.type.title} reads its status`,
+			).toMatch(want.status)
+			expect(
+				await cellUnder(
+					page,
+					row,
+					/^(Processing deadline|Lead time|Doorlooptijd|Behandeltermijn)/i,
+				),
+			).toMatch(want.deadline)
 			// The steps cell names every status, in order, and no other.
 			// The column is an aggregate over the status types and reads "…"
 			// until it has loaded.
-			await expect.poll(async () => cellUnder(page, row, /^(Steps|Stappen)$/i), { timeout: 30_000 }).not.toMatch(/^(…|\.\.\.)?$/)
+			await expect
+				.poll(async () => cellUnder(page, row, /^(Steps|Stappen)$/i), {
+					timeout: 30_000,
+				})
+				.not.toMatch(/^(…|\.\.\.)?$/)
 			const steps = await cellUnder(page, row, /^(Steps|Stappen)$/i)
 			let from = -1
 			for (const name of want.steps) {
 				const at = steps.indexOf(name, from + 1)
-				expect(at, `${want.type.title}: step ${name} after the one before it in "${steps}"`).toBeGreaterThan(from)
+				expect(
+					at,
+					`${want.type.title}: step ${name} after the one before it in "${steps}"`,
+				).toBeGreaterThan(from)
 				from = at
 			}
-			expect(steps.split(/\s*[,·\n]\s*/).filter((part) => part.trim() !== '')).toHaveLength(want.steps.length)
+			expect(
+				steps.split(/\s*[,·\n]\s*/).filter((part) => part.trim() !== ''),
+			).toHaveLength(want.steps.length)
 		}
 
 		// The default case type carries the star; the others do not.
-		await expect(rowOf(permit.title).getByTestId('cn-row-indicator-default')).toBeVisible()
-		await expect(rowOf(permit.title).getByTestId('cn-row-indicator-default')).toHaveAttribute('title', /Default case type|Standaard zaaktype/)
+		await expect(
+			rowOf(permit.title).getByTestId('cn-row-indicator-default'),
+		).toBeVisible()
+		await expect(
+			rowOf(permit.title).getByTestId('cn-row-indicator-default'),
+		).toHaveAttribute('title', /Default case type|Standaard zaaktype/)
 		for (const other of [grant, complaint, objection]) {
-			await expect(rowOf(other.title).getByTestId('cn-row-indicator-default')).toHaveCount(0)
+			await expect(
+				rowOf(other.title).getByTestId('cn-row-indicator-default'),
+			).toHaveCount(0)
 		}
 
 		// Every row carries its status as a pill; the draft's is the warning
 		// colour, which no published row carries.
 		const pill = (row: Locator): Locator => row.locator('.cn-status-badge')
-		await expect(pill(rowOf(objection.title)).filter({ hasText: /^\s*(Draft|Concept)\s*$/i })).toHaveClass(/cn-status-badge--warning/)
+		await expect(
+			pill(rowOf(objection.title)).filter({
+				hasText: /^\s*(Draft|Concept)\s*$/i,
+			}),
+		).toHaveClass(/cn-status-badge--warning/)
 		for (const published of [permit, grant, complaint]) {
-			await expect(pill(rowOf(published.title)).filter({ hasText: /^\s*(Published|Gepubliceerd)\s*$/i })).toBeVisible()
-			await expect(pill(rowOf(published.title)).and(page.locator('.cn-status-badge--warning'))).toHaveCount(0)
+			await expect(
+				pill(rowOf(published.title)).filter({
+					hasText: /^\s*(Published|Gepubliceerd)\s*$/i,
+				}),
+			).toBeVisible()
+			await expect(
+				pill(rowOf(published.title)).and(
+					page.locator('.cn-status-badge--warning'),
+				),
+			).toHaveCount(0)
 		}
 	})
 })

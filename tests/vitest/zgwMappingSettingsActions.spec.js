@@ -14,11 +14,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 
 const store = vi.hoisted(() => ({ current: null }))
-vi.mock('../../src/store/modules/zgwMapping.js', () => ({ useZgwMappingStore: () => store.current }))
-vi.mock('../../src/dialogs/ZgwMappingDialog.vue', () => ({ default: { name: 'ZgwMappingDialog', props: ['open', 'resourceKey', 'mapping'], render: () => null } }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: { name: 'NcButton', template: '<button @click="$emit(\'click\')"><slot /></button>' } }))
+vi.mock('../../src/store/modules/zgwMapping.js', () => ({
+	useZgwMappingStore: () => store.current,
+}))
+vi.mock('../../src/dialogs/ZgwMappingDialog.vue', () => ({
+	default: {
+		name: 'ZgwMappingDialog',
+		props: ['open', 'resourceKey', 'mapping'],
+		render: () => null,
+	},
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {
+		name: 'NcButton',
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
+}))
 
-const { default: ZgwMappingSettings } = await import('../../src/views/settings/ZgwMappingSettings.vue')
+const { default: ZgwMappingSettings } =
+	await import('../../src/views/settings/ZgwMappingSettings.vue')
 
 describe('ZgwMappingSettings', () => {
 	beforeEach(() => {
@@ -26,7 +40,10 @@ describe('ZgwMappingSettings', () => {
 		store.current = reactive({
 			mappings: {},
 			fetchMappings: vi.fn(async () => {
-				store.current.mappings = { caseType: { enabled: true, x: 1 }, roltype: { enabled: false } }
+				store.current.mappings = {
+					caseType: { enabled: true, x: 1 },
+					roltype: { enabled: false },
+				}
 			}),
 			saveMapping: vi.fn(async () => true),
 			resetMapping: vi.fn(async () => undefined),
@@ -38,7 +55,9 @@ describe('ZgwMappingSettings', () => {
 	})
 
 	it('fetches the mappings and draws a row per stored key with its state', async () => {
-		const wrapper = shallowMount(ZgwMappingSettings, { global: { renderStubDefaultSlot: true } })
+		const wrapper = shallowMount(ZgwMappingSettings, {
+			global: { renderStubDefaultSlot: true },
+		})
 		await flushPromises()
 
 		expect(store.current.fetchMappings).toHaveBeenCalledTimes(1)
@@ -56,12 +75,18 @@ describe('ZgwMappingSettings', () => {
 		wrapper.vm.editMapping('caseType')
 		await wrapper.vm.$nextTick()
 		const dialog = wrapper.findComponent({ name: 'ZgwMappingDialog' })
-		expect(dialog.props()).toEqual({ open: true, resourceKey: 'caseType', mapping: { enabled: true, x: 1 } })
+		expect(dialog.props()).toEqual({
+			open: true,
+			resourceKey: 'caseType',
+			mapping: { enabled: true, x: 1 },
+		})
 
 		dialog.vm.$emit('save', { enabled: false })
 		await flushPromises()
 
-		expect(store.current.saveMapping).toHaveBeenCalledWith('caseType', { enabled: false })
+		expect(store.current.saveMapping).toHaveBeenCalledWith('caseType', {
+			enabled: false,
+		})
 		expect(wrapper.vm.editingKey).toBe(null)
 		expect(wrapper.find('.success-message').exists()).toBe(true)
 		vi.advanceTimersByTime(3000)
@@ -97,7 +122,11 @@ describe('ZgwMappingSettings', () => {
 		const wrapper = shallowMount(ZgwMappingSettings)
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props()).toEqual({ open: false, resourceKey: '', mapping: {} })
+		expect(wrapper.findComponent({ name: 'ZgwMappingDialog' }).props()).toEqual({
+			open: false,
+			resourceKey: '',
+			mapping: {},
+		})
 		wrapper.findComponent({ name: 'ZgwMappingDialog' }).vm.$emit('close')
 		expect(wrapper.vm.editingKey).toBe(null)
 	})

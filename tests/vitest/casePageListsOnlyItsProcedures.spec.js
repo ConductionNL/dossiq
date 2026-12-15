@@ -49,11 +49,19 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: {},
 }))
 vi.mock('axios-retry', () => {
-	const retry = Object.assign(() => {}, { exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false })
-	return { default: retry, exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false }
+	const retry = Object.assign(() => {}, {
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	})
+	return {
+		default: retry,
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	}
 })
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params) => url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
+	generateUrl: (url, params) =>
+		url.replace(/\{(\w+)\}/g, (match, key) => (params || {})[key]),
 	generateOcsUrl: (url) => url,
 	generateRemoteUrl: (url) => url,
 	imagePath: (app, file) => file,
@@ -61,9 +69,12 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const register = readJson('lib', 'Settings', 'dossiq_register.json')
-const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
+const fragments = fs
+	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
@@ -76,8 +87,17 @@ const pageConfig = buildProfiledManifest(
 
 /** The lists of procedures a Woo case does not run. */
 const OTHER_PROCEDURES = [
-	'hearingSession', 'advisoryReport', 'indicatiestelling', 'mdoOverleg', 'gezinsplan', 'toestemming',
-	'tenderQuestion', 'bid', 'evaluation', 'subsidieBeschikking', 'subsidieUitvoering',
+	'hearingSession',
+	'advisoryReport',
+	'indicatiestelling',
+	'mdoOverleg',
+	'gezinsplan',
+	'toestemming',
+	'tenderQuestion',
+	'bid',
+	'evaluation',
+	'subsidieBeschikking',
+	'subsidieUitvoering',
 ]
 
 const SCHEMA = { ...register.components.schemas.case, id: 5, slug: 'case' }
@@ -99,13 +119,13 @@ const CASE_TYPE = {
 }
 const CASE_TYPE_READ = /\/objects\/dossiq\/caseType\/type-1(\?|$)/
 
-globalThis.ResizeObserver = globalThis.ResizeObserver || class {
-
-	observe() {}
-	unobserve() {}
-	disconnect() {}
-
-}
+globalThis.ResizeObserver =
+	globalThis.ResizeObserver
+	|| class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
 
 /** Every request the page made: its url and its body. */
 let requests = []
@@ -127,7 +147,10 @@ async function fakeFetch(url, init) {
 	} else if (/\/objects\/dossiq\/case\/case-1(\?|$)/.test(url)) {
 		body = CASE
 	}
-	return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+	return new Response(JSON.stringify(body), {
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+	})
 }
 
 /**
@@ -147,8 +170,14 @@ describe('opening a case of a case type without those procedures', () => {
 		for (const verb of ['get', 'post', 'put', 'patch', 'delete']) {
 			axios[verb].mockReset()
 			axios[verb].mockImplementation(async (url, data) => {
-				requests.push(`${url} ${data && typeof data === 'object' ? JSON.stringify(data) : ''}`)
-				return { data: CASE_TYPE_READ.test(String(url)) ? CASE_TYPE : { results: [] } }
+				requests.push(
+					`${url} ${data && typeof data === 'object' ? JSON.stringify(data) : ''}`,
+				)
+				return {
+					data: CASE_TYPE_READ.test(String(url))
+						? CASE_TYPE
+						: { results: [] },
+				}
 			})
 		}
 	})
@@ -166,8 +195,14 @@ describe('opening a case of a case type without those procedures', () => {
 			await new Promise((resolve) => setTimeout(resolve, 250))
 		}
 
-		expect(requests.some((request) => CASE_TYPE_READ.test(request.split(' ')[0])), 'the case type is read').toBe(true)
-		expect(otherProcedureRequests(), otherProcedureRequests().join('\n')).toEqual([])
+		expect(
+			requests.some((request) => CASE_TYPE_READ.test(request.split(' ')[0])),
+			'the case type is read',
+		).toBe(true)
+		expect(
+			otherProcedureRequests(),
+			otherProcedureRequests().join('\n'),
+		).toEqual([])
 		wrapper.unmount()
 	}, 60000)
 })

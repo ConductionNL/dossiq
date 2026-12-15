@@ -20,14 +20,21 @@ vi.mock('@nextcloud/axios', () => ({
 	default: { get: (...a) => mockGet(...a), post: vi.fn() },
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
-vi.mock('@nextcloud/l10n', () => ({ getLanguage: () => 'en', translate: (_app, s) => s, translatePlural: (_app, one, other, n) => (n === 1 ? one : other) }))
+vi.mock('@nextcloud/l10n', () => ({
+	getLanguage: () => 'en',
+	translate: (_app, s) => s,
+	translatePlural: (_app, one, other, n) => (n === 1 ? one : other),
+}))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, props = []) => ({
 		name,
 		props,
 		emits: ['click'],
 		setup(p, { slots, emit }) {
-			return () => h('div', { class: name, onClick: () => emit('click') }, [slots.default?.()])
+			return () =>
+				h('div', { class: name, onClick: () => emit('click') }, [
+					slots.default?.(),
+				])
 		},
 	})
 	return {
@@ -38,7 +45,11 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnStatusBadge: { name: 'CnStatusBadge', props: ['label', 'variant', 'size'], render: () => null },
+	CnStatusBadge: {
+		name: 'CnStatusBadge',
+		props: ['label', 'variant', 'size'],
+		render: () => null,
+	},
 }))
 vi.mock('../../src/utils/caseConversation.js', () => ({
 	conversationError: (e) => `refused: ${e.message}`,
@@ -81,12 +92,16 @@ describe('CaseConversationsPanel actions', () => {
 	it('asks the availability endpoint and offers both buttons when Talk is there', async () => {
 		const wrapper = await mountPanel({ caseId: 'c1' })
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/dossiq/api/conversations/availability')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/dossiq/api/conversations/availability',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 		expect(button(wrapper, 'start-conversation').exists()).toBe(true)
 		expect(button(wrapper, 'declare-major').exists()).toBe(true)
 		expect(button(wrapper, 'open-major-channel').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'NcEmptyContent' }).props('name')).toBe('No conversations yet')
+		expect(wrapper.findComponent({ name: 'NcEmptyContent' }).props('name')).toBe(
+			'No conversations yet',
+		)
 	})
 
 	it('says Talk is not available instead of offering a button', async () => {
@@ -95,27 +110,40 @@ describe('CaseConversationsPanel actions', () => {
 
 		expect(wrapper.vm.talkUnavailable).toBe(true)
 		expect(button(wrapper, 'start-conversation').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'NcEmptyContent' }).props('name')).toBe('Talk is not available')
+		expect(wrapper.findComponent({ name: 'NcEmptyContent' }).props('name')).toBe(
+			'Talk is not available',
+		)
 	})
 
 	it('treats an unreachable availability endpoint as no Talk', async () => {
 		mockGet.mockRejectedValue(new Error('offline'))
 		const wrapper = await mountPanel({ caseId: 'c1' })
 
-		expect([wrapper.vm.talkUnavailable, wrapper.vm.loading]).toEqual([true, false])
+		expect([wrapper.vm.talkUnavailable, wrapper.vm.loading]).toEqual([
+			true,
+			false,
+		])
 		expect(button(wrapper, 'declare-major').exists()).toBe(false)
 	})
 
 	it('starts a conversation for the case and lists what it created', async () => {
-		conversation.startConversation.mockResolvedValue({ roomId: '9', subject: 'Hoorzitting' })
-		const wrapper = await mountPanel({ caseId: 'c1', caseObject: { conversations: [{ roomId: '8', subject: 'Eerder' }] } })
+		conversation.startConversation.mockResolvedValue({
+			roomId: '9',
+			subject: 'Hoorzitting',
+		})
+		const wrapper = await mountPanel({
+			caseId: 'c1',
+			caseObject: { conversations: [{ roomId: '8', subject: 'Eerder' }] },
+		})
 
 		await button(wrapper, 'start-conversation').trigger('click')
 		await flushPromises()
 
 		expect(conversation.startConversation).toHaveBeenCalledWith('c1')
 		expect(wrapper.vm.conversations.map((c) => c.roomId)).toEqual(['8', '9'])
-		expect(wrapper.find('[data-testid="conversation-records"]').text()).toContain('Hoorzitting')
+		expect(
+			wrapper.find('[data-testid="conversation-records"]').text(),
+		).toContain('Hoorzitting')
 		expect([wrapper.vm.starting, wrapper.vm.error]).toEqual([false, ''])
 	})
 
@@ -160,7 +188,11 @@ describe('CaseConversationsPanel actions', () => {
 		await flushPromises()
 
 		expect(conversation.declareMajor).toHaveBeenCalledWith('c2')
-		expect([wrapper.vm.isMajor, wrapper.vm.majorChannelUrl, wrapper.vm.declaring]).toEqual([true, '/call/major-room', false])
+		expect([
+			wrapper.vm.isMajor,
+			wrapper.vm.majorChannelUrl,
+			wrapper.vm.declaring,
+		]).toEqual([true, '/call/major-room', false])
 		expect(button(wrapper, 'declare-major').exists()).toBe(false)
 		expect(button(wrapper, 'open-major-channel').exists()).toBe(true)
 	})
@@ -171,11 +203,16 @@ describe('CaseConversationsPanel actions', () => {
 
 		await wrapper.vm.declareMajor()
 
-		expect([wrapper.vm.isMajor, wrapper.vm.error, wrapper.vm.declaring]).toEqual([false, 'refused: no responders', false])
+		expect([wrapper.vm.isMajor, wrapper.vm.error, wrapper.vm.declaring]).toEqual(
+			[false, 'refused: no responders', false],
+		)
 	})
 
 	it('opens the one working channel in a new tab', async () => {
-		const wrapper = await mountPanel({ caseId: 'c1', caseObject: { isMajor: true, majorChannel: { roomUrl: '/call/one' } } })
+		const wrapper = await mountPanel({
+			caseId: 'c1',
+			caseObject: { isMajor: true, majorChannel: { roomUrl: '/call/one' } },
+		})
 
 		await button(wrapper, 'open-major-channel').trigger('click')
 
@@ -183,7 +220,10 @@ describe('CaseConversationsPanel actions', () => {
 	})
 
 	it('opens nothing when the case has no channel url', async () => {
-		const wrapper = await mountPanel({ caseId: 'c1', caseObject: { isMajor: true } })
+		const wrapper = await mountPanel({
+			caseId: 'c1',
+			caseObject: { isMajor: true },
+		})
 
 		wrapper.vm.openMajorChannel()
 
@@ -191,7 +231,11 @@ describe('CaseConversationsPanel actions', () => {
 	})
 
 	it('keeps the open-channel button when the other buttons sit in the card title', async () => {
-		const wrapper = await mountPanel({ caseId: 'c1', actionsInHeader: true, caseObject: { isMajor: true, majorChannel: { roomUrl: '/r' } } })
+		const wrapper = await mountPanel({
+			caseId: 'c1',
+			actionsInHeader: true,
+			caseObject: { isMajor: true, majorChannel: { roomUrl: '/r' } },
+		})
 
 		expect(button(wrapper, 'start-conversation').exists()).toBe(false)
 		expect(button(wrapper, 'open-major-channel').exists()).toBe(true)

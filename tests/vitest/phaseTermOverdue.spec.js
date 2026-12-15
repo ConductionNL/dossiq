@@ -35,6 +35,7 @@ import path from 'path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { termRows, termTone } from '../../src/utils/caseTerms.js'
+import { fold } from './support/foldSource.js'
 
 // The whole `@nextcloud/vue` index pulls NcRichContenteditable, which reaches
 // for a Nextcloud runtime that does not exist under Vitest. The tab uses one
@@ -229,7 +230,7 @@ describe('The Terms tab is reachable', () => {
 		expect(tab, 'CaseDetail declares a Terms sidebar tab').toBeTruthy()
 		expect(tab.component).toBe('CaseTermsTab')
 		expect(registrySource).toContain('CaseTermsTab: {')
-		expect(registrySource).toContain(
+		expect(fold(registrySource)).toContain(
 			"const CaseTermsTab = lazyComponent(() => import('./views/cases/components/CaseTermsTab.vue'), 'CaseTermsTab')",
 		)
 	})

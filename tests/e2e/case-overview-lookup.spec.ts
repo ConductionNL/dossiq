@@ -61,12 +61,20 @@ async function saveMenuStructure(value: string): Promise<void> {
  * @param properties Its case-type properties, by name.
  * @return The case's id.
  */
-async function caseWith(title: string, properties: Record<string, string>): Promise<string> {
-	return objectId(await seedCase(api, token, {
-		title: `${RUN_PREFIX} ${title}`,
-		caseType: CASE_TYPE,
-		properties: Object.entries(properties).map(([name, value]) => ({ name, value })),
-	}))
+async function caseWith(
+	title: string,
+	properties: Record<string, string>,
+): Promise<string> {
+	return objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${title}`,
+			caseType: CASE_TYPE,
+			properties: Object.entries(properties).map(([name, value]) => ({
+				name,
+				value,
+			})),
+		}),
+	)
 }
 
 /**
@@ -78,28 +86,50 @@ async function caseWith(title: string, properties: Record<string, string>): Prom
  * @param results What the BAG answers.
  * @return The card and the requests.
  */
-async function bagSection(page: Page, caseId: string, results: Array<Record<string, unknown>>) {
+async function bagSection(
+	page: Page,
+	caseId: string,
+	results: Array<Record<string, unknown>>,
+) {
 	const asked: URL[] = []
 	await page.route(BAG, (route) => {
 		asked.push(new URL(route.request().url()))
-		return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results, total: results.length }) })
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ results, total: results.length }),
+		})
 	})
-	await page.route(KVK, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"results":[],"total":0}' }))
+	await page.route(KVK, (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: '{"results":[],"total":0}',
+		}),
+	)
 	await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 	await dismissSupportDialog(page)
 	const title = page.getByText('Address in the BAG', { exact: true }).first()
 	await expect(title).toBeVisible({ timeout: 60_000 })
-	const card = page.locator('section, article, [class*="section"], [class*="card"]').filter({ has: title }).first()
+	const card = page
+		.locator('section, article, [class*="section"], [class*="card"]')
+		.filter({ has: title })
+		.first()
 	return { card, asked }
 }
 
 test.beforeAll(async ({ playwright, baseURL }) => {
-	const installed = await occRun(['dossiq:package:install', 'handelsregister-inschrijving'])
+	const installed = await occRun([
+		'dossiq:package:install',
+		'handelsregister-inschrijving',
+	])
 	expect(installed.code, installed.output).toBe(0)
 	api = await playwright.request.newContext({ baseURL })
 	token = await getRequestToken(api)
 	// The overview sections are drawn on the simple layout's Overview tab.
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -116,10 +146,19 @@ test.describe('an overview card that looks the case up in the BAG', () => {
 
 	// @e2e case-page::the-address-exists
 	test('the address found shows with its Exists pill', async ({ page }) => {
-		const caseId = await caseWith('Bakkerij met adres', { bezoekadresPostcode: '3811KX', bezoekadresHuisnummer: '12' })
-		const { card, asked } = await bagSection(page, caseId, [{
-			openbareRuimteNaam: 'Langestraat', huisnummer: 12, huisletter: '', postcode: '3811KX', woonplaatsNaam: 'Amersfoort',
-		}])
+		const caseId = await caseWith('Bakkerij met adres', {
+			bezoekadresPostcode: '3811KX',
+			bezoekadresHuisnummer: '12',
+		})
+		const { card, asked } = await bagSection(page, caseId, [
+			{
+				openbareRuimteNaam: 'Langestraat',
+				huisnummer: 12,
+				huisletter: '',
+				postcode: '3811KX',
+				woonplaatsNaam: 'Amersfoort',
+			},
+		])
 		await expect(card).toContainText('Langestraat 12, 3811KX Amersfoort')
 		await expect(card).toContainText('Exists')
 		await expect(card).not.toContainText('Not found')
@@ -129,21 +168,40 @@ test.describe('an overview card that looks the case up in the BAG', () => {
 	})
 
 	// @e2e case-page::nothing-matches
-	test('an address in no BAG object shows the Not found pill and text, and no rows', async ({ page }) => {
-		const caseId = await caseWith('Bakkerij zonder BAG-adres', { bezoekadresPostcode: '9999ZZ', bezoekadresHuisnummer: '1' })
+	test('an address in no BAG object shows the Not found pill and text, and no rows', async ({
+		page,
+	}) => {
+		const caseId = await caseWith('Bakkerij zonder BAG-adres', {
+			bezoekadresPostcode: '9999ZZ',
+			bezoekadresHuisnummer: '1',
+		})
 		const { card } = await bagSection(page, caseId, [])
 		await expect(card).toContainText('Not found')
-		await expect(card).toContainText('This address is not in the BAG. Ask the entrepreneur to check the address.')
+		await expect(card).toContainText(
+			'This address is not in the BAG. Ask the entrepreneur to check the address.',
+		)
 		await expect(card).not.toContainText('Exists')
 	})
 
 	// @e2e case-page::the-case-lacks-the-data
-	test('a case without a house number shows the unknown text and does not read the BAG', async ({ page }) => {
-		const caseId = await caseWith('Bakkerij zonder huisnummer', { bezoekadresPostcode: '3811KX' })
-		const { card, asked } = await bagSection(page, caseId, [{
-			openbareRuimteNaam: 'Langestraat', huisnummer: 12, huisletter: '', postcode: '3811KX', woonplaatsNaam: 'Amersfoort',
-		}])
-		await expect(card).toContainText('Fill in the postcode and house number of the visiting address to check it.')
+	test('a case without a house number shows the unknown text and does not read the BAG', async ({
+		page,
+	}) => {
+		const caseId = await caseWith('Bakkerij zonder huisnummer', {
+			bezoekadresPostcode: '3811KX',
+		})
+		const { card, asked } = await bagSection(page, caseId, [
+			{
+				openbareRuimteNaam: 'Langestraat',
+				huisnummer: 12,
+				huisletter: '',
+				postcode: '3811KX',
+				woonplaatsNaam: 'Amersfoort',
+			},
+		])
+		await expect(card).toContainText(
+			'Fill in the postcode and house number of the visiting address to check it.',
+		)
 		await expect(card).not.toContainText('Langestraat')
 		await expect(card).not.toContainText('Exists')
 		expect(asked).toHaveLength(0)

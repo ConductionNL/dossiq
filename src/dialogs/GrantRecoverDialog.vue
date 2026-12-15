@@ -20,7 +20,11 @@
 		testid="grant-recover"
 		:submitLabel="t('dossiq', 'Impose')"
 		:loading="loading"
-		:empty="drafts.length === 0 ? t('dossiq', 'This case has no proposed recovery to impose.') : ''"
+		:empty="
+			drafts.length === 0
+				? t('dossiq', 'This case has no proposed recovery to impose.')
+				: ''
+		"
 		:error="error"
 		:canSubmit="selected !== null"
 		:saving="saving"
@@ -38,7 +42,11 @@
 			{{ labelOf(selected) }}
 		</p>
 		<template #note>
-			{{ drafts.length === 0 ? '' : t('dossiq', 'The objection and payment terms start today.') }}
+			{{
+				drafts.length === 0
+					? ''
+					: t('dossiq', 'The objection and payment terms start today.')
+			}}
 		</template>
 		<template #icon>
 			<CashRefund :size="20" />
@@ -50,7 +58,13 @@
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import CashRefund from 'vue-material-design-icons/CashRefund.vue'
 import GrantStepDialog from './GrantStepDialog.vue'
-import { formatAmount, grantStep, loadRecoveries, refusalOf, t } from './grantChain.js'
+import {
+	formatAmount,
+	grantStep,
+	loadRecoveries,
+	refusalOf,
+	t,
+} from './grantChain.js'
 
 export default {
 	name: 'GrantRecoverDialog',
@@ -77,7 +91,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		drafts() {
-			return this.recoveries.filter((row) => row.status === 'draft' && row.approved !== true)
+			return this.recoveries.filter(
+				(row) => row.status === 'draft' && row.approved !== true,
+			)
 		},
 
 		/**
@@ -88,7 +104,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		recoveryOptions() {
-			return this.drafts.map((row) => ({ id: row.id, label: this.labelOf(row) }))
+			return this.drafts.map((row) => ({
+				id: row.id,
+				label: this.labelOf(row),
+			}))
 		},
 
 		/**
@@ -121,7 +140,10 @@ export default {
 				}
 			} catch (e) {
 				this.recoveries = []
-				this.error = refusalOf(e, t('dossiq', 'The recoveries of this case could not be read.'))
+				this.error = refusalOf(
+					e,
+					t('dossiq', 'The recoveries of this case could not be read.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -136,7 +158,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-03-grant-cases-from-application-to-settlement/tasks.md#1.2
 		 */
 		labelOf(row) {
-			const name = String(row?.number ?? '') === '' ? t('dossiq', 'Recovery') : String(row.number)
+			const name =
+				String(row?.number ?? '') === ''
+					? t('dossiq', 'Recovery')
+					: String(row.number)
 			const amount = formatAmount(row?.amount)
 			return amount === '' ? name : `${name} · ${amount}`
 		},
@@ -170,7 +195,9 @@ export default {
 		 */
 		outcomeOf(data) {
 			const due = String(data?.paymentTermEnd ?? '').slice(0, 10)
-			return due === '' ? t('dossiq', 'Recovery imposed.') : t('dossiq', 'Recovery imposed. It is due on {due}.', { due })
+			return due === ''
+				? t('dossiq', 'Recovery imposed.')
+				: t('dossiq', 'Recovery imposed. It is due on {due}.', { due })
 		},
 	},
 }

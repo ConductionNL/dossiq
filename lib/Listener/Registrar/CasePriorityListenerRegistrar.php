@@ -32,10 +32,10 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CasePriorityDerivationListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 
 /**
- * Registers the case priority derivation listener.
+ * Subscribes the case priority derivation listener.
  *
  * @psalm-suppress UnusedClass
  *
@@ -54,30 +54,35 @@ class CasePriorityListenerRegistrar {
 	public const DERIVATION_PRIORITY = -200;
 
 	/**
-	 * Register the case priority derivation listener.
+	 * Subscribe the case priority derivation listener (from boot()).
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * Through a case-schema-narrowed slot at the same priority, so a write of
+	 * any other object neither builds nor calls it ({@see PrioritisedSubscription}).
+	 *
+	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
+	 * @param PrioritisedSubscription $via        The prioritised case subscription.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
-	public function register(IRegistrationContext $context): void {
+	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
+			$via->add(
+				dispatcher: $dispatcher,
 				event: $event,
 				listener: CasePriorityDerivationListener::class,
 				priority: self::DERIVATION_PRIORITY
 			);
 		}
 
-		// The marker derivation registers HERE rather than beside this class in
-		// ListenerRegistrar, because the two are one ordering decision. Both run
+		// The marker derivation subscribes HERE rather than beside this class in
+		// BootRegistrar, because the two are one ordering decision. Both run
 		// pre-persist on the same two events, and the marker derivation sits
 		// BELOW this one deliberately (-300 against -200) so a case type that
 		// reads its impact from the risk assessment has the priority derived
-		// from the assessment in the same save. Registering them in two places
+		// from the assessment in the same save. Subscribing them in two places
 		// would let somebody change one priority without seeing the other.
-		(new CaseMarkerListenerRegistrar())->register(context: $context);
-	}//end register()
+		(new CaseMarkerListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
+	}//end subscribe()
 }//end class

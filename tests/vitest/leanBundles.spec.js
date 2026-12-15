@@ -16,8 +16,14 @@ const require = createRequire(import.meta.url)
 describe('webpack.config.js lean bundles', () => {
 	const config = require('../../webpack.config.js')
 
-	const cssLoaders = (rules) => rules.flatMap((rule) => (Array.isArray(rule.use) ? rule.use : []))
-		.filter((entry) => (typeof entry === 'string' ? entry : entry.loader) === 'css-loader')
+	const cssLoaders = (rules) =>
+		rules
+			.flatMap((rule) => (Array.isArray(rule.use) ? rule.use : []))
+			.filter(
+				(entry) =>
+					(typeof entry === 'string' ? entry : entry.loader)
+					=== 'css-loader',
+			)
 
 	it('turns css-loader source maps off', () => {
 		const loaders = cssLoaders(config.module.rules)
@@ -30,7 +36,10 @@ describe('webpack.config.js lean bundles', () => {
 	it('keeps every shared cache group to initial chunks', () => {
 		const split = config.optimization.splitChunks
 		expect(split.chunks).toBe('initial')
-		const chunk = (name, initial = true) => ({ name, canBeInitial: () => initial })
+		const chunk = (name, initial = true) => ({
+			name,
+			canBeInitial: () => initial,
+		})
 		for (const group of Object.values(split.cacheGroups).filter(Boolean)) {
 			if (typeof group.chunks === 'function') {
 				expect(group.chunks(chunk('main'))).toBe(true)
@@ -41,7 +50,7 @@ describe('webpack.config.js lean bundles', () => {
 		}
 	})
 
-	it('keeps the Mail-page entry out of the shared chunks, which Mail\'s page never loads', () => {
+	it("keeps the Mail-page entry out of the shared chunks, which Mail's page never loads", () => {
 		const groups = config.optimization.splitChunks.cacheGroups
 		const mailEntry = { name: 'mailCreateDialog', canBeInitial: () => true }
 		for (const name of ['ncVue', 'vendor']) {
@@ -50,19 +59,37 @@ describe('webpack.config.js lean bundles', () => {
 	})
 
 	it('puts only the library modules both entries use into the shared chunk', () => {
-		const group = Object.values(config.optimization.splitChunks.cacheGroups)
-			.find((candidate) => candidate && candidate.name === 'dossiq-shared-nc-vue')
+		const group = Object.values(
+			config.optimization.splitChunks.cacheGroups,
+		).find((candidate) => candidate && candidate.name === 'dossiq-shared-nc-vue')
 		expect(group).toBeTruthy()
 		expect(group.minChunks).toBe(2)
 	})
 
 	describe('shared chunks guard', () => {
-		const guard = config.plugins.find((plugin) => plugin && plugin.constructor && plugin.constructor.name === 'SharedChunksEmitted')
+		const guard = config.plugins.find(
+			(plugin) =>
+				plugin
+				&& plugin.constructor
+				&& plugin.constructor.name === 'SharedChunksEmitted',
+		)
 
 		const run = (emitted) => {
 			let after
-			guard.apply({ hooks: { afterEmit: { tap: (name, fn) => { after = fn } } } })
-			const compilation = { errors: [], getAsset: (file) => (emitted.includes(file) ? { name: file } : undefined) }
+			guard.apply({
+				hooks: {
+					afterEmit: {
+						tap: (name, fn) => {
+							after = fn
+						},
+					},
+				},
+			})
+			const compilation = {
+				errors: [],
+				getAsset: (file) =>
+					emitted.includes(file) ? { name: file } : undefined,
+			}
 			after(compilation)
 			return compilation.errors
 		}
@@ -72,10 +99,20 @@ describe('webpack.config.js lean bundles', () => {
 		})
 
 		// The stylesheets templates/index.php and templates/settings/admin.php link.
-		const styles = ['../css/dossiq-main.css', '../css/dossiq-adminSettings.css', '../css/dossiq-shared-nc-vue.css']
+		const styles = [
+			'../css/dossiq-main.css',
+			'../css/dossiq-adminSettings.css',
+			'../css/dossiq-shared-nc-vue.css',
+		]
 
 		it('passes when both shared chunks and the linked stylesheets are emitted', () => {
-			expect(run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js', ...styles])).toEqual([])
+			expect(
+				run([
+					'dossiq-shared-vendor.js',
+					'dossiq-shared-nc-vue.js',
+					...styles,
+				]),
+			).toEqual([])
 		})
 
 		it('fails the build when a shared chunk the templates load is missing', () => {
@@ -85,7 +122,11 @@ describe('webpack.config.js lean bundles', () => {
 		})
 
 		it('fails the build when a stylesheet the templates link is missing', () => {
-			const errors = run(['dossiq-shared-vendor.js', 'dossiq-shared-nc-vue.js', ...styles.slice(1)])
+			const errors = run([
+				'dossiq-shared-vendor.js',
+				'dossiq-shared-nc-vue.js',
+				...styles.slice(1),
+			])
 			expect(errors).toHaveLength(1)
 			expect(errors[0].message).toContain('dossiq-main.css')
 		})

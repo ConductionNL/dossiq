@@ -51,8 +51,15 @@ let token = ''
 async function openNewCaseType(page: Page): Promise<Locator> {
 	await page.goto(CASE_TYPES_URL, { timeout: 60_000 })
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^(New case type|Nieuw zaaktype|Add case type|Zaaktype toevoegen)$/i }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
+	await page
+		.getByRole('button', {
+			name: /^(New case type|Nieuw zaaktype|Add case type|Zaaktype toevoegen)$/i,
+		})
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	return dialog
@@ -68,8 +75,13 @@ async function openNewCaseType(page: Page): Promise<Locator> {
 async function openEdit(page: Page, id: string): Promise<Locator> {
 	await page.goto(`/apps/dossiq/settings/case-types/${id}`, { timeout: 60_000 })
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ }).first().click()
-	const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
+	await page
+		.getByRole('button', { name: /^\s*(Edit|Bewerken)\s*$/ })
+		.first()
+		.click()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.locator('[data-cn-field="processingDeadline"]') })
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 
 	return dialog
@@ -80,7 +92,10 @@ test.describe('Case type form validation', () => {
 
 	test.beforeAll(async ({ browser, playwright, baseURL }) => {
 		const context = await browser.newContext()
-		api = await playwright.request.newContext({ baseURL, storageState: await context.storageState() })
+		api = await playwright.request.newContext({
+			baseURL,
+			storageState: await context.storageState(),
+		})
 		await context.close()
 		token = await getRequestToken(api)
 	})
@@ -93,10 +108,14 @@ test.describe('Case type form validation', () => {
 
 	// @e2e case-types::ct-14a-title-is-required
 	// @e2e case-types::ct-14b-processing-deadline-is-required
-	test('without a title or a processing deadline the form names both and creates nothing', async ({ page }) => {
+	test('without a title or a processing deadline the form names both and creates nothing', async ({
+		page,
+	}) => {
 		const dialog = await openNewCaseType(page)
 		const field = (key: string) => dialog.locator(`[data-cn-field="${key}"]`)
-		const create = dialog.getByRole('button', { name: /^\s*(Create as draft|Als concept aanmaken)\s*$/ })
+		const create = dialog.getByRole('button', {
+			name: /^\s*(Create as draft|Als concept aanmaken)\s*$/,
+		})
 		const footer = dialog.getByText(/^(Fill in|Vul in):/)
 
 		// Everything else the form asks for is filled.
@@ -105,12 +124,16 @@ test.describe('Case type form validation', () => {
 		await field('responsibleUnit').locator('.vs__dropdown-toggle').click()
 		await page.getByRole('option').first().click()
 
-		await expect(footer).toHaveText(/^(Fill in|Vul in):\s*(Title|Titel), (Processing deadline|Behandeltermijn)\s*$/)
+		await expect(footer).toHaveText(
+			/^(Fill in|Vul in):\s*(Title|Titel), (Processing deadline|Behandeltermijn)\s*$/,
+		)
 		await expect(create).toBeDisabled()
 
 		// A title alone is not enough: the deadline is still named.
 		await field('title').locator('input').fill(`${RUN_PREFIX} Alleen titel`)
-		await expect(footer).toHaveText(/^(Fill in|Vul in):\s*(Processing deadline|Behandeltermijn)\s*$/)
+		await expect(footer).toHaveText(
+			/^(Fill in|Vul in):\s*(Processing deadline|Behandeltermijn)\s*$/,
+		)
 		await expect(create).toBeDisabled()
 
 		// A deadline without the title is refused the same way.
@@ -124,18 +147,23 @@ test.describe('Case type form validation', () => {
 		// With both, it is offered.
 		await field('title').locator('input').fill(`${RUN_PREFIX} Alleen titel`)
 		await expect(create).toBeEnabled()
-		await dialog.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ }).click()
+		await dialog
+			.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ })
+			.click()
 		await expect(dialog).toBeHidden()
 
-		const stored = (await listObjects(api, 'caseType', { _search: RUN_PREFIX, _limit: 50 }))
-			.filter((row: any) => String(row.purpose ?? '') === purpose)
+		const stored = (
+			await listObjects(api, 'caseType', { _search: RUN_PREFIX, _limit: 50 })
+		).filter((row: any) => String(row.purpose ?? '') === purpose)
 		expect(stored, 'nothing was created').toHaveLength(0)
 	})
 
 	// @e2e case-types::ct-14d-valid-iso-8601-durations-accepted
 	// @e2e case-types::ct-14c-processing-deadline-must-be-valid-iso-8601-duration
 	// @e2e case-types::ct-05b-invalid-processing-deadline-format
-	test('8 weeks, 2 months and 1 year are stored as P8W, P2M and P1Y and read back the same; free text cannot be typed', async ({ page }) => {
+	test('8 weeks, 2 months and 1 year are stored as P8W, P2M and P1Y and read back the same; free text cannot be typed', async ({
+		page,
+	}) => {
 		const row = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Termijnen`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-termijnen`,
@@ -144,7 +172,11 @@ test.describe('Case type form validation', () => {
 		})
 		const id = trackCreatedObject('caseType', objectId(row))
 
-		for (const [amount, unit, iso] of [['8', 'weeks', 'P8W'], ['2', 'months', 'P2M'], ['1', 'years', 'P1Y']]) {
+		for (const [amount, unit, iso] of [
+			['8', 'weeks', 'P8W'],
+			['2', 'months', 'P2M'],
+			['1', 'years', 'P1Y'],
+		]) {
 			const dialog = await openEdit(page, id)
 			const field = dialog.locator('[data-cn-field="processingDeadline"]')
 			const number = field.locator('input[type="number"]')
@@ -157,17 +189,31 @@ test.describe('Case type form validation', () => {
 
 			await number.fill(amount)
 			await field.locator('.vs__dropdown-toggle').click()
-			await page.getByRole('option', { name: new RegExp(`^\\s*${unit}\\s*$`) }).click()
-			await dialog.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ }).click()
+			await page
+				.getByRole('option', { name: new RegExp(`^\\s*${unit}\\s*$`) })
+				.click()
+			await dialog
+				.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ })
+				.click()
 			await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-			await expect.poll(async () => (await showObject(api, 'caseType', id)).processingDeadline, { timeout: 30_000 }).toBe(iso)
+			await expect
+				.poll(
+					async () =>
+						(await showObject(api, 'caseType', id)).processingDeadline,
+					{ timeout: 30_000 },
+				)
+				.toBe(iso)
 
 			const again = await openEdit(page, id)
 			const back = again.locator('[data-cn-field="processingDeadline"]')
 			await expect(back.locator('input[type="number"]')).toHaveValue(amount)
-			await expect(back.locator('.vs__selected')).toHaveText(new RegExp(`^\\s*${unit}\\s*$`))
-			await again.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ }).click()
+			await expect(back.locator('.vs__selected')).toHaveText(
+				new RegExp(`^\\s*${unit}\\s*$`),
+			)
+			await again
+				.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ })
+				.click()
 		}
 	})
 })

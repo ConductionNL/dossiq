@@ -18,8 +18,16 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
 const nl = read('l10n/source/nl.json').translations
-const { includeFields, fieldOverrides } = manifest.pages.find((p) => p.id === 'CaseTypeDetail').config
-const KEYS = ['handling.defaultGroup', 'handling.teams', 'handling.defaultHandler', 'handling.automaticMessages', 'handling.intakeScreen']
+const { includeFields, fieldOverrides } = manifest.pages.find(
+	(p) => p.id === 'CaseTypeDetail',
+).config
+const KEYS = [
+	'handling.defaultGroup',
+	'handling.teams',
+	'handling.defaultHandler',
+	'handling.automaticMessages',
+	'handling.intakeScreen',
+]
 
 /**
  * The handling block of the case type schema.
@@ -64,7 +72,9 @@ describe('the handling switches in the case type Edit form', () => {
 
 	it('names every automatic message in words, in Dutch too', () => {
 		const labels = fieldOverrides['handling.automaticMessages'].enumLabels
-		expect(Object.keys(labels).sort()).toEqual([...handlingProperties().automaticMessages.items.enum].sort())
+		expect(Object.keys(labels).sort()).toEqual(
+			[...handlingProperties().automaticMessages.items.enum].sort(),
+		)
 		for (const label of Object.values(labels)) {
 			expect(nl[label], label).toBeTruthy()
 			expect(nl[label]).not.toBe(label)

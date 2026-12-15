@@ -31,7 +31,8 @@ import { occRunQueuedJobs } from './helpers/occ.ts'
 
 const HANDLER = process.env.E2E_USER_NAME || 'e2euser'
 const HANDLER_PASS = process.env.E2E_USER_PASS || 'e2e-user-pass'
-const DISPATCH_JOB = 'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
+const DISPATCH_JOB =
+	'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
 const TITLE = `${RUN_PREFIX} Melding over de bel`
 
 let api: APIRequestContext
@@ -43,10 +44,14 @@ let caseId = ''
  * @param page The handler's page, on any Nextcloud page.
  */
 async function openBell(page: Page) {
-	const bell = page.locator('#notifications').getByRole('button', { name: 'Notifications' })
+	const bell = page
+		.locator('#notifications')
+		.getByRole('button', { name: 'Notifications' })
 	await expect(bell).toBeVisible(PAGE_LOAD)
 	await bell.click()
-	const panel = page.locator('#header-menu-notifications, .notification-container').first()
+	const panel = page
+		.locator('#header-menu-notifications, .notification-container')
+		.first()
 	await expect(panel).toBeVisible(PAGE_LOAD)
 	return panel
 }
@@ -58,9 +63,18 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	const caseTypeId = (await ensureCaseType(api, token)).id
 	// GIVEN a notification about a case: an administrator assigns it to the
 	// handler, and the platform's dispatch writes the in-app notification.
-	caseId = objectId(await seedCase(api, token, { title: TITLE, caseType: caseTypeId, assignee: HANDLER }))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: TITLE,
+			caseType: caseTypeId,
+			assignee: HANDLER,
+		}),
+	)
 	const ran = await occRunQueuedJobs(DISPATCH_JOB, caseId)
-	expect(ran.length, 'the assignment queued a notification dispatch for this case').toBeGreaterThan(0)
+	expect(
+		ran.length,
+		'the assignment queued a notification dispatch for this case',
+	).toBeGreaterThan(0)
 })
 
 test.afterAll(async () => {
@@ -77,26 +91,44 @@ test.describe('A notification clears when its subject is opened', () => {
 		baseURL,
 	}) => {
 		const statePath = storageStatePath(HANDLER)
-		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: HANDLER_PASS, statePath })
-		const context = await browser.newContext({ baseURL, storageState: statePath })
+		await captureStorageState(browser, {
+			baseURL: String(baseURL),
+			user: HANDLER,
+			password: HANDLER_PASS,
+			statePath,
+		})
+		const context = await browser.newContext({
+			baseURL,
+			storageState: statePath,
+		})
 		const page = await context.newPage()
 		try {
 			// The notification is in the handler's bell.
 			await page.goto(`/apps/${REGISTER}/`, PAGE_LOAD)
 			await dismissSupportDialog(page)
 			let panel = await openBell(page)
-			await expect(panel.getByText(TITLE, { exact: false }), 'the assignment reached the bell').toBeVisible(PAGE_LOAD)
+			await expect(
+				panel.getByText(TITLE, { exact: false }),
+				'the assignment reached the bell',
+			).toBeVisible(PAGE_LOAD)
 			await page.keyboard.press('Escape')
 
 			// WHEN the handler opens that case (and does nothing else).
 			const recorded = page.waitForResponse(
-				(res) => res.url().includes(`/${caseId}/read-state`) && res.request().method() === 'PUT',
+				(res) =>
+					res.url().includes(`/${caseId}/read-state`)
+					&& res.request().method() === 'PUT',
 				PAGE_LOAD,
 			)
 			await page.goto(`/apps/${REGISTER}/cases/${caseId}`, PAGE_LOAD)
 			await dismissSupportDialog(page)
-			await expect(page.getByRole('heading', { name: TITLE }).first()).toBeVisible(PAGE_LOAD)
-			expect((await recorded).ok(), 'opening the case recorded it as read').toBeTruthy()
+			await expect(
+				page.getByRole('heading', { name: TITLE }).first(),
+			).toBeVisible(PAGE_LOAD)
+			expect(
+				(await recorded).ok(),
+				'opening the case recorded it as read',
+			).toBeTruthy()
 
 			// THEN the notification is gone from the bell, on a fresh read of it,
 			// and no dismissal was asked for.

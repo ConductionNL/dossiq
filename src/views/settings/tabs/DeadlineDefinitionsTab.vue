@@ -106,8 +106,12 @@
 					v-for="def in shownDefinitions"
 					:key="def.id"
 					class="deadline-definitions-tab__row"
-					:class="{ 'deadline-definitions-tab__row--inactive': !isActive(def) }">
-					<td v-if="showCaseType && !summary" class="deadline-definitions-tab__row-name">
+					:class="{
+						'deadline-definitions-tab__row--inactive': !isActive(def),
+					}">
+					<td
+						v-if="showCaseType && !summary"
+						class="deadline-definitions-tab__row-name">
 						{{ caseTypeOf(def) }}
 					</td>
 					<td>{{ basisOf(def) || t('dossiq', '(no grondslag)') }}</td>
@@ -117,7 +121,9 @@
 						{{ countingModeLabel(def) }}
 					</td>
 					<td>
-						<span v-if="rollsToWorkingDay(def)" data-testid="deadline-roll-pill">
+						<span
+							v-if="rollsToWorkingDay(def)"
+							data-testid="deadline-roll-pill">
 							{{ t('dossiq', 'Moves off a closed day') }}
 						</span>
 						<span v-else>—</span>
@@ -128,7 +134,11 @@
 					<td>
 						<span
 							class="cn-status-badge"
-							:class="isActive(def) ? 'cn-status-badge--success' : 'cn-status-badge--default'">
+							:class="
+								isActive(def)
+									? 'cn-status-badge--success'
+									: 'cn-status-badge--default'
+							">
 							{{
 								isActive(def)
 									? t('dossiq', 'Active')
@@ -136,7 +146,9 @@
 							}}
 						</span>
 					</td>
-					<td v-if="!summary" class="deadline-definitions-tab__row-actions">
+					<td
+						v-if="!summary"
+						class="deadline-definitions-tab__row-actions">
 						<NcButton variant="secondary" @click="openEdit(def)">
 							{{ t('dossiq', 'New version') }}
 						</NcButton>
@@ -172,7 +184,10 @@ import { newestTermDefinitions } from '../../../utils/termDefinitions.js'
  */
 function versionDays(now) {
 	const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-	return { today: now.toISOString().slice(0, 10), tomorrow: tomorrow.toISOString().slice(0, 10) }
+	return {
+		today: now.toISOString().slice(0, 10),
+		tomorrow: tomorrow.toISOString().slice(0, 10),
+	}
 }
 
 /**
@@ -186,7 +201,21 @@ function nextVersion(editing) {
 }
 
 /** Fields of the edited version a new version does not inherit: its identity, dates, number, and the form's own. */
-const NOT_CARRIED = ['id', 'uuid', '@self', 'validFrom', 'validUntil', 'version', 'case_type', 'basis', 'duurDagen', 'duur', 'category', 'extendable', 'maxExtensionDagen']
+const NOT_CARRIED = [
+	'id',
+	'uuid',
+	'@self',
+	'validFrom',
+	'validUntil',
+	'version',
+	'case_type',
+	'basis',
+	'duurDagen',
+	'duur',
+	'category',
+	'extendable',
+	'maxExtensionDagen',
+]
 
 /**
  * The stored body for an editor save, in the schema's own field names.
@@ -214,7 +243,12 @@ function definitionBody(form, editing) {
 		legalBasis: form.basis,
 		standardDurationDays: form.duurDagen,
 		countingMode: form.countingMode,
-		extensionCapacity: form.extendable === undefined ? undefined : (form.extendable ? Number(form.maxExtensionDagen) || 0 : 0),
+		extensionCapacity:
+			form.extendable === undefined
+				? undefined
+				: form.extendable
+					? Number(form.maxExtensionDagen) || 0
+					: 0,
 	}
 	for (const [key, value] of Object.entries(mapped)) {
 		if (value !== undefined) {
@@ -235,7 +269,13 @@ function definitionBody(form, editing) {
  * @return {Promise<object>} The response.
  */
 function closeVersion(editing, today) {
-	return axios.patch(generateUrl('/apps/dossiq/api/deadlines/definitions/' + encodeURIComponent(editing.id)), { validUntil: today })
+	return axios.patch(
+		generateUrl(
+			'/apps/dossiq/api/deadlines/definitions/'
+				+ encodeURIComponent(editing.id),
+		),
+		{ validUntil: today },
+	)
 }
 
 /**
@@ -293,7 +333,9 @@ export default {
 		 * @spec openspec/specs/admin-settings/spec.md
 		 */
 		shownDefinitions() {
-			return this.summary ? newestTermDefinitions(this.definitions) : this.definitions
+			return this.summary
+				? newestTermDefinitions(this.definitions)
+				: this.definitions
 		},
 
 		/**
@@ -433,7 +475,9 @@ export default {
 			if (weeks > 0) {
 				return n('dossiq', '{n} week', '{n} weeks', weeks, { n: weeks })
 			}
-			const days = Number(def.standardDurationDays || def.duurDagen || def.duur || 0)
+			const days = Number(
+				def.standardDurationDays || def.duurDagen || def.duur || 0,
+			)
 			return days ? n('dossiq', '{n} day', '{n} days', days, { n: days }) : '—'
 		},
 
@@ -487,13 +531,21 @@ export default {
 		async onSave(payload) {
 			// Versioning: new version's validFrom=tomorrow, prior validUntil=today.
 			const days = versionDays(new Date())
-			const next = { ...definitionBody(payload, this.editingDefinition), validFrom: days.tomorrow, validUntil: null, version: nextVersion(this.editingDefinition) }
+			const next = {
+				...definitionBody(payload, this.editingDefinition),
+				validFrom: days.tomorrow,
+				validUntil: null,
+				version: nextVersion(this.editingDefinition),
+			}
 			try {
 				// Close the prior version if editing
 				if (this.editingDefinition) {
 					await closeVersion(this.editingDefinition, days.today)
 				}
-				await axios.post(generateUrl('/apps/dossiq/api/deadlines/definitions'), next)
+				await axios.post(
+					generateUrl('/apps/dossiq/api/deadlines/definitions'),
+					next,
+				)
 				this.closeEditor()
 				await this.load()
 			} catch (e) {

@@ -17,19 +17,34 @@ import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.filter((name) => name.endsWith('.json'))
 	.sort()
 	.map((name) => readJson('src', 'manifest.d', name))
-const simple = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, readJson('src', 'menu-layout.simple.json'))
+const simple = buildProfiledManifest(
+	buildManifest,
+	readJson('src', 'manifest.json'),
+	fragments,
+	readJson('src', 'menu-layout.simple.json'),
+)
 const full = readJson('src', 'manifest.json')
-const page = (manifest) => manifest.pages.find((entry) => entry.id === 'CaseTypes').config
+function page(manifest) {
+	return manifest.pages.find((entry) => entry.id === 'CaseTypes').config
+}
 
 describe('the case types overview reads the whole catalogue', () => {
-	it.each([['simple', simple], ['full', full]])('groups by package on one page of at least 200 rows (%s)', (_name, manifest) => {
-		expect(page(manifest).rowGroups.field).toBe('package')
-		expect(page(manifest).pagination.limit).toBeGreaterThanOrEqual(200)
-	})
+	it.each([
+		['simple', simple],
+		['full', full],
+	])(
+		'groups by package on one page of at least 200 rows (%s)',
+		(_name, manifest) => {
+			expect(page(manifest).rowGroups.field).toBe('package')
+			expect(page(manifest).pagination.limit).toBeGreaterThanOrEqual(200)
+		},
+	)
 })

@@ -31,7 +31,11 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => {
 	// buildiq serves the case page layout on this instance. The rest stays the
 	// suite's stub, which leaves exports it does not name undefined, as an
 	// unmocked import of it does.
-	const useAppStatus = (app) => ({ installed: { value: app === 'buildiq' }, enabled: { value: app === 'buildiq' }, loading: { value: false } })
+	const useAppStatus = (app) => ({
+		installed: { value: app === 'buildiq' },
+		enabled: { value: app === 'buildiq' },
+		loading: { value: false },
+	})
 	return new Proxy(stub, {
 		get: (target, key) => (key === 'useAppStatus' ? useAppStatus : target[key]),
 		has: () => true,
@@ -55,15 +59,30 @@ vi.mock('@nextcloud/password-confirmation', () => ({
 	PwdConfirmationMode: {},
 }))
 vi.mock('axios-retry', () => {
-	const retry = Object.assign(() => {}, { exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false })
-	return { default: retry, exponentialDelay: () => 0, isNetworkOrIdempotentRequestError: () => false }
+	const retry = Object.assign(() => {}, {
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	})
+	return {
+		default: retry,
+		exponentialDelay: () => 0,
+		isNetworkOrIdempotentRequestError: () => false,
+	}
 })
 
-const { servedLayoutDetailPage } = await import('../../src/components/case/ServedLayoutDetailPage.js')
+const { servedLayoutDetailPage } =
+	await import('../../src/components/case/ServedLayoutDetailPage.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const register = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'), 'utf8'))
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const register = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'lib', 'Settings', 'dossiq_register.json'),
+		'utf8',
+	),
+)
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const pageConfig = manifest.pages.find((page) => page.id === 'CaseDetail').config
 
 const SCHEMA = { ...register.components.schemas.case, id: 5, slug: 'case' }
@@ -75,16 +94,20 @@ const CASE = {
 	assignee: 'admin',
 	isDraft: false,
 }
-const CASE_TYPE = { id: 'type-1', title: 'Woo request', '@self': { id: 'type-1', register: 'dossiq', schema: 'caseType' } }
+const CASE_TYPE = {
+	id: 'type-1',
+	title: 'Woo request',
+	'@self': { id: 'type-1', register: 'dossiq', schema: 'caseType' },
+}
 const LEAF = /\/objects\/dossiq\/case\/case-1\/integrations\/buildiq-page-layout$/
 
-globalThis.ResizeObserver = globalThis.ResizeObserver || class {
-
-	observe() {}
-	unobserve() {}
-	disconnect() {}
-
-}
+globalThis.ResizeObserver =
+	globalThis.ResizeObserver
+	|| class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	}
 
 /** The panel the leaf serves in the current test. */
 let servedPanel = null
@@ -104,7 +127,10 @@ async function fakeFetch(url) {
 	} else if (/\/objects\/dossiq\/case\/case-1(\?|$)/.test(url)) {
 		body = CASE
 	}
-	return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+	return new Response(JSON.stringify(body), {
+		status: 200,
+		headers: { 'content-type': 'application/json' },
+	})
 }
 
 /**
@@ -134,7 +160,9 @@ async function mountCasePage() {
  * @return {Element|null} The chrome.
  */
 function taskCard(wrapper) {
-	return wrapper.element.querySelector('[data-testid="cn-detail-page-side-case-tasks"] .cn-widget-wrapper')
+	return wrapper.element.querySelector(
+		'[data-testid="cn-detail-page-side-case-tasks"] .cn-widget-wrapper',
+	)
 }
 
 /**
@@ -149,13 +177,20 @@ function isFolded(card) {
 	const content = card.querySelector('.cn-widget-wrapper__content')
 	const button = card.querySelector('[data-testid="cn-widget-wrapper-collapse"]')
 	const folded = card.classList.contains('cn-widget-wrapper--collapsed')
-	expect(content.style.display === 'none', 'the content is hidden exactly when folded').toBe(folded)
+	expect(
+		content.style.display === 'none',
+		'the content is hidden exactly when folded',
+	).toBe(folded)
 	if (button === null) {
 		// A card that does not fold draws no collapse button; it is open.
-		expect(folded, 'a card without a collapse button cannot be folded').toBe(false)
+		expect(folded, 'a card without a collapse button cannot be folded').toBe(
+			false,
+		)
 		return folded
 	}
-	expect(button.getAttribute('aria-expanded'), 'the button says the state').toBe(folded ? 'false' : 'true')
+	expect(button.getAttribute('aria-expanded'), 'the button says the state').toBe(
+		folded ? 'false' : 'true',
+	)
 	return folded
 }
 
@@ -167,9 +202,18 @@ describe('the served task panel beside the case tabs', () => {
 			axios[verb].mockReset()
 			axios[verb].mockImplementation(async (url) => {
 				if (verb === 'get' && LEAF.test(String(url))) {
-					return { data: { items: [{ taskList: { panel: servedPanel } }], total: 1 } }
+					return {
+						data: {
+							items: [{ taskList: { panel: servedPanel } }],
+							total: 1,
+						},
+					}
 				}
-				return { data: /\/caseType\/type-1(\?|$)/.test(String(url)) ? CASE_TYPE : { results: [] } }
+				return {
+					data: /\/caseType\/type-1(\?|$)/.test(String(url))
+						? CASE_TYPE
+						: { results: [] },
+				}
 			})
 		}
 	})
@@ -180,7 +224,9 @@ describe('the served task panel beside the case tabs', () => {
 
 		const card = taskCard(wrapper)
 		expect(card, 'the task list is drawn in the side column').toBeTruthy()
-		expect(card.querySelector('.cn-widget-wrapper__title').textContent).toContain('Tasks')
+		expect(
+			card.querySelector('.cn-widget-wrapper__title').textContent,
+		).toContain('Tasks')
 		expect(isFolded(card), 'served collapsed, it starts folded').toBe(true)
 
 		card.querySelector('[data-testid="cn-widget-wrapper-collapse"]').click()

@@ -89,10 +89,12 @@ function pointCoords(coordinates) {
  * @return {boolean} True for a usable pair.
  */
 function isFinitePair(pair) {
-	return Array.isArray(pair)
+	return (
+		Array.isArray(pair)
 		&& pair.length >= 2
 		&& Number.isFinite(pair[0])
 		&& Number.isFinite(pair[1])
+	)
 }
 
 /**
@@ -161,7 +163,11 @@ const COORD_READERS = new Map([
  * @return {{lat: number, lon: number}|null} Coordinates or null.
  */
 function extractCoords(geometry) {
-	if (!geometry || typeof geometry !== 'object' || !Array.isArray(geometry.coordinates)) {
+	if (
+		!geometry
+		|| typeof geometry !== 'object'
+		|| !Array.isArray(geometry.coordinates)
+	) {
 		return null
 	}
 	const read = COORD_READERS.get(geometry.type)

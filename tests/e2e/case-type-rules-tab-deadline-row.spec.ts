@@ -23,7 +23,11 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { cleanupRunObjects, getRequestToken, seedStateMachine } from './helpers/fixtures.ts'
+import {
+	cleanupRunObjects,
+	getRequestToken,
+	seedStateMachine,
+} from './helpers/fixtures.ts'
 import { pinMenuStructure, saveMenuStructure } from './helpers/menu-structure.ts'
 import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
@@ -56,10 +60,15 @@ test.describe('The Rules tab draws the deadline calculation as a row', () => {
 		test.setTimeout(240_000)
 		api = await playwright.request.newContext({
 			baseURL,
-			httpCredentials: { username: ADMIN, password: process.env.ADMIN_PASSWORD ?? 'admin' },
+			httpCredentials: {
+				username: ADMIN,
+				password: process.env.ADMIN_PASSWORD ?? 'admin',
+			},
 		})
 		token = await getRequestToken(api)
-		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, { headers: OCS })
+		const me = await api.get(`/ocs/v2.php/cloud/users/${ADMIN}?format=json`, {
+			headers: OCS,
+		})
 		languageBefore = (await me.json())?.ocs?.data?.language ?? ''
 		await setLanguage('nl')
 		structureBefore = await pinMenuStructure(api, token, 'simple')
@@ -74,7 +83,9 @@ test.describe('The Rules tab draws the deadline calculation as a row', () => {
 	})
 
 	// @e2e case-types::rules-tab-deadline-calculation-row
-	test('the deadline calculation reads its first sentence with Berekend, and nothing is wider than the card', async ({ page }) => {
+	test('the deadline calculation reads its first sentence with Berekend, and nothing is wider than the card', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
@@ -84,7 +95,9 @@ test.describe('The Rules tab draws the deadline calculation as a row', () => {
 		await page.getByRole('menuitem', { name: /^Regels\b/ }).click()
 
 		const panel = page.getByRole('tabpanel', { name: /^Regels/ })
-		const deadline = panel.getByTestId('rules-row').filter({ hasText: 'Uiterste datum voor de beslissing.' })
+		const deadline = panel
+			.getByTestId('rules-row')
+			.filter({ hasText: 'Uiterste datum voor de beslissing.' })
 		await expect(deadline).toHaveCount(1, { timeout: 60_000 })
 		// Only the first sentence of the field's description, not the paragraph.
 		await expect(deadline).not.toContainText('Algemene termijnenwet')
@@ -94,7 +107,9 @@ test.describe('The Rules tab draws the deadline calculation as a row', () => {
 		await expect(panel.locator('table')).toHaveCount(0)
 		const overflow = await panel.evaluate((el) => {
 			const right = el.getBoundingClientRect().right
-			return Array.from(el.querySelectorAll('*')).filter((child) => child.getBoundingClientRect().right > right + 1).length
+			return Array.from(el.querySelectorAll('*')).filter(
+				(child) => child.getBoundingClientRect().right > right + 1,
+			).length
 		})
 		expect(overflow, 'elements reaching past the Regels card').toBe(0)
 	})

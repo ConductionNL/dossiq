@@ -15,7 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 const page = layout.pages.find((entry) => entry.id === 'CaseTypeDetail')
 
 /**
@@ -43,7 +45,12 @@ describe('the case type tab strip menu', () => {
 	it('drops Refresh and the help links, like the page does', () => {
 		expect(page.config.actionsMenu.showHelpLinks).toBe(false)
 		const { content } = tabStrip()
-		for (const key of ['showRefresh', 'showRequestFeature', 'showDocumentation', 'showReportBug']) {
+		for (const key of [
+			'showRefresh',
+			'showRequestFeature',
+			'showDocumentation',
+			'showReportBug',
+		]) {
 			expect(content[key], key).toBe(false)
 		}
 		expect(content.showActions).not.toBe(false)

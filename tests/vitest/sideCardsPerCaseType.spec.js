@@ -19,9 +19,10 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { buildProfiledManifest } from '../../src/utils/structureProfile.js'
 
-
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const fragments = fs
 	.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
@@ -37,9 +38,16 @@ const simple = buildProfiledManifest(
 
 const sideId = (entry) => (typeof entry === 'string' ? entry : entry.id)
 const sideIds = simple.sideColumn.map(sideId)
-const GENERIC = ['side-advice-requested', 'case-tile-deadline', 'side-requester', 'side-handling', 'side-linked', 'side-work-instruction']
+const GENERIC = [
+	'side-advice-requested',
+	'case-tile-deadline',
+	'side-requester',
+	'side-handling',
+	'side-linked',
+	'side-work-instruction',
+]
 
-function packageCaseTypes (id) {
+function packageCaseTypes(id) {
 	const data = readJson('lib', 'Settings', 'packages', id, 'case-type.json')
 	return Array.isArray(data.caseType) ? data.caseType : [data.caseType]
 }
@@ -58,10 +66,30 @@ describe('side cards per case type: the configuration', () => {
 	})
 
 	it('lets the domain packages list cards of the column, in the order their boards draw them', () => {
-		expect(packageCaseTypes('jeugdwet')[0].sideCards).toEqual(['side-special-data-health', 'side-social-consent', 'side-social-people', 'side-social-history', 'case-banner-stack'])
-		expect(packageCaseTypes('aanbesteding')[0].sideCards).toEqual(['case-tile-deadline', 'side-social-people', 'side-tender-confidential', 'side-case-contract', 'side-tender-declarations', 'side-procurement-figures', 'case-banner-stack'])
-		const objection = packageCaseTypes('bezwaar-beroep').find((caseType) => caseType.identifier === 'bezwaar')
-		expect(objection.sideCards).toEqual(['case-tile-deadline', 'side-objection-appeal', 'case-banner-stack'])
+		expect(packageCaseTypes('jeugdwet')[0].sideCards).toEqual([
+			'side-special-data-health',
+			'side-social-consent',
+			'side-social-people',
+			'side-social-history',
+			'case-banner-stack',
+		])
+		expect(packageCaseTypes('aanbesteding')[0].sideCards).toEqual([
+			'case-tile-deadline',
+			'side-social-people',
+			'side-tender-confidential',
+			'side-case-contract',
+			'side-tender-declarations',
+			'side-procurement-figures',
+			'case-banner-stack',
+		])
+		const objection = packageCaseTypes('bezwaar-beroep').find(
+			(caseType) => caseType.identifier === 'bezwaar',
+		)
+		expect(objection.sideCards).toEqual([
+			'case-tile-deadline',
+			'side-objection-appeal',
+			'case-banner-stack',
+		])
 		for (const id of ['jeugdwet', 'aanbesteding', 'bezwaar-beroep']) {
 			for (const caseType of packageCaseTypes(id)) {
 				for (const card of caseType.sideCards ?? []) {
@@ -72,9 +100,18 @@ describe('side cards per case type: the configuration', () => {
 	})
 
 	it('gives the register-seeded objection case type the same list as its package', () => {
-		const seeded = readJson('lib', 'Settings', 'register.d', '84-woo-bezwaar-case-type.json')
-			.components.objects.find((row) => row['@self'].schema === 'caseType' && row.identifier === 'bezwaar')
-		const packaged = packageCaseTypes('bezwaar-beroep').find((caseType) => caseType.identifier === 'bezwaar')
+		const seeded = readJson(
+			'lib',
+			'Settings',
+			'register.d',
+			'84-woo-bezwaar-case-type.json',
+		).components.objects.find(
+			(row) =>
+				row['@self'].schema === 'caseType' && row.identifier === 'bezwaar',
+		)
+		const packaged = packageCaseTypes('bezwaar-beroep').find(
+			(caseType) => caseType.identifier === 'bezwaar',
+		)
 		expect(seeded.sideCards).toEqual(packaged.sideCards)
 	})
 })

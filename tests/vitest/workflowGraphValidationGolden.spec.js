@@ -13,28 +13,30 @@ import { validateWorkflowGraph } from '../../src/utils/workflowGraphValidation.j
 
 describe('workflow graph validation golden', () => {
 	it('reports every rule in order', () => {
-		expect(validateWorkflowGraph({
-			statusNodes: [
-				{ id: 'a', name: 'A' },
-				{ id: 'b', name: 'B' },
-				{ id: 'c', name: 'C' },
-				{ id: 'd', name: 'D' },
-				{ id: 'e' },
-				{ id: 'f', name: 'F', isFinal: true },
-				{ id: 'g', name: 'G', isFinal: true },
-			],
-			transitions: [
-				{ id: 1, fromStatus: 'a', toStatus: 'b' },
-				{ id: 2, fromStatus: 'a', toStatus: 'b' },
-				{ id: 3, fromStatus: 'b', toStatus: 'c' },
-				{ id: 4, fromStatus: 'c', toStatus: 'b' },
-				{ id: 5, fromStatus: 'x', toStatus: 'a', label: 'Gone' },
-				{ id: 6, fromStatus: 'a', toStatus: 'y' },
-				{ id: 7, fromStatus: 'a', toStatus: 'f' },
-				{ id: 8, fromStatus: 'g', toStatus: 'g' },
-				{ id: 9, fromStatus: 'c', toStatus: 'b' },
-			],
-		})).toMatchInlineSnapshot(`
+		expect(
+			validateWorkflowGraph({
+				statusNodes: [
+					{ id: 'a', name: 'A' },
+					{ id: 'b', name: 'B' },
+					{ id: 'c', name: 'C' },
+					{ id: 'd', name: 'D' },
+					{ id: 'e' },
+					{ id: 'f', name: 'F', isFinal: true },
+					{ id: 'g', name: 'G', isFinal: true },
+				],
+				transitions: [
+					{ id: 1, fromStatus: 'a', toStatus: 'b' },
+					{ id: 2, fromStatus: 'a', toStatus: 'b' },
+					{ id: 3, fromStatus: 'b', toStatus: 'c' },
+					{ id: 4, fromStatus: 'c', toStatus: 'b' },
+					{ id: 5, fromStatus: 'x', toStatus: 'a', label: 'Gone' },
+					{ id: 6, fromStatus: 'a', toStatus: 'y' },
+					{ id: 7, fromStatus: 'a', toStatus: 'f' },
+					{ id: 8, fromStatus: 'g', toStatus: 'g' },
+					{ id: 9, fromStatus: 'c', toStatus: 'b' },
+				],
+			}),
+		).toMatchInlineSnapshot(`
 			[
 			  {
 			    "code": "DANGLING_EDGE",
@@ -81,15 +83,21 @@ describe('workflow graph validation golden', () => {
 	})
 
 	it('reports a graph without a final status and a cycle over everything', () => {
-		expect(validateWorkflowGraph({
-			statusNodes: JSON.stringify([{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }]),
-			transitions: JSON.stringify([
-				{ fromStatus: 'a', toStatus: 'b' },
-				{ fromStatus: 'b', toStatus: 'a' },
-				{ fromStatus: 'b', toStatus: 'c' },
-				{ fromStatus: 'c', toStatus: 'b' },
-			]),
-		})).toMatchInlineSnapshot(`
+		expect(
+			validateWorkflowGraph({
+				statusNodes: JSON.stringify([
+					{ id: 'a', name: 'A' },
+					{ id: 'b', name: 'B' },
+					{ id: 'c', name: 'C' },
+				]),
+				transitions: JSON.stringify([
+					{ fromStatus: 'a', toStatus: 'b' },
+					{ fromStatus: 'b', toStatus: 'a' },
+					{ fromStatus: 'b', toStatus: 'c' },
+					{ fromStatus: 'c', toStatus: 'b' },
+				]),
+			}),
+		).toMatchInlineSnapshot(`
 			[
 			  {
 			    "code": "NO_FINAL_STATUS",
@@ -112,7 +120,12 @@ describe('workflow graph validation golden', () => {
 
 	it('answers nothing without nodes, and for unreadable input', () => {
 		expect(validateWorkflowGraph()).toEqual([])
-		expect(validateWorkflowGraph({ statusNodes: 'not json', transitions: [{ fromStatus: 'a' }] })).toEqual([])
+		expect(
+			validateWorkflowGraph({
+				statusNodes: 'not json',
+				transitions: [{ fromStatus: 'a' }],
+			}),
+		).toEqual([])
 		expect(validateWorkflowGraph({ statusNodes: '{"id": 1}' })).toEqual([])
 	})
 })

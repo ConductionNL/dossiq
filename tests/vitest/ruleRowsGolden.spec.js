@@ -19,25 +19,42 @@ describe('rule rows golden', () => {
 	})
 
 	it('titles a rule by its property, else by its key or label in words', () => {
-		const props = { feeAmount: { title: 'Fee', description: 'Charged once. Then more.' } }
+		const props = {
+			feeAmount: { title: 'Fee', description: 'Charged once. Then more.' },
+		}
 		const kinds = { calculation: { description: 'Calculates a value' } }
-		expect(ruleRows([
-			{ id: 1, key: 'feeAmount', kind: 'calculation' },
-			{ id: 'r2', key: 'startDate', kind: 'default', enabled: false },
-			{ id: 'r3', key: 'other', kind: 'calculation', enabled: false },
-			{ id: 'r4', label: 'Some Label', kind: 'unknown' },
-		], props, kinds)).toEqual([
+		expect(
+			ruleRows(
+				[
+					{ id: 1, key: 'feeAmount', kind: 'calculation' },
+					{ id: 'r2', key: 'startDate', kind: 'default', enabled: false },
+					{ id: 'r3', key: 'other', kind: 'calculation', enabled: false },
+					{ id: 'r4', label: 'Some Label', kind: 'unknown' },
+				],
+				props,
+				kinds,
+			),
+		).toEqual([
 			{ id: '1', title: 'Fee', line: 'Charged once.', pill: 'calculated' },
 			{ id: 'r2', title: 'Start date', line: 'default', pill: 'off' },
-			{ id: 'r3', title: 'Other', line: 'Calculates a value', pill: 'calculated' },
+			{
+				id: 'r3',
+				title: 'Other',
+				line: 'Calculates a value',
+				pill: 'calculated',
+			},
 			{ id: 'r4', title: 'Some label', line: 'unknown', pill: 'on' },
 		])
 	})
 
 	it('titles a rule named by an id by its kind, with no line', () => {
-		expect(ruleRows([{ id: UUID, kind: 'mapping' }], {}, { mapping: { description: 'Maps' } })).toEqual([
-			{ id: UUID, title: 'Maps', line: '', pill: 'on' },
-		])
+		expect(
+			ruleRows(
+				[{ id: UUID, kind: 'mapping' }],
+				{},
+				{ mapping: { description: 'Maps' } },
+			),
+		).toEqual([{ id: UUID, title: 'Maps', line: '', pill: 'on' }])
 	})
 
 	it('reads rows without fields, and missing properties and kinds', () => {
@@ -49,8 +66,12 @@ describe('rule rows golden', () => {
 	})
 
 	it('falls back from an empty property title and an empty description', () => {
-		expect(ruleRows([{ id: 'x', key: 'my_field', kind: 'k' }], { my_field: { title: '', description: '' } }, {})).toEqual([
-			{ id: 'x', title: 'My_field', line: 'k', pill: 'on' },
-		])
+		expect(
+			ruleRows(
+				[{ id: 'x', key: 'my_field', kind: 'k' }],
+				{ my_field: { title: '', description: '' } },
+				{},
+			),
+		).toEqual([{ id: 'x', title: 'My_field', line: 'k', pill: 'on' }])
 	})
 })

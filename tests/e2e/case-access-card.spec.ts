@@ -32,7 +32,8 @@ import { dismissSupportDialog, PAGE_LOAD, trackDossiqErrors } from './helpers/na
 
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
-const GRANTS = /\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
+const GRANTS =
+	/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
 
 let api: APIRequestContext
 let token: string
@@ -57,12 +58,17 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
 	caseId = objectId(
-		await seedCase(api, token, { title: `${RUN_PREFIX} access card`, caseType: caseTypeId }),
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} access card`,
+			caseType: caseTypeId,
+		}),
 	)
 
 	// The card is drawn in the simple layout's Parties tab only; the suite's
 	// baseline is the full layout (ci-seed.sh).
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -85,16 +91,25 @@ async function accessCard(page: Page) {
 	await dismissSupportDialog(page)
 	const subtitle = page.getByText('Who may open this case, and why').first()
 	if (!(await subtitle.isVisible())) {
-		await page.getByRole('tab', { name: /^(Parties|Parties involved|Betrokkenen)$/ }).first().click()
+		await page
+			.getByRole('tab', { name: /^(Parties|Parties involved|Betrokkenen)$/ })
+			.first()
+			.click()
 	}
 	await expect(subtitle).toBeVisible()
-	return subtitle.locator('xpath=ancestor::*[.//*[contains(., "No links on this case yet") or contains(., "Link for")]][1]')
+	return subtitle.locator(
+		'xpath=ancestor::*[.//*[contains(., "No links on this case yet") or contains(., "Link for")]][1]',
+	)
 }
 
 test.describe('the Access card lists who can open the case', () => {
-	test('one row per principal and origin, before the links, without service account or app', async ({ page }) => {
+	test('one row per principal and origin, before the links, without service account or app', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
-		const answered = page.waitForResponse((response) => GRANTS.test(response.url()))
+		const answered = page.waitForResponse((response) =>
+			GRANTS.test(response.url()),
+		)
 		const card = await accessCard(page)
 		const grants = await answered
 		expect(grants.status(), 'the grants read').toBe(200)
@@ -102,10 +117,19 @@ test.describe('the Access card lists who can open the case', () => {
 		// What OpenRegister answered is what the card shows: every user and
 		// group row but the service account, once each per origin.
 		const rows = ((await grants.json()).results ?? []) as Array<any>
-		const shown = rows.filter((row) => row.principal?.id !== 'dossiq-background-service')
-		const keys = shown.map((row) => `${row.principal?.type}:${row.principal?.id}:${row.origin}`)
-		expect(new Set(keys).size, `one row per principal and origin: ${keys.join(', ')}`).toBe(keys.length)
-		expect(shown.every((row) => ['user', 'group'].includes(row.principal?.type))).toBe(true)
+		const shown = rows.filter(
+			(row) => row.principal?.id !== 'dossiq-background-service',
+		)
+		const keys = shown.map(
+			(row) => `${row.principal?.type}:${row.principal?.id}:${row.origin}`,
+		)
+		expect(
+			new Set(keys).size,
+			`one row per principal and origin: ${keys.join(', ')}`,
+		).toBe(keys.length)
+		expect(
+			shown.every((row) => ['user', 'group'].includes(row.principal?.type)),
+		).toBe(true)
 
 		// The case's creator owns it.
 		await expect(card).toContainText('owner of the case')
@@ -114,20 +138,38 @@ test.describe('the Access card lists who can open the case', () => {
 
 		// Who can open the case comes before the links.
 		const text = await card.innerText()
-		expect(text.indexOf('owner of the case')).toBeLessThan(text.search(/No links on this case yet|Link for/))
+		expect(text.indexOf('owner of the case')).toBeLessThan(
+			text.search(/No links on this case yet|Link for/),
+		)
 
 		expect(errors).toHaveLength(0)
 	})
 
-	test('a reader the grants refuse reads the refusal, not an empty list', async ({ page }) => {
-		await page.route(GRANTS, (route) => route.fulfill({ status: 403, contentType: 'application/json', body: '{"message":"Forbidden"}' }))
+	test('a reader the grants refuse reads the refusal, not an empty list', async ({
+		page,
+	}) => {
+		await page.route(GRANTS, (route) =>
+			route.fulfill({
+				status: 403,
+				contentType: 'application/json',
+				body: '{"message":"Forbidden"}',
+			}),
+		)
 		const card = await accessCard(page)
-		await expect(card).toContainText('Only the people this case is assigned to can see who has access')
+		await expect(card).toContainText(
+			'Only the people this case is assigned to can see who has access',
+		)
 		await expect(card).not.toContainText('Nobody else has access to this case')
 	})
 
 	test('a failed read says so and never shows an empty list', async ({ page }) => {
-		await page.route(GRANTS, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"error"}' }))
+		await page.route(GRANTS, (route) =>
+			route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: '{"message":"error"}',
+			}),
+		)
 		const card = await accessCard(page)
 		await expect(card).toContainText('Could not read who has access')
 		await expect(card).not.toContainText('Nobody else has access to this case')

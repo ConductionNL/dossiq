@@ -11,16 +11,26 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'))
+function read(file) {
+	return JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'),
+	)
+}
 const manifest = read('src/manifest.json')
 
-describe('the end of a representation on a case\'s parties', () => {
+describe("the end of a representation on a case's parties", () => {
 	it('asks the parties widget for the pill, in words Dutch readers get as "Machtiging tot"', () => {
 		const caseDetail = manifest.pages.find((page) => page.id === 'CaseDetail')
-		const people = caseDetail.config.widgets.find((widget) => widget.id === 'case-people-panel')
-		const roles = people.content.sections.map((section) => section.widget).find((widget) => widget.id === 'case-party-roles')
+		const people = caseDetail.config.widgets.find(
+			(widget) => widget.id === 'case-people-panel',
+		)
+		const roles = people.content.sections
+			.map((section) => section.widget)
+			.find((widget) => widget.id === 'case-party-roles')
 
 		expect(roles.content.representationUntil).toBe('Authorisation until {date}')
-		expect(read('l10n/source/nl.json').translations['Authorisation until {date}']).toBe('Machtiging tot {date}')
+		expect(
+			read('l10n/source/nl.json').translations['Authorisation until {date}'],
+		).toBe('Machtiging tot {date}')
 	})
 })

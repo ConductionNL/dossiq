@@ -26,7 +26,13 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { create, field, openAddField, openFieldsTab, pick } from './helpers/field-form.ts'
+import {
+	create,
+	field,
+	openAddField,
+	openFieldsTab,
+	pick,
+} from './helpers/field-form.ts'
 import {
 	cleanupRunObjects,
 	createObject,
@@ -51,8 +57,9 @@ let inProgressId = ''
  * @return The stored definition, or undefined.
  */
 async function stored(name: string): Promise<any> {
-	return (await listObjects(api, 'propertyDefinition', { caseType: caseTypeId }))
-		.find((row: any) => row.name === name)
+	return (
+		await listObjects(api, 'propertyDefinition', { caseType: caseTypeId })
+	).find((row: any) => row.name === name)
 }
 
 /**
@@ -74,7 +81,11 @@ function rowOf(list: Locator, name: string): Locator {
  * @param fill What to do with the form before creating.
  * @return The Fields card.
  */
-async function addField(page: Page, name: string, fill: (dialog: Locator) => Promise<void>): Promise<Locator> {
+async function addField(
+	page: Page,
+	name: string,
+	fill: (dialog: Locator) => Promise<void>,
+): Promise<Locator> {
 	const list = await openFieldsTab(page, CASE_TYPE_TITLE)
 	const dialog = await openAddField(page, list)
 	await field(dialog, 'name').locator('input').first().fill(name)
@@ -90,7 +101,7 @@ async function addField(page: Page, name: string, fill: (dialog: Locator) => Pro
 	return list
 }
 
-test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab', () => {
+test.describe("REQ-CT-09: a case type's fields are declared on its Fields tab", () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(300_000)
 
@@ -110,7 +121,11 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 		})
 		caseTypeId = objectId(caseType)
 		trackCreatedObject('caseType', caseTypeId)
-		for (const [name, order] of [['Ontvangen', 1], ['In behandeling', 2], ['Afgehandeld', 3]] as const) {
+		for (const [name, order] of [
+			['Ontvangen', 1],
+			['In behandeling', 2],
+			['Afgehandeld', 3],
+		] as const) {
 			const status = await createObject(api, token, 'statusType', {
 				name,
 				order,
@@ -130,7 +145,9 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 	})
 
 	// @e2e case-types::ct-09b-property-format-options
-	test('the Kind picker offers string and number; a string offers the text, date and date-time formats', async ({ page }) => {
+	test('the Kind picker offers string and number; a string offers the text, date and date-time formats', async ({
+		page,
+	}) => {
 		const list = await openFieldsTab(page, CASE_TYPE_TITLE)
 		const dialog = await openAddField(page, list)
 
@@ -138,7 +155,9 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 		const options = page.getByRole('option').filter({ visible: true })
 		for (const kind of ['string', 'number']) {
 			await expect(
-				options.filter({ hasText: new RegExp(`(?:^\\s*|·\\s*)${kind}\\s*$`) }),
+				options.filter({
+					hasText: new RegExp(`(?:^\\s*|·\\s*)${kind}\\s*$`),
+				}),
 				`the Kind picker should offer ${kind}`,
 			).toHaveCount(1)
 		}
@@ -148,7 +167,10 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 		await field(dialog, 'format').getByRole('combobox').click()
 		for (const format of ['text', 'date', 'date-time']) {
 			await expect(
-				page.getByRole('option').filter({ visible: true, hasText: new RegExp(`(?:^\\s*|·\\s*)${format}\\s*$`) }),
+				page.getByRole('option').filter({
+					visible: true,
+					hasText: new RegExp(`(?:^\\s*|·\\s*)${format}\\s*$`),
+				}),
 				`the text format picker should offer ${format}`,
 			).toHaveCount(1)
 		}
@@ -156,7 +178,9 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 	})
 
 	// @e2e case-types::ct-09a-add-property-definitions
-	test('"Kadastraal nummer" and "Bouwkosten" are added and stored on the case type', async ({ page }) => {
+	test('"Kadastraal nummer" and "Bouwkosten" are added and stored on the case type', async ({
+		page,
+	}) => {
 		const kadaster = `${RUN_PREFIX} Kadastraal nummer`
 		await addField(page, kadaster, async (dialog) => {
 			await pick(page, dialog, 'propertyType', /^string$/)
@@ -186,7 +210,9 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 	})
 
 	// @e2e case-types::ct-09f-delete-a-property-definition
-	test('"Oppervlakte" is deleted from the list and the store, the others stay', async ({ page }) => {
+	test('"Oppervlakte" is deleted from the list and the store, the others stay', async ({
+		page,
+	}) => {
 		const opp = `${RUN_PREFIX} Oppervlakte`
 		const list = await addField(page, opp, async (dialog) => {
 			await pick(page, dialog, 'propertyType', /^number$/)
@@ -194,15 +220,28 @@ test.describe('REQ-CT-09: a case type\'s fields are declared on its Fields tab',
 		expect(await stored(opp)).toBeTruthy()
 
 		const row = rowOf(list, opp)
-		await row.getByRole('button', { name: /Actions|Acties/ }).first().click()
+		await row
+			.getByRole('button', { name: /Actions|Acties/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: /^(Delete|Verwijderen)$/ }).click()
-		const confirm = page.getByRole('dialog').filter({ hasText: /delete|verwijder/i }).last()
+		const confirm = page
+			.getByRole('dialog')
+			.filter({ hasText: /delete|verwijder/i })
+			.last()
 		if (await confirm.isVisible({ timeout: 5_000 }).catch(() => false)) {
-			await confirm.getByRole('button', { name: /^(Delete|Verwijderen|Confirm|Bevestigen)$/ }).last().click()
+			await confirm
+				.getByRole('button', {
+					name: /^(Delete|Verwijderen|Confirm|Bevestigen)$/,
+				})
+				.last()
+				.click()
 		}
 
 		await expect(rowOf(list, opp)).toHaveCount(0, { timeout: 30_000 })
-		await expect.poll(async () => await stored(opp), { timeout: 30_000 }).toBeUndefined()
+		await expect
+			.poll(async () => await stored(opp), { timeout: 30_000 })
+			.toBeUndefined()
 		await expect(rowOf(list, `${RUN_PREFIX} Kadastraal nummer`)).toBeVisible()
 		expect(await stored(`${RUN_PREFIX} Bouwkosten`)).toBeTruthy()
 	})

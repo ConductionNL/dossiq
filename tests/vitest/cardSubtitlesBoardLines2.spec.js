@@ -47,14 +47,34 @@ function widget(node, id) {
 
 describe('more board lines under card titles', () => {
 	it.each([
-		['src/manifest.json', 'cmmn-case-plan', 'Mijlpalen en onderdelen van deze zaak'],
-		['src/manifest.json', 'case-notes-panel', 'Interne notities, ook zichtbaar in de historie'],
-		['src/manifest.json', 'case-decisions-panel', 'Uit de besluitvorming van decidiq, op de zaak getoond'],
-		['src/manifest.json', 'case-custody-panel', 'Wie deze zaak in handen heeft gehad'],
+		[
+			'src/manifest.json',
+			'cmmn-case-plan',
+			'Mijlpalen en onderdelen van deze zaak',
+		],
+		[
+			'src/manifest.json',
+			'case-notes-panel',
+			'Interne notities, ook zichtbaar in de historie',
+		],
+		[
+			'src/manifest.json',
+			'case-decisions-panel',
+			'Uit de besluitvorming van decidiq, op de zaak getoond',
+		],
+		[
+			'src/manifest.json',
+			'case-custody-panel',
+			'Wie deze zaak in handen heeft gehad',
+		],
 		['src/manifest.json', 'task-notes', 'Alleen voor wie aan de taak werkt'],
 		['src/manifest.json', 'lhs-matrix', 'Het gekozen vak is omlijnd'],
-		['src/manifest.d/64-catalogue.json', 'catalogue-object-types', 'Objecten die u aan zaken koppelt; eigenschappen beheert u hier'],
-	])('%s %s reads the board\'s line', (file, id, line) => {
+		[
+			'src/manifest.d/64-catalogue.json',
+			'catalogue-object-types',
+			'Objecten die u aan zaken koppelt; eigenschappen beheert u hier',
+		],
+	])("%s %s reads the board's line", (file, id, line) => {
 		expect(nl[widget(read(file), id).subtitle]).toBe(line)
 	})
 })

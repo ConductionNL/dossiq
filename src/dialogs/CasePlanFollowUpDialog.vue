@@ -90,9 +90,19 @@
 			</template>
 
 			<p class="case-plan__note">
-				{{ t('dossiq', 'Until its date the follow-up shows on Related, as planned.') }}
+				{{
+					t(
+						'dossiq',
+						'Until its date the follow-up shows on Related, as planned.',
+					)
+				}}
 				<template v-if="repeats">
-					{{ t('dossiq', 'A series that lands on the 31st moves to the last day of a shorter month.') }}
+					{{
+						t(
+							'dossiq',
+							'A series that lands on the 31st moves to the last day of a shorter month.',
+						)
+					}}
 				</template>
 			</p>
 

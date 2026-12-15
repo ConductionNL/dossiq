@@ -210,7 +210,7 @@ describe('row 10.1: a dashboard needs more than the one key', () => {
 		},
 	)
 
-	it('asks for no user layout on any page: the layout is buildiq\'s', () => {
+	it("asks for no user layout on any page: the layout is buildiq's", () => {
 		const asking = manifest.pages
 			.filter((page) => page.config && 'userLayout' in page.config)
 			.map((page) => page.id)

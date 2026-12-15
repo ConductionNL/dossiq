@@ -57,7 +57,8 @@ const API_BASE = `${OR}/objects/${REGISTER}/case`
 /** OpenRegister's object routes by uuid alone: the lifecycle actions live there. */
 const OR_OBJECTS = `${OR}/objects`
 /** The job OpenRegister defers a notification rule's dispatch to. */
-const DISPATCH_JOB = 'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
+const DISPATCH_JOB =
+	'OCA\\OpenRegister\\BackgroundJob\\AnnotationNotificationDispatchJob'
 
 /** The subscription endpoint of one case, which OpenRegister owns. */
 function watchUrl(caseId: string): string {
@@ -210,7 +211,10 @@ test.describe('Following a case', () => {
 		const title = page.getByRole('heading', { level: 1 }).first()
 		const titleBox = await title.boundingBox()
 		const toggleBox = await toggle.boundingBox()
-		expect(titleBox && toggleBox, 'title and Follow control are both drawn').toBeTruthy()
+		expect(
+			titleBox && toggleBox,
+			'title and Follow control are both drawn',
+		).toBeTruthy()
 		expect(toggleBox!.y - (titleBox!.y + titleBox!.height)).toBeLessThan(120)
 
 		await toggle.click()
@@ -390,7 +394,10 @@ test.describe('Following a case', () => {
 				`${OR_OBJECTS}/${caseId}/available-actions`,
 				{ headers: { requesttoken: token } },
 			)
-			expect(available.ok(), `available-actions answered ${available.status()}`).toBeTruthy()
+			expect(
+				available.ok(),
+				`available-actions answered ${available.status()}`,
+			).toBeTruthy()
 			const action = ((await available.json())?.actions ?? []).find(
 				(candidate: any) => candidate.blocked !== true,
 			)
@@ -416,14 +423,17 @@ test.describe('Following a case', () => {
 		// deleted the case, and the job then skips it as "no longer
 		// resolvable": the test measured the cron, not the fan-out.
 		await expect
-			.poll(async () => {
-				for (const caseId of [watched, ignored]) {
-					await occRunQueuedJobs(DISPATCH_JOB, caseId).catch(() => [])
-				}
-				return (await notificationSubjects()).join('\n')
-			}, {
-				timeout: 60_000,
-			})
+			.poll(
+				async () => {
+					for (const caseId of [watched, ignored]) {
+						await occRunQueuedJobs(DISPATCH_JOB, caseId).catch(() => [])
+					}
+					return (await notificationSubjects()).join('\n')
+				},
+				{
+					timeout: 60_000,
+				},
+			)
 			.toContain(watchedTitle)
 
 		expect((await notificationSubjects()).join('\n')).not.toContain(ignoredTitle)

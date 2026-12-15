@@ -35,7 +35,9 @@
 		</NcEmptyContent>
 
 		<template v-else>
-			<div v-if="!actionsInHeader || isMajor" class="case-conversations__actions">
+			<div
+				v-if="!actionsInHeader || isMajor"
+				class="case-conversations__actions">
 				<NcButton
 					v-if="!actionsInHeader"
 					variant="primary"
@@ -115,10 +117,13 @@
 					}}</span>
 				</li>
 			</ul>
-			<p
-				v-if="conversations.length"
-				class="case-conversations__footnote">
-				{{ t('dossiq', 'Every conversation you start from this case lands here: when it was held, who joined and how long it lasted.') }}
+			<p v-if="conversations.length" class="case-conversations__footnote">
+				{{
+					t(
+						'dossiq',
+						'Every conversation you start from this case lands here: when it was held, who joined and how long it lasted.',
+					)
+				}}
 			</p>
 		</template>
 	</div>
@@ -133,8 +138,15 @@ import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import PhoneInTalk from 'vue-material-design-icons/PhoneInTalk.vue'
 import PhoneOff from 'vue-material-design-icons/PhoneOff.vue'
-import { conversationError, declareMajor as postDeclareMajor, startConversation as postStartConversation } from '../../../utils/caseConversation.js'
-import { conversationEnded, conversationSummary } from '../../../utils/conversationRecordLine.js'
+import {
+	conversationError,
+	declareMajor as postDeclareMajor,
+	startConversation as postStartConversation,
+} from '../../../utils/caseConversation.js'
+import {
+	conversationEnded,
+	conversationSummary,
+} from '../../../utils/conversationRecordLine.js'
 
 export default {
 	name: 'CaseConversationsPanel',

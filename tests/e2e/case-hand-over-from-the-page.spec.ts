@@ -70,7 +70,10 @@ test.describe('handing a case over from the case page', () => {
 			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
 			form: { groupid: TEAM },
 		})
-		expect(created.ok(), `create group ${TEAM} -> ${created.status()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`create group ${TEAM} -> ${created.status()}`,
+		).toBeTruthy()
 
 		const caseTypeId = (await ensureCaseType(api, token)).id
 		const seeded = await seedCase(api, token, {
@@ -83,9 +86,12 @@ test.describe('handing a case over from the case page', () => {
 
 	test.afterAll(async () => {
 		await cleanupRunObjects(api, token, ['case', 'casetransfer'])
-		await api.delete(`/ocs/v2.php/cloud/groups/${encodeURIComponent(TEAM)}?format=json`, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-		})
+		await api.delete(
+			`/ocs/v2.php/cloud/groups/${encodeURIComponent(TEAM)}?format=json`,
+			{
+				headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
+			},
+		)
 		await api.dispose()
 	})
 
@@ -115,10 +121,14 @@ test.describe('handing a case over from the case page', () => {
 
 		await dialog.getByRole('textbox', { name: 'Why it is moving' }).fill(REASON)
 		// An internal move: the doorzending switch stays off.
-		await expect(dialog.getByRole('checkbox', { name: /doorzending/ })).not.toBeChecked()
+		await expect(
+			dialog.getByRole('checkbox', { name: /doorzending/ }),
+		).not.toBeChecked()
 
 		const answered = page.waitForResponse(
-			(res) => res.url().includes(`/api/case/${caseId}/handover`) && res.request().method() === 'POST',
+			(res) =>
+				res.url().includes(`/api/case/${caseId}/handover`)
+				&& res.request().method() === 'POST',
 		)
 		await dialog.getByTestId('cn-assign-dialog-confirm').click()
 		const response = await answered

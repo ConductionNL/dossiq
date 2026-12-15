@@ -80,13 +80,20 @@ describe('workflow dispatchActions golden', () => {
 			['dispatchSetFieldAction', actions[4], caseData],
 			['dispatchNotifyAction', actions[5], caseData],
 		])
-		expect(results).toEqual(actions.map((action) => ({ action: action.type, success: true })))
+		expect(results).toEqual(
+			actions.map((action) => ({ action: action.type, success: true })),
+		)
 		expect(logged).not.toHaveBeenCalled()
 	})
 
 	it('answers an unknown type, and a failure, and carries on', async () => {
 		const results = await store.dispatchActions(
-			[{ type: 'teleport' }, { type: 'toString' }, { type: 'webhook', fail: 'down' }, { type: 'notify' }],
+			[
+				{ type: 'teleport' },
+				{ type: 'toString' },
+				{ type: 'webhook', fail: 'down' },
+				{ type: 'notify' },
+			],
 			{ id: 'c' },
 			null,
 		)

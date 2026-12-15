@@ -21,12 +21,25 @@ vi.mock('@nextcloud/initial-state', () => ({
 	loadState: (app, key, fallback) => (key in state ? state[key] : fallback),
 }))
 
-const { allowedTimezones, notificationTextFields, registerMappingGroups, textsAndAccessFields } = await import('../../src/views/settings/adminFields.js')
+const {
+	allowedTimezones,
+	notificationTextFields,
+	registerMappingGroups,
+	textsAndAccessFields,
+} = await import('../../src/views/settings/adminFields.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const admin = fs.readFileSync(path.join(ROOT, 'src/views/settings/AdminRoot.vue'), 'utf8')
-const php = fs.readFileSync(path.join(ROOT, 'lib/Service/TenantConfigurationService.php'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
+const admin = fs.readFileSync(
+	path.join(ROOT, 'src/views/settings/AdminRoot.vue'),
+	'utf8',
+)
+const php = fs.readFileSync(
+	path.join(ROOT, 'lib/Service/TenantConfigurationService.php'),
+	'utf8',
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 const t = (app, text) => text
 
 describe('the time zone (#6600)', () => {
@@ -41,7 +54,7 @@ describe('the time zone (#6600)', () => {
 		delete state.allowedTimezones
 	})
 
-	it('falls back to exactly the server rule\'s list', () => {
+	it("falls back to exactly the server rule's list", () => {
 		const constant = php.match(/ALLOWED_TIMEZONES = \[([^\]]*)\]/)[1]
 		const zones = [...constant.matchAll(/'([^']+)'/g)].map((m) => m[1])
 		expect(allowedTimezones()).toEqual(zones)
@@ -50,7 +63,9 @@ describe('the time zone (#6600)', () => {
 
 describe('the remaining General and System fixes', () => {
 	it('gives the notification texts note no second title (#6599)', () => {
-		const note = notificationTextFields(t).find((f) => f.key === 'notificationTextsNote')
+		const note = notificationTextFields(t).find(
+			(f) => f.key === 'notificationTextsNote',
+		)
 		expect(note.type).toBe('note')
 		expect(note.label).toBeUndefined()
 	})
@@ -62,15 +77,23 @@ describe('the remaining General and System fixes', () => {
 	})
 
 	it('says which terms count the red days (#6601)', () => {
-		const key = 'Red: a holiday or closing day. A term in working days does not count these days, a term in calendar days does; you choose which per term at the case type. One calendar for the whole organisation.'
+		const key =
+			'Red: a holiday or closing day. A term in working days does not count these days, a term in calendar days does; you choose which per term at the case type. One calendar for the whole organisation.'
 		expect(admin).toContain(key)
 		expect(nl[key]).toContain('een termijn in kalenderdagen wel')
 	})
 
 	it('draws Earlier versions as a link with a focus ring (#5881)', () => {
-		const anchor = admin.slice(admin.indexOf('href="#section-enforcement-strategy"'), admin.indexOf('data-testid="enforcement-earlier-versions"'))
+		const anchor = admin.slice(
+			admin.indexOf('href="#section-enforcement-strategy"'),
+			admin.indexOf('data-testid="enforcement-earlier-versions"'),
+		)
 		expect(anchor).toContain('class="dq-text-link"')
-		expect(admin).toMatch(/\.dq-text-link \{[^}]*color: var\(--color-primary-element\);[^}]*text-decoration: underline;/)
-		expect(admin).toMatch(/\.dq-text-link:focus-visible \{[^}]*outline: 2px solid/)
+		expect(admin).toMatch(
+			/\.dq-text-link \{[^}]*color: var\(--color-primary-element\);[^}]*text-decoration: underline;/,
+		)
+		expect(admin).toMatch(
+			/\.dq-text-link:focus-visible \{[^}]*outline: 2px solid/,
+		)
 	})
 })

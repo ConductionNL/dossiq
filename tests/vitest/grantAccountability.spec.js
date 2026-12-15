@@ -43,14 +43,24 @@ const page = buildProfiledManifest(
 	readJson('src', 'menu-layout.simple.json'),
 ).pages.find((entry) => entry.id === 'CaseDetail').config
 
-const reports = page.widgets.find((widget) => widget.id === 'case-grant-interim-reports')
+const reports = page.widgets.find(
+	(widget) => widget.id === 'case-grant-interim-reports',
+)
 const recovery = page.widgets.find((widget) => widget.id === 'case-grant-recovery')
 const evidence = page.widgets.find((widget) => widget.id === 'case-grant-evidence')
-const panels = page.widgets.find((widget) => widget.id === 'case-panels').content.tabs
+const panels = page.widgets.find((widget) => widget.id === 'case-panels').content
+	.tabs
 const overview = panels[0].widgetIds
 const reportsTab = panels.find((tab) => tab.id === 'case-grant-reports')
-const grant = readJson('lib', 'Settings', 'packages', 'subsidie', 'case-type.json').caseType
-const register = readJson('lib', 'Settings', 'register.d', '50-subsidie.json').components.schemas
+const grant = readJson(
+	'lib',
+	'Settings',
+	'packages',
+	'subsidie',
+	'case-type.json',
+).caseType
+const register = readJson('lib', 'Settings', 'register.d', '50-subsidie.json')
+	.components.schemas
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
 const en = readJson('l10n', 'source', 'en.json').translations
 const nl = readJson('l10n', 'source', 'nl.json').translations
@@ -68,8 +78,13 @@ function stringsOf(card) {
 		card.title,
 		card.content.emptyText,
 		card.content.errorText,
-		...card.content.columns.flatMap((column) => [column.label, ...[column.value].flat()]),
-		...Object.values(card.content.valueLabels).flatMap((labels) => Object.values(labels)),
+		...card.content.columns.flatMap((column) => [
+			column.label,
+			...[column.value].flat(),
+		]),
+		...Object.values(card.content.valueLabels).flatMap((labels) =>
+			Object.values(labels),
+		),
 	].filter((text) => !/^\{[^}]+\}$/.test(text))
 }
 
@@ -78,7 +93,11 @@ describe('the accountability of a grant case', () => {
 		expect(routes).toContain(
 			"'name' => 'settlement#accountability', 'url' => '/api/cases/{caseId}/grant-accountability', 'verb' => 'GET'",
 		)
-		for (const [card, list] of [[reports, 'interimReports'], [recovery, 'recoveries'], [evidence, 'evidence']]) {
+		for (const [card, list] of [
+			[reports, 'interimReports'],
+			[recovery, 'recoveries'],
+			[evidence, 'evidence'],
+		]) {
 			expect(card.type).toBe('record-list')
 			expect(card.content.endpointSource).toEqual({
 				url: '/apps/dossiq/api/cases/@objectId/grant-accountability',
@@ -94,7 +113,11 @@ describe('the accountability of a grant case', () => {
 			'Assessment',
 			'Status',
 		])
-		expect(reports.content.columns[2].value).toEqual(['{opinion} on {assessedOn|date}', '{opinion}', 'Not yet'])
+		expect(reports.content.columns[2].value).toEqual([
+			'{opinion} on {assessedOn|date}',
+			'{opinion}',
+			'Not yet',
+		])
 	})
 
 	it('draws the recovery with its amount, what is paid back, its term and its state', () => {
@@ -116,16 +139,29 @@ describe('the accountability of a grant case', () => {
 			'Archive',
 		])
 		const properties = register.bewijsstuk.properties
-		expect(Object.keys(evidence.content.valueLabels.kind).sort()).toEqual([...properties.evidenceType.enum].sort())
-		expect(Object.keys(evidence.content.valueLabels.archiveStatus).sort()).toEqual([...properties.archiveStatus.enum].sort())
-		expect(Object.keys(evidence.content.columns[3].tone.map).sort()).toEqual([...properties.archiveStatus.enum].sort())
+		expect(Object.keys(evidence.content.valueLabels.kind).sort()).toEqual(
+			[...properties.evidenceType.enum].sort(),
+		)
+		expect(
+			Object.keys(evidence.content.valueLabels.archiveStatus).sort(),
+		).toEqual([...properties.archiveStatus.enum].sort())
+		expect(Object.keys(evidence.content.columns[3].tone.map).sort()).toEqual(
+			[...properties.archiveStatus.enum].sort(),
+		)
 	})
 
 	it('labels and tones every state the schemas allow, and no other', () => {
-		for (const [card, schema] of [[reports, 'interimReport'], [recovery, 'terugvordering']]) {
+		for (const [card, schema] of [
+			[reports, 'interimReport'],
+			[recovery, 'terugvordering'],
+		]) {
 			const states = register[schema].properties.status.enum
-			const status = card.content.columns.find((column) => column.label === 'Status')
-			expect(Object.keys(card.content.valueLabels.status).sort()).toEqual([...states].sort())
+			const status = card.content.columns.find(
+				(column) => column.label === 'Status',
+			)
+			expect(Object.keys(card.content.valueLabels.status).sort()).toEqual(
+				[...states].sort(),
+			)
 			expect(Object.keys(status.tone.map).sort()).toEqual([...states].sort())
 		}
 	})
@@ -146,20 +182,47 @@ describe('the accountability of a grant case', () => {
 		// evidence table inside the section (caseOverviewSectionTable.spec.js),
 		// the reports themselves on "Rapportages".
 		expect(grant.overviewCards).not.toContain('case-grant-evidence')
-		expect(grant.overviewSections.find((section) => section.id === 'verantwoording').table.path).toBe('evidence')
-		expect(reportsTab.widgetIds).toEqual(['case-grant-interim-reports', 'case-settlement', 'case-grant-recovery'])
+		expect(
+			grant.overviewSections.find((section) => section.id === 'verantwoording')
+				.table.path,
+		).toBe('evidence')
+		expect(reportsTab.widgetIds).toEqual([
+			'case-grant-interim-reports',
+			'case-settlement',
+			'case-grant-recovery',
+		])
 		expect(reportsTab.label).toBe('Reports')
-		expect(reportsTab.countFrom).toEqual({ endpoint: '/apps/dossiq/api/cases/@objectId/grant-accountability', field: 'interimReports' })
+		expect(reportsTab.countFrom).toEqual({
+			endpoint: '/apps/dossiq/api/cases/@objectId/grant-accountability',
+			field: 'interimReports',
+		})
 		// Board DqGrant names two of them: Documenten and Besluiten (nextcloud-vue tabsFrom { id, label }).
-		expect(grant.tabs.slice(0, 5).map((tab) => (typeof tab === 'string' ? tab : tab.id))).toEqual(['overview', 'case-files', 'case-grant-reports', 'case-grant-decisions', 'case-timeline-panel'])
+		expect(
+			grant.tabs
+				.slice(0, 5)
+				.map((tab) => (typeof tab === 'string' ? tab : tab.id)),
+		).toEqual([
+			'overview',
+			'case-files',
+			'case-grant-reports',
+			'case-grant-decisions',
+			'case-timeline-panel',
+		])
 		expect(grant.tabs.filter((tab) => typeof tab === 'object')).toEqual([
 			{ id: 'case-files', label: { nl: 'Documenten', en: 'Documents' } },
-			{ id: 'case-grant-decisions', label: { nl: 'Besluiten', en: 'Decisions' } },
+			{
+				id: 'case-grant-decisions',
+				label: { nl: 'Besluiten', en: 'Decisions' },
+			},
 		])
 	})
 
 	it('has every string in English and Dutch', () => {
-		for (const text of [...stringsOf(reports), ...stringsOf(recovery), ...stringsOf(evidence)]) {
+		for (const text of [
+			...stringsOf(reports),
+			...stringsOf(recovery),
+			...stringsOf(evidence),
+		]) {
 			expect(en[text], text).toBe(text)
 			expect(nl[text], text).toBeTruthy()
 		}

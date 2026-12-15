@@ -24,7 +24,11 @@ function archiveConfigs(node, found = []) {
 	if (Array.isArray(node)) {
 		node.forEach((item) => archiveConfigs(item, found))
 	} else if (node && typeof node === 'object') {
-		if (node.note && node.note.title === 'Read-only after that' && Array.isArray(node.fields)) {
+		if (
+			node.note
+			&& node.note.title === 'Read-only after that'
+			&& Array.isArray(node.fields)
+		) {
 			found.push(node)
 		}
 		Object.values(node).forEach((value) => archiveConfigs(value, found))
@@ -32,15 +36,19 @@ function archiveConfigs(node, found = []) {
 	return found
 }
 
-describe('the archive dialog in the board\'s order', () => {
+describe("the archive dialog in the board's order", () => {
 	for (const file of ['src/manifest.json', 'src/menu-layout.simple.json']) {
 		it(`puts the fields after the note and formats the destruction date (${file})`, () => {
-			const configs = archiveConfigs(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')))
+			const configs = archiveConfigs(
+				JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')),
+			)
 			expect(configs.length).toBeGreaterThan(0)
 			for (const config of configs) {
 				expect(config.fieldsAfterNote).toBe(true)
 				const items = config.facts.flatMap((section) => section.items)
-				expect(items.find((item) => item.label === 'Destruction date').value).toBe('{@self._retention.disposalDate|date}')
+				expect(
+					items.find((item) => item.label === 'Destruction date').value,
+				).toBe('{@self._retention.disposalDate|date}')
 			}
 		})
 	}

@@ -23,17 +23,28 @@ vi.mock('@nextcloud/initial-state', () => ({
 	loadState: (...a) => mockState(...a),
 }))
 vi.mock('@nextcloud/vue', () => {
-	const stub = (name) => ({ name, render: () => h('span', { class: `stub-${name}` }) })
+	const stub = (name) => ({
+		name,
+		render: () => h('span', { class: `stub-${name}` }),
+	})
 	return {
 		NcButton: {
 			name: 'NcButton',
 			emits: ['click'],
-			setup: (props, { slots, emit }) => () => h('button', { onClick: () => emit('click') }, slots.default?.()),
+			setup:
+				(props, { slots, emit }) =>
+				() =>
+					h('button', { onClick: () => emit('click') }, slots.default?.()),
 		},
 		NcEmptyContent: {
 			name: 'NcEmptyContent',
 			props: ['name', 'description'],
-			setup: (props) => () => h('div', { class: 'stub-empty' }, `${props.name}: ${props.description}`),
+			setup: (props) => () =>
+				h(
+					'div',
+					{ class: 'stub-empty' },
+					`${props.name}: ${props.description}`,
+				),
 		},
 		NcLoadingIcon: stub('NcLoadingIcon'),
 	}
@@ -42,10 +53,14 @@ vi.mock('vue-material-design-icons/FileDocumentMultiple.vue', () => ({
 	default: { name: 'FileDocumentMultiple', render: () => null },
 }))
 
-const { default: SettingsFactsList } = await import('../../src/views/settings/components/SettingsFactsList.vue')
-const { default: DependencyAppsList } = await import('../../src/views/settings/components/DependencyAppsList.vue')
-const { default: DelegationMatrixTable } = await import('../../src/views/settings/components/DelegationMatrixTable.vue')
-const { default: AdviceSettingsFacts } = await import('../../src/views/settings/components/AdviceSettingsFacts.vue')
+const { default: SettingsFactsList } =
+	await import('../../src/views/settings/components/SettingsFactsList.vue')
+const { default: DependencyAppsList } =
+	await import('../../src/views/settings/components/DependencyAppsList.vue')
+const { default: DelegationMatrixTable } =
+	await import('../../src/views/settings/components/DelegationMatrixTable.vue')
+const { default: AdviceSettingsFacts } =
+	await import('../../src/views/settings/components/AdviceSettingsFacts.vue')
 
 beforeEach(() => {
 	mockGet.mockReset()
@@ -58,25 +73,39 @@ describe('SettingsFactsList', () => {
 			props: {
 				rows: [
 					{ label: 'Command', value: 'occ dossiq:index', code: true },
-					{ label: 'Status', value: 'Not set', muted: true, hint: 'Set it on System' },
+					{
+						label: 'Status',
+						value: 'Not set',
+						muted: true,
+						hint: 'Set it on System',
+					},
 					{ label: 'Total', value: '12', strong: true },
 				],
 			},
 		})
 
 		expect(wrapper.find('dl').classes()).toContain('settings-facts--inline')
-		expect(wrapper.findAll('dt').map((dt) => dt.text())).toEqual(['Command', 'Status', 'Total'])
+		expect(wrapper.findAll('dt').map((dt) => dt.text())).toEqual([
+			'Command',
+			'Status',
+			'Total',
+		])
 		const values = wrapper.findAll('dd')
 		expect(values[0].find('code').text()).toBe('occ dossiq:index')
 		expect(values[1].classes()).toContain('settings-facts__value--muted')
-		expect(values[1].find('.settings-facts__hint').text()).toBe('Set it on System')
+		expect(values[1].find('.settings-facts__hint').text()).toBe(
+			'Set it on System',
+		)
 		expect(values[2].classes()).toContain('settings-facts__value--strong')
 		expect(wrapper.find('.settings-facts__box').exists()).toBe(false)
 	})
 
 	it('draws every value in a box under the boxes layout, even a code row', () => {
 		const wrapper = mount(SettingsFactsList, {
-			props: { layout: 'boxes', rows: [{ label: 'Rows', value: '40', code: true }] },
+			props: {
+				layout: 'boxes',
+				rows: [{ label: 'Rows', value: '40', code: true }],
+			},
 		})
 
 		expect(wrapper.find('dl').classes()).toContain('settings-facts--boxes')
@@ -105,11 +134,17 @@ describe('DependencyAppsList', () => {
 		const rows = wrapper.findAll('li')
 		expect(rows).toHaveLength(2)
 		expect(rows[0].find('strong').text()).toBe('OpenRegister')
-		expect(rows[0].find('.dependency-apps__id').text()).toBe('looked up as openregister')
+		expect(rows[0].find('.dependency-apps__id').text()).toBe(
+			'looked up as openregister',
+		)
 		expect(rows[0].find('.cn-status-badge').text()).toBe('Present')
-		expect(rows[0].find('.cn-status-badge').classes()).toContain('cn-status-badge--success')
+		expect(rows[0].find('.cn-status-badge').classes()).toContain(
+			'cn-status-badge--success',
+		)
 		expect(rows[1].find('.cn-status-badge').text()).toBe('Not installed')
-		expect(rows[1].find('.cn-status-badge').classes()).toContain('cn-status-badge--default')
+		expect(rows[1].find('.cn-status-badge').classes()).toContain(
+			'cn-status-badge--default',
+		)
 	})
 })
 
@@ -117,12 +152,16 @@ describe('DelegationMatrixTable', () => {
 	it('says there are no mandate decisions when the list is empty', () => {
 		const wrapper = mount(DelegationMatrixTable, { props: { matrices: [] } })
 
-		expect(wrapper.find('.stub-empty').text()).toBe('No mandate decisions: No MandateringsBesluit entries yet. Create one or import an export.')
+		expect(wrapper.find('.stub-empty').text()).toBe(
+			'No mandate decisions: No MandateringsBesluit entries yet. Create one or import an export.',
+		)
 		expect(wrapper.find('table').exists()).toBe(false)
 	})
 
 	it('shows only the loading icon while loading', () => {
-		const wrapper = mount(DelegationMatrixTable, { props: { matrices: [{ id: 'm-1' }], loading: true } })
+		const wrapper = mount(DelegationMatrixTable, {
+			props: { matrices: [{ id: 'm-1' }], loading: true },
+		})
 
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 		expect(wrapper.find('.stub-empty').exists()).toBe(false)
@@ -133,7 +172,13 @@ describe('DelegationMatrixTable', () => {
 		const wrapper = mount(DelegationMatrixTable, {
 			props: {
 				matrices: [
-					{ id: 'm-1', name: 'Mandaatbesluit 2026', status: 'Active', inWerkingtreding: '2026-01-01', vervaldatum: '2027-01-01' },
+					{
+						id: 'm-1',
+						name: 'Mandaatbesluit 2026',
+						status: 'Active',
+						inWerkingtreding: '2026-01-01',
+						vervaldatum: '2027-01-01',
+					},
 					{ id: 'm-2', decisionName: 'Besluit B', status: 'expired' },
 					{ id: 'm-3', mandateNumber: 'MB-3', status: 'lapsed' },
 					{ id: 'm-4', status: 'draft' },
@@ -143,7 +188,9 @@ describe('DelegationMatrixTable', () => {
 			},
 		})
 
-		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((td) => td.text()))
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((row) => row.findAll('td').map((td) => td.text()))
 		expect(rows.map((cells) => cells.slice(0, 5))).toEqual([
 			['1', 'Mandaatbesluit 2026', 'Active', '2026-01-01', '2027-01-01'],
 			['2', 'Besluit B', 'Expired', '—', '—'],
@@ -152,7 +199,11 @@ describe('DelegationMatrixTable', () => {
 			['5', 'm-5', 'onbekend', '—', '—'],
 			['6', 'm-6', '—', '—', '—'],
 		])
-		const badges = wrapper.findAll('tbody .cn-status-badge').map((badge) => badge.classes().find((c) => c.startsWith('cn-status-badge--')))
+		const badges = wrapper
+			.findAll('tbody .cn-status-badge')
+			.map((badge) =>
+				badge.classes().find((c) => c.startsWith('cn-status-badge--')),
+			)
 		expect(badges).toEqual([
 			'cn-status-badge--success',
 			'cn-status-badge--error',
@@ -165,7 +216,9 @@ describe('DelegationMatrixTable', () => {
 
 	it('emits edit with nothing for a new mandate, with the row for Edit, and import', async () => {
 		const matrix = { id: 'm-1', name: 'A', status: 'draft' }
-		const wrapper = mount(DelegationMatrixTable, { props: { matrices: [matrix] } })
+		const wrapper = mount(DelegationMatrixTable, {
+			props: { matrices: [matrix] },
+		})
 		const buttons = wrapper.findAll('button')
 
 		await buttons[0].trigger('click')
@@ -181,7 +234,12 @@ describe('AdviceSettingsFacts', () => {
 	it('reads the active advisory bodies and shows the term, the advisers and the reminder', async () => {
 		mockState.mockReturnValue({ defaultDeadlineDays: 14, warningOffsetDays: 3 })
 		mockGet.mockResolvedValue({
-			data: { results: [{ name: 'Brandweer', type: 'external', email: 'b@x.nl' }, { name: 'Juridisch', type: 'internal' }] },
+			data: {
+				results: [
+					{ name: 'Brandweer', type: 'external', email: 'b@x.nl' },
+					{ name: 'Juridisch', type: 'internal' },
+				],
+			},
 		})
 
 		const wrapper = mount(AdviceSettingsFacts)
@@ -211,7 +269,9 @@ describe('AdviceSettingsFacts', () => {
 		const values = wrapper.findAll('dd')
 		expect(values[1].text()).toBe('None yet')
 		expect(values[1].classes()).toContain('settings-facts__value--muted')
-		expect(values[0].text()).toBe('4 weeks after the request, adjustable per adviser')
+		expect(values[0].text()).toBe(
+			'4 weeks after the request, adjustable per adviser',
+		)
 	})
 
 	it('treats an answer without a results list as no advisers', async () => {

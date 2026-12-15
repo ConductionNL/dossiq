@@ -31,17 +31,37 @@
 				v-model="addressText"
 				:inputLabel="t('dossiq', 'Search address')"
 				manualFallback
-				:unavailableTitle="t('dossiq', 'Address search is not available right now')"
-				:unavailableText="t('dossiq', 'The link with the PDOK Locatieserver does not answer. Type the address yourself; the BAG details follow later.')"
+				:unavailableTitle="
+					t('dossiq', 'Address search is not available right now')
+				"
+				:unavailableText="
+					t(
+						'dossiq',
+						'The link with the PDOK Locatieserver does not answer. Type the address yourself; the BAG details follow later.',
+					)
+				"
 				data-testid="case-location-search"
 				@unavailable="searchDown = $event"
 				@select="onSelect" />
-			<p v-if="!manualMode" class="case-location-dialog__hint" data-testid="case-location-hint">
-				{{ t('dossiq', 'Searches the PDOK Locatieserver. Only addresses from the BAG can be saved.') }}
+			<p
+				v-if="!manualMode"
+				class="case-location-dialog__hint"
+				data-testid="case-location-hint">
+				{{
+					t(
+						'dossiq',
+						'Searches the PDOK Locatieserver. Only addresses from the BAG can be saved.',
+					)
+				}}
 			</p>
 			<div v-else class="case-location-dialog__field">
-				<label class="case-location-dialog__description-label" :for="descriptionId">
-					{{ t('dossiq', 'Description') }}<span class="case-location-dialog__optional"> {{ t('dossiq', '(not required)') }}</span>
+				<label
+					class="case-location-dialog__description-label"
+					:for="descriptionId">
+					{{ t('dossiq', 'Description')
+					}}<span class="case-location-dialog__optional">
+						{{ t('dossiq', '(not required)') }}</span
+					>
 				</label>
 				<NcTextField
 					:id="descriptionId"
@@ -67,7 +87,9 @@
 						:zoomControl="false"
 						:ariaLabel="t('dossiq', 'The chosen address on a map')" />
 				</div>
-				<fieldset class="case-location-dialog__layers" data-testid="case-location-layers">
+				<fieldset
+					class="case-location-dialog__layers"
+					data-testid="case-location-layers">
 					<legend>{{ t('dossiq', 'Map layers') }}</legend>
 					<p v-if="layers.length === 0" class="case-location-dialog__hint">
 						{{ t('dossiq', 'No map layers are set up yet.') }}
@@ -82,19 +104,39 @@
 				</fieldset>
 			</div>
 
-			<div v-if="manualMode" class="case-location-dialog__check" data-testid="case-location-check-note">
+			<div
+				v-if="manualMode"
+				class="case-location-dialog__check"
+				data-testid="case-location-check-note">
 				<div class="case-location-dialog__check-row">
-					<span class="case-location-dialog__pill">{{ t('dossiq', 'BAG check: not run') }}</span>
-					<span class="case-location-dialog__hint">{{ t('dossiq', 'With the check switched on, dossiq refuses to save until the BAG answers.') }}</span>
+					<span class="case-location-dialog__pill">{{
+						t('dossiq', 'BAG check: not run')
+					}}</span>
+					<span class="case-location-dialog__hint">{{
+						t(
+							'dossiq',
+							'With the check switched on, dossiq refuses to save until the BAG answers.',
+						)
+					}}</span>
 				</div>
-				<span class="case-location-dialog__hint">{{ t('dossiq', 'The rest of the case keeps working. You can save, even without an address from the BAG.') }}</span>
+				<span class="case-location-dialog__hint">{{
+					t(
+						'dossiq',
+						'The rest of the case keeps working. You can save, even without an address from the BAG.',
+					)
+				}}</span>
 			</div>
 
 			<div v-else class="case-location-dialog__facts">
-				<section class="case-location-dialog__card" data-testid="case-location-bag">
+				<section
+					class="case-location-dialog__card"
+					data-testid="case-location-bag">
 					<div class="case-location-dialog__card-head">
 						<h3>{{ t('dossiq', 'BAG') }}</h3>
-						<span v-if="checkedBadge" class="case-location-dialog__badge" data-testid="case-location-checked">
+						<span
+							v-if="checkedBadge"
+							class="case-location-dialog__badge"
+							data-testid="case-location-checked">
 							{{ t('dossiq', 'Checked through integriq') }}
 						</span>
 					</div>
@@ -104,10 +146,14 @@
 						<dt>{{ t('dossiq', 'Intended use') }}</dt>
 						<dd>{{ useLabel || '—' }}</dd>
 						<dt>{{ t('dossiq', 'Year built') }}</dt>
-						<dd data-testid="case-location-year-built">{{ yearBuilt || '—' }}</dd>
+						<dd data-testid="case-location-year-built">
+							{{ yearBuilt || '—' }}
+						</dd>
 					</dl>
 				</section>
-				<section class="case-location-dialog__card" data-testid="case-location-cadastre">
+				<section
+					class="case-location-dialog__card"
+					data-testid="case-location-cadastre">
 					<h3>{{ t('dossiq', 'Land Registry and WOZ') }}</h3>
 					<dl>
 						<dt>{{ t('dossiq', 'Parcel') }}</dt>
@@ -120,9 +166,16 @@
 				</section>
 			</div>
 
-			<div v-if="!manualMode && bagCheck.state === 'on'" class="case-location-dialog__check-row" data-testid="case-location-check-on">
-				<span class="case-location-dialog__pill">{{ t('dossiq', 'BAG check: on') }}</span>
-				<span class="case-location-dialog__hint">{{ t('dossiq', 'A saved location carries checked or not checked.') }}</span>
+			<div
+				v-if="!manualMode && bagCheck.state === 'on'"
+				class="case-location-dialog__check-row"
+				data-testid="case-location-check-on">
+				<span class="case-location-dialog__pill">{{
+					t('dossiq', 'BAG check: on')
+				}}</span>
+				<span class="case-location-dialog__hint">{{
+					t('dossiq', 'A saved location carries checked or not checked.')
+				}}</span>
 			</div>
 
 			<DialogNotice :notice="shownNotice" data-testid="case-location-error" />
@@ -160,7 +213,14 @@ import MapMarkerOutline from 'vue-material-design-icons/MapMarkerOutline.vue'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { lookupParcel } from '../services/brkApi.js'
-import { caseLocationRecord, designationOf, fetchBagCheck, parcelOf, saveCaseLocation, yearBuiltOf } from '../services/caseLocationApi.js'
+import {
+	caseLocationRecord,
+	designationOf,
+	fetchBagCheck,
+	parcelOf,
+	saveCaseLocation,
+	yearBuiltOf,
+} from '../services/caseLocationApi.js'
 import { fetchCaseSummary } from '../services/caseSummary.js'
 import { lookupWozValueByNummeraanduiding } from '../services/wozApi.js'
 import { dialogNoticeProps } from '../utils/dialogNotice.js'
@@ -236,7 +296,9 @@ export default {
 		 */
 		eyebrow() {
 			const title = String(this.kase?.title ?? '').trim()
-			return title === '' ? t('dossiq', 'Location') : t('dossiq', '{case}, location', { case: title })
+			return title === ''
+				? t('dossiq', 'Location')
+				: t('dossiq', '{case}, location', { case: title })
 		},
 
 		/**
@@ -300,7 +362,9 @@ export default {
 		 */
 		center() {
 			const c = this.chosen?.coordinates
-			return c && Number.isFinite(c.lat) && Number.isFinite(c.lng) ? [c.lat, c.lng] : DEFAULT_CENTER
+			return c && Number.isFinite(c.lat) && Number.isFinite(c.lng)
+				? [c.lat, c.lng]
+				: DEFAULT_CENTER
 		},
 
 		/**
@@ -348,7 +412,11 @@ export default {
 		 * @spec openspec/specs/case-dashboard-view/spec.md
 		 */
 		parcelLabel() {
-			return this.parcel?.kadastraleAanduiding || parcelOf(this.chosen?.result)?.label || ''
+			return (
+				this.parcel?.kadastraleAanduiding
+				|| parcelOf(this.chosen?.result)?.label
+				|| ''
+			)
 		},
 
 		/**
@@ -381,8 +449,14 @@ export default {
 			if (!Number.isFinite(value)) {
 				return ''
 			}
-			const money = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value)
-			return this.woz.waardepeildatum ? `${money} (${this.woz.waardepeildatum})` : money
+			const money = new Intl.NumberFormat('nl-NL', {
+				style: 'currency',
+				currency: 'EUR',
+				maximumFractionDigits: 0,
+			}).format(value)
+			return this.woz.waardepeildatum
+				? `${money} (${this.woz.waardepeildatum})`
+				: money
 		},
 	},
 
@@ -408,12 +482,20 @@ export default {
 		 */
 		async loadLayers() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/dossiq/wmsLayer'), { params: { _limit: 20 } })
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/objects/dossiq/wmsLayer'),
+					{ params: { _limit: 20 } },
+				)
 				const rows = Array.isArray(data?.results) ? data.results : []
 				this.layers = rows
 					.filter((row) => row.active !== false)
-					.map((row) => ({ ...row, id: row.id || row['@self']?.id || row.title }))
-				this.shown = this.layers.filter((layer) => layer.isDefault).map((layer) => layer.id)
+					.map((row) => ({
+						...row,
+						id: row.id || row['@self']?.id || row.title,
+					}))
+				this.shown = this.layers
+					.filter((layer) => layer.isDefault)
+					.map((layer) => layer.id)
 			} catch {
 				this.layers = []
 			}
@@ -427,7 +509,9 @@ export default {
 		 * @spec openspec/specs/case-dashboard-view/spec.md
 		 */
 		toggleLayer(id, on) {
-			this.shown = on ? [...new Set([...this.shown, id])] : this.shown.filter((entry) => entry !== id)
+			this.shown = on
+				? [...new Set([...this.shown, id])]
+				: this.shown.filter((entry) => entry !== id)
 		},
 
 		/**
@@ -444,11 +528,21 @@ export default {
 			const designation = designationOf(chosen?.result)
 			const parcel = parcelOf(chosen?.result)
 			const [woz, brk] = await Promise.allSettled([
-				designation ? lookupWozValueByNummeraanduiding(designation) : Promise.resolve(null),
-				parcel ? lookupParcel(parcel.kadastraleGemeenteCode, parcel.sectie, parcel.perceelnummer) : Promise.resolve(null),
+				designation
+					? lookupWozValueByNummeraanduiding(designation)
+					: Promise.resolve(null),
+				parcel
+					? lookupParcel(
+							parcel.kadastraleGemeenteCode,
+							parcel.sectie,
+							parcel.perceelnummer,
+						)
+					: Promise.resolve(null),
 			])
-			this.woz = woz.status === 'fulfilled' ? (woz.value?.wozObject || null) : null
-			this.parcel = brk.status === 'fulfilled' ? (brk.value?.parcel || null) : null
+			this.woz =
+				woz.status === 'fulfilled' ? woz.value?.wozObject || null : null
+			this.parcel =
+				brk.status === 'fulfilled' ? brk.value?.parcel || null : null
 		},
 
 		/**
@@ -463,7 +557,13 @@ export default {
 			this.saving = true
 			this.notice = null
 			try {
-				const saved = await saveCaseLocation(caseLocationRecord(this.targetCaseId, this.chosen, this.manualMode ? this.description : ''))
+				const saved = await saveCaseLocation(
+					caseLocationRecord(
+						this.targetCaseId,
+						this.chosen,
+						this.manualMode ? this.description : '',
+					),
+				)
 				showSuccess(t('dossiq', 'Location added to the case.'))
 				emit('dossiq:case-location:saved', { caseId: this.targetCaseId })
 				this.$emit('saved', saved)
@@ -533,7 +633,9 @@ export default {
    label and without NcCheckboxRadioSwitch's row padding. The dialog
    sheet's own checkbox rule (padding-inline 0, gap 10px) is more
    specific than a single class, hence the longer selector. */
-.case-location-dialog .case-location-dialog__layers :deep(.checkbox-radio-switch-checkbox .checkbox-content) {
+.case-location-dialog
+	.case-location-dialog__layers
+	:deep(.checkbox-radio-switch-checkbox .checkbox-content) {
 	gap: 8px;
 	min-height: 0;
 	padding: 0;

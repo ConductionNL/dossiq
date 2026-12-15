@@ -70,12 +70,21 @@ async function storedRoute(name: string): Promise<any> {
 				subjectType: 'informatieobject',
 				active: true,
 				steps: [
-					{ order: 1, stageType: 'advisory', actorType: 'person', actor: 'admin', label: 'Concept review' },
+					{
+						order: 1,
+						stageType: 'advisory',
+						actorType: 'person',
+						actor: 'admin',
+						label: 'Concept review',
+					},
 				],
 			},
 		},
 	)
-	expect(created.ok(), `storing the route answered ${created.status()} ${await created.text()}`).toBeTruthy()
+	expect(
+		created.ok(),
+		`storing the route answered ${created.status()} ${await created.text()}`,
+	).toBeTruthy()
 	return await created.json()
 }
 
@@ -147,17 +156,31 @@ test.describe('dossiq reads the route and never decides it', () => {
 				},
 			},
 		)
-		expect(upload.ok(), `the upload answered ${upload.status()} ${await upload.text()}`).toBeTruthy()
+		expect(
+			upload.ok(),
+			`the upload answered ${upload.status()} ${await upload.text()}`,
+		).toBeTruthy()
 		await expect
 			.poll(
 				async () => {
-					const res = await api.get(`${DOSSIQ_API}/cases/${caseId}/dossier`, {
-						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-					})
-					const rows = res.ok() ? (await res.json())?.informatieobjecten ?? [] : []
+					const res = await api.get(
+						`${DOSSIQ_API}/cases/${caseId}/dossier`,
+						{
+							headers: {
+								requesttoken: token,
+								'OCS-APIRequest': 'true',
+							},
+						},
+					)
+					const rows = res.ok()
+						? ((await res.json())?.informatieobjecten ?? [])
+						: []
 					return rows.some((row: any) => row.fileName === fileName)
 				},
-				{ timeout: 30_000, message: 'the dropped file must gain a document record' },
+				{
+					timeout: 30_000,
+					message: 'the dropped file must gain a document record',
+				},
 			)
 			.toBe(true)
 
@@ -292,17 +315,31 @@ test.describe('dossiq reads the route and never decides it', () => {
 				},
 			},
 		)
-		expect(upload.ok(), `the upload answered ${upload.status()} ${await upload.text()}`).toBeTruthy()
+		expect(
+			upload.ok(),
+			`the upload answered ${upload.status()} ${await upload.text()}`,
+		).toBeTruthy()
 		await expect
 			.poll(
 				async () => {
-					const res = await api.get(`${DOSSIQ_API}/cases/${caseId}/dossier`, {
-						headers: { requesttoken: token, 'OCS-APIRequest': 'true' },
-					})
-					const rows = res.ok() ? (await res.json())?.informatieobjecten ?? [] : []
+					const res = await api.get(
+						`${DOSSIQ_API}/cases/${caseId}/dossier`,
+						{
+							headers: {
+								requesttoken: token,
+								'OCS-APIRequest': 'true',
+							},
+						},
+					)
+					const rows = res.ok()
+						? ((await res.json())?.informatieobjecten ?? [])
+						: []
 					return rows.some((row: any) => row.fileName === fileName)
 				},
-				{ timeout: 30_000, message: 'the dropped file must gain a document record' },
+				{
+					timeout: 30_000,
+					message: 'the dropped file must gain a document record',
+				},
 			)
 			.toBe(true)
 

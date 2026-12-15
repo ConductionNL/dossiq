@@ -44,29 +44,45 @@ test.describe.serial('Overdue leaves out stopped work', () => {
 	test.setTimeout(180_000)
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
-		const api: APIRequestContext = await playwright.request.newContext({ baseURL })
+		const api: APIRequestContext = await playwright.request.newContext({
+			baseURL,
+		})
 		const token = await getRequestToken(api)
 		const machine = await seedStateMachine(api, token)
-		const caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} overdue-case`,
-			caseType: machine.caseTypeId,
-			status: machine.statusReceived,
-			assignee: ME,
-		}))
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} overdue-case`,
+				caseType: machine.caseTypeId,
+				status: machine.statusReceived,
+				assignee: ME,
+			}),
+		)
 
 		await seedFlowTask(api, token, {
-			title: OPEN, objectUuid: caseId, assignee: ME, state: 'active', dueAt: threeDaysAgo(),
+			title: OPEN,
+			objectUuid: caseId,
+			assignee: ME,
+			state: 'active',
+			dueAt: threeDaysAgo(),
 		})
 		const stopped = await seedFlowTask(api, token, {
-			title: STOPPED, objectUuid: caseId, assignee: ME, state: 'active', dueAt: threeDaysAgo(),
+			title: STOPPED,
+			objectUuid: caseId,
+			assignee: ME,
+			state: 'active',
+			dueAt: threeDaysAgo(),
 		})
 		const cancelled = await invokeFlowTask(api, token, stopped, 'cancel')
-		expect(String(cancelled?.state ?? ''), 'the engine stopped the task').toBe('terminated')
+		expect(String(cancelled?.state ?? ''), 'the engine stopped the task').toBe(
+			'terminated',
+		)
 		await api.dispose()
 	})
 
 	test.afterAll(async ({ playwright, baseURL }) => {
-		const api: APIRequestContext = await playwright.request.newContext({ baseURL })
+		const api: APIRequestContext = await playwright.request.newContext({
+			baseURL,
+		})
 		const token = await getRequestToken(api)
 		await cleanupFlowTasks(api, token)
 		await cleanupRunObjects(api, token)
@@ -79,36 +95,67 @@ test.describe.serial('Overdue leaves out stopped work', () => {
 	}
 
 	// @e2e task-management::terminated-or-disabled-tasks-are-not-shown-as-overdue
-	test('the Overdue lens on Tasks lists the open task and not the stopped one', async ({ page }) => {
+	test('the Overdue lens on Tasks lists the open task and not the stopped one', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/dossiq/tasks', PAGE_LOAD)
 		await dismissSupportDialog(page)
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
-		const clearAll = page.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
+		const clearAll = page
+			.getByRole('button', { name: /^(Clear all|Alles wissen)$/ })
 			.or(page.getByRole('link', { name: /^(Clear all|Alles wissen)$/ }))
-		if (await clearAll.first().isVisible().catch(() => false)) {
+		if (
+			await clearAll
+				.first()
+				.isVisible()
+				.catch(() => false)
+		) {
 			await clearAll.first().click()
 		}
 
 		// Under All, both are on the list: the stopped one reads as stopped.
 		await page.getByRole('button', { name: /^(All|Alle)$/ }).click()
-		await page.getByPlaceholder(/^(Search in this list|Zoek in deze lijst)/).fill(RUN_PREFIX)
+		await page
+			.getByPlaceholder(/^(Search in this list|Zoek in deze lijst)/)
+			.fill(RUN_PREFIX)
 		await expect(row(page, OPEN)).toBeVisible({ timeout: 30_000 })
-		await expect(row(page, STOPPED), 'the stopped task is in the index at all').toBeVisible({ timeout: 30_000 })
+		await expect(
+			row(page, STOPPED),
+			'the stopped task is in the index at all',
+		).toBeVisible({ timeout: 30_000 })
 
 		await page.getByRole('button', { name: /^(Overdue|Te laat)$/ }).click()
-		await expect(row(page, OPEN), 'the open task past its due date is overdue').toBeVisible({ timeout: 30_000 })
-		await expect(row(page, STOPPED), 'the stopped task is not overdue').toHaveCount(0)
+		await expect(
+			row(page, OPEN),
+			'the open task past its due date is overdue',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			row(page, STOPPED),
+			'the stopped task is not overdue',
+		).toHaveCount(0)
 	})
 
 	// @e2e task-management::overdue-task-in-my-work-view
-	test('My work lists the overdue open task, past due, and leaves the stopped one out', async ({ page }) => {
+	test('My work lists the overdue open task, past due, and leaves the stopped one out', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/dossiq/', PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const open = page.getByRole('link', { name: new RegExp(OPEN) }).or(page.getByText(OPEN)).first()
-		await expect(open, 'the overdue task is on My work').toBeVisible({ timeout: 30_000 })
+		const open = page
+			.getByRole('link', { name: new RegExp(OPEN) })
+			.or(page.getByText(OPEN))
+			.first()
+		await expect(open, 'the overdue task is on My work').toBeVisible({
+			timeout: 30_000,
+		})
 		const line = page.locator('li, tr').filter({ hasText: OPEN }).first()
-		await expect(line, 'it says it is past due').toContainText(/(overdue|ago|te laat|geleden)/i)
-		await expect(page.getByText(STOPPED), 'the stopped task is not on My work').toHaveCount(0)
+		await expect(line, 'it says it is past due').toContainText(
+			/(overdue|ago|te laat|geleden)/i,
+		)
+		await expect(
+			page.getByText(STOPPED),
+			'the stopped task is not on My work',
+		).toHaveCount(0)
 	})
 })

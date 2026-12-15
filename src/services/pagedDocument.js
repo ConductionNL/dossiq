@@ -89,18 +89,26 @@ let pdfjsLoad = null
  */
 export function loadPdfjs() {
 	if (pdfjsLoad === null) {
-		pdfjsLoad = import(/* webpackChunkName: "pdfjs" */ 'pdfjs-dist').then((pdfjs) => {
-			if (pdfjs.GlobalWorkerOptions.workerPort === null && typeof Worker !== 'undefined') {
-				pdfjs.GlobalWorkerOptions.workerPort = new Worker(
-					new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url),
-					{ type: 'module' },
-				)
-			}
-			return pdfjs
-		}).catch((error) => {
-			pdfjsLoad = null
-			throw error
-		})
+		pdfjsLoad = import(/* webpackChunkName: "pdfjs" */ 'pdfjs-dist')
+			.then((pdfjs) => {
+				if (
+					pdfjs.GlobalWorkerOptions.workerPort === null
+					&& typeof Worker !== 'undefined'
+				) {
+					pdfjs.GlobalWorkerOptions.workerPort = new Worker(
+						new URL(
+							'pdfjs-dist/build/pdf.worker.min.mjs',
+							import.meta.url,
+						),
+						{ type: 'module' },
+					)
+				}
+				return pdfjs
+			})
+			.catch((error) => {
+				pdfjsLoad = null
+				throw error
+			})
 	}
 	return pdfjsLoad
 }
@@ -157,13 +165,23 @@ export function watchPages(root, onDisplayed, { share = 0.5, margin = '0px' } = 
 	if (typeof IntersectionObserver === 'undefined') {
 		return { observe: () => {}, disconnect: () => {} }
 	}
-	const observer = new IntersectionObserver((entries) => {
-		for (const entry of entries) {
-			if (entry.isIntersecting && (share === 0 || shareInView(entry) >= share)) {
-				onDisplayed(Number(entry.target.dataset.page))
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (
+					entry.isIntersecting
+					&& (share === 0 || shareInView(entry) >= share)
+				) {
+					onDisplayed(Number(entry.target.dataset.page))
+				}
 			}
-		}
-	}, { root, rootMargin: margin, threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] })
+		},
+		{
+			root,
+			rootMargin: margin,
+			threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+		},
+	)
 	return {
 		observe: (element) => observer.observe(element),
 		disconnect: () => observer.disconnect(),

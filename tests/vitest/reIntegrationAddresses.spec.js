@@ -20,7 +20,9 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 const { routesFromManifest } = await import('../../src/utils/manifestRoutes.js')
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
 const VIEW = 'default:re-integration-pathways'
 
 /**
@@ -30,7 +32,10 @@ const VIEW = 'default:re-integration-pathways'
  */
 async function router() {
 	const { createMemoryHistory, createRouter } = await import('vue-router')
-	return createRouter({ history: createMemoryHistory(), routes: routesFromManifest(manifest, {}) })
+	return createRouter({
+		history: createMemoryHistory(),
+		routes: routesFromManifest(manifest, {}),
+	})
 }
 
 describe('the retired re-integration addresses', () => {
@@ -46,21 +51,30 @@ describe('the retired re-integration addresses', () => {
 	})
 
 	it('opens the case a trajectory moved to, found by its earlier reference', async () => {
-		get.mockResolvedValue({ data: { results: [{ id: 'case-9', externalReference: 'traj-1' }] } })
+		get.mockResolvedValue({
+			data: { results: [{ id: 'case-9', externalReference: 'traj-1' }] },
+		})
 		const r = await router()
 		await r.push('/settings/re-integratietrajecten/traj-1')
-		expect(get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/case', { params: { externalReference: 'traj-1', _limit: 1 } })
+		expect(get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/case',
+			{ params: { externalReference: 'traj-1', _limit: 1 } },
+		)
 		expect(r.currentRoute.value.name).toBe('CaseDetail')
 		expect(r.currentRoute.value.params.id).toBe('case-9')
 	})
 
-	it('follows the trajectory\'s own stamp when no case carries its id', async () => {
-		get.mockImplementation(async (url) => (String(url).endsWith('/case')
-			? { data: { results: [] } }
-			: { data: { id: 'traj-4', migratedTo: 'case-4' } }))
+	it("follows the trajectory's own stamp when no case carries its id", async () => {
+		get.mockImplementation(async (url) =>
+			String(url).endsWith('/case')
+				? { data: { results: [] } }
+				: { data: { id: 'traj-4', migratedTo: 'case-4' } },
+		)
 		const r = await router()
 		await r.push('/settings/re-integratietrajecten/traj-4')
-		expect(get).toHaveBeenCalledWith('/apps/openregister/api/objects/dossiq/reIntegratieTraject/traj-4')
+		expect(get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/dossiq/reIntegratieTraject/traj-4',
+		)
 		expect(r.currentRoute.value.params.id).toBe('case-4')
 	})
 
@@ -70,7 +84,9 @@ describe('the retired re-integration addresses', () => {
 		await r.push('/settings/re-integratietrajecten/traj-2')
 		expect(r.currentRoute.value.query.savedView).toBe(VIEW)
 
-		get.mockImplementation(async () => { throw new Error('offline') })
+		get.mockImplementation(async () => {
+			throw new Error('offline')
+		})
 		r = await router()
 		await r.push('/settings/re-integratietrajecten/traj-3')
 		expect(r.currentRoute.value.query.savedView).toBe(VIEW)
@@ -79,13 +95,22 @@ describe('the retired re-integration addresses', () => {
 
 describe('re-integration as a view like Woo', () => {
 	it('has no page and no menu entry of its own (Ruben, 23 Oct)', () => {
-		expect(manifest.pages.find((page) => page.id === 'ReIntegratieTrajecten')).toBeUndefined()
-		expect(manifest.menu.find((item) => item.id === 'ReIntegratieTrajectenMenu')).toBeUndefined()
+		expect(
+			manifest.pages.find((page) => page.id === 'ReIntegratieTrajecten'),
+		).toBeUndefined()
+		expect(
+			manifest.menu.find((item) => item.id === 'ReIntegratieTrajectenMenu'),
+		).toBeUndefined()
 	})
 
 	it('is a secondary default view with an icon and a description, as the Woo requests view', () => {
-		const views = manifest.pages.find((page) => page.id === 'Cases').config.defaultSavedViews
+		const views = manifest.pages.find((page) => page.id === 'Cases').config
+			.defaultSavedViews
 		const view = views.find((entry) => entry.slug === 're-integration-pathways')
-		expect(view).toMatchObject({ icon: 'BriefcaseAccountOutline', description: 'Case type re-integration pathway', secondary: true })
+		expect(view).toMatchObject({
+			icon: 'BriefcaseAccountOutline',
+			description: 'Case type re-integration pathway',
+			secondary: true,
+		})
 	})
 })

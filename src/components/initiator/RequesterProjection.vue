@@ -45,7 +45,19 @@ const PAGE_REFRESH = 'cn:page:refresh'
 // company; without the check it was projected as a person with no name and no
 // number, and that save wiped the case's requester.
 const REQUESTER_SOURCES = [
-	['brpPerson', personResult, 'person', (row) => !hasKvkNumber(row) && Boolean(row.citizenServiceNumber || row.citizen_service_number || row.name || row.displayName)],
+	[
+		'brpPerson',
+		personResult,
+		'person',
+		(row) =>
+			!hasKvkNumber(row)
+			&& Boolean(
+				row.citizenServiceNumber
+				|| row.citizen_service_number
+				|| row.name
+				|| row.displayName,
+			),
+	],
 	['kvkCompany', companyResult, 'company', hasKvkNumber],
 ]
 
@@ -82,7 +94,10 @@ function projectionOf(result, type) {
  * @return {boolean} True for an unknown number.
  */
 function hasUnknownNumber(projection) {
-	return projection.initiatorSourceId === '' || projection.initiatorSourceId.includes('*')
+	return (
+		projection.initiatorSourceId === ''
+		|| projection.initiatorSourceId.includes('*')
+	)
 }
 
 /**
@@ -93,8 +108,11 @@ function hasUnknownNumber(projection) {
  * @return {boolean} True for the same type and name.
  */
 function isSameRequester(caseObject, projection) {
-	return String(caseObject.initiatorType ?? '') === projection.initiatorType
-		&& String(caseObject.initiatorDisplayName ?? '') === projection.initiatorDisplayName
+	return (
+		String(caseObject.initiatorType ?? '') === projection.initiatorType
+		&& String(caseObject.initiatorDisplayName ?? '')
+			=== projection.initiatorDisplayName
+	)
 }
 
 /**
@@ -124,7 +142,9 @@ function keepKnownNumber(projection, caseObject) {
  * @return {boolean} True when nothing would change.
  */
 function projectionUnchanged(caseObject, projection) {
-	return Object.keys(projection).every((key) => String(caseObject[key] ?? '') === projection[key])
+	return Object.keys(projection).every(
+		(key) => String(caseObject[key] ?? '') === projection[key],
+	)
 }
 
 export default {
@@ -219,7 +239,10 @@ export default {
 			for (const [schema, shape, type, owns] of REQUESTER_SOURCES) {
 				const row = await this.fetchRow(schema, caseObject.requester)
 				if (row && owns(row)) {
-					return keepKnownNumber(projectionOf(shape(row), type), caseObject)
+					return keepKnownNumber(
+						projectionOf(shape(row), type),
+						caseObject,
+					)
 				}
 			}
 			return null

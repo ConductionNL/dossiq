@@ -51,7 +51,11 @@
 			:schema="templateSchema"
 			:item="editingChecklist.id ? editingChecklist : null"
 			:initialData="editingChecklist.id ? {} : editingChecklist"
-			:dialogTitle="editingChecklist.id ? t('dossiq', 'Edit checklist') : t('dossiq', 'New checklist')"
+			:dialogTitle="
+				editingChecklist.id
+					? t('dossiq', 'Edit checklist')
+					: t('dossiq', 'New checklist')
+			"
 			size="large"
 			:feedback="false"
 			:recoverDraft="false"
@@ -75,7 +79,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnFormDialog, CnObjectRow, CnRowActions } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnFormDialog,
+	CnObjectRow,
+	CnRowActions,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
@@ -134,7 +143,11 @@ function checklistItemSchema() {
 		title: t('dossiq', 'Item'),
 		required: ['question'],
 		properties: {
-			question: { type: 'string', title: t('dossiq', 'Question or instruction'), order: 1 },
+			question: {
+				type: 'string',
+				title: t('dossiq', 'Question or instruction'),
+				order: 1,
+			},
 			type: {
 				type: 'string',
 				title: t('dossiq', 'Answer type'),
@@ -156,21 +169,30 @@ function checklistItemSchema() {
 				type: 'array',
 				items: { type: 'string' },
 				title: t('dossiq', 'Choices'),
-				'x-openregister-visible-when': { field: 'type', equals: 'meerkeuze' },
+				'x-openregister-visible-when': {
+					field: 'type',
+					equals: 'meerkeuze',
+				},
 				order: 3,
 			},
 
 			numericMin: {
 				type: 'number',
 				title: t('dossiq', 'Lowest value'),
-				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				'x-openregister-visible-when': {
+					field: 'type',
+					in: ['getal', 'meting'],
+				},
 				order: 4,
 			},
 
 			numericMax: {
 				type: 'number',
 				title: t('dossiq', 'Highest value'),
-				'x-openregister-visible-when': { field: 'type', in: ['getal', 'meting'] },
+				'x-openregister-visible-when': {
+					field: 'type',
+					in: ['getal', 'meting'],
+				},
 				order: 5,
 			},
 
@@ -189,8 +211,20 @@ function checklistItemSchema() {
 				order: 7,
 			},
 
-			required: { type: 'boolean', title: t('dossiq', 'Required'), default: false, order: 8 },
-			weight: { type: 'integer', title: t('dossiq', 'Weight'), minimum: 0, maximum: 100, default: 1, order: 9 },
+			required: {
+				type: 'boolean',
+				title: t('dossiq', 'Required'),
+				default: false,
+				order: 8,
+			},
+			weight: {
+				type: 'integer',
+				title: t('dossiq', 'Weight'),
+				minimum: 0,
+				maximum: 100,
+				default: 1,
+				order: 9,
+			},
 		},
 	}
 }
@@ -297,16 +331,31 @@ export default {
 		 * @spec openspec/specs/vth-checklists-as-rows/spec.md#requirement-the-vth-checklists-are-library-rows-with-a-status-pill
 		 */
 		rows() {
-			const ordered = [...this.checklists].sort((a, b) => (Boolean(b.active) - Boolean(a.active))
-				|| String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true, sensitivity: 'base' }))
+			const ordered = [...this.checklists].sort(
+				(a, b) =>
+					Boolean(b.active) - Boolean(a.active)
+					|| String(a.name || '').localeCompare(
+						String(b.name || ''),
+						undefined,
+						{ numeric: true, sensitivity: 'base' },
+					),
+			)
 			return ordered.map((checklist) => {
-				const items = Array.isArray(checklist.items) ? checklist.items.length : 0
+				const items = Array.isArray(checklist.items)
+					? checklist.items.length
+					: 0
 				return {
 					id: checklist.id,
 					name: checklist.name,
-					subtitle: t('dossiq', 'Version {version}', { version: checklist.version || 1 })
-						+ ' · ' + n('dossiq', '%n item', '%n items', items),
-					state: checklist.active ? t('dossiq', 'Active') : t('dossiq', 'Inactive'),
+					subtitle:
+						t('dossiq', 'Version {version}', {
+							version: checklist.version || 1,
+						})
+						+ ' · '
+						+ n('dossiq', '%n item', '%n items', items),
+					state: checklist.active
+						? t('dossiq', 'Active')
+						: t('dossiq', 'Inactive'),
 					tone: checklist.active ? 'success' : 'default',
 					checklist,
 				}
@@ -333,9 +382,28 @@ export default {
 				properties: {
 					name: { type: 'string', title: t('dossiq', 'Name'), order: 1 },
 					caseTypeRef: caseTypeProperty(this.caseTypes),
-					version: { type: 'integer', title: t('dossiq', 'Version'), minimum: 1, default: 1, order: 3 },
-					active: { type: 'boolean', title: t('dossiq', 'Active'), default: false, order: 4 },
-					validFrom: { type: 'string', format: 'date', title: t('dossiq', 'Valid from'), order: 5 },
+					version: {
+						type: 'integer',
+						title: t('dossiq', 'Version'),
+						minimum: 1,
+						default: 1,
+						order: 3,
+					},
+
+					active: {
+						type: 'boolean',
+						title: t('dossiq', 'Active'),
+						default: false,
+						order: 4,
+					},
+
+					validFrom: {
+						type: 'string',
+						format: 'date',
+						title: t('dossiq', 'Valid from'),
+						order: 5,
+					},
+
 					items: {
 						type: 'array',
 						title: t('dossiq', 'Checklist items'),
@@ -349,7 +417,12 @@ export default {
 
 		/** @return {object} Which row fields CnObjectRow draws where. */
 		rowConfig() {
-			return { titleField: 'name', subtitleField: 'subtitle', badgeField: 'state', badgeVariantField: 'tone' }
+			return {
+				titleField: 'name',
+				subtitleField: 'subtitle',
+				badgeField: 'state',
+				badgeVariantField: 'tone',
+			}
 		},
 
 		/**
@@ -361,8 +434,19 @@ export default {
 		 */
 		rowActions() {
 			return [
-				{ id: 'edit', label: t('dossiq', 'Edit'), icon: 'Pencil', handler: (checklist) => this.openEditor(checklist) },
-				{ id: 'delete', label: t('dossiq', 'Delete'), icon: 'DeleteOutline', destructive: true, handler: (checklist) => this.confirmDelete(checklist) },
+				{
+					id: 'edit',
+					label: t('dossiq', 'Edit'),
+					icon: 'Pencil',
+					handler: (checklist) => this.openEditor(checklist),
+				},
+				{
+					id: 'delete',
+					label: t('dossiq', 'Delete'),
+					icon: 'DeleteOutline',
+					destructive: true,
+					handler: (checklist) => this.confirmDelete(checklist),
+				},
 			]
 		},
 	},
@@ -410,8 +494,11 @@ export default {
 			try {
 				// Imported here, not at the top: the store pulls in the library's
 				// object store, which the tab's other callers do not need.
-				const { useObjectStore } = await import('../../../store/modules/object.js')
-				const results = await useObjectStore().fetchCollection('caseType', { _limit: 200 })
+				const { useObjectStore } =
+					await import('../../../store/modules/object.js')
+				const results = await useObjectStore().fetchCollection('caseType', {
+					_limit: 200,
+				})
 				this.caseTypes = Array.isArray(results) ? results : []
 			} catch {
 				this.caseTypes = []
@@ -481,7 +568,9 @@ export default {
 			} catch (e) {
 				showError(t('dossiq', 'Failed to save checklist'))
 				this.$refs.formDialog?.setResult({
-					error: e?.response?.data?.message || t('dossiq', 'Failed to save checklist'),
+					error:
+						e?.response?.data?.message
+						|| t('dossiq', 'Failed to save checklist'),
 				})
 			} finally {
 				this.saving = false

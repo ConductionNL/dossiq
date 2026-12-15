@@ -311,14 +311,18 @@ test.describe('A bulk act on cases is a job that reports what it skipped', () =>
 			previousVersion: objectId(first),
 		})
 		const selected = [
-			objectId(await seedCase(api, token, {
-				title: `${RUN_PREFIX} unrehearsed on v1`,
-				caseType: objectId(first),
-			})),
-			objectId(await seedCase(api, token, {
-				title: `${RUN_PREFIX} unrehearsed on v2`,
-				caseType: objectId(second),
-			})),
+			objectId(
+				await seedCase(api, token, {
+					title: `${RUN_PREFIX} unrehearsed on v1`,
+					caseType: objectId(first),
+				}),
+			),
+			objectId(
+				await seedCase(api, token, {
+					title: `${RUN_PREFIX} unrehearsed on v2`,
+					caseType: objectId(second),
+				}),
+			),
 		]
 
 		const response = await api.post(HANDOFF, {

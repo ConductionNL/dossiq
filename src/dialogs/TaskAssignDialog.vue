@@ -50,7 +50,9 @@
 			<NcTextField
 				v-model="query"
 				data-testid="task-assign-search"
-				:label="kind === 'group' ? t('dossiq', 'Team') : t('dossiq', 'Colleague')"
+				:label="
+					kind === 'group' ? t('dossiq', 'Team') : t('dossiq', 'Colleague')
+				"
 				:placeholder="t('dossiq', 'Name or id')"
 				@update:modelValue="search" />
 
@@ -72,7 +74,12 @@
 			</p>
 
 			<p v-if="kind === 'group'" class="task-assign__hint">
-				{{ t('dossiq', 'The task waits in the team\'s pool until someone in it picks it up.') }}
+				{{
+					t(
+						'dossiq',
+						"The task waits in the team's pool until someone in it picks it up.",
+					)
+				}}
 			</p>
 
 			<p
@@ -192,7 +199,8 @@ export default {
 				return
 			}
 			const kind = this.kind
-			const found = kind === 'group' ? await searchGroups(term) : await searchUsers(term)
+			const found =
+				kind === 'group' ? await searchGroups(term) : await searchUsers(term)
 			if (kind !== this.kind) {
 				return
 			}
@@ -215,7 +223,11 @@ export default {
 			}
 			this.busy = true
 			this.error = ''
-			const { url, body } = assignRequest(this.resolvedTaskId, this.kind, this.target)
+			const { url, body } = assignRequest(
+				this.resolvedTaskId,
+				this.kind,
+				this.target,
+			)
 			try {
 				await axios.post(generateUrl(url), body)
 				this.$emit('assigned', { kind: this.kind, id: this.target })
@@ -224,9 +236,10 @@ export default {
 				this.$emit('close')
 			} catch (error) {
 				const said = error?.response?.data?.error
-				this.error = typeof said === 'string' && said !== ''
-					? said
-					: t('dossiq', 'The task could not be assigned.')
+				this.error =
+					typeof said === 'string' && said !== ''
+						? said
+						: t('dossiq', 'The task could not be assigned.')
 			} finally {
 				this.busy = false
 			}

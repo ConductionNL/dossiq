@@ -12,14 +12,21 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
-function plain (name) {
-  return defineComponent({ name, render() {
-	return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
-} })
+function plain(name) {
+	return defineComponent({
+		name,
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	})
 }
-vi.mock('@nextcloud/vue', () => ({ NcButton: plain('NcButton'), NcDialog: plain('NcDialog') }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: plain('NcButton'),
+	NcDialog: plain('NcDialog'),
+}))
 
-const { default: CreateFederatedShareDialog } = await import('../../src/dialogs/CreateFederatedShareDialog.vue')
+const { default: CreateFederatedShareDialog } =
+	await import('../../src/dialogs/CreateFederatedShareDialog.vue')
 
 /**
  * Mount the dialog for a case.
@@ -27,7 +34,9 @@ const { default: CreateFederatedShareDialog } = await import('../../src/dialogs/
  * @return {object} The wrapper.
  */
 function dialog() {
-	return mount(CreateFederatedShareDialog, { props: { open: true, caseId: 'c-1', documents: [] } })
+	return mount(CreateFederatedShareDialog, {
+		props: { open: true, caseId: 'c-1', documents: [] },
+	})
 }
 
 describe('CreateFederatedShareDialog', () => {
@@ -66,12 +75,16 @@ describe('CreateFederatedShareDialog', () => {
 
 		await w.vm.createFederatedShare()
 
-		expect(w.emitted('created')).toEqual([[{
-			caseId: 'c-1',
-			remoteCloudId: 'ilse@other.example',
-			sharedFields: ['title', 'status'],
-			sharedDocuments: ['d-1'],
-		}]])
+		expect(w.emitted('created')).toEqual([
+			[
+				{
+					caseId: 'c-1',
+					remoteCloudId: 'ilse@other.example',
+					sharedFields: ['title', 'status'],
+					sharedDocuments: ['d-1'],
+				},
+			],
+		])
 		expect(w.vm.saving).toBe(false)
 	})
 })

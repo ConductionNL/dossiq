@@ -13,8 +13,11 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const column = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-	.pages.find((page) => page.id === 'Contacts').config.columns.find((entry) => entry.key === 'citizenServiceNumber')
+const column = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+	.pages.find((page) => page.id === 'Contacts')
+	.config.columns.find((entry) => entry.key === 'citizenServiceNumber')
 
 describe('DqContacts BSN column', () => {
 	it('neither sorts nor filters', () => {

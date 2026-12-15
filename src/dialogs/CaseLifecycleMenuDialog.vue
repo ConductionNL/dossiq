@@ -40,9 +40,20 @@
 -->
 <template>
 	<CnDialog
-		:name="menuMode ? t('dossiq', 'What you can do with this case') : actTitle(chosen)"
+		:name="
+			menuMode
+				? t('dossiq', 'What you can do with this case')
+				: actTitle(chosen)
+		"
 		:eyebrow="eyebrow"
-		:subtitle="menuMode ? t('dossiq', 'Only what this case allows now is on. The rest is grey, with the reason.') : explainer(chosen)"
+		:subtitle="
+			menuMode
+				? t(
+						'dossiq',
+						'Only what this case allows now is on. The rest is grey, with the reason.',
+					)
+				: explainer(chosen)
+		"
 		width="form"
 		data-testid="case-acts-dialog"
 		@closing="$emit('close')">
@@ -123,7 +134,10 @@
 				{{ missingNote }}
 			</p>
 
-			<div v-if="shownDialogLinks.length > 0" class="case-acts__links" data-testid="case-acts-links">
+			<div
+				v-if="shownDialogLinks.length > 0"
+				class="case-acts__links"
+				data-testid="case-acts-links">
 				<NcButton
 					v-for="link in shownDialogLinks"
 					:key="link.action.id"
@@ -135,7 +149,9 @@
 		</div>
 
 		<div v-else class="case-acts">
-			<CnTransitionInputFields v-bind="fieldProps" @update:modelValue="values = $event" />
+			<CnTransitionInputFields
+				v-bind="fieldProps"
+				@update:modelValue="values = $event" />
 
 			<p
 				v-if="error"
@@ -169,8 +185,14 @@
 				:aria-busy="busy ? 'true' : null"
 				@click="confirm">
 				<template v-if="busy || form.confirmIcon || actIcon" #icon>
-					<NcLoadingIcon v-if="busy" :size="20" data-testid="case-acts-confirm-busy" />
-					<component :is="form.confirmIcon" v-else-if="form.confirmIcon" :size="20" />
+					<NcLoadingIcon
+						v-if="busy"
+						:size="20"
+						data-testid="case-acts-confirm-busy" />
+					<component
+						:is="form.confirmIcon"
+						v-else-if="form.confirmIcon"
+						:size="20" />
 					<CnIcon v-else :name="actIcon" :size="20" />
 				</template>
 				{{ label(chosen) }}
@@ -180,7 +202,15 @@
 </template>
 
 <script>
-import { CnChoiceCards, CnDialog, CnIcon, CnTransitionInputFields, dispatchAction, evaluateVisibleWhenLocal, readTransitionInputs } from '@conduction/nextcloud-vue'
+import {
+	CnChoiceCards,
+	CnDialog,
+	CnIcon,
+	CnTransitionInputFields,
+	dispatchAction,
+	evaluateVisibleWhenLocal,
+	readTransitionInputs,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess, showWarning } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
@@ -230,7 +260,11 @@ const PAGE_REFRESH = 'cn:page:refresh'
 function moveLabel(entry) {
 	const own = String(entry?.label ?? '')
 	const status = String(entry?.toStatusName ?? '')
-	if (entry?.kind === 'transition' && status !== '' && (own === '' || own === status)) {
+	if (
+		entry?.kind === 'transition'
+		&& status !== ''
+		&& (own === '' || own === status)
+	) {
 		return t('dossiq', 'To {status}', { status })
 	}
 	return own
@@ -276,10 +310,16 @@ function dialogFor(actDialogs, act) {
 // A transition carries the guidance an administrator wrote for it, else it is
 // explained in general; a remedy carries its own words.
 const KIND_EXPLAINERS = new Map([
-	['transition', (entry) => (entry?.explanation ? String(entry.explanation) : t(
-		'dossiq',
-		'The next status of the case type. Statuses that cannot follow from here are greyed out.',
-	))],
+	[
+		'transition',
+		(entry) =>
+			entry?.explanation
+				? String(entry.explanation)
+				: t(
+						'dossiq',
+						'The next status of the case type. Statuses that cannot follow from here are greyed out.',
+					),
+	],
 	['remedy', (entry) => String(entry.explainer ?? '')],
 ])
 
@@ -311,12 +351,8 @@ const ACT_LABELS = new Map([
  * @return {string} The translated explainer.
  */
 function extendExplainer(entry) {
-	return entry?.explainer
-		=== 'Once, with a reason. The requester gets a message.'
-		? t(
-				'dossiq',
-				'Once, with a reason. The requester gets a message.',
-			)
+	return entry?.explainer === 'Once, with a reason. The requester gets a message.'
+		? t('dossiq', 'Once, with a reason. The requester gets a message.')
 		: t('dossiq', 'With a reason. The requester gets a message.')
 }
 
@@ -325,27 +361,38 @@ function extendExplainer(entry) {
  * act without an entry carries no explainer.
  */
 const ACT_EXPLAINERS = new Map([
-	['finish', () => t(
-		'dossiq',
-		'Choose the result type. The end date and the archive outcome are recorded.',
-	)],
+	[
+		'finish',
+		() =>
+			t(
+				'dossiq',
+				'Choose the result type. The end date and the archive outcome are recorded.',
+			),
+	],
 	['suspend', () => t('dossiq', 'The term stands still until the answer is in.')],
-	['abort', () => t(
-		'dossiq',
-		'The case stops without a decision. Asks for a reason.',
-	)],
-	['archive', () => t(
-		'dossiq',
-		'The case moves to the retention rule its result type carries.',
-	)],
+	[
+		'abort',
+		() => t('dossiq', 'The case stops without a decision. Asks for a reason.'),
+	],
+	[
+		'archive',
+		() =>
+			t(
+				'dossiq',
+				'The case moves to the retention rule its result type carries.',
+			),
+	],
 	['reopen', () => t('dossiq', 'Only for a finished or archived case.')],
 	['unarchive', () => t('dossiq', 'Only for a finished or archived case.')],
 	['hold', () => t('dossiq', 'Park it internally, the term keeps running.')],
-	['release-hold', () => t('dossiq', 'You pick the case up again before its date.')],
-	['promote', () => t(
-		'dossiq',
-		'The term starts now. The case leaves your drafts.',
-	)],
+	[
+		'release-hold',
+		() => t('dossiq', 'You pick the case up again before its date.'),
+	],
+	[
+		'promote',
+		() => t('dossiq', 'The term starts now. The case leaves your drafts.'),
+	],
 	['extend', extendExplainer],
 ])
 
@@ -361,9 +408,7 @@ const ACT_EXPLAINERS = new Map([
 async function readLifecycleMenu(caseId) {
 	const id = encodeURIComponent(caseId)
 	const [moves, state, acts] = await Promise.allSettled([
-		axios.get(
-			generateUrl(`/apps/dossiq/api/case/${id}/available-transitions`),
-		),
+		axios.get(generateUrl(`/apps/dossiq/api/case/${id}/available-transitions`)),
 		axios.get(generateUrl(`/apps/dossiq/api/case/${id}/lifecycle`)),
 		axios.get(generateUrl(`/apps/dossiq/api/case/${id}/acts`)),
 	])
@@ -373,7 +418,9 @@ async function readLifecycleMenu(caseId) {
 		withheld: settledData(moves)?.withheld ?? [],
 		state: settledData(state),
 		acts: actsBody,
-		objectActions: namesDeclaredActions(actsBody) ? await readObjectActions(caseId) : null,
+		objectActions: namesDeclaredActions(actsBody)
+			? await readObjectActions(caseId)
+			: null,
 	}
 }
 
@@ -405,7 +452,9 @@ async function readObjectActions(caseId) {
 function objectActionUrl(caseId, key) {
 	const id = encodeURIComponent(caseId)
 	const tail = key === '' ? '' : `/${encodeURIComponent(key)}`
-	return generateUrl(`/apps/openregister/api/objects/dossiq/case/${id}/actions${tail}`)
+	return generateUrl(
+		`/apps/openregister/api/objects/dossiq/case/${id}/actions${tail}`,
+	)
 }
 
 /**
@@ -427,7 +476,9 @@ function settledData(result) {
  */
 function approvalRequestUrl(caseId, act) {
 	const id = encodeURIComponent(caseId)
-	return generateUrl(`/apps/dossiq/api/case/${id}/approvals/${encodeURIComponent(act)}`)
+	return generateUrl(
+		`/apps/dossiq/api/case/${id}/approvals/${encodeURIComponent(act)}`,
+	)
 }
 
 /**
@@ -437,9 +488,7 @@ function approvalRequestUrl(caseId, act) {
  * @return {string} What to show the handler.
  */
 function refusalText(error) {
-	return refusalMessage(error?.response?.data ?? {}, (key) =>
-		t('dossiq', key),
-	)
+	return refusalMessage(error?.response?.data ?? {}, (key) => t('dossiq', key))
 }
 
 /**
@@ -452,7 +501,14 @@ function refusalText(error) {
  * @return {object} The fields to send.
  */
 function askedFields(data) {
-	return { reason: '', resultTypeId: '', until: '', days: '', pauseReason: '', ...data }
+	return {
+		reason: '',
+		resultTypeId: '',
+		until: '',
+		days: '',
+		pauseReason: '',
+		...data,
+	}
 }
 
 export default {
@@ -551,13 +607,32 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md#requirement-next-step-links-to-the-decision-dialog
 		 */
 		shownDialogLinks() {
-			if (!this.menuMode || this.loading || !this.kase || this.ownDialogDispatcher() === null) {
+			if (
+				!this.menuMode
+				|| this.loading
+				|| !this.kase
+				|| this.ownDialogDispatcher() === null
+			) {
 				return []
 			}
 			return (Array.isArray(this.dialogLinks) ? this.dialogLinks : [])
-				.map((link) => ({ link, action: findHeaderAction(manifest, String(link?.action ?? '')) }))
-				.filter(({ action }) => action !== null && (!action.visibleWhen || evaluateVisibleWhenLocal(action.visibleWhen, this.kase)))
-				.map(({ link, action }) => ({ action, label: t('dossiq', String(link.label || action.label || '')) }))
+				.map((link) => ({
+					link,
+					action: findHeaderAction(manifest, String(link?.action ?? '')),
+				}))
+				.filter(
+					({ action }) =>
+						action !== null
+						&& (!action.visibleWhen
+							|| evaluateVisibleWhenLocal(
+								action.visibleWhen,
+								this.kase,
+							)),
+				)
+				.map(({ link, action }) => ({
+					action,
+					label: t('dossiq', String(link.label || action.label || '')),
+				}))
 		},
 
 		/**
@@ -565,7 +640,10 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		eyebrow() {
-			return caseEyebrow(this.menuMode ? t('dossiq', 'Next step') : this.label(this.chosen), this.kase)
+			return caseEyebrow(
+				this.menuMode ? t('dossiq', 'Next step') : this.label(this.chosen),
+				this.kase,
+			)
 		},
 
 		/**
@@ -591,7 +669,11 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		formContext() {
-			return { kase: this.kase, pauseReasons: this.pauseReasons, resultTypes: this.resultOptions }
+			return {
+				kase: this.kase,
+				pauseReasons: this.pauseReasons,
+				resultTypes: this.resultOptions,
+			}
 		},
 
 		/**
@@ -602,7 +684,9 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		answers() {
-			return readTransitionInputs(this.form.inputs, this.values, { context: this.formContext })
+			return readTransitionInputs(this.form.inputs, this.values, {
+				context: this.formContext,
+			})
 		},
 
 		/**
@@ -717,14 +801,26 @@ export default {
 				return ''
 			}
 			const inputs = Array.isArray(this.form?.inputs) ? this.form.inputs : []
-			const asksResult = inputs.some((input) => input?.field === 'resultTypeId' && input?.required === true)
-			if (!asksResult || String(this.values?.resultTypeId ?? '').trim() !== '') {
+			const asksResult = inputs.some(
+				(input) =>
+					input?.field === 'resultTypeId' && input?.required === true,
+			)
+			if (
+				!asksResult
+				|| String(this.values?.resultTypeId ?? '').trim() !== ''
+			) {
 				return ''
 			}
 			if (this.resultOptions.length === 0) {
-				return t('dossiq', 'This case type has no result to close with. An administrator adds one to the case type.')
+				return t(
+					'dossiq',
+					'This case type has no result to close with. An administrator adds one to the case type.',
+				)
 			}
-			return t('dossiq', 'Pick a result first: the case cannot close without one.')
+			return t(
+				'dossiq',
+				'Pick a result first: the case cannot close without one.',
+			)
 		},
 	},
 
@@ -777,7 +873,8 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		explainer(entry) {
-			const explainer = KIND_EXPLAINERS.get(entry?.kind) ?? ACT_EXPLAINERS.get(actId(entry))
+			const explainer =
+				KIND_EXPLAINERS.get(entry?.kind) ?? ACT_EXPLAINERS.get(actId(entry))
 			return explainer ? explainer(entry) : ''
 		},
 
@@ -853,7 +950,9 @@ export default {
 		 * Open the act the menu was opened for, when it is on offer and enabled.
 		 */
 		choosePreset() {
-			const preset = this.entries.find((entry) => entry.id === this.act && !entry.disabled)
+			const preset = this.entries.find(
+				(entry) => entry.id === this.act && !entry.disabled,
+			)
 			if (this.act !== '' && preset !== undefined) {
 				this.choose(preset)
 			}
@@ -915,7 +1014,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-woo-case-screens-and-objections/specs/remedy-lodging/spec.md#requirement-a-remedy-is-lodged-from-the-case-page-req-rml-003
 		 */
 		withOwnDialogs(entries) {
-			return entries.filter((entry) => entry.kind !== 'remedy' || dialogFor(this.actDialogs, entry.id) !== '')
+			return entries.filter(
+				(entry) =>
+					entry.kind !== 'remedy'
+					|| dialogFor(this.actDialogs, entry.id) !== '',
+			)
 		},
 
 		heading(entry) {
@@ -964,7 +1067,9 @@ export default {
 		 * @spec openspec/specs/case-management/spec.md
 		 */
 		chooseByKey(key) {
-			const entry = this.entries.find((candidate) => this.entryKey(candidate) === key)
+			const entry = this.entries.find(
+				(candidate) => this.entryKey(candidate) === key,
+			)
 			if (entry) {
 				this.choose(entry)
 			}
@@ -1031,12 +1136,13 @@ export default {
 			if (typeof this.cnOpenModal !== 'function') {
 				return null
 			}
-			return (action, context) => dispatchAction(action, {
-				router: this.$router ?? null,
-				registry: this.cnRegistry ?? {},
-				openModal: this.cnOpenModal,
-				...context,
-			})
+			return (action, context) =>
+				dispatchAction(action, {
+					router: this.$router ?? null,
+					registry: this.cnRegistry ?? {},
+					openModal: this.cnOpenModal,
+					...context,
+				})
 		},
 
 		/**
@@ -1087,7 +1193,9 @@ export default {
 				return this.postTransition(sent)
 			}
 
-			return String(this.chosen.action ?? '') !== '' ? this.postDeclaredAction(sent) : this.postAct(sent)
+			return String(this.chosen.action ?? '') !== ''
+				? this.postDeclaredAction(sent)
+				: this.postAct(sent)
 		},
 
 		/**
@@ -1168,8 +1276,13 @@ export default {
 				until: sent.until,
 				days: Number(sent.days) || 0,
 				pauseReason: sent.pauseReason,
-				...(this.chosen.id === 'archive' ? { notifyRequester: this.values.notifyRequester === true } : {}),
-				...(this.chosen.id === 'suspend' && this.reminder ? { remindRequester: this.values.remindRequester === true } : {}),
+				...(this.chosen.id === 'archive'
+					? { notifyRequester: this.values.notifyRequester === true }
+					: {}),
+
+				...(this.chosen.id === 'suspend' && this.reminder
+					? { remindRequester: this.values.remindRequester === true }
+					: {}),
 			}
 		},
 
@@ -1205,7 +1318,10 @@ export default {
 		 */
 		sayWhetherTheRequesterWasTold(data, act = '') {
 			const translate = (s) => t('dossiq', s)
-			const notice = act === 'archive' ? archiveNotice(data, translate) : extensionNotice(data, translate)
+			const notice =
+				act === 'archive'
+					? archiveNotice(data, translate)
+					: extensionNotice(data, translate)
 			if (notice === null) {
 				return
 			}

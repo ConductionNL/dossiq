@@ -293,7 +293,9 @@ test.describe('Unread state on the case', () => {
 		await page.goto(`${APP_URL}cases/${cases.withDocument}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
-		const filesTab = page.locator('.cn-tabs-widget').getByRole('tab', { name: /^Files/ })
+		const filesTab = page
+			.locator('.cn-tabs-widget')
+			.getByRole('tab', { name: /^Files/ })
 		const newOnFiles = filesTab.getByTestId('cn-tabs-count-label')
 		if (Number(counts.files ?? 0) === 0 || somethingNew === false) {
 			await expect(newOnFiles).toHaveCount(0)
@@ -360,25 +362,33 @@ test.describe('Unread state on the case', () => {
 	test('a document attached after the files were read is named on Files until Files is read', async ({
 		page,
 	}) => {
-		const caseId = objectId(await seedCase(api, token, {
-			title: `${RUN_PREFIX} unread files`,
-			caseType: caseTypeId,
-		}))
+		const caseId = objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} unread files`,
+				caseType: caseTypeId,
+			}),
+		)
 		await markRead(caseId, 'files')
 		// The seen moment is stored to the second; a file in the same second
 		// is not after it.
 		await new Promise((resolve) => setTimeout(resolve, 1500))
 
 		const name = `${RUN_PREFIX.toLowerCase()}-aanvulling-${Date.now()}.txt`
-		const put = await api.put(`/remote.php/dav/files/admin/${encodeURIComponent(name)}`, {
-			headers: { requesttoken: token },
-			data: `Aanvulling op ${caseId}`,
-		})
+		const put = await api.put(
+			`/remote.php/dav/files/admin/${encodeURIComponent(name)}`,
+			{
+				headers: { requesttoken: token },
+				data: `Aanvulling op ${caseId}`,
+			},
+		)
 		expect(put.ok(), `upload ${name} answered ${put.status()}`).toBeTruthy()
 		const nodeId = parseInt(put.headers()['oc-fileid'] ?? '', 10)
 		const attached = await api.post(
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${caseId}/files/attach`,
-			{ headers: { requesttoken: token, 'Content-Type': 'application/json' }, data: { nodeId } },
+			{
+				headers: { requesttoken: token, 'Content-Type': 'application/json' },
+				data: { nodeId },
+			},
 		)
 		expect(attached.ok(), await attached.text()).toBeTruthy()
 		// Attach copies the node into the case folder; the original in the
@@ -394,9 +404,14 @@ test.describe('Unread state on the case', () => {
 		// A document waiting on a case is visible from its header.
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		const filesTab = page.locator('.cn-tabs-widget').getByRole('tab', { name: /^Files/ })
+		const filesTab = page
+			.locator('.cn-tabs-widget')
+			.getByRole('tab', { name: /^Files/ })
 		const newOnFiles = filesTab.getByTestId('cn-tabs-count-label')
-		await expect(newOnFiles, 'the strip names Files as holding something new').toContainText('new', PAGE_LOAD)
+		await expect(
+			newOnFiles,
+			'the strip names Files as holding something new',
+		).toContainText('new', PAGE_LOAD)
 
 		// Opening the case does not clear where the unread thing is.
 		await expect
@@ -408,14 +423,20 @@ test.describe('Unread state on the case', () => {
 		).toBe(1)
 		await page.reload()
 		await dismissSupportDialog(page)
-		await expect(newOnFiles, 'and the page still says so after the read').toContainText('new', PAGE_LOAD)
+		await expect(
+			newOnFiles,
+			'and the page still says so after the read',
+		).toContainText('new', PAGE_LOAD)
 
 		// Reading a panel clears its own count.
 		await filesTab.click()
 		await expect(newOnFiles).toHaveCount(0)
 		await expect
 			.poll(
-				async () => Number(((await readState(caseId)).unreadCounts ?? {}).files ?? 0),
+				async () =>
+					Number(
+						((await readState(caseId)).unreadCounts ?? {}).files ?? 0,
+					),
 				{ timeout: 15_000 },
 			)
 			.toBe(0)

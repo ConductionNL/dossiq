@@ -12,10 +12,17 @@
 import { describe, expect, it, vi } from 'vitest'
 
 let pageConfig = {}
-vi.mock('@nextcloud/initial-state', () => ({ loadState: (app, key, fallback) => (key === 'config' ? pageConfig : fallback) }))
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'config' ? pageConfig : fallback),
+}))
 
-const { default: LogContactDialog } = await import('../../src/dialogs/LogContactDialog.vue')
-const portalOption = () => LogContactDialog.computed.channels.call({}).find((option) => option.value === 'webformulier')
+const { default: LogContactDialog } =
+	await import('../../src/dialogs/LogContactDialog.vue')
+function portalOption() {
+	return LogContactDialog.computed.channels
+		.call({})
+		.find((option) => option.value === 'webformulier')
+}
 
 describe('the portal channel in Log contact', () => {
 	it('is named after the portal', () => {

@@ -56,9 +56,23 @@ test.describe('a held case comes back on its date', () => {
 		token = await getRequestToken(api)
 		const caseTypeId = (await ensureCaseType(api, token)).id
 		const held = async (title: string, until: string) => {
-			const id = objectId(await seedCase(api, token, { title, caseType: caseTypeId, assignee: 'admin' }))
-			await updateObject(api, token, 'case', id, { heldUntil: until, holdReason: 'Wacht op de aanvrager' })
-			expect(String((await showObject(api, 'case', id)).heldUntil ?? '').slice(0, 10)).toBe(until)
+			const id = objectId(
+				await seedCase(api, token, {
+					title,
+					caseType: caseTypeId,
+					assignee: 'admin',
+				}),
+			)
+			await updateObject(api, token, 'case', id, {
+				heldUntil: until,
+				holdReason: 'Wacht op de aanvrager',
+			})
+			expect(
+				String((await showObject(api, 'case', id)).heldUntil ?? '').slice(
+					0,
+					10,
+				),
+			).toBe(until)
 		}
 		await held(BACK, dayFromToday(-1))
 		await held(PARKED, dayFromToday(7))
@@ -70,7 +84,9 @@ test.describe('a held case comes back on its date', () => {
 	})
 
 	// @e2e case-management::it-comes-back-on-its-date
-	test('a case held until yesterday is in the list as an ordinary case again', async ({ page }) => {
+	test('a case held until yesterday is in the list as an ordinary case again', async ({
+		page,
+	}) => {
 		await page.goto(`/apps/${REGISTER}/cases`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 		const box = page.getByPlaceholder(/^(Search by case|Zoek op zaak)/).first()
@@ -84,7 +100,9 @@ test.describe('a held case comes back on its date', () => {
 
 		// Still parked: the marker is drawn, with its word.
 		await expect(parked.getByTestId('cn-row-indicator-held')).toBeVisible()
-		await expect(parked.getByTestId('cn-row-indicator-held')).toContainText(/On hold|Aangehouden|In de wacht/i)
+		await expect(parked.getByTestId('cn-row-indicator-held')).toContainText(
+			/On hold|Aangehouden|In de wacht/i,
+		)
 		// Its date has passed: the case is back, no marker.
 		await expect(back.getByTestId('cn-row-indicator-held')).toHaveCount(0)
 	})

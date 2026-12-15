@@ -25,8 +25,17 @@ describe('caseAddress', () => {
 		get.mockReset()
 	})
 
-	it('reads the label of the case\'s first location, once', async () => {
-		get.mockResolvedValue({ data: { results: [{ label: 'Lindelaan 40', formattedAddress: 'Lindelaan 40, Zuiddrecht' }] } })
+	it("reads the label of the case's first location, once", async () => {
+		get.mockResolvedValue({
+			data: {
+				results: [
+					{
+						label: 'Lindelaan 40',
+						formattedAddress: 'Lindelaan 40, Zuiddrecht',
+					},
+				],
+			},
+		})
 		const { caseAddress } = await import('../../src/services/caseAddress.js')
 		expect(caseAddress('c1')).toBe('')
 		await flush()
@@ -46,8 +55,13 @@ describe('caseAddress', () => {
 	})
 })
 
-describe('the simple profile\'s map list', () => {
-	const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+describe("the simple profile's map list", () => {
+	const layout = JSON.parse(
+		fs.readFileSync(
+			path.join(__dirname, '../../src/menu-layout.simple.json'),
+			'utf8',
+		),
+	)
 	/**
 	 * Every `mapConfig.list` in the layout.
 	 *
@@ -66,13 +80,28 @@ describe('the simple profile\'s map list', () => {
 	}
 
 	it('reads address and number, else the number', () => {
-		expect(lists(layout)[0].sub).toEqual(['{id|caseAddress} · {identifier}', '{identifier}'])
+		expect(lists(layout)[0].sub).toEqual([
+			'{id|caseAddress} · {identifier}',
+			'{identifier}',
+		])
 	})
 
 	it('names the case type and the status in pills, each in its own colour', () => {
 		expect(lists(layout)[0].pills).toEqual([
-			{ path: 'caseType', formatter: 'caseTypeName', resolve: { register: 'dossiq', schema: 'caseType', colorField: 'colour' } },
-			{ path: 'status', formatter: 'statusTypeName', resolve: { schema: 'statusType', colorField: 'colour' } },
+			{
+				path: 'caseType',
+				formatter: 'caseTypeName',
+				resolve: {
+					register: 'dossiq',
+					schema: 'caseType',
+					colorField: 'colour',
+				},
+			},
+			{
+				path: 'status',
+				formatter: 'statusTypeName',
+				resolve: { schema: 'statusType', colorField: 'colour' },
+			},
 		])
 	})
 })

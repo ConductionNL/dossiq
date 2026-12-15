@@ -19,7 +19,12 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { choiceListOn, field, openAddField, openFieldsTab } from './helpers/field-form.ts'
+import {
+	choiceListOn,
+	field,
+	openAddField,
+	openFieldsTab,
+} from './helpers/field-form.ts'
 import {
 	cleanupRunObjects,
 	getRequestToken,
@@ -48,7 +53,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 test.afterAll(async () => {
 	test.setTimeout(180_000)
-	for (const row of await listObjects(api, 'propertyDefinition', { caseType: caseTypeId })) {
+	for (const row of await listObjects(api, 'propertyDefinition', {
+		caseType: caseTypeId,
+	})) {
 		trackCreatedObject('propertyDefinition', objectId(row))
 	}
 	await cleanupRunObjects(api, token)
@@ -56,7 +63,9 @@ test.afterAll(async () => {
 })
 
 // @e2e case-types::a-choice-list
-test('Choice list on without choices or a scheme: the form asks for the choices and will not create', async ({ page }) => {
+test('Choice list on without choices or a scheme: the form asks for the choices and will not create', async ({
+	page,
+}) => {
 	test.setTimeout(180_000)
 	const list = await openFieldsTab(page, caseTypeTitle)
 	const form = await openAddField(page, list)
@@ -87,9 +96,15 @@ test('Choice list on without choices or a scheme: the form asks for the choices 
 	await expect(createButton).toBeDisabled()
 
 	await form.getByRole('button', { name: /^(Cancel|Annuleren)$/ }).click()
-	await expect.poll(
-		async () => (await listObjects(api, 'propertyDefinition', { caseType: caseTypeId }))
-			.filter((row) => row.name === FIELD).length,
-		{ message: 'no field was saved' },
-	).toBe(0)
+	await expect
+		.poll(
+			async () =>
+				(
+					await listObjects(api, 'propertyDefinition', {
+						caseType: caseTypeId,
+					})
+				).filter((row) => row.name === FIELD).length,
+			{ message: 'no field was saved' },
+		)
+		.toBe(0)
 })

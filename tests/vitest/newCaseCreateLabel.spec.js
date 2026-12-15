@@ -18,7 +18,11 @@ import manifest from '../../src/manifest.json'
  */
 function newCaseActions() {
 	return manifest.pages
-		.flatMap((page) => (page.config && Array.isArray(page.config.headerActions) ? page.config.headerActions : []))
+		.flatMap((page) =>
+			page.config && Array.isArray(page.config.headerActions)
+				? page.config.headerActions
+				: [],
+		)
 		.filter((action) => action.id === 'new-case' && action.type === 'open-form')
 }
 

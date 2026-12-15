@@ -12,9 +12,16 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
 const page = simple.pages.find((entry) => entry.id === 'CaseTypeDetail')
-const tabs = page.configAppend.widgets.find((widget) => widget.id === 'case-type-panels').content.tabs
+const tabs = page.configAppend.widgets.find(
+	(widget) => widget.id === 'case-type-panels',
+).content.tabs
 const side = page.config.sideColumn
 const tabIds = tabs.map((tab) => tab.id)
 
@@ -30,22 +37,60 @@ function besides(id) {
 
 describe('case type side column per tab', () => {
 	it('gives every tab an id', () => {
-		expect(tabIds).toEqual(['overview', 'fields', 'statuses', 'phases', 'messages', 'rules', 'priority', 'rights', 'privacy', 'translations', 'versions', 'portal', 'properties', 'case-page', 'history'])
+		expect(tabIds).toEqual([
+			'overview',
+			'fields',
+			'statuses',
+			'phases',
+			'messages',
+			'rules',
+			'priority',
+			'rights',
+			'privacy',
+			'translations',
+			'versions',
+			'portal',
+			'properties',
+			'case-page',
+			'history',
+		])
 	})
 
 	it('names only tabs that exist', () => {
-		side.forEach((card) => (card.tabs || []).forEach((id) => expect(tabIds).toContain(id)))
+		side.forEach((card) =>
+			(card.tabs || []).forEach((id) => expect(tabIds).toContain(id)),
+		)
 	})
 
-	it('shows the board\'s cards beside Overview, Phases and tasks and Fields', () => {
-		const on = (tab) => side.filter((card) => (card.tabs || tabIds).includes(tab)).map((card) => card.id)
-		expect(on('overview')).toEqual(['side-case-type-versions', 'side-case-type-facts', 'side-case-type-check'])
-		expect(on('phases')).toEqual(['side-case-type-versions', 'side-case-type-facts', 'side-case-type-history'])
-		expect(on('fields')).toEqual(['side-case-type-choice-list', 'side-case-type-parent'])
+	it("shows the board's cards beside Overview, Phases and tasks and Fields", () => {
+		const on = (tab) =>
+			side
+				.filter((card) => (card.tabs || tabIds).includes(tab))
+				.map((card) => card.id)
+		expect(on('overview')).toEqual([
+			'side-case-type-versions',
+			'side-case-type-facts',
+			'side-case-type-check',
+		])
+		expect(on('phases')).toEqual([
+			'side-case-type-versions',
+			'side-case-type-facts',
+			'side-case-type-history',
+		])
+		expect(on('fields')).toEqual([
+			'side-case-type-choice-list',
+			'side-case-type-parent',
+		])
 		// DqCaseTypeRules: Versions and Details beside the rules, as beside Statuses.
-		expect(on('rules')).toEqual(['side-case-type-versions', 'side-case-type-facts'])
+		expect(on('rules')).toEqual([
+			'side-case-type-versions',
+			'side-case-type-facts',
+		])
 		// DqCaseTypePriority: Versions and Details beside the matrix.
-		expect(on('priority')).toEqual(['side-case-type-versions', 'side-case-type-facts'])
+		expect(on('priority')).toEqual([
+			'side-case-type-versions',
+			'side-case-type-facts',
+		])
 	})
 
 	it('draws the check beside Overview, not in its body', () => {

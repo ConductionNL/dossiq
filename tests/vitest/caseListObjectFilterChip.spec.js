@@ -16,7 +16,11 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const KEY = '_related[caseObject][case][objectUrl]'
-const catalogue = (lang) => JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${lang}.json`), 'utf8')).translations
+function catalogue(lang) {
+	return JSON.parse(
+		fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${lang}.json`), 'utf8'),
+	).translations
+}
 
 describe('the object filter chip on the case list', () => {
 	it.each([
@@ -24,6 +28,8 @@ describe('the object filter chip on the case list', () => {
 		['nl', 'Object'],
 	])('reads "%s: Object", not the raw query', (lang, label) => {
 		expect(catalogue(lang)[KEY]).toBe(label)
-		expect(fs.readFileSync(path.join(ROOT, 'l10n', `${lang}.js`), 'utf8')).toContain(`"${KEY}": "${label}"`)
+		expect(
+			fs.readFileSync(path.join(ROOT, 'l10n', `${lang}.js`), 'utf8'),
+		).toContain(`"${KEY}": "${label}"`)
 	})
 })

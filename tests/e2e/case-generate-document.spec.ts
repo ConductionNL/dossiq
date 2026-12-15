@@ -32,7 +32,12 @@ import {
 	RUN_PREFIX,
 	seedCase,
 } from './helpers/fixtures.ts'
-import { dismissSupportDialog, openHeaderActionsMenu, PAGE_LOAD, trackDossiqErrors } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	openHeaderActionsMenu,
+	PAGE_LOAD,
+	trackDossiqErrors,
+} from './helpers/nav.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
@@ -64,9 +69,12 @@ async function saveMenuStructure(value: string): Promise<void> {
  * @return The listed documents titled Ontvangstbevestiging.
  */
 async function lettersOnTheCase(): Promise<any[]> {
-	const listed = await api.get(`/index.php/apps/${REGISTER}/api/cases/${caseId}/dossier`, {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
+	const listed = await api.get(
+		`/index.php/apps/${REGISTER}/api/cases/${caseId}/dossier`,
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
 	expect(listed.ok(), await listed.text()).toBeTruthy()
 	return ((await listed.json()).informatieobjecten ?? []).filter(
 		(document: any) => document.title === 'Ontvangstbevestiging',
@@ -80,16 +88,28 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
 		headers: { 'OCS-APIRequest': 'true' },
 	})
-	const enabled: string[] = apps.ok() ? ((await apps.json()).ocs?.data?.apps ?? []) : []
-	test.skip(!enabled.includes('filinq'), 'Filinq renders the document and is not enabled on this instance')
+	const enabled: string[] = apps.ok()
+		? ((await apps.json()).ocs?.data?.apps ?? [])
+		: []
+	test.skip(
+		!enabled.includes('filinq'),
+		'Filinq renders the document and is not enabled on this instance',
+	)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('full')
 
 	const caseTypeId = objectId(await ensureCaseType(api, token))
-	caseId = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} generate a letter`, caseType: caseTypeId }))
+	caseId = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} generate a letter`,
+			caseType: caseTypeId,
+		}),
+	)
 })
 
 test.afterAll(async () => {
@@ -105,13 +125,17 @@ test.afterAll(async () => {
 
 test.describe('generate document from the case', () => {
 	// @e2e beschikking-generatie::generate-a-letter-onto-the-documents-tab
-	test('Ontvangstbevestiging lands on the Files tab as an outgoing draft by you', async ({ page }) => {
+	test('Ontvangstbevestiging lands on the Files tab as an outgoing draft by you', async ({
+		page,
+	}) => {
 		const errors = trackDossiqErrors(page)
 		await page.goto(`${APP_URL}cases/${caseId}`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
 		// Nothing on the case yet, so the row below is this run's letter.
-		expect(await lettersOnTheCase(), 'a fresh case has no letter').toHaveLength(0)
+		expect(await lettersOnTheCase(), 'a fresh case has no letter').toHaveLength(
+			0,
+		)
 
 		await openHeaderActionsMenu(page)
 		await page.getByTestId('cn-action-generate-document').click()
@@ -125,7 +149,9 @@ test.describe('generate document from the case', () => {
 			.first()
 			.click()
 		await page.getByTestId('generate-document-confirm').click()
-		await expect(page.getByText('Document added to the case.')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText('Document added to the case.')).toBeVisible({
+			timeout: 60_000,
+		})
 		await page.getByTestId('cn-dialog-close').click()
 
 		// THEN the Files tab shows the letter.

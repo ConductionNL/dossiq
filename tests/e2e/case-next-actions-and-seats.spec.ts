@@ -80,7 +80,9 @@ async function plan(label: string, daysAhead: number): Promise<void> {
 		plannedBy: 'admin',
 		state: 'planned',
 		actionType: 'task',
-		plannedFor: new Date(Date.now() + daysAhead * 86_400_000).toISOString().slice(0, 10),
+		plannedFor: new Date(Date.now() + daysAhead * 86_400_000)
+			.toISOString()
+			.slice(0, 10),
 	})
 }
 
@@ -97,7 +99,9 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	await plan('Hoorzitting', 20)
 	await plan('Advies opvragen', 5)
 
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -113,7 +117,9 @@ test.describe('the case page cards', () => {
 	test.setTimeout(180_000)
 
 	// @e2e case-page::two-planned-actions
-	test('What comes next counts the planned actions and lists the soonest first', async ({ page }) => {
+	test('What comes next counts the planned actions and lists the soonest first', async ({
+		page,
+	}) => {
 		await page.goto(`${APP_URL}cases/${caseId}#case-tasks-card`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 
@@ -128,7 +134,9 @@ test.describe('the case page cards', () => {
 	})
 
 	// @e2e case-page::no-hand-over
-	test('the Seats card reads No and Nobody when nobody is handing the case over', async ({ page }) => {
+	test('the Seats card reads No and Nobody when nobody is handing the case over', async ({
+		page,
+	}) => {
 		await page.goto(`${APP_URL}cases/${caseId}#case-parties-card`, PAGE_LOAD)
 		await dismissSupportDialog(page)
 

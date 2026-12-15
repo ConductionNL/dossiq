@@ -24,7 +24,12 @@
 -->
 <template>
 	<CnDialog
-		:subtitle="t('dossiq', 'Each run opens in OpenRegister with its steps and its variables.')"
+		:subtitle="
+			t(
+				'dossiq',
+				'Each run opens in OpenRegister with its steps and its variables.',
+			)
+		"
 		:name="t('dossiq', 'Flow runs')"
 		size="normal"
 		data-testid="case-flow-runs-dialog"
@@ -39,7 +44,10 @@
 				{{ t('dossiq', 'No flow has run on this case.') }}
 			</p>
 
-			<ul v-else-if="runs.length > 0" class="case-flow-runs__list" data-testid="case-flow-runs-list">
+			<ul
+				v-else-if="runs.length > 0"
+				class="case-flow-runs__list"
+				data-testid="case-flow-runs-list">
 				<li v-for="run in runs" :key="run.uuid" class="case-flow-runs__row">
 					<a
 						:href="flowRunPageUrl(run)"

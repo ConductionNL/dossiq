@@ -32,7 +32,10 @@
 					</template>
 					{{ t('dossiq', 'New annual plan') }}
 				</NcButton>
-				<NcButton v-if="plan" variant="secondary" @click="openCategory(null)">
+				<NcButton
+					v-if="plan"
+					variant="secondary"
+					@click="openCategory(null)">
 					<template #icon>
 						<Plus :size="20" />
 					</template>
@@ -46,21 +49,39 @@
 		<NcEmptyContent
 			v-else-if="!plan"
 			:name="t('dossiq', 'No supervision plan yet')"
-			:description="t('dossiq', 'Add an annual plan with its capacity, then its categories.')" />
+			:description="
+				t(
+					'dossiq',
+					'Add an annual plan with its capacity, then its categories.',
+				)
+			" />
 
 		<template v-else>
 			<div class="plan-categories__facts">
 				<span class="plan-categories__fact">
-					<span class="plan-categories__fact-label">{{ t('dossiq', 'Capacity') }}</span>
+					<span class="plan-categories__fact-label">{{
+						t('dossiq', 'Capacity')
+					}}</span>
 					<strong>{{ hours(figures.capacityHours) }}</strong>
 				</span>
 				<span class="plan-categories__fact">
-					<span class="plan-categories__fact-label">{{ t('dossiq', 'Demand from the categories') }}</span>
+					<span class="plan-categories__fact-label">{{
+						t('dossiq', 'Demand from the categories')
+					}}</span>
 					<strong>{{ hours(figures.demandHours) }}</strong>
 				</span>
 				<span class="plan-categories__fact">
-					<span class="plan-categories__fact-label">{{ t('dossiq', 'Planned') }}</span>
-					<strong>{{ n('dossiq', '%n inspection', '%n inspections', figures.planned) }}</strong>
+					<span class="plan-categories__fact-label">{{
+						t('dossiq', 'Planned')
+					}}</span>
+					<strong>{{
+						n(
+							'dossiq',
+							'%n inspection',
+							'%n inspections',
+							figures.planned,
+						)
+					}}</strong>
 				</span>
 			</div>
 
@@ -70,7 +91,10 @@
 				rowKey="id"
 				:emptyText="t('dossiq', 'No categories in this plan yet.')">
 				<template #row-actions="{ row }">
-					<CnRowActions :actions="rowActions" :row="row.category" :rowLabel="row.name" />
+					<CnRowActions
+						:actions="rowActions"
+						:row="row.category"
+						:rowLabel="row.name" />
 				</template>
 			</CnDataTable>
 		</template>
@@ -91,7 +115,11 @@
 			v-if="deleting"
 			ref="deleteDialog"
 			:dialogTitle="t('dossiq', 'Delete category')"
-			:message="t('dossiq', 'Delete category “{name}” from this plan?', { name: deleting.name })"
+			:message="
+				t('dossiq', 'Delete category “{name}” from this plan?', {
+					name: deleting.name,
+				})
+			"
 			variant="error"
 			:confirmLabel="t('dossiq', 'Delete')"
 			@confirm="remove"
@@ -100,7 +128,12 @@
 </template>
 
 <script>
-import { CnConfirmDialog, CnDataTable, CnFormDialog, CnRowActions } from '@conduction/nextcloud-vue'
+import {
+	CnConfirmDialog,
+	CnDataTable,
+	CnFormDialog,
+	CnRowActions,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { getCanonicalLocale } from '@nextcloud/l10n'
@@ -111,7 +144,8 @@ import { initialPlan, planFigures, riskFrequencyLine } from '../planCategoryRows
 
 /** OpenRegister's collections of the plans and their categories. */
 const PLANS_URL = '/apps/openregister/api/objects/dossiq/supervisionPlan'
-const CATEGORIES_URL = '/apps/openregister/api/objects/dossiq/supervisionPlanCategory'
+const CATEGORIES_URL =
+	'/apps/openregister/api/objects/dossiq/supervisionPlanCategory'
 
 /**
  * The records of an OpenRegister list answer.
@@ -168,7 +202,10 @@ export default {
 
 		/** @return {object|null} The plan of the chosen year. */
 		plan() {
-			return this.plans.find((plan) => Number(plan.year) === this.selectedYear) || null
+			return (
+				this.plans.find((plan) => Number(plan.year) === this.selectedYear)
+				|| null
+			)
 		},
 
 		/** @return {object} Capacity, demand in hours and planned inspections. */
@@ -181,14 +218,18 @@ export default {
 			return [
 				{ key: 'name', label: t('dossiq', 'Category') },
 				{ key: 'planned', label: t('dossiq', 'Planned') },
-				{ key: 'hoursPerInspection', label: t('dossiq', 'Hours per inspection') },
+				{
+					key: 'hoursPerInspection',
+					label: t('dossiq', 'Hours per inspection'),
+				},
 				{ key: 'frequency', label: t('dossiq', 'Frequency by risk') },
 			]
 		},
 
 		/** @return {Array<object>} A row per category, in the plan's order. */
 		rows() {
-			return this.categories.slice()
+			return this.categories
+				.slice()
 				.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
 				.map((category) => ({
 					id: idOf(category),
@@ -203,8 +244,19 @@ export default {
 		/** @return {Array<object>} The row menu: Edit, then Delete. */
 		rowActions() {
 			return [
-				{ id: 'edit', label: t('dossiq', 'Edit'), handler: (category) => this.openCategory(category) },
-				{ id: 'delete', label: t('dossiq', 'Delete'), destructive: true, handler: (category) => { this.deleting = category } },
+				{
+					id: 'edit',
+					label: t('dossiq', 'Edit'),
+					handler: (category) => this.openCategory(category),
+				},
+				{
+					id: 'delete',
+					label: t('dossiq', 'Delete'),
+					destructive: true,
+					handler: (category) => {
+						this.deleting = category
+					},
+				},
 			]
 		},
 
@@ -212,7 +264,9 @@ export default {
 		dialogTitle() {
 			const isNew = !(this.editingItem && this.editingItem.id)
 			if (this.editing === 'plan') {
-				return isNew ? t('dossiq', 'New annual plan') : t('dossiq', 'Edit annual plan')
+				return isNew
+					? t('dossiq', 'New annual plan')
+					: t('dossiq', 'Edit annual plan')
 			}
 			return isNew ? t('dossiq', 'Add category') : t('dossiq', 'Edit category')
 		},
@@ -224,9 +278,27 @@ export default {
 				required: ['title', 'year'],
 				properties: {
 					title: { type: 'string', title: t('dossiq', 'Title'), order: 1 },
-					year: { type: 'integer', title: t('dossiq', 'Year'), minimum: 2000, maximum: 2100, order: 2 },
-					capacityHours: { type: 'number', title: t('dossiq', 'Capacity (hours)'), minimum: 0, order: 3 },
-					description: { type: 'string', title: t('dossiq', 'Description'), format: 'textarea', order: 4 },
+					year: {
+						type: 'integer',
+						title: t('dossiq', 'Year'),
+						minimum: 2000,
+						maximum: 2100,
+						order: 2,
+					},
+
+					capacityHours: {
+						type: 'number',
+						title: t('dossiq', 'Capacity (hours)'),
+						minimum: 0,
+						order: 3,
+					},
+
+					description: {
+						type: 'string',
+						title: t('dossiq', 'Description'),
+						format: 'textarea',
+						order: 4,
+					},
 				},
 			}
 		},
@@ -238,9 +310,27 @@ export default {
 				required: ['name', 'planned'],
 				properties: {
 					name: { type: 'string', title: t('dossiq', 'Name'), order: 1 },
-					planned: { type: 'integer', title: t('dossiq', 'Planned inspections'), minimum: 0, order: 2 },
-					hoursPerInspection: { type: 'number', title: t('dossiq', 'Hours per inspection'), minimum: 0, order: 3 },
-					order: { type: 'integer', title: t('dossiq', 'Order'), minimum: 0, order: 4 },
+					planned: {
+						type: 'integer',
+						title: t('dossiq', 'Planned inspections'),
+						minimum: 0,
+						order: 2,
+					},
+
+					hoursPerInspection: {
+						type: 'number',
+						title: t('dossiq', 'Hours per inspection'),
+						minimum: 0,
+						order: 3,
+					},
+
+					order: {
+						type: 'integer',
+						title: t('dossiq', 'Order'),
+						minimum: 0,
+						order: 4,
+					},
+
 					riskFrequency: {
 						type: 'array',
 						title: t('dossiq', 'Frequency by risk'),
@@ -254,12 +344,28 @@ export default {
 									type: 'string',
 									title: t('dossiq', 'Risk profile'),
 									enum: ['high', 'medium', 'low'],
-									'x-enum-labels': { high: t('dossiq', 'High'), medium: t('dossiq', 'Medium'), low: t('dossiq', 'Low') },
+									'x-enum-labels': {
+										high: t('dossiq', 'High'),
+										medium: t('dossiq', 'Medium'),
+										low: t('dossiq', 'Low'),
+									},
+
 									order: 1,
 								},
 
-								objects: { type: 'integer', title: t('dossiq', 'Objects'), minimum: 0, order: 2 },
-								visitsPerYear: { type: 'number', title: t('dossiq', 'Visits a year'), minimum: 0, order: 3 },
+								objects: {
+									type: 'integer',
+									title: t('dossiq', 'Objects'),
+									minimum: 0,
+									order: 2,
+								},
+
+								visitsPerYear: {
+									type: 'number',
+									title: t('dossiq', 'Visits a year'),
+									minimum: 0,
+									order: 3,
+								},
 							},
 						},
 					},
@@ -285,7 +391,9 @@ export default {
 		 */
 		hours(value) {
 			const count = Math.round(value)
-			return n('dossiq', '{hours} hour', '{hours} hours', count, { hours: count.toLocaleString(getCanonicalLocale()) })
+			return n('dossiq', '{hours} hour', '{hours} hours', count, {
+				hours: count.toLocaleString(getCanonicalLocale()),
+			})
 		},
 
 		/**
@@ -297,9 +405,15 @@ export default {
 		async load(year = null) {
 			this.loading = true
 			try {
-				const { data } = await axios.get(generateUrl(PLANS_URL), { params: { _limit: 100 } })
-				this.plans = resultsOf(data).map((plan) => ({ ...plan, id: idOf(plan) }))
-				const open = (year && this.plans.find((plan) => Number(plan.year) === year))
+				const { data } = await axios.get(generateUrl(PLANS_URL), {
+					params: { _limit: 100 },
+				})
+				this.plans = resultsOf(data).map((plan) => ({
+					...plan,
+					id: idOf(plan),
+				}))
+				const open =
+					(year && this.plans.find((plan) => Number(plan.year) === year))
 					|| initialPlan(this.plans, new Date().getFullYear())
 				const next = open ? Number(open.year) : null
 				if (next === this.selectedYear) {
@@ -326,8 +440,13 @@ export default {
 				return
 			}
 			try {
-				const { data } = await axios.get(generateUrl(CATEGORIES_URL), { params: { plan: this.plan.id, _limit: 100 } })
-				this.categories = resultsOf(data).map((category) => ({ ...category, id: idOf(category) }))
+				const { data } = await axios.get(generateUrl(CATEGORIES_URL), {
+					params: { plan: this.plan.id, _limit: 100 },
+				})
+				this.categories = resultsOf(data).map((category) => ({
+					...category,
+					id: idOf(category),
+				}))
 			} catch {
 				this.categories = []
 				showError(t('dossiq', 'Could not load the plan categories'))
@@ -339,10 +458,20 @@ export default {
 		 * @return {void}
 		 */
 		openPlan(plan) {
-			const year = new Date().getFullYear() + (this.plans.some((p) => Number(p.year) === new Date().getFullYear()) ? 1 : 0)
+			const year =
+				new Date().getFullYear()
+				+ (this.plans.some(
+					(p) => Number(p.year) === new Date().getFullYear(),
+				)
+					? 1
+					: 0)
 			this.editingItem = plan
 				? { ...plan }
-				: { title: t('dossiq', 'Supervision plan {year}', { year }), year, capacityHours: 0 }
+				: {
+						title: t('dossiq', 'Supervision plan {year}', { year }),
+						year,
+						capacityHours: 0,
+					}
 			this.editing = 'plan'
 		},
 
@@ -353,7 +482,13 @@ export default {
 		openCategory(category) {
 			this.editingItem = category
 				? { ...category }
-				: { name: '', planned: 0, hoursPerInspection: 0, order: this.categories.length + 1, riskFrequency: [] }
+				: {
+						name: '',
+						planned: 0,
+						hoursPerInspection: 0,
+						order: this.categories.length + 1,
+						riskFrequency: [],
+					}
 			this.editing = 'category'
 		},
 
@@ -380,12 +515,19 @@ export default {
 			const base = kind === 'plan' ? PLANS_URL : CATEGORIES_URL
 			try {
 				if (record.id) {
-					await axios.put(generateUrl(base + '/' + encodeURIComponent(record.id)), record)
+					await axios.put(
+						generateUrl(base + '/' + encodeURIComponent(record.id)),
+						record,
+					)
 				} else {
 					delete record.id
 					await axios.post(generateUrl(base), record)
 				}
-				showSuccess(kind === 'plan' ? t('dossiq', 'Annual plan saved') : t('dossiq', 'Category saved'))
+				showSuccess(
+					kind === 'plan'
+						? t('dossiq', 'Annual plan saved')
+						: t('dossiq', 'Category saved'),
+				)
 				this.$refs.formDialog?.setResult({ success: true })
 				this.closeEditor()
 				if (kind === 'plan') {
@@ -394,7 +536,10 @@ export default {
 					await this.loadCategories()
 				}
 			} catch (e) {
-				this.$refs.formDialog?.setResult({ error: e?.response?.data?.message || t('dossiq', 'Could not save') })
+				this.$refs.formDialog?.setResult({
+					error:
+						e?.response?.data?.message || t('dossiq', 'Could not save'),
+				})
 			}
 		},
 
@@ -405,12 +550,20 @@ export default {
 		 */
 		async remove() {
 			try {
-				await axios.delete(generateUrl(CATEGORIES_URL + '/' + encodeURIComponent(this.deleting.id)))
+				await axios.delete(
+					generateUrl(
+						CATEGORIES_URL + '/' + encodeURIComponent(this.deleting.id),
+					),
+				)
 				showSuccess(t('dossiq', 'Category deleted'))
 				this.deleting = null
 				await this.loadCategories()
 			} catch (e) {
-				this.$refs.deleteDialog?.setResult({ error: e?.response?.data?.message || t('dossiq', 'Could not delete') })
+				this.$refs.deleteDialog?.setResult({
+					error:
+						e?.response?.data?.message
+						|| t('dossiq', 'Could not delete'),
+				})
 			}
 		},
 	},

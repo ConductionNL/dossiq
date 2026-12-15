@@ -24,7 +24,25 @@ const UNCATEGORISED = 'uncategorised'
 const ATTRIBUTES_URL = '/apps/openregister/api/objects/dossiq/propertyDefinition'
 
 /** The keys a copy takes over; the id, the case type and the order are the copy's own. */
-const COPIED_KEYS = ['name', 'definition', 'description', 'category', 'propertyType', 'maxLength', 'enumValues', 'enumLabels', 'format', 'pattern', 'minimum', 'maximum', 'items', 'ref', 'conceptScheme', 'propertySource', 'defaultValue']
+const COPIED_KEYS = [
+	'name',
+	'definition',
+	'description',
+	'category',
+	'propertyType',
+	'maxLength',
+	'enumValues',
+	'enumLabels',
+	'format',
+	'pattern',
+	'minimum',
+	'maximum',
+	'items',
+	'ref',
+	'conceptScheme',
+	'propertySource',
+	'defaultValue',
+]
 
 /**
  * @param {object} row An attribute row.
@@ -92,7 +110,10 @@ export function catalogueEntry(rows) {
 	return {
 		id: idOf(row),
 		name: String(row.name),
-		label: title !== String(row.name ?? '') ? title : String(row.definition || row.name),
+		label:
+			title !== String(row.name ?? '')
+				? title
+				: String(row.definition || row.name),
 		type: String(row.propertyType ?? ''),
 		typeLabel: fieldKind(row),
 		folderId: category === '' ? undefined : category,
@@ -120,8 +141,14 @@ export function buildCatalogue(rows, caseTypeId) {
 			excludeIds.push(entry.id)
 		}
 	}
-	const categories = [...new Set(fields.map((entry) => entry.folderId).filter(Boolean))].sort((a, b) => a.localeCompare(b))
-	return { fields, folders: categories.map((name) => ({ id: name, name })), excludeIds }
+	const categories = [
+		...new Set(fields.map((entry) => entry.folderId).filter(Boolean)),
+	].sort((a, b) => a.localeCompare(b))
+	return {
+		fields,
+		folders: categories.map((name) => ({ id: name, name })),
+		excludeIds,
+	}
 }
 
 /**
@@ -149,7 +176,9 @@ export function copyForCaseType(row, caseTypeId) {
  * @spec openspec/specs/property-definition-management/spec.md
  */
 export async function fetchAttributes() {
-	const { data } = await axios.get(generateUrl(ATTRIBUTES_URL), { params: { _limit: 500 } })
+	const { data } = await axios.get(generateUrl(ATTRIBUTES_URL), {
+		params: { _limit: 500 },
+	})
 	return Array.isArray(data?.results) ? data.results : []
 }
 
@@ -165,7 +194,10 @@ export async function fetchAttributes() {
 export async function addToCaseType(entries, caseTypeId) {
 	let added = 0
 	for (const entry of entries) {
-		await axios.post(generateUrl(ATTRIBUTES_URL), copyForCaseType(entry.row, caseTypeId))
+		await axios.post(
+			generateUrl(ATTRIBUTES_URL),
+			copyForCaseType(entry.row, caseTypeId),
+		)
 		added++
 	}
 	return added

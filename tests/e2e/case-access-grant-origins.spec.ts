@@ -30,7 +30,8 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const APP_URL = `/apps/${REGISTER}/`
 const SETTINGS_API = `/index.php/apps/${REGISTER}/api/settings`
-const GRANTS = /\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
+const GRANTS =
+	/\/apps\/openregister\/api\/(v1\/)?objects\/dossiq\/case\/[^/]+\/grants/
 
 let api: APIRequestContext
 let token: string
@@ -61,7 +62,11 @@ function grantRow(overrides: Record<string, unknown>): Record<string, unknown> {
 const ROWS = [
 	grantRow({
 		id: 'rule:group:team-woo',
-		principal: { type: 'group', id: 'team-woo', displayName: 'Team Woo en informatie' },
+		principal: {
+			type: 'group',
+			id: 'team-woo',
+			displayName: 'Team Woo en informatie',
+		},
 		origin: 'rule',
 		matchedOn: ['caseType'],
 	}),
@@ -92,9 +97,15 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 	token = await getRequestToken(api)
 	const caseTypeId = objectId(await ensureCaseType(api, token))
 	caseId = objectId(
-		await seedCase(api, token, { title: `${RUN_PREFIX} Toegang via zaaktype`, caseType: caseTypeId, assignee: 'admin' }),
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} Toegang via zaaktype`,
+			caseType: caseTypeId,
+			assignee: 'admin',
+		}),
 	)
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	const body = await current.json()
 	menuBefore = String((body.config ?? body).menu_structure ?? '')
 	await saveMenuStructure('simple')
@@ -113,14 +124,18 @@ test.afterAll(async () => {
  * @return The card.
  */
 async function accessCard(page: Page) {
-	await page.route(GRANTS, (route) => route.fulfill({
-		status: 200,
-		contentType: 'application/json',
-		body: JSON.stringify({ results: ROWS, total: ROWS.length }),
-	}))
+	await page.route(GRANTS, (route) =>
+		route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ results: ROWS, total: ROWS.length }),
+		}),
+	)
 	await page.goto(`${APP_URL}cases/${caseId}#case-parties-card`, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	const subtitle = page.getByText('Who may open this case, and why', { exact: true }).first()
+	const subtitle = page
+		.getByText('Who may open this case, and why', { exact: true })
+		.first()
 	await expect(subtitle).toBeVisible({ timeout: 60_000 })
 	return page
 		.locator('section, article, .cn-card, [class*="card"]')
@@ -134,7 +149,9 @@ test.describe('the Access card names where a grant comes from', () => {
 	// @e2e case-page::a-handling-team-through-the-case-type
 	// @e2e case-page::a-share-on-the-main-case
 	// @e2e case-page::english
-	test('a team through the case type and a share on the main case, in English', async ({ page }) => {
+	test('a team through the case type and a share on the main case, in English', async ({
+		page,
+	}) => {
 		const card = await accessCard(page)
 		const text = await card.innerText()
 
@@ -144,7 +161,9 @@ test.describe('the Access card names where a grant comes from', () => {
 		expect(tom, text).toBeGreaterThan(team)
 		// Each origin is written on its own row.
 		expect(text.slice(team, tom)).toContain('Read · via the case type')
-		expect(text.slice(tom)).toContain('Read · via the main case, shared by Pieter Jansen')
+		expect(text.slice(tom)).toContain(
+			'Read · via the main case, shared by Pieter Jansen',
+		)
 		await expect(card).not.toContainText('Nobody else has access to this case')
 	})
 })

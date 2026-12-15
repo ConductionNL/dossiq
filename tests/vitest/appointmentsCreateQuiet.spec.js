@@ -13,8 +13,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const layout = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const layout = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
 
 /**
  * Find a widget definition by id.
@@ -44,11 +48,20 @@ function findWidget(node, id) {
 describe('Afspraken: the create button is the quiet one', () => {
 	it('DqTask: "Afspraak maken" outlined with a calendar icon, "Bestaande koppelen" kept in the Actions menu', () => {
 		const card = findWidget(manifest, 'task-appointments')
-		expect(card.content).toMatchObject({ headerActions: ['create'], menuActions: ['link'], createVariant: 'secondary', createIcon: 'CalendarPlusOutline' })
+		expect(card.content).toMatchObject({
+			headerActions: ['create'],
+			menuActions: ['link'],
+			createVariant: 'secondary',
+			createIcon: 'CalendarPlusOutline',
+		})
 	})
 
 	it('DqCaseTasks: link and create, the create one outlined with a calendar icon', () => {
 		const card = findWidget(layout, 'case-calendar-card')
-		expect(card.props).toMatchObject({ headerActions: ['link', 'create'], createVariant: 'secondary', createIcon: 'CalendarPlusOutline' })
+		expect(card.props).toMatchObject({
+			headerActions: ['link', 'create'],
+			createVariant: 'secondary',
+			createIcon: 'CalendarPlusOutline',
+		})
 	})
 })

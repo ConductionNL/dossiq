@@ -31,7 +31,12 @@
 						@search="searchUsers"
 						@update:modelValue="chooseFrom" />
 					<p class="bulk-reassign__hint">
-						{{ t('dossiq', 'Their closed and archived cases stay in their name.') }}
+						{{
+							t(
+								'dossiq',
+								'Their closed and archived cases stay in their name.',
+							)
+						}}
 					</p>
 				</div>
 				<div class="form-group">
@@ -46,7 +51,12 @@
 						@search="searchUsers"
 						@update:modelValue="chooseTo" />
 					<p class="bulk-reassign__hint">
-						{{ t('dossiq', 'Gets one digest message, not one per case or task.') }}
+						{{
+							t(
+								'dossiq',
+								'Gets one digest message, not one per case or task.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -80,13 +90,30 @@
 				<h4>
 					{{
 						t('dossiq', 'What moves: {cases} and {tasks}', {
-							cases: n('dossiq', '{count} open case', '{count} open cases', previewCaseCount, { count: previewCaseCount }),
-							tasks: n('dossiq', '{count} open task', '{count} open tasks', previewTaskCount, { count: previewTaskCount }),
+							cases: n(
+								'dossiq',
+								'{count} open case',
+								'{count} open cases',
+								previewCaseCount,
+								{ count: previewCaseCount },
+							),
+							tasks: n(
+								'dossiq',
+								'{count} open task',
+								'{count} open tasks',
+								previewTaskCount,
+								{ count: previewTaskCount },
+							),
 						})
 					}}
 				</h4>
 				<p class="bulk-reassign__note">
-					{{ t('dossiq', 'See first, then execute. This preview changes nothing.') }}
+					{{
+						t(
+							'dossiq',
+							'See first, then execute. This preview changes nothing.',
+						)
+					}}
 				</p>
 				<NcEmptyContent
 					v-if="previewCount === 0"
@@ -179,12 +206,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { getLanguage } from '@nextcloud/l10n'
 import { generateOcsUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcEmptyContent,
-	NcLoadingIcon,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import { modalForm } from '../mixins/modalForm.js'
 import {
 	executeReassignment,
@@ -204,7 +226,10 @@ function shortDate(value) {
 	if (day === '' || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return date.toLocaleDateString(String(getLanguage() || 'en').replace('_', '-'), { day: 'numeric', month: 'short' })
+	return date.toLocaleDateString(String(getLanguage() || 'en').replace('_', '-'), {
+		day: 'numeric',
+		month: 'short',
+	})
 }
 
 export default {
@@ -331,13 +356,28 @@ export default {
 			}
 			this.searchingUsers = true
 			try {
-				const { data } = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-					params: { search, itemType: 'users', shareTypes: [0], limit: 10 },
-				})
+				const { data } = await axios.get(
+					generateOcsUrl('core/autocomplete/get'),
+					{
+						params: {
+							search,
+							itemType: 'users',
+							shareTypes: [0],
+							limit: 10,
+						},
+					},
+				)
 				const found = Array.isArray(data?.ocs?.data) ? data.ocs.data : []
 				this.userOptions = found
-					.filter((user) => user && typeof user.id === 'string' && user.id !== '')
-					.map((user) => ({ id: user.id, label: user.label || user.id, subname: user.subline || user.id }))
+					.filter(
+						(user) =>
+							user && typeof user.id === 'string' && user.id !== '',
+					)
+					.map((user) => ({
+						id: user.id,
+						label: user.label || user.id,
+						subname: user.subline || user.id,
+					}))
 			} catch {
 				this.userOptions = []
 			} finally {
@@ -374,9 +414,12 @@ export default {
 		 */
 		async loadStatusTypes() {
 			try {
-				const results = await this.objectStore.fetchCollection('statusType', { _limit: 500 })
+				const results = await this.objectStore.fetchCollection(
+					'statusType',
+					{ _limit: 500 },
+				)
 				const map = {}
-				for (const st of (Array.isArray(results) ? results : [])) {
+				for (const st of Array.isArray(results) ? results : []) {
 					if (st && st.id) {
 						map[st.id] = st.name || st.title || ''
 					}

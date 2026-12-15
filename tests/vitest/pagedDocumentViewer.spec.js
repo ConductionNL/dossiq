@@ -12,7 +12,12 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const file = vi.hoisted(() => ({ kind: 'pdf', contentType: 'application/pdf', data: new ArrayBuffer(4), fail: null }))
+const file = vi.hoisted(() => ({
+	kind: 'pdf',
+	contentType: 'application/pdf',
+	data: new ArrayBuffer(4),
+	fail: null,
+}))
 
 vi.mock('../../src/services/pagedDocument.js', async (importOriginal) => {
 	const real = await importOriginal()
@@ -22,12 +27,19 @@ vi.mock('../../src/services/pagedDocument.js', async (importOriginal) => {
 			if (file.fail) {
 				throw file.fail
 			}
-			return { kind: real.pagedKindOf(file.contentType), contentType: file.contentType, data: file.data }
+			return {
+				kind: real.pagedKindOf(file.contentType),
+				contentType: file.contentType,
+				data: file.data,
+			}
 		}),
 		openPdf: vi.fn(async () => ({
 			numPages: 3,
 			getPage: async () => ({
-				getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale }),
+				getViewport: ({ scale }) => ({
+					width: 600 * scale,
+					height: 800 * scale,
+				}),
 				render: () => ({ promise: Promise.resolve() }),
 			}),
 			destroy: vi.fn(async () => {}),
@@ -35,9 +47,11 @@ vi.mock('../../src/services/pagedDocument.js', async (importOriginal) => {
 	}
 })
 
-const { pagedKindOf, documentFileUrl, shareInView } = await import('../../src/services/pagedDocument.js')
+const { pagedKindOf, documentFileUrl, shareInView } =
+	await import('../../src/services/pagedDocument.js')
 const { pagesSeenUrl } = await import('../../src/services/pagesSeenReporter.js')
-const { default: PagedDocumentViewer } = await import('../../src/components/review/PagedDocumentViewer.vue')
+const { default: PagedDocumentViewer } =
+	await import('../../src/components/review/PagedDocumentViewer.vue')
 
 /** Observers jsdom lacks: a test says which page is how far in view. */
 const observers = []
@@ -69,14 +83,16 @@ async function show(wrapper, page, ratio) {
 	const element = wrapper.find(`[data-page="${page}"]`).element
 	for (const observer of [...observers]) {
 		if (observer.elements.has(element)) {
-			observer.callback([{
-				target: element,
-				isIntersecting: ratio > 0,
-				intersectionRatio: ratio,
-				intersectionRect: { height: ratio * 100 },
-				boundingClientRect: { height: 100 },
-				rootBounds: { height: 1000 },
-			}])
+			observer.callback([
+				{
+					target: element,
+					isIntersecting: ratio > 0,
+					intersectionRatio: ratio,
+					intersectionRect: { height: ratio * 100 },
+					boundingClientRect: { height: 100 },
+					rootBounds: { height: 1000 },
+				},
+			])
 		}
 	}
 	await flushPromises()
@@ -103,9 +119,15 @@ describe('paged document viewer', () => {
 		expect(pagedKindOf('application/pdf')).toBe('pdf')
 		expect(pagedKindOf('application/PDF; charset=binary')).toBe('pdf')
 		expect(pagedKindOf('image/png')).toBe('image')
-		expect(pagedKindOf('application/vnd.openxmlformats-officedocument.wordprocessingml.document')).toBeNull()
+		expect(
+			pagedKindOf(
+				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			),
+		).toBeNull()
 		expect(pagedKindOf('')).toBeNull()
-		expect(documentFileUrl('a b')).toContain('/apps/dossiq/api/objects/dossiq/document/a%20b/files/0/download')
+		expect(documentFileUrl('a b')).toContain(
+			'/apps/dossiq/api/objects/dossiq/document/a%20b/files/0/download',
+		)
 	})
 
 	it('counts a page taller than the scroll area as in view once it fills half the area', () => {
@@ -144,8 +166,13 @@ describe('paged document viewer', () => {
 		await vi.runAllTimersAsync()
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post).toHaveBeenCalledWith(pagesSeenUrl('case-x', 'doc-1'), { pages: [1, 2], pageCount: 3 })
-		expect(wrapper.find('[data-testid="paged-document-progress"]').text()).toContain('Seen 2 of 3 pages')
+		expect(axios.post).toHaveBeenCalledWith(pagesSeenUrl('case-x', 'doc-1'), {
+			pages: [1, 2],
+			pageCount: 3,
+		})
+		expect(
+			wrapper.find('[data-testid="paged-document-progress"]').text(),
+		).toContain('Seen 2 of 3 pages')
 		expect(wrapper.emitted('seen')).toHaveLength(1)
 	})
 
@@ -169,20 +196,30 @@ describe('paged document viewer', () => {
 		await flushPromises()
 		await vi.runAllTimersAsync()
 
-		expect(wrapper.find('[data-testid="paged-document-unpaged"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="paged-document-download"]').attributes('href')).toContain('/document/doc-2/')
+		expect(wrapper.find('[data-testid="paged-document-unpaged"]').exists()).toBe(
+			true,
+		)
+		expect(
+			wrapper
+				.find('[data-testid="paged-document-download"]')
+				.attributes('href'),
+		).toContain('/document/doc-2/')
 		expect(wrapper.findAll('[data-page]')).toHaveLength(0)
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
 	it('says so when the reviewer may not read the document', async () => {
-		file.fail = Object.assign(new Error('refused'), { response: { status: 403 } })
+		file.fail = Object.assign(new Error('refused'), {
+			response: { status: 403 },
+		})
 		const wrapper = mount(PagedDocumentViewer, {
 			props: { caseId: 'case-x', documentRef: 'doc-3' },
 		})
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="paged-document-error"]').text()).toBe('You may not read this document.')
+		expect(wrapper.find('[data-testid="paged-document-error"]').text()).toBe(
+			'You may not read this document.',
+		)
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
@@ -197,6 +234,9 @@ describe('paged document viewer', () => {
 		wrapper.unmount()
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith(pagesSeenUrl('case-x', 'doc-1'), { pages: [1], pageCount: 3 })
+		expect(axios.post).toHaveBeenCalledWith(pagesSeenUrl('case-x', 'doc-1'), {
+			pages: [1],
+			pageCount: 3,
+		})
 	})
 })

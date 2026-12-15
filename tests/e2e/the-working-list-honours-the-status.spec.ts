@@ -86,7 +86,9 @@ function row(page: Page, key: string) {
 async function openThisRunsCases(page: Page): Promise<void> {
 	await page.goto(CASES_URL, PAGE_LOAD)
 	await dismissSupportDialog(page)
-	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+		timeout: 30_000,
+	})
 
 	const facetName = new RegExp(
 		`^${caseTypeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s+\\d+)?$`,
@@ -96,7 +98,10 @@ async function openThisRunsCases(page: Page): Promise<void> {
 		.or(page.getByRole('checkbox', { name: facetName }))
 		.first()
 	if ((await facet.isVisible()) === false) {
-		await page.getByRole('button', { name: /^(Filter|Filteren)\b/ }).first().click()
+		await page
+			.getByRole('button', { name: /^(Filter|Filteren)\b/ })
+			.first()
+			.click()
 	}
 	await expect(facet).toBeVisible({ timeout: 30_000 })
 	await facet.click()
@@ -133,13 +138,37 @@ test.describe('The Cases list honours what the status and the intake say', () =>
 		)
 		// Status moves run on the workflow's edges, so the hidden status gets
 		// one from the starting status.
-		await updateObject(api, token, 'workflowTemplate', machine.workflowTemplateId, {
-			transitions: JSON.stringify([
-				{ id: 't1', label: 'Start behandeling', fromStatus: machine.statusReceived, toStatus: machine.statusInProgress, guards: [] },
-				{ id: 't2', label: 'Afhandelen', fromStatus: machine.statusInProgress, toStatus: machine.statusDone, guards: [{ type: 'requiredField', field: 'description' }] },
-				{ id: 't3', label: 'Verbergen', fromStatus: machine.statusReceived, toStatus: hidden, guards: [] },
-			]),
-		})
+		await updateObject(
+			api,
+			token,
+			'workflowTemplate',
+			machine.workflowTemplateId,
+			{
+				transitions: JSON.stringify([
+					{
+						id: 't1',
+						label: 'Start behandeling',
+						fromStatus: machine.statusReceived,
+						toStatus: machine.statusInProgress,
+						guards: [],
+					},
+					{
+						id: 't2',
+						label: 'Afhandelen',
+						fromStatus: machine.statusInProgress,
+						toStatus: machine.statusDone,
+						guards: [{ type: 'requiredField', field: 'description' }],
+					},
+					{
+						id: 't3',
+						label: 'Verbergen',
+						fromStatus: machine.statusReceived,
+						toStatus: hidden,
+						guards: [],
+					},
+				]),
+			},
+		)
 
 		const seed = async (key: string, startOffset: number) => {
 			cases[key] = objectId(
@@ -156,27 +185,49 @@ test.describe('The Cases list honours what the status and the intake say', () =>
 		// Two days overdue, in an ordinary status: the control the chip lists.
 		await seed('overdue-visible', -2)
 		// Three overdue cases parked in the hidden status.
-		for (const key of ['overdue-hidden-a', 'overdue-hidden-b', 'overdue-hidden-c']) {
+		for (const key of [
+			'overdue-hidden-a',
+			'overdue-hidden-b',
+			'overdue-hidden-c',
+		]) {
 			await seed(key, -3)
 			await updateObject(api, token, 'case', cases[key], { status: hidden })
 		}
-		for (const key of ['overdue-hidden-a', 'overdue-hidden-b', 'overdue-hidden-c']) {
+		for (const key of [
+			'overdue-hidden-a',
+			'overdue-hidden-b',
+			'overdue-hidden-c',
+		]) {
 			await expect
-				.poll(async () => (await showObject(api, 'case', cases[key])).statusHiddenInLists, {
-					timeout: 30_000,
-					message: `${key} materialises statusHiddenInLists`,
-				})
+				.poll(
+					async () =>
+						(await showObject(api, 'case', cases[key]))
+							.statusHiddenInLists,
+					{
+						timeout: 30_000,
+						message: `${key} materialises statusHiddenInLists`,
+					},
+				)
 				.toBe(true)
-			expect(String((await showObject(api, 'case', cases[key])).deadline ?? '')).toBe(day(-3))
+			expect(
+				String((await showObject(api, 'case', cases[key])).deadline ?? ''),
+			).toBe(day(-3))
 		}
 
 		// An intake a handler knowingly left incomplete, and a complete one.
 		await seed('intake-incomplete', 20)
 		await seed('intake-complete', 20)
-		const marked = await api.post(`${DOSSIQ}/case/${cases['intake-incomplete']}/incompleteness`, {
-			headers: { 'Content-Type': 'application/json', requesttoken: token, 'OCS-APIRequest': 'true' },
-			data: { fields: ['applicantAddress'] },
-		})
+		const marked = await api.post(
+			`${DOSSIQ}/case/${cases['intake-incomplete']}/incompleteness`,
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+				},
+				data: { fields: ['applicantAddress'] },
+			},
+		)
 		expect(marked.status(), await marked.text()).toBe(200)
 	})
 
@@ -186,15 +237,26 @@ test.describe('The Cases list honours what the status and the intake say', () =>
 	})
 
 	// @e2e case-status-machinery::the-overdue-chip-honours-it-too
-	test('the Overdue chip leaves out overdue cases in a hidden status', async ({ page }) => {
+	test('the Overdue chip leaves out overdue cases in a hidden status', async ({
+		page,
+	}) => {
 		await openThisRunsCases(page)
 		await chooseLens(page, OVERDUE)
 
 		// The ordinary overdue case is listed, so the list has settled on the
 		// chip before any absence is asserted.
-		await expect(row(page, 'overdue-visible').first()).toBeVisible({ timeout: 30_000 })
-		for (const key of ['overdue-hidden-a', 'overdue-hidden-b', 'overdue-hidden-c']) {
-			await expect(row(page, key), `${key} is hidden from the Overdue chip`).toHaveCount(0)
+		await expect(row(page, 'overdue-visible').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		for (const key of [
+			'overdue-hidden-a',
+			'overdue-hidden-b',
+			'overdue-hidden-c',
+		]) {
+			await expect(
+				row(page, key),
+				`${key} is hidden from the Overdue chip`,
+			).toHaveCount(0)
 		}
 		// And the not-yet-due cases are not, which is the chip's own rule.
 		await expect(row(page, 'intake-complete')).toHaveCount(0)
@@ -214,6 +276,8 @@ test.describe('The Cases list honours what the status and the intake say', () =>
 
 		const complete = row(page, 'intake-complete').first()
 		await expect(complete).toBeVisible()
-		await expect(complete.getByTestId('cn-row-indicator-incomplete')).toHaveCount(0)
+		await expect(
+			complete.getByTestId('cn-row-indicator-incomplete'),
+		).toHaveCount(0)
 	})
 })

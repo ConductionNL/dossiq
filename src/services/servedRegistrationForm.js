@@ -44,7 +44,17 @@ export const FIELD_INTAKE_CHANNEL = 'intakeChannel'
  * The values `case.intakeChannel` accepts, as lib/Settings/dossiq_register.json
  * declares them (a vitest keeps the two in step).
  */
-export const INTAKE_CHANNELS = Object.freeze(['manual', 'balie', 'phone', 'email', 'post', 'website', 'forms', 'other', 'zgw-api'])
+export const INTAKE_CHANNELS = Object.freeze([
+	'manual',
+	'balie',
+	'phone',
+	'email',
+	'post',
+	'website',
+	'forms',
+	'other',
+	'zgw-api',
+])
 
 /**
  * The schema default of `intakeChannel`: what a form holds when nobody chose,
@@ -90,14 +100,22 @@ function fetchServedAnswer(caseTypeId, ask) {
 	if (inFlight.has(token)) {
 		return inFlight.get(token)
 	}
-	const read = axios.get(
-		generateUrl(`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`),
-		{ params },
-	).then(({ data }) => (data && typeof data === 'object' ? data : null), () => {
-		// Not installed (unknown leaf), no access or unreachable: the
-		// manifest form stands, as it does on an instance without buildiq.
-		return null
-	}).finally(() => inFlight.delete(token))
+	const read = axios
+		.get(
+			generateUrl(
+				`/apps/openregister/api/objects/dossiq/caseType/${encodeURIComponent(caseTypeId)}/integrations/${REGISTRATION_FORM_LEAF}`,
+			),
+			{ params },
+		)
+		.then(
+			({ data }) => (data && typeof data === 'object' ? data : null),
+			() => {
+				// Not installed (unknown leaf), no access or unreachable: the
+				// manifest form stands, as it does on an instance without buildiq.
+				return null
+			},
+		)
+		.finally(() => inFlight.delete(token))
 	inFlight.set(token, read)
 	return read
 }
@@ -166,12 +184,20 @@ export function withServedForm(candidate, form) {
 	const written = { ...candidate }
 	for (const preset of Array.isArray(form.presets) ? form.presets : []) {
 		const key = nameOf(preset, 'field')
-		if (key !== '' && isAnswered(preset.value) && !isAnswered(written[key]) && fits(key, preset.value)) {
+		if (
+			key !== ''
+			&& isAnswered(preset.value)
+			&& !isAnswered(written[key])
+			&& fits(key, preset.value)
+		) {
 			written[key] = preset.value
 		}
 	}
 	const channel = written[FIELD_INTAKE_CHANNEL]
-	if (fits(FIELD_INTAKE_CHANNEL, form.channel) && (!isAnswered(channel) || channel === DEFAULT_INTAKE_CHANNEL)) {
+	if (
+		fits(FIELD_INTAKE_CHANNEL, form.channel)
+		&& (!isAnswered(channel) || channel === DEFAULT_INTAKE_CHANNEL)
+	) {
 		written[FIELD_INTAKE_CHANNEL] = form.channel
 	}
 	return written
@@ -238,7 +264,12 @@ export function servedFormLayout(form) {
 	for (const section of Array.isArray(form?.sections) ? form.sections : []) {
 		const id = nameOf(section, 'name')
 		if (id !== '') {
-			sections.set(id, typeof section.label === 'string' && section.label !== '' ? section.label : id)
+			sections.set(
+				id,
+				typeof section.label === 'string' && section.label !== ''
+					? section.label
+					: id,
+			)
 		}
 	}
 	const layout = {}
@@ -248,7 +279,10 @@ export function servedFormLayout(form) {
 			return
 		}
 		const override = { order: SERVED_ORDER_FROM + Object.keys(layout).length }
-		const section = typeof field.section === 'string' ? sections.get(field.section) : undefined
+		const section =
+			typeof field.section === 'string'
+				? sections.get(field.section)
+				: undefined
 		if (section !== undefined) {
 			override.section = section
 		}
@@ -294,7 +328,9 @@ export function servedDraft(answer) {
 		return null
 	}
 	const values = offeredDraftValues(newest.values)
-	return Object.keys(values).length > 0 ? { values, updated: newest.updated } : null
+	return Object.keys(values).length > 0
+		? { values, updated: newest.updated }
+		: null
 }
 
 /**
@@ -307,10 +343,18 @@ export function servedDraft(answer) {
  * @spec openspec/changes/archive/2026-12-07-competitor-parity-2026-09/tasks.md#15
  */
 function isDraftOfForm(draft, formId) {
-	if (!draft || typeof draft !== 'object' || String(draft.registrationFormId ?? '') !== formId) {
+	if (
+		!draft
+		|| typeof draft !== 'object'
+		|| String(draft.registrationFormId ?? '') !== formId
+	) {
 		return false
 	}
-	return Boolean(draft.values) && typeof draft.values === 'object' && !Array.isArray(draft.values)
+	return (
+		Boolean(draft.values)
+		&& typeof draft.values === 'object'
+		&& !Array.isArray(draft.values)
+	)
 }
 
 /**

@@ -16,7 +16,13 @@ import { actForm } from '../../src/utils/caseActInputs.js'
 import { buildActsMenu, iconFor } from '../../src/utils/caseActsMenu.js'
 
 const remedies = [
-	{ id: 'objection', label: 'Register an objection', description: 'Only after a decision was made known.', available: false, reason: 'This case has no decision that was made known.' },
+	{
+		id: 'objection',
+		label: 'Register an objection',
+		description: 'Only after a decision was made known.',
+		available: false,
+		reason: 'This case has no decision that was made known.',
+	},
 ]
 
 describe('remedies in the lifecycle menu', () => {
@@ -40,10 +46,19 @@ describe('remedies in the lifecycle menu', () => {
 	})
 
 	it('offers a remedy the server allows, and none when the case type declares none', () => {
-		const open = buildActsMenu({ acts: { remedies: [{ ...remedies[0], available: true, reason: '' }] } })
-		expect(open.find((entry) => entry.kind === 'remedy')).toMatchObject({ disabled: false, reason: '' })
+		const open = buildActsMenu({
+			acts: { remedies: [{ ...remedies[0], available: true, reason: '' }] },
+		})
+		expect(open.find((entry) => entry.kind === 'remedy')).toMatchObject({
+			disabled: false,
+			reason: '',
+		})
 
-		expect(buildActsMenu({ acts: { acts: [] } }).some((entry) => entry.kind === 'remedy')).toBe(false)
+		expect(
+			buildActsMenu({ acts: { acts: [] } }).some(
+				(entry) => entry.kind === 'remedy',
+			),
+		).toBe(false)
 	})
 
 	it('skips a remedy without an id', () => {
@@ -54,7 +69,10 @@ describe('remedies in the lifecycle menu', () => {
 
 describe('the reminder on Suspend', () => {
 	it('offers to remind the requester when the case type sets reminders', () => {
-		const form = actForm({ kind: 'gesture', id: 'suspend' }, { reminder: { afterDays: 5, maxCount: 2 } })
+		const form = actForm(
+			{ kind: 'gesture', id: 'suspend' },
+			{ reminder: { afterDays: 5, maxCount: 2 } },
+		)
 		const remind = form.inputs.find((input) => input.field === 'remindRequester')
 
 		expect(remind).toMatchObject({
@@ -63,13 +81,29 @@ describe('the reminder on Suspend', () => {
 			label: 'Remind the requester if the answer does not come',
 			testid: 'case-act-remind-requester',
 		})
-		expect(remind.note).toBe('After 5 days, at most 2 times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.')
+		expect(remind.note).toBe(
+			'After 5 days, at most 2 times, to the address the request went to. Each reminder goes on the timeline with a count. If it stays quiet after the last one, the case tells the team lead once.',
+		)
 		expect(form.inputs[form.inputs.length - 1].field).toBe('remindRequester')
 	})
 
 	it('offers no reminder while the server names no reminder policy, nor on another act', () => {
-		expect(actForm({ id: 'suspend' }).inputs.some((input) => input.field === 'remindRequester')).toBe(false)
-		expect(actForm({ id: 'suspend' }, { reminder: { afterDays: 0, maxCount: 2 } }).inputs.some((input) => input.field === 'remindRequester')).toBe(false)
-		expect(actForm({ id: 'hold' }, { reminder: { afterDays: 5, maxCount: 2 } }).inputs.some((input) => input.field === 'remindRequester')).toBe(false)
+		expect(
+			actForm({ id: 'suspend' }).inputs.some(
+				(input) => input.field === 'remindRequester',
+			),
+		).toBe(false)
+		expect(
+			actForm(
+				{ id: 'suspend' },
+				{ reminder: { afterDays: 0, maxCount: 2 } },
+			).inputs.some((input) => input.field === 'remindRequester'),
+		).toBe(false)
+		expect(
+			actForm(
+				{ id: 'hold' },
+				{ reminder: { afterDays: 5, maxCount: 2 } },
+			).inputs.some((input) => input.field === 'remindRequester'),
+		).toBe(false)
 	})
 })

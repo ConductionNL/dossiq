@@ -20,7 +20,10 @@ describe('relationTypeLabel golden', () => {
 		expect(relationTypeLabel(kind)).toBe(label)
 	})
 
-	it.each(['onbekend', '', null, undefined, 'toString', 3])('hands %j back unchanged', (kind) => {
-		expect(relationTypeLabel(kind)).toBe(kind)
-	})
+	it.each(['onbekend', '', null, undefined, 'toString', 3])(
+		'hands %j back unchanged',
+		(kind) => {
+			expect(relationTypeLabel(kind)).toBe(kind)
+		},
+	)
 })

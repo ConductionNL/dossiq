@@ -28,7 +28,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\AppInfo\Registrar;
 
+use OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -51,6 +54,13 @@ class BootRegistrar {
 	 */
 	public function boot(IEventDispatcher $dispatcher, $server): void {
 		(new NarrowedSubscriptionRegistrar(container: $server))->subscribe(dispatcher: $dispatcher);
+
+		// The prioritised pre-persist case derivations, in the order they had as
+		// plain registrations: priority (-200), markers (-300), then the derived
+		// status (-300, update only).
+		$prioritised = new PrioritisedSubscription(container: $server);
+		(new CasePriorityListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $prioritised);
+		(new DerivedStatusListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $prioritised);
 		(new MapCspRegistrar())->register(dispatcher: $dispatcher, server: $server);
 	}//end boot()
 }//end class

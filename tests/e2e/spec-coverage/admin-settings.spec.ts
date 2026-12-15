@@ -105,7 +105,10 @@ test.describe('Admin Settings spec coverage', () => {
 			page.getByRole('heading', { name: 'Dossiq administration: advanced' }),
 		).toBeVisible({ timeout: 15000 })
 		await loadAllAdminSections(page)
-		for (const section of [/^Case type management(?:\s|$)/, /^ZGW API connection(?:\s|$)/]) {
+		for (const section of [
+			/^Case type management(?:\s|$)/,
+			/^ZGW API connection(?:\s|$)/,
+		]) {
 			await expect(
 				page.getByRole('heading', { name: section }).first(),
 				`the Advanced tab must render the ${section.source} section`,

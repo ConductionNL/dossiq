@@ -161,25 +161,90 @@ function recordingStub(name, testid, props, emits = []) {
 					shown[key] = this[key]
 				}
 			})
-			return h('div', { 'data-testid': testid, 'data-props': JSON.stringify(shown) })
+			return h('div', {
+				'data-testid': testid,
+				'data-props': JSON.stringify(shown),
+			})
 		},
 	}
 }
 
-export const CnBulkJobProgress = recordingStub('CnBulkJobProgress', 'bulk-job-progress', ['job', 'busy', 'labels', 'source', 'rows'], ['update:job', 'finished'])
-export const CnSelectionScope = recordingStub('CnSelectionScope', 'bulk-selection-scope', ['selectedIds', 'total', 'scope', 'labels'], ['update:scope'])
-export const CnTemplateSelect = recordingStub('CnTemplateSelect', 'cn-template-select', ['schema', 'url', 'params', 'inputLabel', 'placeholder', 'mapOption'], ['apply'])
-export const CnOrderedListField = recordingStub('CnOrderedListField', 'cn-ordered-list-field', ['modelValue', 'options', 'label', 'addLabel', 'emptyText', 'disabled'], ['update:modelValue'])
-export const CnSettingsField = recordingStub('CnSettingsField', 'cn-settings-field', ['field', 'modelValue', 'error', 'hint'], ['update:modelValue'])
-export const CnTransitionInputFields = recordingStub('CnTransitionInputFields', 'cn-transition-input-fields', ['inputs', 'modelValue', 'context', 'columns', 'summary', 'notice', 'disabled', 'markRequired'], ['update:modelValue'])
-export const CnMarkdownEditor = recordingStub('CnMarkdownEditor', 'cn-markdown-editor', ['modelValue', 'mode', 'variableSyntax', 'plainText', 'rows', 'ariaLabel', 'placeholder', 'variables', 'unknownVariableText'], ['update:modelValue'])
+export const CnBulkJobProgress = recordingStub(
+	'CnBulkJobProgress',
+	'bulk-job-progress',
+	['job', 'busy', 'labels', 'source', 'rows'],
+	['update:job', 'finished'],
+)
+export const CnSelectionScope = recordingStub(
+	'CnSelectionScope',
+	'bulk-selection-scope',
+	['selectedIds', 'total', 'scope', 'labels'],
+	['update:scope'],
+)
+export const CnTemplateSelect = recordingStub(
+	'CnTemplateSelect',
+	'cn-template-select',
+	['schema', 'url', 'params', 'inputLabel', 'placeholder', 'mapOption'],
+	['apply'],
+)
+export const CnOrderedListField = recordingStub(
+	'CnOrderedListField',
+	'cn-ordered-list-field',
+	['modelValue', 'options', 'label', 'addLabel', 'emptyText', 'disabled'],
+	['update:modelValue'],
+)
+export const CnSettingsField = recordingStub(
+	'CnSettingsField',
+	'cn-settings-field',
+	['field', 'modelValue', 'error', 'hint'],
+	['update:modelValue'],
+)
+export const CnTransitionInputFields = recordingStub(
+	'CnTransitionInputFields',
+	'cn-transition-input-fields',
+	[
+		'inputs',
+		'modelValue',
+		'context',
+		'columns',
+		'summary',
+		'notice',
+		'disabled',
+		'markRequired',
+	],
+	['update:modelValue'],
+)
+export const CnMarkdownEditor = recordingStub(
+	'CnMarkdownEditor',
+	'cn-markdown-editor',
+	[
+		'modelValue',
+		'mode',
+		'variableSyntax',
+		'plainText',
+		'rows',
+		'ariaLabel',
+		'placeholder',
+		'variables',
+		'unknownVariableText',
+	],
+	['update:modelValue'],
+)
 
 // The library's own reading of declared inputs, not a stand-in: whether an
 // act may be confirmed is decided there, and a copy here could only agree
 // with itself.
 export { readTransitionInputs } from '@conduction/nextcloud-vue/src/utils/transitionInputs.js'
-export const CnConditionListEditor = recordingStub('CnConditionListEditor', 'cn-condition-list-editor', ['modelValue', 'fields', 'label', 'emptyText'], ['update:modelValue'])
-export { conditionSentence, operatorsForType } from '@conduction/nextcloud-vue/src/components/CnConditionListEditor/conditionOperators.js'
+export const CnConditionListEditor = recordingStub(
+	'CnConditionListEditor',
+	'cn-condition-list-editor',
+	['modelValue', 'fields', 'label', 'emptyText'],
+	['update:modelValue'],
+)
+export {
+	conditionSentence,
+	operatorsForType,
+} from '@conduction/nextcloud-vue/src/components/CnConditionListEditor/conditionOperators.js'
 // The real keyed delta merge and diff (pure, Vue-free): persistedOverrides.js
 // stores and applies the page edits saved in buildiq edit mode with them.
 export { mergeManifestDelta } from '@conduction/nextcloud-vue/src/utils/mergeManifestDelta.js'
@@ -196,7 +261,11 @@ export { diffManifest } from '@conduction/nextcloud-vue/src/utils/diffManifest.j
  * @return {{installed: {value: boolean}, enabled: {value: boolean}, loading: {value: boolean}}} The status refs.
  */
 export function useAppStatus() {
-	return { installed: { value: false }, enabled: { value: false }, loading: { value: false } }
+	return {
+		installed: { value: false },
+		enabled: { value: false },
+		loading: { value: false },
+	}
 }
 
 /**
@@ -440,7 +509,11 @@ export {
 } from '@conduction/nextcloud-vue/src/utils/objectSignals.js'
 
 // The registry wraps its components in the library's lazy loader.
-export { lazyComponent, loadLazyComponent, resolveLazyComponent } from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
+export {
+	lazyComponent,
+	loadLazyComponent,
+	resolveLazyComponent,
+} from '@conduction/nextcloud-vue/src/utils/lazyComponent.js'
 
 // The library's own action dispatcher: an act's own dialog opens through it
 // when only CnAppRoot's modal opener reaches the dialog.

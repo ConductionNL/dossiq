@@ -14,8 +14,14 @@ import { expandedManifest } from './helpers/expandedManifest.js'
 const pages = expandedManifest().pages
 
 describe.each(['ContactDetail', 'OrganisationDetail'])('%s list cards', (id) => {
-	it.each(['contact-open-cases', 'contact-open-tickets', 'contact-latest-moments'])('%s rules above its first row', (widgetId) => {
-		const widget = pages.find((page) => page.id === id).config.widgets.find((entry) => entry.id === widgetId)
+	it.each([
+		'contact-open-cases',
+		'contact-open-tickets',
+		'contact-latest-moments',
+	])('%s rules above its first row', (widgetId) => {
+		const widget = pages
+			.find((page) => page.id === id)
+			.config.widgets.find((entry) => entry.id === widgetId)
 		expect(widget.content.ruleAbove).toBe(true)
 	})
 })

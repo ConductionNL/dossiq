@@ -104,12 +104,17 @@ test.describe('Drafts on the Cases list', () => {
 
 		const provisioning = await provisioningContext(playwright, String(baseURL))
 		await ensureUser(provisioning, '', COLLEAGUE, PASSWORD)
-		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: STAFF_GROUP } })
+		await provisioning.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: STAFF_GROUP },
+		})
 		const joined = await provisioning.post(
 			`/ocs/v2.php/cloud/users/${COLLEAGUE}/groups?format=json`,
 			{ form: { groupid: STAFF_GROUP } },
 		)
-		expect(joined.ok(), `the colleague joins ${STAFF_GROUP}: ${await joined.text()}`).toBeTruthy()
+		expect(
+			joined.ok(),
+			`the colleague joins ${STAFF_GROUP}: ${await joined.text()}`,
+		).toBeTruthy()
 		await provisioning.dispose()
 
 		const machine = await seedStateMachine(adminApi, adminToken)

@@ -41,7 +41,11 @@ function rankOf(body, query) {
 	if (specialisationsOf(body).some((s) => s.toLowerCase().includes(query))) {
 		return 0
 	}
-	return String(body?.name ?? '').toLowerCase().includes(query) ? 1 : 2
+	return String(body?.name ?? '')
+		.toLowerCase()
+		.includes(query)
+		? 1
+		: 2
 }
 
 /**
@@ -54,10 +58,18 @@ function rankOf(body, query) {
  * @spec openspec/changes/archive/2026-12-07-advisory-bodies-in-the-admin-settings/specs/admin-settings/spec.md#requirement-an-administrator-keeps-the-advisory-bodies-on-the-advanced-tab
  */
 export function orderAdvisoryBodies(bodies, search) {
-	const query = String(search ?? '').trim().toLowerCase()
+	const query = String(search ?? '')
+		.trim()
+		.toLowerCase()
 	return (Array.isArray(bodies) ? bodies : [])
 		.map((body) => ({ body, rank: rankOf(body, query) }))
-		.sort((a, b) => a.rank - b.rank || String(a.body?.name ?? '').localeCompare(String(b.body?.name ?? '')))
+		.sort(
+			(a, b) =>
+				a.rank - b.rank
+				|| String(a.body?.name ?? '').localeCompare(
+					String(b.body?.name ?? ''),
+				),
+		)
 		.map(({ body }) => body)
 }
 
@@ -69,11 +81,15 @@ export function orderAdvisoryBodies(bodies, search) {
  * @return {number} The count; 0 for an empty search.
  */
 export function specialisationMatches(bodies, search) {
-	const query = String(search ?? '').trim().toLowerCase()
+	const query = String(search ?? '')
+		.trim()
+		.toLowerCase()
 	if (query === '') {
 		return 0
 	}
-	return (Array.isArray(bodies) ? bodies : []).filter((body) => specialisationsOf(body).some((s) => s.toLowerCase().includes(query))).length
+	return (Array.isArray(bodies) ? bodies : []).filter((body) =>
+		specialisationsOf(body).some((s) => s.toLowerCase().includes(query)),
+	).length
 }
 
 /**
@@ -98,7 +114,8 @@ export function advisoryBodyRow(t, body) {
 		kind: kinds[body?.type] ?? (body?.type || dash),
 		group: String(body?.defaultGroup ?? '').trim() || dash,
 		email: String(body?.email ?? '').trim() || dash,
-		specialisations: specialisations.length > 0 ? specialisations.join(', ') : dash,
+		specialisations:
+			specialisations.length > 0 ? specialisations.join(', ') : dash,
 		active: body?.active !== false,
 	}
 }
@@ -154,7 +171,9 @@ export function advisoryBodyPayload(form) {
 	const payload = {
 		name: String(form?.name ?? '').trim(),
 		type: form?.type === 'internal' ? 'internal' : 'external',
-		specializations: specialisationsOf({ specializations: String(form?.specializations ?? '') }),
+		specializations: specialisationsOf({
+			specializations: String(form?.specializations ?? ''),
+		}),
 		active: form?.active !== false,
 	}
 	const group = String(form?.defaultGroup ?? '').trim()

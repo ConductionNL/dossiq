@@ -39,7 +39,12 @@ const LAYOUT_API = '/ocs/v2.php/apps/dashboard/api/v3/layout?format=json'
 const WIDGET_ID = 'procest_cases_overview_widget'
 
 /** The titles of the dossiq widgets the picker must offer. */
-const OFFERED = ['Cases overview', 'Deadline signals', 'Stalled cases', 'Task reminders']
+const OFFERED = [
+	'Cases overview',
+	'Deadline signals',
+	'Stalled cases',
+	'Task reminders',
+]
 
 const CASE_TITLE = `${RUN_PREFIX} Overzicht eerste zaak`
 
@@ -66,10 +71,16 @@ async function readLayout(): Promise<string[]> {
  */
 async function writeLayout(layout: string[]): Promise<void> {
 	const res = await api.post(LAYOUT_API, {
-		headers: { 'OCS-APIRequest': 'true', requesttoken: token, 'Content-Type': 'application/json' },
+		headers: {
+			'OCS-APIRequest': 'true',
+			requesttoken: token,
+			'Content-Type': 'application/json',
+		},
 		data: { layout },
 	})
-	expect(res.ok(), `write layout -> ${res.status()} ${await res.text()}`).toBe(true)
+	expect(res.ok(), `write layout -> ${res.status()} ${await res.text()}`).toBe(
+		true,
+	)
 }
 
 test.describe('dossiq widgets on the Nextcloud Dashboard', () => {
@@ -84,7 +95,8 @@ test.describe('dossiq widgets on the Nextcloud Dashboard', () => {
 		const caseType = await createObject(api, token, 'caseType', {
 			title: `${RUN_PREFIX} Overzicht`,
 			identifier: `${RUN_PREFIX.toLowerCase()}-overzicht`,
-			description: 'Case type seeded by the Nextcloud Dashboard widget e2e spec.',
+			description:
+				'Case type seeded by the Nextcloud Dashboard widget e2e spec.',
 			isDraft: false,
 		})
 		const caseTypeId = objectId(caseType)
@@ -94,35 +106,51 @@ test.describe('dossiq widgets on the Nextcloud Dashboard', () => {
 			order: 1,
 			isFinal: false,
 		})
-		await updateObject(api, token, 'caseType', caseTypeId, { initialStatus: objectId(status) })
-		caseId = objectId(await seedCase(api, token, {
-			title: CASE_TITLE,
-			caseType: caseTypeId,
-			deadline: '2001-01-01',
-		}))
+		await updateObject(api, token, 'caseType', caseTypeId, {
+			initialStatus: objectId(status),
+		})
+		caseId = objectId(
+			await seedCase(api, token, {
+				title: CASE_TITLE,
+				caseType: caseTypeId,
+				deadline: '2001-01-01',
+			}),
+		)
 	})
 
 	test.afterAll(async () => {
 		await writeLayout(previousLayout)
-		await cleanupRunObjects(api, token, [...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'), 'statusType', 'caseType'])
+		await cleanupRunObjects(api, token, [
+			...FIXTURE_SCHEMAS.filter((schema) => schema !== 'caseType'),
+			'statusType',
+			'caseType',
+		])
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-fix-001a-widgets-appear-in-nextcloud-dashboard
-	test('the Dashboard\'s widget picker offers dossiq\'s widgets, and Cases overview loads', async ({ page }) => {
+	test("the Dashboard's widget picker offers dossiq's widgets, and Cases overview loads", async ({
+		page,
+	}) => {
 		await writeLayout(previousLayout.filter((id) => id !== WIDGET_ID))
 		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 		await page.getByRole('button', { name: /^(Customize|Aanpassen)$/ }).click()
 		const picker = page.getByRole('dialog')
 		await expect(picker).toBeVisible({ timeout: 15_000 })
 		for (const title of OFFERED) {
-			await expect(picker.getByText(title, { exact: true }), `the picker should offer ${title}`).toBeVisible()
+			await expect(
+				picker.getByText(title, { exact: true }),
+				`the picker should offer ${title}`,
+			).toBeVisible()
 		}
 
 		// Added from the picker, the panel draws with its cases and no error.
 		await picker.getByText('Cases overview', { exact: true }).click()
 		await page.keyboard.press('Escape')
-		const panel = page.locator(`[data-panel-id="${WIDGET_ID}"], #panel-${WIDGET_ID}, .panel`).filter({ hasText: 'Cases overview' }).first()
+		const panel = page
+			.locator(`[data-panel-id="${WIDGET_ID}"], #panel-${WIDGET_ID}, .panel`)
+			.filter({ hasText: 'Cases overview' })
+			.first()
 		await expect(panel).toBeVisible({ timeout: 30_000 })
 		await expect(panel.getByText(CASE_TITLE)).toBeVisible({ timeout: 30_000 })
 		expect(await readLayout()).toContain(WIDGET_ID)
@@ -130,14 +158,23 @@ test.describe('dossiq widgets on the Nextcloud Dashboard', () => {
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-fix-001b-casesoverviewwidget-deep-link-resolves-correctly
 	test('a case in Cases overview opens that case in dossiq', async ({ page }) => {
-		await writeLayout([WIDGET_ID, ...previousLayout.filter((id) => id !== WIDGET_ID)])
+		await writeLayout([
+			WIDGET_ID,
+			...previousLayout.filter((id) => id !== WIDGET_ID),
+		])
 		await page.goto(NC_DASHBOARD_URL, PAGE_LOAD)
 		const item = page.getByRole('row').filter({ hasText: CASE_TITLE }).first()
 		await expect(item).toBeVisible({ timeout: 60_000 })
 		await item.click()
-		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${caseId}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/apps/dossiq/cases/${caseId}`), {
+			timeout: 30_000,
+		})
 		await dismissSupportDialog(page)
-		await expect(page.getByText(CASE_TITLE).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/Page not found|Pagina niet gevonden/)).toHaveCount(0)
+		await expect(page.getByText(CASE_TITLE).first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByText(/Page not found|Pagina niet gevonden/),
+		).toHaveCount(0)
 	})
 })

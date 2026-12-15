@@ -33,7 +33,10 @@ const TOTAL = 24
 /** The word every case of this spec carries in its title, and only those. */
 const FAMILY = `${RUN_PREFIX} Paginering`
 
-const TITLES = Array.from({ length: TOTAL }, (_, i) => `${FAMILY} ${String(i + 1).padStart(2, '0')}`)
+const TITLES = Array.from(
+	{ length: TOTAL },
+	(_, i) => `${FAMILY} ${String(i + 1).padStart(2, '0')}`,
+)
 
 let api: APIRequestContext
 let token = ''
@@ -44,7 +47,10 @@ let token = ''
  * @param page The page.
  */
 function rows(page: Page): Locator {
-	return page.getByTestId('cn-object-list-table').getByTestId('cn-object-row').filter({ hasText: FAMILY })
+	return page
+		.getByTestId('cn-object-list-table')
+		.getByTestId('cn-object-row')
+		.filter({ hasText: FAMILY })
 }
 
 /**
@@ -54,7 +60,9 @@ function rows(page: Page): Locator {
  */
 async function shownTitles(page: Page): Promise<string[]> {
 	const texts = await rows(page).allInnerTexts()
-	return texts.map((text) => TITLES.find((title) => text.includes(title)) ?? `?${text}`)
+	return texts.map(
+		(text) => TITLES.find((title) => text.includes(title)) ?? `?${text}`,
+	)
 }
 
 test.describe('REQ-CM-04: the Cases list pages through a long result', () => {
@@ -76,10 +84,14 @@ test.describe('REQ-CM-04: the Cases list pages through a long result', () => {
 	})
 
 	// @e2e case-management::cm-04i-paginate-case-list
-	test('24 matching cases show as 20 on page 1 and the other 4 after Next', async ({ page }) => {
+	test('24 matching cases show as 20 on page 1 and the other 4 after Next', async ({
+		page,
+	}) => {
 		await page.goto(CASES_URL, PAGE_LOAD)
 		await dismissSupportDialog(page)
-		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-object-list-table')).toBeVisible({
+			timeout: 30_000,
+		})
 		const box = page
 			.getByTestId('cn-actions-bar-row-search')
 			.getByRole('searchbox')
@@ -88,7 +100,10 @@ test.describe('REQ-CM-04: the Cases list pages through a long result', () => {
 		await box.fill(FAMILY)
 
 		const pagination = page.getByTestId('cn-pagination')
-		await expect(pagination.getByTestId('cn-pagination-board-count')).toHaveText(/^\s*20 of 24\s*$/, { timeout: 30_000 })
+		await expect(pagination.getByTestId('cn-pagination-board-count')).toHaveText(
+			/^\s*20 of 24\s*$/,
+			{ timeout: 30_000 },
+		)
 		await expect(rows(page)).toHaveCount(20)
 		await expect(pagination.locator('[aria-current="page"]')).toHaveText('1')
 		const first = await shownTitles(page)

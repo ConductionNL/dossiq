@@ -50,7 +50,12 @@ import {
 	showObject,
 	updateObject,
 } from './helpers/fixtures.ts'
-import { caseActOption, caseActReason, clickHeaderAction, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	caseActReason,
+	clickHeaderAction,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /** dossiq's own act endpoints, the ones the page uses. */
 const DOSSIQ = '/index.php/apps/dossiq/api'
@@ -144,7 +149,9 @@ test.describe('Lifecycle acts on the case', () => {
 		machine = await seedStateMachine(request, token)
 		// A statutory term to bind: promoting a draft binds the deadline the
 		// register calculates from startDate and this processingDeadline.
-		await updateObject(request, token, 'caseType', machine.caseTypeId, { processingDeadline: 'P56D' })
+		await updateObject(request, token, 'caseType', machine.caseTypeId, {
+			processingDeadline: 'P56D',
+		})
 
 		const hidden = await createObject(request, token, 'statusType', {
 			name: `${RUN_PREFIX} Afgesloten en verborgen`,
@@ -157,13 +164,37 @@ test.describe('Lifecycle acts on the case', () => {
 		// Status moves run on OpenRegister's edges: a status no transition
 		// reaches is a state the lifecycle refuses to enter. Give the hidden
 		// status its edge from In progress, where the cases below are parked.
-		await updateObject(request, token, 'workflowTemplate', machine.workflowTemplateId, {
-			transitions: JSON.stringify([
-				{ id: 't1', label: 'Start behandeling', fromStatus: machine.statusReceived, toStatus: machine.statusInProgress, guards: [] },
-				{ id: 't2', label: 'Afhandelen', fromStatus: machine.statusInProgress, toStatus: machine.statusDone, guards: [{ type: 'requiredField', field: 'description' }] },
-				{ id: 't3', label: 'Afsluiten en verbergen', fromStatus: machine.statusInProgress, toStatus: hiddenStatus, guards: [] },
-			]),
-		})
+		await updateObject(
+			request,
+			token,
+			'workflowTemplate',
+			machine.workflowTemplateId,
+			{
+				transitions: JSON.stringify([
+					{
+						id: 't1',
+						label: 'Start behandeling',
+						fromStatus: machine.statusReceived,
+						toStatus: machine.statusInProgress,
+						guards: [],
+					},
+					{
+						id: 't2',
+						label: 'Afhandelen',
+						fromStatus: machine.statusInProgress,
+						toStatus: machine.statusDone,
+						guards: [{ type: 'requiredField', field: 'description' }],
+					},
+					{
+						id: 't3',
+						label: 'Afsluiten en verbergen',
+						fromStatus: machine.statusInProgress,
+						toStatus: hiddenStatus,
+						guards: [],
+					},
+				]),
+			},
+		)
 
 		for (const key of [
 			'hidden',
@@ -184,7 +215,9 @@ test.describe('Lifecycle acts on the case', () => {
 				description: 'Seeded for the lifecycle-acts e2e.',
 			})
 			cases[key] = objectId(seeded)
-			await updateObject(request, token, 'case', cases[key], { status: machine.statusInProgress })
+			await updateObject(request, token, 'case', cases[key], {
+				status: machine.statusInProgress,
+			})
 		}
 	})
 
@@ -203,7 +236,10 @@ test.describe('Lifecycle acts on the case', () => {
 			`/index.php/apps/openregister/api/objects/${REGISTER}/case/${cases.hidden}`,
 			{ headers: writeHeaders(), data: { status: hiddenStatus } },
 		)
-		expect(moved.ok(), `moving into the hidden status: ${moved.status()} ${await moved.text()}`).toBeTruthy()
+		expect(
+			moved.ok(),
+			`moving into the hidden status: ${moved.status()} ${await moved.text()}`,
+		).toBeTruthy()
 
 		// The mirror has to materialise, or every assertion below is about a
 		// property that does not exist and would pass for the wrong reason.
@@ -448,9 +484,7 @@ test.describe('Lifecycle acts on the case', () => {
 		expect(marked.isIncomplete, 'the case does not report itself complete').toBe(
 			true,
 		)
-		expect(listField(marked.missingFields)).toEqual([
-			'applicantAddress',
-		])
+		expect(listField(marked.missingFields)).toEqual(['applicantAddress'])
 
 		// And the case still exists. Refusing the intake is the behaviour this
 		// replaces: the caller hangs up and the gemeente has no record.

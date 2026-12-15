@@ -44,41 +44,78 @@ describe('the requester notices, branch by branch', () => {
 
 	it('translates the not-told sentence before the reason, and trims the reason', () => {
 		calls.length = 0
-		expect(extensionNotice({ notice: { noticeStatus: 'failed', noticeReason: '  No address.  ' } }, t))
-			.toEqual({ told: false, text: '[The term is extended. The requester was not told.] [No address.]' })
-		expect(calls).toEqual(['The term is extended. The requester was not told.', 'No address.'])
+		expect(
+			extensionNotice(
+				{
+					notice: {
+						noticeStatus: 'failed',
+						noticeReason: '  No address.  ',
+					},
+				},
+				t,
+			),
+		).toEqual({
+			told: false,
+			text: '[The term is extended. The requester was not told.] [No address.]',
+		})
+		expect(calls).toEqual([
+			'The term is extended. The requester was not told.',
+			'No address.',
+		])
 	})
 
 	it('leaves the reason off when it is blank or absent', () => {
-		expect(extensionNotice({ notice: { noticeReason: '   ' } }, t))
-			.toEqual({ told: false, text: '[The term is extended. The requester was not told.]' })
-		expect(archiveNotice({ notice: {} }, t))
-			.toEqual({ told: false, text: '[The case is archived. The requester was not told.]' })
+		expect(extensionNotice({ notice: { noticeReason: '   ' } }, t)).toEqual({
+			told: false,
+			text: '[The term is extended. The requester was not told.]',
+		})
+		expect(archiveNotice({ notice: {} }, t)).toEqual({
+			told: false,
+			text: '[The case is archived. The requester was not told.]',
+		})
 	})
 
 	it('falls back to the bare string when translate is not a function', () => {
-		expect(archiveNotice({ notice: { noticeStatus: 'sent' } }, null))
-			.toEqual({ told: true, text: 'The case is archived. The requester was told.' })
-		expect(extensionNotice({ notice: { noticeStatus: 'sent' } }))
-			.toEqual({ told: true, text: 'The term is extended. The requester was told.' })
+		expect(archiveNotice({ notice: { noticeStatus: 'sent' } }, null)).toEqual({
+			told: true,
+			text: 'The case is archived. The requester was told.',
+		})
+		expect(extensionNotice({ notice: { noticeStatus: 'sent' } })).toEqual({
+			told: true,
+			text: 'The term is extended. The requester was told.',
+		})
 	})
 })
 
 describe('transitionBlockReason branches', () => {
 	it('reads a failedGuards that is not a list as no guards', () => {
-		expect(transitionBlockReason({ guardsPassed: false, failedGuards: 'x' })).toBe('')
+		expect(
+			transitionBlockReason({ guardsPassed: false, failedGuards: 'x' }),
+		).toBe('')
 		expect(transitionBlockReason({ guardsPassed: false })).toBe('')
 	})
 
 	it('skips guards without a usable name and takes the first named one', () => {
-		expect(transitionBlockReason({
-			guardsPassed: false,
-			failedGuards: [null, { failureMessage: '  ' }, { type: ' role ' }, { failureMessage: 'Later' }],
-		})).toBe('role')
+		expect(
+			transitionBlockReason({
+				guardsPassed: false,
+				failedGuards: [
+					null,
+					{ failureMessage: '  ' },
+					{ type: ' role ' },
+					{ failureMessage: 'Later' },
+				],
+			}),
+		).toBe('role')
 	})
 
 	it('needs an explicit false', () => {
-		expect(transitionBlockReason({ guardsPassed: 0, failedGuards: [{ type: 'x' }] })).toBe('')
+		expect(
+			transitionBlockReason({
+				guardsPassed: 0,
+				failedGuards: [{ type: 'x' }],
+			}),
+		).toBe('')
 		expect(transitionBlockReason(null)).toBe('')
 	})
 })
@@ -88,8 +125,16 @@ describe('findTransitionToStatus', () => {
 	const b = { id: 'b', toStatus: 's2' }
 
 	it('finds the first offered transition landing on the status', () => {
-		expect(findTransitionToStatus([null, 'x', a, b, { id: 'c', toStatus: 's2' }], 's2')).toBe(b)
-		expect(findTransitionToStatus([{ id: 'n', toStatus: 5 }], 5)).toEqual({ id: 'n', toStatus: 5 })
+		expect(
+			findTransitionToStatus(
+				[null, 'x', a, b, { id: 'c', toStatus: 's2' }],
+				's2',
+			),
+		).toBe(b)
+		expect(findTransitionToStatus([{ id: 'n', toStatus: 5 }], 5)).toEqual({
+			id: 'n',
+			toStatus: 5,
+		})
 	})
 
 	it('answers null without a match, a status or a list', () => {

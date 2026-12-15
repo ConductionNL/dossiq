@@ -12,12 +12,17 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const side = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-	.pages.find((page) => page.id === 'TaskDetail').config.sideColumn
+const side = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages.find((page) => page.id === 'TaskDetail').config.sideColumn
 
 describe('DqTask Zaak card', () => {
 	it('shows the case handler by display name', () => {
-		const owner = side.find((entry) => entry.id === 'side-case').content.fields.find((field) => field.key === 'case-owner')
-		expect(owner.parts.find((part) => part.path === 'assignee').format).toBe('user')
+		const owner = side
+			.find((entry) => entry.id === 'side-case')
+			.content.fields.find((field) => field.key === 'case-owner')
+		expect(owner.parts.find((part) => part.path === 'assignee').format).toBe(
+			'user',
+		)
 	})
 })

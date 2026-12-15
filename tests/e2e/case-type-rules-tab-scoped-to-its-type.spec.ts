@@ -44,7 +44,11 @@ let structureBefore: 'full' | 'simple' = 'simple'
  * @param ruleId     The rule's id.
  * @param task       The title of the task the rule adds.
  */
-async function publishWithRule(caseTypeId: string, ruleId: string, task: string): Promise<void> {
+async function publishWithRule(
+	caseTypeId: string,
+	ruleId: string,
+	task: string,
+): Promise<void> {
 	await updateObject(api, token, 'caseType', caseTypeId, {
 		purpose: 'Een aanvraag beoordelen.',
 		trigger: 'Aanvraag van een inwoner.',
@@ -63,11 +67,17 @@ async function publishWithRule(caseTypeId: string, ruleId: string, task: string)
 			},
 		],
 	})
-	const published = await api.post(`/index.php/apps/dossiq/api/case-types/${caseTypeId}/publish`, {
-		headers: { requesttoken: token, 'Content-Type': 'application/json' },
-		data: { changeNote: 'rules tab scope e2e' },
-	})
-	expect(published.ok(), `publish ${caseTypeId} -> ${published.status()} ${await published.text()}`).toBeTruthy()
+	const published = await api.post(
+		`/index.php/apps/dossiq/api/case-types/${caseTypeId}/publish`,
+		{
+			headers: { requesttoken: token, 'Content-Type': 'application/json' },
+			data: { changeNote: 'rules tab scope e2e' },
+		},
+	)
+	expect(
+		published.ok(),
+		`publish ${caseTypeId} -> ${published.status()} ${await published.text()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -81,8 +91,14 @@ async function openRulesTab(page: Page, caseTypeId: string): Promise<string[]> {
 	const asked: string[] = []
 	page.on('request', (request) => {
 		// OpenRegister's rule inventory, at /api/schemas and, from nextcloud-vue 2.248, /api/v1/schemas.
-		if (/\/apps\/openregister\/api\/(v1\/)?schemas\/[^/]+\/rules(\?|$)/.test(request.url())) {
-			asked.push(new URL(request.url()).searchParams.get('scope[caseType]') ?? '')
+		if (
+			/\/apps\/openregister\/api\/(v1\/)?schemas\/[^/]+\/rules(\?|$)/.test(
+				request.url(),
+			)
+		) {
+			asked.push(
+				new URL(request.url()).searchParams.get('scope[caseType]') ?? '',
+			)
 		}
 	})
 	await page.goto(`/apps/dossiq/settings/case-types/${caseTypeId}`, PAGE_LOAD)
@@ -92,12 +108,17 @@ async function openRulesTab(page: Page, caseTypeId: string): Promise<string[]> {
 	await expect(more).toBeVisible({ timeout: 30_000 })
 	await more.click()
 	await page.getByRole('menuitem', { name: /^(Rules|Regels)\b/i }).click()
-	await expect.poll(() => asked.length, { timeout: 60_000, message: 'the tab reads the rule inventory' }).toBeGreaterThan(0)
+	await expect
+		.poll(() => asked.length, {
+			timeout: 60_000,
+			message: 'the tab reads the rule inventory',
+		})
+		.toBeGreaterThan(0)
 	page.removeAllListeners('request')
 	return asked
 }
 
-test.describe('The Rules tab lists its own case type\'s rules', () => {
+test.describe("The Rules tab lists its own case type's rules", () => {
 	test.describe.configure({ mode: 'serial' })
 
 	let typeA = ''
@@ -127,25 +148,41 @@ test.describe('The Rules tab lists its own case type\'s rules', () => {
 	})
 
 	// @e2e case-types::two-case-types
-	test('each type\'s Rules tab asks for its own rules, lists them with the calculations, and none of the other type\'s', async ({ page }) => {
+	test("each type's Rules tab asks for its own rules, lists them with the calculations, and none of the other type's", async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 
-		for (const [own, ownTask, otherTask] of [[typeA, TASK_A, TASK_B], [typeB, TASK_B, TASK_A]]) {
+		for (const [own, ownTask, otherTask] of [
+			[typeA, TASK_A, TASK_B],
+			[typeB, TASK_B, TASK_A],
+		]) {
 			const asked = await openRulesTab(page, own)
-			expect(asked, 'every inventory read asks for this case type').toEqual(asked.map(() => own))
+			expect(asked, 'every inventory read asks for this case type').toEqual(
+				asked.map(() => own),
+			)
 
 			// The Overview's summary card keeps its own (hidden) copy of the list; read the tab's.
-			const rules = page.getByTestId('case-rules-list').filter({ visible: true })
+			const rules = page
+				.getByTestId('case-rules-list')
+				.filter({ visible: true })
 			await expect(rules).toBeVisible({ timeout: 30_000 })
 			await expect(rules.getByTestId('case-rule-row')).toHaveCount(1)
 			await expect(rules.getByTestId('case-rule-row')).toContainText(ownTask)
-			await expect(rules.getByTestId('case-rule-pill')).toHaveText(/^(On|Aan)$/)
+			await expect(rules.getByTestId('case-rule-pill')).toHaveText(
+				/^(On|Aan)$/,
+			)
 
 			// The schema-wide calculations stand beside the type's own rule.
-			const inventory = page.getByTestId('rules-list').filter({ visible: true })
+			const inventory = page
+				.getByTestId('rules-list')
+				.filter({ visible: true })
 			await expect(inventory).toBeVisible({ timeout: 30_000 })
 			await expect(
-				inventory.getByTestId('rules-pill').filter({ hasText: /^(Calculated|Berekend)$/ }).first(),
+				inventory
+					.getByTestId('rules-pill')
+					.filter({ hasText: /^(Calculated|Berekend)$/ })
+					.first(),
 			).toBeVisible()
 
 			// Nothing of the other case type's rule, in either list.

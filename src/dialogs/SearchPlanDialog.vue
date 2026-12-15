@@ -181,7 +181,9 @@ const custodianRow = (name = '', role = '') => ({ name, [FUNCTION]: role })
 function planCustodianRows(custodians) {
 	const list = Array.isArray(custodians) ? custodians : []
 	return list.length > 0
-		? list.map((custodian) => custodianRow(custodian.name ?? '', custodian.function ?? ''))
+		? list.map((custodian) =>
+				custodianRow(custodian.name ?? '', custodian.function ?? ''),
+			)
 		: [custodianRow()]
 }
 
@@ -234,9 +236,7 @@ function historyRow(row, index) {
  * @return {string} What the history says happened.
  */
 function historyAction(action) {
-	return action === 'create'
-		? t('dossiq', 'created')
-		: t('dossiq', 'changed')
+	return action === 'create' ? t('dossiq', 'created') : t('dossiq', 'changed')
 }
 
 /**
@@ -250,7 +250,9 @@ function planBody(dialog) {
 	const body = {
 		custodians: dialog.custodians
 			.filter((custodian) => custodian.name.trim() !== '')
-			.map((custodian) => custodianRow(custodian.name.trim(), custodian.function.trim())),
+			.map((custodian) =>
+				custodianRow(custodian.name.trim(), custodian.function.trim()),
+			),
 
 		systems: dialog.systems,
 		periodFrom: dialog.periodFrom,
@@ -283,7 +285,10 @@ function keepPlan(dialog, data) {
  * @return {string} The sentence.
  */
 function planRefusal(error) {
-	return error?.response?.data?.message || t('dossiq', 'The search plan was not recorded.')
+	return (
+		error?.response?.data?.message
+		|| t('dossiq', 'The search plan was not recorded.')
+	)
 }
 
 export default {
@@ -340,8 +345,10 @@ export default {
 		 * @return {boolean} True when both are given.
 		 */
 		custodianAndSystemNamed() {
-			return this.custodians.some((custodian) => custodian.name.trim() !== '')
+			return (
+				this.custodians.some((custodian) => custodian.name.trim() !== '')
 				&& this.systems.length > 0
+			)
 		},
 
 		/**
@@ -350,9 +357,11 @@ export default {
 		 * @return {boolean} True when the period is complete.
 		 */
 		periodComplete() {
-			return DATE.test(this.periodFrom)
+			return (
+				DATE.test(this.periodFrom)
 				&& DATE.test(this.periodTo)
 				&& this.periodFrom <= this.periodTo
+			)
 		},
 
 		/** @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001 */
@@ -534,7 +543,10 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				keepPlan(this, (await axios.put(this.url('/woo/plan'), planBody(this))).data)
+				keepPlan(
+					this,
+					(await axios.put(this.url('/woo/plan'), planBody(this))).data,
+				)
 			} catch (error) {
 				this.error = planRefusal(error)
 			} finally {

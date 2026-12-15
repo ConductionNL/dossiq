@@ -23,9 +23,14 @@ vi.mock('@nextcloud/axios', () => ({
 		}),
 	},
 }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => calls.push(['emit', name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: (name, payload) => calls.push(['emit', name, payload]),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 
-const { default: SearchPlanDialog } = await import('../../src/dialogs/SearchPlanDialog.vue')
+const { default: SearchPlanDialog } =
+	await import('../../src/dialogs/SearchPlanDialog.vue')
 
 /**
  * Save through the dialog's own method, on a stand-in for the dialog.
@@ -41,7 +46,10 @@ async function save(state, reply) {
 		complete: true,
 		busy: false,
 		error: 'old',
-		custodians: [{ name: ' Jan ', function: ' Jurist ' }, { name: ' ', function: 'x' }],
+		custodians: [
+			{ name: ' Jan ', function: ' Jurist ' },
+			{ name: ' ', function: 'x' },
+		],
 		systems: ['files'],
 		periodFrom: '2026-01-01',
 		periodTo: '2026-06-30',
@@ -53,7 +61,12 @@ async function save(state, reply) {
 	}
 	await SearchPlanDialog.methods.save.call(dialog)
 	replies.length = 0
-	return { calls: [...calls], busy: dialog.busy, error: dialog.error, startedFrom: dialog.startedFrom }
+	return {
+		calls: [...calls],
+		busy: dialog.busy,
+		error: dialog.error,
+		startedFrom: dialog.startedFrom,
+	}
 }
 
 describe('recording a search plan', () => {
@@ -63,7 +76,12 @@ describe('recording a search plan', () => {
 			busy: await save({ busy: true }, { data: {} }),
 			recorded: await save({}, { data: { plan: { id: 'p1' } } }),
 			fromTemplate: await save({ startedFrom: 'tpl-1' }, { data: {} }),
-			refused: await save({}, Object.assign(new Error('422'), { response: { data: { message: 'No custodian' } } })),
+			refused: await save(
+				{},
+				Object.assign(new Error('422'), {
+					response: { data: { message: 'No custodian' } },
+				}),
+			),
 			failed: await save({ startedFrom: 'tpl-2' }, new Error('offline')),
 		}).toMatchSnapshot()
 	})

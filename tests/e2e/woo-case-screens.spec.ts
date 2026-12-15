@@ -53,7 +53,14 @@ import {
 	tryDeleteObject,
 	uploadFixtureFile,
 } from './helpers/fixtures.ts'
-import { caseActOption, caseActReason, clickHeaderAction, journeyBudget, openHeaderActionsMenu, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	caseActOption,
+	caseActReason,
+	clickHeaderAction,
+	journeyBudget,
+	openHeaderActionsMenu,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /** The Woo request case type the app seeds (RequestCaseIntake::CASE_TYPE_ID). */
 const WOO_CASE_TYPE = '3c0f5a00-0000-4000-a000-00000000a001'
@@ -104,12 +111,19 @@ function recordWrites(page: Page): string[] {
 	const writes: string[] = []
 	page.on('request', (request) => {
 		const url = new URL(request.url())
-		if (request.method() === 'GET' || /\/apps\/(dossiq|openregister)\/api\//.test(url.pathname) === false) {
+		if (
+			request.method() === 'GET'
+			|| /\/apps\/(dossiq|openregister)\/api\//.test(url.pathname) === false
+		) {
 			return
 		}
 		// OpenRegister's own beacons on any object page (who is looking, what
 		// was read) are not a write of the case; no action offers them.
-		if (/\/objects\/[^/]+\/[^/]+\/[^/]+\/(presence|read-state)$/.test(url.pathname) === true) {
+		if (
+			/\/objects\/[^/]+\/[^/]+\/[^/]+\/(presence|read-state)$/.test(
+				url.pathname,
+			) === true
+		) {
 			return
 		}
 		writes.push(`${request.method()} ${url.pathname}`)
@@ -142,12 +156,19 @@ async function appEnabled(api: APIRequestContext, appId: string): Promise<boolea
  * @param caseId The case.
  * @return The ids; none when the list cannot be read.
  */
-async function rowsNaming(api: APIRequestContext, schema: string, field: string, caseId: string): Promise<string[]> {
+async function rowsNaming(
+	api: APIRequestContext,
+	schema: string,
+	field: string,
+	caseId: string,
+): Promise<string[]> {
 	const res = await api.get(`${OBJECTS}/${schema}?${field}=${caseId}&_limit=200`)
 	if (res.ok() === false) {
 		return []
 	}
-	return (((await res.json())?.results ?? []) as any[]).map((row) => objectId(row)).filter((id) => id !== '')
+	return (((await res.json())?.results ?? []) as any[])
+		.map((row) => objectId(row))
+		.filter((id) => id !== '')
 }
 
 /**
@@ -178,7 +199,10 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 	 * @param count How many documents.
 	 * @return The case and its documents, in order.
 	 */
-	async function wooCaseWithDocuments(label: string, count: number): Promise<{ caseId: string; titles: string[]; documents: string[] }> {
+	async function wooCaseWithDocuments(
+		label: string,
+		count: number,
+	): Promise<{ caseId: string; titles: string[]; documents: string[] }> {
 		const seeded = await seedCase(api, token, {
 			title: `${RUN_PREFIX} Woo-verzoek ${label}`,
 			caseType: WOO_CASE_TYPE,
@@ -196,12 +220,27 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 			// (`documents_unreadable`), so each one carries a real file.
 			const document = await seedDocument(api, token, {
 				title,
-				fileId: await uploadFixtureFile(api, token, `${title.replace(/[^\w-]+/g, '-')}.pdf`),
-				provenance: { source: 'files', custodian: 'Wethouder Ruimte', searchedBy: ADMIN },
+				fileId: await uploadFixtureFile(
+					api,
+					token,
+					`${title.replace(/[^\w-]+/g, '-')}.pdf`,
+				),
+				provenance: {
+					source: 'files',
+					custodian: 'Wethouder Ruimte',
+					searchedBy: ADMIN,
+				},
 			})
 			const ref = objectId(document)
-			await createObject(api, token, 'zaakinformatieobject', { case: caseId, informatieobject: ref })
-			await createObject(api, token, 'documentReview', { case: caseId, documentRef: ref, relevance: 'in-scope' })
+			await createObject(api, token, 'zaakinformatieobject', {
+				case: caseId,
+				informatieobject: ref,
+			})
+			await createObject(api, token, 'documentReview', {
+				case: caseId,
+				documentRef: ref,
+				relevance: 'in-scope',
+			})
 			titles.push(title)
 			documents.push(ref)
 		}
@@ -216,7 +255,12 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 	test.afterAll(async () => {
 		const serverMade: Array<[string, string]> = []
 		for (const caseId of wooCases) {
-			for (const id of await rowsNaming(api, 'wooDocumentAssessment', 'caseRef', caseId)) {
+			for (const id of await rowsNaming(
+				api,
+				'wooDocumentAssessment',
+				'caseRef',
+				caseId,
+			)) {
 				serverMade.push(['wooDocumentAssessment', id])
 			}
 			for (const id of await rowsNaming(api, 'decision', 'case', caseId)) {
@@ -237,11 +281,19 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 	// @e2e openspec/specs/term-extension-limit/spec.md#scenario-extended-and-the-requester-was-not-told
 	// @e2e openspec/specs/document-assessment/spec.md#scenario-everything-is-assessed
 	// @e2e openspec/specs/woo-case-type/spec.md#scenario-from-assessment-to-publish-on-screen
-	test('assess all, extend once, decide and publish, through the page only', async ({ page, request }) => {
+	test('assess all, extend once, decide and publish, through the page only', async ({
+		page,
+		request,
+	}) => {
 		test.setTimeout(journeyBudget(6))
-		const { caseId, titles, documents } = await wooCaseWithDocuments('Stationsweg', 3)
+		const { caseId, titles, documents } = await wooCaseWithDocuments(
+			'Stationsweg',
+			3,
+		)
 		const before = await showObject(request, 'case', caseId)
-		const beforeEnd = Date.parse(String(before.plannedEndDate ?? before.deadline ?? ''))
+		const beforeEnd = Date.parse(
+			String(before.plannedEndDate ?? before.deadline ?? ''),
+		)
 
 		const writes = recordWrites(page)
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
@@ -252,22 +304,36 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		const assess = page.getByTestId('document-assess-dialog')
 		await expect(assess).toBeVisible(PAGE_LOAD)
 		for (const ref of documents) {
-			await expect(assess.getByTestId(`document-assess-row-${ref}`)).toBeVisible(PAGE_LOAD)
+			await expect(
+				assess.getByTestId(`document-assess-row-${ref}`),
+			).toBeVisible(PAGE_LOAD)
 		}
 		await assess.getByTestId(`document-assess-select-${documents[0]}`).check()
 		await assess.getByTestId(`document-assess-select-${documents[1]}`).check()
-		await assess.getByRole('combobox', { name: 'Assessment for the selected documents' }).click()
+		await assess
+			.getByRole('combobox', { name: 'Assessment for the selected documents' })
+			.click()
 		await pickOption(page, 'Disclosed in part')
 		const grounds = assess.getByRole('combobox', { name: 'Grounds' })
 		await grounds.click()
 		await grounds.pressSequentially(GROUND, { delay: 30 })
 		await pickOption(page, GROUND)
 
-		const firstPost = page.waitForRequest((req) => req.method() === 'POST' && req.url().endsWith(`/cases/${caseId}/woo/assessment`))
-		const firstAnswer = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/assessment`))
+		const firstPost = page.waitForRequest(
+			(req) =>
+				req.method() === 'POST'
+				&& req.url().endsWith(`/cases/${caseId}/woo/assessment`),
+		)
+		const firstAnswer = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/assessment`),
+		)
 		await assess.getByTestId('document-assess-save').click()
 		const posted = (await firstPost).postDataJSON()
-		expect(posted.assessments.map((row: any) => row.documentRef).sort()).toEqual([documents[0], documents[1]].sort())
+		expect(posted.assessments.map((row: any) => row.documentRef).sort()).toEqual(
+			[documents[0], documents[1]].sort(),
+		)
 		for (const row of posted.assessments) {
 			expect(row.classification).toBe('deels_openbaar')
 			expect(row.weigeringsgronden).toEqual([GROUND])
@@ -275,56 +341,91 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		expect((await firstAnswer).status()).toBe(200)
 
 		// The dialog reads the outstanding list again: the third document is what is left.
-		await expect(assess.getByTestId(`document-assess-row-${documents[0]}`)).toHaveCount(0, PAGE_LOAD)
-		await expect(assess.getByTestId(`document-assess-row-${documents[1]}`)).toHaveCount(0)
-		await expect(assess.getByTestId(`document-assess-row-${documents[2]}`)).toContainText(titles[2])
+		await expect(
+			assess.getByTestId(`document-assess-row-${documents[0]}`),
+		).toHaveCount(0, PAGE_LOAD)
+		await expect(
+			assess.getByTestId(`document-assess-row-${documents[1]}`),
+		).toHaveCount(0)
+		await expect(
+			assess.getByTestId(`document-assess-row-${documents[2]}`),
+		).toContainText(titles[2])
 
 		await assess.getByTestId(`document-assess-select-${documents[2]}`).check()
-		await assess.getByRole('combobox', { name: 'Assessment for the selected documents' }).click()
+		await assess
+			.getByRole('combobox', { name: 'Assessment for the selected documents' })
+			.click()
 		await pickOption(page, /^\s*Public\s*$/)
 		await assess.getByTestId('document-assess-save').click()
-		await expect(assess.getByTestId('document-assess-empty')).toBeVisible(PAGE_LOAD)
+		await expect(assess.getByTestId('document-assess-empty')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await assess.getByTestId('document-assess-cancel').click()
 		await expect(assess).toBeHidden(PAGE_LOAD)
 
 		// 2. Extend once, with a reason; the requester has no reachable channel.
 		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
-		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({
+			timeout: 25_000,
+		})
 		const extend = caseActOption(page, 'extend')
 		await expect(extend).toBeEnabled({ timeout: 25_000 })
 		await extend.click()
 		const acts = page.getByTestId('case-acts-dialog')
-		await acts.getByTestId('case-act-reason-input').fill('Zienswijzen van derden')
+		await acts
+			.getByTestId('case-act-reason-input')
+			.fill('Zienswijzen van derden')
 		await page.getByTestId('case-acts-confirm').click()
 		await expect(acts).toHaveCount(0, { timeout: 25_000 })
 		// The toast says it, and the screen-reader announcement repeats it.
-		await expect(page.getByText(/The term is extended\. The requester was not told/).filter({ visible: true }).first()).toBeVisible(PAGE_LOAD)
+		await expect(
+			page
+				.getByText(/The term is extended\. The requester was not told/)
+				.filter({ visible: true })
+				.first(),
+		).toBeVisible(PAGE_LOAD)
 
 		if (Number.isFinite(beforeEnd)) {
 			await expect
 				.poll(
 					async () => {
 						const after = await showObject(request, 'case', caseId)
-						return Math.round((Date.parse(String(after.plannedEndDate)) - beforeEnd) / DAY)
+						return Math.round(
+							(Date.parse(String(after.plannedEndDate)) - beforeEnd)
+								/ DAY,
+						)
 					},
-					{ timeout: 25_000, message: 'the term ends two weeks later (P14D)' },
+					{
+						timeout: 25_000,
+						message: 'the term ends two weeks later (P14D)',
+					},
 				)
 				.toBe(14)
 		}
 
 		// Extend term is greyed out from then on, with the limit sentence.
 		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
-		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({
+			timeout: 25_000,
+		})
 		await expect(caseActOption(page, 'extend')).toBeDisabled()
 		await expect(caseActReason(page, 'extend')).toContainText(
 			'already extended as often as its case type allows',
 		)
 		await page.getByTestId('case-acts-cancel').click()
-		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, { timeout: 15_000 })
-		const lifecycleRead = await request.get(`/index.php/apps/dossiq/api/case/${caseId}/lifecycle`, {
-			headers: { 'OCS-APIRequest': 'true' },
+		await expect(page.getByTestId('case-acts-dialog')).toHaveCount(0, {
+			timeout: 15_000,
 		})
-		expect(lifecycleRead.ok(), `lifecycle -> ${lifecycleRead.status()}`).toBeTruthy()
+		const lifecycleRead = await request.get(
+			`/index.php/apps/dossiq/api/case/${caseId}/lifecycle`,
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		expect(
+			lifecycleRead.ok(),
+			`lifecycle -> ${lifecycleRead.status()}`,
+		).toBeTruthy()
 		const lifecycle = await lifecycleRead.json()
 		expect(lifecycle.maxExtensions).toBe(1)
 		expect(lifecycle.canExtend).toBe(false)
@@ -333,49 +434,101 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 		await clickHeaderAction(page, 'cn-action-assessment-decide')
 		const decide = page.getByTestId('assessment-decision-dialog')
 		await expect(decide).toBeVisible(PAGE_LOAD)
-		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(0, PAGE_LOAD)
-		const decided = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/decision`))
-		await expect(decide.getByTestId('assessment-decision-save')).toBeEnabled(PAGE_LOAD)
+		await expect(decide.getByTestId('assessment-decision-blocked')).toHaveCount(
+			0,
+			PAGE_LOAD,
+		)
+		const decided = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/decision`),
+		)
+		await expect(decide.getByTestId('assessment-decision-save')).toBeEnabled(
+			PAGE_LOAD,
+		)
 		await decide.getByTestId('assessment-decision-save').click()
 		expect((await decided).status()).toBe(200)
-		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(PAGE_LOAD)
+		await expect(decide.getByTestId('assessment-decision-done')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await decide.getByTestId('assessment-decision-cancel').click()
 		await expect(decide).toBeHidden(PAGE_LOAD)
-		expect((await showObject(request, 'case', caseId)).wooPublicationStatus).toBe('ready')
+		expect(
+			(await showObject(request, 'case', caseId)).wooPublicationStatus,
+		).toBe('ready')
 
 		// No step so far needed a call the page does not make; asserted again after Publish.
 		const offered = offeredWrites(caseId)
 		const unofferedOf = (seen: string[]): string[] =>
-			seen.filter((write) => !offered.some((pattern) => pattern.test(write.split(' ')[1])))
-		expect(unofferedOf(writes), 'the page wrote to an endpoint none of its actions offers').toEqual([])
-		expect(writes.filter((write) => write.endsWith('/woo/assessment')), 'one request per save').toHaveLength(2)
+			seen.filter(
+				(write) =>
+					!offered.some((pattern) => pattern.test(write.split(' ')[1])),
+			)
+		expect(
+			unofferedOf(writes),
+			'the page wrote to an endpoint none of its actions offers',
+		).toEqual([])
+		expect(
+			writes.filter((write) => write.endsWith('/woo/assessment')),
+			'one request per save',
+		).toHaveLength(2)
 
 		// 4. Publish (Woo) is offered without a reload: the dialog asked the page to read the case again.
-		test.skip(!(await appEnabled(request, 'opencatalogi')), 'OpenCatalogi is not enabled on this instance, so nothing can be published. Steps 1 to 3 ran.')
+		test.skip(
+			!(await appEnabled(request, 'opencatalogi')),
+			'OpenCatalogi is not enabled on this instance, so nothing can be published. Steps 1 to 3 ran.',
+		)
 		await openHeaderActionsMenu(page)
-		await expect(page.getByTestId('cn-action-woo-publish')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('cn-action-woo-publish')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await page.getByTestId('cn-action-woo-publish').click()
 		const publish = page.getByTestId('case-publish-dialog')
 		await expect(publish).toBeVisible(PAGE_LOAD)
-		const published = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().endsWith(`/cases/${caseId}/woo/publish`))
+		const published = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().endsWith(`/cases/${caseId}/woo/publish`),
+		)
 		await publish.getByTestId('case-publish-confirm').click()
 		expect((await published).ok()).toBeTruthy()
 		await expect(publish.getByTestId('case-publish-done')).toBeVisible(PAGE_LOAD)
-		expect((await showObject(request, 'case', caseId)).wooPublicationStatus).toBe('published')
+		expect(
+			(await showObject(request, 'case', caseId)).wooPublicationStatus,
+		).toBe('published')
 
 		// No step needed a call the page does not make, Publish included.
-		expect(unofferedOf(writes), 'the page wrote to an endpoint none of its actions offers').toEqual([])
+		expect(
+			unofferedOf(writes),
+			'the page wrote to an endpoint none of its actions offers',
+		).toEqual([])
 	})
 
 	// @e2e openspec/specs/woo-case-type/spec.md#scenario-outstanding-documents-block-the-decision
 	// @e2e openspec/specs/document-assessment/spec.md#scenario-one-document-still-waits
-	test('one outstanding document blocks the Woo decision and is named', async ({ page }) => {
+	test('one outstanding document blocks the Woo decision and is named', async ({
+		page,
+	}) => {
 		test.setTimeout(journeyBudget(2))
-		const { caseId, titles, documents } = await wooCaseWithDocuments('Halfweg', 2)
-		const assessed = await api.post(`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`, {
-			headers: { requesttoken: token, 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-			data: { assessments: [{ documentRef: documents[0], classification: 'openbaar' }] },
-		})
+		const { caseId, titles, documents } = await wooCaseWithDocuments(
+			'Halfweg',
+			2,
+		)
+		const assessed = await api.post(
+			`/index.php/apps/dossiq/api/cases/${caseId}/woo/assessment`,
+			{
+				headers: {
+					requesttoken: token,
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: {
+					assessments: [
+						{ documentRef: documents[0], classification: 'openbaar' },
+					],
+				},
+			},
+		)
 		expect(assessed.status(), await assessed.text()).toBe(200)
 
 		await page.goto(`/index.php/apps/dossiq/cases/${caseId}`, PAGE_LOAD)
@@ -389,7 +542,9 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 	})
 
 	// @e2e openspec/specs/woo-case-type/spec.md#scenario-not-on-other-cases
-	test('Assess documents and Woo decision are not offered on another case type', async ({ page }) => {
+	test('Assess documents and Woo decision are not offered on another case type', async ({
+		page,
+	}) => {
 		// A throwaway case type of this run stands in for the omgevingsvergunning:
 		// the action is scoped to `caseTypeIdentifier` `woo-verzoek`, and any other type must not show it.
 		const other = await createObject(api, token, 'caseType', {
@@ -404,10 +559,15 @@ test.describe('A Woo case from assessment to publication, on the case page', () 
 			[HANDLER_FIELD]: ADMIN,
 		})
 
-		await page.goto(`/index.php/apps/dossiq/cases/${objectId(seeded)}`, PAGE_LOAD)
+		await page.goto(
+			`/index.php/apps/dossiq/cases/${objectId(seeded)}`,
+			PAGE_LOAD,
+		)
 		await openHeaderActionsMenu(page)
 		// Something is in the menu, so an empty menu cannot pass this.
-		await expect(page.getByTestId('cn-action-case-lifecycle-menu')).toBeVisible(PAGE_LOAD)
+		await expect(page.getByTestId('cn-action-case-lifecycle-menu')).toBeVisible(
+			PAGE_LOAD,
+		)
 		await expect(page.getByTestId('cn-action-document-assess')).toHaveCount(0)
 		await expect(page.getByTestId('cn-action-assessment-decide')).toHaveCount(0)
 	})

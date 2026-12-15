@@ -34,10 +34,15 @@ export async function pinMenuStructure(
 	token: string,
 	value: 'full' | 'simple',
 ): Promise<'full' | 'simple'> {
-	const current = await api.get(SETTINGS_API, { headers: { 'OCS-APIRequest': 'true' } })
+	const current = await api.get(SETTINGS_API, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(current.ok(), `GET ${SETTINGS_API} -> ${current.status()}`).toBeTruthy()
 	const body = await current.json()
-	const before = String((body.config ?? body).menu_structure ?? '') === 'full' ? 'full' : 'simple'
+	const before =
+		String((body.config ?? body).menu_structure ?? '') === 'full'
+			? 'full'
+			: 'simple'
 	await saveMenuStructure(api, token, value)
 	return before
 }

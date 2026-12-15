@@ -35,7 +35,9 @@
 					:modelValue="selectedType"
 					:options="typeOptions"
 					:inputLabel="t('dossiq', 'Type')"
-					@update:modelValue="(v) => (form.roleType = v ? v.id : 'ambtelijk')" />
+					@update:modelValue="
+						(v) => (form.roleType = v ? v.id : 'ambtelijk')
+					" />
 			</div>
 
 			<div class="form-group">
@@ -45,7 +47,9 @@
 					:modelValue="selectedParent"
 					:options="parentOptions"
 					:inputLabel="t('dossiq', 'Parent role')"
-					@update:modelValue="(v) => (form.parentRoleId = v ? v.id : '')" />
+					@update:modelValue="
+						(v) => (form.parentRoleId = v ? v.id : '')
+					" />
 			</div>
 
 			<div class="form-group">
@@ -91,13 +95,23 @@
 					v-if="catalogueState === 'failed'"
 					class="rol-editor__hint"
 					data-testid="rol-permissions-unread">
-					{{ t('dossiq', 'The permission catalogue could not be read. The role keeps the permissions it has.') }}
+					{{
+						t(
+							'dossiq',
+							'The permission catalogue could not be read. The role keeps the permissions it has.',
+						)
+					}}
 				</p>
 				<p
 					v-else-if="denyStaged"
 					class="rol-editor__hint"
 					data-testid="rol-permissions-deny-staged">
-					{{ t('dossiq', 'Deny rules are staged on this instance: they are recorded but refuse nobody yet.') }}
+					{{
+						t(
+							'dossiq',
+							'Deny rules are staged on this instance: they are recorded but refuse nobody yet.',
+						)
+					}}
 				</p>
 			</div>
 		</div>

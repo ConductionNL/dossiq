@@ -337,7 +337,11 @@ const CHANGE_ROWS_ADDED_IDS = ['9.20', '9.21']
 // they were added to this file and to nothing else, and they are now 98 of the
 // 146 proposals in `pending`, which carry no `addedOn` because they were never
 // added to the scored list. The guards below therefore cover round 3's 19.
-const ADDED_IDS = [...ROUND3_ADDED_IDS, ...SPEC_ROUND_ADDED_IDS, ...CHANGE_ROWS_ADDED_IDS]
+const ADDED_IDS = [
+	...ROUND3_ADDED_IDS,
+	...SPEC_ROUND_ADDED_IDS,
+	...CHANGE_ROWS_ADDED_IDS,
+]
 
 // The date each batch above was added, so the guard can check a row against
 // its OWN round instead of against whichever round happened to be last.
@@ -929,8 +933,12 @@ describe('formatComparedOn', () => {
 		expect(formatComparedOn(null, 'en')).toBe('')
 		expect(formatComparedOn('   ', 'en')).toBe('')
 		expect(formatComparedOn('2026-09-07', '!!')).toBe('2026-09-07')
-		expect(formatComparedOn('2026-09-07', 'nl_NL')).toBe(formatComparedOn('2026-09-07', 'nl-NL'))
-		expect(formatComparedOn('2026-09-07')).toBe(formatComparedOn('2026-09-07', 'en'))
+		expect(formatComparedOn('2026-09-07', 'nl_NL')).toBe(
+			formatComparedOn('2026-09-07', 'nl-NL'),
+		)
+		expect(formatComparedOn('2026-09-07')).toBe(
+			formatComparedOn('2026-09-07', 'en'),
+		)
 		expect(formatComparedOn('2026-09-07')).not.toBe('2026-09-07')
 	})
 })
@@ -1081,7 +1089,9 @@ describe('a closure is recorded in a field, not only in prose', () => {
 					// is not prose-only.
 					.filter(
 						(id) =>
-							!String(byId.get(id)?.built?.evidence ?? '').startsWith('Not built:'),
+							!String(byId.get(id)?.built?.evidence ?? '').startsWith(
+								'Not built:',
+							),
 					),
 			),
 		]
