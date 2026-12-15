@@ -61,7 +61,7 @@ final class RoleActsTest extends TestCase {
 	 */
 	public function testTheAdminScreenWordsEveryAct(): void {
 		$source = (string)file_get_contents(dirname(__DIR__, 4) . '/src/views/settings/roleActs.js');
-		preg_match_all("/^\\t\\t'([a-z-]+)': t\\('dossiq'/m", $source, $matches);
+		preg_match_all("/^\\t\\t'([a-z-]+)': t\\(\\s*'dossiq'/m", $source, $matches);
 
 		$acts = array_values(array_unique(array_merge(...array_values(RoleActs::ACTS))));
 		sort($acts);
