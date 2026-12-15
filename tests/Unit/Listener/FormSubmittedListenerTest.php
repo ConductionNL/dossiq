@@ -50,7 +50,7 @@ class FormSubmittedListenerTest extends TestCase {
 		];
 		$texts = [1 => 'Name', 2 => 'Choices'];
 
-		$intake = $this->createMock(FormsIntakeService::class);
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with(
 			'abc123',
 			['Name' => 'Ada', 'Choices' => ['a', 'b'], '9' => 'gone']
@@ -66,14 +66,14 @@ class FormSubmittedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormsAbsentOpensTheCaseWithoutAnswers(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 		$container->expects($this->never())->method('get');
 
-		$intake = $this->createMock(FormsIntakeService::class);
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-1', []);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new FormSubmittedListener(intake: $intake, container: $container, logger: $logger))
@@ -88,7 +88,7 @@ class FormSubmittedListenerTest extends TestCase {
 	public function testASubmissionNotFoundGivesNoAnswers(): void {
 		$container = $this->container(answers: new \RuntimeException('Did expect one result but found none'), texts: [], expect: 7);
 
-		$intake = $this->createMock(FormsIntakeService::class);
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-2', []);
 
 		$this->listener(intake: $intake, container: $container)
@@ -101,10 +101,10 @@ class FormSubmittedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSubmissionIdReadsNothing(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
-		$intake = $this->createMock(FormsIntakeService::class);
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
 		$intake->expects($this->once())->method('caseFor')->with('h-3', []);
 
 		$this->listener(intake: $intake, container: $container)
@@ -135,7 +135,7 @@ class FormSubmittedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoHashOpensNothing(Event $event): void {
-		$intake = $this->createMock(FormsIntakeService::class);
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
 		$intake->expects($this->never())->method('caseFor');
 
 		$this->listener(intake: $intake)->handle($event);
@@ -152,8 +152,8 @@ class FormSubmittedListenerTest extends TestCase {
 	private function listener(FormsIntakeService $intake, ?ContainerInterface $container = null): FormSubmittedListener {
 		return new FormSubmittedListener(
 			intake: $intake,
-			container: ($container ?? $this->createMock(ContainerInterface::class)),
-			logger: $this->createMock(LoggerInterface::class)
+			container: ($container ?? $this->createMock(originalClassName: ContainerInterface::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -222,7 +222,7 @@ class FormSubmittedListenerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturnMap(
 			[
@@ -305,9 +305,14 @@ class FormSubmittedListenerTest extends TestCase {
 			 * @return array
 			 */
 			public function getWebhookSerializable(): array {
+				$submission = [];
+				if ($this->submissionId !== null) {
+					$submission = ['id' => $this->submissionId, 'formId' => 1, 'userId' => 'u', 'timestamp' => 1];
+				}
+
 				return [
 					'form' => [],
-					'submission' => ($this->submissionId === null) ? [] : ['id' => $this->submissionId, 'formId' => 1, 'userId' => 'u', 'timestamp' => 1],
+					'submission' => $submission,
 				];
 			}
 		};
