@@ -98,11 +98,12 @@ class PlatformHookRegistrarTest extends TestCase {
 		$takesPriority = $proxyLoaded === true
 			&& in_array('priority', array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription', 'subscribe'))->getParameters()), true);
 		// Without OpenRegister: the 4 narrowed listeners fall back, and so do the
-		// 15 prioritised case listeners: the deadline chain (inherited, anchored,
+		// 17 prioritised case listeners: the receipt dates on create and update,
+		// the deadline chain (inherited, anchored,
 		// term note and handler name on create and update, the term deadline on
 		// update, the planned end on create) and the derivations (priority and
 		// markers on create and update, the derived status on update).
-		$plain = ($proxyLoaded === true ? 0 : 4) + ($takesPriority === true ? 0 : 15);
+		$plain = ($proxyLoaded === true ? 0 : 4) + ($takesPriority === true ? 0 : 17);
 		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
 			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
