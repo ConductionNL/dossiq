@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Listener;
 
 use OCA\Dossiq\Kernel\Contracts\PrimaryTeamServiceInterface;
 use OCA\Dossiq\Listener\Support\ProvidesOnOwnPage;
+use OCA\Dossiq\Service\Team\TeamQueueGroupIds;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -113,7 +114,8 @@ class MyTeamInitialStateListener implements IEventListener {
 		return [
 			'groupId'  => $primary['groupId'] ?? null,
 			'name'     => $primary['name'] ?? null,
-			'groupIds' => array_column($teams, 'groupId'),
+			// The same group list as MyTeamController::show(), sub-team groups included.
+			'groupIds' => (new TeamQueueGroupIds())->groupIdsOf(teams: $teams),
 			'names'    => array_column($teams, 'name'),
 		];
 	}//end teamState()

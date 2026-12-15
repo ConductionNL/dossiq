@@ -106,6 +106,23 @@ final class MyTeamInitialStateListenerTest extends TestCase {
 	}//end testDossiqsPageCarriesTheTeams()
 
 	/**
+	 * A team whose queue includes its sub-teams carries their groups too,
+	 * exactly as GET /api/me/team lists them (TeamQueueGroupIds).
+	 *
+	 * @return void
+	 */
+	public function testSubTeamGroupsAreCarriedLikeTheEndpoint(): void {
+		$teams = [
+			['groupId' => 'woo', 'name' => 'Woo en informatie', 'groupIds' => ['woo', 'woo-intake']],
+			['groupId' => 'vergunningen', 'name' => 'Vergunningen'],
+		];
+		$this->assertSame(
+			expected: ['woo', 'woo-intake', 'vergunningen'],
+			actual: $this->provided(app: 'dossiq', loggedIn: true, teams: $teams)['me_team']['groupIds']
+		);
+	}//end testSubTeamGroupsAreCarriedLikeTheEndpoint()
+
+	/**
 	 * A user in no team gets nulls and empty lists.
 	 *
 	 * @return void
