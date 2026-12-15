@@ -71,7 +71,7 @@ test.describe('Choosing the responsible unit of a case type', () => {
 		await page.goto('/apps/dossiq/settings/case-types', { timeout: 60_000 })
 		await dismissSupportDialog(page)
 		await page
-			.getByRole('button', { name: /^(New case type|Nieuw zaaktype)$/i })
+			.getByRole('button', { name: /^(New case type|Nieuw zaaktype|Add case type|Zaaktype toevoegen)$/i })
 			.first()
 			.click()
 		const dialog = page
