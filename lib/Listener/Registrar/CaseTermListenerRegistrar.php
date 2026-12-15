@@ -102,25 +102,19 @@ class CaseTermListenerRegistrar {
 	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		// CREATE AND UPDATE: the deadline a case inherits from its case type,
 		// after the calculation has filled in the start date it counts from.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$via->add(
-				dispatcher: $dispatcher,
-				event: $event,
-				listener: CaseInheritedDeadlineListener::class,
-				priority: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY
-			);
-		}
+		$via->addOnSaves(
+			dispatcher: $dispatcher,
+			listener: CaseInheritedDeadlineListener::class,
+			priority: CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY
+		);
 
 		// CREATE AND UPDATE: a case type's deadlineRule counts from dates on
 		// the case, so a new case gets its window and a changed date moves it.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$via->add(
-				dispatcher: $dispatcher,
-				event: $event,
-				listener: CaseAnchoredDeadlineListener::class,
-				priority: CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY
-			);
-		}
+		$via->addOnSaves(
+			dispatcher: $dispatcher,
+			listener: CaseAnchoredDeadlineListener::class,
+			priority: CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY
+		);
 
 		// UPDATE ONLY. No term exists before the case does; the bind that
 		// follows the create writes the date back through the mirror.
@@ -142,13 +136,10 @@ class CaseTermListenerRegistrar {
 
 		// Create and update: a case created with its dates (an example set,
 		// an import) is never updated, so a create alone must carry them too.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$via->add(
-				dispatcher: $dispatcher,
-				event: $event,
-				listener: ApplicantTermNoteListener::class,
-				priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
-			);
-		}
+		$via->addOnSaves(
+			dispatcher: $dispatcher,
+			listener: ApplicantTermNoteListener::class,
+			priority: CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY
+		);
 	}//end subscribe()
 }//end class

@@ -106,13 +106,6 @@ class CaseFactsListenerRegistrar {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$via->add(
-				dispatcher: $dispatcher,
-				event: $event,
-				listener: HandlerPublicNameListener::class,
-				priority: self::HANDLER_NAME_PRIORITY
-			);
-		}
+		$via->addOnSaves(dispatcher: $dispatcher, listener: HandlerPublicNameListener::class, priority: self::HANDLER_NAME_PRIORITY);
 	}//end subscribe()
 }//end class
