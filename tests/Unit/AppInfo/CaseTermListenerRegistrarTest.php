@@ -16,6 +16,7 @@ use OCA\Dossiq\Listener\CasePlannedEndListener;
 use OCA\Dossiq\Listener\TermSaveMovesCaseDeadlineListener;
 use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  *
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
  */
@@ -43,15 +45,13 @@ class CaseTermListenerRegistrarTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-30-deadlines-anchored-on-case-dates/specs/termijn-binding/spec.md
 	 */
 	public function testTheTermListenersRunOnUpdatesAtTheirPriorities(): void {
-		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
+		(new CaseTermListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 
 		self::assertSame(
 			expected: [
 				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY],
 				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY],
-				[ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
-				[ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
 				[ObjectCreatingEvent::class, CasePlannedEndListener::class, CaseTypeListenerRegistrar::PLANNED_END_PRIORITY],
 				[ObjectCreatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
 				[ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY],
@@ -59,6 +59,24 @@ class CaseTermListenerRegistrarTest extends TestCase {
 			actual: $this->listeners
 		);
 	}//end testTheTermListenersRunOnUpdatesAtTheirPriorities()
+
+	/**
+	 * The term-follow listener acts on terms, not cases, so it stays a plain
+	 * registration, last on both pre-persist events.
+	 *
+	 * @return void
+	 */
+	public function testTheTermFollowListenerStaysAPlainRegistration(): void {
+		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
+
+		self::assertSame(
+			expected: [
+				[ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
+				[ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, CaseTermListenerRegistrar::TERM_FOLLOW_PRIORITY],
+			],
+			actual: $this->listeners
+		);
+	}//end testTheTermFollowListenerStaysAPlainRegistration()
 
 	/**
 	 * The registrar registers no services and no other listeners.
@@ -69,6 +87,6 @@ class CaseTermListenerRegistrarTest extends TestCase {
 		(new CaseTermListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(expected: [], actual: $this->services);
-		self::assertCount(expectedCount: 8, haystack: $this->listeners);
+		self::assertCount(expectedCount: 2, haystack: $this->listeners);
 	}//end testNothingElseIsRegistered()
 }//end class
