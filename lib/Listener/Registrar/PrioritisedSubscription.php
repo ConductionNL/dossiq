@@ -91,9 +91,9 @@ class PrioritisedSubscription {
 	 * Without an OpenRegister that takes a priority this is exactly the plain
 	 * registration it replaced: unfiltered, at the same priority.
 	 *
-	 * StaticAccess is unavoidable here: `ObjectEventSubscription::subscribe()`
-	 * is OpenRegister's published static entry point, reached through a
-	 * variable class name so dossiq keeps no compile-time dependency on it.
+	 * `ObjectEventSubscription::subscribe()` is OpenRegister's published static
+	 * entry point, reached through a variable class name so dossiq keeps no
+	 * compile-time dependency on it.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
 	 * @param string           $event      OpenRegister event class name.
@@ -101,8 +101,6 @@ class PrioritisedSubscription {
 	 * @param int              $priority   Dispatcher priority, as the listener had before.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OpenRegister's subscription API is static by design.
 	 *
 	 * @spec openspec/specs/case-priority/spec.md
 	 */
