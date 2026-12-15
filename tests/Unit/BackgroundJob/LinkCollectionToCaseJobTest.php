@@ -38,6 +38,7 @@ use OCA\Dossiq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Dossiq\BackgroundJob\LinkCollectionToCaseJob
  * @uses   \OCA\Dossiq\Service\Intake\CollectionCaseLinks
  * @uses   \OCA\Dossiq\Service\Support\UnscopedObjectReader
+ * @uses \OCA\Dossiq\Service\Intake\CollectionLink
  */
 class LinkCollectionToCaseJobTest extends TestCase {
 
