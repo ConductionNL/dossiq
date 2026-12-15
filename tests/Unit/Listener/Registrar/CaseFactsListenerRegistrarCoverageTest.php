@@ -29,6 +29,7 @@ use OCA\Dossiq\Listener\CaseOpeningDefaultsListener;
 use OCA\Dossiq\Listener\CaseTeamAccessListener;
 use OCA\Dossiq\Listener\HandlerPublicNameListener;
 use OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Listener\RequestCaseFactsListener;
 use OCA\Dossiq\Tests\Unit\AppInfo\RecordsRegistrations;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * The case facts listeners are registered in order, each with its priority.
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 	use RecordsRegistrations;
@@ -58,12 +60,30 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 				[ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0],
 				[ObjectCreatingEvent::class, CaseFlowPinListener::class, 0],
 				[ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0],
-				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, -130],
-				[ObjectUpdatingEvent::class, HandlerPublicNameListener::class, -130],
 				[ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0],
 				[ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0],
 			],
 			actual: $this->listeners
 		);
 	}//end testRegistersEveryCaseFactsListenerInOrder()
+
+	/**
+	 * The handler's public name subscribes from boot() at its priority; without
+	 * an OpenRegister that takes a subscription priority it is the plain
+	 * service listener at that priority, as before.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	public function testSubscribesTheHandlerPublicNameAtItsPriority(): void {
+		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
+
+		$this->assertSame(
+			expected: [
+				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, -130],
+				[ObjectUpdatingEvent::class, HandlerPublicNameListener::class, -130],
+			],
+			actual: $this->listeners
+		);
+	}//end testSubscribesTheHandlerPublicNameAtItsPriority()
 }//end class

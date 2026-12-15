@@ -40,6 +40,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 
 /**
  * Registers the listeners that carry a case type's facts onto its cases.
@@ -80,17 +81,6 @@ class CaseFactsListenerRegistrar {
 		// does, the fields the portal reads it by.
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
 
-		// The handler's name for the resident, only where the handling team
-		// opts in (handler-public-name). Below OpenRegister's calculation
-		// listener, so it reads the team's opt-in as the save stores it.
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: HandlerPublicNameListener::class,
-				priority: self::HANDLER_NAME_PRIORITY
-			);
-		}
-
 		// A saved case type writes its handling teams onto the case schema's
 		// access rules (case-access-by-handling-team). After the save, so the
 		// projector reads the row as it now is.
@@ -98,4 +88,24 @@ class CaseFactsListenerRegistrar {
 			$context->registerEventListener(event: $event, listener: CaseTeamAccessListener::class);
 		}
 	}//end register()
+
+	/**
+	 * Subscribe the handler's public name (from boot()).
+	 *
+	 * The handler's name for the resident, only where the handling team opts in
+	 * (handler-public-name). Below OpenRegister's calculation listener, so it
+	 * reads the team's opt-in as the save stores it. It sits alone at its
+	 * priority and guards on the case schema first, so it subscribes through a
+	 * case-schema-narrowed slot at that priority ({@see PrioritisedSubscription}).
+	 *
+	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
+	 * @param PrioritisedSubscription $via        The prioritised case subscription.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-types/spec.md
+	 */
+	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
+		$via->addOnSaves(dispatcher: $dispatcher, listener: HandlerPublicNameListener::class, priority: self::HANDLER_NAME_PRIORITY);
+	}//end subscribe()
 }//end class

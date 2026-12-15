@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
 use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
 use OCA\Dossiq\Listener\CasePortalFactsListener;
 use OCA\Dossiq\Listener\CasePortalThemeListener;
@@ -128,6 +127,7 @@ class CaseTypeListenerRegistrar {
 		}
 	}//end register()
 
+
 	/**
 	 * Register the listeners that guard and complete a case type or case save before it is written.
 	 *
@@ -171,11 +171,6 @@ class CaseTypeListenerRegistrar {
 			// A case carries its case type's extension rule, the fields the
 			// deadline card reads to offer Extend (CM-06e/06f).
 			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeExtensionStampListener');
-			$context->registerEventListener(
-				event: $event,
-				listener: CaseInheritedDeadlineListener::class,
-				priority: self::INHERITED_DEADLINE_PRIORITY
-			);
 		}
 
 		// A new case type without an identifier gets one from its title (CT-01a).

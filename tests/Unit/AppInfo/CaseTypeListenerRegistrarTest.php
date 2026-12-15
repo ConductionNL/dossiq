@@ -34,7 +34,9 @@ use OCA\Dossiq\Listener\MilestoneDependencyCycleListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
 use OCA\Dossiq\Listener\HandlerPublicNameListener;
 use OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -53,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
@@ -74,7 +77,6 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 			$expected[] = [$event, CasePortalFactsListener::class, 0];
 			$expected[] = [$event, CaseGovernanceBodyListener::class, 0];
 			$expected[] = [$event, CaseTypeExtensionStampListener::class, 0];
-			$expected[] = [$event, CaseInheritedDeadlineListener::class, -100];
 		}
 
 		$expected[] = [ObjectCreatingEvent::class, CaseTypeIdentifierListener::class, 0];
@@ -84,24 +86,66 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected[] = [ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, CaseFlowPinListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0];
-		$expected[] = [ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
-		$expected[] = [ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY];
 		$expected[] = [ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0];
-		$expected[] = [ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
-		$expected[] = [ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, -105];
-		$expected[] = [ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110];
 		$expected[] = [ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
 		$expected[] = [ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
-		$expected[] = [ObjectCreatingEvent::class, CasePlannedEndListener::class, -115];
-		$expected[] = [ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120];
-		$expected[] = [ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120];
 		foreach (RequestReadsForgetListener::EVENTS as $event) {
 			$expected[] = [$event, RequestReadsForgetListener::class, CaseTypeListenerRegistrar::STORE_FORGET_PRIORITY];
 		}
 
 		self::assertSame($expected, $this->listeners);
 	}//end testEveryListenerIsRegisteredWithItsPriority()
+
+	/**
+	 * The deadline chain subscribes from boot(), each listener at the priority
+	 * it had as a plain registration. Without an OpenRegister that takes a
+	 * subscription priority (as here), each is the plain service listener at
+	 * that priority, exactly as before.
+	 *
+	 * @return void
+	 */
+	public function testTheDeadlineChainSubscribesAtItsPriorities(): void {
+		$dispatcher = $this->recordingDispatcher();
+		$via        = new PrioritisedSubscription();
+		(new CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
+		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $via);
+
+		self::assertSame(
+			expected: [
+				[ObjectCreatingEvent::class, CaseInheritedDeadlineListener::class, -100],
+				[ObjectUpdatingEvent::class, CaseInheritedDeadlineListener::class, -100],
+				[ObjectCreatingEvent::class, CaseAnchoredDeadlineListener::class, -105],
+				[ObjectUpdatingEvent::class, CaseAnchoredDeadlineListener::class, -105],
+				[ObjectUpdatingEvent::class, CaseDeadlineFollowsTermListener::class, -110],
+				[ObjectCreatingEvent::class, CasePlannedEndListener::class, -115],
+				[ObjectCreatingEvent::class, ApplicantTermNoteListener::class, -120],
+				[ObjectUpdatingEvent::class, ApplicantTermNoteListener::class, -120],
+				[ObjectCreatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY],
+				[ObjectUpdatingEvent::class, HandlerPublicNameListener::class, CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY],
+			],
+			actual: $this->listeners
+		);
+	}//end testTheDeadlineChainSubscribesAtItsPriorities()
+
+	/**
+	 * No two listeners of the chain share a priority, so a slot per priority
+	 * keeps each one's exact position.
+	 *
+	 * @return void
+	 */
+	public function testEveryChainPriorityIsHeldByOneListener(): void {
+		$priorities = [
+			CaseTypeListenerRegistrar::INHERITED_DEADLINE_PRIORITY,
+			CaseTypeListenerRegistrar::ANCHORED_DEADLINE_PRIORITY,
+			CaseTypeListenerRegistrar::TERM_DEADLINE_PRIORITY,
+			CaseTypeListenerRegistrar::PLANNED_END_PRIORITY,
+			CaseTypeListenerRegistrar::TERM_NOTE_PRIORITY,
+			CaseFactsListenerRegistrar::HANDLER_NAME_PRIORITY,
+		];
+
+		self::assertSame(expected: $priorities, actual: array_values(array_unique($priorities)));
+	}//end testEveryChainPriorityIsHeldByOneListener()
 
 	public function testTheDeadlineListenersRunInOrderAfterTheGuards(): void {
 		// Lower runs later: the inherited deadline is set before the term moves it,

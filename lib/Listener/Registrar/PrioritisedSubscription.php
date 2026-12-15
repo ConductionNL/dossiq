@@ -31,6 +31,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -120,6 +122,24 @@ class PrioritisedSubscription {
 			priority: $priority
 		);
 	}//end add()
+
+	/**
+	 * Subscribe one prioritised case listener on both pre-persist events,
+	 * create then update, at the same priority.
+	 *
+	 * @param IEventDispatcher $dispatcher The live event dispatcher.
+	 * @param string           $listener   Listener class name.
+	 * @param int              $priority   Dispatcher priority, as the listener had before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-priority/spec.md
+	 */
+	public function addOnSaves(IEventDispatcher $dispatcher, string $listener, int $priority): void {
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$this->add(dispatcher: $dispatcher, event: $event, listener: $listener, priority: $priority);
+		}
+	}//end addOnSaves()
 
 	/**
 	 * Whether OpenRegister is present and its subscribe() takes a priority.
