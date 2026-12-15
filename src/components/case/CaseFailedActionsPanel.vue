@@ -230,7 +230,10 @@ export default {
 				this.runs = runs
 				this.duty = duty
 			} catch (error) {
-				logger.error('dossiq: could not read the failed actions of the case', { error })
+				logger.error(
+					'dossiq: could not read the failed actions of the case',
+					{ error },
+				)
 				this.failed = true
 			} finally {
 				this.loading = false

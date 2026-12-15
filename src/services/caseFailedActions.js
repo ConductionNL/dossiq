@@ -71,7 +71,10 @@ export async function readFailedActions(caseId) {
 				)
 				reason = failureReason(data)
 			} catch (error) {
-				logger.warn('dossiq: could not read why flow run ' + run.uuid + ' failed', { error })
+				logger.warn(
+					'dossiq: could not read why flow run ' + run.uuid + ' failed',
+					{ error },
+				)
 			}
 			return {
 				uuid: run.uuid,
