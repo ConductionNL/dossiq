@@ -1,0 +1,269 @@
+{
+  "caseType": [
+    {
+      "id": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "identifier": "conduction-issue",
+      "title": {
+        "nl": "Issue",
+        "en": "Issue"
+      },
+      "shortName": "Issue",
+      "category": "Werk van Conduction",
+      "colour": "blue",
+      "icon": "BugOutline",
+      "description": {
+        "nl": "Een bug, wens, vraag of taak van Conduction of een klant, van melding tot gesloten.",
+        "en": "A bug, change request, question or task for Conduction or a client, from report to closed."
+      },
+      "purpose": "De melding is opgelost en de melder weet het.",
+      "trigger": "Een melding van een collega of klant.",
+      "subject": "Een issue",
+      "processingDeadline": "P28D",
+      "extensionAllowed": true,
+      "extensionPeriod": "P14D",
+      "suspensionAllowed": true,
+      "pauseReasons": [
+        {
+          "key": "wacht-op-melder",
+          "name": "Wacht op de melder",
+          "category": "applicant",
+          "waitingOn": "applicant"
+        }
+      ],
+      "internalOrExternal": "intern",
+      "publicationRequired": false,
+      "isDraft": false,
+      "confidentiality": "intern",
+      "initialStatus": "4e7ee287-7751-5cd6-ac21-0b7ace3cd80e",
+      "workflowDefinition": "ff112216-557f-56e7-baa1-cd1ed49ce0c9",
+      "legalBasis": "contract",
+      "processesPersonalData": false,
+      "stepProgress": true,
+      "headerActions": [
+        "request-information"
+      ],
+      "tabs": [
+        "overview",
+        "case-files",
+        "case-tasks-card",
+        "case-timeline-panel"
+      ]
+    }
+  ],
+  "propertyDefinitions": [
+    {
+      "id": "160367e8-8a4d-5c19-ae08-9053aba079d3",
+      "name": "type",
+      "definition": "Type",
+      "description": "bug, wens, vraag of taak",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "bug",
+        "wens",
+        "vraag",
+        "taak"
+      ]
+    },
+    {
+      "id": "8691afd1-2c82-5756-8b1d-29abd5756abc",
+      "name": "prioriteit",
+      "definition": "Prioriteit",
+      "description": "Hoe snel dit moet",
+      "propertyType": "enum",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "enumValues": [
+        "laag",
+        "normaal",
+        "hoog",
+        "kritiek"
+      ]
+    },
+    {
+      "id": "35be5195-3b52-54a0-a055-63858aedaa56",
+      "name": "component",
+      "definition": "Component",
+      "description": "De app of het onderdeel waar het over gaat",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "3bd5fc76-c306-512f-9d0b-e917d054a79b",
+      "name": "klant",
+      "definition": "Klant",
+      "description": "De organisatie die de melding doet of voor wie het is",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "a3f3c29c-d1e3-5233-ba9f-fb15900a7e5d",
+      "name": "melder",
+      "definition": "Melder",
+      "description": "Wie de melding deed",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "0b50a2ef-1b1d-546a-9c5e-3ea1d4e0155e",
+      "name": "behandelaar",
+      "definition": "Behandelaar",
+      "description": "Wie eraan werkt (Nextcloud-gebruiker)",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "63c5192a-e480-529c-bb8f-ef76d1d33fb2",
+      "name": "sprint",
+      "definition": "Sprint of deadline",
+      "description": "Sprint of streefdatum, bijvoorbeeld 2026-S25",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "f18d026b-191f-5475-9ee3-125ed58c8be1",
+      "name": "externeSleutel",
+      "definition": "Externe sleutel",
+      "description": "Een oude sleutel uit Jira, bijvoorbeeld WOO-589",
+      "propertyType": "string",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    }
+  ],
+  "statusTypes": [
+    {
+      "id": "4e7ee287-7751-5cd6-ac21-0b7ace3cd80e",
+      "phase": "Nieuw",
+      "name": {
+        "nl": "Nieuw",
+        "en": "New"
+      },
+      "description": {
+        "nl": "De melding is binnen en wacht op iemand.",
+        "en": "The issue has come in and waits for someone."
+      },
+      "order": 1,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "blue",
+      "role": "intake"
+    },
+    {
+      "id": "26c25b51-b738-591b-8f6f-c8d1a765fdd1",
+      "phase": "Behandeling",
+      "name": {
+        "nl": "Opgepakt",
+        "en": "Picked up"
+      },
+      "description": {
+        "nl": "Iemand heeft de melding opgepakt.",
+        "en": "Someone has picked the issue up."
+      },
+      "order": 2,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "purple",
+      "role": "in-progress"
+    },
+    {
+      "id": "deda0675-65ac-5f9d-a61a-c956ac409d44",
+      "phase": "Behandeling",
+      "name": {
+        "nl": "In behandeling",
+        "en": "In progress"
+      },
+      "description": {
+        "nl": "Er wordt aan gewerkt.",
+        "en": "Work is under way."
+      },
+      "order": 3,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "orange",
+      "role": "in-progress"
+    },
+    {
+      "id": "ee6e7430-e84c-59ce-b6cc-07ee753f6ddd",
+      "phase": "Controle",
+      "name": {
+        "nl": "In review",
+        "en": "In review"
+      },
+      "description": {
+        "nl": "De oplossing wacht op review.",
+        "en": "The fix waits for review."
+      },
+      "order": 4,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "yellow",
+      "role": "review"
+    },
+    {
+      "id": "cf44d0ed-b6b3-5423-a729-9da462f29c93",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Opgelost",
+        "en": "Resolved"
+      },
+      "description": {
+        "nl": "De oplossing is gecontroleerd en live.",
+        "en": "The fix is checked and live."
+      },
+      "order": 5,
+      "isFinal": false,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "green",
+      "role": "done"
+    },
+    {
+      "id": "72d80473-b811-5b77-ae61-9536ef937888",
+      "phase": "Afronding",
+      "name": {
+        "nl": "Gesloten",
+        "en": "Closed"
+      },
+      "description": {
+        "nl": "De melding is afgehandeld.",
+        "en": "The issue is finished."
+      },
+      "order": 6,
+      "isFinal": true,
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
+      "colour": "grey",
+      "role": "closed"
+    }
+  ],
+  "roleTypes": [
+    {
+      "id": "ba85f617-e696-5f65-b6ce-b55f801032d6",
+      "name": "Melder",
+      "description": "Wie de melding deed",
+      "genericRole": "initiator",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "48f8ea2f-3e22-5ea8-adc2-0dcaf0576d20",
+      "name": "Behandelaar",
+      "description": "Wie de melding oplost",
+      "genericRole": "handler",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    }
+  ],
+  "resultTypes": [
+    {
+      "id": "24e20c33-52fe-5ba4-84eb-bc4f03f8318e",
+      "name": "Opgelost",
+      "description": "De melding is opgelost.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    },
+    {
+      "id": "e4f1900d-9723-552e-a940-679285093d04",
+      "name": "Geen actie nodig",
+      "description": "Geen aanpassing nodig of dubbel.",
+      "archivalPeriod": "P5Y",
+      "archivalAction": "vernietigen",
+      "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61"
+    }
+  ]
+}

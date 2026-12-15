@@ -1,0 +1,13 @@
+{
+  "id": "conduction-issues",
+  "title": "Issues van Conduction",
+  "summary": "One case type, Issue, for the work Conduction used to track in Jira: bugs, change requests, questions and tasks.",
+  "version": "1.0.0",
+  "requires": [],
+  "parts": [
+    "case-type",
+    "flows"
+  ],
+  "install": "on-request",
+  "description": "Case type Issue with statuses Nieuw, Opgepakt, In behandeling, In review, Opgelost and Gesloten, the Jira-like transitions as flow configuration, and fields type, prioriteit, component, klant, melder, behandelaar, sprint and externeSleutel (a former Jira key such as WOO-589). Configuration only. Installed on request: occ dossiq:package:install conduction-issues. The conduction example set builds on it."
+}

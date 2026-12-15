@@ -1,0 +1,2079 @@
+{
+  "set": "conduction",
+  "$comment": "Dossiq's part of the Conduction example set: Conduction's own work issues (bugs, change requests, questions, tasks), as cases of the conduction-issue case type, the way they were kept in Jira. Install the package first: `occ dossiq:package:install conduction-issues`; every case type, status and field here is found by a lookup on what that package ships. Twelve issues over Dossiq, Pipelinq, OpenRegister and Launchpad for three clients, in mixed statuses and priorities; ten are assigned (six to noor) so the dashboard KPI is not 0. Clients carry masterEntityRef 6b766b00-0000-4000-8003-0000000081xx so Pipelinq can read the same organisations. Installed with `occ openregister:example-set:install conduction`.",
+  "objects": [
+    {
+      "key": "ci-org-acme",
+      "register": "dossiq",
+      "schema": "unregisteredOrganisation",
+      "data": {
+        "masterEntityRef": "6b766b00-0000-4000-8003-000000008101",
+        "name": "Gemeente Zuiddrecht",
+        "officialName": "Gemeente Zuiddrecht",
+        "description": ""
+      }
+    },
+    {
+      "key": "ci-org-bakk",
+      "register": "dossiq",
+      "schema": "unregisteredOrganisation",
+      "data": {
+        "masterEntityRef": "6b766b00-0000-4000-8003-000000008102",
+        "name": "Stichting Buurtkracht",
+        "officialName": "Stichting Buurtkracht",
+        "description": ""
+      }
+    },
+    {
+      "key": "ci-org-nord",
+      "register": "dossiq",
+      "schema": "unregisteredOrganisation",
+      "data": {
+        "masterEntityRef": "6b766b00-0000-4000-8003-000000008103",
+        "name": "Nordlicht Handels GmbH",
+        "officialName": "Nordlicht Handels GmbH",
+        "description": ""
+      }
+    },
+    {
+      "key": "ci-woo-589",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "WOO-589",
+        "title": "Zoeken geeft een fout bij een lege filter",
+        "description": "Het zoekscherm toont een foutmelding zodra de filter leeg is.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-nieuw}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-acme.id}}",
+        "initiatorDisplayName": "Gemeente Zuiddrecht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-1}}",
+        "receivedAt": "{{datetime:-1 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:0 14:00}}",
+        "lastActivityAt": "{{datetime:0 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "bug"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "kritiek"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "OpenRegister"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "WOO-589"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-woo-601",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "WOO-601",
+        "title": "Termijn klopt niet na verlenging",
+        "description": "Na een verlenging blijft de oude einddatum staan.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-in-behandeling}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-acme.id}}",
+        "initiatorDisplayName": "Gemeente Zuiddrecht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-6}}",
+        "receivedAt": "{{datetime:-6 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-5 14:00}}",
+        "lastActivityAt": "{{datetime:-5 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "bug"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "hoog"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Dossiq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "WOO-601"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-pip-142",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "PIP-142",
+        "title": "Klantkaart met laatste contactmoment",
+        "description": "Toon op de klantkaart wanneer er voor het laatst contact was.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-opgepakt}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-bakk.id}}",
+        "initiatorDisplayName": "Stichting Buurtkracht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-3}}",
+        "receivedAt": "{{datetime:-3 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-2 14:00}}",
+        "lastActivityAt": "{{datetime:-2 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "wens"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "normaal"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Pipelinq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "ruben"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "PIP-142"
+          }
+        ],
+        "assignee": "ruben"
+      }
+    },
+    {
+      "key": "ci-pip-150",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "PIP-150",
+        "title": "Hoe koppel ik een lead aan een zaak?",
+        "description": "Vraag van de klant over de koppeling tussen lead en zaak.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-in-review}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-bakk.id}}",
+        "initiatorDisplayName": "Stichting Buurtkracht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-9}}",
+        "receivedAt": "{{datetime:-9 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-8 14:00}}",
+        "lastActivityAt": "{{datetime:-8 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "vraag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Pipelinq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "PIP-150"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-lpd-77",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "LPD-77",
+        "title": "Dashboard voor nieuwe klant inrichten",
+        "description": "Widgets kiezen en rechten instellen voor Nordlicht.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-in-behandeling}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-nord.id}}",
+        "initiatorDisplayName": "Nordlicht Handels GmbH",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-8}}",
+        "receivedAt": "{{datetime:-8 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-7 14:00}}",
+        "lastActivityAt": "{{datetime:-7 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "taak"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "normaal"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Launchpad"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "ruben"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "LPD-77"
+          }
+        ],
+        "assignee": "ruben"
+      }
+    },
+    {
+      "key": "ci-lpd-81",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "LPD-81",
+        "title": "Widget laadt traag op mobiel",
+        "description": "Op een telefoon duurt het laden van de widget lang.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-nieuw}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-nord.id}}",
+        "initiatorDisplayName": "Nordlicht Handels GmbH",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:0}}",
+        "receivedAt": "{{datetime:0 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:0 14:00}}",
+        "lastActivityAt": "{{datetime:0 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "bug"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Launchpad"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "LPD-81"
+          }
+        ]
+      }
+    },
+    {
+      "key": "ci-or-310",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "OR-310",
+        "title": "Export als CSV met alle kolommen",
+        "description": "De klant wil een volledige CSV-export per schema.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-in-review}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-acme.id}}",
+        "initiatorDisplayName": "Gemeente Zuiddrecht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-12}}",
+        "receivedAt": "{{datetime:-12 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-11 14:00}}",
+        "lastActivityAt": "{{datetime:-11 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "wens"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "hoog"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "OpenRegister"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S24"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "OR-310"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-or-318",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "OR-318",
+        "title": "Dubbele objecten na import",
+        "description": "Een import maakte dubbele objecten aan.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-opgelost}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-bakk.id}}",
+        "initiatorDisplayName": "Stichting Buurtkracht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-15}}",
+        "receivedAt": "{{datetime:-15 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-14 14:00}}",
+        "lastActivityAt": "{{datetime:-14 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "bug"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "normaal"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "OpenRegister"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "ruben"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S24"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "OR-318"
+          }
+        ],
+        "assignee": "ruben"
+      }
+    },
+    {
+      "key": "ci-dq-205",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "DQ-205",
+        "title": "Waar stel ik de beslistermijn in?",
+        "description": "Uitleg gegeven over de instelling bij het zaaktype.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-opgelost}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-nord.id}}",
+        "initiatorDisplayName": "Nordlicht Handels GmbH",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-18}}",
+        "receivedAt": "{{datetime:-18 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-17 14:00}}",
+        "lastActivityAt": "{{datetime:-17 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "vraag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "normaal"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Dossiq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S24"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "DQ-205"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-dq-199",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "DQ-199",
+        "title": "Handleiding zaaktypen bijwerken",
+        "description": "De handleiding is bijgewerkt en gepubliceerd.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-gesloten}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-acme.id}}",
+        "initiatorDisplayName": "Gemeente Zuiddrecht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-25}}",
+        "receivedAt": "{{datetime:-25 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-24 14:00}}",
+        "lastActivityAt": "{{datetime:-24 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "taak"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "laag"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Dossiq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Gemeente Zuiddrecht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "ruben"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S24"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "DQ-199"
+          }
+        ],
+        "assignee": "ruben"
+      }
+    },
+    {
+      "key": "ci-pip-133",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "PIP-133",
+        "title": "Verkeerde naam in e-mailsjabloon",
+        "description": "De aanhef in het sjabloon toonde de verkeerde naam.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-gesloten}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-nord.id}}",
+        "initiatorDisplayName": "Nordlicht Handels GmbH",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-22}}",
+        "receivedAt": "{{datetime:-22 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-21 14:00}}",
+        "lastActivityAt": "{{datetime:-21 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "bug"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "hoog"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "Pipelinq"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Nordlicht Handels GmbH"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-behandelaar}}",
+            "name": "behandelaar",
+            "value": "noor"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S24"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "PIP-133"
+          }
+        ],
+        "assignee": "noor"
+      }
+    },
+    {
+      "key": "ci-or-290",
+      "register": "dossiq",
+      "schema": "case",
+      "lookups": {
+        "caseType": {
+          "schema": "caseType",
+          "where": {
+            "identifier": "conduction-issue"
+          }
+        },
+        "veld-type": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "type"
+          }
+        },
+        "veld-prioriteit": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "prioriteit"
+          }
+        },
+        "veld-component": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "component"
+          }
+        },
+        "veld-klant": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "klant"
+          }
+        },
+        "veld-melder": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "melder"
+          }
+        },
+        "veld-behandelaar": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "behandelaar"
+          }
+        },
+        "veld-sprint": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "sprint"
+          }
+        },
+        "veld-externeSleutel": {
+          "schema": "propertyDefinition",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "externeSleutel"
+          }
+        },
+        "status-nieuw": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Nieuw"
+          }
+        },
+        "status-opgepakt": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgepakt"
+          }
+        },
+        "status-in-behandeling": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In behandeling"
+          }
+        },
+        "status-in-review": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "In review"
+          }
+        },
+        "status-opgelost": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Opgelost"
+          }
+        },
+        "status-gesloten": {
+          "schema": "statusType",
+          "where": {
+            "caseType": "{{lookup:caseType}}",
+            "name": "Gesloten"
+          }
+        }
+      },
+      "data": {
+        "identifier": "OR-290",
+        "title": "Rechten per schema instelbaar maken",
+        "description": "De klant wil per schema bepalen wie mag lezen en schrijven.",
+        "caseType": "{{lookup:caseType}}",
+        "status": "{{lookup:status-opgepakt}}",
+        "initiatorType": "company",
+        "requester": "{{object:ci-org-bakk.id}}",
+        "initiatorDisplayName": "Stichting Buurtkracht",
+        "intakeChannel": "website",
+        "communicationChannel": "email",
+        "confidentiality": "intern",
+        "startDate": "{{date:-4}}",
+        "receivedAt": "{{datetime:-4 09:00}}",
+        "currentStatusEnteredAt": "{{datetime:-3 14:00}}",
+        "lastActivityAt": "{{datetime:-3 14:00}}",
+        "properties": [
+          {
+            "propertyDefinition": "{{lookup:veld-type}}",
+            "name": "type",
+            "value": "wens"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-prioriteit}}",
+            "name": "prioriteit",
+            "value": "kritiek"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-component}}",
+            "name": "component",
+            "value": "OpenRegister"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-klant}}",
+            "name": "klant",
+            "value": "Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-melder}}",
+            "name": "melder",
+            "value": "Via Stichting Buurtkracht"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-sprint}}",
+            "name": "sprint",
+            "value": "2026-S25"
+          },
+          {
+            "propertyDefinition": "{{lookup:veld-externeSleutel}}",
+            "name": "externeSleutel",
+            "value": "OR-290"
+          }
+        ]
+      }
+    }
+  ]
+}
