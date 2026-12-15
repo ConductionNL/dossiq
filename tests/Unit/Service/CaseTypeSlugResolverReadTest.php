@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * @covers \OCA\Dossiq\Service\CaseTypeSlugResolver
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
  */
 class CaseTypeSlugResolverReadTest extends TestCase {
 

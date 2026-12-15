@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * A role row without an id has no grants to count, so the store is not asked about it.
  *
  * @covers \OCA\Dossiq\Service\Starter\RoleSetOfferFacts
+ * @uses \OCA\Dossiq\Service\Support\TranslatedText
  */
 class RoleSetOfferFactsGrantsTest extends TestCase {
 

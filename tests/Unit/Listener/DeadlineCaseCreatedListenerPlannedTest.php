@@ -45,6 +45,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Listener\NewCaseIdentity
  * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  * @uses \OCA\Dossiq\Service\Term\TermCaseCondition
+ * @uses \OCA\Dossiq\Service\Support\AfterCommit
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
 class DeadlineCaseCreatedListenerPlannedTest extends TestCase {
 
