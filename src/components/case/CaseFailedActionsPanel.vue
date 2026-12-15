@@ -80,9 +80,9 @@
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import logger from '../../logger.js'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import logger from '../../logger.js'
 import {
 	readFailedActions,
 	readUnmetAcknowledgement,

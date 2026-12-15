@@ -12,8 +12,8 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { readCaseFlowRuns } from './caseFlowRuns.js'
 import logger from '../logger.js'
+import { readCaseFlowRuns } from './caseFlowRuns.js'
 
 /** The run statuses that mean an automatic action did not happen. */
 export const FAILED_STATUSES = ['failed', 'dead_letter']
