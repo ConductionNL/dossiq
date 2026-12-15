@@ -54,6 +54,8 @@
         <!-- flow-nodes-to-their-owners: the sent-mail and generated-document
              events dossiq files on the case. Verbatim copies of the real classes. -->
         <file name="tests/Stubs/OpenRegister/Event/FlowEmailSentEvent.php" />
+        <!-- example sets: the install input ExampleSetLoader builds by name. -->
+        <file name="tests/Stubs/OpenRegister/Kernel/Contracts/ExampleSetInstallInput.php" />
         <file name="tests/Stubs/Filinq/Event/DocumentGeneratedEvent.php" />
         <file name="tests/Stubs/Filinq/Event/DocumentGenerationRequestedEvent.php" />
         <file name="tests/Stubs/Filinq/Event/SigningProvenance.php" />
