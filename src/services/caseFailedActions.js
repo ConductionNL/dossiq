@@ -12,6 +12,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import logger from '../logger.js'
 import { readCaseFlowRuns } from './caseFlowRuns.js'
 
 /** The run statuses that mean an automatic action did not happen. */
@@ -70,11 +71,9 @@ export async function readFailedActions(caseId) {
 				)
 				reason = failureReason(data)
 			} catch (error) {
-				// eslint-disable-next-line no-console
-				console.warn(
-					'dossiq: could not read why flow run ' + run.uuid + ' failed',
+				logger.warn('could not read why flow run ' + run.uuid + ' failed', {
 					error,
-				)
+				})
 			}
 			return {
 				uuid: run.uuid,

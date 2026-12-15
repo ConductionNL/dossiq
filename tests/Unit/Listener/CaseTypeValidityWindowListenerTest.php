@@ -35,6 +35,9 @@ use Psr\Log\LoggerInterface;
  * A case type whose validity ends before it starts is not saved.
  *
  * @covers \OCA\Dossiq\Listener\CaseTypeValidityWindowListener
+ * @uses \OCA\Dossiq\Listener\CaseTypeSchema
+ * @uses \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class CaseTypeValidityWindowListenerTest extends TestCase {
 

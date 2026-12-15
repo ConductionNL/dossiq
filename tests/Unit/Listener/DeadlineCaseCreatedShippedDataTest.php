@@ -65,6 +65,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  * @uses \OCA\Dossiq\Service\Support\ObjectSearch
  * @uses \OCA\Dossiq\Service\Term\TermStarts
+ * @uses \OCA\Dossiq\Service\StoredCaseTypeReader
+ * @uses \OCA\Dossiq\Service\Support\AfterCommit
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
 class DeadlineCaseCreatedShippedDataTest extends TestCase {
 
