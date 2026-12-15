@@ -44,7 +44,11 @@ export function coordinatesOf(chosen) {
 	}
 	const point = chosen?.result?.location
 	const pair = point?.type === 'Point' ? point.coordinates : null
-	if (Array.isArray(pair) && Number.isFinite(pair[0]) && Number.isFinite(pair[1])) {
+	if (
+		Array.isArray(pair)
+		&& Number.isFinite(pair[0])
+		&& Number.isFinite(pair[1])
+	) {
 		return { lat: pair[1], lng: pair[0] }
 	}
 	return null
