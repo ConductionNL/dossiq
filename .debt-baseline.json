@@ -1,6 +1,6 @@
 {
   "eslint.inlineDisables": 9,
-  "eslint.suppressedViolations": 131,
+  "eslint.suppressedViolations": 130,
   "phpcs.inlineIgnores": 3,
   "phpmd.suppressWarnings": 30,
   "phpstan.ignorePatterns": 11,
