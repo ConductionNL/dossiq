@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Listener\Support\EventObjectPayload
  * @uses \OCA\Dossiq\Listener\ObjectionDecisionListener
  * @uses \OCA\Dossiq\Service\Support\SerialisedResult
+ * @uses \OCA\Dossiq\Service\Support\AfterCommit
  */
 class CustodyCaseCreatedListenerGoldenTest extends TestCase {
 	use MatchesGoldenFiles;

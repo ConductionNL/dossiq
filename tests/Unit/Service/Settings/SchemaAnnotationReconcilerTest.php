@@ -37,6 +37,8 @@ use RuntimeException;
  * Tests for SchemaAnnotationReconciler.
  *
  * @covers \OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler
+ * @uses \OCA\Dossiq\Service\Status\CaseStateFieldRuleProjector
+ * @uses \OCA\Dossiq\Service\Support\SystemOperation
  */
 class SchemaAnnotationReconcilerTest extends TestCase {
 	/**

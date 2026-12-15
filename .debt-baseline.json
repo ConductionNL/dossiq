@@ -1,5 +1,5 @@
 {
-  "eslint.inlineDisables": 9,
+  "eslint.inlineDisables": 6,
   "eslint.suppressedViolations": 130,
   "phpcs.inlineIgnores": 3,
   "phpmd.suppressWarnings": 30,
@@ -7,6 +7,6 @@
   "phpstan.inlineIgnores": 2,
   "phpunit.skips": 8,
   "psalm.blanketHandlers": 17,
-  "psalm.inlineSuppressions": 251,
+  "psalm.inlineSuppressions": 249,
   "psalm.referencedClasses": 22
 }

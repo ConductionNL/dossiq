@@ -21,6 +21,7 @@
 
 import { DASHBOARD_WIDGET_IDS } from './dashboardWidgetIds.js'
 import { onDemandCatalogue } from './l10nOnDemand.js'
+import logger from './logger.js'
 
 // The cache key this script was served with, reused for the stylesheet link.
 const version = (() => {
@@ -73,12 +74,7 @@ if (dashboard && typeof dashboard.register === 'function') {
 					module.mountDashboardWidget(id, el, context, version),
 				)
 				.catch((error) => {
-					// eslint-disable-next-line no-console
-					console.error(
-						'[dossiq] dashboard widget failed to load',
-						id,
-						error,
-					)
+					logger.error('dashboard widget failed to load', { id, error })
 				})
 		})
 	}
