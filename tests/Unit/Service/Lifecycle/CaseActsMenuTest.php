@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * The permission half of the act menu.
  *
  * @covers \OCA\Dossiq\Service\Lifecycle\CaseActsMenu
+ * @uses \OCA\Dossiq\Service\Cases\ExternalHome
  */
 class CaseActsMenuTest extends TestCase {
 
