@@ -53,7 +53,7 @@ describe('the assistant card', () => {
 	it('reads as the board in Dutch', () => {
 		expect(nl[chat.title]).toBe('Assistent')
 		expect(nl[chat.content.note]).toBe(
-			'De assistent ziet alleen wat u op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit.',
+			'De assistent ziet alleen wat je op deze zaak ziet. Is Hermiq er niet, dan staat dit paneel uit.',
 		)
 		expect(nl[chat.content.placeholder]).toBe('Vraag iets over deze zaak')
 		expect(nl[chat.content.sendLabel]).toBe('Vragen')

@@ -3,7 +3,7 @@
 /**
  * Assigned to me includes the work the reader covers for an absent colleague,
  * as a lens that can be switched off from the Active line (board
- * DqAssignedToMe, "Inclusief werk waarvoor u waarneemt"). The server
+ * DqAssignedToMe, "Inclusief werk waarvoor je waarneemt"). The server
  * computes the covered cases: the lens asks the urgency source, GET
  * /api/work-queue, for `covering=1` (nextcloud-vue `sourceParams`).
  *
@@ -29,7 +29,7 @@ describe('Assigned to me: work you cover', () => {
 		)
 		expect(lens.sourceParams).toEqual({ covering: '1' })
 		expect(lens.activeLabel).toBe('Including work you cover as stand-in')
-		expect(nl[lens.activeLabel]).toBe('Inclusief werk waarvoor u waarneemt')
+		expect(nl[lens.activeLabel]).toBe('Inclusief werk waarvoor je waarneemt')
 		expect(nl[lens.label]).toBeTruthy()
 	})
 

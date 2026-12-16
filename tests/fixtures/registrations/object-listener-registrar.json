@@ -260,18 +260,6 @@
     [
         "registerEventListener",
         "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeTermStartListener",
-        100
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-        "OCA\\Dossiq\\Listener\\IntakeTermStartListener",
-        100
-    ],
-    [
-        "registerEventListener",
-        "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
         "OCA\\Dossiq\\Listener\\CaseTypeIntakeListener",
         0
     ],

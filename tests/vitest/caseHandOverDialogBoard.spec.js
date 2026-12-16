@@ -88,10 +88,10 @@ describe('the Hand to another team dialog against board DqHandOver', () => {
 			'{initiatorDisplayName} then gets a message that the case moves to another team, and to which. Leave it off for a move inside the organisation.',
 		)
 		expect(nl[toggle.note]).toBe(
-			'{initiatorDisplayName} krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.',
+			'{initiatorDisplayName} krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat je dit uit.',
 		)
 		expect(nl[toggle.noteFallback]).toBe(
-			'De verzoeker krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat u dit uit.',
+			'De verzoeker krijgt dan een bericht dat de zaak naar een ander team gaat en naar welk. Bij een interne verschuiving laat je dit uit.',
 		)
 	})
 })

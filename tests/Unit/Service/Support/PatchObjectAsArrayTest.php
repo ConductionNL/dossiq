@@ -67,7 +67,11 @@ class PatchingHost {
 	 * @return array<string, mixed>|null
 	 */
 	public function stored(object $objectService, bool $scoped): ?array {
-		return $this->findStoredObjectAsArray(objectService: $objectService, register: 'dossiq', schema: 'consultation', id: 'obj-1', scoped: $scoped);
+		if ($scoped === false) {
+			return $this->findStoredObjectAsArrayUnscoped(objectService: $objectService, register: 'dossiq', schema: 'consultation', id: 'obj-1');
+		}
+
+		return $this->findStoredObjectAsArray(objectService: $objectService, register: 'dossiq', schema: 'consultation', id: 'obj-1');
 	}
 }//end class
 

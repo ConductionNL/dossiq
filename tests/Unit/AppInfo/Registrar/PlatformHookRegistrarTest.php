@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * @covers \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
@@ -45,6 +46,10 @@ use RuntimeException;
  * @uses \OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\FilteredSubscription
  * @uses \OCA\Dossiq\AppInfo\Registrar\MapCspRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  */
 class PlatformHookRegistrarTest extends TestCase {
 
@@ -91,7 +96,19 @@ class PlatformHookRegistrarTest extends TestCase {
 
 		$proxyLoaded = class_exists('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription');
 		$dispatcher  = $this->createMock(originalClassName: IEventDispatcher::class);
-		$dispatcher->expects($this->exactly(count: ($proxyLoaded === true ? 0 : 4)))->method('addServiceListener');
+		$takesPriority = $proxyLoaded === true
+			&& in_array('priority', array_map(static fn (\ReflectionParameter $p): string => $p->getName(), (new \ReflectionMethod('\\OCA\\OpenRegister\\Event\\ObjectEventSubscription', 'subscribe'))->getParameters()), true);
+		// Without OpenRegister: the 4 narrowed listeners fall back, and so do the
+		// 17 prioritised case listeners: the receipt dates on create and update,
+		// the deadline chain (inherited, anchored,
+		// term note and handler name on create and update, the term deadline on
+		// update, the planned end on create) and the derivations (priority and
+		// markers on create and update, the derived status on update).
+		$plain = ($proxyLoaded === true ? 0 : 4) + ($takesPriority === true ? 0 : 17);
+		// The pre-save block is plain unless the slot stops on propagation and takes a priority.
+		$slotStops = $takesPriority === true && defined('OCA\\OpenRegister\\Event\\ObjectEventSubscription::STOPS_ON_PROPAGATION') === true;
+		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));
+		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
 			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));
 

@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.249.0",
+	"version": "2.251.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -94,7 +94,7 @@
 						"required": ["id", "type"],
 						"properties": {
 							"id": { "type": "string", "description": "Unique step id; also the #step-<id> slot name." },
-							"type": { "type": "string", "enum": ["info", "config-fields", "choice", "run-action", "summary", "component"], "description": "Built-in step renderer." },
+							"type": { "type": "string", "enum": ["info", "config-fields", "choice", "run-action", "summary", "component", "example-sets"], "description": "Built-in step renderer. `example-sets` lists the app's example sets from the setup status (`exampleSets`) with a check and a load per set (CnExampleSetStep)." },
 							"title": { "type": "string" },
 							"body": { "type": "string", "description": "info: explanatory copy." },
 							"note": { "type": "string", "minLength": 1, "description": "choice: a footnote under the options, translated like body. summary: an info card under the rows." },
@@ -150,7 +150,8 @@
 							"noteStyle": { "type": "string", "enum": ["line", "card"], "default": "line", "description": "choice: how `note` is drawn: a muted line under the options (`line`) or an info note card (`card`)." },
 							"suggestMap": { "type": "object", "description": "choice: map of suggestFrom value → suggested option value. Used to auto-suggest a default (e.g. RGS template suggested from organisation type).", "additionalProperties": { "type": "string" } },
 							"multiple": { "type": "boolean", "default": false, "description": "choice: allow multi-select." },
-							"loadAction": { "type": "string", "minLength": 1, "description": "choice with display cards: an actionId each option card loads itself with. Every card except the one whose value is `none` gets its own Load button, which POSTs { dataset: <value> } to /api/setup/action/{loadAction}, spins while it runs and shows the result on that card. A successful load also selects the card. With loadAction the separate run-action step that loaded the picked dataset is no longer needed; manifests that keep it still work." },
+							"loadAction": { "type": "string", "minLength": 1, "description": "choice with display cards: an actionId each option card loads itself with. Every card except the one whose value is `none` gets its own Load button, which POSTs { dataset: <value> } to /api/setup/action/{loadAction}, spins while it runs and shows the result on that card. A successful load also selects the card. With loadAction the separate run-action step that loaded the picked dataset is no longer needed; manifests that keep it still work. example-sets: the actionId the step POSTs { set, adopt? } to; defaults to `load-example-set`." },
+							"removeAction": { "type": "string", "minLength": 1, "description": "example-sets: the actionId a loaded set's Remove button POSTs { set } to. Without it the step offers no Remove." },
 							"requires": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "App ids this step needs. When any of them is not installed and enabled, the wizard skips the step and the summary shows it as skipped, naming the missing apps. Setup status then counts the step as not applicable, neither met nor unmet, so it never reopens the wizard or gates the app. This holds for a required step too." },
 							"action": { "type": "string", "description": "run-action: actionId POSTed to /api/setup/action/{action}. config-fields: the step posts its values to that action as the request body instead of to /api/setup/config (setup-wizard-recap-and-repeatable)." },
 							"summaryHint": { "type": "string", "description": "A line under this step's row in the summary recap, through the app's translate (setup-wizard-recap-and-repeatable)." },
@@ -185,6 +186,8 @@
 							"trigger": { "type": "string", "enum": ["first-visit", "version-bump", "empty-index", "manual"], "default": "manual", "description": "When the tour auto-starts." },
 							"minAppVersion": { "type": "string", "description": "Semver; the tour is inert below this app version." },
 							"startOn": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true, "description": "Route names the tour may auto-start on. A user who first lands anywhere else, such as on a case opened from a link, does not get the tour there: it waits until they reach one of these routes. Without it a tour whose first step is centered starts wherever the user lands. Has no effect on a tour started by hand." },
+							"x-flows-stop": { "type": "string", "enum": ["not-applicable"], "description": "Declares that this tour cannot carry a stop at the Flows surface, for example because it runs on the admin settings page where the app navigation does not exist. Read by hydra gate 70 (walkthrough-flows-stop), which skips the tour only together with a non-empty x-flows-stop-reason. Has no runtime effect." },
+							"x-flows-stop-reason": { "type": "string", "minLength": 1, "description": "Why x-flows-stop is set; gate 70 prints it with the skipped tour, so the exemption stays reviewable." },
 							"steps": {
 								"type": "array",
 								"description": "Ordered steps.",

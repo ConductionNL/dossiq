@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Direct OpenRegister writes of a verdict, through the OpenRegister event classes.
@@ -180,7 +181,9 @@ class PagesSeenGuardTest extends TestCase {
 
 		(new ReviewListenerRegistrar())->register(context: $context);
 
-		$this->assertContains([ObjectCreatingEvent::class, PagesSeenGuard::class], $bound);
-		$this->assertContains([ObjectUpdatingEvent::class, PagesSeenGuard::class], $bound);
+		// Both sides are subscribed at boot in the pre-save block.
+		$this->assertNotContains([ObjectCreatingEvent::class, PagesSeenGuard::class], $bound);
+		$this->assertTrue(PreSaveBlock::holds(event: ObjectCreatingEvent::class, listener: PagesSeenGuard::class));
+		$this->assertTrue(PreSaveBlock::holds(event: ObjectUpdatingEvent::class, listener: PagesSeenGuard::class));
 	}//end testTheRegistrarBindsTheGuard()
 }//end class

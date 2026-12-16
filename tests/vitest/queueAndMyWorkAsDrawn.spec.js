@@ -54,7 +54,7 @@ describe('assigned to me', () => {
 		expect(myWork.notice.variant).toBe('info')
 		expect(myWork.notice.placement).toBe('page')
 		expect(nl[myWork.notice.text]).toBe(
-			'De urgentie volgt uit de termijn, de prioriteit en hoe lang een zaak stil ligt. Werk van een collega voor wie u waarneemt staat erbij met zijn naam, zolang de waarneming loopt.',
+			'De urgentie volgt uit de termijn, de prioriteit en hoe lang een zaak stil ligt. Werk van een collega voor wie je waarneemt staat erbij met zijn naam, zolang de waarneming loopt.',
 		)
 	})
 })

@@ -36,8 +36,6 @@ use OCA\Dossiq\Controller\Support\DatasetLoad;
 use OCA\Dossiq\Controller\Support\RegisterInstall;
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypePackageChoiceInterface;
-use OCA\Dossiq\Kernel\Contracts\DemoDataServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Dossiq\Kernel\Contracts\FirstRunReadinessInterface;
 use OCA\Dossiq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
@@ -96,39 +94,29 @@ class SetupController extends Controller {
 	private const DISMISSED_VERSION_KEY = 'setup_dismissed_version';
 
 	/**
-	 * Loads the picked example dataset, or records that none is wanted.
-	 *
-	 * @var DatasetLoad
-	 */
-	private readonly DatasetLoad $datasets;
-
-	/**
 	 * Construct the setup controller.
 	 *
 	 * @param string $appName The app id.
 	 * @param IRequest $request The request.
 	 * @param IAppConfig $appConfig App-config reader/writer.
-	 * @param DemoDataServiceInterface $demoDataService Demo dataset import (ADR-111 rule 4).
+	 * @param DatasetLoad $datasets The dataset import: demo data (ADR-111 rule 4) and the OpenRegister example sets this app ships.
 	 * @param RegisterInstall $register Register readiness, the register import and the `seed` package install.
 	 * @param FirstRunReadinessInterface $readiness The minimum an instance needs, read live.
 	 * @param ActiveOrganisationProfileInterface $organisationProfile The active organisation's name and logo (Organisation step).
 	 * @param CaseTypePackageChoiceInterface $caseTypes The on-request case type packages (Case types step).
-	 * @param ExampleSetLoaderInterface|null $exampleSets The OpenRegister example sets this app ships (none when null).
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/specs/method-decomposition/spec.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly IAppConfig $appConfig,
-		private readonly DemoDataServiceInterface $demoDataService,
+		private readonly DatasetLoad $datasets,
 		private readonly RegisterInstall $register,
 		private readonly FirstRunReadinessInterface $readiness,
 		private readonly ActiveOrganisationProfileInterface $organisationProfile,
 		private readonly CaseTypePackageChoiceInterface $caseTypes,
-		?ExampleSetLoaderInterface $exampleSets=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->datasets = new DatasetLoad(appConfig: $appConfig, demoDataService: $demoDataService, caseTypes: $caseTypes, exampleSets: $exampleSets);
 	}//end __construct()
 
 	/**

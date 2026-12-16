@@ -65,7 +65,7 @@ describe('DqCaseHistory note card', () => {
 		})
 		expect(nl['Add note']).toBe('Notitie toevoegen')
 		expect(nl[widget('case-note-card').subtitle]).toBe(
-			'Komt op de tijdlijn hierboven, intern tenzij u hem zichtbaar maakt',
+			'Komt op de tijdlijn hierboven, intern tenzij je hem zichtbaar maakt',
 		)
 	})
 
