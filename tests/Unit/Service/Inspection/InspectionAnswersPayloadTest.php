@@ -166,11 +166,12 @@ final class InspectionAnswersPayloadTest extends TestCase {
 	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
 	 */
 	public function testTheChecklistRunWidgetShapeIsRead(): void {
-		$answer = $this->one(['questionId' => '3', 'value' => 'nee', 'note' => 'Waterkering ontbreekt', 'location' => ['lat' => 52.1, 'lon' => 5.1]]);
+		$place  = ['lat' => 52.1, 'lon' => 5.1];
+		$answer = $this->one(raw: ['questionId' => '3', 'value' => 'nee', 'note' => 'Waterkering ontbreekt', 'location' => $place]);
 
-		$this->assertSame(['itemId' => '3', 'value' => 'nee', 'comment' => 'Waterkering ontbreekt', 'gpsAtAnswer' => ['lat' => 52.1, 'lon' => 5.1]], $answer);
-		$this->assertSame('Eerder', $this->one(['itemId' => 'a', 'comment' => 'Eerder', 'note' => 'Later'])['comment']);
-		$this->assertArrayNotHasKey('gpsAtAnswer', $this->one(['itemId' => 'a', 'location' => 'Molenweg 4']));
+		$this->assertSame(expected: ['itemId' => '3', 'value' => 'nee', 'comment' => 'Waterkering ontbreekt', 'gpsAtAnswer' => $place], actual: $answer);
+		$this->assertSame(expected: 'Eerder', actual: $this->one(raw: ['itemId' => 'a', 'comment' => 'Eerder', 'note' => 'Later'])['comment']);
+		$this->assertArrayNotHasKey(key: 'gpsAtAnswer', array: $this->one(raw: ['itemId' => 'a', 'location' => 'Molenweg 4']));
 	}//end testTheChecklistRunWidgetShapeIsRead()
 
 	/**
@@ -185,12 +186,17 @@ final class InspectionAnswersPayloadTest extends TestCase {
 			['order' => 1, 'items' => [['id' => 'oplevering-1', 'order' => 1], ['order' => 2]]],
 			['order' => 2, 'items' => [['id' => 'oplevering-3', 'order' => 3]]],
 		]];
-		$answers = [['itemId' => '1', 'value' => 'ja'], ['itemId' => '2', 'value' => 'nee'], ['itemId' => 'oplevering-3', 'value' => 'nvt'], ['itemId' => 'onbekend']];
+		$answers = [
+			['itemId' => '1', 'value' => 'ja'],
+			['itemId' => '2', 'value' => 'nee'],
+			['itemId' => 'oplevering-3', 'value' => 'nvt'],
+			['itemId' => 'onbekend'],
+		];
 
 		$this->assertSame(
-			['oplevering-1', '2', 'oplevering-3', 'onbekend'],
-			array_column($this->answers->keyedTo(snapshot: $snapshot, answers: $answers), 'itemId')
+			expected: ['oplevering-1', '2', 'oplevering-3', 'onbekend'],
+			actual: array_column($this->answers->keyedTo(snapshot: $snapshot, answers: $answers), 'itemId')
 		);
-		$this->assertSame([], $this->answers->keyedTo(snapshot: $snapshot, answers: []));
+		$this->assertSame(expected: [], actual: $this->answers->keyedTo(snapshot: $snapshot, answers: []));
 	}//end testAnswersNamedByOrderAreKeyedToTheTemplate()
 }//end class

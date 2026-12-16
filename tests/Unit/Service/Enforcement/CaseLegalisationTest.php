@@ -239,21 +239,25 @@ class CaseLegalisationTest extends TestCase {
 		$this->objects->store['lhsRecommendation']['adv-1'] = ['id' => 'adv-1', 'case' => 'enf', 'inspection' => 'rapport-9'];
 		$this->objects->store['lhsRecommendation']['adv-2'] = ['id' => 'adv-2', 'case' => 'enf', 'inspection' => 'insp-old'];
 		$this->objects->store['inspectieRapport']['insp-old'] = ['id' => 'insp-old', 'remarks' => 'Never carried'];
-		$runs = $this->createMock(InspectionRunService::class);
-		$runs->method('runOfCase')->willReturnCallback(
-			static fn (string $caseId, string $runId, string $actor): ?array => ($caseId === 'enf' && $runId === 'rapport-9' && $actor === 'jamal')
-				? ['id' => 'task-1', 'remarks' => 'Shed built', 'location' => ['address' => 'Molenweg 4', 'source' => 'manual'], 'inspectionDate' => '2026-11-12', 'inspector' => 'jamal', 'result' => 'non_conform']
-				: null
-		);
+		$run  = [
+			'id'             => 'task-1',
+			'remarks'        => 'Shed built',
+			'location'       => ['address' => 'Molenweg 4', 'source' => 'manual'],
+			'inspectionDate' => '2026-11-12',
+			'inspector'      => 'jamal',
+			'result'         => 'non_conform',
+		];
+		$runs = $this->createMock(originalClassName: InspectionRunService::class);
+		$runs->method('runOfCase')->willReturnMap([['enf', 'rapport-9', 'jamal', $run]]);
 
 		$facts = new ViolationFacts(settingsService: $this->settings, legalisation: $this->legalisation, runs: $runs);
 
 		$answer = $facts->forRecommendation(recommendationId: 'adv-1', actor: 'jamal');
 		$this->assertSame(
-			['task-1', 'Shed built', 'Molenweg 4', '2026-11-12', 'jamal', 'non_conform'],
-			[$answer['id'], $answer['remarks'], $answer['location'], $answer['inspectionDate'], $answer['inspector'], $answer['result']]
+			expected: ['task-1', 'Shed built', 'Molenweg 4', '2026-11-12', 'jamal', 'non_conform'],
+			actual: [$answer['id'], $answer['remarks'], $answer['location'], $answer['inspectionDate'], $answer['inspector'], $answer['result']]
 		);
-		$this->assertSame('Never carried', $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
-		$this->assertArrayNotHasKey('remarks', $facts->forRecommendation(recommendationId: 'adv-1'));
+		$this->assertSame(expected: 'Never carried', actual: $facts->forRecommendation(recommendationId: 'adv-2', actor: 'jamal')['remarks']);
+		$this->assertArrayNotHasKey(key: 'remarks', array: $facts->forRecommendation(recommendationId: 'adv-1'));
 	}//end testViolationFactsReadTheInspectionRun()
 }//end class
