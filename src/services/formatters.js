@@ -276,7 +276,11 @@ function lookupRelatedName(type, uuid) {
  */
 function singleReadLabel(store, type, uuid) {
 	const key = `${type}::${uuid}`
-	if (relatedSingleReads[key] === undefined && relatedLabels[type] !== undefined && typeof store.fetchObject === 'function') {
+	if (
+		relatedSingleReads[key] === undefined
+		&& relatedLabels[type] !== undefined
+		&& typeof store.fetchObject === 'function'
+	) {
 		relatedSingleReads[key] = true
 		Promise.resolve(store.fetchObject(type, uuid))
 			.then((row) => {
@@ -303,7 +307,9 @@ function singleReadLabel(store, type, uuid) {
  */
 function settleSingleRead(type, uuid, label) {
 	relatedSingleReads[`${type}::${uuid}`] = Boolean(label)
-	relatedLabels[type] = label ? { ...relatedLabels[type], [uuid]: label } : { ...relatedLabels[type] }
+	relatedLabels[type] = label
+		? { ...relatedLabels[type], [uuid]: label }
+		: { ...relatedLabels[type] }
 }
 
 /**

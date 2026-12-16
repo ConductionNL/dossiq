@@ -232,7 +232,9 @@ describe('the single read of an id the lookup did not hold', () => {
 	beforeEach(() => {
 		resetRelatedLabels()
 		objectStore.fetchCollectionForOptions.mockReset()
-		objectStore.fetchCollectionForOptions.mockResolvedValue([{ id: 's-1', name: 'Open' }])
+		objectStore.fetchCollectionForOptions.mockResolvedValue([
+			{ id: 's-1', name: 'Open' },
+		])
 		objectStore.fetchObject = vi.fn()
 	})
 
@@ -241,7 +243,10 @@ describe('the single read of an id the lookup did not hold', () => {
 	})
 
 	it('reads the missing row once and shows its name, never the raw id', async () => {
-		objectStore.fetchObject.mockResolvedValue({ id: 's-700', name: 'In behandeling' })
+		objectStore.fetchObject.mockResolvedValue({
+			id: 's-700',
+			name: 'In behandeling',
+		})
 		formatters.statusTypeName('s-700')
 		await flush()
 		expect(formatters.statusTypeName('s-700')).toBe('')
@@ -253,7 +258,9 @@ describe('the single read of an id the lookup did not hold', () => {
 	})
 
 	it('falls back to the raw id when the row is not found or the read fails', async () => {
-		objectStore.fetchObject.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('down'))
+		objectStore.fetchObject
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('down'))
 		formatters.statusTypeName('s-404')
 		formatters.statusTypeName('s-500')
 		await flush()
