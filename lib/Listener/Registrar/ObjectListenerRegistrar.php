@@ -92,7 +92,8 @@ class ObjectListenerRegistrar {
 	 */
 	private function registerEmailTemplateVersionListener(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $templateEvent) {
-			$context->registerEventListener(
+			(new PreSaveBlock())->register(
+				context: $context,
 				event: $templateEvent,
 				listener: EmailTemplateVersionListener::class
 			);

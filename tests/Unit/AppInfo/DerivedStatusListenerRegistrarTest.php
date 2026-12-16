@@ -12,6 +12,7 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\DerivedStatusListener;
 use OCA\Dossiq\Listener\DerivedStatusTimelineListener;
 use OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Service\Status\DerivedStatusJournal;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -25,12 +26,14 @@ use PHPUnit\Framework\TestCase;
  * @package  OCA\Dossiq\Tests\Unit\AppInfo
  *
  * @covers \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Service\Status\DerivedStatusJournal
  */
 class DerivedStatusListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;
 
 	public function testTheDerivationRunsLateBeforeTheSaveAndTheTimelineAfter(): void {
+		(new DerivedStatusListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 		(new DerivedStatusListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(

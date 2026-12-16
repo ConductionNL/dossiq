@@ -26,6 +26,7 @@ use OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar;
 use OCA\Dossiq\Listener\DisclosureDeliveredSetGuard;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * @covers \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
@@ -68,7 +69,7 @@ class ImmutabilityListenerRegistrarTest extends TestCase {
 
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 
-		$this->assertContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []));
+		$this->assertContains(needle: DisclosureDeliveredSetGuard::class, haystack: PreSaveBlockRows::withBlock(registered: $registered, event: 'OCA\OpenRegister\Event\ObjectUpdatingEvent'));
 		$this->assertContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectDeletingEvent'] ?? []));
 		$this->assertNotContains(needle: DisclosureDeliveredSetGuard::class, haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatedEvent'] ?? []));
 	}//end testTheDeliveredSetGuardIsRegistered()

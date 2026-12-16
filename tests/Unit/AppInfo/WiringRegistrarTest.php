@@ -65,6 +65,7 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar

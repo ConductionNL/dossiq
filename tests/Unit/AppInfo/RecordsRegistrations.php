@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 
 /**
  * A registration context double that records, in order, every listener and
@@ -54,4 +55,20 @@ trait RecordsRegistrations {
 
 		return $context;
 	}//end recordingContext()
+
+	/**
+	 * A dispatcher that records the service listeners added to it, into $listeners.
+	 *
+	 * @return IEventDispatcher The recording dispatcher.
+	 */
+	private function recordingDispatcher(): IEventDispatcher {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->method('addServiceListener')->willReturnCallback(
+			function (string $event, string $listener, int $priority = 0): void {
+				$this->listeners[] = [$event, $listener, $priority];
+			}
+		);
+
+		return $dispatcher;
+	}//end recordingDispatcher()
 }//end trait

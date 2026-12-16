@@ -85,15 +85,18 @@ class ImmutabilityListenerRegistrar {
 		// package switches on per record kind through `frozen_records`. With
 		// nothing configured it guards nothing. Written fully qualified and
 		// first, so it does not collide with the build lanes' open additions.
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: \OCA\Dossiq\Listener\FrozenRecordListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectDeletingEvent::class,
 			listener: \OCA\Dossiq\Listener\FrozenRecordListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectLeavingEvent::class,
 			listener: \OCA\Dossiq\Listener\FrozenRecordListener::class
 		);
@@ -112,15 +115,18 @@ class ImmutabilityListenerRegistrar {
 		// REQ-SUB-007: a bewijsstuk linked to a vaststelling is immutable.
 		// This is the production call site for
 		// BewijsstukService::assertMutable(), which previously had none.
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: BewijsstukImmutabilityListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectDeletingEvent::class,
 			listener: BewijsstukImmutabilityListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectLeavingEvent::class,
 			listener: BewijsstukImmutabilityListener::class
 		);
@@ -139,11 +145,13 @@ class ImmutabilityListenerRegistrar {
 		// REQ-IC-8: a submitted inspectionChecklistRun is append-only. The
 		// listener existed but was never referenced by any registrar, so the
 		// rule was not enforced by anything.
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: ChecklistRunImmutabilityListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectLeavingEvent::class,
 			listener: ChecklistRunImmutabilityListener::class
 		);
@@ -161,15 +169,18 @@ class ImmutabilityListenerRegistrar {
 	private function registerWooDeliveredSetGuards(IRegistrationContext $context): void {
 		// Woo delivered sets (REQ-WDS-002): a frozen delivered set
 		// and the assessments it names refuse change, through every writer.
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: DisclosureDeliveredSetGuard::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectDeletingEvent::class,
 			listener: DisclosureDeliveredSetGuard::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectLeavingEvent::class,
 			listener: DisclosureDeliveredSetGuard::class
 		);

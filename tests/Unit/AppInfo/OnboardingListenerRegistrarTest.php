@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
 use OCA\Dossiq\Listener\DisplaySettingsInitialStateListener;
+use OCA\Dossiq\Listener\MyTeamInitialStateListener;
 use OCA\Dossiq\Listener\Registrar\OnboardingListenerRegistrar;
 use OCA\Dossiq\Listener\RolePermissionsInitialStateListener;
 use OCA\Dossiq\Listener\SetupStatusInitialStateListener;
@@ -40,6 +41,7 @@ class OnboardingListenerRegistrarTest extends TestCase {
 				[BeforeTemplateRenderedEvent::class, RolePermissionsInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, DisplaySettingsInitialStateListener::class, 0],
 				[BeforeTemplateRenderedEvent::class, SetupStatusInitialStateListener::class, 0],
+				[BeforeTemplateRenderedEvent::class, MyTeamInitialStateListener::class, 0],
 			],
 			$this->listeners
 		);
