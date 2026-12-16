@@ -34,6 +34,7 @@ use OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\NarrowedSubscriptionRegistrar;
 use OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -63,6 +64,8 @@ class BootRegistrar {
 		// priority (-200), markers (-300) and the derived status (-300, update
 		// only), the -300 pair in the order it was registered in.
 		$prioritised = new PrioritisedSubscription(container: $server);
+		// Dossiq's priority-0 pre-save listeners, as one block in registration order.
+		(new PreSaveBlock())->subscribe(dispatcher: $dispatcher, via: $prioritised);
 		(new IntakeListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $prioritised);
 		(new CaseTermListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $prioritised);
 		(new CaseFactsListenerRegistrar())->subscribe(dispatcher: $dispatcher, via: $prioritised);

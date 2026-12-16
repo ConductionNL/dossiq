@@ -69,17 +69,17 @@ class CaseFactsListenerRegistrar {
 		// A case created through the API or a dialog opens the way the
 		// intake's cases do: its case type's team, handler and first status
 		// where the writer gave none (CaseOpeningDefaults).
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: CaseOpeningDefaultsListener::class);
 
 		// A new case is pinned to the workflow definition dossiq resolves for
 		// it, so OpenRegister moves it on the same edges dossiq offers, also
 		// where its case type carries two active definitions on one route.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseFlowPinListener::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: CaseFlowPinListener::class);
 
 		// A request written without the send (an example set, an import)
 		// carries its case's portal account, title and theme as a sent one
 		// does, the fields the portal reads it by.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: RequestCaseFactsListener::class);
 
 		// A saved case type writes its handling teams onto the case schema's
 		// access rules (case-access-by-handling-team). After the save, so the

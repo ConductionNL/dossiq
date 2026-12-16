@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * Each small object-event registrar attaches exactly its listener to exactly
@@ -98,11 +99,16 @@ class ObjectEventRegistrarsTest extends TestCase {
 
 		self::assertSame(expected: 0, actual: CaseRequesterListenerRegistrar::PROJECTION_PRIORITY);
 		self::assertSame(
-			expected: [
+			expected: [],
+			actual: $this->listeners
+		);
+		// Both pre-save rows are subscribed at boot in the pre-save block.
+		self::assertSame(
+			expected: [],
+			actual: PreSaveBlockRows::outside(rows: [
 				[ObjectCreatingEvent::class, CaseRequesterProjectionListener::class, 0],
 				[ObjectUpdatingEvent::class, CaseRequesterProjectionListener::class, 0],
-			],
-			actual: $this->listeners
+			])
 		);
 		self::assertSame(expected: [], actual: $this->services);
 	}//end testTheRequesterProjectionRunsBeforeSave()
@@ -128,13 +134,14 @@ class ObjectEventRegistrarsTest extends TestCase {
 		(new ReviewListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(
-			expected: [
+			// The pre-save rows are subscribed at boot in the pre-save block.
+			expected: PreSaveBlockRows::outside(rows: [
 				[ObjectCreatingEvent::class, PagesSeenGuard::class, 0],
 				[ObjectUpdatingEvent::class, PagesSeenGuard::class, 0],
 				[ObjectUpdatingEvent::class, StoppingRuleGuard::class, 0],
 				[ObjectDeletingEvent::class, StoppingRuleGuard::class, 0],
 				[ObjectLeavingEvent::class, StoppingRuleGuard::class, 0],
-			],
+			]),
 			actual: $this->listeners
 		);
 		self::assertSame(expected: [], actual: $this->services);

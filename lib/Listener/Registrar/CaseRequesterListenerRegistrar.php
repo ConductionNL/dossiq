@@ -56,7 +56,8 @@ class CaseRequesterListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
+			(new PreSaveBlock())->register(
+				context: $context,
 				event: $event,
 				listener: CaseRequesterProjectionListener::class,
 				priority: self::PROJECTION_PRIORITY

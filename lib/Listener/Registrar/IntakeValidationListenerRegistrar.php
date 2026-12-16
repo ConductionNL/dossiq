@@ -76,11 +76,13 @@ class IntakeValidationListenerRegistrar {
 	private function registerBagValidationListeners(IRegistrationContext $context): void {
 		// Bag-location-save-validation: pre-persist location source=bag
 		// enforcement (closes bag-register-adapter tasks.md item 4.1).
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectCreatingEvent::class,
 			listener: LocationBagValidationListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: LocationBagValidationListener::class
 		);
@@ -101,11 +103,13 @@ class IntakeValidationListenerRegistrar {
 		// before a case exists, and who may hold it. Enforced here rather than
 		// in the create form, because the form is one of five ways a case is
 		// written and the other four would walk past it.
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectCreatingEvent::class,
 			listener: IntakeRequirementsListener::class
 		);
-		$context->registerEventListener(
+		(new PreSaveBlock())->register(
+			context: $context,
 			event: ObjectUpdatingEvent::class,
 			listener: IntakeRequirementsListener::class
 		);

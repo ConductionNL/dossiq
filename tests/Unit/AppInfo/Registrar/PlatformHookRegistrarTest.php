@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * @covers \OCA\Dossiq\AppInfo\Registrar\PlatformHookRegistrar
@@ -104,6 +105,9 @@ class PlatformHookRegistrarTest extends TestCase {
 		// update, the planned end on create) and the derivations (priority and
 		// markers on create and update, the derived status on update).
 		$plain = ($proxyLoaded === true ? 0 : 4) + ($takesPriority === true ? 0 : 17);
+		// The pre-save block is plain unless the slot stops on propagation and takes a priority.
+		$slotStops = $takesPriority === true && defined('OCA\\OpenRegister\\Event\\ObjectEventSubscription::STOPS_ON_PROPAGATION') === true;
+		$plain    += ($slotStops === true ? 0 : array_sum(array_map(static fn (array $entry): int => count($entry[1]), PreSaveBlock::ENTRIES)));
 		$dispatcher->expects($this->exactly(count: $plain))->method('addServiceListener');
 		$dispatcher->expects($this->once())->method('addListener')
 			->with(AddContentSecurityPolicyEvent::class, $this->isType('callable'));

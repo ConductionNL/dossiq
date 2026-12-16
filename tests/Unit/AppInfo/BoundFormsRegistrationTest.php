@@ -57,6 +57,7 @@ use RuntimeException;
 use OCA\OpenRegister\Service\Form\PublishedForm;
 use OCA\OpenRegister\Service\Form\FormDependentsSignals;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listeners judge the forms bound to a case type, and answer for dossiq's own.
@@ -304,7 +305,8 @@ class BoundFormsRegistrationTest extends TestCase {
 		);
 		(new IntakeListenerRegistrar())->register(context: $context);
 
-		return ($registered[$event] ?? []);
+		// The priority-0 pre-save listeners come from the pre-save block at boot.
+		return PreSaveBlockRows::withBlock(registered: $registered, event: $event);
 	}//end registeredFor()
 
 	/**

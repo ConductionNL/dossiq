@@ -39,6 +39,7 @@ use OCA\Dossiq\Listener\IntakeRequirementsListener;
 use OCA\Dossiq\Listener\IntakeTermStartListener;
 use OCA\Dossiq\Service\Intake\ReceiptMoment;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Where IntakeTermStartListener is attached, and at which priority.
@@ -130,6 +131,7 @@ class ReceiptDatesRegistrationTest extends TestCase {
 			);
 		}
 
-		$this->assertArrayHasKey($updating, ($registered[IntakeRequirementsListener::class] ?? []), 'What must be answered is checked on the sending save.');
+		// The pre-save block subscribes it at boot.
+		$this->assertTrue(PreSaveBlock::holds(event: $updating, listener: IntakeRequirementsListener::class), 'What must be answered is checked on the sending save.');
 	}//end testSendingADraftReachesTheReceiptListeners()
 }//end class
