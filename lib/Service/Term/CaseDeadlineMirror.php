@@ -39,7 +39,6 @@ namespace OCA\Dossiq\Service\Term;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Kernel\Contracts\CaseDeadlineMirrorInterface;
 use OCA\Dossiq\Service\SettingsService;
-use OCA\Dossiq\Service\Support\SearchesObjects;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Override;
@@ -50,8 +49,6 @@ use Override;
  * @spec openspec/specs/termijn-binding/spec.md
  */
 class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
-
-	use SearchesObjects;
 
 	/**
 	 * The deadline an instance being saved decides, per case uuid, while its case is written.
@@ -117,6 +114,13 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	private readonly StatutoryTermReading $terms;
 
 	/**
+	 * Reads the case and writes its mirrored deadline.
+	 *
+	 * @var MirroredCaseDeadline
+	 */
+	private readonly MirroredCaseDeadline $cases;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsService   $settingsService Register and schema ids, and the object service.
@@ -124,11 +128,12 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @param LoggerInterface   $logger          Where a write that could not be made is noted.
 	 */
 	public function __construct(
-		private readonly SettingsService $settingsService,
+		SettingsService $settingsService,
 		private readonly TermInstanceStore $store,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->terms = new StatutoryTermReading();
+		$this->cases = new MirroredCaseDeadline(settingsService: $settingsService, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -447,17 +452,7 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 * @return array<string, mixed>|null The case.
 	 */
 	private function storedCase(string $caseId): ?array {
-		[$objectService, $register, $schema] = $this->caseStore();
-		if ($objectService === null) {
-			return null;
-		}
-
-		return $this->findObjectAsArray(
-			objectService: $objectService,
-			register: $register,
-			schema: $schema,
-			id: $caseId
-		);
+		return $this->cases->stored(caseId: $caseId);
 	}//end storedCase()
 
 	/**
@@ -470,48 +465,6 @@ class CaseDeadlineMirror implements CaseDeadlineMirrorInterface {
 	 */
 	private function write(string $caseId, string $deadline): bool {
 		$this->touch(caseId: $caseId);
-		[$objectService, $register, $schema] = $this->caseStore();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			$this->patchObjectAsArray(
-				objectService: $objectService,
-				register: $register,
-				schema: $schema,
-				id: $caseId,
-				changes: [self::FIELD => $deadline]
-			);
-		} catch (Throwable $e) {
-			// The term itself is saved, and it is the source. A case whose copy
-			// lags is repaired on its next save by the listener and by the
-			// repair step, so this is a warning rather than a failure of the
-			// act a handler just took.
-			$this->logger->warning(
-				'Dossiq termijn: the case deadline could not follow its statutory term',
-				['case' => $caseId, 'deadline' => $deadline, 'error' => $e->getMessage()]
-			);
-
-			return false;
-		}
-
-		return true;
+		return $this->cases->writeDeadline(caseId: $caseId, deadline: $deadline);
 	}//end write()
-
-	/**
-	 * The object service, register and case schema, or a null service when unconfigured.
-	 *
-	 * @return array{0: object|null, 1: string, 2: string} The three.
-	 */
-	private function caseStore(): array {
-		$objectService = $this->settingsService->getObjectService();
-		$register = (string)$this->settingsService->getConfigValue('register');
-		$schema = (string)$this->settingsService->getConfigValue('case_schema');
-		if ($register === '' || $schema === '') {
-			$objectService = null;
-		}
-
-		return [$objectService, $register, $schema];
-	}//end caseStore()
 }//end class
