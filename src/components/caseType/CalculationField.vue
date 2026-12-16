@@ -111,7 +111,7 @@ import {
  * than one as a list with one placeholder per required operand.
  *
  * @param {object} operator A catalogue row `{op, arity, operands}`.
- * @param {*} first What goes in the first operand slot.
+ * @param {unknown} first What goes in the first operand slot.
  * @return {object} The single-key AST node.
  * @spec openspec/specs/property-definition-management/spec.md
  */
@@ -129,9 +129,10 @@ export function operatorNode(operator, first = null) {
 export default {
 	name: 'CalculationField',
 	components: { NcButton, NcSelect, NcTextArea },
+	// The form-field contract also passes `field`; this widget reads only `modelValue`, so it is not rendered as an attribute.
+	inheritAttrs: false,
 	props: {
 		modelValue: { type: Object, default: null },
-		field: { type: Object, default: () => ({}) },
 		error: { type: String, default: '' },
 		disabled: { type: Boolean, default: false },
 	},
@@ -331,7 +332,7 @@ export default {
 		},
 
 		/**
-		 * @param {*} value A value to show.
+		 * @param {unknown} value A value to show.
 		 * @return {string} The value as text.
 		 * @spec openspec/specs/property-definition-management/spec.md
 		 */

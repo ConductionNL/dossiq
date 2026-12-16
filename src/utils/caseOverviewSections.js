@@ -14,7 +14,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/
  * @param {object} caseObject The case.
  * @param {string} name The property's name.
  *
- * @return {*} The stored value, or undefined.
+ * @return {unknown} The stored value, or undefined.
  *
  * @spec openspec/specs/case-page/spec.md#requirement-a-case-type-declares-its-overview-cards
  */

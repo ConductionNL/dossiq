@@ -40,7 +40,7 @@ final class RoutedMessage {
 	 * @param string               $ruleName   The rule that matched, for the log.
 	 * @param string               $channel    The channel the message came in on.
 	 * @param string               $externalId The message's own id on that channel.
-	 * @param array<int, mixed>    $files      The message's attachments and media, bytes included.
+	 * @param array<array-key, mixed> $files      The message's attachments and media, bytes included.
 	 *
 	 * @return void
 	 */
