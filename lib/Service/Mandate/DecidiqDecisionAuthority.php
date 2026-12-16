@@ -104,6 +104,6 @@ class DecidiqDecisionAuthority implements DecisionAuthority {
 			return null;
 		}
 
-		return (int)round(((float)$fee) * 100);
+		return (int)round(((float)$fee) * 100.0);
 	}//end amountCents()
 }//end class

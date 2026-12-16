@@ -16687,7 +16687,7 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.caseId).to.eql(pm.collectionVariables.get('flow_acts_case'));",
 									"    pm.expect(b.draft).to.eql(false);",
-									"    pm.expect(b.startDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.startDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"});"
 								]
 							}
@@ -24625,7 +24625,7 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.status).to.eql('paused');",
 									"    pm.expect(b.pauzeDuurDagen).to.eql(14);",
-									"    pm.expect(b.pauseDeadline).to.eql(addDays(new Date().toISOString().slice(0, 10), 14));",
+									"    pm.expect(b.pauseDeadline).to.eql(addDays(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }), 14));",
 									"    pm.expect(b.endDateCurrent >= addDays(pm.collectionVariables.get('flow_term_end'), 14)).to.eql(true);",
 									"});"
 								]
@@ -41643,7 +41643,7 @@
 									"    pm.expect(b.title).to.eql('Melding via de KCC-werkplek');",
 									"    pm.expect(b.description).to.eql('Lantaarnpaal kapot');",
 									"    pm.expect(b.caseType).to.eql(pm.collectionVariables.get('flow_case_type'));",
-									"    pm.expect(b.startDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.startDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"});"
 								]
 							}
@@ -50894,7 +50894,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };",
-									"const today = new Date().toISOString().slice(0, 10);",
+									"const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });",
 									"pm.collectionVariables.set('flow_rep_soon1', addDays(today, 1));",
 									"pm.collectionVariables.set('flow_rep_soon3', addDays(today, 3));"
 								]
@@ -55314,7 +55314,7 @@
 								"type": "text/javascript",
 								"exec": [
 									"const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };",
-									"const today = new Date().toISOString().slice(0, 10);",
+									"const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });",
 									"pm.collectionVariables.set('flow_wl_minus10', addDays(today, -10));",
 									"pm.collectionVariables.set('flow_wl_minus4', addDays(today, -4));",
 									"pm.collectionVariables.set('flow_wl_plus2', addDays(today, 2));",
@@ -55332,7 +55332,7 @@
 									"});",
 									"pm.test(\"the report is dated today and counts open cases\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.generatedAt).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.generatedAt).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect(b.openCases).to.be.a('number');",
 									"    pm.expect(b.truncated).to.eql(false);",
 									"    pm.expect(b.perStatus).to.be.an('array');",
@@ -55936,7 +55936,7 @@
 									"});",
 									"pm.test(\"the case is started today, or on the next working day when it came in outside working hours\", function () {",
 									"    const b = pm.response.json();",
-									"    const today = new Date().toISOString().slice(0, 10);",
+									"    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });",
 									"    pm.expect(b.receivedAt.slice(0, 10)).to.eql(today);",
 									"    if (b.receivedOutsideWorkingHours === true) {",
 									"        const latest = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);",
@@ -59437,7 +59437,7 @@
 									"    pm.expect(b.id).to.eql(pm.collectionVariables.get('flow_nd_aa_y'));",
 									"    pm.expect(b.status).to.eql('gestopt-wegens-decision');",
 									"    pm.expect(b.definitiveAmount).to.eql(0);",
-									"    pm.expect(b.stoppedOn).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.stoppedOn).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"});"
 								]
 							}
@@ -59975,7 +59975,7 @@
 									"    pm.collectionVariables.set('flow_ir_end', s.endDate);",
 									"    // The clock starts on the case's start date, which is the next working day",
 									"    // when the case came in outside working hours (a weekend run).",
-									"    const today = new Date(new Date().toISOString().slice(0, 10));",
+									"    const today = new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    const start = new Date(pm.collectionVariables.get('flow_ir_start'));",
 									"    pm.expect(s.kind).to.eql('statutory');",
 									"    pm.expect(s.status).to.eql('lopend');",
@@ -61233,7 +61233,7 @@
 									"    const before = new Date(pm.collectionVariables.get('flow_ir_end') + 'T00:00:00Z');",
 									"    pm.expect((new Date(s.endDate + 'T00:00:00Z') - before) / 864e5).to.eql(14);",
 									"    // plus the days between today and the start: a weekend run starts on Monday",
-									"    pm.expect(s.daysLeft).to.eql(70 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
+									"    pm.expect(s.daysLeft).to.eql(70 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -61817,7 +61817,7 @@
 									"    pm.expect(s.status).to.eql('lopend');",
 									"    pm.expect(s.endDate).to.eql(pm.collectionVariables.get('flow_ir_end'));",
 									"    // plus the days between today and the start: a weekend run starts on Monday",
-									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z')) / 864e5));",
+									"    pm.expect(s.daysLeft).to.eql(56 + Math.round((new Date(pm.collectionVariables.get('flow_ir_start') + 'T00:00:00Z') - new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }) + 'T00:00:00Z')) / 864e5));",
 									"});"
 								]
 							}
@@ -98147,7 +98147,7 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.act).to.eql('finish');",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_end_s2'));",
-									"    pm.expect(b.endDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect(b.skippedPhases).to.eql([]);",
 									"});",
 									"pm.test(\"the finish is deprecated for the OpenRegister action\", function () {",
@@ -98220,7 +98220,7 @@
 									"    const b = pm.response.json();",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_end_s2'));",
 									"    pm.expect(b.endingAct).to.eql('finish');",
-									"    pm.expect(b.endDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect(b.activity.map(a => a.type)).to.include('finish');",
 									"    pm.expect(b.activity.find(a => a.type === 'finish').reason).to.eql('Vergunning verleend');",
 									"});"
@@ -98794,7 +98794,7 @@
 									"pm.test(\"ended, no besluit\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.act).to.eql('abort');",
-									"    pm.expect(b.endDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect([pm.collectionVariables.get('flow_end_s2'), pm.collectionVariables.get('flow_end_s3')]).to.include(b.status);",
 									"});"
 								]
@@ -100886,7 +100886,7 @@
 									"pm.test(\"afgehandeld today, with a result\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_tr_s3'));",
-									"    pm.expect(b.endDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect(b.result).to.be.a('string').and.not.empty;",
 									"    pm.collectionVariables.set('flow_tr_result', b.result);",
 									"});"
@@ -101954,7 +101954,7 @@
 									"pm.test(\"closed today\", function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b.status).to.eql(pm.collectionVariables.get('flow_tr_s3'));",
-									"    pm.expect(b.endDate).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(b.endDate).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.expect(b.result).to.be.a('string').and.not.empty;",
 									"});"
 								]
@@ -105235,7 +105235,7 @@
 									"    pm.expect(d.status).to.eql('met');",
 									"    pm.expect(d.metBy).to.eql(pm.collectionVariables.get('admin_user'));",
 									"    pm.expect(d.metHow).to.eql('Ontvangst per brief bevestigd');",
-									"    pm.expect(d.metAt.slice(0, 10)).to.eql(new Date().toISOString().slice(0, 10));",
+									"    pm.expect(d.metAt.slice(0, 10)).to.eql(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }));",
 									"    pm.collectionVariables.set('flow_ak_at', d.metAt);",
 									"});"
 								]

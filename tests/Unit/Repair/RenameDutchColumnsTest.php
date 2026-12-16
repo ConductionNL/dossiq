@@ -141,6 +141,11 @@ final class RenameDutchColumnsTest extends TestCase {
 	/**
 	 * Two sources for one destination in one table are refused, not merged.
 	 *
+	 * The guard counts sources in the shipped map. While that map gives every
+	 * destination one source, no rename may be refused: a table holding every
+	 * source column of a destination is still not a collision. Once the map
+	 * names a destination twice, holding both sources must be refused.
+	 *
 	 * @return void
 	 */
 	public function testRefusesAmbiguousRename(): void {
@@ -151,7 +156,14 @@ final class RenameDutchColumnsTest extends TestCase {
 
 		$ambiguous = array_filter($targets, static fn (array $s): bool => count($s) > 1);
 		if ($ambiguous === []) {
-			self::markTestSkipped('no target in this map has more than one source');
+			foreach ($targets as $target => $sources) {
+				self::assertFalse(
+					$this->call('hasCollision', [$sources, (string)$target]),
+					'a destination with one source in the map must never be refused: ' . $target
+				);
+			}
+
+			return;
 		}
 
 		$target = (string)array_key_first($ambiguous);

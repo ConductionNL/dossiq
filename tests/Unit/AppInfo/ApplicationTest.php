@@ -21,7 +21,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Security\IContentSecurityPolicyManager;
+use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -171,12 +171,14 @@ class ApplicationTest extends TestCase {
 
 	/**
 	 * boot() hands the server's event dispatcher to the objection subscriptions and
-	 * adds the map's content security policy.
+	 * subscribes the map's content security policy to the page's CSP event, without
+	 * reading the CSP manager at boot (MapCspRegistrar).
 	 *
 	 * @return void
 	 */
 	public function testBootSubscribesListenersAndAddsTheMapPolicy(): void {
 		$subscriptions = 0;
+		$events = [];
 		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('addServiceListener')->willReturnCallback(
 			static function () use (&$subscriptions): void {
@@ -184,18 +186,16 @@ class ApplicationTest extends TestCase {
 			}
 		);
 		$dispatcher->method('addListener')->willReturnCallback(
-			static function () use (&$subscriptions): void {
+			static function (string $eventName) use (&$subscriptions, &$events): void {
 				$subscriptions++;
+				$events[] = $eventName;
 			}
 		);
-		$csp = $this->createMock(originalClassName: IContentSecurityPolicyManager::class);
-		$csp->expects($this->once())->method('addDefaultPolicy');
 		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
-			static function (string $id) use ($dispatcher, $csp): object {
+			static function (string $id) use ($dispatcher): object {
 				return match ($id) {
 					IEventDispatcher::class => $dispatcher,
-					IContentSecurityPolicyManager::class => $csp,
 					LoggerInterface::class => new NullLogger(),
 					default => throw new \RuntimeException('no ' . $id),
 				};
@@ -207,5 +207,6 @@ class ApplicationTest extends TestCase {
 		self::application()->boot($context);
 
 		$this->assertGreaterThan(expected: 0, actual: $subscriptions);
+		$this->assertContains(needle: AddContentSecurityPolicyEvent::class, haystack: $events, message: 'the map policy is added when a page builds its CSP');
 	}//end testBootSubscribesListenersAndAddsTheMapPolicy()
 }//end class

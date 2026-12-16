@@ -174,7 +174,10 @@ class PersonRegistryLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedCallerOrAMalformedNumberAsksNoRegistry(): void {
-		self::assertNull($this->lookup(registry: ['results' => []], allowed: false)->findWithRegistry(user: $this->createMock(IUser::class), bsn: self::BSN));
+		// OCP\IUser::getUID() declares no return type on every supported server, so an unstubbed mock answers null.
+		$refused = $this->createMock(IUser::class);
+		$refused->method('getUID')->willReturn('handler');
+		self::assertNull($this->lookup(registry: ['results' => []], allowed: false)->findWithRegistry(user: $refused, bsn: self::BSN));
 		self::assertSame(['results' => []], $this->lookup(registry: null)->findWithRegistry(user: $this->createMock(IUser::class), bsn: '123456789'));
 	}//end testARefusedCallerOrAMalformedNumberAsksNoRegistry()
 	/**
