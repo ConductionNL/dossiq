@@ -75,7 +75,10 @@ test.describe('who reaches the Dossiq admin settings', () => {
 				form: { groupid: GROUP },
 			},
 		)
-		expect(made.status(), 'the account becomes a group administrator').toBeLessThan(300)
+		expect(
+			made.status(),
+			'the account becomes a group administrator',
+		).toBeLessThan(300)
 	})
 
 	test.afterAll(async () => {
