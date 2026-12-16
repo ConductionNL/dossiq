@@ -186,7 +186,7 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: dossiq
-      php-version: "8.3"
+      php-version: "8.4"
       php-test-versions: '["8.3", "8.4"]'
       # No `nextcloud-test-refs` override: the shared quality.yml derives the
       # Nextcloud matrix from appinfo/info.xml (min-version..max-version), so
