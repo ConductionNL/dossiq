@@ -72,7 +72,7 @@ class CustodyNames {
 	 * @spec openspec/specs/case-management/spec.md#requirement-case-ownership-is-a-dated-chain-of-holdings-req-cus-01
 	 */
 	public function withNames(array $rows): array {
-		return array_map(fn (array $row): array => $this->rowWithNames(row: $row), $rows);
+		return array_map(fn (array $row): array => ($this->rowWithNames(row: $row) ?? $row), $rows);
 	}//end withNames()
 
 	/**

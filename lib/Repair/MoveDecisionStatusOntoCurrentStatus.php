@@ -217,6 +217,8 @@ class MoveDecisionStatusOntoCurrentStatus implements IRepairStep {
 	 * @param array<string, mixed>                   $decision The stored decision.
 	 *
 	 * @return string One of written|unchanged|failed.
+	 *
+	 * @psalm-return 'written'|'unchanged'|'failed'
 	 */
 	private function moveOne(array $store, array $decision): string {
 		[$objectService, $register, $schema] = $store;

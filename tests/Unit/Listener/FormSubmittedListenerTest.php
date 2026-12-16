@@ -24,114 +24,214 @@ use OCA\Dossiq\Listener\FormSubmittedListener;
 use OCA\Dossiq\Service\FormsIntakeService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
- * A Forms submission opens a case for its form, with its answers keyed by
- * question; a submission without a form hash opens nothing.
+ * A Forms submission opens a case for its form, with its answers read by the
+ * submission id the event names, keyed by question text.
  *
  * @covers \OCA\Dossiq\Listener\FormSubmittedListener
  */
 class FormSubmittedListenerTest extends TestCase {
 
 	/**
-	 * The answers are keyed by question text, falling back to the question id,
-	 * and read from arrays, getters and public properties alike.
+	 * The answers of the named submission are keyed by question text, falling
+	 * back to the question id; a repeated question gives a list.
 	 *
 	 * @return void
 	 */
-	public function testTheAnswersAreKeyedByQuestion(): void {
-		$byProperty = new \stdClass();
-		$byProperty->questionText = 'Street';
-		$byProperty->text = 'Main 1';
-
-		$byGetter = new class {
-			/**
-			 * The question.
-			 *
-			 * @return string
-			 */
-			public function getQuestionText(): string {
-				return 'Phone';
-			}
-
-			/**
-			 * The answer.
-			 *
-			 * @return string
-			 */
-			public function getText(): string {
-				return '0612345678';
-			}
-		};
-
-		$intake = $this->createMock(FormsIntakeService::class);
-		$intake->expects($this->once())->method('caseFor')->with(
-			'abc123',
-			[
-				'Name' => 'Ada',
-				'q-7' => 'yes',
-				'Street' => 'Main 1',
-				'Phone' => '0612345678',
-			]
-		)->willReturn('case-1');
-
-		(new FormSubmittedListener(intake: $intake))->handle(
-			$this->submitted(
-				form: ['hash' => ' abc123 '],
-				answers: [
-					['questionText' => 'Name', 'text' => 'Ada'],
-					['questionText' => '  ', 'questionId' => 'q-7', 'text' => 'yes'],
-					['text' => 'orphan'],
-					'not an answer',
-					$byProperty,
-					$byGetter,
-				]
-			)
-		);
-	}//end testTheAnswersAreKeyedByQuestion()
-
-	/**
-	 * A form object is read through its getter.
-	 *
-	 * @return void
-	 */
-	public function testAFormObjectIsReadThroughItsGetter(): void {
-		$form = new class {
-			/**
-			 * The hash.
-			 *
-			 * @return string
-			 */
-			public function getHash(): string {
-				return 'h-1';
-			}
-		};
-
-		$intake = $this->createMock(FormsIntakeService::class);
-		$intake->expects($this->once())->method('caseFor')->with('h-1', []);
-
-		(new FormSubmittedListener(intake: $intake))->handle($this->submitted(form: $form, answers: null));
-	}//end testAFormObjectIsReadThroughItsGetter()
-
-	/**
-	 * Forms' entities are Nextcloud Entities: their columns are protected and their
-	 * getters are served by Entity::__call, which throws for a column the entity
-	 * does not have. The form's hash and the answers are still read.
-	 *
-	 * @return void
-	 */
-	public function testFormsEntitiesAreReadThroughTheirMagicGetters(): void {
-		$form    = self::entity(columns: ['hash' => 'h-2']);
+	public function testTheAnswersOfTheNamedSubmissionAreKeyedByQuestion(): void {
 		$answers = [
-			self::entity(columns: ['questionId' => 'q-7', 'text' => 'Ja']),
-			self::entity(columns: ['questionId' => '', 'text' => 'skipped']),
+			self::entity(columns: ['questionId' => 1, 'text' => 'Ada']),
+			self::entity(columns: ['questionId' => 2, 'text' => 'a']),
+			self::entity(columns: ['questionId' => 2, 'text' => 'b']),
+			self::entity(columns: ['questionId' => 9, 'text' => 'gone']),
 		];
+		$texts = [1 => 'Name', 2 => 'Choices'];
 
 		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
-		$intake->expects($this->once())->method('caseFor')->with('h-2', ['q-7' => 'Ja']);
+		$intake->expects($this->once())->method('caseFor')->with(
+			'abc123',
+			['Name' => 'Ada', 'Choices' => ['a', 'b'], '9' => 'gone']
+		);
 
-		(new FormSubmittedListener(intake: $intake))->handle($this->submitted(form: $form, answers: $answers));
-	}//end testFormsEntitiesAreReadThroughTheirMagicGetters()
+		$this->listener(intake: $intake, container: $this->container(answers: $answers, texts: $texts, expect: 42))
+			->handle(self::event(form: ['hash' => ' abc123 '], submissionId: 42));
+	}//end testTheAnswersOfTheNamedSubmissionAreKeyedByQuestion()
+
+	/**
+	 * Without the Forms mappers the case still opens, with no answers.
+	 *
+	 * @return void
+	 */
+	public function testFormsAbsentOpensTheCaseWithoutAnswers(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+		$container->expects($this->never())->method('get');
+
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake->expects($this->once())->method('caseFor')->with('h-1', []);
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning');
+
+		(new FormSubmittedListener(intake: $intake, container: $container, logger: $logger))
+			->handle(self::event(form: self::entity(columns: ['hash' => 'h-1']), submissionId: 1));
+	}//end testFormsAbsentOpensTheCaseWithoutAnswers()
+
+	/**
+	 * A submission that cannot be read opens the case with no answers.
+	 *
+	 * @return void
+	 */
+	public function testASubmissionNotFoundGivesNoAnswers(): void {
+		$container = $this->container(answers: new \RuntimeException('Did expect one result but found none'), texts: [], expect: 7);
+
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake->expects($this->once())->method('caseFor')->with('h-2', []);
+
+		$this->listener(intake: $intake, container: $container)
+			->handle(self::event(form: ['hash' => 'h-2'], submissionId: 7));
+	}//end testASubmissionNotFoundGivesNoAnswers()
+
+	/**
+	 * An event that names no submission reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoSubmissionIdReadsNothing(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake->expects($this->once())->method('caseFor')->with('h-3', []);
+
+		$this->listener(intake: $intake, container: $container)
+			->handle(self::event(form: ['hash' => 'h-3'], submissionId: null));
+	}//end testNoSubmissionIdReadsNothing()
+
+	/**
+	 * Events that open nothing.
+	 *
+	 * @return array<string, array{0: Event}>
+	 */
+	public static function nothing(): array {
+		return [
+			'no form' => [self::event(form: null, submissionId: 1)],
+			'an empty hash' => [self::event(form: ['hash' => '  '], submissionId: 1)],
+			'a form without a hash' => [self::event(form: new \stdClass(), submissionId: 1)],
+			'not a forms event' => [new Event()],
+		];
+	}//end nothing()
+
+	/**
+	 * Without a hash there is no form to look up, so no case is opened.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @dataProvider nothing
+	 *
+	 * @return void
+	 */
+	public function testNoHashOpensNothing(Event $event): void {
+		$intake = $this->createMock(originalClassName: FormsIntakeService::class);
+		$intake->expects($this->never())->method('caseFor');
+
+		$this->listener(intake: $intake)->handle($event);
+	}//end testNoHashOpensNothing()
+
+	/**
+	 * Build the listener.
+	 *
+	 * @param FormsIntakeService       $intake    The intake.
+	 * @param ContainerInterface|null  $container The container, or one without Forms.
+	 *
+	 * @return FormSubmittedListener
+	 */
+	private function listener(FormsIntakeService $intake, ?ContainerInterface $container = null): FormSubmittedListener {
+		return new FormSubmittedListener(
+			intake: $intake,
+			container: ($container ?? $this->createMock(originalClassName: ContainerInterface::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+	}//end listener()
+
+	/**
+	 * A container serving Forms-shaped mappers: AnswerMapper::findBySubmission(int)
+	 * and QuestionMapper::findById(int|float) returning an Entity with getText().
+	 *
+	 * @param array|\Throwable $answers The answers, or what findBySubmission throws.
+	 * @param array<int,string> $texts   Question id to question text.
+	 * @param int               $expect  The only submission id that may be asked for.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function container(array|\Throwable $answers, array $texts, int $expect): ContainerInterface {
+		$answerMapper = new class ($answers, $expect) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array|\Throwable $answers The answers.
+			 * @param int               $expect  The expected id.
+			 */
+			public function __construct(private readonly array|\Throwable $answers, private readonly int $expect) {
+			}
+
+			/**
+			 * Forms' AnswerMapper::findBySubmission.
+			 *
+			 * @param int $submissionId The submission.
+			 *
+			 * @return array
+			 */
+			public function findBySubmission(int $submissionId): array {
+				if ($submissionId !== $this->expect) {
+					throw new \LogicException('asked for another submission');
+				}
+
+				if ($this->answers instanceof \Throwable) {
+					throw $this->answers;
+				}
+
+				return $this->answers;
+			}
+		};
+		$questionMapper = new class ($texts) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int,string> $texts The texts.
+			 */
+			public function __construct(private readonly array $texts) {
+			}
+
+			/**
+			 * Forms' QuestionMapper::findById, which throws for an unknown question.
+			 *
+			 * @param int|float $questionId The question.
+			 *
+			 * @return object
+			 */
+			public function findById(int|float $questionId): object {
+				if (isset($this->texts[(int)$questionId]) === false) {
+					throw new \RuntimeException('no such question');
+				}
+
+				return FormSubmittedListenerTest::entity(columns: ['text' => $this->texts[(int)$questionId]]);
+			}
+		};
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturn(true);
+		$container->method('get')->willReturnMap(
+			[
+				[FormSubmittedListener::ANSWER_MAPPER, $answerMapper],
+				[FormSubmittedListener::QUESTION_MAPPER, $questionMapper],
+			]
+		);
+		return $container;
+	}//end container()
 
 	/**
 	 * An object shaped like a Nextcloud Entity: protected columns, getters via __call.
@@ -140,7 +240,7 @@ class FormSubmittedListenerTest extends TestCase {
 	 *
 	 * @return object The entity.
 	 */
-	private static function entity(array $columns): object {
+	public static function entity(array $columns): object {
 		return new class ($columns) {
 			/**
 			 * Constructor.
@@ -170,83 +270,23 @@ class FormSubmittedListenerTest extends TestCase {
 	}//end entity()
 
 	/**
-	 * Events that open nothing.
+	 * The event Forms fires: getForm() and getWebhookSerializable() only, as the
+	 * real FormSubmittedEvent (its submission is private and has no answers).
 	 *
-	 * @return array<string, array{0: Event}>
-	 */
-	public static function nothing(): array {
-		return [
-			'no form' => [self::event(form: null, answers: [])],
-			'an empty hash' => [self::event(form: ['hash' => '  '], answers: [])],
-			'a form without a hash' => [self::event(form: new \stdClass(), answers: [])],
-			'not a forms event' => [new Event()],
-		];
-	}//end nothing()
-
-	/**
-	 * Without a hash there is no form to look up, so no case is opened.
-	 *
-	 * @param Event $event The event.
-	 *
-	 * @dataProvider nothing
-	 *
-	 * @return void
-	 */
-	public function testNoHashOpensNothing(Event $event): void {
-		$intake = $this->createMock(FormsIntakeService::class);
-		$intake->expects($this->never())->method('caseFor');
-
-		(new FormSubmittedListener(intake: $intake))->handle($event);
-	}//end testNoHashOpensNothing()
-
-	/**
-	 * The event a submission fires.
-	 *
-	 * @param mixed      $form    The form.
-	 * @param array|null $answers The answers, or null for no getter result.
+	 * @param mixed    $form         The form.
+	 * @param int|null $submissionId The submission id in the payload.
 	 *
 	 * @return Event
 	 */
-	private function submitted(mixed $form, ?array $answers): Event {
-		return self::event(form: $form, answers: $answers);
-	}//end submitted()
-
-	/**
-	 * Build the event.
-	 *
-	 * @param mixed      $form    The form.
-	 * @param array|null $answers The answers.
-	 *
-	 * @return Event
-	 */
-	private static function event(mixed $form, ?array $answers): Event {
-		$submission = new class ($answers) {
+	private static function event(mixed $form, ?int $submissionId): Event {
+		return new class ($form, $submissionId) extends Event {
 			/**
 			 * Constructor.
 			 *
-			 * @param array|null $answers The answers.
+			 * @param mixed    $form         The form.
+			 * @param int|null $submissionId The submission id.
 			 */
-			public function __construct(private readonly ?array $answers) {
-			}
-
-			/**
-			 * The answers.
-			 *
-			 * @return array|null
-			 */
-			public function getAnswers(): ?array {
-				return $this->answers;
-			}
-		};
-
-		return new class ($form, $submission) extends Event {
-			/**
-			 * Constructor.
-			 *
-			 * @param mixed  $form       The form.
-			 * @param object $submission The submission.
-			 */
-			public function __construct(private readonly mixed $form, private readonly object $submission) {
+			public function __construct(private readonly mixed $form, private readonly ?int $submissionId) {
 				parent::__construct();
 			}
 
@@ -260,12 +300,20 @@ class FormSubmittedListenerTest extends TestCase {
 			}
 
 			/**
-			 * The submission.
+			 * The webhook payload, as Submission::read() shapes it.
 			 *
-			 * @return object
+			 * @return array
 			 */
-			public function getSubmission(): object {
-				return $this->submission;
+			public function getWebhookSerializable(): array {
+				$submission = [];
+				if ($this->submissionId !== null) {
+					$submission = ['id' => $this->submissionId, 'formId' => 1, 'userId' => 'u', 'timestamp' => 1];
+				}
+
+				return [
+					'form' => [],
+					'submission' => $submission,
+				];
 			}
 		};
 	}//end event()

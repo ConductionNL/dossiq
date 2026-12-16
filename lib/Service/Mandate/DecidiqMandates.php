@@ -351,6 +351,6 @@ class DecidiqMandates {
 			return null;
 		}
 
-		return (int)round(((float)$euro) * 100);
+		return (int)round(((float)$euro) * 100.0);
 	}//end cents()
 }//end class
