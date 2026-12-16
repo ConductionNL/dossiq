@@ -73,6 +73,7 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeCarryRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\ContactListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DeadlineTimerRegistrar
@@ -96,6 +97,7 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TermTimerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
  * @uses \OCA\Dossiq\Middleware\MiddlewareRegistrar
