@@ -52,7 +52,9 @@ async function readTask(id: string): Promise<any> {
  * @param label The title suffix.
  * @return The task uuid and title.
  */
-async function taskWithoutDeadline(label: string): Promise<{ id: string; title: string }> {
+async function taskWithoutDeadline(
+	label: string,
+): Promise<{ id: string; title: string }> {
 	const onCase = objectId(
 		await seedCase(api, token, {
 			title: `${RUN_PREFIX} ${label} case`,
@@ -88,14 +90,18 @@ test.describe('Setting a due date on a task page', () => {
 	})
 
 	// @e2e task-management::set-a-due-date-on-a-task
-	test('saving a due date stores it on the task and the form shows it again', async ({ page }) => {
+	test('saving a due date stores it on the task and the form shows it again', async ({
+		page,
+	}) => {
 		const { id, title } = await taskWithoutDeadline('Deadline zetten')
 		expect((await readTask(id)).dueAt ?? null).toBeNull()
 		await page.goto(`/apps/dossiq/tasks/${id}`)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
@@ -103,26 +109,37 @@ test.describe('Setting a due date on a task page', () => {
 		await dialog.getByRole('button', { name: 'Save' }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
 
-		await expect.poll(async () => String((await readTask(id)).dueAt ?? '')).toContain(DUE_DAY)
+		await expect
+			.poll(async () => String((await readTask(id)).dueAt ?? ''))
+			.toContain(DUE_DAY)
 
 		await page.reload()
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-		await expect(page.getByRole('dialog').locator('#cn-form-dueAt')).toHaveValue(DUE_DAY, {
-			timeout: 20_000,
-		})
+		await expect(page.getByRole('dialog').locator('#cn-form-dueAt')).toHaveValue(
+			DUE_DAY,
+			{
+				timeout: 20_000,
+			},
+		)
 	})
 
 	// @e2e task-management::set-a-due-date-on-a-task
-	test('cancelling the edit leaves the task without a deadline', async ({ page }) => {
+	test('cancelling the edit leaves the task without a deadline', async ({
+		page,
+	}) => {
 		const { id, title } = await taskWithoutDeadline('Deadline laten')
 		await page.goto(`/apps/dossiq/tasks/${id}`)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
