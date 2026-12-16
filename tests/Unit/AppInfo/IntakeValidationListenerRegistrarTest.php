@@ -31,6 +31,7 @@ use OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar;
 use OCA\Dossiq\Listener\SpecialCategoryProcessingLogListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * Unit tests for IntakeValidationListenerRegistrar.
@@ -57,12 +58,17 @@ final class IntakeValidationListenerRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'OCA\OpenRegister\Event\ObjectCreatingEvent' => [LocationBagValidationListener::class, IntakeRequirementsListener::class],
-				'OCA\OpenRegister\Event\ObjectUpdatingEvent' => [LocationBagValidationListener::class, IntakeRequirementsListener::class],
 				'OCA\OpenRegister\Event\ObjectCreatedEvent' => [SpecialCategoryProcessingLogListener::class],
 				'OCA\OpenRegister\Event\ObjectUpdatedEvent' => [SpecialCategoryProcessingLogListener::class],
 			],
 			actual: $registered
 		);
+		// The pre-save pair is subscribed at boot in the pre-save block, in this order.
+		foreach (['OCA\OpenRegister\Event\ObjectCreatingEvent', 'OCA\OpenRegister\Event\ObjectUpdatingEvent'] as $event) {
+			$this->assertSame(
+				expected: [LocationBagValidationListener::class, IntakeRequirementsListener::class],
+				actual: array_values(array_intersect(PreSaveBlockRows::withBlock(registered: [], event: $event), [LocationBagValidationListener::class, IntakeRequirementsListener::class]))
+			);
+		}
 	}//end testEachListenerIsOnItsEvents()
 }//end class

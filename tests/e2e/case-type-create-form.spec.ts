@@ -73,6 +73,7 @@ const FORM_ORDER = [
 	'serviceTarget',
 	'validFrom',
 	'isDraft',
+	'isDefault',
 	'parentCaseType',
 	'description',
 	'purpose',
@@ -82,6 +83,7 @@ const FORM_ORDER = [
 	'responsibleUnit',
 	'handling.teams',
 	'notificationDomain',
+	'publicRestrictionType',
 	'colour',
 	'icon',
 ]

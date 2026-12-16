@@ -33,10 +33,10 @@ namespace OCA\Dossiq\Listener\Registrar;
 use OCA\Dossiq\Listener\CaseMarkerDerivationListener;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\IEventDispatcher;
 
 /**
- * Registers the case marker derivation listener.
+ * Subscribes the case marker derivation listener.
  *
  * @psalm-suppress UnusedClass
  *
@@ -57,21 +57,26 @@ class CaseMarkerListenerRegistrar {
 	public const DERIVATION_PRIORITY = -300;
 
 	/**
-	 * Register the case marker derivation listener.
+	 * Subscribe the case marker derivation listener (from boot()).
 	 *
-	 * @param IRegistrationContext $context The registration context.
+	 * Through a case-schema-narrowed slot at the same priority
+	 * ({@see PrioritisedSubscription}).
+	 *
+	 * @param IEventDispatcher        $dispatcher The live event dispatcher.
+	 * @param PrioritisedSubscription $via        The prioritised case subscription.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	public function register(IRegistrationContext $context): void {
+	public function subscribe(IEventDispatcher $dispatcher, PrioritisedSubscription $via): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(
+			$via->add(
+				dispatcher: $dispatcher,
 				event: $event,
 				listener: CaseMarkerDerivationListener::class,
 				priority: self::DERIVATION_PRIORITY
 			);
 		}
-	}//end register()
+	}//end subscribe()
 }//end class

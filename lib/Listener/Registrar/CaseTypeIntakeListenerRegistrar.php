@@ -55,7 +55,7 @@ class CaseTypeIntakeListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class, ObjectCreatedEvent::class, IntakeListenerRegistrar::DRAFT_SENT_EVENT] as $event) {
-			$context->registerEventListener(event: $event, listener: CaseTypeIntakeListener::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: CaseTypeIntakeListener::class);
 		}
 	}//end register()
 }//end class

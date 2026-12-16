@@ -96,12 +96,11 @@ class StoredCaseTypeReader {
 		$caseType = $this->asSystemWithoutUser(
 			objectService: $objectService,
 			userSession: $this->userSession,
-			operation: fn (): ?array => $this->findStoredObjectAsArray(
+			operation: fn (): ?array => $this->findStoredObjectAsArrayUnscoped(
 				objectService: $objectService,
 				register: $register,
 				schema: $schema,
 				id: $caseTypeId,
-				scoped: false,
 			),
 		);
 

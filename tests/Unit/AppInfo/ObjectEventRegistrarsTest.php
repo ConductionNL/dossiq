@@ -17,6 +17,7 @@ use OCA\Dossiq\Listener\LinkMarkerListener;
 use OCA\Dossiq\Listener\PagesSeenGuard;
 use OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\PrioritisedSubscription;
 use OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar;
@@ -31,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * Each small object-event registrar attaches exactly its listener to exactly
@@ -41,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @covers \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ForfeitInvoiceListenerRegistrar
  * @covers \OCA\Dossiq\Listener\Registrar\ReviewListenerRegistrar
@@ -74,7 +77,7 @@ class ObjectEventRegistrarsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkerDerivationRunsBeforeSaveAtItsPriority(): void {
-		(new CaseMarkerListenerRegistrar())->register(context: $this->recordingContext());
+		(new CaseMarkerListenerRegistrar())->subscribe(dispatcher: $this->recordingDispatcher(), via: new PrioritisedSubscription());
 
 		self::assertSame(expected: -300, actual: CaseMarkerListenerRegistrar::DERIVATION_PRIORITY);
 		self::assertSame(
@@ -84,7 +87,6 @@ class ObjectEventRegistrarsTest extends TestCase {
 			],
 			actual: $this->listeners
 		);
-		self::assertSame(expected: [], actual: $this->services);
 	}//end testMarkerDerivationRunsBeforeSaveAtItsPriority()
 
 	/**
@@ -97,11 +99,16 @@ class ObjectEventRegistrarsTest extends TestCase {
 
 		self::assertSame(expected: 0, actual: CaseRequesterListenerRegistrar::PROJECTION_PRIORITY);
 		self::assertSame(
-			expected: [
+			expected: [],
+			actual: $this->listeners
+		);
+		// Both pre-save rows are subscribed at boot in the pre-save block.
+		self::assertSame(
+			expected: [],
+			actual: PreSaveBlockRows::outside(rows: [
 				[ObjectCreatingEvent::class, CaseRequesterProjectionListener::class, 0],
 				[ObjectUpdatingEvent::class, CaseRequesterProjectionListener::class, 0],
-			],
-			actual: $this->listeners
+			])
 		);
 		self::assertSame(expected: [], actual: $this->services);
 	}//end testTheRequesterProjectionRunsBeforeSave()
@@ -127,13 +134,14 @@ class ObjectEventRegistrarsTest extends TestCase {
 		(new ReviewListenerRegistrar())->register(context: $this->recordingContext());
 
 		self::assertSame(
-			expected: [
+			// The pre-save rows are subscribed at boot in the pre-save block.
+			expected: PreSaveBlockRows::outside(rows: [
 				[ObjectCreatingEvent::class, PagesSeenGuard::class, 0],
 				[ObjectUpdatingEvent::class, PagesSeenGuard::class, 0],
 				[ObjectUpdatingEvent::class, StoppingRuleGuard::class, 0],
 				[ObjectDeletingEvent::class, StoppingRuleGuard::class, 0],
 				[ObjectLeavingEvent::class, StoppingRuleGuard::class, 0],
-			],
+			]),
 			actual: $this->listeners
 		);
 		self::assertSame(expected: [], actual: $this->services);

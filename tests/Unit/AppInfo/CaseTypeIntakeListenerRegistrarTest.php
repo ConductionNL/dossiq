@@ -32,6 +32,7 @@ use OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * What the case-type intake registrar attaches.
@@ -48,7 +49,7 @@ class CaseTypeIntakeListenerRegistrarTest extends TestCase {
 	private function registrations(): array {
 		$registered = [];
 		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
-		$context->expects($this->exactly(count: 4))->method('registerEventListener')->willReturnCallback(
+		$context->expects($this->exactly(count: 2))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
 			}
@@ -66,12 +67,13 @@ class CaseTypeIntakeListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheFourEventsReachTheListenerInOrder(): void {
 		$this->assertSame(
-			expected: [
+			// The two pre-save events reach it through the pre-save block at boot.
+			expected: PreSaveBlockRows::outside(rows: [
 				['OCA\OpenRegister\Event\ObjectCreatingEvent', CaseTypeIntakeListener::class],
 				['OCA\OpenRegister\Event\ObjectUpdatingEvent', CaseTypeIntakeListener::class],
 				['OCA\OpenRegister\Event\ObjectCreatedEvent', CaseTypeIntakeListener::class],
 				['OCA\OpenRegister\Event\ObjectActivatedEvent', CaseTypeIntakeListener::class],
-			],
+			]),
 			actual: $this->registrations(),
 		);
 	}//end testTheFourEventsReachTheListenerInOrder()
