@@ -18,7 +18,7 @@ import { reactive } from 'vue'
 import { useObjectStore } from '../store/modules/object.js'
 import { useSubCaseStore } from '../store/modules/subCase.js'
 import { formatDuration, parseDuration } from '../utils/durationHelpers.js'
-import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldTitle } from '../utils/fieldDescription.js'
+import { fieldFill, fieldInCaseList, fieldKind, fieldOrigin, fieldShownInCaseList, fieldTitle } from '../utils/fieldDescription.js'
 import { portalName } from '../utils/portalName.js'
 import { subCaseCountBadge } from '../utils/subCaseHelpers.js'
 import { approvalMarkerLabel } from './approvalMarker.js'
@@ -237,6 +237,26 @@ function lookupRelatedName(type, uuid) {
 		startRelatedLookup(store, type)
 	}
 	return relatedFetchStarted[type] && relatedLabels[type] === undefined ? '' : uuid
+}
+
+/**
+ * `lookupRelatedName` for a formatter that serves both table cells and row
+ * templates. A cell is formatted with the row and its property (five
+ * arguments) and keeps the '-' placeholder for an empty reference; a row
+ * template (`{status|statusTypeName}`) calls with the value and the row only,
+ * and there an empty reference is '' so the template drops the part with its
+ * separator instead of printing "· - ·" (#5310).
+ *
+ * @param {string} type Registered object type.
+ * @param {Array} args The formatter's own arguments.
+ * @return {string}
+ */
+function relatedNameFor(type, args) {
+	const [uuid] = args
+	if (!uuid && args.length <= 2) {
+		return ''
+	}
+	return lookupRelatedName(type, uuid)
 }
 
 /**
@@ -750,10 +770,10 @@ export default {
 	/**
 	 * Human label for a case's `caseType` UUID reference.
 	 *
-	 * @param {string} value The caseType UUID.
+	 * @param {...(string|object|undefined)} args The reference (The caseType UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 */
-	caseTypeName: (value) => lookupRelatedName('caseType', value),
+	caseTypeName: (...args) => relatedNameFor('caseType', args),
 
 	/**
 	 * A case's address, from its first `case-location` ('' while it loads or
@@ -841,6 +861,7 @@ export default {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	fieldInCaseList: (value, row, property, options, context) => fieldInCaseList(row, context && context.object),
+	fieldShownInCaseList: (value, row, property, options, context) => fieldShownInCaseList(row, context && context.object),
 
 	/**
 	 * A schema's number of properties as a phrase ("9 properties"), empty
@@ -880,11 +901,11 @@ export default {
 	 * only what is rendered. An id the case collection does not hold falls
 	 * back to the id rather than to an empty cell.
 	 *
-	 * @param {string} value The case UUID.
+	 * @param {...(string|object|undefined)} args The reference (The case UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 * @spec openspec/specs/case-management/spec.md
 	 */
-	caseTitle: (value) => lookupRelatedName('case', value),
+	caseTitle: (...args) => relatedNameFor('case', args),
 
 	/**
 	 * Who asked for a case, by name.
@@ -947,21 +968,33 @@ export default {
 
 	/**
 	 * Whether a record is still a draft, as the word a status pill shows.
-	 * A record with no `isDraft` is not a draft.
+	 * A record with no `isDraft` is not a draft. A version a newer one replaced
+	 * (`supersededBy` set) reads Replaced, so the All versions lens does not
+	 * show it as Published (dossiq #5833). A case type withdrawn from New case
+	 * (`lifecycleAct` retired) reads Withdrawn (dossiq #5834).
 	 *
 	 * @param {boolean|null|undefined} value The `isDraft` flag.
-	 * @return {string} Draft or Published.
+	 * @param {object} [row] The record, for its `supersededBy` and `lifecycleAct`.
+	 * @return {string} Draft, Withdrawn, Replaced or Published.
 	 */
-	draftState: (value) =>
-		value === true ? t('dossiq', 'Draft') : t('dossiq', 'Published'),
+	draftState: (value, row) => {
+		if (value === true) {
+			return t('dossiq', 'Draft')
+		}
+		if (row?.lifecycleAct === 'retired') {
+			return t('dossiq', 'Withdrawn')
+		}
+		const successor = row?.supersededBy
+		return successor !== undefined && successor !== null && successor !== '' ? t('dossiq', 'Replaced') : t('dossiq', 'Published')
+	},
 
 	/**
 	 * Human label for a case's `status` UUID reference (statusType).
 	 *
-	 * @param {string} value The statusType UUID.
+	 * @param {...(string|object|undefined)} args The reference (The statusType UUID), then the cell's row and property or a row template's row.
 	 * @return {string}
 	 */
-	statusTypeName: (value) => lookupRelatedName('statusType', value),
+	statusTypeName: (...args) => relatedNameFor('statusType', args),
 
 	/**
 	 * A case's priority as a phrase for a list line ("prioriteit hoog",

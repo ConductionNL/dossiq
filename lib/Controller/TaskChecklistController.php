@@ -224,48 +224,6 @@ class TaskChecklistController extends Controller {
 	}//end runs()
 
 	/**
-	 * One checklist run of a case, by its task uuid or by the uuid of the
-	 * older inspection report it was carried over from.
-	 *
-	 * Per-object guard: `CaseAccessQuestion::allowsRead()`, as runs().
-	 *
-	 * `GET /api/cases/{id}/checklist-results/{runId}` answers the run as
-	 * runs() lists it, so a page that names one inspection (an enforcement
-	 * advice's `inspection`) reads what that inspection established. A run
-	 * that is not this case's answers 404.
-	 *
-	 * @param string $id    UUID of the case
-	 * @param string $runId The run's task uuid, or the older report's uuid
-	 *
-	 * @return JSONResponse The run
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
-	 */
-	#[NoAdminRequired]
-	public function run(string $id, string $runId): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new OCSForbiddenException('Not authenticated');
-		}
-
-		if ($this->caseAccessGuard->allowsRead(caseId: $id, user: $user) === false) {
-			return new JSONResponse(data: ['error' => 'Not authorized'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		$wanted = trim($runId);
-		foreach ($this->runs->runsForCase(caseId: $id, actor: $user->getUID()) as $run) {
-			$legacy = (string)($run['legacyRef'] ?? '');
-			if ($wanted !== '' && ((string)($run['id'] ?? '') === $wanted || str_ends_with($legacy, '/' . $wanted) === true)) {
-				return new JSONResponse(data: $run, statusCode: Http::STATUS_OK);
-			}
-		}
-
-		return new JSONResponse(data: ['error' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
-	}//end run()
-
-	/**
 	 * submit() on its old address.
 	 *
 	 * Deprecated alias of POST /api/cases/{id}/checklist-results; remove after the next major.

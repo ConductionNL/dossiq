@@ -131,7 +131,7 @@ class CaseTypeDeleteGuard implements IEventListener {
 		if ($isDraft === false) {
 			return [
 				'error'   => 'case-type-published',
-				'message' => $this->l10n->t('A published case type cannot be deleted. Deprecate it, or make a new version.'),
+				'message' => $this->l10n->t('A published case type cannot be deleted. Withdraw it, or make a new version.'),
 			];
 		}
 

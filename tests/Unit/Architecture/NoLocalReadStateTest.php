@@ -58,7 +58,7 @@ class NoLocalReadStateTest extends TestCase {
 	 */
 	private const ADVICE = 'Call OpenRegister\'s read-state endpoint '
 		.'(/apps/openregister/api/objects/{register}/{schema}/{id}/read-state) '
-		.'instead. See openspec/changes/unread-state-on-the-case, design D-1.';
+		.'instead. See openspec/changes/archive/2026-11-20-unread-state-on-the-case, design D-1.';
 
 	/**
 	 * No dossiq file creates a table whose name says read state.

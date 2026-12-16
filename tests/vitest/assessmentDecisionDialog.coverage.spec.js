@@ -63,9 +63,12 @@ const stubs = {
  * @param {object} answers What each read answers.
  * @return {void}
  */
-function answer({ assessed = [], kase = null, letter = undefined, grounds = undefined } = {}) {
+function answer({ assessed = [], kase = null, letter = undefined, grounds = undefined, total = undefined } = {}) {
 	axios.get.mockImplementation((url, config) => {
 		const u = String(url)
+		if (u.endsWith(`/apps/dossiq/api/cases/${CASE_ID}/document-assessments`) && total !== undefined) {
+			return Promise.resolve({ data: { count: total, outstanding: 0, documents: [] } })
+		}
 		if (u.endsWith(`/apps/dossiq/api/cases/${CASE_ID}/document-assessments/outstanding`)) {
 			return Promise.resolve({ data: { documents: [] } })
 		}
@@ -109,6 +112,27 @@ afterEach(() => {
 })
 
 describe('AssessmentDecisionDialog, further paths', () => {
+	it('says no documents were gathered and offers nothing to save on a case without documents (#5389)', async () => {
+		answer({ total: 0, kase: { identifier: '2026-4856' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(true)
+		expect(w.vm.canSave).toBe(false)
+	})
+
+	it('lets a case without documents be decided once it records that nothing was found', async () => {
+		answer({ total: 0, kase: { identifier: '2026-4856', documentSearchOutcome: 'nothing_found', documentSearchNote: 'Searched the mail archive.' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(false)
+		expect(w.vm.nothingToDecideOn).toBe(false)
+	})
+
+	it('does not block when the case has documents, all assessed', async () => {
+		answer({ total: 3, kase: { identifier: '2026-4856' } })
+		const w = await build()
+		expect(byId(w, 'no-documents').exists()).toBe(false)
+		expect(w.vm.nothingToDecideOn).toBe(false)
+	})
+
 	it('reads the case from the route when handed an unresolved token, and proposes the one outcome used', async () => {
 		answer({
 			assessed: [
@@ -150,6 +174,8 @@ describe('AssessmentDecisionDialog, further paths', () => {
 		expect(w.find('.assessment-decision__chip').exists()).toBe(false)
 		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
 			`/index.php/apps/dossiq/api/cases/${CASE_ID}/document-assessments/outstanding`,
+			// The documents under review, to tell "none gathered" from "all assessed" (#5389).
+			`/index.php/apps/dossiq/api/cases/${CASE_ID}/document-assessments`,
 			`/index.php/apps/openregister/api/objects/dossiq/case/${CASE_ID}`,
 		])
 		expect(byId(w, 'letter').exists()).toBe(false)

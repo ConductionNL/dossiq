@@ -28,6 +28,8 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\AssembledDecision;
+use OCA\Dossiq\Service\Assessment\DocumentSearchOutcome;
+use OCA\Dossiq\Service\Support\CaseReadAndPatch;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\Support\RequiresObjectService;
 use OCA\Dossiq\Service\DisclosureDecisionSubject;
@@ -86,6 +88,27 @@ final class LocalDecisionRecord {
 		$this->composer  = new DecisionRecordComposer(settingsService: $settingsService, logger: $logger);
 		$this->readiness = new PublicationReadiness(settingsService: $settingsService, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * Whether the case records that its document search found nothing, with a
+	 * note (DocumentSearchOutcome). A case that cannot be read records nothing.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	 */
+	public function recordsNothingFound(string $caseId): bool {
+		$reader = new CaseReadAndPatch(settingsService: $this->settingsService, logger: $this->logger, owner: 'LocalDecisionRecord', act: 'decision');
+		try {
+			$case = $reader->read(caseId: $caseId);
+		} catch (RuntimeException) {
+			return false;
+		}
+
+		return (new DocumentSearchOutcome())->recordsNothingFound(case: $case);
+	}//end recordsNothingFound()
 
 	/**
 	 * The register and the composed record of a case: its title and its assessments, tallied by classification.

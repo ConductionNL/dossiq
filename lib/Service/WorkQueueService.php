@@ -309,69 +309,101 @@ class WorkQueueService implements WorkQueueServiceInterface {
 	/**
 	 * Compute per-handler open-case counts across all cases.
 	 *
-	 * @return array<int, array{handler: string, openCaseCount: int}> Handlers sorted by count descending.
+	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
+	 *
+	 * @return array<int, array{handler: string, openCaseCount: int, overdueCount: int}> Handlers sorted by count descending.
 	 *
 	 * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
 	 */
 	#[Override]
-	public function computeWorkload(): array {
+	public function computeWorkload(?DateTimeImmutable $now = null): array {
+		return $this->computeTeamWorkload(now: $now)['handlers'];
+	}//end computeWorkload()
+
+	/**
+	 * The per-handler open-case counts with their overdue part, and the open
+	 * cases nobody holds (DASH-013a/013b), from one case read.
+	 *
+	 * @param DateTimeImmutable|null $now The moment a deadline is overdue against; today when null.
+	 *
+	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}}
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 */
+	#[Override]
+	public function computeTeamWorkload(?DateTimeImmutable $now = null): array {
+		$none   = ['handlers' => [], 'unassigned' => ['openCaseCount' => 0, 'overdueCount' => 0]];
 		$source = $this->caseSource();
 		if ($source === null) {
-			return [];
+			return $none;
 		}
 
 		try {
 			$cases = $this->searchCases(source: $source, filters: ['_limit' => self::WORKLOAD_LIMIT]);
 		} catch (\Throwable $e) {
 			$this->logger->warning('WorkQueue: workload case search failed', ['error' => $e->getMessage()]);
-			return [];
+			return $none;
 		}
 
-		$result = $this->countOpenCasesByHandler(cases: $cases);
+		$today = ($now ?? new DateTimeImmutable())->format('Y-m-d');
+		$tally = $this->countOpenCasesByHandler(cases: $cases, today: $today);
 
 		usort(
-			$result,
+			$tally['handlers'],
 			static function (array $a, array $b): int {
 				return ($b['openCaseCount'] <=> $a['openCaseCount']);
 			}
 		);
 
-		return $result;
-	}//end computeWorkload()
+		return $tally;
+	}//end computeTeamWorkload()
 
 	/**
-	 * Tally open (endDate empty) cases per assignee.
+	 * Tally open (endDate empty) cases per assignee, each with how many are
+	 * past their deadline; the cases without an assignee are tallied apart.
 	 *
 	 * @param array<int, array<string, mixed>> $cases The raw case rows.
+	 * @param string                           $today Today as Y-m-d.
 	 *
-	 * @return array<int, array{handler: string, openCaseCount: int}> Unsorted per-handler counts.
+	 * @return array{handlers: array<int, array{handler: string, openCaseCount: int, overdueCount: int}>, unassigned: array{openCaseCount: int, overdueCount: int}} Unsorted.
 	 */
-	private function countOpenCasesByHandler(array $cases): array {
-		$counts = [];
+	private function countOpenCasesByHandler(array $cases, string $today): array {
+		$counts     = [];
+		$unassigned = ['openCaseCount' => 0, 'overdueCount' => 0];
 		foreach ($cases as $case) {
 			if ($this->isClosed(row: $case) === true) {
 				// Closed case — not part of the open workload.
 				continue;
 			}
 
+			$overdue = (int)$this->isOverdue(row: $case, today: $today);
 			$handler = (string)($case['assignee'] ?? '');
 			if ($handler === '') {
+				$unassigned['openCaseCount']++;
+				$unassigned['overdueCount'] += $overdue;
 				continue;
 			}
 
-			$counts[$handler] = (($counts[$handler] ?? 0) + 1);
+			$counts[$handler] ??= ['handler' => $handler, 'openCaseCount' => 0, 'overdueCount' => 0];
+			$counts[$handler]['openCaseCount']++;
+			$counts[$handler]['overdueCount'] += $overdue;
 		}
 
-		$result = [];
-		foreach ($counts as $handler => $count) {
-			$result[] = [
-				'handler' => $handler,
-				'openCaseCount' => $count,
-			];
-		}
-
-		return $result;
+		return ['handlers' => array_values($counts), 'unassigned' => $unassigned];
 	}//end countOpenCasesByHandler()
+
+	/**
+	 * Whether an open case's deadline lies before today.
+	 *
+	 * @param array<string, mixed> $row   The case row.
+	 * @param string               $today Today as Y-m-d.
+	 *
+	 * @return bool True when overdue.
+	 */
+	private function isOverdue(array $row, string $today): bool {
+		$deadline = substr(trim((string)($row['deadline'] ?? '')), 0, 10);
+		return preg_match('/^\d{4}-\d{2}-\d{2}$/', $deadline) === 1 && $deadline < $today;
+	}//end isOverdue()
 
 	/**
 	 * The configured case source, or null while the register or case schema is not set.

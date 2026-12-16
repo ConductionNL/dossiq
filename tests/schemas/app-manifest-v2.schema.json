@@ -3,7 +3,7 @@
 	"$id": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
 	"title": "Conduction App Manifest v2",
 	"description": "v2 schema for the JSON-driven page and navigation manifest consumed by @conduction/nextcloud-vue. Introduces a uniform widgets[] array on every page type with a per-slot grid coordinate system, a typed actions[] discriminator, and the required $schema field for version detection. v1 manifests continue to validate against app-manifest.schema.json (unchanged).",
-	"version": "2.243.0",
+	"version": "2.248.0",
 	"type": "object",
 	"required": ["$schema", "version"],
 	"allOf": [
@@ -815,6 +815,10 @@
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
 						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
+						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
 				},
@@ -840,6 +844,10 @@
 						"missingText": {
 							"type": "string",
 							"description": "The line under that text input while `requiresApp` is missing, translated (options-from-requires-app, 2.178.0)."
+						},
+						"emptyText": {
+							"type": "string",
+							"description": "The line under the text input when the source answered with no options, translated, in place of 'could not be loaded' (a read that fails keeps that line; 2.247.0)."
 						},
 						"keepFields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Values of the row each option carries along as `data`, such as a programme's terms url a create form links to (create-form-widget)." }
 					}
@@ -1185,6 +1193,11 @@
 			"pattern": "^@subject\\.[A-Za-z][A-Za-z0-9_.]*$",
 			"description": "Subject context: a field of the record an attention card names (the first row of its ordered `visibleWhen` source query), read by the banner widget's action route params and query (@subject.<field>, dot path allowed). Mirrors SENTINEL_TOKEN_PATTERNS.subject."
 		},
+		"sentinelItemToken": {
+			"type": "string",
+			"pattern": "^@(?:item|group)\\.[A-Za-z][A-Za-z0-9_.@]*$",
+			"description": "Item context: a field of the card an item action runs on, or of its group (@item.<path>, @group.<path>, dot path allowed), read by the grouped-cards widget's itemActions (2.247.0). Mirrors SENTINEL_TOKEN_PATTERNS.item."
+		},
 		"sentinelTokenAny": {
 			"$comment": "Union of every canonical context plus the deprecated-during-window overlay. Single source the shared resolver + gate import.",
 			"anyOf": [
@@ -1202,6 +1215,7 @@
 				{ "$ref": "#/$defs/sentinelContextToken" },
 				{ "$ref": "#/$defs/sentinelSourceToken" },
 				{ "$ref": "#/$defs/sentinelInputToken" },
+				{ "$ref": "#/$defs/sentinelItemToken" },
 				{ "$ref": "#/$defs/sentinelDeprecatedToken" }
 			]
 		},
@@ -1302,8 +1316,9 @@
 									"schema": { "type": "string", "description": "objectCount / objectSum: OR schema slug." },
 										"field": { "type": "string", "description": "objectSum: the numeric object property to SUM." },
 									"groupBy": { "type": "array", "items": { "type": "string" }, "description": "Columns to GROUP BY (one label per column)." },
-									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column to a different Prometheus label name." },
+									"labelMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Rename a groupBy column (tableCount) or field (objectCount/objectSum) to a different Prometheus label name." },
 									"labelDefaults": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Default label value for NULL/empty group columns." },
+									"zeroLabels": { "type": "array", "items": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "number", "boolean"] } }, "description": "Grouped sources: label sets (published label names) emitted with value 0 when the count produced none of them." },
 									"filter": { "type": "object", "additionalProperties": true, "description": "Per-column operator filters (eq/neq/lt/lte/gt/gte/like)." },
 									"key": { "type": "string", "description": "appConfig: the config key whose numeric value is the sample." },
 									"id": { "type": "string", "description": "provider: the IMetricsProvider id to invoke." }
@@ -1940,6 +1955,19 @@
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
 				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
+				},
 				"params": {
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number"], "minLength": 1 },
@@ -2046,6 +2074,19 @@
 					"type": "object",
 					"additionalProperties": { "type": ["string", "number", "boolean"] },
 					"description": "Optional vue-router query parameters merged into the target route link (e.g. a filter like { caseType: '<uuid>' }). Deep-links a nav entry to a pre-filtered index page."
+				},
+				"activeWhen": {
+					"type": "array",
+					"description": "More addresses that mark this entry as the page the reader is on, each a route name with an optional query that must all match, e.g. [{ \"route\": \"Cases\", \"query\": { \"savedView\": \"default:my-work\" } }] for a view of another page that belongs under this entry. While one matches, an entry that would be marked only by its bare route steps back, so exactly one entry is marked.",
+					"items": {
+						"type": "object",
+						"required": ["route"],
+						"additionalProperties": false,
+						"properties": {
+							"route": { "type": "string", "description": "Route name the address must have." },
+							"query": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Query keys the address must carry, compared as strings." }
+						}
+					}
 				},
 				"params": {
 					"type": "object",
@@ -3715,6 +3756,14 @@
 					"type": "string",
 					"description": "open-form: the create dialog's confirm button label, e.g. 'Create case'. Through the host translate. Absent: 'Create' (or 'Save' when editing)."
 				},
+				"allowDraft": {
+					"type": "boolean",
+					"description": "open-form: offer Save draft on the create form (CnFormDialog's allowDraft). The draft is saved like a confirm, with the draft field set and @self.status draft. Inert unless the schema declares draftField. Default false."
+				},
+				"draftField": {
+					"type": "string",
+					"description": "open-form: the boolean property that marks a record as a draft. Default 'isDraft'."
+				},
 				"size": {
 					"type": "string",
 					"enum": ["small", "normal", "large", "full"],
@@ -3830,6 +3879,11 @@
 					"type": "object",
 					"additionalProperties": true,
 					"description": "Two distinct uses depending on the action's dispatch. (1) api-call / toggle: the JSON request body (legacy — prefer `payload` for anything with nested objects/arrays; ignored when `payload` is set). Values run the shared filter-token grammar ONE level deep (@me, @today±Nd, @workspace.<key>/@config.<key> with a trailing `?` for optional values dropped when unresolved; a required unresolved token skips the call). (2) handler: 'navigate' (index-page row actions, manifestActionDispatch): vue-router params merged OVER the default { id: row[rowKey] }. OMIT it for the ordinary 'open this row's detail page' action — the row id is already injected. String values run the `{field}` ROW-token grammar (NOT the @-token grammar): \"{id}\" resolves to row.id with its type preserved, \"run-{id}\" interpolates as text, and a brace-less \"new\" stays literal (that is what makes a 'New X' action navigate with { id: 'new' }). A token naming a field the row does not carry is dropped with a console.warn — so `id` falls back to the row id — instead of being pushed as a literal %7Bid%7D path segment."
+				},
+				"query": {
+					"type": "object",
+					"additionalProperties": { "type": ["string", "number", "boolean"] },
+					"description": "Optional vue-router query for `handler: \"navigate\"`, pushed with the route (#330). String values run the same `{field}` row-token grammar as `params` (e.g. `{ \"object\": \"{id}\" }` pre-fills the target page's filter); a token naming a field the row lacks is dropped. Ignored for other handlers."
 				},
 				"openResponse": {
 					"description": "api-call only: after a successful call, open the address the answer holds: `true` reads `url`, a string names the field (a dot-path), and `{ field?, newTab? }` also opens it in a new tab. Only an http(s) URL or a server-relative path opens; anything else is ignored (api-call-open-response, 2.179.0).",
@@ -4547,6 +4601,14 @@
 				"title": {
 					"type": "string",
 					"description": "i18n translation key for the page title."
+				},
+				"description": {
+					"type": "string",
+					"description": "i18n translation key for the page description. CnPageRenderer forwards it to the dispatched page component (#598)."
+				},
+				"icon": {
+					"type": "string",
+					"description": "MDI icon name for the page header. CnPageRenderer forwards it to the dispatched page component (#598)."
 				},
 				"permission": {
 					"type": "string",

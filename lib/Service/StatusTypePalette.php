@@ -269,17 +269,36 @@ final class StatusTypePalette implements StatusTypePaletteInterface {
 	/**
 	 * The board colour for a row's status name, or null for a name the palette does not know.
 	 *
+	 * The name is translatable, so a row read without a request language (a repair step) carries
+	 * it as a map of language to text, `{"nl": "Ontvangen", "en": "Received"}`; every text in it
+	 * is looked up, the source language (nl) first.
+	 *
 	 * @param array<string, mixed> $row The stored status type.
 	 *
 	 * @return string|null The colour.
 	 */
 	private function boardColourOf(array $row): ?string {
 		$name = ($row['name'] ?? null);
-		if (is_string($name) === false) {
+		if (is_string($name) === true) {
+			return (self::COLOURS[$name] ?? null);
+		}
+
+		if (is_array($name) === false) {
 			return null;
 		}
 
-		return (self::COLOURS[$name] ?? null);
+		$texts = $name;
+		if (isset($name['nl']) === true) {
+			$texts = (['nl' => $name['nl']] + $name);
+		}
+
+		foreach ($texts as $text) {
+			if (is_string($text) === true && isset(self::COLOURS[$text]) === true) {
+				return self::COLOURS[$text];
+			}
+		}
+
+		return null;
 	}//end boardColourOf()
 
 	/**

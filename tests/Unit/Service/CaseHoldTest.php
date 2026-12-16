@@ -280,4 +280,27 @@ class CaseHoldTest extends TestCase {
 		$this->assertSame(expected: 'release', actual: $last['type']);
 		$this->assertSame(expected: 'ahmed', actual: $last['by']);
 	}//end testReleasingClearsTheHold()
+
+	/**
+	 * A held case is not held again: the first hold stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAHeldCaseIsNotHeldTwice(): void {
+		$wake = $this->day(offset: '+30 days');
+		$this->holds->hold(caseId: 'case-1', reason: 'Wacht op de aanvrager', until: $wake);
+
+		try {
+			$this->holds->hold(caseId: 'case-1', reason: 'Iets anders', until: $this->day(offset: '+60 days'));
+			$this->fail(message: 'A second hold must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'case-already-held', actual: $e->getRule());
+			$this->assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$this->assertSame(expected: $wake, actual: $this->case['heldUntil']);
+		$this->assertSame(expected: 'Wacht op de aanvrager', actual: $this->case['holdReason']);
+	}//end testAHeldCaseIsNotHeldTwice()
 }//end class

@@ -220,6 +220,11 @@ final class PublicationDeliveryProjection {
 				continue;
 			}
 
+			// The correlation id is the case uuid, shared by every channel.
+			if ($delivery->channel !== '' && (string)($pub['channel'] ?? '') !== $delivery->channel) {
+				continue;
+			}
+
 			if ((string)($stored['status'] ?? '') === $delivery->outcome['status']) {
 				return [];
 			}

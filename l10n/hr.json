@@ -103,6 +103,7 @@
         "Name": "Naziv",
         "Normal": "Normalno",
         "Onderwerp is verplicht": "Predmet je obavezan",
+        "Only published case types can be set as default": "Samo objavljene vrste predmeta mogu se postaviti kao zadane",
         "Other": "Ostalo",
         "Outcome": "Ishod",
         "pending": "na čekanju",
@@ -185,11 +186,6 @@
             "%n dan kašnjenja",
             "%n dana kašnjenja",
             "%n dana kašnjenja"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Preostao je %n dan",
-            "Preostala su %n dana",
-            "Preostalo je %n dana"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Preostao je %n dan",

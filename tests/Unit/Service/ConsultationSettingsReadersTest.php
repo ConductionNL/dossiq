@@ -72,10 +72,14 @@ class SettingsReadersObjectStore {
 	 * @param string               $register The register.
 	 * @param string               $schema   The schema.
 	 * @param array<string, mixed> $filters  The filters.
+	 * @param bool                 $_rbac    Unused: the double has no read rules.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 */
-	public function searchObjectsBySlug(string $register, string $schema, array $filters): array {
+	public function searchObjectsBySlug(string $register, string $schema, array $filters, bool $_rbac = true): array {
 		return array_values(array_filter($this->rows, static fn (array $row): bool => isset($filters['status']) === false || ($row['status'] ?? '') === $filters['status']));
 	}//end searchObjectsBySlug()
 
@@ -104,7 +108,7 @@ class SettingsReadersObjectStore {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	public function find(string $id, mixed $options = null): ?array {
+	public function find(string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 		foreach ($this->rows as $row) {
 			if (($row['id'] ?? null) === $id) {
 				return $row;
@@ -256,13 +260,17 @@ class ConsultationSettingsReadersTest extends TestCase {
 	public function testTheEndpointsAreRoutedBeforeTheIdRoute(): void {
 		$routes = (string)file_get_contents(__DIR__ . '/../../../appinfo/routes.php');
 		$show = strpos($routes, "'consultation#show'");
-		foreach (['dueSoon' => '/api/consultations/due-soon', 'bottlenecks' => '/api/consultations/bottlenecks'] as $method => $url) {
+		foreach (['dueSoon' => '/api/consultations/due-soon', 'bottlenecks' => '/api/consultations/bottlenecks', 'board' => '/api/consultations/board'] as $method => $url) {
 			$at = strpos($routes, "'consultationReport#" . $method . "'");
 			self::assertNotFalse($at);
 			self::assertLessThan($show, $at);
 			self::assertStringContainsString($url, substr($routes, $at, 120));
 			self::assertTrue(method_exists(ConsultationReportController::class, $method));
 		}
+
+		$overdue = strpos($routes, "'consultation#overdue'");
+		self::assertNotFalse($overdue);
+		self::assertLessThan($show, $overdue, 'GET /api/consultations/overdue would otherwise be read as the request with id "overdue"');
 	}//end testTheEndpointsAreRoutedBeforeTheIdRoute()
 	/**
 	 * A created consultation reaches the advice_store gateway with its id and its deadline.
@@ -316,7 +324,7 @@ class ConsultationSettingsReadersTest extends TestCase {
 		);
 
 		$store = new SettingsReadersObjectStore();
-		$store->rows = [['id' => 'cn-2', 'status' => 'open']];
+		$store->rows = [['id' => 'cn-1', 'status' => 'open'], ['id' => 'cn-2', 'status' => 'open'], ['id' => 'cn-3', 'status' => 'open']];
 		$taskStore = $this->createMock(originalClassName: AdviceTaskStore::class);
 		$taskStore->method('consultationFollower')->willReturn($follower);
 		$service = $this->service(store: $store, taskStore: $taskStore);
@@ -348,7 +356,9 @@ class ConsultationSettingsReadersTest extends TestCase {
 	 */
 	public function testAnAnswerSettlesTheAdviceObligation(): void {
 		$settings = $this->createMock(originalClassName: SettingsService::class);
-		$settings->method('getObjectService')->willReturn(new SettingsReadersObjectStore());
+		$store = new SettingsReadersObjectStore();
+		$store->rows = [['id' => 'cn-1', 'status' => 'open']];
+		$settings->method('getObjectService')->willReturn($store);
 		$settings->method('getConfigValue')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (['register' => 'dossiq', 'consultation_schema' => 'consultation'][$key] ?? $default)
 		);

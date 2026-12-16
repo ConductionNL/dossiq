@@ -357,11 +357,31 @@ class ContactMomentActivityTest extends TestCase {
 		self::assertSame('case-1', $id);
 		self::assertSame('case', $schema);
 		self::assertSame(['activity'], array_keys($data), 'a patch of the activity only, never the whole case');
-		self::assertSame($earlier, $data['activity'][0]);
-		$entry = $data['activity'][1];
+		self::assertIsString(actual: $data['activity'], message: '#3453: the schema declares case.activity a JSON string');
+		$activity = json_decode($data['activity'], true);
+		self::assertSame(expected: $earlier, actual: $activity[0]);
+		$entry = $activity[1];
 		self::assertSame(['contactmoment', 'cm-1', 'Jan', 'Belde over status'], [$entry['type'], $entry['interactionId'], $entry['employee'], $entry['summary']]);
 		self::assertNotEmpty($entry['timestamp']);
 	}//end testRecordActivityAppendsToTheCase()
+
+	/**
+	 * #3453: an activity list stored as the JSON string the schema declares is
+	 * read as a list and appended to, not wrapped as one string entry.
+	 *
+	 * @return void
+	 */
+	public function testRecordActivityAppendsToAStoredJsonString(): void {
+		$earlier = ['type' => 'reassigned', 'summary' => 'eerder'];
+		$store = $this->store(case: ['id' => 'case-1', 'activity' => json_encode([$earlier])]);
+
+		self::assertTrue(condition: $this->service(objectService: $store)->recordActivity('case-1', 'cm-1', 'contactmoment', 'Jan', 'Belde'));
+
+		$activity = json_decode($store->patches[0][1]['activity'], true);
+		self::assertCount(expectedCount: 2, haystack: $activity);
+		self::assertSame(expected: $earlier, actual: $activity[0]);
+		self::assertSame(expected: 'cm-1', actual: $activity[1]['interactionId']);
+	}//end testRecordActivityAppendsToAStoredJsonString()
 
 	/**
 	 * No case: false, nothing written.

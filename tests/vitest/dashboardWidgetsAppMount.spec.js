@@ -11,12 +11,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { DASHBOARD_WIDGET_IDS } from '../../src/dashboardWidgetIds.js'
 
-const seen = vi.hoisted(() => ({ dashboard: null, mounted: [] }))
+const seen = vi.hoisted(() => ({ dashboard: null, mounted: [], configs: {} }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	registerNcDashboardWidgets: (widgets, options) => {
 		seen.dashboard = options.dashboard
 		for (const widget of widgets) {
+			seen.configs[widget.id] = widget.config
 			options.dashboard.register(widget.id, (el) => seen.mounted.push([widget.id, el]))
 		}
 	},
@@ -50,6 +51,12 @@ describe('dashboard widgets module', () => {
 		expect(links).toHaveLength(1)
 		expect(links[0].getAttribute('href')).toBe('/apps/dossiq/css/nextcloud-vue.css?v=abc')
 		expect(seen.mounted).toEqual([['procest_cases_overview_widget', a], ['procest_start_case_widget', b]])
+	})
+
+	it('draws deadline signals due within three days in the warning colour (DASH-V1-001b)', () => {
+		const config = seen.configs.procest_deadline_alerts_widget
+		expect(config.due).toMatchObject({ field: 'deadline', soonWithin: 3 })
+		expect(config.source.params._order).toEqual({ deadline: 'asc' })
 	})
 
 	it('mounts nothing for an unknown id', () => {

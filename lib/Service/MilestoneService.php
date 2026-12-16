@@ -133,6 +133,37 @@ class MilestoneService implements MilestoneServiceInterface {
 	}//end getCaseProgressForCase()
 
 	/**
+	 * Whether a milestone definition belongs to the case's own type.
+	 *
+	 * @param string $caseId       The case UUID.
+	 * @param string $definitionId The milestone definition UUID.
+	 *
+	 * @return bool|null Null when the case (or its type) is unknown, else whether the definition is on that type.
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	#[Override]
+	public function definitionOnCase(string $caseId, string $definitionId): ?bool {
+		$caseTypeId = $this->repository->findCaseTypeId(caseId: $caseId);
+		if ($caseTypeId === null) {
+			return null;
+		}
+
+		// An empty id names no definition; without this a definition lacking both id and uuid matched it.
+		if ($definitionId === '') {
+			return false;
+		}
+
+		foreach ($this->getMilestones(caseTypeId: $caseTypeId) as $def) {
+			if (($def['id'] ?? $def['uuid'] ?? '') === $definitionId) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end definitionOnCase()
+
+	/**
 	 * Get milestone progress for a specific case.
 	 *
 	 * @param string $caseId The case UUID
@@ -262,7 +293,7 @@ class MilestoneService implements MilestoneServiceInterface {
 	 * @param string $userId The user marking the milestone
 	 * @param string $trigger How it was triggered (manual, workflow, auto)
 	 *
-	 * @return array<string, mixed> The created milestone record
+	 * @return array<string, mixed> The created milestone record, or the one already there
 	 *
 	 * @throws \RuntimeException If OpenRegister unavailable
 	 *
@@ -276,6 +307,24 @@ class MilestoneService implements MilestoneServiceInterface {
 		string $trigger = 'manual',
 	): array {
 		[$objectService, $register, $schema] = $this->milestoneRecordStore();
+
+		// A milestone is reached once. Marking it again answers the record
+		// that is already there, so a repeated click or a second trigger does
+		// not write a duplicate that a later reverse would have to delete too.
+		$existing = $this->searchObjectsAsArrays(
+			objectService: $objectService,
+			register: $register,
+			schema: $schema,
+			filters: ['case' => $caseId, 'milestoneDefinition' => $definitionId],
+		);
+		if (empty($existing) === false) {
+			$first = reset($existing);
+			return [
+				'id' => (string) ($first['id'] ?? $first['uuid'] ?? ''),
+				'reachedAt' => (string) ($first['reachedAt'] ?? ''),
+				'reachedBy' => (string) ($first['reachedBy'] ?? ''),
+			];
+		}
 
 		$recordData = $this->milestoneRecord(caseId: $caseId, definitionId: $definitionId, userId: $userId, trigger: $trigger);
 

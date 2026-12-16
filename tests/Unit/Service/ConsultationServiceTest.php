@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * ObjectService stub matching the named-arg signatures used in ConsultationService.
@@ -273,6 +274,28 @@ class ConsultationServiceTest extends TestCase {
 	}//end testCreateConsultationFailsWhenTheQuestionIsMissing()
 
 	/**
+	 * A consultation whose latest response date is empty() after defaulting ("0") is refused on that date.
+	 *
+	 * @return void
+	 */
+	public function testCreateConsultationFailsWhenTheResponseDateIsEmpty(): void {
+		$objectService = $this->createMock(originalClassName: ConsultationObjectServiceStub::class);
+		$objectService->expects($this->never())->method('saveObject');
+		$this->settings->method('getObjectService')->willReturn($objectService);
+		$this->settings->method('getConfigValue')->willReturn('some-id');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'uiterlijkeReactiedatum is required');
+
+		$this->service->createConsultation(data: [
+			'adviceAuthority' => 'Brandweer',
+			'parentCase' => 'case-1',
+			'questionFormulation' => 'Is het brandveilig?',
+			'latestResponseDate' => '0',
+		]);
+	}//end testCreateConsultationFailsWhenTheResponseDateIsEmpty()
+
+	/**
 	 * The overdue consultations a reader filter is given are only those it may read; without one, all (advice-onto-task 1.1 pin).
 	 *
 	 * @return void
@@ -312,7 +335,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'legacy'];
 			}
 
@@ -325,6 +348,19 @@ class ConsultationServiceTest extends TestCase {
 			 */
 			public function patchObject(ObjectPatch $patch): array {
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Accept a partial write made past the caller's rules.
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return ['id' => (string)$options->uuid] + $object;
 			}
 		};
 		$this->settings->method('getObjectService')->willReturn($objectService);
@@ -364,7 +400,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, mixed $options = null): array {
+			public function saveObject(array $object, mixed $options = null, bool $_rbac = true): array {
 				return ['id' => 'con-9'] + $object;
 			}
 
@@ -568,7 +604,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'legacy'];
 			}
 
@@ -582,6 +618,19 @@ class ConsultationServiceTest extends TestCase {
 			public function patchObject(ObjectPatch $patch): array {
 				$this->patches[] = $patch;
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
 			}
 
 			/**
@@ -635,7 +684,7 @@ class ConsultationServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function find(string $id, ?ObjectFindOptions $options = null): array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): array {
 				return ['id' => $id, 'status' => 'open'];
 			}
 
@@ -649,6 +698,19 @@ class ConsultationServiceTest extends TestCase {
 			public function patchObject(ObjectPatch $patch): array {
 				$this->patches[] = $patch;
 				return ['id' => $patch->objectId] + $patch->data;
+			}
+
+			/**
+			 * Record a partial write made past the caller's rules (the stored row saved whole).
+			 *
+			 * @param array<string, mixed> $object  The data.
+			 * @param ObjectSaveOptions    $options The target and uuid.
+			 * @param bool                 $_rbac   Ignored.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options, bool $_rbac = true): array {
+				return $this->patchObject(patch: new ObjectPatch(objectId: (string)$options->uuid, data: $object, target: $options->target));
 			}
 
 			/**

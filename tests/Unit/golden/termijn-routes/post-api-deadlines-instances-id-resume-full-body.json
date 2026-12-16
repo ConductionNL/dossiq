@@ -6,12 +6,19 @@
     },
     "calls": [
         {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        },
+        {
             "call": "pause::resumeAfterPauze",
             "args": [
                 "inst-1",
                 {
                     "date": "2026-03-01T23:00:00Z"
-                }
+                },
+                ""
             ]
         }
     ]

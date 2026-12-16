@@ -61,7 +61,9 @@ class PackageAdminTab {
 	 * Each list a tab may show, and the ledger schema slugs its rows are recorded under.
 	 *
 	 * Fee rules live in shillinq (`FeeSchedule`); templates are the content
-	 * and mail templates; connections are the app's integration records.
+	 * and mail templates; connections are the rows of integriq's connection
+	 * registry (`app_connection`), where an app's connections live since the
+	 * Integrations page moved there (REQ-ADMIN-025).
 	 *
 	 * @var array<string, array<int, string>>
 	 */
@@ -70,7 +72,7 @@ class PackageAdminTab {
 		'flows' => ['workflowTemplate'],
 		'feeRules' => ['FeeSchedule'],
 		'templates' => ['contentTemplate', 'emailTemplate'],
-		'connections' => ['dossiqIntegration'],
+		'connections' => ['app_connection'],
 		'checklists' => ['inspectionChecklistTemplate'],
 	];
 

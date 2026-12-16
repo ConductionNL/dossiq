@@ -116,6 +116,31 @@ class AcknowledgementPiecesTest extends TestCase {
 	}//end testANoticeNoTransportTookIsRefusedByItsReason()
 
 	/**
+	 * A duty already met is refused a second confirmation; any other duty, or none, passes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	public function testAMetDutyIsNotConfirmedTwice(): void {
+		$refusals = new AcknowledgementRefusals();
+
+		$refusals->notYetMet(case: [], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => 'met'], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => ['status' => 'pending']], metStatus: 'met');
+		$refusals->notYetMet(case: ['acknowledgementDuty' => []], metStatus: 'met');
+
+		try {
+			$refusals->notYetMet(case: ['acknowledgementDuty' => ['status' => 'met']], metStatus: 'met');
+			$this->fail(message: 'A met duty was confirmed again.');
+		} catch (RefusedException $refused) {
+			$this->assertSame(expected: 'acknowledgement-already-met', actual: $refused->getRule());
+			$this->assertSame(expected: RefusedException::STATUS_REFUSED, actual: $refused->getStatus());
+			$this->assertSame(expected: 'Receipt is already confirmed on this case; that record stays as it is.', actual: $refused->getSentence());
+		}
+	}//end testAMetDutyIsNotConfirmedTwice()
+
+	/**
 	 * A notice no transport took, with its reason code.
 	 *
 	 * @param string $code     The reason code.

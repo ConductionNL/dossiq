@@ -93,9 +93,9 @@ class DossierRecordsTest extends TestCase {
 		$first = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 		$second = $this->records()->link(caseId: 'case-1', infoObjectId: 'doc-1');
 
-		$this->assertTrue(condition: $first['duplicated']);
+		$this->assertFalse(condition: $first['duplicated']);
 		$this->assertNotSame(expected: '', actual: $first['id']);
-		$this->assertFalse(condition: $second['duplicated']);
+		$this->assertTrue(condition: $second['duplicated']);
 		$this->assertSame(expected: $first['id'], actual: $second['id']);
 		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
 		$this->assertSame(expected: 'doc-1', actual: array_values($this->register->all('zio'))[0]['informatieobject']);
@@ -115,6 +115,32 @@ class DossierRecordsTest extends TestCase {
 		$this->assertSame(expected: 'Brief', actual: $this->register->row('io', 'doc-1')['title']);
 		$this->assertFalse(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
 	}//end testUnlinkingRemovesTheJoinsOnly()
+
+	/**
+	 * A join row without an id cannot be deleted, so unlinking it removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAJoinWithoutAnIdIsNotUnlinked(): void {
+		$this->register->seed(schema: 'zio', uuid: '', row: ['case' => 'case-1', 'informatieobject' => 'doc-1']);
+
+		$this->assertFalse(condition: $this->records()->unlink(caseId: 'case-1', infoObjectId: 'doc-1'));
+		$this->assertSame(expected: [], actual: $this->register->deletes);
+		$this->assertCount(expectedCount: 1, haystack: $this->register->all('zio'));
+	}//end testAJoinWithoutAnIdIsNotUnlinked()
+
+	/**
+	 * A case whose joins name no document has no documents, not every document in the register.
+	 *
+	 * @return void
+	 */
+	public function testJoinsWithoutADocumentReadNoDocuments(): void {
+		$this->register->seed(schema: 'zio', uuid: 'j-1', row: ['case' => 'case-1']);
+		$this->register->seed(schema: 'io', uuid: 'doc-1', row: ['title' => 'Brief']);
+
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-1'));
+		$this->assertSame(expected: [], actual: $this->records()->documentsOf(caseId: 'case-without-joins'));
+	}//end testJoinsWithoutADocumentReadNoDocuments()
 
 	/**
 	 * The documents of a case are the ones its joins point at that resolve.

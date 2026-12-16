@@ -29,9 +29,11 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Email;
 
 use InvalidArgumentException;
+use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Service\OptOutGate;
 use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 use OCP\Mail\IMessage;
 
 /**
@@ -67,11 +69,13 @@ class CaseMailOptOut {
 	 * @param OptOutGate              $gate               Asks integriq.
 	 * @param IL10N                   $l10n               Translates the link line.
 	 * @param UnsubscribeHeaders|null $unsubscribeHeaders OpenRegister's header helper, when installed.
+	 * @param IFactory|null           $l10nFactory        Words the link line in the citizen's language, not the sender's (#3459).
 	 */
 	public function __construct(
 		private readonly OptOutGate $gate,
 		private readonly IL10N $l10n,
 		private readonly ?UnsubscribeHeaders $unsubscribeHeaders = null,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -153,6 +157,20 @@ class CaseMailOptOut {
 	}//end dress()
 
 	/**
+	 * The language the link line is worded in: the instance's default, not the
+	 * signed-in handler's, because the reader is the citizen (#3459).
+	 *
+	 * @return IL10N
+	 */
+	private function lineL10n(): IL10N {
+		if ($this->l10nFactory === null) {
+			return $this->l10n;
+		}
+
+		return $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->findGenericLanguage(AppIdentity::APP_ID));
+	}//end lineL10n()
+
+	/**
 	 * The HTML body with integriq's unsubscribe line, when there is one.
 	 *
 	 * @param string                   $body        The body as written.
@@ -169,9 +187,9 @@ class CaseMailOptOut {
 		}
 
 		$link = '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '">'
-			. htmlspecialchars($this->l10n->t('Unsubscribe'), ENT_QUOTES) . '</a>';
+			. htmlspecialchars($this->lineL10n()->t('Unsubscribe'), ENT_QUOTES) . '</a>';
 
-		return $body . "\n<p>" . htmlspecialchars($this->l10n->t('No longer want updates about this case?'), ENT_QUOTES)
+		return $body . "\n<p>" . htmlspecialchars($this->lineL10n()->t('No longer want updates about this case?'), ENT_QUOTES)
 			. ' ' . $link . '</p>';
 	}//end htmlWithLink()
 
@@ -191,8 +209,8 @@ class CaseMailOptOut {
 			return $body;
 		}
 
-		return $body . "\n\n" . $this->l10n->t('No longer want updates about this case?') . ' '
-			. $this->l10n->t('Unsubscribe') . ': ' . $url;
+		return $body . "\n\n" . $this->lineL10n()->t('No longer want updates about this case?') . ' '
+			. $this->lineL10n()->t('Unsubscribe') . ': ' . $url;
 	}//end plainWithLink()
 
 	/**

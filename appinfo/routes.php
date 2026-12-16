@@ -150,12 +150,15 @@ $extra = [
     ['name' => 'caseTypeRights#index',     'url' => '/api/case-types/{id}/rights-by-role',   'verb' => 'GET'],
     ['name' => 'caseType#validatePublish', 'url' => '/api/case-types/{id}/publish/validate', 'verb' => 'GET'],
     ['name' => 'caseType#publish',         'url' => '/api/case-types/{id}/publish',          'verb' => 'POST'],
+    ['name' => 'caseTypeListColumns#update', 'url' => '/api/case-types/{id}/list-columns/{name}', 'verb' => 'PUT'],
         // The case surfaces that read and act through pipelinq
         // (parties-and-contact-moments-consume-pipelinq, boards
         // DqZaakContactmomenten, DqZaakPartijen, DqCaseType).
     // A party's open pipelinq tickets by master entity (organisation-open-tickets).
     ['name' => 'partyTicket#openTicketCounts', 'url' => '/api/parties/open-tickets',      'verb' => 'GET'],
     ['name' => 'partyTicket#openTickets',      'url' => '/api/parties/open-tickets/list', 'verb' => 'GET'],
+    // Who owns a person or company, from integriq when installed (party-ownership-from-integriq, #3187).
+    ['name' => 'partyOwnership#show',          'url' => '/api/parties/{id}/ownership',    'verb' => 'GET'],
     ['name' => 'personReachability#show',      'url' => '/api/people/{id}/reachability',  'verb' => 'GET'],
     ['name' => 'personLookup#lookup',          'url' => '/api/people/lookup',             'verb' => 'POST'],
     ['name' => 'companyLookup#lookup',         'url' => '/api/companies/lookup',          'verb' => 'POST'],
@@ -207,6 +210,9 @@ $extra = [
         // case type; the other two are keyed on a CASE, because moving one
         // running case along the chain is a handler's act on their own work and
         // not an administrator's act on the catalogue.
+        // #6041: a contract asks decidiq for its renewal or termination; the
+        // contract waits under 'Decision needed' until decidiq's outcome comes back.
+    ['name' => 'contractDecision#request',  'url' => '/api/contracts/{id}/decision-request', 'verb' => 'POST'],
     ['name' => 'caseVersion#chain',         'url' => '/api/case-types/{id}/chain',        'verb' => 'GET'],
         // Deprecate is a SERVER act, not a field write from the page: an
         // object-op merges its `values` verbatim, so the design's `@today`
@@ -365,6 +371,9 @@ $extra = [
         // Authoritative parcel/ownership-reference lookup, dormant by default
         // (integration.brk.mode) — see
         // openspec/changes/archive/2026-07-14-brk-woz-register-adapters/design.md.
+        // Whether a saved location is checked against the BAG: on, off or
+        // unavailable (bag-location-save-validation, dossiq#6055).
+    ['name' => 'locationBagCheck#state', 'url' => '/api/locations/bag-check', 'verb' => 'GET'],
     ['name' => 'brk#parcel', 'url' => '/api/external/brk/parcel', 'verb' => 'GET'],
     ['name' => 'brk#object', 'url' => '/api/external/brk/parcel/{id}', 'verb' => 'GET'],
 
@@ -738,6 +747,10 @@ $extra = [
     ['name' => 'lhs#recommend', 'url' => '/api/lhs/recommend', 'verb' => 'POST'],
     ['name' => 'lhs#override',  'url' => '/api/lhs/override',  'verb' => 'POST'],
 
+        // The advice page's card "The violation": the inspection plus whether it is legalised (dossiq#6065).
+        // @spec openspec/specs/enforcement-lhs/spec.md#requirement-the-violation-says-whether-it-is-legalised
+    ['name' => 'violationFacts#show', 'url' => '/api/lhs/recommendations/{id}/violation', 'verb' => 'GET'],
+
         // Advice from the decision table a case type names (REQ-LHS-CASE-01): ask on a case, then accept or deviate with a reason.
         // @spec openspec/specs/enforcement-lhs/spec.md
     ['name' => 'decisionAdvice#form',      'url' => '/api/decision-advice/case/{caseId}/form', 'verb' => 'GET'],
@@ -759,7 +772,6 @@ $extra = [
         // A checklist run on a case: submit one, read them all.
     ['name' => 'taskChecklist#submit', 'url' => '/api/cases/{id}/checklist-results', 'verb' => 'POST'],
     ['name' => 'taskChecklist#runs',   'url' => '/api/cases/{id}/checklist-results', 'verb' => 'GET'],
-    ['name' => 'taskChecklist#run',    'url' => '/api/cases/{id}/checklist-results/{runId}', 'verb' => 'GET'],
     // An external inspector's run is a portal task (inspection-checklists-onto-task 4.3).
     ['name' => 'externalInspectionRun#assign', 'url' => '/api/cases/{id}/checklist-runs/external', 'verb' => 'POST'],
         // deprecated alias: /api/cases/{id}/checklist-results, remove after the
@@ -811,13 +823,15 @@ $extra = [
     // Before {id}, so the router does not read these words as an id.
     ['name' => 'consultationReport#dueSoon',             'url' => '/api/consultations/due-soon',                     'verb' => 'GET'],
     ['name' => 'consultationReport#bottlenecks',         'url' => '/api/consultations/bottlenecks',                  'verb' => 'GET'],
+    ['name' => 'consultationReport#board',               'url' => '/api/consultations/board',                        'verb' => 'GET'],
+    ['name' => 'consultationReport#inbox',               'url' => '/api/consultations/inbox',                        'verb' => 'GET'],
+    ['name' => 'consultation#overdue',             'url' => '/api/consultations/overdue',                      'verb' => 'GET'],
     ['name' => 'consultation#show',                'url' => '/api/consultations/{id}',                         'verb' => 'GET'],
     ['name' => 'consultation#delete',              'url' => '/api/consultations/{id}',                         'verb' => 'DELETE'],
     ['name' => 'consultation#updateStatus',        'url' => '/api/consultations/{id}/status',                  'verb' => 'POST'],
     ['name' => 'consultation#submitResponse',      'url' => '/api/consultations/{id}/response',                'verb' => 'POST'],
     ['name' => 'consultation#requestExtension',    'url' => '/api/consultations/{id}/extension',               'verb' => 'POST'],
     ['name' => 'consultation#approveExtension',    'url' => '/api/consultations/{id}/extension/approve',       'verb' => 'POST'],
-    ['name' => 'consultation#overdue',             'url' => '/api/consultations/overdue',                      'verb' => 'GET'],
     ['name' => 'consultationLink#externalLink',     'url' => '/api/consultations/{id}/external-link',           'verb' => 'POST'],
     ['name' => 'consultationLink#collectAdvice',   'url' => '/api/consultations/{id}/advice',                  'verb' => 'POST'],
     ['name' => 'advisoryBody#listAdvisoryBodies',   'url' => '/api/advisory-bodies',                            'verb' => 'GET'],
@@ -1008,6 +1022,8 @@ $extra = [
     ['name' => 'documentRedaction#upload', 'url' => '/api/cases/{id}/redactions/{documentRef}/upload', 'verb' => 'POST', 'requirements' => ['documentRef' => '[^/]+']],
 
         // ── Milestone tracking ───────────────────────────────────────────
+        // The milestone figures over the reader's open cases, for the Dashboard's Milestone progress widget (dossiq#5291).
+    ['name' => 'milestoneBoard#index', 'url' => '/api/milestones/board', 'verb' => 'GET'],
     ['name' => 'milestone#progress', 'url' => '/api/cases/{caseId}/milestones/progress/{caseTypeId}', 'verb' => 'GET'],
     ['name' => 'milestone#caseProgress', 'url' => '/api/cases/{caseId}/milestones/progress', 'verb' => 'GET'],
     ['name' => 'milestone#mark',     'url' => '/api/cases/{caseId}/milestones/{milestoneId}/mark',    'verb' => 'POST'],
@@ -1070,6 +1086,10 @@ $extra = [
         // (complaints-are-a-case-type); the /api/complaints CRUD, hearing,
         // disposition and category routes retired with ComplaintService.
     ['name' => 'complaintPatterns#index',               'url' => '/api/complaints/patterns',           'verb' => 'GET'],
+        // The reader's open complaints for the dashboard's My complaints tile (dossiq#5292).
+    ['name' => 'myComplaints#index',                    'url' => '/api/complaints/mine',               'verb' => 'GET'],
+        // The retention report behind the Archiving card on the reports page (dossiq#5279).
+    ['name' => 'retentionReport#index',                 'url' => '/api/reports/retention',             'verb' => 'GET'],
 
         // ── Bezwaar hoorzitting (Awb art. 7:2): a session of the case type, planned,
         // waived and attended through /api/cases/{caseId}/sessions (case-session-with-parties-and-minutes 2.3).
@@ -1326,7 +1346,9 @@ $extra = [
     ['name' => 'documentAccessException#destroy', 'url' => '/api/informatieobjecten/{infoObjectId}/access-exception', 'verb' => 'DELETE'],
     ['name' => 'case_documents#updateMetadata',       'url' => '/api/informatieobjecten/{infoObjectId}',          'verb' => 'PATCH'],
     ['name' => 'case_documents_download#downloadFile',         'url' => '/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download', 'verb' => 'GET'],
-    ['name' => 'case_documents_download#downloadZgwDocumenten','url' => '/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download', 'verb' => 'GET'],
+    // The case page's download (signed-in user, clearance-gated, Range). It used to sit on the ZGW
+    // URL below drcFile#download, which answered first and refused a user without a ZGW token.
+    ['name' => 'case_documents_download#downloadZgwDocumenten','url' => '/api/informatieobjecten/{uuid}/download', 'verb' => 'GET'],
 
         // ORI Atom feeds REMOVED (ori-removal). Raadsinformatie is decidiq's
         // domain; these three routes moved to /apps/decidiq/feed/ori/*.
@@ -1373,6 +1395,7 @@ $extra = [
     ['name' => 'starterContent#copyDomain',   'url' => '/api/starter/domains/{domainId}/copy',          'verb' => 'POST'],
     ['name' => 'starterContent#stepUsedBy',   'url' => '/api/starter/steps/{stepId}/used-by',           'verb' => 'GET'],
     ['name' => 'starterContent#deleteStep',   'url' => '/api/starter/steps/{stepId}',                   'verb' => 'DELETE'],
+    ['name' => 'starterContent#saveStep',     'url' => '/api/starter/case-types/{caseTypeId}/steps',    'verb' => 'POST'],
 
         // Starting from something somebody prepared earlier.
     ['name' => 'templateStart#caseTemplates',      'url' => '/api/case-templates',                      'verb' => 'GET'],

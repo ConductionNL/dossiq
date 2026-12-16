@@ -45,7 +45,7 @@
 				data-testid="case-plan-title"
 				:label="t('dossiq', 'Title of the follow-up')" />
 
-			<NcDateTimePicker
+			<LabelledDatePicker
 				v-model="date"
 				data-testid="case-plan-date"
 				type="date"
@@ -72,7 +72,7 @@
 			</div>
 
 			<template v-if="repeats">
-				<NcDateTimePicker
+				<LabelledDatePicker
 					v-if="end && end.id === 'until'"
 					v-model="until"
 					data-testid="case-plan-until"
@@ -127,9 +127,9 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogFromRoute } from '../mixins/caseDialog.js'
 import {
 	caseActionRefusalOf,
@@ -145,8 +145,8 @@ export default {
 	name: 'CasePlanFollowUpDialog',
 
 	components: {
+		LabelledDatePicker,
 		NcButton,
-		NcDateTimePicker,
 		CnDialog,
 		NcSelect,
 		NcTextField,

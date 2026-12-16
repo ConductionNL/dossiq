@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\BerichtenboxAdapter;
 
 use OCA\Dossiq\Service\BerichtenboxAdapter\IntegriqAdapter;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -39,6 +40,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests that the adapter reaches integriq and refuses rather than simulating.
@@ -286,6 +289,35 @@ class IntegriqAdapterTest extends TestCase {
 		$this->assertSame('integriq-missing', $result['code']);
 		$this->assertStringContainsString('Integriq', $result['error']);
 	}//end testWithNoIntegriqTheSendIsRefusedAndNothingIsDispatched()
+
+	/**
+	 * Integriq installed without the digital post seam is refused by name, and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testIntegriqWithoutTheSeamIsRefusedAndNothingIsDispatched(): void {
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$adapter = $this->adapter();
+		$absent = static fn (string $name): bool => false;
+
+		$result = FunctionShadow::with(
+			'class_exists',
+			$absent,
+			static fn (): array => FunctionShadow::with(
+				'interface_exists',
+				$absent,
+				static fn (): array => $adapter->sendMessage('123456782', 'Besluit', 'De tekst', 'BESLUIT')
+			)
+		);
+
+		$this->assertArrayNotHasKey('messageId', $result);
+		$this->assertTrue($result['refused']);
+		$this->assertSame('integriq-seam-missing', $result['code']);
+		$this->assertSame(
+			'Integriq is installed but carries no digital post seam, so this version cannot send digital post. Nothing was sent.',
+			$result['error']
+		);
+	}//end testIntegriqWithoutTheSeamIsRefusedAndNothingIsDispatched()
 
 	/**
 	 * An unset digital post source is refused here, and nothing is dispatched.

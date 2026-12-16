@@ -410,7 +410,7 @@ class CaseDocumentsServiceTest extends TestCase {
 		$result = $this->service->linkExistingInformatieobject('case-2', 'inf-1');
 
 		$this->assertSame('zio-existing', $result['id']);
-		$this->assertFalse($result['duplicated']);
+		$this->assertTrue($result['duplicated']);
 
 	}//end testLinkExistingDeduplicates()
 

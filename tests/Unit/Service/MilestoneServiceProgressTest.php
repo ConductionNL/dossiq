@@ -261,6 +261,17 @@ class MilestoneServiceProgressTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * Search by slug: nothing reached yet.
+			 *
+			 * @param mixed ...$args The search arguments.
+			 *
+			 * @return array<int, mixed> No rows.
+			 */
+			public function searchObjectsBySlug(mixed ...$args): array {
+				return [];
+			}
+
+			/**
 			 * Save an object.
 			 *
 			 * @param array<string, mixed> $object  The object.
@@ -300,6 +311,28 @@ class MilestoneServiceProgressTest extends TestCase {
 		$this->assertSame(expected: 'milestone-record', actual: $options->target->schema);
 		$this->assertSame(expected: ['id' => 'rec-1', 'reachedAt' => $object['reachedAt'], 'reachedBy' => 'bob'], actual: $result);
 	}//end testMarkWritesAStampedRecord()
+
+	/**
+	 * Marking a milestone the case already reached answers that record and writes no second one.
+	 *
+	 * @return void
+	 */
+	public function testMarkAgainAnswersTheExistingRecord(): void {
+		$register = new InMemoryRegister();
+		$register->seed(
+			schema: 'milestone-record',
+			uuid: 'r1',
+			row: ['case' => 'case-1', 'milestoneDefinition' => 'd1', 'reachedAt' => '2026-12-01T10:00:00', 'reachedBy' => 'anna'],
+		);
+		$this->settings->method('getObjectService')->willReturn($register);
+		$this->configure(register: 'dossiq', schema: 'milestone-record');
+		$this->logger->expects($this->never())->method('info');
+
+		$result = $this->service()->markMilestone(caseId: 'case-1', definitionId: 'd1', userId: 'bob');
+
+		$this->assertSame(expected: ['id' => 'r1', 'reachedAt' => '2026-12-01T10:00:00', 'reachedBy' => 'anna'], actual: $result);
+		$this->assertCount(expectedCount: 1, haystack: $register->all('milestone-record'));
+	}//end testMarkAgainAnswersTheExistingRecord()
 
 	/**
 	 * Reversing a milestone that was never reached answers false and deletes nothing.

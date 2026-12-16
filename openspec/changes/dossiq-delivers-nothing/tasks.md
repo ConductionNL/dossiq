@@ -57,6 +57,14 @@ whoever deletes the code to discover.
       > `StufZdsCaseRequestedListener` routes `creeerZaak` (zakLk01) and `actualiseerZaak`
       > (zakLk02) to `StufZdsCaseClient`. dossiq's own senders are deleted and it has no
       > caller of either verb; a caller asks through `StufIntegriqBridge`'s event.
+- [ ] When a municipality's zaaksysteem needs dossiq's case updates over StUF-ZDS (the first
+      production caller of a case update): ask integriq for `updateZaak` and pass the case's old
+      values as `previous`, so integriq skips its `geefZaakdetails` round trip, and ask for
+      `actualiseerZaakstatus` for a status change. Both are on integriq `development` since
+      integriq#4616 (change `stuf-zds-1-2-case-updates`, ZDS 1.2 messages); `actualiseerZaak`
+      is now a deprecated name of `updateZaak`. Moved here from that change's follow-up 4.1
+      (10 Dec 2026, ovf-a5): dossiq sends no case update today (only `vrijBericht` through
+      `StufIntegriqBridge`), so there was nothing to add `previous` to.
 - [x] **integriq-side prerequisite:** teach the outbound ZKN translator to write `<stuf:functie>`,
       so a create and an update are distinguishable on the wire. Until this lands, re-pointing the
       two verbs above silently collapses them into one message.

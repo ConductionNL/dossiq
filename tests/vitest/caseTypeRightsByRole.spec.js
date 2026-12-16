@@ -40,6 +40,6 @@ describe('the Rights card on the case type Overview (DqCaseTypeOverview)', () =>
 		expect(tab('overview').widgetIds).not.toContain('case-type-rights')
 		expect(tab('overview').layout.map((entry) => entry.widgetId)).toContain('case-type-rights-summary')
 		expect(tab('rights').widgetIds).toContain('case-type-rights')
-		expect(summary.headerActions[0]).toMatchObject({ label: 'Edit', action: { type: 'navigate', target: '/settings/case-types/@objectId#rights' } })
+		expect(summary.headerActions[0]).toMatchObject({ label: 'Edit', action: { type: 'open-tab', tab: 'rights' } })
 	})
 })

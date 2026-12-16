@@ -145,6 +145,9 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 		// Guard: all documents must be assessed before a besluit can be created.
 		$this->assertAllDocumentsAssessed(caseId: $caseId);
 
+		// Guard: a case without documents is decided only once it records that the search found nothing.
+		$this->assertSomethingToDecideOn(caseId: $caseId);
+
 		// Guard: every required page of every in-scope document has been seen (REQ-WRT-005).
 		$this->pagesSeen?->assertAllSeen(caseId: $caseId);
 
@@ -251,4 +254,32 @@ class DisclosureDecisionService implements DisclosureDecisionServiceInterface {
 			);
 		}
 	}//end assertAllDocumentsAssessed()
+
+	/**
+	 * Refuse a decision on a case with no document under review, unless the
+	 * case records that its search found nothing (board DqVolgendeStap,
+	 * dossiq #5389). Without this a case with no documents passed the
+	 * "nothing outstanding" guard and was marked ready for publication.
+	 *
+	 * @param string $caseId The case UUID.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When there is nothing to decide on.
+	 *
+	 * @spec openspec/specs/document-assessment/spec.md#requirement-a-case-is-decided-from-its-assessments-in-one-dialog-req-das-003
+	 */
+	private function assertSomethingToDecideOn(string $caseId): void {
+		if ($this->assessmentService->getDocumentsUnderReview(caseId: $caseId) !== []) {
+			return;
+		}
+
+		if ($this->localRecord->recordsNothingFound(caseId: $caseId) === true) {
+			return;
+		}
+
+		throw new InvalidArgumentException(
+			'This case has no documents yet. Gather documents first, or record in the search plan that nothing was found.'
+		);
+	}//end assertSomethingToDecideOn()
 }//end class

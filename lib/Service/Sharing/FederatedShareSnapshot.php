@@ -148,6 +148,27 @@ final class FederatedShareSnapshot {
 	}//end revoked()
 
 	/**
+	 * The snapshot closed because the other instance never got its share.
+	 *
+	 * OpenRegister marks its own share `revoked` when the delivery fails, and
+	 * this status mirrors that one. Nobody revoked it, so `revokedBy` stays
+	 * empty. Left `pending`, every failed attempt kept a row that would never
+	 * become active (dossiq#1296).
+	 *
+	 * @param array<string, mixed> $shareData The stored snapshot.
+	 *
+	 * @return array<string, mixed> The snapshot to save.
+	 *
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#federated-share-revocation-is-immediate-and-single-sourced
+	 */
+	public function undelivered(array $shareData): array {
+		$shareData['status'] = 'revoked';
+		$shareData['revokedAt'] = (new DateTime())->format('c');
+
+		return $shareData;
+	}//end undelivered()
+
+	/**
 	 * A saved snapshot as a record: the array itself, or the entity's serialisation.
 	 *
 	 * @param mixed $saved What the object service answered for the save.

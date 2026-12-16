@@ -31,7 +31,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
+ * @spec openspec/specs/case-page/spec.md#requirement-a-case-types-page-offers-every-widget-kind-the-matrix-names-req-crs-46
  */
 
 /**

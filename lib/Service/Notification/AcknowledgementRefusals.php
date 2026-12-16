@@ -66,6 +66,36 @@ final class AcknowledgementRefusals {
 	}//end howStated()
 
 	/**
+	 * Refuse to record a confirmation on a duty that is already met.
+	 *
+	 * The met duty already names who confirmed receipt, when and how, or the
+	 * channel the acknowledgement went out on. A second confirmation by hand
+	 * overwrote that record, so an auditor asking "did we confirm receipt"
+	 * read the later hand note instead of the acknowledgement that was sent.
+	 *
+	 * @param array<string, mixed> $case      The case as read.
+	 * @param string               $metStatus The status a met duty carries.
+	 *
+	 * @return void
+	 *
+	 * @throws RefusedException 409 when the duty on the case is already met.
+	 *
+	 * @spec openspec/specs/burger-notifications/spec.md
+	 */
+	public function notYetMet(array $case, string $metStatus): void {
+		$duty = ($case['acknowledgementDuty'] ?? null);
+		if (is_array($duty) === false || ($duty['status'] ?? '') !== $metStatus) {
+			return;
+		}
+
+		throw new RefusedException(
+			rule: 'acknowledgement-already-met',
+			sentence: 'Receipt is already confirmed on this case; that record stays as it is.',
+			status: RefusedException::STATUS_REFUSED,
+		);
+	}//end notYetMet()
+
+	/**
 	 * The refusal for an acknowledgement no transport took.
 	 *
 	 * @param NoticeNotSentException $notice What the sender answered.

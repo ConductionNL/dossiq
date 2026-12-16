@@ -19,3 +19,5 @@
 - [ ] 7b The deprecated alias routes (not the payment callback's). The requirement "A renamed address keeps its old
       address" keeps them routed until the next major release, not one release, so they wait for dossiq 1.0. The
       `/api/vth/cases/{id}/inspection-result(s)` pair also takes replays from offline clients' queues.
+      Decided 10 Dec 2026 (Ruben, RUBEN-DECISIONS 13, option a): no 1.0 date now. This stays open and is re-checked
+      at 1.0; the aliases cost nothing meanwhile.

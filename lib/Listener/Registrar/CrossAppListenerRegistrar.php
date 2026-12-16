@@ -209,6 +209,13 @@ class CrossAppListenerRegistrar {
 			$context->registerEventListener('OCA\Integriq\Event\\' . $providerEvent, 'OCA\Dossiq\Listener\StufProviderQueryListener');
 		}
 
+		// Dossiq#3226: integriq's directory sync asks how much open work a
+		// removed account still holds. By name, as above.
+		$context->registerEventListener(
+			'OCA\Integriq\Event\OpenWorkQueryEvent',
+			'OCA\Dossiq\Listener\OpenWorkQueryListener'
+		);
+
 		// Decision 206: the two write events go to their own listener, which
 		// carries a mapped operation out as the background service account.
 		foreach (['StufCaseMutationEvent', 'StufDocumentMutationEvent'] as $providerEvent) {

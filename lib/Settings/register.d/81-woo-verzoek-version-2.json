@@ -753,7 +753,8 @@
         "definition": "Onderwerp van het verzoek",
         "description": "Waarover de verzoeker informatie vraagt",
         "propertyType": "string",
-        "isRequired": true
+        "isRequired": true,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -768,7 +769,8 @@
         "definition": "Periode van",
         "description": "Begindatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
       },
       {
         "@self": {
@@ -783,7 +785,58 @@
         "definition": "Periode tot",
         "description": "Einddatum van de periode waarop het verzoek betrekking heeft",
         "propertyType": "date",
-        "isRequired": false
+        "isRequired": false,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-soortdocumenten-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "soortDocumenten",
+        "title": {"nl": "Soort documenten", "en": "Type of documents"},
+        "order": 9,
+        "definition": "Soort documenten",
+        "description": "Welke soorten documenten de verzoeker vraagt, zoals nota's, adviezen of verslagen",
+        "propertyType": "string",
+        "isRequired": false,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-ontvangenvia-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "ontvangenVia",
+        "title": {"nl": "Ontvangen via", "en": "Received through"},
+        "order": 10,
+        "definition": "Ontvangen via",
+        "description": "Langs welke weg het verzoek binnenkwam, zoals het portaal met DigiD, de post of e-mail; de verzoeker leest het op de eigen zaakpagina",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true,
+        "portalVisible": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-contactpersoon-v2"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a002",
+        "name": "contactpersoon",
+        "title": {"nl": "Contact", "en": "Contact"},
+        "order": 11,
+        "definition": "Contactpersoon",
+        "description": "Bij wie de verzoeker terecht kan met vragen over het verzoek, naam en functie",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true,
+        "portalVisible": true
       },
       {
         "@self": {

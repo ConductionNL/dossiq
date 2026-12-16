@@ -36,7 +36,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
 use OCA\Dossiq\Kernel\Contracts\DeadlineExtensionServiceInterface;
@@ -73,6 +75,7 @@ class TermijnController extends Controller {
 	 * @param CaseTypeSlugResolverInterface $caseTypeSlugs Case-type uuid-to-slug resolver.
 	 * @param IUserSession $userSession User session.
 	 * @param LoggerInterface $logger Logger.
+	 * @param CaseAccessQuestionInterface|null $caseAccess Per-case authorization for starting a term (fails closed).
 	 */
 	public function __construct(
 		string $appName,
@@ -84,6 +87,7 @@ class TermijnController extends Controller {
 		private readonly CaseTypeSlugResolverInterface $caseTypeSlugs,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
+		private readonly ?CaseAccessQuestionInterface $caseAccess = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -132,12 +136,31 @@ class TermijnController extends Controller {
 			return $this->badRequest(msg: 'zaakId and zaaktype are required');
 		}
 
+		// Starting a term changes the case, so it asks the same right as the
+		// other case writes. Without it a caller who may not handle the case
+		// reached the store and got a 400 'could not persist' for a 403.
+		if ($this->caseAccess !== null) {
+			$refusal = (new CaseAccessRefusal(userSession: $this->userSession, guard: $this->caseAccess))->writer(caseId: $caseId);
+			if ($refusal instanceof JSONResponse) {
+				return $refusal;
+			}
+		}
+
 		// A caller holding a case reads its `caseType` as a uuid, while a
 		// deadlineDefinition binds by slug. Both are accepted here and resolve
 		// to the slug, so this endpoint and the created-case listener agree.
 		$caseType = $this->caseTypeSlugs->toSlug(reference: $caseTypeRef);
 		if ($caseType === '') {
 			return $this->badRequest(msg: 'zaaktype could not be resolved');
+		}
+
+		// A case has one statutory term; a second POST started a second clock beside it.
+		$running = $this->term->runningStatutoryTerm($caseId);
+		if ($running !== null) {
+			return new JSONResponse(
+				['message' => 'This case already runs its statutory term.', 'rule' => 'term-already-running', 'id' => (string)($running['id'] ?? '')],
+				Http::STATUS_CONFLICT
+			);
 		}
 
 		try {
@@ -190,6 +213,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$durationDays = (int)($body['duurDagen'] ?? 0);
 		$rationale = (string)($body['rationale'] ?? '');
@@ -230,6 +258,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$when = (string)($body['aanvullingDatum'] ?? '');
 		$resumeAt = null;
@@ -264,6 +297,11 @@ class TermijnController extends Controller {
 		$denied = $this->ensureAuthenticated();
 		if ($denied !== null) {
 			return $denied;
+		}
+
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
 		}
 
 		$body = $this->jsonBody();
@@ -344,6 +382,11 @@ class TermijnController extends Controller {
 			return $denied;
 		}
 
+		$settled = $this->refuseSettled(id: $id);
+		if ($settled !== null) {
+			return $settled;
+		}
+
 		$body = $this->jsonBody();
 		$when = (string)($body['voltooiDatum'] ?? '');
 		$documentLink = (string)($body['documentLink'] ?? '');
@@ -402,6 +445,36 @@ class TermijnController extends Controller {
 
 		return new JSONResponse($row);
 	}//end completeTermijn()
+
+	/**
+	 * The 409 refusal for an act on a term that is already completed, else null.
+	 *
+	 * A completed term is settled: completing it again overwrote its
+	 * completion date and journalled a second completion, and a pause or an
+	 * extension moved the end date of a term nobody is running any more.
+	 *
+	 * @param string $id The termijn instance.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the term may still change.
+	 */
+	private function refuseSettled(string $id): ?JSONResponse {
+		// A read that fails here is left to the act itself, which answers
+		// its own error for the same cause.
+		try {
+			$row = $this->term->getTermijnInstance($id);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (($row['status'] ?? null) !== 'completed') {
+			return null;
+		}
+
+		return new JSONResponse(
+			['message' => 'This term is already completed.', 'rule' => 'term-completed'],
+			Http::STATUS_CONFLICT
+		);
+	}//end refuseSettled()
 
 	/**
 	 * Build a 404 Not Found response.

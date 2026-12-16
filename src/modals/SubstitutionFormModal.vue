@@ -30,7 +30,7 @@
 				<NcTextField
 					v-model="form.substitute"
 					:label="t('dossiq', 'Substitute (user id)')"
-					:placeholder="t('dossiq', 'Waarnemer who covers the work…')"
+					:placeholder="t('dossiq', 'Colleague who covers the work…')"
 					:error="!!errors.substitute" />
 				<p v-if="errors.substitute" class="form-error" role="alert">
 					{{ errors.substitute }}

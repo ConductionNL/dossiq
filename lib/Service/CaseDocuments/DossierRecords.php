@@ -133,7 +133,8 @@ final class DossierRecords {
 			return [
 				'id' => ($existing[0]['id'] ?? ''),
 				'case' => $caseId,
-				'duplicated' => false,
+				// The join was already there: this link made no new one.
+				'duplicated' => true,
 			];
 		}
 
@@ -465,7 +466,7 @@ final class DossierRecords {
 			'id' => $joinId,
 			'case' => $caseId,
 			'informatieobject' => $infoObjectId,
-			'duplicated' => true,
+			'duplicated' => false,
 		];
 	}//end createJoin()
 

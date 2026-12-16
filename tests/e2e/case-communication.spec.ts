@@ -212,6 +212,7 @@ test.describe('Case detail — the Communication tab', () => {
 	})
 
 	// @e2e openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#the-tab-lists-the-cases-contacts
+	// @e2e case-dashboard-view::cdv-04a-contact-moments-on-the-contact-tab
 	test('the tab lists this case contacts and not another case one', async ({
 		page,
 	}) => {
@@ -257,6 +258,7 @@ test.describe('Case detail — the Communication tab', () => {
 	})
 
 	// @e2e openspec/specs/kcc-werkplek-zaaksysteem-bridge/spec.md#an-empty-case-still-shows-the-list
+	// @e2e case-dashboard-view::cdv-04c-no-contactmomenten-available
 	test('a case without contacts shows the tab and its empty state', async ({
 		page,
 	}) => {

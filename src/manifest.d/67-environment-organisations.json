@@ -28,8 +28,7 @@
 				"rowRoute": "EnvironmentOrganisationDetail",
 				"showTitle": true,
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"headerMeta": "{total} organisations",
 				"columns": [
@@ -67,8 +66,7 @@
 				"showTypeEyebrow": false,
 				"breadcrumb": [
 					{
-						"label": "Settings",
-						"href": "/index.php/settings/admin/dossiq"
+						"label": "Settings"
 					},
 					{
 						"label": "Organisations",

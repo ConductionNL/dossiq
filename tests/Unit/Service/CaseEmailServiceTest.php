@@ -979,4 +979,76 @@ class CaseEmailServiceTest extends TestCase {
 
 		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
 	}//end testATemplateWithoutACategoryRespectsTheOptOut()
+	/**
+	 * A template naming a placeholder the case cannot fill is refused, naming each placeholder once.
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithAnUnfillablePlaceholderIsRefused(): void {
+		$service = $this->serviceWithCase(
+			fromAddress: 'zaken@gemeente.nl',
+			allowlist: '*',
+			template: ['subject' => 'Zaak {{zaaknummer}}', 'body' => 'Beste {{contactNaam}}, zaak {{zaaknummer}}'],
+		);
+		$this->mailer->expects($this->never())->method('sendMessage');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Email not sent: the template names {{zaaknummer}}, {{contactNaam}}, which this case cannot fill.');
+
+		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-1', to: 'burger@example.nl');
+	}//end testATemplateWithAnUnfillablePlaceholderIsRefused()
+
+	/**
+	 * An unknown template is refused before anything is sent.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTemplateIsRefused(): void {
+		$service = $this->serviceWithCase(fromAddress: 'zaken@gemeente.nl', allowlist: '*', template: null);
+		$this->mailer->expects($this->never())->method('sendMessage');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Email template not found');
+
+		$service->sendFromTemplate(caseId: 'case-1', templateId: 'tpl-x', to: 'burger@example.nl');
+	}//end testAnUnknownTemplateIsRefused()
+
+	/**
+	 * Placeholders without a scalar value are reported once each.
+	 *
+	 * @return void
+	 */
+	public function testFindUnresolvedVariablesReportsMissingAndNonScalarValues(): void {
+		$unresolved = $this->service->findUnresolvedVariables(
+			template: '{{a}} {{b}} {{c}} {{b}}',
+			data: ['a' => 'x', 'b' => ['nested'], 'd' => 'y']
+		);
+
+		$this->assertSame(['b', 'c'], array_values($unresolved));
+	}//end testFindUnresolvedVariablesReportsMissingAndNonScalarValues()
+
+	/**
+	 * A case type's templates are the repository's.
+	 *
+	 * @return void
+	 */
+	public function testTemplatesForACaseTypeComeFromTheRepository(): void {
+		$repository = $this->createMock(CaseEmailRepository::class);
+		$repository->expects($this->once())->method('findTemplatesForCaseType')->with('type-1')
+			->willReturn([['id' => 'tpl-1']]);
+
+		$service = new CaseEmailService(
+			logger: $this->logger,
+			repository: $repository,
+			contactDirectory: new CaseContactDirectory(),
+			sending: new OutboundMailRules(
+				outbound: $this->outbound(),
+				allowlist: new RecipientAllowlist(appConfig: $this->appConfig),
+				optOut: new CaseMailOptOut(gate: $this->gate(), l10n: $this->l10n(), unsubscribeHeaders: new UnsubscribeHeaders(new NullLogger())),
+			),
+			timeline: $this->createMock(originalClassName: CaseTimeline::class),
+		);
+
+		$this->assertSame([['id' => 'tpl-1']], $service->getTemplatesForCaseType(caseTypeId: 'type-1'));
+	}//end testTemplatesForACaseTypeComeFromTheRepository()
 }//end class

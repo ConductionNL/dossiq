@@ -123,4 +123,30 @@ class MandatoryAdviceJobTest extends TestCase {
 		$this->runJob(requests: $requests, logger: $logger, argument: ['caseId' => 'case-1']);
 		$this->runJob(requests: $requests, logger: $logger, argument: ['caseId' => 'case-1', 'caseTypeId' => 'ct-1']);
 	}//end testABadArgumentOrAFailureIsLogged()
+
+	/**
+	 * Without an object service the requests are placed in the job's own context; a non-array argument names nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectServiceTheRequestsArePlacedDirectly(): void {
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-12-07T10:00:00Z'));
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(null);
+		$requests = $this->createMock(originalClassName: MandatoryAdviceRequestsInterface::class);
+		$requests->expects($this->once())->method('placeFor')
+			->with('case-2', 'ct-2', new DateTimeImmutable('2026-12-07T10:00:00Z'))
+			->willReturn([]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(self::stringContains(string: 'names no case'));
+		$logger->expects($this->never())->method('error');
+
+		$job = new MandatoryAdviceJob(time: $time, requests: $requests, settings: $settings, logger: $logger);
+		$run = new ReflectionMethod(objectOrMethod: $job, method: 'run');
+		$run->invoke($job, 'not-an-array');
+		$run->invoke($job, ['caseId' => 'case-2', 'caseTypeId' => 'ct-2']);
+
+		self::assertFalse(condition: $this->ranAsSystem);
+	}//end testWithoutAnObjectServiceTheRequestsArePlacedDirectly()
 }//end class

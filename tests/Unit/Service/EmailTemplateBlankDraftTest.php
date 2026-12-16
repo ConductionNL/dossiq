@@ -9,7 +9,7 @@
  * not found", so Blank draft and Write mail failed), and `to` is the case's
  * contact address.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use RuntimeException;
 /**
  * The empty draft and the draft's recipient.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 class EmailTemplateBlankDraftTest extends TestCase {
 

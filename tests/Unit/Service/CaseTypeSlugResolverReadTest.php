@@ -92,6 +92,19 @@ class CaseTypeSlugResolverReadTest extends TestCase {
 	}//end testEveryWayToReadNoSlug()
 
 	/**
+	 * A blank reference is no case type, and a slug passes through; neither reads the store.
+	 *
+	 * @return void
+	 */
+	public function testBlankAndSlugReferencesNeverReadTheStore(): void {
+		$resolver = $this->resolver(['identifier' => 'never-read']);
+
+		self::assertSame('', $resolver->toSlug('   '));
+		self::assertSame('omgevingsvergunning', $resolver->toSlug(' omgevingsvergunning '));
+		self::assertSame(0, $this->reads);
+	}//end testBlankAndSlugReferencesNeverReadTheStore()
+
+	/**
 	 * A resolver over a store holding this case type (null: none).
 	 *
 	 * @param array<string, mixed>|null $caseType The stored case type; `throw` makes the read fail.

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The commit hand-off, register slug resolution and what the job answers as.
@@ -419,4 +420,34 @@ class BulkJobHandoffCommitTest extends TestCase {
 		$handoff->create(actionId: SetCaseAttributeAction::ID, parameters: [], selection: ['ids' => []], justification: null, actorUid: 'ilse');
 		$handoff->create(actionId: SetCaseAttributeAction::ID, parameters: [], selection: ['filter' => ['status' => 'open']], justification: null, actorUid: 'ilse');
 	}//end testTheVersionMoveIsGuardedWithStringIds()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without OpenRegister's job request class no job is created.
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutTheJobRequestClassIsRefused(): void {
+		FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === 'OCA\OpenRegister\Service\BulkJob\BulkJobRequest' ? false : \class_exists($class, $autoload)));
+		$service = $this->jobService(answer: []);
+
+		try {
+			$this->handoff(classes: [self::JOB_SERVICE => $service])
+				->create(actionId: TransitionCasesAction::ID, parameters: [], selection: [], justification: null, actorUid: 'ilse');
+			self::fail(message: 'a create without the job request class was not refused');
+		} catch (RuntimeException $e) {
+			self::assertSame(expected: 'OpenRegister bulk jobs are not available', actual: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $service->calls);
+	}//end testCreateWithoutTheJobRequestClassIsRefused()
 }//end class

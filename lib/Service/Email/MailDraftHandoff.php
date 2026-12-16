@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * One draft into a person's Mail account, built by NextcloudMailGateway only.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+ * @spec openspec/specs/case-email-integration/spec.md
  */
 final class MailDraftHandoff {
 
@@ -83,7 +83,7 @@ final class MailDraftHandoff {
 	 *
 	 * @return array{state: string, accountId: int|null, draftsMailboxId: int|null}
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
 	 */
 	public function save(string $userId, array $message, array $services): array {
 		[$accounts, $drafts, $attachments] = $services;
@@ -118,7 +118,7 @@ final class MailDraftHandoff {
 	 *
 	 * @return array<int, array{label: string, email: string}>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
 	 */
 	public static function recipientsOf(array $message): array {
 		$recipients = [];

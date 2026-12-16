@@ -63,7 +63,7 @@ final class CaseStepReroute {
 	 *
 	 * @return array<int, array<string, mixed>>|null One entry per routable step; null without OpenRegister.
 	 *
-	 * @throws RefusedException When a case's roles could not be read at all.
+	 * @throws RefusedException When no case has this id (404), or a case's roles could not be read at all.
 	 * @throws Throwable When the case or its workflow cannot be read.
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-role-based-step-routing/tasks.md#T05
@@ -78,7 +78,11 @@ final class CaseStepReroute {
 		$caseSchema = $this->settingsService->getConfigValue('case_schema');
 		$workflowSlug = $this->settingsService->getConfigValue('workflow_template_schema');
 
-		$case = $toArray($objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $caseSchema)));
+		try {
+			$case = $toArray($objectService->find($caseId, new ObjectFindOptions(register: $register, schema: $caseSchema)));
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			throw new RefusedException(rule: 'case-not-found', sentence: 'No case has this id.', status: 404, previous: $e);
+		}
 
 		$steps = [];
 		$workflowId = (string)($case['workflowTemplate'] ?? '');

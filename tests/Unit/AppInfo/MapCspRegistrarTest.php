@@ -89,6 +89,19 @@ class MapCspRegistrarTest extends TestCase {
 	}//end testUnreadableLayerHostsLeaveTheBasePolicy()
 
 	/**
+	 * Without a CSP manager the boot goes on: the map simply has no base layer.
+	 *
+	 * @return void
+	 */
+	public function testAMissingCspManagerDoesNotFailTheBoot(): void {
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server->expects($this->once())->method('get')->with(IContentSecurityPolicyManager::class)
+			->willThrowException(new \RuntimeException('no CSP manager'));
+
+		(new MapCspRegistrar())->register(server: $server);
+	}//end testAMissingCspManagerDoesNotFailTheBoot()
+
+	/**
 	 * The policy registered over a container that answers these layer hosts.
 	 *
 	 * @param MapLayerHosts|\Throwable $hosts The hosts, or what resolving them throws.

@@ -51,6 +51,9 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\MandaatMatrixController;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Service\MandaatCheckService;
 use OCA\Dossiq\Service\MandaatEscalatieService;
 use OCA\Dossiq\Service\MandaatGebruikService;
@@ -69,6 +72,7 @@ use RuntimeException;
  * Wire-contract tests for MandaatMatrixController.
  *
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
+ * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
  */
 class MandaatMatrixControllerContractTest extends TestCase {
 
@@ -410,48 +414,107 @@ class MandaatMatrixControllerContractTest extends TestCase {
 	}//end testAuditTrailReturnsTheTrailForTheRoutedCase()
 
 	/**
-	 * applicable() filters the mandate list to the SESSION user and forwards
-	 * the `caseType` / `decisionType` query filters in that order.
+	 * A controller that asks the given decidiq adapter and act reader.
 	 *
-	 * Both filters are strings, so a transposition would type-check and quietly
-	 * return the wrong mandates.
+	 * @param DecidiqMandates|null $held The adapter.
+	 * @param MandaatVerifier|null $acts The act reader.
+	 *
+	 * @return MandaatMatrixController
+	 */
+	private function askingDecidiq(?DecidiqMandates $held, ?MandaatVerifier $acts=null): MandaatMatrixController {
+		return new MandaatMatrixController(
+			appName: 'dossiq',
+			request: $this->request,
+			userSession: $this->userSession,
+			check: $this->check,
+			escalation: $this->escalation,
+			gebruik: $this->gebruik,
+			import: $this->import,
+			settings: $this->settings,
+			logger: $this->logger,
+			held: $held === null ? null : new CaseMandates($held, $acts ?? $this->createMock(MandaatVerifier::class)),
+		);
+	}//end askingDecidiq()
+
+	/**
+	 * applicable() asks decidiq for the SESSION user's authorities and keeps
+	 * those for the act the case's case type declares for the decision kind.
 	 *
 	 * @return void
 	 */
-	public function testApplicableFiltersToTheSessionUserWithTheQueryFilters(): void {
+	public function testApplicableListsTheSessionUsersAuthoritiesForTheCasesAct(): void {
 		$this->authenticate();
-		$this->withParams(['caseType' => 'wmo', 'decisionType' => 'toekenning', 'userId' => 'mallory']);
+		$this->withParams(['decisionType' => 'toekenning', 'userId' => 'mallory']);
 
-		$rows = [['mandateId' => 'm-1', 'decisionType' => 'toekenning', 'ceiling' => 500000]];
+		$held = $this->createMock(DecidiqMandates::class);
+		$held->expects($this->once())->method('heldBy')->with('alice')->willReturn([
+			['allocation' => 'd-1', 'acts' => ['wmo-toekennen'], 'ceilingCents' => 500000, 'validTo' => null, 'delegateGroup' => null],
+			['allocation' => 'd-2', 'acts' => ['wmo-weigeren'], 'ceilingCents' => null, 'validTo' => null, 'delegateGroup' => null],
+		]);
+		$acts = $this->createMock(MandaatVerifier::class);
+		$acts->expects($this->once())->method('actFor')
+			->with(['caseId' => 'case-1', 'decisionType' => 'toekenning'])
+			->willReturn('wmo-toekennen');
+		$this->check->expects($this->never())->method('getApplicableForUser');
 
-		$this->check->expects($this->once())
-			->method('getApplicableForUser')
-			->with('alice', 'wmo', 'toekenning')
-			->willReturn($rows);
-
-		$response = $this->controller->applicable(caseId: 'case-1');
+		$response = $this->askingDecidiq(held: $held, acts: $acts)->applicable(caseId: 'case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame($rows, $response->getData());
-	}//end testApplicableFiltersToTheSessionUserWithTheQueryFilters()
+		$this->assertSame(
+			[['allocation' => 'd-1', 'acts' => ['wmo-toekennen'], 'ceilingCents' => 500000, 'validTo' => null, 'delegateGroup' => null, 'unilateral' => true]],
+			$response->getData()
+		);
+	}//end testApplicableListsTheSessionUsersAuthoritiesForTheCasesAct()
 
 	/**
-	 * applicable() fails SOFT: a service failure is logged and answered as an
-	 * empty list at 200, not as a 400/500.
+	 * applicable() without a decision kind lists every authority the user holds.
 	 *
-	 * This is deliberate — the endpoint only decides which actions the UI
-	 * offers, and an empty list withholds actions rather than granting them.
-	 * The warning must still be emitted, otherwise a broken mandate register
-	 * looks exactly like a user with no mandates.
+	 * @return void
+	 */
+	public function testApplicableWithoutADecisionKindListsEveryAuthority(): void {
+		$this->authenticate();
+		$this->withParams([]);
+
+		$held = $this->createMock(DecidiqMandates::class);
+		$held->method('heldBy')->willReturn([['allocation' => 'd-2', 'acts' => ['wmo-weigeren']]]);
+
+		$response = $this->askingDecidiq(held: $held)->applicable(caseId: 'case-1');
+
+		$this->assertSame([['allocation' => 'd-2', 'acts' => ['wmo-weigeren'], 'unilateral' => true]], $response->getData());
+	}//end testApplicableWithoutADecisionKindListsEveryAuthority()
+
+	/**
+	 * A decidiq that cannot answer refuses 503: it is not a user without mandates.
+	 *
+	 * @return void
+	 */
+	public function testApplicableRefusesWhenDecidiqCannotAnswer(): void {
+		$this->authenticate();
+		$this->withParams([]);
+
+		$held = $this->createMock(DecidiqMandates::class);
+		$held->method('heldBy')->willReturn(null);
+
+		foreach ([$this->askingDecidiq(held: $held), $this->askingDecidiq(held: null)] as $controller) {
+			$response = $controller->applicable(caseId: 'case-1');
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		}
+	}//end testApplicableRefusesWhenDecidiqCannotAnswer()
+
+	/**
+	 * An unexpected failure is logged and answered as an empty list at 200:
+	 * the endpoint only decides which actions the UI offers.
 	 *
 	 * @return void
 	 */
 	public function testApplicableAnswersAnEmptyListAndLogsWhenTheServiceFails(): void {
 		$this->authenticate();
-		$this->withParams([]);
+		$this->withParams(['decisionType' => 'toekenning']);
 
-		$this->check->method('getApplicableForUser')
-			->willThrowException(new RuntimeException('register not configured'));
+		$held = $this->createMock(DecidiqMandates::class);
+		$held->method('heldBy')->willReturn([]);
+		$acts = $this->createMock(MandaatVerifier::class);
+		$acts->method('actFor')->willThrowException(new RuntimeException('register not configured'));
 
 		$this->logger->expects($this->once())
 			->method('warning')
@@ -460,7 +523,7 @@ class MandaatMatrixControllerContractTest extends TestCase {
 				['caseId' => 'case-1', 'error' => 'register not configured']
 			);
 
-		$response = $this->controller->applicable(caseId: 'case-1');
+		$response = $this->askingDecidiq(held: $held, acts: $acts)->applicable(caseId: 'case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame([], $response->getData());

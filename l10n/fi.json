@@ -96,6 +96,7 @@
         "Monthly SLA Trend": "Kuukausittainen SLA-trendi",
         "Name": "Nimi",
         "Normal": "Normaali",
+        "Only published case types can be set as default": "Vain julkaistut asiatyypit voidaan asettaa oletukseksi",
         "Other": "Muu",
         "Outcome": "Lopputulos",
         "pending": "odottaa",
@@ -162,10 +163,6 @@
         "_%n day late_::_%n days late_": [
             "%n päivä myöhässä",
             "%n päivää myöhässä"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n päivä jäljellä",
-            "%n päivää jäljellä"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n päivä jäljellä",

@@ -116,4 +116,49 @@ final class DocumentCopyControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: ['results' => [['id' => 'doc-1', 'success' => true, 'copyId' => 'c-1']]], actual: $response->getData());
 	}//end testBulkCopyAnswersThePerDocumentResults()
+
+	/**
+	 * Without a signed-in caller nothing is checked or copied.
+	 *
+	 * @return void
+	 */
+	public function testBulkCopyRefusesAnAnonymousCaller(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(value: null);
+		$this->uploadHandler->expects($this->never())->method('hasCaseUploadAccess');
+		$copier = $this->createMock(originalClassName: DocumentCopier::class);
+		$copier->expects($this->never())->method('copyAll');
+
+		$response = (new DocumentCopyController(
+			appName: 'dossiq',
+			request: $this->request,
+			userSession: $session,
+			uploadHandler: $this->uploadHandler,
+			copier: $copier,
+		))->bulkCopy();
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Not authenticated'], actual: $response->getData());
+	}//end testBulkCopyRefusesAnAnonymousCaller()
+
+	/**
+	 * Without documents or a target case the copy is a bad request, before any access check.
+	 *
+	 * @return void
+	 */
+	public function testBulkCopyNeedsDocumentsAndATargetCase(): void {
+		foreach ([[['doc-1'], ''], [[], 'case-2']] as [$ids, $target]) {
+			$this->request = $this->createMock(IRequest::class);
+			$this->request->method('getParam')->willReturnMap(valueMap: [['ids', [], $ids], ['targetCaseId', '', $target]]);
+			$this->uploadHandler = $this->createMock(DossierUploadHandler::class);
+			$this->uploadHandler->expects($this->never())->method('hasCaseUploadAccess');
+			$copier = $this->createMock(originalClassName: DocumentCopier::class);
+			$copier->expects($this->never())->method('copyAll');
+
+			$response = $this->controller(copier: $copier)->bulkCopy();
+
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+			$this->assertSame(expected: ['error' => 'Choose the documents and the case to copy them to'], actual: $response->getData());
+		}
+	}//end testBulkCopyNeedsDocumentsAndATargetCase()
 }//end class

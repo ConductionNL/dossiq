@@ -4,8 +4,9 @@ status-note: |
   Downgraded from `done` on 2026-07-16 (procest#229). The prior note read
   "capability code confirmed present on development" — but code being present is
   not the same as the feature running, and REQ-SUB-007 and REQ-SUB-008 do not
-  run. Their capability methods are implemented and unit-tested yet have ZERO
-  callers, so no user or API path can reach them:
+  run. Their capability methods had ZERO callers, so no user or API path could
+  reach them; on Ruben's decision of 8 Dec 2026 (dossiq#1300) those orphans were
+  deleted rather than wired, until a grant pilot asks for the feature:
 
   - REQ-SUB-007 (bewijsstukken): PARTIALLY CLOSED on 2026-08-05. The
     immutability half now runs: `BewijsstukService::assertMutable()` is invoked
@@ -13,15 +14,17 @@ status-note: |
     PRE-persist `ObjectUpdatingEvent`/`ObjectDeletingEvent` and stops the save,
     so a bewijsstuk linked to a vaststelling can no longer be edited or deleted
     through the generic object write path the frontend uses (ADR-022). The rest
-    of the requirement is STILL not running: `::verifyHash()` has no caller so
-    no hash is verified on read, and there is no bewijsstuk route, no nightly
-    archief-trigger and no Docudesk PDF/A handover.
-  - REQ-SUB-008 (staatssteun): `StaatssteunClassifier::requiresStaatssteunGrondslag()`
-    is never invoked — no de-minimis gate runs on assessment, and no AGVV/TAM
-    melding is emitted.
-  - Related: `GrantService::isVoorschotReleasable()` has no caller, and
-    `TussenrapportageService::approveReport()` only sets a status — there is no
-    voorschot-release engine behind it, so an approved report releases nothing.
+    of the requirement is STILL not running: no hash is verified on read (the
+    uncalled `::verifyHash()` was removed), and there is no bewijsstuk route, no
+    nightly archief-trigger and no Docudesk PDF/A handover.
+  - REQ-SUB-008 (staatssteun): no de-minimis gate runs on assessment (the
+    uncalled `StaatssteunClassifier::requiresStaatssteunGrondslag()` was
+    removed), and no AGVV/TAM melding is emitted.
+  - Related: there is no voorschot-release engine (the uncalled
+    `GrantService::isVoorschotReleasable()` was removed), and
+    `TussenrapportageService::approveReport()` only sets a status, so an
+    approved report releases nothing. The BRK and WOZ adapters' uncalled
+    `isDormant()` went the same way; a lookup result still says `dormant`.
 
   The remaining REQ-SUB requirements are implemented and reachable. Completing
   007/008 is tracked feature work, not a bug fix: it needs a product decision on
@@ -252,6 +255,24 @@ The app SHALL ship the generic subsidie case type as the case definition package
 - **GIVEN** a subsidie case in status "In behandeling" without `beschiktBedrag`
 - **WHEN** a handler moves it to "Beschikt"
 - **THEN** the transition SHALL be refused naming `beschiktBedrag`
+
+### Requirement: Only a handler of the case signs, publishes, approves and settles (REQ-SUB-012)
+Signing or publishing a subsidiebeschikking, approving an interim report and finalising a vaststelling MUST be refused with 403 unless the caller may handle the case the aanvraag belongs to: its assignee, or a holder of a role the case type's rights grant handling. OpenRegister answers that question from the case schema's authorization (the case type's rights rows are projected onto it). The case is found along the record's links (beschikking -> aanvraag, report or vaststelling -> uitvoering -> aanvraag, then `aanvraag.case`); a record whose case cannot be found is refused, never allowed (Ruben, 8 Dec 2026, #829).
+
+#### Scenario: A caseworker without a handling role cannot sign
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a beschikking whose aanvraag belongs to case C
+- **AND** a signed-in user who is not C's assignee and holds no role with handling rights on C's case type
+- **WHEN** they POST the sign endpoint for that beschikking
+- **THEN** the system answers 403 and the beschikking is not signed
+
+#### Scenario: A record without a case is refused
+@e2e exclude an API refusal with no screen of its own; proven in tests/Unit/Controller/SubsidieControllerContractTest.php
+
+- **GIVEN** a vaststelling whose uitvoering's aanvraag has no case
+- **WHEN** any signed-in user finalises it
+- **THEN** the system answers 403
 
 ### Requirement: A handler runs a grant from its case page (REQ-SUB-CASE-01)
 

@@ -77,7 +77,7 @@ class IncidentRecord {
 	 *        zone. A delay in days is a difference between two CALENDAR days,
 	 *        so it has to be counted in the zone the organisation administers;
 	 *        counting it in a zone this class named itself is the zone nobody
-	 *        chose (openspec/changes/one-date-write-path).
+	 *        chose (openspec/changes/archive/2026-10-07-one-date-write-path).
 	 * @param DayCount $days Counts the days between two moments.
 	 */
 	public function __construct(

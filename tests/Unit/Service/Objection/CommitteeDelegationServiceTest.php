@@ -18,11 +18,14 @@ namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
 use OCA\Decidiq\Event\GovernanceBodyRequestedEvent;
 use OCA\Dossiq\Service\Objection\CommitteeDelegationService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Covers the committee command dossiq sends to the decision app.
@@ -423,5 +426,31 @@ class CommitteeDelegationServiceTest extends TestCase {
 		$this->assertSame(['frank'], array_column($roster, 'uid'));
 
 	}//end testMembersWithNoUidAreDropped()
+
+	/**
+	 * Without the decision app no governance body is raised: the call fails closed and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheDecisionAppNoGovernanceBodyIsRaised(): void {
+		$service = $this->service();
+
+		try {
+			FunctionShadow::with(
+				'class_exists',
+				static fn (string $class): bool => str_contains($class, 'GovernanceBodyRequestedEvent') === false && \class_exists($class),
+				fn (): string => $service->ensureGovernanceBody(committee: $this->committee())
+			);
+			$this->fail('A committee was raised without the decision app.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(
+				'Committee service unavailable: the decision app is not installed, so no governance body can be raised.',
+				$e->getMessage()
+			);
+		}
+
+		$this->assertSame([], $this->dispatched);
+
+	}//end testWithoutTheDecisionAppNoGovernanceBodyIsRaised()
 
 }//end class

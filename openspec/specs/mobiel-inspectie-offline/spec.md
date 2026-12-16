@@ -9,6 +9,10 @@ status-note: >-
   by the additive assignedInspectorRef). The offline `field-inspection` OR
   integration leaf registration, the inspection schemas and the employee-side
   case-detail inspection panels remain.
+  2026-12-08 (field-inspection-only-in-portaliq, Ruben's decision on
+  dossiq#6071): the later in-app page FieldInspection (/field-inspection,
+  board DqInspection) is removed as well. Field inspectors work in Portaliq
+  only; the records, schemas and the portal contribution stay.
 ---
 
 # mobiel-inspectie-offline Specification
@@ -270,10 +274,11 @@ to name no longer exist here and this scenario has no coverage.
 - **GIVEN** a ConflictRecord without a resolution, whose `conflictFields` names the finding text Pieter changed on his phone and the office changed meanwhile
 - **WHEN** Pieter opens the sync frame of Inspectie in het veld
 - **THEN** the system SHALL show, under the outbox, a card "Conflict: welke tekst houdt u?"
-- **AND** the line `Op dit toestel: "Bijgebouw 4 bij 6 meter, in de groenstrook."`
-- **AND** the line `Op kantoor: "Bijgebouw circa 24 m², zonder vergunning."`
+- **AND** the line `Op dit toestel: Bijgebouw 4 bij 6 meter, in de groenstrook.`
+- **AND** the line `Op kantoor: Bijgebouw circa 24 m², zonder vergunning.`, values without quotes (dossiq#6074)
 - **AND** two buttons, "Deze houden" and "Die van kantoor"
-- **AND** when more than one field differs, each pair of lines under the field's name
+- **AND** when more than one field differs, each pair of lines under the field's name in words ("Antwoord", "Notitie"), never the stored path
+- **AND** only the fields the record names in `conflictFields` are compared: who answered and when (`answeredBy`, `answeredAt`) are never offered as a choice, but stand beside the office text as context, `Op kantoor (Piet, 10:12): …`, and are left out whole when the office version names no author
 
 #### Scenario: Inspector resolves conflict
 

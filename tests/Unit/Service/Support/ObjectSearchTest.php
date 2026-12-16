@@ -49,15 +49,35 @@ class ObjectSearchTest extends TestCase {
 
 
 	/**
-	 * Only numeric register and schema take the numeric-ID path.
+	 * A numeric schema takes the id search, whatever the register is (dossiq#1361).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
 	 */
-	public function testNumericIdsOnlyWhenBothAreNumeric(): void {
+	public function testTheSchemaDecidesThePath(): void {
 		$service = new stdClass();
 
-		self::assertTrue((new ObjectSearch(objectService: $service, register: 5, schema: '7', filters: [], scope: []))->byNumericIds());
-		self::assertFalse((new ObjectSearch(objectService: $service, register: 'dossiq', schema: 7, filters: [], scope: []))->byNumericIds());
-		self::assertFalse((new ObjectSearch(objectService: $service, register: 5, schema: 'case', filters: [], scope: []))->byNumericIds());
-	}//end testNumericIdsOnlyWhenBothAreNumeric()
+		self::assertTrue((new ObjectSearch(objectService: $service, register: 5, schema: '7', filters: [], scope: []))->bySchemaId());
+		self::assertTrue((new ObjectSearch(objectService: $service, register: 'dossiq', schema: 7, filters: [], scope: []))->bySchemaId());
+		self::assertTrue((new ObjectSearch(objectService: $service, register: 'dossiq', schema: '50', filters: [], scope: []))->bySchemaId());
+		self::assertFalse((new ObjectSearch(objectService: $service, register: 5, schema: 'case', filters: [], scope: []))->bySchemaId());
+		self::assertFalse((new ObjectSearch(objectService: $service, register: 'dossiq', schema: 'case', filters: [], scope: []))->bySchemaId());
+	}//end testTheSchemaDecidesThePath()
+
+
+	/**
+	 * The register goes to the id search as an int when it is an id, as given when it is a slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
+	 */
+	public function testTheRegisterReference(): void {
+		$service = new stdClass();
+
+		self::assertSame(28, (new ObjectSearch(objectService: $service, register: '28', schema: 7, filters: [], scope: []))->registerReference());
+		self::assertSame(28, (new ObjectSearch(objectService: $service, register: 28, schema: 7, filters: [], scope: []))->registerReference());
+		self::assertSame('dossiq', (new ObjectSearch(objectService: $service, register: 'dossiq', schema: 7, filters: [], scope: []))->registerReference());
+	}//end testTheRegisterReference()
 }//end class

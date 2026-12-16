@@ -258,11 +258,13 @@ describe.each([
 		])
 		expect(strip.content.tabs.map((tab) => tab.widgetId)).toEqual([
 			undefined,
-			...(id === 'OrganisationDetail' ? ['org-establishments', 'org-officers', 'org-beneficial-owners'] : []),
 			'contact-cases',
 			'contact-moments',
 			...(id === 'OrganisationDetail' ? ['org-contact-persons'] : []),
 			'contact-documents',
+			// The register tabs are not on the board: after Files, so a narrow
+			// strip moves them under More before a board tab.
+			...(id === 'OrganisationDetail' ? ['org-establishments', 'org-officers', 'org-beneficial-owners'] : []),
 			'contact-history',
 		])
 		expect(p.config.sideColumn[p.config.sideColumn.length - 1].id).toBe('side-history')

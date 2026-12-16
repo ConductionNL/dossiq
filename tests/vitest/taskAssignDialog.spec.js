@@ -8,7 +8,7 @@
  * up and Hand back only; the engine decides who may assign, and its refusal
  * is shown as it said it.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

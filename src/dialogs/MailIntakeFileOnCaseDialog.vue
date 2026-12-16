@@ -76,6 +76,7 @@ import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { serverSentence } from '../utils/serverSentence.js'
 
 export default {
 	name: 'MailIntakeFileOnCaseDialog',
@@ -158,10 +159,10 @@ export default {
 									'dossiq',
 									'You cannot read that case, so the message was not filed on it.',
 								)
-							: t(
-									'dossiq',
-									'The message was not filed. Check the case number.',
-								)
+							: serverSentence(body, t(
+								'dossiq',
+								'The message was not filed. Check the case number.',
+							))
 					return
 				}
 

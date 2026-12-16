@@ -266,7 +266,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 	}//end testCommentBecomesTheResponse()
 
 	/**
-	 * A colleague's note on the same case is not advice, and neither is a
+	 * A colleague's note on the same case is not advice, nor a row that is not a comment, nor is a
 	 * comment written through a different link.
 	 *
 	 * @return void
@@ -285,6 +285,7 @@ class ExternalConsultationLinkServiceTest extends TestCase {
 
 		$service = $this->makeService(
 			[
+				'a row that is not a comment',
 				[
 					'id' => 40,
 					'message' => 'Even gebeld met de aanvrager.',

@@ -507,6 +507,9 @@ class InternalHandover {
 		$transfer['completedAt'] = $now;
 		$transfer['custodyAuditTrail'] = $trail;
 		if ($status === 'rejected') {
+			// Only who accepted goes in acceptedBy; a refusal names its author in rejectedBy.
+			$transfer['acceptedBy'] = '';
+			$transfer['rejectedBy'] = $actor;
 			$transfer['rejectionReason'] = $settlement->reason;
 		}
 

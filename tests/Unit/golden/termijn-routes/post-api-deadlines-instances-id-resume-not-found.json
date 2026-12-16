@@ -3,10 +3,17 @@
     "data": [],
     "calls": [
         {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        },
+        {
             "call": "pause::resumeAfterPauze",
             "args": [
                 "inst-1",
-                null
+                null,
+                ""
             ]
         }
     ]

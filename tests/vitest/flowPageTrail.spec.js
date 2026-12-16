@@ -18,7 +18,7 @@ const nl = read('l10n/source/nl.json').translations
 describe('the flow page path and notice (DqFlow)', () => {
 	it('reads Instellingen / Flows, each its own link', () => {
 		expect(flowPage.config.breadcrumb).toEqual([
-			{ label: 'Settings', href: '/index.php/settings/admin/dossiq' },
+			{ label: 'Settings' },
 			{ label: 'Flows' },
 		])
 		expect(flowPage.config.breadcrumb.map((crumb) => nl[crumb.label])).toEqual(['Instellingen', 'Flows'])

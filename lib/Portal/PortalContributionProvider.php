@@ -35,12 +35,16 @@
  * forward path for verified-claim scoping) live in
  * openspec/changes/archive/2026-09-09-move-portals-to-portaliq/design.md.
  *
- * Deferred create-actions (write-IDOR, portaliq#16): a citizen bezwaar
- * (needs a `tegenZaakId` client cross-reference + AWB deadline validation) and
- * an inspector run submit (needs a `case`/`template` client cross-reference)
- * cannot be safely stamped by Portaliq's flat writer, which only server-stamps
- * the scope field. Only the standalone citizen complaint (`createKlacht`) is
- * safe and shipped. See design.md "Deferred creates".
+ * Citizen writes: three creates ship. `createKlacht` (a standalone complaint)
+ * names no case. `createBezwaar` and `replyToMessage` name one, and declare it
+ * as a `crossRefs` reference that Portaliq resolves against the citizen's own
+ * cases before anything is written, refusing the write with 403
+ * `cross_ref_refused` otherwise (portaliq change portal-create-cross-refs,
+ * archived 2026-09-28; dossiq side archive/2026-10-07-portal-creates-with-cross-refs).
+ * The inspector's write is an update, not a create: `submitChecklistRun` in
+ * InspectorPortalContribution, on a run the inspector is already assigned.
+ * The "Deferred creates" section of the move-portals design is history; see
+ * the citizenContribution() docblock below for the current rules.
  *
  * @category Portal
  * @package  OCA\Dossiq\Portal
@@ -124,6 +128,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	public const CITIZEN_INBOX = [
 		'fields' => [
 			'caseReference',
+			'caseTitle',
 			'senderType',
 			'senderName',
 			'subject',
@@ -150,6 +155,10 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// a-resident-opens-one-message T11).
 		'senderRoleField' => 'senderName',
 		'aboutField' => 'caseReference',
+		// The case's own title after its number: 'hoort bij LM-2026-00871,
+		// Verhuizing doorgeven' (board frankendesk/PtMessages; portaliq
+		// inbox-row-names-its-record-title).
+		'aboutTitleField' => 'caseTitle',
 		// The case a message is about, so its case card and "Naar uw zaak"
 		// open the case page in Mijn zaken.
 		'recordField' => 'caseId',
@@ -214,6 +223,14 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		// rijkshuisstijl/PtOverview: "Dienst Voorbeeldregelingen · DVR-...").
 		// Written by a person, never an OIN; empty leaves the part out.
 		'organisationPublicName',
+		// WHICH KIND OF CASE, as the head line over the open case ends it
+		// (board rijkshuisstijl/PtCase: "... · zaaknummer MVZ-2026-1187 ·
+		// Woo-verzoek"). The case type's title, copied onto the case at save.
+		'caseTypeName',
+		// THE CASE'S OWN FACTS its case type shows the resident (property
+		// definitions with portalVisible), as {label, labels, value, render}
+		// (board rijkshuisstijl/PtCase 'Uw verzoek': Onderwerp, Periode).
+		'portalFacts',
 		// WHETHER THE CASE HAS ENDED, as "Mijn zaken" reads it (`closedField`).
 		// A yes or no, calculated from the status type; nothing internal.
 		'isFinalStatus',
@@ -276,6 +293,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 */
 	public const CITIZEN_CASE_DETAIL_FIELDS = [
 		'identifier',
+		CasePortalFacts::FIELD,
 		'assignedGroupPublicName',
 		'title',
 		StatusPublicLabels::CASE_LABEL_FIELD,
@@ -315,6 +333,8 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 		'plannedDecisionDate' => ['label' => 'Verwacht besluit op'],
 		'receivedAt' => ['label' => 'Ontvangen op'],
 		'wooPublicationUrl' => ['label' => 'Gepubliceerd besluit'],
+		// One fact each, under its own label (portaliq `format: facts`).
+		CasePortalFacts::FIELD => ['format' => 'facts'],
 	];
 
 	/**
@@ -531,7 +551,7 @@ class PortalContributionProvider implements PortalContributionProviderInterface 
 	 *
 	 * @return array<int, array<string, string>> The appointments, or [] when none or unreadable.
 	 *
-	 * @spec openspec/changes/case-appointments-for-the-resident/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-hands-the-portal-the-appointments-marked-for-the-resident
 	 */
 	public function caseAppointments(string $caseId): array {
 		if ($this->readers === null) {

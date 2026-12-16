@@ -354,7 +354,7 @@ describe('the translations summary (DqCaseTypeOverview)', () => {
 		expect(tabs.find((tab) => tab.id === 'translations').widgetId).toBe('case-type-translations')
 		expect(summary.type).toBe('CaseTypeTranslationsWidget')
 		expect(summary.content.mode).toBe('summary')
-		expect(summary.headerActions).toEqual([{ label: 'Edit', icon: 'Pencil', action: { type: 'navigate', target: '/settings/case-types/@objectId#translations' } }])
+		expect(summary.headerActions).toEqual([{ label: 'Edit', icon: 'Pencil', action: { type: 'open-tab', tab: 'translations' } }])
 		expect(summary.headerLink).toBeUndefined()
 	})
 

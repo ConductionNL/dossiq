@@ -42,6 +42,8 @@ interface ContractDecisionDelegationInterface {
 	 */
 	public const DECISION_TYPE_CONTRACT_RENEWAL = 'contract-renewal';
 
+	public const DECISION_TYPE_CONTRACT_TERMINATION = 'contract-termination';
+
 	public const DECISION_TYPE_REPORT_ADOPTION = 'report-adoption';
 
 	/**

@@ -6,7 +6,7 @@
  * draws: a WMS service as image tiles, a WFS service as features, and an
  * ArcGIS map service from its cached tiles.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 
 /**

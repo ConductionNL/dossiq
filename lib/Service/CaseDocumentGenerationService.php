@@ -144,7 +144,7 @@ class CaseDocumentGenerationService implements CaseDocumentGenerationServiceInte
 	 *
 	 * @return ActionResult The outcome.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+	 * @spec openspec/specs/generate-fills-per-template/spec.md
 	 */
 	private function generateFromFilinq(string $caseId, string $templateId): ActionResult {
 		if (trim($templateId) === '') {

@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Objection;
 
+use DateTimeImmutable;
+use OCA\Dossiq\Service\Objection\DecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\Objection\DecisionService;
 use OCA\Dossiq\Service\Objection\DecisionValidator;
 use OCA\Dossiq\Service\BezwaarDecisionDelegationService;
@@ -199,6 +202,21 @@ class DecisionServiceGoldenTest extends TestCase {
 					'computeProceskostenTotal' => ($world['total'] ?? null),
 				]
 			),
+			moves: new class(BareDecisionDocumentLifecycle::make()) extends DecisionStatusMoves {
+				/**
+				 * The core's move at a fixed moment, so the golden file holds no clock.
+				 *
+				 * @param array<string, mixed> $document The decision.
+				 * @param string               $to       The generic status.
+				 * @param string               $actor    The actor.
+				 * @param DateTimeImmutable    $now      Ignored.
+				 *
+				 * @return array<string, mixed> The changes.
+				 */
+				public function move(array $document, string $to, string $actor, DateTimeImmutable $now): array {
+					return parent::move(document: $document, to: $to, actor: $actor, now: new DateTimeImmutable('2026-12-11T00:00:00+00:00'));
+				}
+			},
 		);
 
 		try {
@@ -261,6 +279,8 @@ class DecisionServiceGoldenTest extends TestCase {
 			'publish, the subject label from onderwerp' => ['objects' => ['find' => ['dec-1' => ['onderwerp' => 'Onderwerp', 'bezwaar' => 'obj-1']]], 'call' => $publish()],
 			'publish, a bare decision, no session user' => ['objects' => ['find' => ['dec-1' => ['id' => 'dec-1']]], 'actor' => null, 'call' => $publish()],
 			'publish, the same recipient twice' => ['objects' => ['find' => ['dec-1' => ['bezwaarmaker' => 'x', 'authorisedRepresentative' => 'x', 'primairBeslisser' => '', 'advisoryOpinion' => '']]], 'actor' => 'x', 'call' => $publish()],
+			'publish, already raised: the core refuses before anything is raised' => ['objects' => ['find' => ['dec-1' => $decision + ['status' => 'awaiting-decidesk', 'decisionRef' => 'decision-ref-0']]], 'call' => $publish()],
+			'publish, already published: refused' => ['objects' => ['find' => ['dec-1' => $decision + ['currentStatus' => 'published']]], 'call' => $publish()],
 			'publish, not found' => ['objects' => ['find' => []], 'call' => $publish()],
 			'publish, read fails' => ['objects' => ['find' => 'throw'], 'call' => $publish()],
 			'publish, read answers a scalar' => ['objects' => ['find' => ['dec-1' => 'plain']], 'call' => $publish()],

@@ -152,7 +152,7 @@ class CaseVoorbladService implements CaseVoorbladServiceInterface {
 			objectService: $scope[0],
 			register: $scope[1],
 			schema: $scope[2],
-			filters: ['initiator' => $burgerId, '_limit' => 50],
+			filters: ['initiatorSourceId' => $burgerId, '_limit' => 50],
 		);
 	}//end searchCasesOf()
 

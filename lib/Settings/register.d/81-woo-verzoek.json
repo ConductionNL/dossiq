@@ -803,6 +803,47 @@
         "@self": {
           "register": "dossiq",
           "schema": "propertyDefinition",
+          "slug": "woo-verzoek-soortdocumenten"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "soortDocumenten",
+        "definition": "Soort documenten",
+        "description": "Welke soorten documenten de verzoeker vraagt, zoals nota's, adviezen of verslagen",
+        "propertyType": "string",
+        "isRequired": false
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-ontvangenvia"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "ontvangenVia",
+        "definition": "Ontvangen via",
+        "description": "Langs welke weg het verzoek binnenkwam, zoals het portaal met DigiD, de post of e-mail",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
+          "slug": "woo-verzoek-contactpersoon"
+        },
+        "caseType": "3c0f5a00-0000-4000-a000-00000000a001",
+        "name": "contactpersoon",
+        "definition": "Contactpersoon",
+        "description": "Bij wie de verzoeker terecht kan met vragen over het verzoek, naam en functie",
+        "propertyType": "string",
+        "isRequired": false,
+        "hideOnCreate": true
+      },
+      {
+        "@self": {
+          "register": "dossiq",
+          "schema": "propertyDefinition",
           "slug": "woo-verzoek-bestuurlijkeaangelegenheid"
         },
         "caseType": "3c0f5a00-0000-4000-a000-00000000a001",

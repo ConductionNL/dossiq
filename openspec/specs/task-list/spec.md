@@ -7,13 +7,19 @@ What dossiq does for task list. The requirements were first written by the chang
 
 ### Requirement: The task list columns take the board's widths
 
-The task list SHALL draw Taak at 150px, Onderwerp at 168px, Status at 185px, Prioriteit at 133px and Deadline at 153px.
-The handler column SHALL take the rest. Deadline is 20px wider than the board's 133px so that a deadline written as its
-weekday reads whole.
+The task list SHALL draw Onderwerp at 168px, Status at 185px, Prioriteit at 133px, Deadline at 153px and Behandelaar at
+191px. Taak SHALL take the rest, which is the board's 150px at 1440px; on a wider screen the extra width goes to Taak, not
+to Behandelaar (dossiq#5395). Deadline is 20px wider than the board's 133px so that a deadline written as its weekday
+reads whole.
 
 #### Scenario: DqTasks
 
 - **THEN** "Prioriteit" starts 563px after the title column, as on the board
+
+#### Scenario: A wide screen gives the room to the task titles
+
+- **GIVEN** the task list at 1920px
+- **THEN** Behandelaar stays 191px wide and Taak is wider than 150px, so a title breaks between words
 
 #### Scenario: A weekday deadline reads whole
 

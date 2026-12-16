@@ -1,0 +1,31 @@
+{
+  "_note": "case-management CM-06e/06f (coordinator DECISION 10 Dec 2026, delegated by Ruben). The deadline card hides Extend when the case type allows no extension and says 'Extension: allowed (+N days)' when it does. The card reads the case record, so every save of a case carries its case type's extensionAllowed and extensionPeriod (CaseTypeExtensionStampListener). case 1.94.0.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.94.0",
+        "properties": {
+          "extensionAllowed": {
+            "inputControl": "boolean",
+            "type": "boolean",
+            "title": "Extension allowed",
+            "description": "Whether its case type allows extending the processing deadline. Set by dossiq on every save of the case, not by hand.",
+            "visible": false
+          },
+          "extensionPeriod": {
+            "matchType": "exact",
+            "inputControl": "select",
+            "type": "string",
+            "title": "Extension period",
+            "description": "Its case type's extension period as an ISO 8601 duration (for example P42D). Set by dossiq on every save of the case, not by hand.",
+            "visible": false
+          }
+        }
+      }
+    }
+  }
+}

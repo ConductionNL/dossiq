@@ -1334,10 +1334,11 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame(expected: 'senderName', actual: $berichten['senderRoleField']);
 		$this->assertSame(expected: 'caseReference', actual: $berichten['aboutField']);
+		$this->assertSame(expected: 'caseTitle', actual: $berichten['aboutTitleField']);
 		$this->assertSame(expected: 'caseId', actual: $berichten['recordField']);
 		$this->assertSame(expected: 'mijnZaken', actual: $berichten['recordCollection']);
 		$this->assertArrayHasKey(key: $berichten['recordCollection'], array: $collections);
-		foreach (['senderRoleField', 'aboutField', 'recordField'] as $key) {
+		foreach (['senderRoleField', 'aboutField', 'aboutTitleField', 'recordField'] as $key) {
 			$this->assertContains(needle: $berichten[$key], haystack: $berichten['fields'], message: "{$key} is projected");
 		}
 	}//end testTheInboxNamesItsSenderCaseNumberAndCase()
@@ -1527,6 +1528,12 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		foreach ($cases['detail']['fields'] as $field) {
+			// A field of facts carries a label on every fact (the case type's
+			// property titles), so the field itself has none.
+			if (($cases['fieldConfigs'][$field]['format'] ?? '') === 'facts') {
+				continue;
+			}
+
 			$this->assertArrayHasKey(key: $field, array: $labels, message: $field . ' would read under its key as words');
 			$this->assertNotSame(expected: '', actual: trim($labels[$field]), message: $field . ' has an empty label');
 		}

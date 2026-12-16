@@ -78,4 +78,40 @@ final class CaseTypeReaderViewTest extends TestCase {
 
 		$this->assertSame(expected: [false, false, true], actual: $objects->renders);
 	}//end testThePublicTextsReadTheStoredRowAndTheRestTheRenderedOne()
+
+	/**
+	 * Without a public label the status name's languages are the labels; a one-language name gives none.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPublicLabelTheNameGivesTheLabels(): void {
+		$objects = new class {
+			/**
+			 * Answer a status type without a public label, named per language or in one.
+			 *
+			 * @param string                 $id            The id.
+			 * @param ObjectFindOptions|null $options       The options.
+			 * @param bool                   $_rbac         Unused.
+			 * @param bool                   $_multitenancy Unused.
+			 *
+			 * @return array<string, mixed> The row.
+			 */
+			public function find(string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true): array {
+				return [
+					'id'   => $id,
+					'name' => ($id === 'st-map' ? ['nl' => ' In behandeling ', 'en' => 'In progress', 'de' => ''] : 'In behandeling'),
+				];
+			}//end find()
+		};
+
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getObjectService')->willReturn(value: $objects);
+		$settings->method('getConfigValue')->willReturnCallback(
+			callback: static fn (string $key): string => ['register' => '5', 'status_type_schema' => '12'][$key] ?? ''
+		);
+		$reader = new CaseTypeReader(settingsService: $settings);
+
+		$this->assertSame(expected: ['nl' => 'In behandeling', 'en' => 'In progress'], actual: $reader->statusPublicLabels(statusTypeId: 'st-map'));
+		$this->assertSame(expected: [], actual: $reader->statusPublicLabels(statusTypeId: 'st-plain'));
+	}//end testWithoutAPublicLabelTheNameGivesTheLabels()
 }//end class

@@ -76,12 +76,19 @@ describe('the Woo receipt date is off the create form', () => {
 		expect(receiptOf(template)).toMatchObject({ hideOnCreate: true })
 	})
 
-	it('is the only Woo question kept off the create form', () => {
-		for (const rows of [seeded, template]) {
+	it('is the only Woo question kept off the create form, beside the two the handler fills', () => {
+		// ontvangenVia and contactpersoon are what the resident reads on their
+		// case page (board rijkshuisstijl/PtCase); the handler fills them, the
+		// requester is never asked.
+		const expected = new Map([
+			[seeded, ['ontvangenVia', 'contactpersoon', 'receiptDate']],
+			[template, ['receiptDate']],
+		])
+		for (const [rows, names] of expected) {
 			const hidden = rows
 				.filter((row) => row.hideOnCreate === true)
 				.map((row) => row.name)
-			expect(hidden).toEqual(['receiptDate'])
+			expect(hidden).toEqual(names)
 		}
 	})
 
@@ -98,7 +105,9 @@ describe('the Woo receipt date is off the create form', () => {
 		})
 
 		expect(Object.keys(create.properties)).not.toContain(key)
-		expect(Object.keys(create.properties)).toHaveLength(records.length - 1)
+		expect(Object.keys(create.properties)).toHaveLength(
+			records.length - records.filter((row) => row.hideOnCreate === true).length,
+		)
 		expect(Object.keys(edit.properties)).toContain(key)
 	})
 })

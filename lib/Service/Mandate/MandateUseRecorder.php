@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Hands the confirmed mandate uses of a committed move to decidiq.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class MandateUseRecorder {
 
@@ -63,7 +63,7 @@ class MandateUseRecorder {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function recordConfirmed(string $caseId, array $evaluatedGuards): int {
 		$recorded = 0;

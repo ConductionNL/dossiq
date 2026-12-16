@@ -6,7 +6,7 @@
  * A dashboard can show a KPI as a gauge: the value against its target, and
  * both in words (REQ-CRS-35, row 10.1).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'fs'

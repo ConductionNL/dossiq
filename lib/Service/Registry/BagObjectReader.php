@@ -98,6 +98,25 @@ class BagObjectReader implements BagObjectReaderInterface {
 	}//end read()
 
 	/**
+	 * Whether a BAG read can run at all, without asking the BAG anything.
+	 *
+	 * @return string '' when integriq can read the BAG, else the reason it cannot.
+	 *
+	 * @spec openspec/specs/bag-location-save-validation/spec.md#requirement-the-location-dialog-shows-the-bag-check-state
+	 */
+	#[Override]
+	public function readiness(): string {
+		$leaf   = new IntegriqLeaf(container: $this->container, appManager: $this->appManager);
+		$reader = $leaf->readerOr(relative: self::INTEGRIQ_READER, missing: self::REASON_NO_READER);
+
+		if (is_string($reader) === true) {
+			return $reader;
+		}
+
+		return '';
+	}//end readiness()
+
+	/**
 	 * Integriq's answer in the shape this class promises, whatever came back.
 	 *
 	 * @param mixed        $answer What integriq's read returned.

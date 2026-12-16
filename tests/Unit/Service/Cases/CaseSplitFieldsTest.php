@@ -80,6 +80,32 @@ final class CaseSplitFieldsTest extends TestCase {
 	}//end testTheRelationBackIsEncoded()
 
 	/**
+	 * The original gains a typed follow-up link to the second case, beside its existing links, once.
+	 *
+	 * @return void
+	 */
+	public function testTheOriginalLinksToTheSecondCase(): void {
+		$links = (new CaseSplitFields())->linkToSecondCase(
+			case: [
+				'followUpCases' => ['case-0'],
+				'relatedCases' => json_encode([['caseId' => 'case-0', 'aardRelatie' => 'vervolg'], ['caseId' => 'case-2', 'aardRelatie' => 'vervolg']]),
+			],
+			newId: 'case-2',
+			actor: 'jan'
+		);
+
+		$this->assertSame(expected: ['case-0', 'case-2'], actual: $links['followUpCases']);
+		$this->assertSame(
+			expected: [
+				['caseId' => 'case-0', 'aardRelatie' => 'vervolg'],
+				['caseId' => 'case-2', 'aardRelatie' => 'vervolg', 'notes' => 'Split into this case by jan'],
+			],
+			actual: json_decode((string)$links['relatedCases'], true)
+		);
+		$this->assertSame(expected: [], actual: (new CaseSplitFields())->linkToSecondCase(case: [], newId: '', actor: 'jan'));
+	}//end testTheOriginalLinksToTheSecondCase()
+
+	/**
 	 * Earlier moved items come first and keep their stamp; junk is dropped; each new reference is stamped now.
 	 *
 	 * @return void

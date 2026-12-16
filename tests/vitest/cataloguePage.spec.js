@@ -63,7 +63,7 @@ describe('the Object types page', () => {
 
 	it('offers Add object type in the object types card, opening OpenRegister\'s schemas', () => {
 		expect(widget('catalogue-object-types').headerActions).toEqual([
-			{ label: 'Add object type', icon: 'Plus', action: { type: 'navigate', target: '/index.php/apps/openregister/schemas' } },
+			{ label: 'Add object type', icon: 'OpenInNew', action: { type: 'navigate', target: '/index.php/apps/openregister/schemas' } },
 		])
 	})
 })

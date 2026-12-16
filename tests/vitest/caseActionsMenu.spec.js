@@ -366,7 +366,10 @@ describe('The Related cases tab', () => {
 		// Objects and locations tab, and the Data model link followed it
 		// (data-model-link). Related cases stays FIRST, which is what this
 		// test is about; the list is exact so a silent reorder reddens.
+		// Above the lists only the untitled split banner (REQ-CM-50), drawn
+		// on a split original alone.
 		expect(sections).toEqual([
+			'case-split-reference',
 			'case-related',
 			'case-programme',
 			'case-sub-cases',

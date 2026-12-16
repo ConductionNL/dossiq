@@ -180,3 +180,35 @@ the contact page SHALL show the new case.
 - **GIVEN** the New case form opened from a contact page
 - **WHEN** you read the requester field
 - **THEN** it SHALL show the contact's name before you type anything
+
+### Requirement: A handler searches persons by BSN (REQ-CRS-21)
+
+The party picker SHALL find a person by an exact BSN for a handler allowed to look citizens up, and SHALL refuse the search for anyone else. Every search SHALL be recorded.
+
+Rows: `9.9` (dossiq matrix).
+
+#### Scenario: A handler finds a person
+@e2e exclude a BSN lookup against seeded BRP persons; covered by tests/Unit/Service/People/PersonNumberLookupTest.php and tests/Unit/Controller/PersonReadFailureTest.php
+- **GIVEN** a handler allowed to look citizens up
+- **WHEN** they type a valid nine digit BSN
+- **THEN** the person with that BSN is offered and the search is recorded
+
+### Requirement: The requester search asks integriq when it has the register (REQ-IS-6)
+
+When OpenRegister's live lookup for a person (`brp`) or a company (`kvk`) is not connected and integriq is installed, dossiq's requester lookup SHALL resolve the record through integriq's property source and take it over into the register as it does today. Otherwise it SHALL behave as before. The selection the picker emits SHALL be the same either way, and a person lookup SHALL pass dossiq's BSN guard and audit record first.
+
+#### Scenario: integriq has BRP
+@e2e exclude needs integriq with a BRP source behind it; covered by tests/Unit/Service/People/PersonRegistryLookupTest.php and the live run in the archived change's task 7.1
+
+- **GIVEN** OpenRegister's BRP lookup is not connected and integriq resolves `brp`
+- **WHEN** a handler types a BSN that is not in the register yet in the requester picker
+- **THEN** the person SHALL come from integriq's `brp` source and be stored as a `brpPerson`
+- **AND** the case SHALL store `requester`, `initiatorType` `person`, `initiatorSourceId` and `initiatorDisplayName` as before
+
+#### Scenario: integriq is not installed
+@e2e exclude integriq absent is the default stack; covered by tests/Unit/Service/People/CompanyNumberLookupTest.php
+
+- **GIVEN** integriq is not installed
+- **WHEN** a handler searches a company by KvK number
+- **THEN** the search SHALL answer from the register or OpenRegister's lookup as before
+- **AND** without either it SHALL say that no registry is connected

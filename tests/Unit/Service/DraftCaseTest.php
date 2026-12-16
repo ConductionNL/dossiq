@@ -260,4 +260,25 @@ class DraftCaseTest extends TestCase {
 			'null' => [null, false],
 		];
 	}//end flags()
+
+	/**
+	 * A draft is not begun again: the first draft moment stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testADraftIsNotBegunTwice(): void {
+		$first = $this->drafts->begin(caseId: 'case-1');
+
+		try {
+			$this->drafts->begin(caseId: 'case-1');
+			$this->fail(message: 'A second draft must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'case-already-draft', actual: $e->getRule());
+			$this->assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$this->assertSame(expected: $first['draftCreatedAt'], actual: $this->case['draftCreatedAt']);
+	}//end testADraftIsNotBegunTwice()
 }//end class

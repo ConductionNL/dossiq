@@ -20,7 +20,7 @@
   `open-modal` carries no object context. Hiding the entry from a handler is
   an affordance; OpenRegister's run page and reads refuse on their own.
 
-  @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+  @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 -->
 <template>
 	<CnDialog
@@ -102,7 +102,7 @@ export default {
 		 *
 		 * @param {object} run A run row.
 		 * @return {string} The line.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+		 * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 		 */
 		metaOf(run) {
 			const started = run.created ? new Date(run.created).toLocaleString() : ''
@@ -116,7 +116,7 @@ export default {
 		 * because something on the case is not adding up.
 		 *
 		 * @return {Promise<void>} Nothing.
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+		 * @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 		 */
 		async load() {
 			if (!this.targetCaseId) {

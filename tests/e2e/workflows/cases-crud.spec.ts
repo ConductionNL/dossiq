@@ -216,24 +216,11 @@ test.describe('Cases — full CRUD with persistence', () => {
 
 	// @e2e exclude REQ-CM-02 carries scenarios for the description, the
 	// priority and the handler; none of them covers editing the TITLE,
-	// which is what this test edits. FIXME(#1454) tracks the defect it
-	// pins.
+	// which is what this test edits. It was parked as FIXME(#1454), an edit
+	// that answered 200 and did not persist under CI load. On nextcloud-vue
+	// 2.312 it passed 10 of 10 runs in a row without retries (8 Dec 2026), so
+	// it runs again; a recurrence reopens #1454.
 	test('editing a case persists the change', async ({ page }) => {
-		test.fixme(
-			true,
-			'FIXME(#1454): the edit is accepted and silently not applied. The trace '
-				+ 'shows the PUT carrying the correct object id and the correct new '
-				+ 'title, answered 200, while every response payload — and a GET 15s '
-				+ 'later — still returns the old title. Intermittent: two commits with '
-				+ 'byte-identical trees (2cbfff426, bdfff80e3) gave one pass and one '
-				+ 'failure. Ruled out with evidence: wrong object, lost payload, '
-				+ 'rejected write, and cache staleness (queryCache is never written '
-				+ 'to, objectCache is request-scoped). A local API reproduction '
-				+ 'persists correctly for a full body, with and without @self, so the '
-				+ 'write path is sound and the remaining suspect is a concurrent '
-				+ 'last-write-wins under CI load — the trace holds three old-title '
-				+ 'payloads for the same object.',
-		)
 		const title = `${RUN_PREFIX} Editable case`
 		const kase = await seedCase(api, token, {
 			title,
@@ -253,15 +240,19 @@ test.describe('Cases — full CRUD with persistence', () => {
 		await expect(editItem).toBeVisible({ timeout: 10000 })
 		await editItem.click()
 
-		// Edit on an index row NAVIGATES to the case's detail page now; it no
-		// longer opens a modal over the list. A record with its own detail page
-		// is edited there, where its nested collections are reachable, rather
-		// than through a dialog showing only the schema's flat scalars
-		// (@conduction/nextcloud-vue 2.21.0). The form is one click further on.
-		await page.getByTestId('cn-detail-page-edit').click()
+		// Edit on an index row opens the "Edit Case" dialog over the list again
+		// (@conduction/nextcloud-vue 2.312, seen live 8 Dec 2026, #1454). From
+		// 2.21.0 it navigated to the case's detail page, where the form is one
+		// click further on; that path is still followed when no dialog opens.
+		const dialog = page.locator('[role="dialog"], .modal-container').first()
+		const dialogOpened = await dialog
+			.waitFor({ state: 'visible', timeout: 5000 })
+			.then(() => true, () => false)
+		if (dialogOpened === false) {
+			await page.getByTestId('cn-detail-page-edit').click()
+		}
 
 		// In the edit dialog, change the title field, then save.
-		const dialog = page.locator('[role="dialog"], .modal-container').first()
 		await expect(dialog).toBeVisible({ timeout: 10000 })
 		const newTitle = `${RUN_PREFIX} Edited case`
 		const titleField = dialog

@@ -14,11 +14,11 @@
  * Neither raises, neither shows up in a screenshot, and no e2e assertion can
  * see either one.
  *
- * `performance-hardening` has five scenarios and gate-19 reports all five
- * uncovered. These are the two that are claims about source files rather than
- * runtime behaviour, so they belong in a unit test. The other three are
- * audit-log pagination, server-side batch filtering and a bounded substitution
- * index, which are API behaviours and want a different instrument.
+ * `performance-hardening` has three scenarios. These are the two that are
+ * claims about source files rather than runtime behaviour, so they belong in a
+ * unit test. The third, a bounded substitution index, is an API behaviour and
+ * is covered by SubstitutionControllerLimitTest. (The two audit-log scenarios
+ * retired with the archival endpoint they described, dossiq#2583.)
  *
  * @spec openspec/specs/performance-hardening/spec.md
  */

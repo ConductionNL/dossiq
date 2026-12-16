@@ -27,7 +27,7 @@ describe('the connection row menu', () => {
 	it('opens the row\'s settings card in the same tab', () => {
 		const actions = admin.slice(admin.indexOf('connectionRowActions() {'), admin.indexOf('connectionColumns() {'))
 		expect(actions).toContain("label: this.t('dossiq', 'Open settings')")
-		expect(actions).toContain('href: (row) => row.settingsUrl')
+		expect(actions).toContain('href: (row) => connectionSettingsHref(row.settingsUrl)')
 		expect(actions).toContain("linkTarget: '_self'")
 		expect(nl['Open settings']).toBe('Instellingen openen')
 	})

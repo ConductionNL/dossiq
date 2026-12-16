@@ -111,7 +111,8 @@ describe('the bar is placed where it can be reached', () => {
 
 	it('is declared on the Cases page, scoped to the case type the route names', () => {
 		expect(cases.config.relatedFieldFilters).toEqual({
-			definitions: { register: 'dossiq', schema: 'propertyDefinition', filter: { caseType: '$route.query.caseType' } },
+			// dossiq#5321: a filter is labelled with the definition's words ("Soort ondersteuning"), not its internal name.
+			definitions: { register: 'dossiq', schema: 'propertyDefinition', filter: { caseType: '$route.query.caseType' }, labelKey: 'definition' },
 			related: { element: 'properties', definitionKey: 'propertyDefinition', valueKey: 'value' },
 		})
 	})
@@ -127,5 +128,21 @@ describe('the bar is placed where it can be reached', () => {
 
 	it('hangs off a folder sidebar that narrows by case type', () => {
 		expect(cases.config.folderSidebar.filterField).toBe('caseType')
+	})
+
+	it('keeps the case type scope in the simple profile, without a pane (dossiq#5321)', () => {
+		const simple = readJson('src', 'menu-layout.simple.json')
+		const found = []
+		const walk = (node) => {
+			if (node && typeof node === 'object') {
+				if (node.folderSidebar && node.folderSidebar.filterField === 'caseType') {
+					found.push(node.folderSidebar)
+				}
+				Object.values(node).forEach(walk)
+			}
+		}
+		walk(simple)
+		expect(found).toHaveLength(1)
+		expect(found[0]).toMatchObject({ source: 'register', schema: 'caseType', idField: '@self.id', pane: false })
 	})
 })

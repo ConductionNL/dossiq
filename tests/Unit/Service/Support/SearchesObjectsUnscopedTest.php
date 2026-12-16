@@ -161,6 +161,56 @@ class SearchesObjectsUnscopedTest extends TestCase {
 
 
 	/**
+	 * A register slug with a configured schema id takes the id search, with the
+	 * register slug in `@self`, never the slug search (dossiq#1361).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/or-object-search/spec.md#requirement-a-numeric-schema-id-takes-the-id-search-whatever-the-register-is-req-sst-002
+	 */
+	public function testARegisterSlugWithASchemaIdTakesTheIdSearch(): void {
+		$store = new class {
+			/**
+			 * @var array<string, mixed> The last call.
+			 */
+			public array $call = [];
+
+
+			/**
+			 * @param array<string, mixed> $query The query.
+			 *
+			 * @return array<int, array<string, mixed>> No rows.
+			 */
+			public function searchObjects(array $query): array {
+				$this->call = ['method' => 'searchObjects', 'self' => $query['@self'], 'title' => $query['title']];
+				return [];
+			}//end searchObjects()
+
+
+			/**
+			 * @param string $registerSlug The register slug.
+			 * @param string $schemaSlug   The schema slug.
+			 *
+			 * @return array<int, array<string, mixed>> No rows.
+			 */
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug): array {
+				$this->call = ['method' => 'searchObjectsBySlug', 'register' => $registerSlug, 'schema' => $schemaSlug];
+				return [];
+			}//end searchObjectsBySlug()
+		};
+
+		(new SearchingHost())->search(objectService: $store, register: 'dossiq', schema: '50');
+		$this->assertSame(
+			expected: ['method' => 'searchObjects', 'self' => ['register' => 'dossiq', 'schema' => 50], 'title' => 'X'],
+			actual: $store->call
+		);
+
+		(new SearchingHost())->search(objectService: $store, register: 28, schema: 'case');
+		$this->assertSame(expected: ['method' => 'searchObjectsBySlug', 'register' => '28', 'schema' => 'case'], actual: $store->call);
+	}//end testARegisterSlugWithASchemaIdTakesTheIdSearch()
+
+
+	/**
 	 * A read past the read rules lifts RBAC and keeps the organisation, on both paths.
 	 *
 	 * @return void

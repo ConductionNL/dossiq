@@ -1236,6 +1236,13 @@
                 }
             ],
             [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
+                }
+            ],
+            [
                 "DsoIntakeCasePayload::payloadFor",
                 {
                     "permitApplicationId": "va-1",
@@ -1322,6 +1329,13 @@
                         "permitApplicationRef": "va-1",
                         "_limit": 1
                     }
+                }
+            ],
+            [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
                 }
             ],
             [
@@ -1482,6 +1496,13 @@
                 }
             ],
             [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
+                }
+            ],
+            [
                 "DsoIntakeCasePayload::payloadFor",
                 {
                     "permitApplicationId": "va-1",
@@ -1552,6 +1573,13 @@
                 }
             ],
             [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
+                }
+            ],
+            [
                 "DsoIntakeCasePayload::payloadFor",
                 {
                     "permitApplicationId": "va-1",
@@ -1593,6 +1621,13 @@
                         "permitApplicationRef": "va-1",
                         "_limit": 1
                     }
+                }
+            ],
+            [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
                 }
             ],
             [
@@ -1664,6 +1699,13 @@
                         "permitApplicationRef": "va-1",
                         "_limit": 1
                     }
+                }
+            ],
+            [
+                "IAppConfig::getValueString",
+                {
+                    "app": "dossiq",
+                    "key": "dso_triage_case_type"
                 }
             ],
             [

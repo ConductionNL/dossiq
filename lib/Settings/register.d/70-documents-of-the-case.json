@@ -40,7 +40,17 @@
               "confidentieel",
               "geheim",
               "zeer_geheim"
-            ]
+            ],
+            "x-enum-labels": {
+              "openbaar": "Public",
+              "beperkt_openbaar": "Restricted public",
+              "intern": "Internal",
+              "zaakvertrouwelijk": "Case confidential",
+              "vertrouwelijk": "Confidential",
+              "confidentieel": "Highly confidential",
+              "geheim": "Secret",
+              "zeer_geheim": "Top secret"
+            }
           },
           "auteur":               {"type": "string", "title": "Author", "maxLength": 255, "description": "Display name of author"},
           "status": {

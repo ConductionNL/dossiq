@@ -8,7 +8,7 @@
  * attachment services: the person's own account, the documents as local
  * attachments, the draft moved to the Drafts folder.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 
 declare(strict_types=1);
@@ -24,7 +24,7 @@ use stdClass;
 /**
  * The Mail side of a case mail draft.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+ * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
  */
 class MailDraftHandoffTest extends TestCase {
 
@@ -249,4 +249,32 @@ class MailDraftHandoffTest extends TestCase {
 		$this->assertNull($result['draftsMailboxId']);
 		$this->assertCount(1, $services[1]->saved);
 	}//end testAFailedMoveIsReportedAsSaved()
+	/**
+	 * A Mail account whose entity is missing has no Drafts folder to name; the draft is still made.
+	 *
+	 * @return void
+	 */
+	public function testAnAccountWithoutItsEntityNamesNoDraftsFolder(): void {
+		$account  = new class {
+			/** @return integer */
+			public function getId(): int {
+				return 8;
+			}
+
+			/** @return string */
+			public function getEmail(): string {
+				return 'handler@gemeente.nl';
+			}
+
+			/** @return null */
+			public function getMailAccount(): mixed {
+				return null;
+			}
+		};
+		$services = self::services([$account]);
+		$result   = self::handoff()->save(userId: 'handler', message: ['subject' => 'x'], services: $services);
+
+		$this->assertSame(['state' => MailDraftHandoff::STATE_DRAFTED, 'accountId' => 8, 'draftsMailboxId' => null], $result);
+		$this->assertCount(1, $services[1]->moved);
+	}//end testAnAccountWithoutItsEntityNamesNoDraftsFolder()
 }//end class

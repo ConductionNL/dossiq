@@ -237,7 +237,6 @@ test.describe('app chrome (ADR-114)', () => {
 		)
 	})
 
-	// @e2e settings-navigation::an-administrator-opens-advanced
 	test('Case types and Map layers stay in the settings foldout', async ({
 		page,
 	}) => {

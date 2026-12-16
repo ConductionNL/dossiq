@@ -64,7 +64,7 @@ interface PersonNumberLookupInterface {
 	 *
 	 * @throws Throwable When the register cannot be read.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
+	 * @spec openspec/specs/brp-register/spec.md#requirement-a-person-or-company-is-looked-up-in-the-live-registry-when-one-is-connected-req-crs-23
 	 */
 	public function findWithRegistry(IUser $user, string $bsn): ?array;
 }//end interface

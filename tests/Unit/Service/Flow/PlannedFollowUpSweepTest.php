@@ -38,6 +38,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
  * One planned flow, stubbed, swept.
@@ -48,7 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Dossiq\Service\Flow\SeriesFiringCount
  * @uses \OCA\Dossiq\Service\Flow\PlannedFollowUpDocument
  * @uses \OCA\Dossiq\Service\Flow\PlannedSeriesCalendar
- * @uses \OCA\Dossiq\Service\Flow\RetirementSweep
+ * @covers \OCA\Dossiq\Service\Flow\RetirementSweep
  */
 class PlannedFollowUpSweepTest extends TestCase {
 
@@ -375,7 +376,7 @@ class PlannedFollowUpSweepTest extends TestCase {
 		);
 
 		$settings = $this->createMock(SettingsService::class);
-		$document = new PlannedFollowUpDocument();
+		$document = $this->clockedDocument();
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new CaseFlowActions(
@@ -386,4 +387,15 @@ class PlannedFollowUpSweepTest extends TestCase {
 			$logger,
 		);
 	}//end serviceFor()
+
+	/**
+	 * A plan document whose clock reads 1 October 2026, so the fixtures' follow-up dates stay upcoming.
+	 *
+	 * @return PlannedFollowUpDocument The document.
+	 */
+	private function clockedDocument(): PlannedFollowUpDocument {
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('now')->willReturn(new \DateTimeImmutable('2026-10-01T09:00:00Z'));
+		return new PlannedFollowUpDocument(timeFactory: $clock);
+	}//end clockedDocument()
 }//end class

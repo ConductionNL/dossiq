@@ -227,7 +227,7 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 	}//end get()
 
 	/**
-	 * Find related contact moments for the same customer.
+	 * Find related contact moments for the same customer, within the caller's owner scope.
 	 *
 	 * @param string $id The reference contact moment id.
 	 * @param KccCaller $caller The agent, and whether they see every agent's moments.
@@ -250,9 +250,10 @@ class ContactMomentService implements KccContactMomentServiceInterface {
 			return [];
 		}
 
-		$results = $objectService->findAll(
-			['filters' => ['register' => (int)$register, 'schema' => (int)$schema, 'customerRef' => $customerRef]]
-		);
+		// The same owner scope as the base moment: an agent sees only the
+		// related moments they handled, a team lead or administrator all.
+		$query = ['register' => (int)$register, 'schema' => (int)$schema, 'customerRef' => $customerRef];
+		$results = $objectService->findAll(['filters' => $caller->scoped(query: $query, ownerField: 'kccAgentRef')]);
 
 		$related = [];
 		foreach ($results as $result) {

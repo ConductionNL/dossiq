@@ -41,7 +41,7 @@
 // (case-type-labels-are-translatable, row 11.13).
 // @spec openspec/specs/case-configuration-i18n/spec.md
 // A KPI against its target, added from the dashboard's presets (row 10.1).
-// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+// @spec openspec/specs/dashboard/spec.md
 // The task page's leaves, as detail widgets (task-page-on-the-manifest).
 // Initiator (indiener) selection + display — brp-kvk-register-sets.
 // @spec openspec/specs/initiator-selection/spec.md
@@ -105,18 +105,21 @@ import { declareCaseMajor, startCaseConversation } from './utils/caseConversatio
 import { openCaseFileInEditor } from './utils/caseFileEditor.js'
 import { toggleCaseFollow } from './utils/caseFollow.js'
 import { caseStatusTargets, moveCaseStatus } from './utils/caseStatusBoardMoves.js'
+import { restoreWithdrawnCaseType, withdrawCaseType } from './utils/caseTypeRetirement.js'
 import { markCaseRead, markCaseUnread } from './utils/caseUnread.js'
 import { openCaseOfDocument, openDocumentOfDispatch } from './utils/contactDocuments.js'
-import { openIntegriqConnections, openOpenRegisterConsumers } from './utils/integriqConnections.js'
 import { markMessageRead, markMessageUnread } from './utils/messageUnread.js'
 import { prepareNoticePayout } from './utils/noticePayout.js'
+import { deleteReusableStep } from './utils/reusableSteps.js'
 import { readFileAsMessage } from './utils/savedMail.js'
 
 // Every component here loads with the page or widget that uses it, not with
 // the app: the entry bundle holds the registry, not the components.
 const CaseAiFeaturesPanel = lazyComponent(() => import('./components/case/CaseAiFeaturesPanel.vue'), 'CaseAiFeaturesPanel')
 const CaseCustodyPanel = lazyComponent(() => import('./components/case/CaseCustodyPanel.vue'), 'CaseCustodyPanel')
+const CaseFailedActionsPanel = lazyComponent(() => import('./components/case/CaseFailedActionsPanel.vue'), 'CaseFailedActionsPanel')
 const DocumentReviewPanel = lazyComponent(() => import('./components/case/DocumentReviewPanel.vue'), 'DocumentReviewPanel')
+const RequiredAppsSection = lazyComponent(() => import('./views/settings/components/RequiredAppsSection.vue'), 'RequiredAppsSection')
 const CaseTypeBlueprintWidget = lazyComponent(() => import('./components/caseType/CaseTypeBlueprintWidget.vue'), 'CaseTypeBlueprintWidget')
 const CaseTypeFieldRightsWidget = lazyComponent(() => import('./components/caseType/CaseTypeFieldRightsWidget.vue'), 'CaseTypeFieldRightsWidget')
 const CaseTypeMessagesEditorWidget = lazyComponent(() => import('./components/caseType/CaseTypeMessagesEditorWidget.vue'), 'CaseTypeMessagesEditorWidget')
@@ -163,6 +166,7 @@ const CaseVersionMoveDialog = lazyComponent(() => import('./dialogs/CaseVersionM
 const ConsentRecordDialog = lazyComponent(() => import('./dialogs/ConsentRecordDialog.vue'), 'ConsentRecordDialog')
 const ContactMomentDetailDialog = lazyComponent(() => import('./dialogs/ContactMomentDetailDialog.vue'), 'ContactMomentDetailDialog')
 const CrossDomainLookupDialog = lazyComponent(() => import('./dialogs/CrossDomainLookupDialog.vue'), 'CrossDomainLookupDialog')
+const RecordDeviationDialog = lazyComponent(() => import('./dialogs/RecordDeviationDialog.vue'), 'RecordDeviationDialog')
 const DecisionTableAdviceDialog = lazyComponent(() => import('./dialogs/DecisionTableAdviceDialog.vue'), 'DecisionTableAdviceDialog')
 const DocumentAccessExceptionDialog = lazyComponent(() => import('./dialogs/DocumentAccessExceptionDialog.vue'), 'DocumentAccessExceptionDialog')
 const DocumentAssessDialog = lazyComponent(() => import('./dialogs/DocumentAssessDialog.vue'), 'DocumentAssessDialog')
@@ -175,6 +179,7 @@ const GatherDocumentsDialog = lazyComponent(() => import('./dialogs/GatherDocume
 const GenerateDocumentDialog = lazyComponent(() => import('./dialogs/GenerateDocumentDialog.vue'), 'GenerateDocumentDialog')
 const LinkProgrammeDialog = lazyComponent(() => import('./dialogs/LinkProgrammeDialog.vue'), 'LinkProgrammeDialog')
 const LogContactDialog = lazyComponent(() => import('./dialogs/LogContactDialog.vue'), 'LogContactDialog')
+const CalculationField = lazyComponent(() => import('./components/caseType/CalculationField.vue'), 'CalculationField')
 const NoticeOfDefaultDialog = lazyComponent(() => import('./dialogs/NoticeOfDefaultDialog.vue'), 'NoticeOfDefaultDialog')
 const PartnerAskDialog = lazyComponent(() => import('./dialogs/PartnerAskDialog.vue'), 'PartnerAskDialog')
 const PortalMessageDialog = lazyComponent(() => import('./dialogs/PortalMessageDialog.vue'), 'PortalMessageDialog')
@@ -321,6 +326,19 @@ const registry = {
 	// /available-actions and moves the case when a stage is clicked. dossiq
 	// answers that endpoint through CaseActionProvider, so the moves are still
 	// its own engine's, asked for in the vocabulary the library speaks.
+	// --- The Required apps section on the Integrations page (REQ-ADMIN-021, dossiq#2452). ---
+	// @spec openspec/specs/admin-settings/spec.md#requirement-the-page-shows-which-apps-the-connections-need-req-admin-021
+	RequiredAppsSection: {
+		// @custom-widget-ratchet exclude the library ships CnLeafDependencySettings as a component only, with no registered widget key, and its section title and description are plain props no manifest string reaches through the app's translate; this entry mounts the library component with dossiq's translated title
+		kind: 'widget',
+		component: RequiredAppsSection,
+		defaultSize: { w: 12, h: 2 },
+		minSize: { w: 6, h: 1 },
+		maxSize: { w: 12, h: 6 },
+		allowedSlots: ['footer'],
+		propsSchema: null,
+		_note: 'Integrations (full profile): an index page has no settings section to host CnLeafDependencySettings, so it sits in the page footer slot under the connections, as the Data model card does on CaseObjects.',
+	},
 	// --- The case type's effective blueprint (case-type-authoring-extras). ---
 	// @spec openspec/specs/case-types/spec.md
 	CaseTypeBlueprintWidget: {
@@ -446,6 +464,14 @@ const registry = {
 		component: SubCaseCreateModal,
 		propsSchema: {},
 		_note: "CaseDetail `case-sub-cases` list's create action. Creates the sub-case through /api/deelzaken (validate, then derive), so it inherits what case.parentCase declares; the list's own create form would save the case directly and inherit nothing. parentCase arrives as the resolved `@objectId`; the modal reads the parent and its case type itself and says why when the parent cannot take a sub-case.",
+	},
+
+	// @spec openspec/specs/enforcement-lhs/spec.md
+	RecordDeviationDialog: {
+		kind: 'modal',
+		component: RecordDeviationDialog,
+		propsSchema: {},
+		_note: "LhsRecommendationDetail `record-deviation` header action (#6061). The recommendation is an audit record, so the page's generic edit is off; this dialog posts only the chosen outcome and a reason of at least 20 characters to the endpoint the manifest names, and the server writes who deviated under which authority. Then it asks the page to refresh (cn:page:refresh).",
 	},
 
 	// @spec openspec/specs/enforcement-lhs/spec.md
@@ -577,6 +603,14 @@ const registry = {
 		component: LogContactDialog,
 		propsSchema: {},
 		_note: "CaseDetail `log-contact` header action, board DqZaakContactmomenten. Replaces the open-form that saved straight to OpenRegister's object API: that path ran no dossiq service, so the moment never reached pipelinq's customer record and a refusal could not be shown. This posts to PipelinqCaseController#logContactMoment, where ContactMomentService writes the dossiq record first and appends it to pipelinq, and the answer carries pipelinq's refusal (with the indicator) back. A refusal keeps the dialog open on a summary that says both: the moment is on the case, and pipelinq did not take it. caseId arrives as the unresolved `@objectId` token, so the route answers.",
+	},
+
+	// @spec openspec/specs/property-definition-management/spec.md#requirement-a-computed-field-declares-a-json-expression-not-a-template-req-pdm-13
+	CalculationField: {
+		kind: 'form-field',
+		component: CalculationField,
+		appliesTo: ['object'],
+		_note: 'CaseTypeDetail Fields editor, the calculation key (dossiq#2751): the operators and result types come from OpenRegister\'s calculation-operators catalogue, an operator starts or wraps the expression, and Try evaluates the unsaved declaration against sample answers through calculation-evaluate. The JSON stays editable, also when the catalogue cannot be read.',
 	},
 
 	// @spec openspec/specs/pipelinq-consumption/spec.md#requirement-a-case-type-declares-which-party-kinds-it-accepts-and-dossiq-ships-no-vocabulary-of-its-own-once-pipelinq-answers-req-plq-04
@@ -712,7 +746,7 @@ const registry = {
 	},
 
 	// --- Every flow run on the case, each opening OpenRegister's run page (row 2.22, REQ-CRS-27). ---
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
+	// @spec openspec/specs/case-management/spec.md#requirement-an-admin-reads-a-cases-flow-variables-and-run-log-req-crs-27
 	CaseFlowRunsDialog: {
 		kind: 'modal',
 		component: CaseFlowRunsDialog,
@@ -746,6 +780,19 @@ const registry = {
 		_note: 'CaseDetail Custody tab: every period this case was held, with both ends of each holding, and the takeover requests beside them with accept and refuse. Fails CLOSED on a refusal: a reader who may not open the case is told so, never shown an empty chain, because "this case never changed hands" and "you may not see this" look identical from an empty list. The panel writes no holding: an accept answers a REQUEST and the move opens the holding server-side.',
 	},
 
+	// --- What the app tried to do on its own on this case and could not (board DqZaakHistorie). ---
+	// Keyed by TYPE, like the custody pane: a tab child resolves through the registry by type.
+	// @spec openspec/specs/automatic-actions/spec.md
+	'case-failed-actions': {
+		// @custom-widget-ratchet exclude the library flow-runs widget lists every run and has no failed-only filter, no reason line (a run row carries no error; the reason sits in the run's log) and no retry, and the open Awb 4:3a duty is a field of the case, not a run. Deleted the day CnFlowRunsWidget takes a status filter, a reason line and a retry action
+		kind: 'widget',
+		// A card of its own at the end of the History tab stack, titled from the definition.
+		chrome: 'card',
+		component: CaseFailedActionsPanel,
+		...PANEL_WIDGET_META,
+		_note: 'CaseDetail History tab, board DqZaakHistorie "Mislukte automatische acties op de tijdlijn": the case\'s failed and dead-lettered flow runs with the rule, when and the reason from the run log, Try again (POST /api/flow-runs/{uuid}/retry), and an unmet acknowledgementDuty as an open duty. Says nothing failed when nothing did.',
+	},
+
 	// The compare dialog a file set's Compare row action opens (the library's
 	// field-list widget resolves `dialog` here through cnOpenModal).
 	// @spec openspec/specs/document-compare/spec.md#requirement-an-original-and-the-file-that-went-out-are-compared-side-by-side-req-dcp-001
@@ -770,14 +817,14 @@ const registry = {
 		propsSchema: {},
 		_note: 'CaseDetail Communication tab, the contact moments from pipelinq: files one moment on another case too. Opened from the record list row actions with `caseId` and the moment as `row`; pipelinq records who filed it and when, and its refusal is shown in the dialog. Asks the page to refresh on success, so the list reads again.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	ContactMomentDetailDialog: {
 		kind: 'modal',
 		component: ContactMomentDetailDialog,
 		propsSchema: {},
 		_note: 'The contact and organisation pages\' Contact moments panels: opens the moment a row names, read-only. Opened by the open-moment row action with the moment as `row`. No contact-moment page exists, and a modal over the list keeps the agent on the contact. A field the reader may not see arrives empty from OpenRegister and is left out rather than shown blank.',
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+	// @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 	TaskAssignDialog: {
 		kind: 'modal',
 		component: TaskAssignDialog,
@@ -1277,6 +1324,21 @@ const registry = {
 		handler: caseStatusTargets,
 		_note: "The Cases board view's `board.moveTargetsHandler`: every status the engine offers one case, from /available-transitions. One a guard holds comes back as not allowed with the guard's sentence, so the board fades it during a drag and the card menu says what holds the case.",
 	},
+	deleteReusableStep: {
+		kind: 'handler',
+		handler: deleteReusableStep,
+		_note: "The Reusable steps list's Delete (dossiq#5840): DELETE /api/starter/steps/{id}, which refuses a step a case type still uses and names that case type. The list's built-in Delete is off, because it would delete straight from OpenRegister past that refusal.",
+	},
+	withdrawCaseType: {
+		kind: 'handler',
+		handler: withdrawCaseType,
+		_note: "The Case types list's Withdraw row action (dossiq#5834): POST /api/starter/case-types/{id}/retire. A row action cannot be an api-call, so a function handler; the server refuses a draft or an already withdrawn case type and the handler says why.",
+	},
+	restoreWithdrawnCaseType: {
+		kind: 'handler',
+		handler: restoreWithdrawnCaseType,
+		_note: "The Case types list's Restore row action (dossiq#5834): POST /api/starter/case-types/{id}/restore, back under New case.",
+	},
 	claimCase: {
 		kind: 'handler',
 		handler: claimCase,
@@ -1343,18 +1405,6 @@ const registry = {
 		kind: 'handler',
 		handler: extendTermSelection,
 	},
-	// @spec openspec/specs/admin-settings/spec.md
-	openIntegriqConnections: {
-		kind: 'handler',
-		handler: openIntegriqConnections,
-		_note: "The Integrations page's Add integration header action. A function because a header action's `navigate` keyword only pushes a route name inside this app's router, which cannot leave the app.",
-	},
-	// @spec openspec/specs/public-api-access/spec.md
-	openOpenRegisterConsumers: {
-		kind: 'handler',
-		handler: openOpenRegisterConsumers,
-		_note: "The Integrations page's Manage API keys header action: OpenRegister's Consumers screen is where keys are issued, dossiq offers no second place. A function for the same reason as openIntegriqConnections.",
-	},
 	// @spec openspec/specs/ingebrekestelling/spec.md#requirement-a-definitive-penalty-is-prepared-for-payout-from-its-notice-req-ing-case-02
 	prepareNoticePayout: {
 		kind: 'handler',
@@ -1367,7 +1417,7 @@ const registry = {
 		handler: openCaseOfDocument,
 		_note: "The contact and organisation Documents panels' open-case row action. A function because the row is a `dispatch` and the destination is its CASE: `rowRoute` pushes the row's own id, which would navigate to a case page for a uuid no case has, and that looks exactly like a deleted case rather than like a bug.",
 	},
-	// @spec openspec/changes/capability-rows-say-the-whole-capability/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
+	// @spec openspec/specs/party-pages/spec.md#requirement-the-contact-page-lists-the-contacts-documents-and-communication-req-crs-04
 	openDocumentOfDispatch: {
 		kind: 'handler',
 		handler: openDocumentOfDispatch,

@@ -34,6 +34,8 @@ import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue
 import AlertOctagonOutline from 'vue-material-design-icons/AlertOctagonOutline.vue'
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import Archive from 'vue-material-design-icons/Archive.vue'
+import ArchiveArrowDownOutline from 'vue-material-design-icons/ArchiveArrowDownOutline.vue'
+import ArchiveArrowUpOutline from 'vue-material-design-icons/ArchiveArrowUpOutline.vue'
 import ArchiveOutline from 'vue-material-design-icons/ArchiveOutline.vue'
 import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 import ArrowULeftTop from 'vue-material-design-icons/ArrowULeftTop.vue'
@@ -285,6 +287,8 @@ export default {
 	AlertOctagonOutline,
 	AlertOutline,
 	Archive,
+	ArchiveArrowDownOutline,
+	ArchiveArrowUpOutline,
 	ArchiveOutline,
 	ArrowULeftTop,
 	ArrowRight,

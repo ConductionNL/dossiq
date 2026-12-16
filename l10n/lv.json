@@ -96,6 +96,7 @@
         "Monthly SLA Trend": "Mēneša SLA tendence",
         "Name": "Nosaukums",
         "Normal": "Normāls",
+        "Only published case types can be set as default": "Tikai publicētus lietu tipus var iestatīt kā noklusējuma",
         "Other": "Cits",
         "Outcome": "Iznākums",
         "pending": "gaida",
@@ -174,11 +175,6 @@
             "Kavēts %n dienas",
             "Kavēts %n dienu",
             "Kavēts %n dienas"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Atlikušas %n dienas",
-            "Atlikusi %n diena",
-            "Atlikušas %n dienas"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Atlikušas %n dienas",

@@ -84,6 +84,7 @@ const SILENT = [
 	'missingFields',
 	'outboundCommunications',
 	'portalDocuments',
+	'portalFacts',
 	'portalWrites',
 	'properties',
 	'publications',
@@ -108,6 +109,10 @@ const SILENT = [
 	// `visible: false` and are written by the register's own expressions, so
 	// there is no input to control.
 	'portalTurn',
+	// The case list's milestone line ("2/5 Besluit"), written by
+	// CaseMilestoneProgressListener on every milestone save or delete: a display
+	// value, never a filter (dossiq#5322).
+	'milestoneProgress',
 	// The channel as it arrived when it was not a slug: a ZGW URL kept so a ZGW
 	// client reads back what it wrote (decision 171), never a filter.
 	'communicationChannelSource',
@@ -116,6 +121,9 @@ const SILENT = [
 	// dossiq on every save when the team opts in, `visible: false`, a portal
 	// line and never a desk filter, like the team's public name above.
 	'assigneePublicName',
+	// The case type's title copied onto the case for the portal's head line
+	// (case-type-name): a desk filters by caseType itself, never by this copy.
+	'caseTypeName',
 	// The earlier Woo request this one started from: a reference the draft search
 	// plan is copied from, `visible: false`, never a filter (woo-request-corpus-collection).
 	'wooStartFrom',

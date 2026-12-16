@@ -253,7 +253,7 @@ class RefusalOutcomeTest extends TestCase {
 	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
 	 */
 	public function testARefusedCaseLandsAtItsDeclaredDestination(): void {
-		$caseId = $this->seedCase();
+		$caseId = $this->seedCase(overrides: ['assignee' => 'jdevries']);
 
 		$record = $this->outcome()->refuse(
 			caseId: $caseId,
@@ -261,6 +261,8 @@ class RefusalOutcomeTest extends TestCase {
 			refusedBy: 'jdevries'
 		);
 
+		// The refusing handler's claim is released: the case waits unclaimed in the destination team's queue.
+		$this->assertSame(expected: '', actual: $this->store->cases[$caseId]['assignee']);
 		$this->assertSame(expected: 'Juridische Zaken', actual: $record['department']);
 		$this->assertSame(expected: 'intake', actual: $record['role']);
 
@@ -287,7 +289,7 @@ class RefusalOutcomeTest extends TestCase {
 	 */
 	public function testADestinationNoTeamAnswersToStillRefusesTheCase(): void {
 		$this->store->teams = [];
-		$caseId = $this->seedCase();
+		$caseId = $this->seedCase(overrides: ['assignee' => 'jdevries']);
 
 		$record = $this->outcome()->refuse(
 			caseId: $caseId,
@@ -301,6 +303,8 @@ class RefusalOutcomeTest extends TestCase {
 			actual: $this->store->cases[$caseId]['intakeRefusal']['department']
 		);
 		$this->assertArrayNotHasKey(key: 'assignedGroup', array: $this->store->cases[$caseId]);
+		// With no team to take it, the handler keeps it rather than nobody.
+		$this->assertSame(expected: 'jdevries', actual: $this->store->cases[$caseId]['assignee']);
 	}//end testADestinationNoTeamAnswersToStillRefusesTheCase()
 
 	/**
@@ -493,4 +497,27 @@ class RefusalOutcomeTest extends TestCase {
 			$this->outcome()->refusalOn(case: ['intakeRefusal' => ['refused' => false]])
 		);
 	}//end testACaseThatWasNeverRefusedReadsEmpty()
+	/**
+	 * A refused case is not refused again: the first record stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-routing/spec.md#requirement-a-refused-intake-goes-to-a-named-department-and-role-req-triage-04
+	 */
+	public function testARefusedCaseIsNotRefusedTwice(): void {
+		$caseId = $this->seedCase();
+		$this->outcome()->refuse(caseId: $caseId, reason: 'Niet voor ons.', refusedBy: 'jdevries');
+
+		try {
+			$this->outcome()->refuse(caseId: $caseId, reason: 'Toch niet.', refusedBy: 'pbakker');
+			$this->fail('A second refusal should have been refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(RefusalOutcome::RULE_ALREADY_REFUSED, $e->getRule());
+			$this->assertSame(409, $e->getStatus());
+		}
+
+		$stored = $this->store->cases[$caseId]['intakeRefusal'];
+		$this->assertSame('Niet voor ons.', $stored['reason']);
+		$this->assertSame('jdevries', $stored['refusedBy']);
+	}//end testARefusedCaseIsNotRefusedTwice()
 }//end class

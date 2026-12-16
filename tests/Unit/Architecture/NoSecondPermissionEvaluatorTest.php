@@ -92,7 +92,7 @@ class NoSecondPermissionEvaluatorTest extends TestCase {
 		. 'OCA\Dossiq\Service\Access\OpenRegisterGrantsGateway reads its effective '
 		. 'grants and their provenance, and it is the only class that may. A second '
 		. 'evaluator is a second answer, and the first time the two disagree the '
-		. 'disagreement is a disclosure. See openspec/changes/case-grants-name-their-source.';
+		. 'disagreement is a disclosure. See openspec/changes/archive/2026-10-07-case-grants-name-their-source.';
 
 	/**
 	 * The evaluators that predate this change, file to method, with the reason each stays.

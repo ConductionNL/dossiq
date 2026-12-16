@@ -27,12 +27,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Inspection;
 use OCA\Dossiq\Kernel\Contracts\InspectionRunServiceInterface;
 use OCA\Dossiq\Service\Inspection\ExternalInspectionRunService;
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Tests for {@see ExternalInspectionRunService}.
@@ -289,6 +292,44 @@ final class ExternalInspectionRunServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $portal->shown);
 	}//end testIncompleteRequestsAreRefusedFirst()
+
+	/**
+	 * An OpenRegister without one of the portal value classes has no seam: 503, and no task is shown.
+	 *
+	 * @return void
+	 */
+	public function testAPortalWithoutItsValueClassesIsUnavailable(): void {
+		$portal = self::portal(task: self::openTask());
+		$service = $this->service(portal: $portal);
+
+		$result = FunctionShadow::with(
+			'class_exists',
+			static fn (string $class): bool => $class !== ExternalInspectionRunService::SUBJECT_CLAIMS && \class_exists($class),
+			static fn (): array => $service->complete(claims: ['sub' => 'sub-42'], taskId: 'task-9', payload: [])
+		);
+
+		$this->assertSame(expected: ['status' => 503, 'body' => ['error' => 'unavailable']], actual: $result);
+		$this->assertSame(expected: [], actual: $portal->shown);
+	}//end testAPortalWithoutItsValueClassesIsUnavailable()
+
+	/**
+	 * A task whose frozen template is not a list checks against none; blank remarks are no comment.
+	 *
+	 * @return void
+	 */
+	public function testATaskWithoutAReadableTemplateCompletesWithoutAComment(): void {
+		$portal = self::portal(task: ['templateSnapshot' => 'not a template'] + self::openTask());
+
+		$result = $this->service(portal: $portal)->complete(
+			claims: ['sub' => 'sub-42'],
+			taskId: 'task-9',
+			payload: ['responses' => [], 'remarks' => '   ']
+		);
+
+		$this->assertSame(expected: 200, actual: $result['status']);
+		$this->assertNull($portal->completed[0]['completion']->comment);
+		$this->assertSame(expected: [], actual: $portal->completed[0]['completion']->answers);
+	}//end testATaskWithoutAReadableTemplateCompletesWithoutAComment()
 
 	/**
 	 * A terminal task is a 409; any other refusal a logged 503.

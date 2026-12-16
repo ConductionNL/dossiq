@@ -17,6 +17,11 @@ const ROOT = path.resolve(__dirname, '../..')
 const page = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '89-search.json'), 'utf8')).pages[0]
 
 describe('DqSearchResults', () => {
+	it('finds a document by the text in its file and names the hit (REQ-CRS-09, dossiq#6607)', () => {
+		const documents = page.config.sourceConfig.kinds.find((kind) => kind.id === 'documents')
+		expect(documents).toMatchObject({ schema: 'informatieobject', contentSearch: true, contentNote: 'hit in the content' })
+	})
+
 	it('puts the kind chips on the toolbar row', () => {
 		expect(page.config.quickFilterPlacement).toBe('toolbar')
 	})

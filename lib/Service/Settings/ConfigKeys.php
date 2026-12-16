@@ -447,13 +447,14 @@ class ConfigKeys {
 	 *
 	 * @var string[]
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-an-administrator-edits-the-text-of-each-notification-req-crs-13
 	 */
 	public const NOTIFICATION_TEXT_KEYS = [
 		'notification_text_note_mention',
 		'notification_text_case_status_changed',
 		'notification_text_case_role_notified',
 		'notification_text_milestone_bottleneck',
+		'notification_text_advice_bottleneck',
 		'notification_text_cases_reassigned',
 		'notification_text_advice_requested',
 		'notification_text_advies_ontvangen',
@@ -463,6 +464,7 @@ class ConfigKeys {
 		'notification_text_dso_deadline_warning',
 		'notification_text_dso_deadline_critical',
 		'notification_text_dso_deadline_overdue',
+		'notification_text_dso_triage',
 		'notification_text_term_nearing',
 		'notification_text_term_exceeded',
 		'notification_text_applicant_responded',

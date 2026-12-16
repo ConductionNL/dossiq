@@ -6,7 +6,7 @@
  * A document template an administrator adds in Filinq is offered in the case's
  * generate dialog, and generating it asks the case's endpoint by its prefixed id.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/generate-fills-per-template/spec.md
+ * @spec openspec/specs/generate-fills-per-template/spec.md
  */
 
 import axios from '@nextcloud/axios'

@@ -32,10 +32,11 @@ use OCA\Shillinq\Event\PayableRaisedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
+ * @covers \OCA\Dossiq\Service\Money\PayoutReader
  * @covers \OCA\Dossiq\Service\Money\PayoutRequester
- * @uses \OCA\Dossiq\Service\Money\PayoutReader
  */
 class PayoutRequesterTest extends TestCase {
 
@@ -218,4 +219,35 @@ class PayoutRequesterTest extends TestCase {
 		$this->expectExceptionMessage('approved');
 		(new PayoutRequester(dispatcher: $dispatcher))->cancel(reference: 'PROC-DWS-1', reason: 'Bezwaar');
 	}//end testARefusalThrows()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without the finance app's event classes no command is raised and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheFinanceEventsNothingIsAsked(): void {
+		$missing = [PayableRaisedEvent::class, PayableCancelRequestedEvent::class, \OCA\Shillinq\Event\PayablesRequestedEvent::class];
+		$asked = [];
+		FunctionShadow::override('class_exists', static function (string $class, bool $autoload = true) use ($missing, &$asked): bool {
+			$asked[] = $class;
+			return (in_array($class, $missing, true) === true ? false : \class_exists($class, $autoload));
+		});
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+
+		self::assertNull((new PayoutRequester(dispatcher: $dispatcher))->request(payout: self::PAYOUT));
+		self::assertNull((new PayoutRequester(dispatcher: $dispatcher))->cancel(reference: 'PROC-DWS-1', reason: 'Bezwaar'));
+		self::assertNull((new PayoutReader(dispatcher: $dispatcher))->payouts());
+		self::assertSame($missing, $asked);
+	}//end testWithoutTheFinanceEventsNothingIsAsked()
 }//end class

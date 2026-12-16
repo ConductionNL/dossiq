@@ -180,6 +180,10 @@ use OCA\Dossiq\Kernel\Contracts\CollectionLinkQueueInterface;
 use OCA\Dossiq\Kernel\Contracts\CommitteeDelegationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\CommunicationChannelInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsInterface;
+use OCA\Dossiq\Kernel\Contracts\AdviceRequestBoardInterface;
+use OCA\Dossiq\Kernel\Contracts\MilestoneBoardInterface;
+use OCA\Dossiq\Kernel\Contracts\MyComplaintsInterface;
+use OCA\Dossiq\Kernel\Contracts\RetentionReportInterface;
 use OCA\Dossiq\Kernel\Contracts\ComplaintPatternsPdfInterface;
 use OCA\Dossiq\Kernel\Contracts\ConfiguredRegistryServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ConflictResolutionServiceInterface;
@@ -535,6 +539,10 @@ use OCA\Dossiq\Service\Catalogue\ObjectTypeCatalogue;
 use OCA\Dossiq\Service\Catalogue\LinkableObjectTypes;
 use OCA\Dossiq\Service\Checklist\ChecklistTemplateStore;
 use OCA\Dossiq\Service\Complaint\ComplaintPatterns;
+use OCA\Dossiq\Service\Complaint\MyComplaints;
+use OCA\Dossiq\Service\Consultation\AdviceRequestBoard;
+use OCA\Dossiq\Service\Milestone\MilestoneBoard;
+use OCA\Dossiq\Service\Archival\RetentionReport;
 use OCA\Dossiq\Service\Complaint\ComplaintPatternsPdf;
 use OCA\Dossiq\Service\Complaint\EmployeeAlertAudience;
 use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
@@ -548,6 +556,8 @@ use OCA\Dossiq\Service\Custody\CaseCustodyQuery;
 use OCA\Dossiq\Service\Custody\CaseTakeoverRequest;
 use OCA\Dossiq\Service\Dashboard\DashboardWidgetScope;
 use OCA\Dossiq\Service\DecisionAdvice\DecisionAdviceService;
+use OCA\Dossiq\Service\DecisionDocument\DecisionAuthority;
+use OCA\Dossiq\Service\Mandate\DecidiqDecisionAuthority;
 use OCA\Dossiq\Service\DecisionDocument\DecisionLetter;
 use OCA\Dossiq\Service\SubCase\CaseObjectReader;
 use OCA\Dossiq\Service\Dmn\StoredDecisionTables;
@@ -889,6 +899,7 @@ final class ContractBindings {
 		BeschikkingGenerationServiceInterface::class => BeschikkingGenerationService::class,
 		BeschikkingServiceInterface::class => BeschikkingService::class,
 		DecisionDocumentToolsInterface::class => DecisionDocumentTools::class,
+		DecisionAuthority::class => DecidiqDecisionAuthority::class,
 		BesluitMaterialisationServiceInterface::class => BesluitMaterialisationService::class,
 		BesluitMigrationServiceInterface::class => BesluitMigrationService::class,
 		BesluitvormingPublishHandlerInterface::class => BesluitvormingPublishHandler::class,
@@ -1015,6 +1026,10 @@ final class ContractBindings {
 		CommitteeDelegationServiceInterface::class => CommitteeDelegationService::class,
 		CommunicationChannelInterface::class => CommunicationChannel::class,
 		ComplaintPatternsInterface::class => ComplaintPatterns::class,
+		MyComplaintsInterface::class => MyComplaints::class,
+		AdviceRequestBoardInterface::class => AdviceRequestBoard::class,
+		MilestoneBoardInterface::class => MilestoneBoard::class,
+		RetentionReportInterface::class => RetentionReport::class,
 		ComplaintPatternsPdfInterface::class => ComplaintPatternsPdf::class,
 		ConfiguredRegistryServiceInterface::class => ConfiguredRegistryService::class,
 		ConflictResolutionServiceInterface::class => ConflictResolutionService::class,

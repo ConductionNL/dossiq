@@ -100,6 +100,7 @@
         "Monthly SLA Trend": "Månedlig SLA-tendens",
         "Name": "Navn",
         "Onderwerp is verplicht": "Emne er påkrævet",
+        "Only published case types can be set as default": "Kun offentliggjorte sagstyper kan indstilles som standard",
         "Other": "Andet",
         "Outcome": "Udfald",
         "pending": "afventer",
@@ -167,10 +168,6 @@
         "_%n day late_::_%n days late_": [
             "%n dag for sent",
             "%n dage for sent"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dag tilbage",
-            "%n dage tilbage"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dag tilbage",

@@ -471,15 +471,15 @@ class ContactMomentService implements ContactMomentServiceInterface {
 	 * @param array<string, mixed>                                                           $case  The case.
 	 * @param array{type: string, interactionId: string, employee: string, summary: string} $entry The entry to append, without its time.
 	 *
-	 * @return array<int, mixed> The activity list.
+	 * @return string The activity list, JSON-encoded as the case schema declares it (#3453).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-kcc-werkplek-zaaksysteem-bridge/tasks.md#T04
 	 */
-	private function activityWith(array $case, array $entry): array {
-		$activity = array_values((array)($case['activity'] ?? []));
+	private function activityWith(array $case, array $entry): string {
+		$activity = array_values((new CastArray())->decoded(value: ($case['activity'] ?? null)));
 		$activity[] = $entry + ['timestamp' => $this->dates->nowAsMoment()];
 
-		return $activity;
+		return (string)json_encode($activity);
 	}//end activityWith()
 
 	/**

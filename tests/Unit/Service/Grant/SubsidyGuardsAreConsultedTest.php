@@ -55,6 +55,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service\Grant;
 
 use OCA\Dossiq\Service\SettingsService;
+use OCA\Dossiq\Service\Grant\DecisionStatusMoves;
+use OCA\Dossiq\Tests\Unit\Support\BareDecisionDocumentLifecycle;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Tests\Support\InMemoryRegister;
@@ -246,6 +248,7 @@ class SubsidyGuardsAreConsultedTest extends TestCase {
 			subsidyService: $this->subsidies(),
 			userSession: $session,
 			logger: new NullLogger(),
+			moves: new DecisionStatusMoves(lifecycle: BareDecisionDocumentLifecycle::make()),
 		);
 	}//end beschikkingen()
 

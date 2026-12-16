@@ -53,6 +53,7 @@
         "Normal": "Normalno",
         "On track": "Na pravom putu",
         "Onderwerp": "Predmet",
+        "Only published case types can be set as default": "Samo objavljeni tipovi predmeta mogu se postaviti kao zadani",
         "Ontvangstbevestiging": "Potvrda prijema",
         "OpenRegister is not available": "OpenRegister nije dostupan",
         "Opstellen": "Sastavi",
@@ -173,11 +174,6 @@
             "%n dan kašnjenja",
             "%n dana kašnjenja",
             "%n dana kašnjenja"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Preostao je %n dan",
-            "Preostala su %n dana",
-            "Preostalo je %n dana"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Preostao je %n dan",

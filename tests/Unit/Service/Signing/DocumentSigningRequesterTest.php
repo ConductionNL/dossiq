@@ -29,6 +29,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 
 /**
  * The level asked for, the event raised, and filinq's answer read back.
@@ -149,4 +150,36 @@ class DocumentSigningRequesterTest extends TestCase {
 		$this->assertSame('SES', $this->requester($noop, 'eIDAS')->level());
 		$this->assertSame('SES', $this->requester($noop, '')->level());
 	}//end testTheLevelIsAKnownConfiguredLevelOrSes()
+
+	/**
+	 * Drop the function overrides a test put in place.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without filinq's request event or its provenance class nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testWithoutFilinqsClassesNothingIsRequested(): void {
+		foreach ([DocumentSigningRequester::REQUESTED_EVENT, DocumentSigningRequester::PROVENANCE] as $absent) {
+			FunctionShadow::override('class_exists', static fn (string $class, bool $autoload = true): bool => ($class === $absent ? false : \class_exists($class, $autoload)));
+			$dispatched = 0;
+			$requester = $this->requester(
+				static function () use (&$dispatched): void {
+					$dispatched++;
+				}
+			);
+
+			$answer = $requester->request('d', 'l', 'f', ['anna']);
+
+			$this->assertSame(['requested' => false, 'requestId' => '', 'reason' => DocumentSigningRequester::REASON_NO_FILINQ, 'level' => 'SES'], $answer, $absent);
+			$this->assertSame(0, $dispatched, $absent);
+		}
+	}//end testWithoutFilinqsClassesNothingIsRequested()
 }//end class

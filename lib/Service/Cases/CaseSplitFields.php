@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Service\Cases;
 
 use DateTimeImmutable;
+use OCA\Dossiq\Service\Relation\CaseRelationCodec;
 
 /**
  * The fields a split writes onto the second case and onto the original.
@@ -90,6 +91,49 @@ final class CaseSplitFields {
 
 		return (string)json_encode([$relation]);
 	}//end relationBack()
+
+	/**
+	 * The original's typed follow-up link to the second case, and its RGBZ entry.
+	 *
+	 * Written on the original as a manual "follow-up" link would be, so
+	 * OpenRegister indexes it and the Related cases card of both halves names
+	 * the other: the original reads it outgoing, the second case incoming.
+	 * `relationBack()` alone was a JSON string on the second case that no
+	 * relation read follows, so neither half named the other.
+	 *
+	 * @param array<string, mixed> $case  The original as it was read.
+	 * @param string               $newId The second case.
+	 * @param string               $actor Who split it.
+	 *
+	 * @return array<string, mixed> The `followUpCases` list and the encoded `relatedCases`; none without a second case id.
+	 *
+	 * @spec openspec/specs/case-management/spec.md#requirement-a-split-divides-a-case-rather-than-duplicating-it-req-cm-50
+	 */
+	public function linkToSecondCase(array $case, string $newId, string $actor): array {
+		if ($newId === '') {
+			return [];
+		}
+
+		$codec = new CaseRelationCodec();
+		$property = (string)$codec->typedProperty(natureRelationship: CaseSplitPlan::RELATION);
+		$links = $codec->withTypedLink(
+			links: $codec->typedLinks(case: $case),
+			natureRelationship: CaseSplitPlan::RELATION,
+			targetId: $newId
+		);
+		$relations = array_values(
+			array_filter(
+				$codec->decode(case: $case),
+				static fn (array $entry): bool => ($entry['caseId'] !== $newId || $entry['aardRelatie'] !== CaseSplitPlan::RELATION)
+			)
+		);
+		$relations[] = $codec->buildEntry(caseId: $newId, natureRelationship: CaseSplitPlan::RELATION, notes: 'Split into this case by ' . $actor);
+
+		return [
+			$property => $links[$property],
+			'relatedCases' => (string)json_encode($relations),
+		];
+	}//end linkToSecondCase()
 
 	/**
 	 * The original's earlier moved items followed by these, stamped now.

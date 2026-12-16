@@ -625,6 +625,32 @@ class AcknowledgementDutyTest extends TestCase {
 	}//end testAHandlerCanRecordThatItWasMetAnotherWay()
 
 	/**
+	 * 🔴 A duty already met keeps its record: a second confirmation by hand is refused.
+	 *
+	 * It overwrote who confirmed receipt, when and how.
+	 *
+	 * @return void
+	 */
+	public function testAMetDutyIsNotConfirmedAgain(): void {
+		$caseId = $this->seedCase();
+		$service = $this->service();
+		$service->recordMetAnotherWay(caseId: $caseId, how: 'Confirmed by post', recordedBy: 'ruben');
+
+		try {
+			$service->recordMetAnotherWay(caseId: $caseId, how: 'By phone', recordedBy: 'anna');
+			self::fail('A second confirmation was recorded');
+		} catch (RefusedException $e) {
+			self::assertSame(expected: 'acknowledgement-already-met', actual: $e->getRule());
+			self::assertSame(expected: 409, actual: $e->getStatus());
+		}
+
+		$duty = $this->store->cases[$caseId]['acknowledgementDuty'];
+		self::assertSame(expected: 'ruben', actual: $duty['metBy']);
+		self::assertSame(expected: 'Confirmed by post', actual: $duty['metHow']);
+		self::assertCount(expectedCount: 1, haystack: $this->store->cases[$caseId]['outboundCommunications']);
+	}//end testAMetDutyIsNotConfirmedAgain()
+
+	/**
 	 * Clearing the duty without saying how is refused.
 	 *
 	 * @return void

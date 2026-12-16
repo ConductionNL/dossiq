@@ -66,8 +66,10 @@ describe('saving a term definition', () => {
 
 	it('versions and saves as before', async () => {
 		const outcomes = {}
-		outcomes.created = await save(null, { name: 'Beslistermijn', validFrom: 'x', version: 9 })
-		outcomes.edited = await save({ id: 'td/1', version: '2' }, { name: 'Beslistermijn' })
+		// The editor hands over its form; the save stores the schema's field names.
+		const form = { case_type: 'ct-1', basis: 'Awb 4:13', duurDagen: 56, category: 'beslis', extendable: true, maxExtensionDagen: 42, countingMode: 'calendarDays' }
+		outcomes.created = await save(null, { ...form, validFrom: 'x', version: 9 })
+		outcomes.edited = await save({ id: 'td/1', version: '2', caseType: 'ct-1', escalation: 'teamlead', standardDurationWeeks: 8 }, form)
 		outcomes.editedWithoutVersion = await save({ id: 'td-2' }, {})
 		failures.patch = Object.assign(new Error('patch failed'), { response: { data: { message: 'Locked' } } })
 		outcomes.closeRefused = await save({ id: 'td-3', version: 1 }, {})

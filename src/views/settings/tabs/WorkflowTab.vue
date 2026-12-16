@@ -178,10 +178,25 @@
 				<li v-for="(type, i) in importReport.roleTypes" :key="'r' + i">
 					{{ t('dossiq', 'Missing role type: {name}', { name: type }) }}
 				</li>
+				<li v-for="(type, i) in importReport.documentTypes || []" :key="'d' + i">
+					{{ t('dossiq', 'Missing document type: {name}', { name: type }) }}
+				</li>
 			</ul>
-			<NcButton variant="secondary" @click="importReport = null">
-				{{ t('dossiq', 'Cancel import') }}
-			</NcButton>
+			<p data-testid="workflow-import-draft-note">
+				{{ t('dossiq', 'The import becomes a new draft version. The active workflow stays until you publish the draft.') }}
+			</p>
+			<div class="workflow-tab__import-actions">
+				<NcButton
+					variant="primary"
+					:disabled="creatingTypes || !pendingImport"
+					data-testid="workflow-import-create-missing"
+					@click="createMissingAndImport">
+					{{ t('dossiq', 'Create missing types and import') }}
+				</NcButton>
+				<NcButton variant="secondary" data-testid="workflow-import-cancel" @click="cancelImport">
+					{{ t('dossiq', 'Cancel import') }}
+				</NcButton>
+			</div>
 		</div>
 
 		<!-- Version notice -->
@@ -241,6 +256,7 @@
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { showError } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue'
@@ -284,6 +300,8 @@ export default {
 			dirty: false,
 			publishErrors: [],
 			importReport: null,
+			pendingImport: null,
+			creatingTypes: false,
 			view: 'canvas',
 			caseTypeTitle: '',
 			moreOpen: false,
@@ -578,10 +596,9 @@ export default {
 
 				if (!result.success) {
 					this.importReport = result.missingTypes
+					this.pendingImport = { data: importData, statusCount: statusTypes.length }
 				} else {
-					this.selectedVersionId = result.template.id
-					await this.workflowStore.listVersions(this.caseTypeId)
-					this.importReport = null
+					await this.importDone(result)
 				}
 			} catch (err) {
 				console.error('Import failed:', err)
@@ -589,6 +606,58 @@ export default {
 
 			// Reset file input
 			event.target.value = ''
+		},
+
+		/**
+		 * Show the imported draft and close the report.
+		 *
+		 * @param {{template: object}} result The import's result.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/workflow-import-export/spec.md
+		 */
+		async importDone(result) {
+			this.selectedVersionId = result.template.id
+			await this.workflowStore.listVersions(this.caseTypeId)
+			this.importReport = null
+			this.pendingImport = null
+		},
+
+		/**
+		 * Close the report; the case type and its workflow stay as they were.
+		 *
+		 * @spec openspec/specs/workflow-import-export/spec.md
+		 */
+		cancelImport() {
+			this.importReport = null
+			this.pendingImport = null
+		},
+
+		/**
+		 * Create the types the import named and the case type lacks, then
+		 * import the workflow as a new draft version (dossiq#5835).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/workflow-import-export/spec.md
+		 */
+		async createMissingAndImport() {
+			if (!this.pendingImport || !this.importReport) {
+				return
+			}
+			this.creatingTypes = true
+			try {
+				await this.workflowStore.createMissingTypes(this.caseTypeId, this.importReport, this.pendingImport.statusCount)
+				const [statusTypes, roleTypes, docTypes] = await caseTypeParts(this.objectStore, this.caseTypeId)
+				const result = await this.workflowStore.importWorkflow(this.pendingImport.data, this.caseTypeId, statusTypes, roleTypes, docTypes)
+				if (result.success) {
+					await this.importDone(result)
+				} else {
+					this.importReport = result.missingTypes
+				}
+			} catch {
+				showError(t('dossiq', 'The missing types could not be created. Nothing was imported.'))
+			} finally {
+				this.creatingTypes = false
+			}
 		},
 	},
 }
@@ -756,6 +825,12 @@ export default {
 	border-radius: var(--border-radius);
 	padding: 12px;
 	margin-bottom: 12px;
+}
+
+.workflow-tab__import-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .workflow-tab__notice {

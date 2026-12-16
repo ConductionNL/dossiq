@@ -94,6 +94,7 @@
         "Manual": "Manuell",
         "medium": "mittel",
         "Monthly SLA Trend": "Monatlicher SLA-Trend",
+        "Only published case types can be set as default": "Nur veröffentlichte Falltypen können als Standard festgelegt werden",
         "Other": "Sonstige",
         "Outcome": "Ergebnis",
         "pending": "ausstehend",
@@ -157,10 +158,6 @@
         "_%n day late_::_%n days late_": [
             "%n Tag zu spät",
             "%n Tage zu spät"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n Tag übrig",
-            "%n Tage übrig"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n Tag verbleibend",

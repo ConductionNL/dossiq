@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -9,6 +10,7 @@
  * @spec openspec/specs/case-types/spec.md
  */
 
+import { fieldPill } from '@conduction/nextcloud-vue/src/utils/fieldPill.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -58,6 +60,8 @@ describe('the cards under the messages on Phases and tasks', () => {
 		expect(card.content.endpointSource).toEqual({ url: '/apps/dossiq/api/case-types/@objectId/reusable-steps', responsePath: 'items' })
 		expect(card.content.title).toBe('{name}')
 		expect(card.content.meta).toBe('{summary}')
-		expect(card.content.pill.label).toBe('{usage}')
+		// The pill reads the row's `usage`. A `label` template without `field`
+		// or `cases` is not a pill nextcloud-vue draws: it answered null.
+		expect(fieldPill({ usage: '2 case types' }, card.content.pill)).toEqual({ label: '2 case types', variant: 'default' })
 	})
 })

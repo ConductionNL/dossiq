@@ -139,6 +139,8 @@ and SHALL NOT be deleted or hidden.
 - **WHEN** an intake worker refuses a case with a reason
 - **THEN** the case SHALL be assigned to that department and role
 - **AND** the reason and the refuser SHALL be recorded
+- **AND** the case SHALL wait unclaimed in that team's queue: the handler who held it SHALL no longer be its assignee
+- **AND** when no team answers to the destination, the case SHALL keep its assignee, so it is never left with nobody
 
 #### Scenario: a refused case is not a lost case
 @e2e tests/e2e/intake-triage-and-refusal.spec.ts

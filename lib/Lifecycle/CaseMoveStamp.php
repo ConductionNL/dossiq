@@ -37,6 +37,7 @@ namespace OCA\Dossiq\Lifecycle;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\Transitions\CaseDeclarations;
 use OCA\Dossiq\Service\Transitions\CaseMoveLedger;
+use OCA\Dossiq\Service\Lifecycle\CaseEndingActs;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
@@ -111,6 +112,14 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 		$caseId = $this->caseIdOf(case: $case, previous: $context->previousData);
 		$this->notes->keep(caseId: $caseId, comment: ($comment ?? ''));
 
+		if ($resultTypeId === null && self::endedWithResult(previous: $context->previousData) === true) {
+			// An ending act (finish, abort, an inadmissible verdict) already
+			// wrote the result and end date, then moves the status off the
+			// edges with no result input. Asking for the result again refused
+			// that move and left the case ended in its old status.
+			return $this->declarations->stamp(case: $case, toStatus: $toStatus);
+		}
+
 		try {
 			return $this->stamp(
 				case: $case,
@@ -152,6 +161,26 @@ class CaseMoveStamp implements ContextLifecycleActionInterface {
 
 		return $this->declarations->stamp(case: $case, toStatus: $toStatus);
 	}//end stamp()
+
+	/**
+	 * Whether the stored case was already ended with its result written.
+	 *
+	 * Ended means an ending act on it, or an end date: an administrator's
+	 * free-form move into a final status settles the end date and the result
+	 * before it moves the status off the edges, and asking for the result
+	 * again refused that move with a 500 after the result was written.
+	 *
+	 * @param array<string, mixed> $previous The case as stored before this save
+	 *
+	 * @return bool
+	 */
+	private static function endedWithResult(array $previous): bool {
+		$ended = trim((string)($previous[CaseEndingActs::ENDING_FIELD] ?? ''));
+		$endDate = trim((string)($previous['endDate'] ?? ''));
+		$result = $previous['result'] ?? '';
+
+		return (($ended !== '' || $endDate !== '') && is_string($result) === true && trim($result) !== '');
+	}//end endedWithResult()
 
 	/**
 	 * A non-empty string input the move carries, or null.

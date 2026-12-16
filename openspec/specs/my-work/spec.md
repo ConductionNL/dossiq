@@ -346,6 +346,13 @@ NOT appear in any case report.
 - **WHEN** the open case count and the case list are read
 - **THEN** it SHALL be in neither
 
+#### Scenario: a planned item is removed where it lives
+@e2e exclude no Dossiq gesture removes a calendar event; covered by PersonalAgendaPlanTest::testAPlannedItemIsWrittenToTheFirstWritableCalendar, which asserts the calendar and davPath in the answer
+
+- **GIVEN** a planned item was written
+- **THEN** the answer SHALL name the calendar it was written to and its CalDAV path
+- **AND** the person SHALL remove it in their own calendar (the Calendar app, or a CalDAV DELETE on that path); Dossiq SHALL offer no second remove route
+
 ### Requirement: A person keeps a private stage on a shared case (REQ-QUEUE-06)
 
 A person SHALL be able to set their own stage on a case, visible only to
@@ -367,6 +374,14 @@ reader.
 - **GIVEN** a case in status In behandeling
 - **WHEN** a handler sets a personal stage
 - **THEN** the case status SHALL still read In behandeling
+
+#### Scenario: no stage on a case the person cannot read
+@e2e exclude an API-only refusal; covered by PersonalQueueControllerTest::testAStageOnACaseTheCallerCannotReadIsRefused and the dossiq-api-flows Newman collection
+
+- **GIVEN** a case id the person may not read, or one that names no case
+- **WHEN** they set a personal stage on it
+- **THEN** the answer SHALL be 403 and nothing SHALL be stored
+- **AND** the stage itself stays a free label of at most 60 characters: there is no fixed list of stages
 
 #### Scenario: a personal stage is not a report dimension
 @e2e exclude A report cannot group by a field that does not exist on the object, and the stage is stored in the reader's own preferences. Covered structurally by `PersonalStageTest::testTheServiceCannotReachTheObjectStore`, which asserts the service has no register dependency at all.
@@ -525,3 +540,15 @@ component SHALL subtract dates for this itself.
   handler (behandelaar).
 - **WCAG 2.1 AA**: Overdue indicators use text + colour, not colour alone.
 - **NL Design System**: CSS variables for colours/spacing supporting theming.
+
+### Requirement: An overdue case is marked on its page and in the case list (REQ-CRS-34)
+
+A case past its deadline SHALL be marked overdue on its case page and on its row in the case list. A case due today SHALL NOT be marked overdue.
+
+Rows: `8.2` (dossiq matrix).
+
+#### Scenario: One late, one due today
+@e2e exclude the countdown is covered by tests/vitest/deadlineCountdown.spec.js; the header row is in tests/e2e/case-header.spec.ts
+- **GIVEN** a case one day past its deadline and a case due today
+- **WHEN** you open the case list
+- **THEN** only the first row is marked overdue

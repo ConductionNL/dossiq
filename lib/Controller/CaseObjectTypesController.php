@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * The object types a handler picks from when linking an object to a case.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md
+ * @spec openspec/specs/admin-settings/spec.md
  */
 class CaseObjectTypesController extends Controller {
 
@@ -67,7 +67,7 @@ class CaseObjectTypesController extends Controller {
 	 *
 	 * @return JSONResponse `{results: array, total: int}`, or 503 with `error`.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/admin-settings/spec.md
+	 * @spec openspec/specs/admin-settings/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

@@ -37,6 +37,9 @@ namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\BeschikkingController;
 use OCA\Dossiq\Controller\MandaatMatrixController;
+use OCA\Dossiq\Service\DecisionDocument\MandaatVerifier;
+use OCA\Dossiq\Service\Mandate\DecidiqMandates;
+use OCA\Dossiq\Service\Mandate\CaseMandates;
 use OCA\Dossiq\Controller\StatusTransitionController;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Middleware\MandateDeniedException;
@@ -72,6 +75,7 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Exception\RefusedException
  * @covers \OCA\Dossiq\Controller\StatusTransitionController
  * @covers \OCA\Dossiq\Controller\MandaatMatrixController
+ * @uses \OCA\Dossiq\Service\Mandate\CaseMandates
  * @covers \OCA\Dossiq\Controller\BeschikkingController
  * @covers \OCA\Dossiq\Middleware\MandateValidationMiddleware
  * @uses \OCA\Dossiq\Service\Transitions\GuardFailedException
@@ -309,11 +313,12 @@ class RefusalCarriesAStatusTest extends TestCase {
 	/**
 	 * The mandate controller, over a given check service.
 	 *
-	 * @param MandaatCheckService $check The check mock.
+	 * @param MandaatCheckService  $check The check mock.
+	 * @param DecidiqMandates|null $held  The decidiq adapter mock.
 	 *
 	 * @return MandaatMatrixController The controller.
 	 */
-	private function mandateController(MandaatCheckService $check): MandaatMatrixController {
+	private function mandateController(MandaatCheckService $check, ?DecidiqMandates $held=null): MandaatMatrixController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(
 			['decisionType' => 'subsidie', 'caseId' => 'case-1', 'caseProperties' => []]
@@ -334,6 +339,7 @@ class RefusalCarriesAStatusTest extends TestCase {
 			import: $this->createMock(originalClassName: MandaatImportService::class),
 			settings: $settings,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			held: $held === null ? null : new CaseMandates($held, $this->createMock(originalClassName: MandaatVerifier::class)),
 		);
 	}//end mandateController()
 
@@ -348,10 +354,10 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testAReadableMandateRegisterAnswers200(): void {
-		$check = $this->createMock(originalClassName: MandaatCheckService::class);
-		$check->method('getApplicableForUser')->willReturn([['id' => 'm-1', 'unilateral' => true]]);
+		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held->method('heldBy')->willReturn([['allocation' => 'd-1', 'acts' => ['wmo-toekennen']]]);
 
-		$response = $this->mandateController(check: $check)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertCount(expectedCount: 1, haystack: (array)$response->getData());
@@ -369,19 +375,13 @@ class RefusalCarriesAStatusTest extends TestCase {
 	 * @spec openspec/specs/quality-gates/spec.md
 	 */
 	public function testTheApplicableListDoesNotSwallowARefusal(): void {
-		$check = $this->createMock(originalClassName: MandaatCheckService::class);
-		$check->method('getApplicableForUser')->willThrowException(
-			new RefusedException(
-				rule: 'mandaat-register-unreadable',
-				sentence: 'The mandate register could not be read, so this decision cannot be authorised right now.',
-				status: RefusedException::STATUS_INDETERMINATE,
-			)
-		);
+		$held = $this->createMock(originalClassName: DecidiqMandates::class);
+		$held->method('heldBy')->willReturn(null);
 
-		$response = $this->mandateController(check: $check)->applicable('case-1');
+		$response = $this->mandateController(check: $this->createMock(originalClassName: MandaatCheckService::class), held: $held)->applicable('case-1');
 
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
-		self::assertSame(expected: 'mandaat-register-unreadable', actual: ((array)$response->getData())['error']);
+		self::assertSame(expected: 'mandate-register-unreadable', actual: ((array)$response->getData())['error']);
 	}//end testTheApplicableListDoesNotSwallowARefusal()
 
 	/**

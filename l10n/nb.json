@@ -50,6 +50,7 @@
         "On track": "I rute",
         "Onderwerp": "Emne",
         "Onderwerp is verplicht": "Emne er påkrevd",
+        "Only published case types can be set as default": "Bare publiserte sakstyper kan angis som standard",
         "Ontvangstbevestiging": "Mottaksbekreftelse",
         "OpenRegister is not available": "OpenRegister er ikke tilgjengelig",
         "Opstellen": "Utarbeid",
@@ -154,10 +155,6 @@
         "_%n day late_::_%n days late_": [
             "%n dag for sent",
             "%n dager for sent"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dag igjen",
-            "%n dager igjen"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dag gjenstår",

@@ -94,6 +94,7 @@
         "Monthly SLA Trend": "Μηνιαία τάση SLA",
         "Name": "Όνομα",
         "Normal": "Κανονικό",
+        "Only published case types can be set as default": "Μόνο δημοσιευμένοι τύποι υπόθεσης μπορούν να οριστούν ως προεπιλογή",
         "Other": "Άλλο",
         "Outcome": "Έκβαση",
         "pending": "σε εκκρεμότητα",
@@ -162,10 +163,6 @@
         "_%n day late_::_%n days late_": [
             "%n ημέρα καθυστέρηση",
             "%n ημέρες καθυστέρηση"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n ημέρα απομένει",
-            "%n ημέρες απομένουν"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n ημέρα απομένει",

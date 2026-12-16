@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IAppConfig;
 /**
  * The https origins of the configured map layers.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md
+ * @spec openspec/specs/gis-integration/spec.md
  */
 class MapLayerHosts {
 
@@ -70,7 +70,7 @@ class MapLayerHosts {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
+	 * @spec openspec/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
 	 */
 	public function hosts(): array {
 		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, '[]'), true);
@@ -98,7 +98,7 @@ class MapLayerHosts {
 	 *
 	 * @return bool Whether a new origin was remembered.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
+	 * @spec openspec/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
 	 */
 	public function remember(string $url): bool {
 		$origin = self::originOf(url: $url);
@@ -128,7 +128,7 @@ class MapLayerHosts {
 	 *
 	 * @return string|null The origin, such as `https://services.arcgis.com`.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
+	 * @spec openspec/specs/gis-integration/spec.md#requirement-the-map-can-show-layers-from-an-arcgis-service-req-crs-41
 	 */
 	public static function originOf(string $url): ?string {
 		$parts = parse_url(trim($url));

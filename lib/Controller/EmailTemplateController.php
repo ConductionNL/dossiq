@@ -214,7 +214,7 @@ class EmailTemplateController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-case-email-integration/tasks.md#T06
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md
+	 * @spec openspec/specs/case-email-integration/spec.md
 	 */
 	public function prefillDraft(string $caseId, string $templateId, array $attachments = []): JSONResponse {
 		$user = $this->userSession->getUser();

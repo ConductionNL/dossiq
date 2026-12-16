@@ -75,6 +75,15 @@ Dossiq SHALL revoke a federated case share by setting the underlying OpenRegiste
 
 @e2e exclude Revocation-status propagation is a same-process check (one DB row read by two code paths), verified by PHPUnit; no distinct browser UI surface beyond the existing "Revoke" action already covered by the wired sharing tab.
 
+#### Scenario: A share whose case cannot be resolved is acted on by nobody
+
+- **GIVEN** a federated share id that is unknown, cannot be read, or names no case
+- **WHEN** a signed-in user revokes it, posts activity on it or lists its activity
+- **THEN** dossiq SHALL answer 404 `Federated share not found` and reach no service
+- **AND** a share whose case resolves SHALL still pass only for a user who may reach that case (403 otherwise)
+
+@e2e exclude A controller gate over one lookup, verified by CaseFederationShareGateGoldenTest; a made-up id is covered in Newman.
+
 ---
 
 ### Requirement: Federated Sharing Fails Closed When The OR Federation Leaf Is Unavailable
@@ -180,6 +189,16 @@ Every federated-sharing, federated-activity and federated-transfer action that c
 
 @e2e exclude Audit emission is a same-process side effect verified by PHPUnit asserting the audit service is called with the expected payload.
 
+#### Scenario: A federation audit row is anchored on the case and lands
+
+- **GIVEN** a federation action on a case, whose `tenantId` names the other organisation's cloud id (or nothing, for a local activity post)
+- **WHEN** its audit entry is emitted
+- **THEN** the durable OpenRegister audit row SHALL be anchored on the case object named in `resource`, not on a tenant object
+- **AND** the other organisation's id SHALL stay a field of the row
+- **AND** an entry without a case SHALL report `persisted: false` and write no row
+
+@e2e exclude The anchor is chosen inside TenantAuditTrailService; PHPUnit asserts the anchored object, and the two-instance live run (dossiq#1296) checks the rows land.
+
 ---
 
 ### Requirement: The Case-Detail Sharing Surface Is Wired, Not Orphaned
@@ -194,3 +213,15 @@ The case detail page SHALL offer sharing with another organisation as the dialog
 - **AND** no "Sharing" sidebar tab SHALL be present
 
 @e2e exclude Verifying the dialog renders end-to-end requires a running Nextcloud UI session; this change verifies the wiring statically (registry.js/manifest.json entries + Vitest coverage of the container component's API calls), consistent with how other sidebar-tab leaves in this codebase are verified (see `case-share-via-shares-leaf` spec precedent).
+
+### Requirement: A transfer hands the case over, and the sender follows its activity (REQ-CRS-42)
+
+Choosing Overdragen SHALL make the other organisation the owner of the case. The sending organisation SHALL keep reading the case and SHALL see each act the receiver records on it.
+
+Rows: `12.28` (dossiq matrix).
+
+#### Scenario: The receiver adds a document
+@e2e exclude needs two organisations and an accepted transfer; covered by tests/Unit/Service/Transfer/TransferredCaseFollowTest.php and tests/Unit/Listener/TransferredCaseActListenerTest.php
+- **GIVEN** a case transferred to another organisation
+- **WHEN** the receiver adds a document
+- **THEN** the sender sees "document added" on the case

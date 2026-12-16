@@ -109,9 +109,11 @@ describe('the stage', () => {
 		const calculation =
 			caseSchema.configuration['x-openregister-calculations'].statusRole
 		expect(calculation.materialise).toBe(true)
-		// No coalesce: a status without a role must leave the stage EMPTY, so
-		// the page degrades instead of pretending the case is in handling.
-		expect(calculation.expression).toEqual({ prop: '@ref.statusType.role' })
+		// Never another role: a status without a role must leave the stage
+		// EMPTY, so the page degrades instead of pretending the case is in
+		// handling. The empty-string fallback (#9446) clears the role a
+		// previous status left; a bare null would keep it.
+		expect(calculation.expression).toEqual({ coalesce: [{ prop: '@ref.statusType.role' }, ''] })
 		expect(caseSchema.properties.statusRole).toMatchObject({
 			type: 'string',
 			readOnly: true,
@@ -434,10 +436,10 @@ describe('the tabs', () => {
 		expect(relatedTab.widgetIds[0]).toBe('case-related-cases-card')
 		// planninq's Projecten card is the board's own, not one of the related panel's sections.
 		expect(relatedTab.widgetIds).toContain('case-projects-card')
-		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card')
+		const sectionCards = relatedTab.widgetIds.slice(1).filter((id) => id !== 'case-projects-card' && id !== 'case-split-reference')
 		expect(sectionCards.map((id) => id.replace(/-card$/, ''))).toEqual(['case-related', 'case-sub-cases', 'case-objects', 'case-programme'])
 		// The object-type link is a link under the objects, as the board draws it.
-		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link').sort()).toEqual([...relatedSections].sort())
+		expect(sectionCards.map((id) => id.replace(/-card$/, '')).concat('case-object-types-link', 'case-split-reference').sort()).toEqual([...relatedSections].sort())
 		const objectsCard = simple.widgets.find((widget) => widget.id === 'case-objects-card')
 		expect(objectsCard.content.footerLinks[0]).toMatchObject({ label: 'Manage object types', group: 'admin' })
 		// The Besluiten tab: the decisions, then the decision letter, the case's beschikkingen in issue order and the advice on the case (DqCaseDecisions).
@@ -619,6 +621,10 @@ describe('the tabs', () => {
 		added.push('case-tender-material-change')
 		// notice-of-default-from-the-case: the case's notices of default, a card of the Fees tab.
 		added.push('case-notices-of-default')
+		// Board DqZaakHistorie (#5378): the failed automatic actions, the History tab's last card.
+		added.push('case-failed-actions')
+		// case-management REQ-CM-50: the split note and a link to the new case, second in the Related tab of a split original.
+		added.push('case-split-reference')
 		expect(others(simple)).toEqual(others(original))
 		// DqSocialDomain: the Status card leaves the special-categories strip out;
 		// the side warning cards name the categories (social-domain 5.2).
@@ -629,7 +635,8 @@ describe('the tabs', () => {
 			_contentNote: expect.any(String),
 			content: {
 				...find(original, 'case-banner-stack').content,
-				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories'),
+				// The full profile's milestone strip (case-milestone-progress) is not on this card: DqCase's Status card draws no Voortgang.
+				sections: find(original, 'case-banner-stack').content.sections.filter((section) => section.widgetId !== 'case-special-categories' && section.widget?.id !== 'case-milestone-progress'),
 			},
 		})
 		// Its attention strip asks the reason behind one button, with the board's hint.
@@ -885,12 +892,12 @@ describe('the header and the side column', () => {
 	it('adds the tabs of a case type domain only for that category, each over records linked to this case', () => {
 		const find = (config, id) => config.widgets.find((widget) => widget.id === id)
 		const tabs = find(simple, 'case-panels').content.tabs
-		// Proposals is gated on waiting proposals and Synced from on integriq's
-		// provenance, not on a case type domain.
+		// Proposals is gated on waiting proposals, Synced from on integriq's
+		// provenance and Calls on integriq's call log, not on a case type domain.
 		// Investigation lists the case's own answer (investigationStepsTab.spec.js), not linked records.
 		// A grant case's Reports tab is a stack of the grant's own cards
 		// (grantAccountability.spec.js), not one list of linked records.
-		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-investigation-steps'].includes(tab.widgetId))
+		const gated = tabs.filter((tab) => tab.visibleWhen && tab.id !== 'case-grant-reports' && !['case-change-proposals', 'case-synced-from-panel', 'case-calls-panel', 'case-investigation-steps'].includes(tab.widgetId))
 		// A tab that stacks a panel over its list names itself by its id
 		// (Case meeting: DqSocialDomain's meeting panel over every meeting).
 		expect(gated.map((tab) => tab.widgetId || tab.id)).toEqual([

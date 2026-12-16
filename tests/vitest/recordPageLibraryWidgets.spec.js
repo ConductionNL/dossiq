@@ -111,10 +111,10 @@ describe('the dossiq copies are gone', () => {
 describe('the banner row', () => {
 	const stack = find(fullCase, 'case-banner-stack')
 
-	it('is one size-to-content row of five strips, above the panels', () => {
+	it('is one size-to-content row of six strips, above the panels', () => {
 		expect(stack.type).toBe('sections')
 		expect(stack.content.dividers).toBe(false)
-		expect(stack.content.sections.map((s) => s.widgetId)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories'])
+		expect(stack.content.sections.map((s) => s.widgetId || s.widget.id)).toEqual(['case-archived', 'case-claim-banner', 'case-status-declaration', 'case-attention', 'case-special-categories', 'case-milestone-progress'])
 		const row = fullCase.config.layout.find((cell) => cell.widgetId === 'case-banner-stack')
 		const panels = fullCase.config.layout.find((cell) => cell.widgetId === 'case-panels')
 		expect(row.sizeToContent).toBe(true)
@@ -197,6 +197,9 @@ describe('the parties', () => {
 		expect(parties.type).toBe('parties')
 		expect(parties.content.rolesObjects).toEqual({ register: 'dossiq', schema: 'role', field: 'case' })
 		expect(parties.content.roleLabels.gemachtigde).toBe('Authorised representative')
+		expect(parties.content.roleLabels.behandelaar).toBe('Handler')
+		expect(parties.content.roleLabels.adviseur).toBe('Advisor')
+		expect(parties.content.roleLabels.initiator).toBe('Initiator')
 		expect(parties.content.kindsSource.url).toBe('/apps/dossiq/api/cases/@objectId/pipelinq/party-kinds')
 		expect(parties.content.kindsSource.enforce).toBe('pipelinq')
 		expect(parties.content.extraLines[0].endpoint).toBe('/apps/dossiq/api/cases/@objectId/pipelinq/parties/{party}/language')

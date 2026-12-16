@@ -17,9 +17,20 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { getRequestToken } from './helpers/fixtures.ts'
+import { captureStorageState, ensureUser, provisioningContext, storageStatePath } from './helpers/auth.ts'
+import { getRequestToken, RUN_PREFIX } from './helpers/fixtures.ts'
 
 const SETTINGS_API = '/index.php/apps/dossiq/api/settings'
+
+/** A handler in no group, for what the menu leaves out for a non-administrator. */
+const HANDLER = `e2e-menu-${RUN_PREFIX.toLowerCase().replace(/[^a-z0-9]/g, '')}`
+const HANDLER_PASSWORD = 'e2e-Menu-handler-2026!'
+
+/**
+ * Advanced's settings, as the simple profile's Advanced foldout lists them
+ * for every reader (REQ-DASH-014b names these four first).
+ */
+const ADVANCED = ['Personal settings', 'Case types', 'Attributes', 'Templates']
 
 /**
  * The nine entries, in order, each in English and in Dutch, as
@@ -160,5 +171,65 @@ test.describe('The simple structure', () => {
 		await expect(
 			page.getByText(/Close out your day|Close the day|Sluit je dag af|Sluit de dag af/i).first(),
 		).toBeVisible({ timeout: 60_000 })
+	})
+
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-014b-navigation-header
+	test('on the dashboard the menu marks Dashboard current, has no Decisions entry, and Advanced at its foot holds the settings, Admin settings for an administrator only', async ({
+		page,
+		browser,
+		baseURL,
+		playwright,
+	}) => {
+		/**
+		 * Read the navigation's entries after opening Advanced.
+		 *
+		 * @param target The page, signed in as the reader.
+		 * @return Every entry name, top to bottom.
+		 */
+		async function entriesWithAdvancedOpen(target: typeof page): Promise<string[]> {
+			await target.goto('/apps/dossiq/dashboard')
+			const nav = target.locator('#app-navigation-vue, .app-navigation').first()
+			const dashboard = nav.getByRole('link', { name: /^Dashboard$/ })
+			await expect(dashboard).toBeVisible({ timeout: 60_000 })
+			await expect(dashboard, 'the Dashboard entry is the current page').toHaveAttribute('aria-current', 'page')
+			await expect(nav.locator('[aria-current="page"]'), 'one current entry').toHaveCount(1)
+
+			// Help and guidance, then Advanced, at the foot, below the main list.
+			const help = nav.getByRole('link', { name: /^Help and guidance$/ })
+			const advanced = nav.getByText('Advanced', { exact: true })
+			await expect(help).toBeVisible()
+			await expect(advanced).toBeVisible()
+			const [mainBox, helpBox, advancedBox] = await Promise.all([
+				nav.getByRole('link', { name: /^Organisations$/ }).boundingBox(),
+				help.boundingBox(),
+				advanced.boundingBox(),
+			])
+			expect(helpBox!.y, 'Help and guidance sits below the main list').toBeGreaterThan(mainBox!.y)
+			expect(advancedBox!.y, 'Advanced sits below Help and guidance').toBeGreaterThan(helpBox!.y)
+
+			await advanced.click()
+			await expect(nav.getByRole('link', { name: /^Personal settings$/ })).toBeVisible({ timeout: 30_000 })
+			return (await nav.locator('a').allInnerTexts()).map((text) => text.trim()).filter(Boolean)
+		}
+
+		// The administrator: Advanced holds the settings and Admin settings.
+		const admin = await entriesWithAdvancedOpen(page)
+		for (const name of [...ADVANCED, 'Admin settings']) {
+			expect(admin, `Advanced holds ${name} for an administrator`).toContain(name)
+		}
+		expect(admin.filter((name) => /^(Decisions|Besluiten)$/i.test(name)), 'no Decisions entry').toEqual([])
+
+		// A handler: the same foot, without Admin settings.
+		const provisioning = await provisioningContext(playwright, String(baseURL))
+		await ensureUser(provisioning, '', HANDLER, HANDLER_PASSWORD)
+		await provisioning.dispose()
+		const statePath = storageStatePath(HANDLER)
+		await captureStorageState(browser, { baseURL: String(baseURL), user: HANDLER, password: HANDLER_PASSWORD, statePath })
+		const context = await browser.newContext({ baseURL, storageState: statePath })
+		const handler = await entriesWithAdvancedOpen(await context.newPage())
+		expect(handler, 'Advanced holds Personal settings for a handler').toContain('Personal settings')
+		expect(handler, 'Admin settings is for an administrator only').not.toContain('Admin settings')
+		expect(handler.filter((name) => /^(Decisions|Besluiten)$/i.test(name)), 'no Decisions entry').toEqual([])
+		await context.close()
 	})
 })

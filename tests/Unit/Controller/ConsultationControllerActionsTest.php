@@ -28,6 +28,7 @@ use OCA\Dossiq\Service\Consultation\ConsultationAccessGuard;
 use OCA\Dossiq\Service\ConsultationService;
 use OCA\Dossiq\Service\ServiceAccount\BackgroundServiceAccount;
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -218,6 +219,38 @@ final class ConsultationControllerActionsTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		self::assertSame(['error' => 'Subject is required'], $response->getData());
 	}//end testCreateReportsARefusalAs400()
+
+	/**
+	 * OpenRegister refusing the caller create rights on the schema is a 403, not a 500 page.
+	 *
+	 * @return void
+	 */
+	public function testCreateAnswers403WhenOpenRegisterRefusesTheCaller(): void {
+		$this->signIn('anna');
+		$this->body = (string)json_encode(['parentCase' => 'case-1']);
+		$this->consultationService->method('createConsultation')->willThrowException(
+			new NotAuthorizedException("User 'anna' does not have permission to 'create' objects in schema 'Consultation'")
+		);
+
+		$response = $this->controller()->create();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['error' => 'You may not do this'], $response->getData());
+	}//end testCreateAnswers403WhenOpenRegisterRefusesTheCaller()
+
+	/**
+	 * A failure that is not a refusal still reaches the framework.
+	 *
+	 * @return void
+	 */
+	public function testCreateLetsAnOtherFailureThrough(): void {
+		$this->signIn('anna');
+		$this->body = (string)json_encode(['parentCase' => 'case-1']);
+		$this->consultationService->method('createConsultation')->willThrowException(new \LogicException('broken'));
+
+		$this->expectException(\LogicException::class);
+		$this->controller()->create();
+	}//end testCreateLetsAnOtherFailureThrough()
 
 	/**
 	 * updateStatus passes the requested status on; a missing one is passed as empty.

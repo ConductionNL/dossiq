@@ -628,6 +628,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -687,6 +689,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -727,6 +730,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -852,6 +858,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -871,6 +878,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -988,6 +996,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1045,6 +1055,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -1082,6 +1093,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -1111,6 +1125,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -1170,6 +1186,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -1210,6 +1227,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -1368,6 +1388,8 @@
                 "assignedGroupPublicName",
                 "assigneePublicName",
                 "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -1427,6 +1449,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -1467,6 +1490,9 @@
                 },
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
+                },
+                "portalFacts": {
+                    "format": "facts"
                 },
                 "portalTurn": {
                     "valueLabels": {
@@ -2276,6 +2302,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2335,6 +2363,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2375,6 +2404,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -2501,6 +2533,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -2520,6 +2553,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -2562,6 +2596,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2681,6 +2717,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2738,6 +2776,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2775,6 +2814,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -2804,6 +2846,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -2863,6 +2907,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -2903,6 +2948,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -3061,6 +3109,8 @@
                 "assignedGroupPublicName",
                 "assigneePublicName",
                 "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -3120,6 +3170,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -3160,6 +3211,9 @@
                 },
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
+                },
+                "portalFacts": {
+                    "format": "facts"
                 },
                 "portalTurn": {
                     "valueLabels": {
@@ -3904,6 +3958,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -3963,6 +4019,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -4003,6 +4060,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -4128,6 +4188,7 @@
                 "minTrust": "low",
                 "fields": [
                     "caseReference",
+                    "caseTitle",
                     "senderType",
                     "senderName",
                     "subject",
@@ -4147,6 +4208,7 @@
                 "filesDownload": true,
                 "senderRoleField": "senderName",
                 "aboutField": "caseReference",
+                "aboutTitleField": "caseTitle",
                 "recordField": "caseId",
                 "recordCollection": "mijnZaken",
                 "reply": {
@@ -4264,6 +4326,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4321,6 +4385,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -4358,6 +4423,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     }
                 }
             },
@@ -4387,6 +4455,8 @@
                     "assignedGroupPublicName",
                     "assigneePublicName",
                     "organisationPublicName",
+                    "caseTypeName",
+                    "portalFacts",
                     "isFinalStatus",
                     "receivedAt",
                     "termStartsAt",
@@ -4446,6 +4516,7 @@
                     "layout": "card",
                     "fields": [
                         "identifier",
+                        "portalFacts",
                         "assignedGroupPublicName",
                         "title",
                         "statusPublicLabel",
@@ -4486,6 +4557,9 @@
                     },
                     "wooPublicationUrl": {
                         "label": "Gepubliceerd besluit"
+                    },
+                    "portalFacts": {
+                        "format": "facts"
                     },
                     "portalTurn": {
                         "valueLabels": {
@@ -4644,6 +4718,8 @@
                 "assignedGroupPublicName",
                 "assigneePublicName",
                 "organisationPublicName",
+                "caseTypeName",
+                "portalFacts",
                 "isFinalStatus",
                 "receivedAt",
                 "termStartsAt",
@@ -4703,6 +4779,7 @@
                 "layout": "card",
                 "fields": [
                     "identifier",
+                    "portalFacts",
                     "assignedGroupPublicName",
                     "title",
                     "statusPublicLabel",
@@ -4743,6 +4820,9 @@
                 },
                 "wooPublicationUrl": {
                     "label": "Gepubliceerd besluit"
+                },
+                "portalFacts": {
+                    "format": "facts"
                 },
                 "portalTurn": {
                     "valueLabels": {

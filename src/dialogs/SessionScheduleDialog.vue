@@ -37,7 +37,7 @@
 					:options="sessionOptions"
 					:reduce="(option) => option.id"
 					label="label" />
-				<NcDateTimePicker
+				<LabelledDatePicker
 					v-model="when"
 					data-testid="session-schedule-when"
 					type="datetime"
@@ -91,10 +91,10 @@ import { showSuccess } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 
 /**
  * The URL of a case's sessions.
@@ -120,7 +120,8 @@ function refusalOf(e, fallback) {
 export default {
 	name: 'SessionScheduleDialog',
 
-	components: { CalendarClock, NcButton, NcDateTimePicker, CnDialog, NcSelect, NcTextField },
+	components: {
+		LabelledDatePicker, CalendarClock, NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		/** The case uuid whose session is planned. */

@@ -326,4 +326,23 @@ class CaseAttentionControllerContractTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
 		$this->assertArrayNotHasKey(key: 'code', array: $body);
 	}//end testAnUnexpectedFailureIsNotDressedAsARefusal()
+
+	/**
+	 * Clearing a flag that is not raised is a conflict with its own sentence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testClearingAnUnraisedFlagAnswersNotRaised(): void {
+		$this->guard->method('allowsHandle')->willReturn(true);
+		$this->flags->method('clear')->willThrowException(new RuntimeException('not_raised'));
+
+		$response = $this->controller()->clear(caseId: 'case-1', reason: 'It is handled');
+		$body = (array)$response->getData();
+
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
+		$this->assertSame(expected: 'not_raised', actual: $body['code']);
+		$this->assertSame(expected: 'This case is not flagged as needing attention.', actual: $body['error']);
+	}//end testClearingAnUnraisedFlagAnswersNotRaised()
 }//end class

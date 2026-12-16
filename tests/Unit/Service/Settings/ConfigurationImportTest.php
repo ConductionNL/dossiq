@@ -23,6 +23,7 @@ use OCA\Dossiq\Service\Settings\RegisterStorageDeclaration;
 use OCA\Dossiq\Service\Settings\SchemaAnnotationReconciler;
 use OCA\Dossiq\Service\Settings\SchemaKeyReconciler;
 use OCA\Dossiq\Service\Settings\SchemaSlugResolver;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,6 +34,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use TypeError;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * Loading the configuration answers success with what was mapped, or names why it did not import.
@@ -229,4 +232,36 @@ final class ConfigurationImportTest extends TestCase {
 		$this->assertSame(0, $importer->reconcileSchemaConfig());
 		$this->assertSame(0, $importer->reconcileSchemaDeclarativeConfig());
 	}//end testReconcilingWithoutASchemaMapperWritesNothing()
+
+	public function testAMissingConfigurationFileIsNamedAndNothingIsImported(): void {
+		$this->serves($this->configurationService([]));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with($this->stringStartsWith('Dossiq: Configuration file not found at '));
+
+		$answer = FunctionShadow::with(
+			'file_exists',
+			static fn (string $path): bool => str_ends_with($path, 'dossiq_register.json') === false && \file_exists($path),
+			fn (): array => $this->importer()->loadConfiguration(force: true)
+		);
+
+		$this->assertSame(['success' => false, 'message' => 'Configuration file not found'], $answer);
+		$this->assertNull($this->imported);
+	}//end testAMissingConfigurationFileIsNamedAndNothingIsImported()
+
+	public function testAConfigurationFileThatIsNotJsonIsNamedAndNothingIsImported(): void {
+		$this->serves($this->configurationService([]));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with('Dossiq: Invalid JSON in configuration file');
+
+		$answer = FunctionShadow::with(
+			'file_get_contents',
+			static fn (string $path): string|false => str_ends_with($path, 'dossiq_register.json') === true ? '{"info": ' : \file_get_contents($path),
+			fn (): array => $this->importer()->loadConfiguration(force: false)
+		);
+
+		$this->assertSame(['success' => false, 'message' => 'Invalid JSON in configuration file'], $answer);
+		$this->assertNull($this->imported);
+	}//end testAConfigurationFileThatIsNotJsonIsNamedAndNothingIsImported()
 }//end class

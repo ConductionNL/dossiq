@@ -106,12 +106,15 @@ class SeedPayloadSchemaConformanceTest extends TestCase {
 	 *   case type and write it to its own schema.
 	 * - `caseTypeSlug`: `VthSeedDataRepairStep::seedInspectionChecklists()`
 	 *   resolves it to the `caseType` uuid and drops the slug.
+	 * - `lifecycle`: `CaseFlowSeedDataRepairStep` unsets it before the case-type
+	 *   save and `CaseFlowSeedLifecycle` writes it as the type's status lifecycle.
 	 *
 	 * @var array<int, string>
 	 */
 	private const SEEDER_CONSUMED_KEYS = [
 		'workflowTemplate',
 		'caseTypeSlug',
+		'lifecycle',
 	];
 
 	/**

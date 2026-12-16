@@ -1,4 +1,22 @@
 {
+    "advice_bottleneck": {
+        "empty": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "filled": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "one": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ],
+        "negative": [
+            "Advice is piling up at an advisory body",
+            "Overdue advice requests: 0. Average response time in days: –, the 30 days before: –."
+        ]
+    },
     "advies_ontvangen": {
         "empty": [
             "Your advice request was answered",
@@ -231,6 +249,24 @@
         "negative": [
             "A permit case is nearing its deadline",
             "Open the case and plan the decision."
+        ]
+    },
+    "dso_triage": {
+        "empty": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
+        ],
+        "filled": [
+            "A DSO request needs a case type",
+            "No case type handles these activities: Experimenteel gebruik 2025. Open the case and decide how to handle it."
+        ],
+        "one": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
+        ],
+        "negative": [
+            "A DSO request needs a case type",
+            "Open the case and decide how to handle it."
         ]
     },
     "milestone_bottleneck": {

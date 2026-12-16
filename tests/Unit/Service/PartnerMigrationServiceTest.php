@@ -309,6 +309,21 @@ class PartnerMigrationServiceTest extends TestCase {
 	}//end testAPartnerWithNoSlugStillMigrates()
 
 	/**
+	 * A partner without a name is named after its slug, so the Organisation is never nameless.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/partner-organisations/spec.md
+	 */
+	public function testAPartnerWithNoNameIsNamedAfterItsSlug(): void {
+		$summary = $this->service([$this->partner(['name' => ' ', 'slug' => ''])])->migrate();
+
+		$this->assertSame(1, $summary['migrated']);
+		$this->assertSame('partner-partner-uuid-1', $this->mapper->inserted[0]->getName());
+
+	}//end testAPartnerWithNoNameIsNamedAfterItsSlug()
+
+	/**
 	 * A row with no id is refused, because the id is the idempotency key.
 	 *
 	 * @return void
@@ -386,4 +401,50 @@ class PartnerMigrationServiceTest extends TestCase {
 
 	}//end testEveryPartnerPropertyHasADestination()
 
+	/**
+	 * `toRow()` turns whatever a search hands back into a row: an entity's
+	 * `getObject()` payload, a plain object's properties, and nothing for a
+	 * scalar.
+	 *
+	 * The search already normalises its rows, so these shapes do not reach
+	 * `toRow()` through `migrate()`; the guard is exercised directly.
+	 *
+	 * @return void
+	 */
+	public function testToRowNormalisesEveryRowShape(): void {
+		$service = $this->service(rows: []);
+		$toRow = new \ReflectionMethod($service, 'toRow');
+
+		$entity = new class {
+			/**
+			 * @return array<string, mixed> The payload.
+			 */
+			public function getObject(): array {
+				return ['id' => 'from-entity'];
+			}
+		};
+		$entityWithoutArray = new class {
+			/**
+			 * The id, read off the object's properties.
+			 *
+			 * @var string
+			 */
+			public string $id = 'from-properties';
+
+			/**
+			 * @return string Not an array.
+			 */
+			public function getObject(): string {
+				return 'not-an-array';
+			}
+		};
+		$plain = new \stdClass();
+		$plain->id = 'plain';
+
+		self::assertSame(expected: ['id' => 'arr'], actual: $toRow->invoke($service, ['id' => 'arr']));
+		self::assertSame(expected: ['id' => 'from-entity'], actual: $toRow->invoke($service, $entity));
+		self::assertSame(expected: ['id' => 'from-properties'], actual: $toRow->invoke($service, $entityWithoutArray));
+		self::assertSame(expected: ['id' => 'plain'], actual: $toRow->invoke($service, $plain));
+		self::assertSame(expected: [], actual: $toRow->invoke($service, 'scalar'));
+	}//end testToRowNormalisesEveryRowShape()
 }//end class

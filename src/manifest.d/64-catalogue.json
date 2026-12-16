@@ -33,8 +33,7 @@
 			"permission": "admin",
 			"config": {
 				"breadcrumb": {
-					"label": "Settings",
-					"href": "/index.php/settings/admin/dossiq"
+					"label": "Settings"
 				},
 				"allowEdit": false,
 				"gridFloat": false,
@@ -52,7 +51,7 @@
 					{
 						"id": "catalogue-new-object-type",
 						"label": "New object type",
-						"icon": "Plus",
+						"icon": "OpenInNew",
 						"href": "/apps/openregister/schemas",
 						"variant": "primary"
 					}
@@ -66,7 +65,7 @@
 						"headerActions": [
 							{
 								"label": "Add object type",
-								"icon": "Plus",
+								"icon": "OpenInNew",
 								"action": {
 									"type": "navigate",
 									"target": "/index.php/apps/openregister/schemas"
@@ -113,7 +112,8 @@
 									"label": "Open schema",
 									"icon": "OpenInNew",
 									"type": "navigate",
-									"target": "/index.php/apps/openregister/schemas/@object.schemaId"
+									"target": "/index.php/apps/openregister/schemas/@object.schemaId",
+									"visibleWhen": { "field": "schemaId", "op": "notEmpty" }
 								}
 							],
 							"emptyText": "Object types appear here once cases link objects.",

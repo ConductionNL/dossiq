@@ -37,6 +37,7 @@
         <file name="tests/Stubs/Integriq/Event/StufPersonQueryEvent.php" />
         <file name="tests/Stubs/Integriq/Event/StufCaseMutationEvent.php" />
         <file name="tests/Stubs/Integriq/Event/StufDocumentMutationEvent.php" />
+        <file name="tests/Stubs/Integriq/Event/OpenWorkQueryEvent.php" />
         <!-- OpenRegister's people-on-objects event contract. Same
              declaration-only discipline as the Integriq stubs above:
              PersonLinkListener is registered against these classes and

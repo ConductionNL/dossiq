@@ -134,6 +134,41 @@ class OwningCaseResolver implements OwningCaseResolverInterface {
 	}//end resolveVia()
 
 	/**
+	 * Resolve the owning case along a chain of links of any length.
+	 *
+	 * @param string                                          $objectId  The first object's UUID.
+	 * @param array<int, array{schema: string, link: string}> $hops      The links to follow, first object first.
+	 * @param string                                          $schemaKey The settings key of the last object's schema.
+	 * @param string                                          $caseField The property on the last object holding the case ref.
+	 *
+	 * @return string|null The owning case UUID, or null when unresolvable.
+	 *
+	 * @spec openspec/specs/authz-bypass-fixes/spec.md
+	 */
+	#[Override]
+	public function resolveAlong(string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string {
+		$currentId = $objectId;
+		foreach ($hops as $hop) {
+			$object = $this->loadChild(objectId: $currentId, schemaKey: $hop['schema']);
+			if ($object === null) {
+				return null;
+			}
+
+			$currentId = (new ReferenceId())->idOf(value: ($object[$hop['link']] ?? ''));
+			if ($currentId === '') {
+				return null;
+			}
+		}
+
+		$caseId = $this->resolve(objectId: $currentId, schemaKey: $schemaKey, caseField: $caseField);
+		if ($caseId === null) {
+			return null;
+		}
+
+		return (new ReferenceId())->idOf(value: $caseId);
+	}//end resolveAlong()
+
+	/**
 	 * Load the child object as a plain array.
 	 *
 	 * @param string $objectId The child object UUID.

@@ -94,6 +94,7 @@
         "Monthly SLA Trend": "Andamento mensile dello SLA",
         "Name": "Nome",
         "Normal": "Normale",
+        "Only published case types can be set as default": "Solo i tipi di caso pubblicati possono essere impostati come predefiniti",
         "Other": "Altro",
         "Outcome": "Esito",
         "pending": "in attesa",
@@ -159,10 +160,6 @@
         "_%n day late_::_%n days late_": [
             "%n giorno di ritardo",
             "%n giorni di ritardo"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n giorno rimasto",
-            "%n giorni rimasti"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n giorno rimanente",

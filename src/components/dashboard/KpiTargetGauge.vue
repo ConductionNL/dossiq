@@ -54,7 +54,7 @@ import { gaugeReading } from '../../utils/kpiGauge.js'
  * names the figure in its answer. A figure the answer leaves out (the endpoint
  * omits a figure the reader's role may not see) reads "not available", never 0.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 export default {
 	name: 'KpiTargetGauge',
@@ -76,7 +76,7 @@ export default {
 		 * The reading, or null while there is no number.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		reading() {
 			return gaugeReading(this.value, this.content.target, {
@@ -90,7 +90,7 @@ export default {
 		 * The bar's upper bound for assistive technology.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		axisMax() {
 			const r = this.reading
@@ -102,7 +102,7 @@ export default {
 		 * The value and its target in words.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		words() {
 			if (!this.reading) {
@@ -118,7 +118,7 @@ export default {
 		 * The accessible name of the bar.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		label() {
 			return typeof this.content.label === 'string' && this.content.label !== ''
@@ -144,7 +144,7 @@ export default {
 		 * Read the figure from its endpoint.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+		 * @spec openspec/specs/dashboard/spec.md
 		 */
 		async load() {
 			const endpoint = this.content.endpoint

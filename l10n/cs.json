@@ -102,6 +102,7 @@
         "Name": "Název",
         "Normal": "Normální",
         "Onderwerp is verplicht": "Předmět je povinný",
+        "Only published case types can be set as default": "Jako výchozí lze nastavit pouze zveřejněné typy případů",
         "Other": "Jiné",
         "Outcome": "Výsledek",
         "pending": "čeká",
@@ -181,11 +182,6 @@
             "%n den zpoždění",
             "%n dny zpoždění",
             "%n dní zpoždění"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Zbývá %n den",
-            "Zbývají %n dny",
-            "Zbývá %n dní"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Zbývá %n den",

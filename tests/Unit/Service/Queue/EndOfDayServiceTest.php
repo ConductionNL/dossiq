@@ -196,7 +196,7 @@ class EndOfDayServiceTest extends TestCase {
 		// a typed note's record has no kind, a written entry's names its kind.
 		$timeline = new class($entryKinds) {
 			/**
-			 * @param array<int, string|null> $kinds The record's kind per note id; absent means no record.
+			 * @param array<int, string|null> $kinds The record's kind per note id; absent means no record, 'unreadable' throws.
 			 */
 			public function __construct(private array $kinds) {
 			}
@@ -209,6 +209,10 @@ class EndOfDayServiceTest extends TestCase {
 			public function entryForNote(int $commentId): ?object {
 				if (array_key_exists($commentId, $this->kinds) === false) {
 					return null;
+				}
+
+				if ($this->kinds[$commentId] === 'unreadable') {
+					throw new \RuntimeException('timeline down');
 				}
 
 				return new class($this->kinds[$commentId]) {
@@ -468,4 +472,24 @@ class EndOfDayServiceTest extends TestCase {
 		$this->assertSame('of the 2', $day['figures'][1]['note']);
 		$this->assertSame('Tasks could not be read, so this list is incomplete.', $day['unavailableText']);
 	}//end testFiguresAndWhatCouldNotBeRead()
+	/**
+	 * A note whose timeline record cannot be read counts as the reader's own
+	 * note: an unreadable timeline never hides a recorded case.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTimelineRecordCountsAsANote(): void {
+		$day = $this->service(
+			items: [$this->item('case', 'c1')],
+			lastSeen: ['c1' => '2026-10-20T08:15:00+00:00'],
+			notes: [
+				'c1' => [['id' => 31, 'actorId' => 'pieter', 'message' => 'Gebeld met de indiener', 'createdAt' => '2026-10-20T13:40:00+00:00']],
+			],
+			entryKinds: [31 => 'unreadable']
+		)->dayFor(userId: 'pieter', now: $this->now());
+
+		$this->assertSame([], array_column($day['open'], 'id'));
+		$this->assertSame(['cases:case:c1'], array_column($day['recorded'], 'id'));
+		$this->assertSame('Gebeld met de indiener', $day['recorded'][0]['note']);
+	}//end testAnUnreadableTimelineRecordCountsAsANote()
 }//end class

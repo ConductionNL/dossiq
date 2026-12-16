@@ -124,7 +124,7 @@ class StatusMoveEntry {
 	 * entry carries it in its fields, and the handler's sentence names it.
 	 *
 	 * @spec openspec/specs/case-history-surface/spec.md
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function recordMove(string $caseId, array $move): void {
 		$publicLabel = $this->statuses->announcedLabelOf(statusTypeId: $move['to']);
@@ -193,7 +193,7 @@ class StatusMoveEntry {
 	 *
 	 * @return string The sentence.
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
+	 * @spec openspec/specs/ai-assistance/spec.md#requirement-the-assistant-carries-out-a-case-action-after-the-handler-confirms-it-req-crs-24
 	 */
 	private function sentence(array $move, string $publicLabel): string {
 		if ($publicLabel !== '') {

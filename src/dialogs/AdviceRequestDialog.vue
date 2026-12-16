@@ -62,7 +62,7 @@
 				:disabled="busy" />
 
 			<div class="advice-request__field">
-				<NcDateTimePicker
+				<LabelledDatePicker
 					v-model="deadline"
 					data-testid="advice-request-deadline"
 					type="date"
@@ -104,11 +104,11 @@ import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDateTimePicker from '@nextcloud/vue/components/NcDateTimePicker'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import DialogNotice from '../components/dialog/DialogNotice.vue'
+import LabelledDatePicker from '../components/dialog/LabelledDatePicker.vue'
 import { caseDialogTokenAware } from '../mixins/caseDialog.js'
 import { caseEyebrow, fetchCaseSummary } from '../services/caseSummary.js'
 import { searchUsers } from '../services/userSearch.js'
@@ -132,11 +132,11 @@ export default {
 	name: 'AdviceRequestDialog',
 
 	components: {
+		LabelledDatePicker,
 		CnDialog,
 		CnSegmentedControl,
 		DialogNotice,
 		NcButton,
-		NcDateTimePicker,
 		NcSelect,
 		NcTextArea,
 		NcTextField,

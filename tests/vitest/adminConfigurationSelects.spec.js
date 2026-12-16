@@ -32,7 +32,7 @@ describe('the Configuratie section', () => {
 		expect(schemaKeys).toEqual([
 			'case_schema',
 			'case_type_schema',
-			'status_schema',
+			'status_record_schema',
 			'role_schema',
 			'result_schema',
 			'decision_schema',

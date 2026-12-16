@@ -94,6 +94,23 @@ class CaseMergedListenerTest extends TestCase {
 	}//end testAnUnrelatedEventIsLeftAlone()
 
 	/**
+	 * A merge without a surviving case is not applied to the cases it names.
+	 *
+	 * @return void
+	 */
+	public function testAMergeWithoutASurvivorIsNotApplied(): void {
+		$service = $this->createMock(CaseMergeService::class);
+		$service->expects($this->never())->method('applyMerge');
+		$service->expects($this->never())->method('applyReversal');
+
+		$listener = new CaseMergedListener(mergeService: $service, logger: new NullLogger());
+		$listener->handle(new FakeMergedEvent('', ['case-b'], false));
+		$listener->handle(new FakeMergedEvent('case-a', [], true));
+
+		$this->addToAssertionCount(1);
+	}//end testAMergeWithoutASurvivorIsNotApplied()
+
+	/**
 	 * A follower that throws does not fail the dispatch: the merge is already
 	 * committed, and an exception here would only stop the other followers.
 	 *

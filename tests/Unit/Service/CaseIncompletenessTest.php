@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Service;
 
 use OCA\Dossiq\Exception\RefusedException;
+use OCA\Dossiq\Service\Lifecycle\CaseDeclaredFields;
 use OCA\Dossiq\Service\Lifecycle\CaseIncompleteness;
 use OCA\Dossiq\Service\Lifecycle\CaseJournal;
 use OCA\Dossiq\Service\Transitions\CaseStatusStore;
@@ -209,4 +210,38 @@ class CaseIncompletenessTest extends TestCase {
 	public function testAnUnreadableRecordIsNotAnAccusation(): void {
 		$this->assertSame(expected: [], actual: $this->incompleteness->missingOn(case: ['missingFields' => 'not json']));
 	}//end testAnUnreadableRecordIsNotAnAccusation()
+
+	/**
+	 * A field the case does not declare is refused with 400, and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/case-management/spec.md
+	 */
+	public function testAnUndeclaredFieldIsRefused(): void {
+		$declared = $this->createMock(originalClassName: CaseDeclaredFields::class);
+		$declared->method('namesFor')->willReturn(['description', 'applicantAddress']);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('ahmed');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$incompleteness = new CaseIncompleteness(
+			store: $this->store,
+			journal: new CaseJournal(userSession: $session),
+			declared: $declared,
+		);
+
+		try {
+			$incompleteness->record(caseId: 'case-1', missing: ['bogusfield']);
+			$this->fail(message: 'An undeclared field must be refused.');
+		} catch (RefusedException $e) {
+			$this->assertSame(expected: 'field-not-declared', actual: $e->getRule());
+			$this->assertSame(expected: 400, actual: $e->getStatus());
+		}
+
+		$this->assertArrayNotHasKey(key: 'isIncomplete', array: $this->case);
+
+		$answer = $incompleteness->record(caseId: 'case-1', missing: ['description']);
+		$this->assertSame(expected: ['description'], actual: $answer['missingFields']);
+	}//end testAnUndeclaredFieldIsRefused()
 }//end class

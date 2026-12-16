@@ -179,6 +179,28 @@ final class InspectionRunServiceTest extends TestCase {
 	}//end testACasesRunsAreItsInspectionTasks()
 
 	/**
+	 * One run of a case: by its task uuid, or by the older report it was carried from; nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/inspection-checklists-onto-task/tasks.md
+	 */
+	public function testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom(): void {
+		$inbox = $this->createMock(EngineInboxQuery::class);
+		$inbox->method('scope')->willReturn('all');
+		$inbox->method('rows')->willReturn([
+			['uuid' => 'task-1', 'objectUuid' => 'case-1', 'state' => 'completed', 'metadata' => ['legacyRef' => 'inspectieRapport/rapport-9']],
+			['uuid' => 'task-2', 'objectUuid' => 'case-1', 'state' => 'completed'],
+		]);
+		$service = new InspectionRunService($this->settings(templates: []), $inbox);
+
+		$this->assertSame('task-2', $service->runOfCase(caseId: 'case-1', runId: 'task-2', actor: 'jamal')['id']);
+		$this->assertSame('task-1', $service->runOfCase(caseId: 'case-1', runId: 'rapport-9', actor: 'jamal')['id']);
+		$this->assertNull($service->runOfCase(caseId: 'case-1', runId: 'inspectieRapport', actor: 'jamal'));
+		$this->assertNull($service->runOfCase(caseId: 'case-1', runId: ' ', actor: 'jamal'));
+	}//end testOneRunIsFoundByTaskOrByTheReportItWasCarriedFrom()
+
+	/**
 	 * Without the object service there is no template to fill, so the run is refused.
 	 *
 	 * @return void

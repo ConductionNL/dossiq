@@ -4,8 +4,8 @@
 
 dossiq shows decidesk's Besluitvorming on the case page instead of building a
 second one. The surface arrives as an OpenRegister integration leaf. The
-standalone Besluitvorming navigation retires, and its pages stay routable so no
-link breaks.
+standalone Besluitvorming navigation and its agenda and meeting pages are retired:
+decidiq owns them (`decision-making-surface`).
 
 ## Requirements
 
@@ -31,9 +31,11 @@ The dossiq `CaseDetail` page MUST surface decidesk's decision-making via the sha
 - WHEN the user opens the "Besluitvorming" tab on a case detail
 - THEN a quiet "Besluitvorming unavailable" notice is shown instead of a broken tab
 
-### Requirement: REQ-BVL-002 — The standalone Besluitvorming nav MUST be retired while its pages stay routable
+### Requirement: REQ-BVL-002 — The standalone Besluitvorming nav and its agenda pages MUST be retired
 
-The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. Their underlying pages (`/voorstellen`, `/voorstellen/:id`, `/advice`, `/advice/:id`, `/besluitvorming/agenda`, `/besluitvorming/vergaderingen/:id`) and the `voorstel` / `adviesAanvraag` schemas and data MUST remain intact and reachable as deep links (ADR-044).
+The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top-level navigation entries and the `BesluitvormingGroup` group MUST NOT appear in the dossiq left navigation. The agenda compiler (`/besluitvorming/agenda`) and the meeting detail (`/besluitvorming/vergaderingen/:id`) are not routed: decidiq owns agenda-building and meetings and surfaces them on the case through the `decidesk-decisions` leaf (`decision-making-surface`, "Procest hosts no decision-making pages"). The `voorstel` / `adviesAanvraag` schemas and their data MUST remain intact; an advice request keeps its detail page (`/advice/:id`), which links and notifications open.
+
+This replaces the earlier wording ("while its pages stay routable"), which D1 of the archived `page-topology-cleanup` change superseded when it deleted the agenda routes.
 
 #### Scenario: Besluitvorming nav entries are gone
 
@@ -41,11 +43,17 @@ The `Voorstellen`, `Advies` (`Advice`) and `Agenda` (`BesluitvormingAgenda`) top
 - WHEN the sidebar navigation renders
 - THEN no "Voorstellen", "Advies", "Agenda" or "Besluitvorming" group entries appear in the navigation
 
-#### Scenario: Former pages stay reachable by deep link
+#### Scenario: The retired agenda pages are not routed
 
 - GIVEN the Besluitvorming nav has been retired
-- WHEN the user navigates directly to `/voorstellen` (or `/advice`, `/besluitvorming/agenda`)
-- THEN the corresponding page still renders (the route is registered)
+- WHEN the user navigates directly to `/besluitvorming/agenda` or `/besluitvorming/vergaderingen/:id`
+- THEN no agenda compiler or meeting view renders and the router falls through to the app root
+
+#### Scenario: An advice request still opens by deep link
+
+- GIVEN an `adviesAanvraag` record exists
+- WHEN the user opens `/advice/{id}`
+- THEN the advice request detail page renders
 
 ### Requirement: REQ-BVL-003 — The voorstel → decidesk migration MUST reuse the existing delegation repair step
 
@@ -212,6 +220,15 @@ names none SHALL be refused when asked for, with the missing body named
 - **WHEN** a handler asks for the approval
 - **THEN** it SHALL be refused with a 422
 - **AND** the refusal SHALL name the missing governance body
+
+#### Scenario: a gate that names a governance body decidiq does not hold is refused
+
+- **GIVEN** a case type whose approval gate names a governance body id decidiq answers it does not hold
+- **WHEN** a handler asks for the approval
+- **THEN** it SHALL be refused with a 422 (`approval-governance-body-unknown`), not the 503 of an unreachable decidiq
+- **AND** the refusal SHALL name that governance body
+- **AND** no decision SHALL be raised and nothing SHALL be linked to the case
+- **AND** when decidiq is absent or its read fails, the ask SHALL go ahead as before (an outage is not a "no")
 
 #### Scenario: an unreadable outcome blocks rather than passes
 

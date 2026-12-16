@@ -246,7 +246,7 @@ class ReportViewsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/process-mining-bottlenecks/spec.md
+	 * @spec openspec/specs/process-mining-bottlenecks/spec.md
 	 */
 	public function testHeatmapViewIsTheFocusedTypesGrid(): void {
 		$grid = ['columns' => ['2026-W12'], 'labels' => ['2026 W12'], 'rows' => [['statusId' => 'review', 'label' => 'Review', 'values' => [100.0]]]];

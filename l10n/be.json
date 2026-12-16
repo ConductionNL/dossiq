@@ -63,6 +63,7 @@
         "On track": "Па плане",
         "Onderwerp": "Тэма",
         "Onderwerp is verplicht": "Тэма абавязковая",
+        "Only published case types can be set as default": "Толькі апублікаваныя тыпы спраў могуць быць усталяваны па змаўчанні",
         "Ontvangstbevestiging": "Пацверджанне атрымання",
         "OpenRegister is not available": "OpenRegister недаступны",
         "Opstellen": "Скласці",
@@ -186,11 +187,6 @@
             "%n дзень пратэрміноўкі",
             "%n дні пратэрміноўкі",
             "%n дзён пратэрміноўкі"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Застаўся %n дзень",
-            "Засталося %n дні",
-            "Засталося %n дзён"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Застаўся %n дзень",

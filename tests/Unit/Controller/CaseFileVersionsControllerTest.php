@@ -397,4 +397,78 @@ final class CaseFileVersionsControllerTest extends TestCase {
 			actual: $this->controller()->restore(caseId: self::CASE_ID, fileId: 42, revision: '1000')->getStatus()
 		);
 	}
+
+	/**
+	 * A version backend that answers no list is a 503, not an empty history.
+	 *
+	 * @return void
+	 */
+	public function testAnswersUnavailableWhenTheBackendListsNoVersions(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->manager = new class {
+			/**
+			 * Fake getVersionsForFile that answers no list.
+			 *
+			 * @param object $user The user.
+			 * @param object $file The file.
+			 *
+			 * @return mixed
+			 */
+			public function getVersionsForFile(object $user, object $file): mixed {
+				return null;
+			}
+		};
+
+		$response = $this->controller()->index(caseId: self::CASE_ID, fileId: 42);
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'File versions are not available on this server.'], actual: $response->getData());
+	}
+
+	/**
+	 * A version the backend lists but cannot read is a 503, not an empty download.
+	 *
+	 * @return void
+	 */
+	public function testAnswersUnavailableWhenAVersionCannotBeRead(): void {
+		$this->guard->method('allowsRead')->willReturn(true);
+		$this->manager = new class ($this->manager) {
+			/**
+			 * Fake __construct.
+			 *
+			 * @param object $inner The manager that lists the versions.
+			 */
+			public function __construct(private object $inner) {
+			}
+
+			/**
+			 * Fake getVersionsForFile, as the inner manager.
+			 *
+			 * @param object $user The user.
+			 * @param object $file The file.
+			 *
+			 * @return array
+			 */
+			public function getVersionsForFile(object $user, object $file): array {
+				return $this->inner->getVersionsForFile($user, $file);
+			}
+
+			/**
+			 * Fake read that opens no stream.
+			 *
+			 * @param object $version The version.
+			 *
+			 * @return mixed
+			 */
+			public function read(object $version): mixed {
+				return false;
+			}
+		};
+
+		$response = $this->controller()->download(caseId: self::CASE_ID, fileId: 42, revision: '1000');
+
+		$this->assertNotInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'This version could not be read.'], actual: $response->getData());
+	}
 }

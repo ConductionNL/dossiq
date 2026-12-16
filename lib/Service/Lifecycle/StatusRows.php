@@ -52,7 +52,7 @@ final class StatusRows {
 	}//end __construct()
 
 	/**
-	 * The terminal status an act lands on: the one named when it is terminal, else the first in process order.
+	 * The terminal status an act lands on: the one named (by id or by name) when it is terminal, else the first in process order.
 	 *
 	 * @param list<array<string, mixed>> $terminal The terminal rows, at least one.
 	 * @param string                     $named    The status the caller named, or ''.
@@ -63,9 +63,11 @@ final class StatusRows {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	public function namedTerminal(array $terminal, string $named): string {
+		$named = trim($named);
 		foreach ($terminal as $row) {
-			if ($this->idOf(row: $row) === $named && $named !== '') {
-				return $named;
+			$name = trim($this->text->textOr(value: ($row['name'] ?? null), fallback: ''));
+			if ($named !== '' && ($this->idOf(row: $row) === $named || strcasecmp($name, $named) === 0)) {
+				return $this->idOf(row: $row);
 			}
 		}
 

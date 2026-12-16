@@ -18,12 +18,15 @@ namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 use OCA\Dossiq\Service\Flow\RetiredTemplateSyntax;
 use OCA\Dossiq\Service\Flow\RetiredWebhookSteps;
 use OCA\Dossiq\Service\Flow\UnmappableStep;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use OCA\Integriq\Event\SourceRequestedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\Flow\RetiredWebhookSteps
@@ -90,6 +93,31 @@ class RetiredWebhookStepsEdgesTest extends TestCase {
 
 		$this->steps(fail: true)->transition(config: ['url' => 'https://hooks.example.org/x']);
 	}//end testAFailingListenerIsRefusedWithItsMessage()
+
+	/**
+	 * Without Integriq a webhook step is refused as unmappable, naming the URL, and nothing is dispatched.
+	 *
+	 * @return void
+	 */
+	public function testWithoutIntegriqAWebhookIsUnmappable(): void {
+		$steps = $this->steps();
+
+		try {
+			FunctionShadow::with(
+				'class_exists',
+				static fn (string $class): bool => $class !== '\\' . RetiredWebhookSteps::SOURCE_EVENT && \class_exists($class),
+				static fn (): array => $steps->action(config: ['url' => 'https://hooks.example.org/x'])
+			);
+			self::fail('A webhook was mapped without Integriq.');
+		} catch (UnmappableStep $e) {
+			self::assertSame(
+				'it calls https://hooks.example.org, and Integriq, which now makes outbound calls, is not installed to provide a source for it',
+				$e->getMessage()
+			);
+		}
+
+		self::assertSame([], $this->timeouts);
+	}//end testWithoutIntegriqAWebhookIsUnmappable()
 
 	/**
 	 * Headers that are not a map, or entries with a numeric name or a non-scalar value, are dropped.

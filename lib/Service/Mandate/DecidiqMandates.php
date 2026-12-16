@@ -5,17 +5,21 @@
  *
  * The delegatie- en mandaatregister in decidiq holds the mandates (decision 182,
  * hydra ADR-118, capability C17); dossiq asks it in-process through the server
- * container, as `Transitions/DelegatedAuthorityGuard` already does for the
- * check itself. This adapter asks the other three questions: the authorities
- * an account holds, the holders of an act, and the record of a use.
+ * container, as `Transitions/DelegatedAuthorityGuard` already does for a
+ * transition. This adapter asks the same check for other callers, and the
+ * other questions: the authorities an account holds, the holders of an act,
+ * and the record of a use.
  *
  * Amounts: dossiq stores integer euro cents (ADR-031), decidiq takes euro.
  * The conversion happens here and nowhere else.
  *
- * 🔴 FAIL CLOSED. No decidiq on the instance, a decidiq that throws, or an
- * answer that says the register could not be read all come back as null
- * (or false for a record), never as an empty list a caller could read as
- * "nobody holds anything".
+ * 🔴 FAIL CLOSED. A decidiq that throws, or an answer that says the register
+ * could not be read, comes back as null (or false for a record), never as an
+ * empty list a caller could read as "nobody holds anything".
+ *
+ * Decidiq stays optional (Ruben, 10 Dec 2026): with no decidiq on the
+ * instance, check, heldBy and holdersOf are answered by `LocalMandates` from
+ * dossiq's own matrix; a matrix that cannot be read is null as before.
  *
  * @category Service
  * @package  OCA\Dossiq\Service\Mandate
@@ -31,7 +35,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -46,7 +50,7 @@ use Throwable;
 /**
  * Asks decidiq who holds which mandate, and records a use.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class DecidiqMandates {
 
@@ -55,12 +59,54 @@ class DecidiqMandates {
 	 *
 	 * @param ContainerInterface $container The server container, for the decidiq lookup.
 	 * @param LoggerInterface    $logger    Logs a decidiq that could not be asked.
+	 * @param LocalMandates|null $local     Answers from the local matrix when decidiq is not installed.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?LocalMandates $local=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the account may perform the act for the amount; null when decidiq cannot answer.
+	 *
+	 * Only an explicit `authorised: true` from decidiq authorises; any other
+	 * answer comes back with `authorised` false and decidiq's reason.
+	 *
+	 * @param string   $actor       The Nextcloud account.
+	 * @param string   $act         The act key.
+	 * @param int|null $amountCents The amount in euro cents, or null when the act has none.
+	 *
+	 * @return array{authorised: bool, allocation: string, reason: string}|null
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	public function check(string $actor, string $act, ?int $amountCents=null): ?array {
+		if ($this->local !== null && $this->service(relative: 'Service\\DelegatedAuthorityCheck') === null) {
+			return $this->local->check(actor: $actor, act: $act, amountCents: $amountCents);
+		}
+
+		$answer = $this->call(
+			relative: 'Service\\DelegatedAuthorityCheck',
+			question: 'check',
+			arguments: ['actor' => $actor, 'act' => $act, 'amount' => $this->euro(cents: $amountCents)]
+		);
+		if ($answer === null) {
+			return null;
+		}
+
+		$authorised = (($answer['authorised'] ?? false) === true);
+		if ($authorised === false && (string)($answer['reason'] ?? '') === 'register-unreadable') {
+			return null;
+		}
+
+		return [
+			'authorised' => $authorised,
+			'allocation' => (string)($answer['allocation'] ?? ''),
+			'reason'     => (string)($answer['reason'] ?? ''),
+		];
+	}//end check()
 
 	/**
 	 * The authorities an account holds now, ceilings in cents; null when decidiq cannot answer.
@@ -69,9 +115,13 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null Each: allocation, acts, ceilingCents, validTo, delegateGroup.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function heldBy(string $actor): ?array {
+		if ($this->localAnswers() === true) {
+			return $this->local->heldBy(actor: $actor);
+		}
+
 		$answer = $this->ask(question: 'heldBy', arguments: ['actor' => $actor]);
 		if ($answer === null || is_array($answer['authorities'] ?? null) === false) {
 			return null;
@@ -103,9 +153,13 @@ class DecidiqMandates {
 	 *
 	 * @return array{users: array<int, string>, groups: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function holdersOf(string $act, ?int $amountCents=null): ?array {
+		if ($this->localAnswers() === true) {
+			return $this->local->holdersOf(act: $act, amountCents: $amountCents);
+		}
+
 		$answer = $this->ask(question: 'holdersOf', arguments: ['act' => $act, 'amount' => $this->euro(cents: $amountCents)]);
 		if ($answer === null) {
 			return null;
@@ -131,7 +185,7 @@ class DecidiqMandates {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function recordUse(string $actor, string $act, string $caseId, ?int $amountCents=null): bool {
 		$log  = $this->service(relative: 'Service\\AuthorityUseLog');
@@ -165,7 +219,7 @@ class DecidiqMandates {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function usesOf(string $caseId): ?array {
 		$log = $this->service(relative: 'Service\\AuthorityUseLog');
@@ -188,6 +242,17 @@ class DecidiqMandates {
 	}//end usesOf()
 
 	/**
+	 * Whether the local matrix answers the holder questions: decidiq's AuthorityHolders is not installed.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true LocalMandates $this->local
+	 */
+	private function localAnswers(): bool {
+		return $this->local !== null && $this->service(relative: 'Service\\AuthorityHolders') === null;
+	}//end localAnswers()
+
+	/**
 	 * Ask decidiq's AuthorityHolders; null when it is absent, throws, or cannot read its register.
 	 *
 	 * @param string               $question  The method: heldBy or holdersOf.
@@ -196,24 +261,42 @@ class DecidiqMandates {
 	 * @return array<string, mixed>|null
 	 */
 	private function ask(string $question, array $arguments): ?array {
-		$holders = $this->service(relative: 'Service\\AuthorityHolders');
-		if ($holders === null) {
-			return null;
-		}
-
-		try {
-			$answer = $holders->{$question}(...$arguments);
-		} catch (Throwable $e) {
-			$this->failed(failure: $e, question: $question);
-			return null;
-		}
-
+		$answer = $this->call(relative: 'Service\\AuthorityHolders', question: $question, arguments: $arguments);
 		if (is_array($answer) === false || ($answer['readable'] ?? false) !== true) {
 			return null;
 		}
 
 		return $answer;
 	}//end ask()
+
+	/**
+	 * Call a decidiq service; null when it is absent, throws, or answers no array.
+	 *
+	 * @param string               $relative  The service below decidiq's namespace.
+	 * @param string               $question  The method.
+	 * @param array<string, mixed> $arguments Its named arguments.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function call(string $relative, string $question, array $arguments): ?array {
+		$service = $this->service(relative: $relative);
+		if ($service === null) {
+			return null;
+		}
+
+		try {
+			$answer = $service->{$question}(...$arguments);
+		} catch (Throwable $e) {
+			$this->failed(failure: $e, question: $question);
+			return null;
+		}
+
+		if (is_array($answer) === false) {
+			return null;
+		}
+
+		return $answer;
+	}//end call()
 
 	/**
 	 * A decidiq service, or null when decidiq is not installed.

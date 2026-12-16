@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
+use OCA\Dossiq\Http\RangeStreamResponse;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwMappingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
@@ -151,6 +152,25 @@ class DrcDocumentDownloadEdgesTest extends TestCase {
 		$this->assertSame(expected: 'application/pdf', actual: $response->getHeaders()['Content-Type']);
 		$this->assertSame(expected: 'attachment; filename=besluit.pdf', actual: $response->getHeaders()['Content-Disposition']);
 	}//end testStoredFileIsAnsweredWithItsNameAndFormat()
+
+	/**
+	 * A ZGW client's Range request gets the requested slice as 206 (REQ-ZAK-009a).
+	 *
+	 * @return void
+	 */
+	public function testRangeRequestIsAnsweredWithTheSlice(): void {
+		$this->mappings->method('getMapping')->willReturn(value: self::MAPPING);
+		$this->store->objects['doc-1'] = ['id' => 'doc-1', 'fileName' => 'besluit.pdf', 'format' => 'application/pdf'];
+		$this->documents->method('fileExists')->willReturn(value: true);
+		$this->documents->method('getContent')->willReturn(value: '0123456789');
+
+		$response = $this->download->download(uuid: 'doc-1', rangeHeader: 'bytes=2-5');
+
+		$this->assertInstanceOf(expected: RangeStreamResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_PARTIAL_CONTENT, actual: $response->getStatus());
+		$this->assertSame(expected: '2345', actual: $response->render());
+		$this->assertSame(expected: 'bytes 2-5/10', actual: $response->getHeaders()['Content-Range']);
+	}//end testRangeRequestIsAnsweredWithTheSlice()
 
 	/**
 	 * A document without a file name or format is answered as 'document', an octet stream.

@@ -26,7 +26,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Writes one decidiq delegation per role assignment and local mandate.
  *
- * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+ * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
  */
 class MandateCopyToDecidiq {
 	use SearchesObjects;
@@ -93,7 +93,7 @@ class MandateCopyToDecidiq {
 	 *
 	 * @return array{status: string, message: string, copied: int, alreadyThere: int, failed: int, skipped: array<string, int>}
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#2-move-the-rows
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	public function copy(bool $write, string $today): array {
 		$summary = ['status' => 'ok', 'message' => '', 'copied' => 0, 'alreadyThere' => 0, 'failed' => 0, 'skipped' => []];
@@ -115,6 +115,44 @@ class MandateCopyToDecidiq {
 
 		return $summary;
 	}//end copy()
+
+	/**
+	 * The delegations the local matrix grants today, as decidiq would hold them; null when it cannot be read.
+	 *
+	 * The fallback when decidiq is not installed (Ruben, 10 Dec 2026: decidiq
+	 * stays optional, the local matrix stays). The same projection as the copy,
+	 * so a mandate narrowed on an axis decidiq lacks grants nothing here either.
+	 *
+	 * @param string $today Today, Y-m-d.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	public function localDelegations(string $today): ?array {
+		$objectService = $this->settingsService->getObjectService();
+		$sources       = $this->sources();
+		if ($objectService === null || $sources === null) {
+			return null;
+		}
+
+		try {
+			$rows = $this->readLocal(objectService: $objectService, sources: $sources);
+		} catch (Throwable $e) {
+			$this->logger->warning('Dossiq could not read the local mandate matrix: ' . $e->getMessage(), ['app' => 'dossiq']);
+			return null;
+		}
+
+		$delegations = [];
+		foreach ($this->pairs(rows: $rows) as $pair) {
+			$delegation = $this->projectPair(pair: $pair, rows: $rows, today: $today);
+			if (is_array($delegation) === true) {
+				$delegations[] = $delegation;
+			}
+		}
+
+		return $delegations;
+	}//end localDelegations()
 
 	/**
 	 * The configured schema ids of the local matrix, or null when one is missing.
@@ -144,7 +182,46 @@ class MandateCopyToDecidiq {
 	 * @return array<string, mixed> The local rows by kind, the role and decision indexes, and the keys decidiq has.
 	 */
 	private function read(object $objectService, array $sources): array {
-		$search = fn (string|int $register, string|int $schema): array => $this->runAsSystemIfAvailable(
+		$rows = $this->readLocal(objectService: $objectService, sources: $sources);
+		foreach ($this->search(objectService: $objectService, register: self::TARGET_REGISTER, schema: self::TARGET_SCHEMA) as $delegation) {
+			$rows['copied'][(string)($delegation['migratedFromObject'] ?? '')] = true;
+		}
+
+		return $rows;
+	}//end read()
+
+	/**
+	 * The local matrix rows, read as the system, with no keys from decidiq.
+	 *
+	 * @param object                $objectService The OpenRegister object service.
+	 * @param array<string, string> $sources       The register and schema ids.
+	 *
+	 * @return array<string, mixed> The local rows by kind and the role and decision indexes.
+	 */
+	private function readLocal(object $objectService, array $sources): array {
+		$rows = ['objectService' => $objectService];
+		foreach (array_keys(self::SOURCES) as $name) {
+			$rows[$name] = $this->search(objectService: $objectService, register: $sources['register'], schema: $sources[$name]);
+		}
+
+		$rows['decisionIndex'] = $this->index(rows: $rows['decisions']);
+		$rows['roleIndex']     = $this->index(rows: $rows['roles']);
+		$rows['copied']        = [];
+
+		return $rows;
+	}//end readLocal()
+
+	/**
+	 * One schema's rows, read as the system.
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param string|int $register      The register.
+	 * @param string|int $schema        The schema.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function search(object $objectService, string|int $register, string|int $schema): array {
+		return $this->runAsSystemIfAvailable(
 			objectService: $objectService,
 			operation: fn (): array => $this->searchObjectsAsArrays(
 				objectService: $objectService,
@@ -153,21 +230,7 @@ class MandateCopyToDecidiq {
 				filters: ['_limit' => self::READ_LIMIT]
 			)
 		);
-
-		$rows = ['objectService' => $objectService];
-		foreach (array_keys(self::SOURCES) as $name) {
-			$rows[$name] = $search($sources['register'], $sources[$name]);
-		}
-
-		$rows['decisionIndex'] = $this->index(rows: $rows['decisions']);
-		$rows['roleIndex']     = $this->index(rows: $rows['roles']);
-		$rows['copied']        = [];
-		foreach ($search(self::TARGET_REGISTER, self::TARGET_SCHEMA) as $delegation) {
-			$rows['copied'][(string)($delegation['migratedFromObject'] ?? '')] = true;
-		}
-
-		return $rows;
-	}//end read()
+	}//end search()
 
 	/**
 	 * Each mandate with each assignment of its role; a mandate nobody holds pairs with null.
@@ -204,6 +267,28 @@ class MandateCopyToDecidiq {
 	 * @return string
 	 */
 	private function copyPair(array $pair, array $rows, bool $write, string $today): string {
+		$projected = $this->projectPair(pair: $pair, rows: $rows, today: $today);
+		if (is_string($projected) === true) {
+			return $projected;
+		}
+
+		if ($write === false || $this->save(objectService: $rows['objectService'], delegation: $projected) === true) {
+			return 'copied';
+		}
+
+		return 'failed';
+	}//end copyPair()
+
+	/**
+	 * The delegation one pair projects to, or the outcome that stops it ('already' or 'skip:<reason>').
+	 *
+	 * @param array{mandate: array<string, mixed>, assignment: array<string, mixed>|null} $pair  The pair.
+	 * @param array<string, mixed>                                                        $rows  The rows read.
+	 * @param string                                                                      $today Today, Y-m-d.
+	 *
+	 * @return array<string, mixed>|string
+	 */
+	private function projectPair(array $pair, array $rows, string $today): array|string {
 		$mandate  = $pair['mandate'];
 		$decision = ($rows['decisionIndex'][(string)($mandate['mandateDecision'] ?? '')] ?? []);
 		$refusal  = $this->projection->refusal(decision: $decision, mandate: $mandate);
@@ -231,12 +316,8 @@ class MandateCopyToDecidiq {
 			return 'skip:' . $projected['skip'];
 		}
 
-		if ($write === false || $this->save(objectService: $rows['objectService'], delegation: $projected['delegation']) === true) {
-			return 'copied';
-		}
-
-		return 'failed';
-	}//end copyPair()
+		return $projected['delegation'];
+	}//end projectPair()
 
 	/**
 	 * Write one delegation into decidiq's register as the system.

@@ -463,6 +463,14 @@ continued, not replaced.
       than with access control). Existing
       change at 11/13, both remaining tasks blocked on 1.2 and 1.4.
       > Open (5 Dec 2026): 1.4 is retired and 1.2 is done (DossierTab stays, see 1.2), so this item waits only on the choice written on 1.2.
+      > 10 Dec 2026 (dossiq-a5): the choice on 1.2 is made (Ruben, RUBEN-DECISIONS 4, option a: grow
+      > `CnObjectListWidget`, then retire DossierTab). Measured on nextcloud-vue development and dossiq development
+      > today, both halves are already true: `CnObjectListWidget` carries `groupBy`/`groupLabelResolve`,
+      > `selectable` + `bulkActions`, `sortable`, `facet` (array values such as keywords count per value) and
+      > `upload`/`dropZone`; and `DossierTab` is gone (the case's Documents tab was retired 2026-09-13 for the Files
+      > tab, `src/manifest.json` note on `case-files`; no `DossierTab` file is left in `src/`). So no widget work and no
+      > page swap is left for this item. What is left is the data half this row names: the 7 document schemas onto
+      > OpenRegister's `File` and the files leaf, which no lane has started; it stays open for that.
 - [x] 4.3 **Workflow / case plan** onto `Flow` + `CaseItem` (2 schemas).
       Existing change `retire-cmmn-caseplanstate` at 0/16. The largest of the
       wave-3 items.

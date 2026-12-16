@@ -12,10 +12,25 @@
  * @spec openspec/specs/case-types/spec.md
  */
 
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 const register = require('../../lib/Settings/dossiq_register.json')
 import manifest from '../../src/manifest.json'
-const schemas = register.components.schemas
+
+// The schemas as OpenRegister imports them: the register plus the properties
+// its register.d fragments add (a field's title comes from
+// 69-field-title-and-option-codes.json, not the base register).
+const FRAGMENTS = path.resolve(__dirname, '../../lib/Settings/register.d')
+const schemas = structuredClone(register.components.schemas)
+for (const name of fs.readdirSync(FRAGMENTS).filter((file) => file.endsWith('.json')).sort()) {
+	const fragment = JSON.parse(fs.readFileSync(path.join(FRAGMENTS, name), 'utf8'))
+	for (const [schema, definition] of Object.entries(fragment.components?.schemas ?? {})) {
+		if (schemas[schema] && definition.properties) {
+			schemas[schema].properties = { ...schemas[schema].properties, ...definition.properties }
+		}
+	}
+}
 const widget = (id) => manifest.pages.find((p) => p.id === 'CaseTypeDetail').config.widgets.find((w) => w.id === id)
 const statuses = widget('case-type-statuses-editor').content
 const fields = widget('case-type-fields-editor').content
@@ -82,8 +97,10 @@ describe('both forms', () => {
 	})
 
 	it('deletes a row from the list', () => {
-		for (const content of [statuses, fields]) {
-			expect(content.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
-		}
+		// Statuses use the list's own delete (`deletable`, dossiq#9321): it
+		// shows the server's refusal and offers Undo. Fields keep the object-op.
+		expect(statuses.deletable).toBe(true)
+		expect(statuses.rowActions ?? []).not.toContainEqual(expect.objectContaining({ op: 'delete' }))
+		expect(fields.rowActions).toEqual([expect.objectContaining({ type: 'object-op', op: 'delete', destructive: true })])
 	})
 })

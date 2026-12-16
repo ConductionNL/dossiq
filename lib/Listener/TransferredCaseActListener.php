@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Override;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md
+ * @spec openspec/specs/federated-case-collaboration/spec.md
  */
 class TransferredCaseActListener implements IEventListener {
 
@@ -99,7 +99,7 @@ class TransferredCaseActListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
+	 * @spec openspec/specs/federated-case-collaboration/spec.md#requirement-a-transfer-hands-the-case-over-and-the-sender-follows-its-activity-req-crs-42
 	 */
 	#[Override]
 	public function handle(Event $event): void {

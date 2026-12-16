@@ -11,7 +11,7 @@
   endpoints. OpenRegister decides who may manage them (the case's owner and
   administrators); anybody else is told so instead of shown an empty list.
 
-  @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+  @spec openspec/specs/case-access-control/spec.md
 -->
 <template>
 	<section class="case-access-grants" data-testid="case-access-grants">
@@ -123,7 +123,7 @@ export default {
 		 * Read the case's grants to users and groups.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+		 * @spec openspec/specs/case-access-control/spec.md
 		 */
 		async load() {
 			if (!this.objectId) {
@@ -151,7 +151,7 @@ export default {
 		 * Grant the typed user or group access to this case.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+		 * @spec openspec/specs/case-access-control/spec.md
 		 */
 		async giveAccess() {
 			const shareWith = this.draftName.trim()
@@ -181,7 +181,7 @@ export default {
 		 *
 		 * @param {object} grant The grant.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-access-control/spec.md
+		 * @spec openspec/specs/case-access-control/spec.md
 		 */
 		async withdraw(grant) {
 			this.busy = true

@@ -8,7 +8,7 @@
  * @spec openspec/specs/document-zaakdossier/spec.md
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addSurfaces, installFilesSurfaces, isObjectPage, loadFilesSurfaces, resetFilesSurfaces } from '../../src/services/filesSurfaces.js'
 
 const BARE = `<!DOCTYPE html><html><head>
@@ -94,27 +94,36 @@ describe('loadFilesSurfaces', () => {
 })
 
 describe('installFilesSurfaces', () => {
-	let hooks
-	const router = { afterEach: (fn) => hooks.push(fn) }
+	/**
+	 * A minimal event bus.
+	 *
+	 * @return {{subscribe: Function, emit: Function, sent: Array}} The bus.
+	 */
+	function makeBus() {
+		const handlers = {}
+		const sent = []
+		return {
+			sent,
+			subscribe: (name, fn) => { (handlers[name] = handlers[name] || []).push(fn) },
+			emit: (name, payload) => { sent.push(name); (handlers[name] || []).forEach((fn) => fn(payload)) },
+		}
+	}
 
-	beforeEach(() => {
-		hooks = []
-		vi.useFakeTimers()
-	})
-	afterEach(() => vi.useRealTimers())
-
-	it('loads nothing on a list and loads once on the first object page', () => {
+	it('loads nothing until a files browser asks', () => {
 		const load = vi.fn(() => Promise.resolve(0))
-		installFilesSurfaces(router, load)
-
-		hooks[0]({ matched: [{ path: '/cases' }] })
-		vi.runAllTimers()
+		installFilesSurfaces({ load, bus: makeBus() })
 		expect(load).not.toHaveBeenCalled()
+	})
 
-		hooks[0]({ matched: [{ path: '/cases/:id' }] })
-		hooks[0]({ matched: [{ path: '/contacts/:id' }] })
-		vi.runAllTimers()
+	it('loads when a files browser asks, then tells the browsers', async () => {
+		const bus = makeBus()
+		const load = vi.fn(() => Promise.resolve(3))
+		installFilesSurfaces({ load, bus })
+		bus.emit('cn:files:surfaces-needed', { source: 'cn-files-browser' })
+		await Promise.resolve()
+		await Promise.resolve()
 		expect(load).toHaveBeenCalledTimes(1)
+		expect(bus.sent).toContain('cn:files:surfaces-loaded')
 	})
 
 	it('calls a route with a parameter an object page', () => {

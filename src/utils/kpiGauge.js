@@ -11,7 +11,7 @@
  * reading keeps the value and the target as they are and scales both on one
  * axis.
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 
 /**
@@ -19,7 +19,7 @@
  *
  * @param {unknown} raw The raw value.
  * @return {number|null}
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 export function toNumber(raw) {
 	if (raw === null || raw === undefined || raw === '' || typeof raw === 'boolean') {
@@ -35,7 +35,7 @@ export function toNumber(raw) {
  * @param {number} value The number.
  * @param {object} [format] `{ decimals, suffix }`.
  * @return {string}
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 export function formatGaugeNumber(value, format = {}) {
 	const decimals = Number.isInteger(format.decimals) && format.decimals >= 0 ? format.decimals : 0
@@ -54,7 +54,7 @@ export function formatGaugeNumber(value, format = {}) {
  * @param {object} [options] `{ max, invert, decimals, suffix }`.
  * @return {{value: number, target: number, valueText: string, targetText: string, fill: number, mark: number, met: boolean}|null}
  *   Null when value or target is not a number.
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/dashboard/spec.md
+ * @spec openspec/specs/dashboard/spec.md
  */
 export function gaugeReading(rawValue, rawTarget, options = {}) {
 	const value = toNumber(rawValue)

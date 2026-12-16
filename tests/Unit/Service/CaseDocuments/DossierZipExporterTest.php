@@ -22,10 +22,13 @@ namespace OCA\Dossiq\Tests\Unit\Service\CaseDocuments;
 use OCA\Dossiq\Service\CaseDocuments\DossierZipExporter;
 use OCA\Dossiq\Service\CaseDocumentsService;
 use OCA\Dossiq\Service\ZipManifestBuilder;
+use OCA\Dossiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+
+require_once __DIR__ . '/../../../Support/function-shadows.php';
 
 /**
  * @covers \OCA\Dossiq\Service\CaseDocuments\DossierZipExporter
@@ -158,4 +161,33 @@ class DossierZipExporterTest extends TestCase {
 		self::assertIsString($path);
 		self::assertFileDoesNotExist($path);
 	}//end testAFailingBuildPropagatesAndCleansUp()
+
+	/**
+	 * A temporary ZIP that cannot be removed is logged with its path; the bytes are still returned.
+	 *
+	 * @return void
+	 */
+	public function testATemporaryZipThatCannotBeRemovedIsLogged(): void {
+		$this->zip->method('buildZip')->willReturnCallback(
+			static function (string $targetPath): array {
+				file_put_contents($targetPath, 'PK-flat');
+				return [];
+			}
+		);
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged = [$message, $context];
+			}
+		);
+		$exporter = new DossierZipExporter($this->files, $this->zip, $logger);
+
+		$bytes = FunctionShadow::with('unlink', static fn (string $path): bool => false, static fn (): string => $exporter->buildZipData([], true));
+
+		self::assertSame('PK-flat', $bytes);
+		self::assertSame('Dossiq dossier: temporary ZIP could not be removed', $logged[0]);
+		self::assertFileExists($logged[1]['path']);
+		unlink($logged[1]['path']);
+	}//end testATemporaryZipThatCannotBeRemovedIsLogged()
 }//end class

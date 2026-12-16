@@ -84,6 +84,13 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	public const RULE_NO_DESTINATION = 'refusal-destination-not-configured';
 
 	/**
+	 * The rule that refuses refusing a case twice.
+	 *
+	 * @var string
+	 */
+	public const RULE_ALREADY_REFUSED = 'case-already-refused';
+
+	/**
 	 * The rule a refusal with no reason names.
 	 */
 	public const RULE_NO_REASON = 'refusal-carries-no-reason';
@@ -158,7 +165,7 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	 *
 	 * @return array<string, mixed> `{refused: true, department, role, reason, refusedBy, refusedAt}`.
 	 *
-	 * @throws RefusedException When there is no reason, no destination, or no readable case.
+	 * @throws RefusedException When there is no reason, no destination, no readable case, or it is already refused.
 	 *
 	 * @spec openspec/specs/kcc-routing/spec.md
 	 */
@@ -166,6 +173,15 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 	public function refuse(string $caseId, string $reason, string $refusedBy): array {
 		$why = $this->requiredReason(reason: $reason);
 		$case = $this->readableCase(caseId: $caseId);
+		if ($this->refusalOn(case: $case) !== []) {
+			// The first refusal stays: a second would overwrite who refused it, why and when.
+			throw new RefusedException(
+				rule: self::RULE_ALREADY_REFUSED,
+				sentence: 'This case is already refused.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
+
 		$destination = $this->declaredDestination(case: $case);
 
 		$record = [
@@ -279,6 +295,9 @@ class RefusalOutcome implements RefusalOutcomeInterface {
 		$team = $this->teamFor(destination: $destination);
 		if ($team !== '') {
 			$changes['assignedGroup'] = $team;
+			// The case moves to that team's queue unclaimed: the handler who
+			// refused it no longer holds it (decision dossiq-a5, 10 Dec 2026).
+			$changes['assignee'] = '';
 		}
 
 		return $changes;

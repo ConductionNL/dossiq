@@ -90,8 +90,10 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 	 *     teams: array<int, string>,
 	 *     defaultHandler: string,
 	 *     automaticMessages: array<int, string>,
-	 *     intakeScreen: string
-	 * }|null The block, or null when the case type cannot be found.
+	 *     intakeScreen: string,
+	 *     unreadSwitches: array<int, string>
+	 * }|null The block, or null when the case type cannot be found. `unreadSwitches`
+	 *        names the switches nothing reads, which publishing refuses.
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
@@ -103,7 +105,12 @@ class CaseTypePhaseCards implements CaseTypePhaseCardsInterface {
 		}
 
 		// CaseTypeHandling holds no state; it is the one reader, not a collaborator.
-		return (new CaseTypeHandling())->block(caseType: $caseType);
+		$handling = new CaseTypeHandling();
+
+		return array_merge(
+			$handling->block(caseType: $caseType),
+			['unreadSwitches' => $handling->unreadSwitches(caseType: $caseType)]
+		);
 	}//end handlingFor()
 
 	/**

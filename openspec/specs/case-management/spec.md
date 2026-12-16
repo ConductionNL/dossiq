@@ -425,14 +425,15 @@ The system MUST provide a comprehensive detail view for each case. See wireframe
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 #### Scenario CM-06g: Case detail shows sub-cases section
@@ -495,10 +496,12 @@ The case detail view MUST display assigned participants with their roles. See wi
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -605,14 +608,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 ---
 
@@ -2111,7 +2114,7 @@ leave a reference in the original case, so the original file still reads as
 a whole. Splitting SHALL NOT copy the whole file to both cases.
 
 #### Scenario: A document goes to one half and not the other
-@e2e tests/e2e/splitting-a-case-and-its-incidents.spec.ts
+@e2e tests/e2e/case-split-from-the-page.spec.ts
 
 - **GIVEN** a case with four documents and two parties
 - **WHEN** a handler splits it, choosing two documents and one party for the new case
@@ -2476,7 +2479,7 @@ team that cannot be resolved SHALL be refused rather than leaving the case
 unowned.
 
 #### Scenario: Vergunningen hands a case to Toezicht
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** an open case owned by Vergunningen
 - **WHEN** a handler hands it to Toezicht with a reason
@@ -2511,6 +2514,7 @@ sending team as outstanding.
 - **WHEN** Toezicht refuses it with a reason
 - **THEN** the case SHALL return to the sending team
 - **AND** the reason SHALL be on the custody trail
+- **AND** the transfer record SHALL name who refused it in `rejectedBy` and leave `acceptedBy` empty
 
 #### Scenario: an unaccepted handover does not vanish
 @e2e tests/e2e/handing-a-case-over.spec.ts
@@ -2535,7 +2539,7 @@ the applicant.
 - **THEN** the applicant SHALL be told the case moved and to whom
 
 #### Scenario: an internal move is not announced
-@e2e tests/e2e/handing-a-case-over.spec.ts
+@e2e tests/e2e/case-hand-over-from-the-page.spec.ts
 
 - **GIVEN** a case handed from one internal team to another, not marked a doorzending
 - **WHEN** the handover completes
@@ -2598,6 +2602,7 @@ server before it posts.
 - **AND** it SHALL carry the guard's own sentence
 
 #### Scenario: an act a handler may not perform is not simply missing
+@e2e tests/e2e/case-act-refused-by-role-is-shown.spec.ts
 
 - **GIVEN** a handler without the archiving role
 - **WHEN** they open the menu
@@ -2651,7 +2656,7 @@ SHALL be refused. A close with a preset outcome SHALL still record its
 reason.
 
 #### Scenario: a niet-ontvankelijkverklaring arrives in phase two
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a case in phase two of five
 - **WHEN** a handler closes it as niet-ontvankelijk
@@ -2665,7 +2670,7 @@ reason.
 - **THEN** it SHALL be refused with the guard's sentence
 
 #### Scenario: a preset outcome still records a reason
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** a quick close with a preset outcome
 - **WHEN** a handler uses it
@@ -2696,6 +2701,7 @@ field.
 - **THEN** the case SHALL be marked incomplete
 
 #### Scenario: an act that needs the field is refused
+@e2e tests/e2e/case-early-close-from-the-menu.spec.ts
 
 - **GIVEN** an incomplete case missing the applicant's address
 - **WHEN** a handler sends the besluit
@@ -2718,7 +2724,7 @@ case visible. The moment the draft was created SHALL be kept on the case.
 - **AND** the draft SHALL NOT be in the working list
 
 #### Scenario: a draft is private to its author
-@e2e tests/e2e/lifecycle-acts-on-the-case.spec.ts
+@e2e tests/e2e/case-draft-is-private-to-its-author.spec.ts
 
 - **GIVEN** a draft created by one handler
 - **WHEN** another handler searches for it
@@ -2755,6 +2761,7 @@ NOT stop any statutory term.
 - **THEN** the term SHALL keep running
 
 #### Scenario: it comes back on its date
+@e2e tests/e2e/case-hold-comes-back-on-its-date.spec.ts
 
 - **GIVEN** a case held until yesterday
 - **WHEN** the working queue is read
@@ -3845,38 +3852,15 @@ Changing the date SHALL change the days the suspend act posts.
 - **WHEN** the handler sets the date to 27 Oct
 - **THEN** the act posts 20 days
 
-### Requirement: Favourites and recently opened are lenses and tiles (REQ-FAV-02)
+### Requirement: The Recently opened tile says when you opened each case (REQ-FAV-02)
 
-The Cases index SHALL offer a Favourites chip and a Recently opened chip, each
-narrowing the list through OpenRegister's own lens rather than a dossiq query.
-The Dashboard SHALL carry a Favourites tile and a Recently opened tile over
-the same two lenses, each linking through to the matching chip. The Recently
-opened tile SHALL show, per case, when the reader last opened it, as a
-relative date read from OpenRegister's `@self.viewedAt`.
+The Dashboard's Recently opened tile SHALL show, per case, when the reader last
+opened it, as a relative date read from OpenRegister's `@self.viewedAt`. The
+chips and tiles themselves are REQ-FAV-03's: a Following chip and a Cases you
+follow tile, and no Favourites chip or favourites tile, because a favourite is
+a follow with notifications off (one-follow-control).
 
 **Feature tier**: MVP
-
-#### Scenario: The Favourites chip lists only what you starred
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** two of five cases starred by you
-- **WHEN** you pick the Favourites chip on Cases
-- **THEN** the list SHALL hold those two cases and no others
-
-#### Scenario: The Recently opened chip leads with the last case you read
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** three cases you opened, the last of them case C
-- **WHEN** you pick the Recently opened chip on Cases
-- **THEN** case C SHALL be the first row
-
-#### Scenario: The dashboard tiles show the same two lists
-@e2e tests/e2e/case-number-and-favourites.spec.ts
-
-- **GIVEN** a starred case and a case you opened
-- **WHEN** you open the Dashboard
-- **THEN** the Favourites tile SHALL name the starred case
-- **AND** the Recently opened tile SHALL name the case you opened
 
 #### Scenario: The Recently opened tile says when you opened each case
 @e2e exclude the moment comes from OpenRegister's read history, which the e2e instance does not log yet; the column binding and formatter are asserted in tests/vitest/recentTileViewedAt.spec.js
@@ -4005,7 +3989,7 @@ anyone else sees, and SHALL NOT be the default. A list with no held order
 SHALL sort as it does today.
 
 #### Scenario: one person's order is not everyone's
-@e2e tests/e2e/case-page-and-list-as-a-place.spec.ts
+@e2e tests/e2e/case-list-held-order-is-personal.spec.ts
 
 - **GIVEN** a handler who has ordered a list by hand
 - **WHEN** a colleague opens the same list
@@ -4641,14 +4625,15 @@ The system MUST provide a comprehensive detail view for each case. The detail vi
 
 - GIVEN a case type with `extensionAllowed = true` and `extensionPeriod = "P28D"`
 - WHEN the user views the deadline panel
-- THEN a "Request Extension" button MUST be visible
+- THEN an "Extend" button MUST be visible
 - AND the panel MUST show "Extension: allowed (+28 days)"
+- AND the panel reads both from the case, which carries its case type's `extensionAllowed` and `extensionPeriod` from every save (a complaint keeps its own Deferral row instead)
 
 #### Scenario CM-06f: Extension button hidden when not allowed
 
 - GIVEN a case type with `extensionAllowed = false`
 - WHEN the user views the deadline panel
-- THEN no "Request Extension" button MUST be displayed
+- THEN no "Extend" button MUST be displayed
 - AND the panel MUST show "Extension: not allowed"
 
 ---
@@ -4702,10 +4687,12 @@ The case detail view MUST display assigned participants with their roles.
 #### Scenario CM-08a: Display participants
 
 - GIVEN a case with roles: Handler = "Jan de Vries", Initiator = "Petra Jansen (Acme Corp)", Advisor = "Dr. K. Bakker"
-- WHEN the user views the participants panel
-- THEN each participant MUST be shown with their role label and name
-- AND the handler MUST have a "Reassign" action
-- AND an "Add Participant" button MUST be displayed
+- WHEN the user views the participants panel (the Parties tab, board DqCaseParties)
+- THEN each participant MUST be shown with their role label and name (the role codes `behandelaar`, `initiator` and `adviseur` read "Handler", "Initiator" and "Advisor", never the bare code)
+- AND the handler MUST be shown in the Seats card beside the team, where a handler with the right changes it in place (that is the reassign; the list's bulk "Other case handler" reassigns many at once)
+- AND an "Add party" button MUST be displayed
+
+Amended 10 Dec 2026 to the board and the shipped Parties tab (dossiq-a5): the board draws the handler as a seat beside the team, not as a participant row with its own "Reassign" button, and names the button "Partij toevoegen".
 
 #### Scenario CM-08b: Add participant with role type restriction (V1)
 
@@ -4839,14 +4826,14 @@ The case detail view MUST display decisions linked to the case.
 - GIVEN a case with 1 decision: "Vergunning verleend" decided on Feb 20 by "Jan de Vries"
 - WHEN the user views the decisions section
 - THEN the decision MUST show: title, decided date, decided by
-- AND an "Add Decision" button MUST be available
+- AND the section MUST NOT offer its own "Add Decision" button: a decision is taken from the case's lifecycle step (the lifecycle menu's decision dialog, Ruben's decision #5390/#5373 of 8 Dec 2026), so the list only shows what that step recorded
 
 #### Scenario CM-12b: No decisions
 
 - GIVEN a case with no decisions
 - WHEN the user views the decisions section
 - THEN the section MUST show "(no decisions yet)"
-- AND an "Add Decision" button MUST be available
+- AND the way to record one is the lifecycle menu's decision dialog, not a button in this section
 
 #### Scenario CM-12c: Decision with archival rules
 
@@ -5322,3 +5309,68 @@ The system MUST provide full-text search across cases matching against title, de
 - **Archiefwet**: Case result types with archival rules (retain/destroy, retention period).
 - **Awb**: Administrative law requirements for case handling deadlines and notifications.
 - **Competitor reference**: Dimpact ZAC uses Flowable CMMN engine for case lifecycle, Solr for case search, and OPA for authorization. CaseFabric provides visual CMMN case modeling. Flowable Platform has native CMMN case plan execution with milestone tracking.
+
+### Requirement: A handler links an object to a case from its page (REQ-CRS-26)
+
+The Objects tab of a case SHALL offer Link object. It SHALL ask the object type, the identification and a description, and SHALL save a caseObject on the open case.
+
+Rows: `2.15` (dossiq matrix).
+
+#### Scenario: A building is linked
+@e2e tests/e2e/case-objects.spec.ts
+- **GIVEN** a case without objects
+- **WHEN** a handler links the building 0363100012345678
+- **THEN** the Objects tab lists that building
+
+### Requirement: An admin reads a case's flow variables and run log (REQ-CRS-27)
+
+An administrator inspecting a case SHALL be able to read, per flow run on that case, the variables the run holds and the log of the steps it took. A handler SHALL NOT be offered this view.
+
+Rows: `2.22` (dossiq matrix).
+
+#### Scenario: A run's variables and steps
+@e2e exclude needs a finished flow run on a case, which the e2e seed does not make; covered by tests/vitest/caseFlowRunsDialog.spec.js and tests/vitest/caseActionsMenu.spec.js
+- **GIVEN** a case with one finished flow run
+- **WHEN** an administrator inspects its flow runs
+- **THEN** the run shows its variables and each step it took
+
+### Requirement: A handler looks up an address object and links it to the case (REQ-CRS-32)
+
+A handler SHALL be able to search an address, pick the address object the registry answers, and link it to the case. The link SHALL carry the registry identification of the object.
+
+Rows: `5.10` (dossiq matrix).
+
+#### Scenario: An address is linked
+@e2e exclude needs PDOK's address lookup, which the e2e instance cannot reach; covered by tests/vitest/caseLocationDialog.spec.js and tests/Unit/Service/Registry/BagObjectReaderTest.php
+- **GIVEN** a handler on a case
+- **WHEN** they search "Molenweg 4" and pick the answer
+- **THEN** the case is linked to that address object with its registry identification
+
+### Requirement: An approved destruction list destroys its cases (REQ-CRS-44)
+
+Once a destruction list is approved, every case on it SHALL be destroyed together with its documents and process data. The record SHALL name who approved the list, and a case under a legal hold SHALL be left out.
+
+Rows: `13.10` (dossiq matrix).
+
+#### Scenario: A held case stays
+@e2e exclude not ticked: task 1.23 waits on openregister#11629; destroys cases, which the e2e instance cannot do safely
+- **GIVEN** an approved destruction list of three cases, one under a legal hold
+- **WHEN** the destruction runs
+- **THEN** two cases are gone and the held case remains
+
+### Requirement: Next step links to the decision dialog
+
+"Next step" SHALL keep opening the lifecycle menu (board DqVolgendeStap). A page MAY configure the menu with `dialogLinks` (`[{ action: <header action id>, label }]`); the menu SHALL show each link only once the case is read, only where that header action's `visibleWhen` holds for the case, and only when the page can open it, and pressing it SHALL close the menu and open that dialog. The decide stage's Next step and the lifecycle menu SHALL link "Record the decision" to the Woo decision dialog (`assessment-decide`) (Ruben's decision on dossiq#5390, 8 Dec 2026).
+
+#### Scenario: Recording the decision from Next step
+
+- **GIVEN** a Woo request at the decide stage
+- **WHEN** the handler presses Next step
+- **THEN** the lifecycle menu opens and offers "Record the decision"
+- **AND** pressing it closes the menu and opens the Woo decision dialog
+
+#### Scenario: Another case type
+
+- **GIVEN** a case that is not a Woo request
+- **WHEN** the handler opens the lifecycle menu
+- **THEN** it offers no "Record the decision" link

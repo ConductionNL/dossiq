@@ -362,4 +362,122 @@ final class AdviceRequestFilingTest extends TestCase {
 		);
 		$this->assertNull(actual: $filing->requestsOnCase(caseId: 'case-1'));
 	}//end testNoTaskStoreAnswerMeansTheRowsAreRead()
+	/**
+	 * A save that answers no id raises the decision on the case, under the default schema, and stores no reference.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->expects($this->once())->method('raiseAdviceDecision')
+			->with('adviesAanvraag', 'case-1', $this->anything())
+			->willReturn('decision-1');
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn('');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger());
+
+		$saved = $filing->file(
+			advice: [
+				'objectService' => $this->store(answer: []),
+				'register' => 'reg',
+				'data' => [],
+				'payload' => ['case' => 'case-1', 'advisor' => 'alice'],
+			]
+		);
+
+		self::assertSame(expected: [], actual: $saved);
+		self::assertCount(expectedCount: 1, haystack: $this->saves, message: 'no reference is written without an id');
+		self::assertSame(expected: 'adviesAanvraag', actual: $this->saves[0][1]);
+	}//end testASaveWithoutAnIdDecidesOnTheCaseUnderTheDefaultSchema()
+
+	/**
+	 * A refused decision on a save without an id fails closed without deleting anything.
+	 *
+	 * @return void
+	 */
+	public function testARefusedDecisionWithoutAnIdWithdrawsNothing(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willThrowException(new RuntimeException('decidesk down'));
+		$store = new class {
+			/**
+			 * Deletes asked.
+			 *
+			 * @var integer
+			 */
+			public int $deletes = 0;
+
+			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				return [];
+			}//end saveObject()
+
+			/**
+			 * @param object $deletion The deletion.
+			 *
+			 * @return bool
+			 */
+			public function deleteObject(object $deletion): bool {
+				$this->deletes++;
+				return true;
+			}//end deleteObject()
+		};
+
+		try {
+			$this->filing(delegation: $delegation)->file(
+				advice: ['objectService' => $store, 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'advisor' => 'alice']]
+			);
+			self::fail(message: 'The filing did not fail closed.');
+		} catch (RuntimeException $e) {
+			self::assertSame(expected: 'Decision service unavailable: decidesk down', actual: $e->getMessage());
+		}
+
+		self::assertSame(expected: 0, actual: $store->deletes);
+	}//end testARefusedDecisionWithoutAnIdWithdrawsNothing()
+
+	/**
+	 * A patch answer without a status leaves the saved record's own status in place.
+	 *
+	 * @return void
+	 */
+	public function testAPatchWithoutAStatusKeepsTheSavedStatus(): void {
+		$delegation = $this->createMock(originalClassName: AdviceDelegationService::class);
+		$delegation->method('raiseAdviceDecision')->willReturn('decision-2');
+		$store = new class {
+			/**
+			 * @param array<string, mixed> $object  The object.
+			 * @param object               $options The options.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, object $options): array {
+				return ['id' => 'advice-2', 'status' => 'requested'];
+			}//end saveObject()
+
+			/**
+			 * @param object $patch The patch.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function patchObject(object $patch): array {
+				return ['id' => 'advice-2', 'decisionRef' => 'decision-2'];
+			}//end patchObject()
+		};
+		$tasks = $this->createMock(originalClassName: AdviceTaskStore::class);
+		$tasks->expects($this->once())->method('fileAdviceRequest')
+			->with(['case' => 'case-1', 'advisor' => 'alice'], 'advice-2');
+		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings->method('getConfigValue')->willReturn('advies-v2');
+		$filing = new AdviceRequestFiling(delegation: $delegation, settingsService: $settings, logger: new NullLogger(), taskStore: $tasks);
+
+		$saved = $filing->file(
+			advice: ['objectService' => $store, 'register' => 'reg', 'data' => [], 'payload' => ['case' => 'case-1', 'advisor' => 'alice']]
+		);
+
+		self::assertSame(expected: ['id' => 'advice-2', 'status' => 'requested'], actual: $saved);
+	}//end testAPatchWithoutAStatusKeepsTheSavedStatus()
 }//end class

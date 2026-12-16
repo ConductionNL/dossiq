@@ -31,8 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use DateTimeImmutable;
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\DigestPreferencesInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalAgendaItemServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\PersonalQueueServiceInterface;
@@ -62,6 +62,7 @@ class PersonalQueueController extends Controller {
 	 * @param PersonalStageServiceInterface      $stages      The reader's private labels.
 	 * @param PersonalAgendaItemServiceInterface $agenda      The reader's own planned items.
 	 * @param DigestPreferencesInterface         $digest      When the reader wants their digest.
+	 * @param CaseAccessQuestionInterface|null   $caseAccess  Whether the caller may read a case (fails closed).
 	 *
 	 * @return void
 	 *
@@ -75,6 +76,7 @@ class PersonalQueueController extends Controller {
 		private readonly PersonalStageServiceInterface $stages,
 		private readonly PersonalAgendaItemServiceInterface $agenda,
 		private readonly DigestPreferencesInterface $digest,
+		private readonly ?CaseAccessQuestionInterface $caseAccess=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -120,7 +122,7 @@ class PersonalQueueController extends Controller {
 			'hiddenGroups' => $this->view->hideForToday(
 				userId: $userId,
 				group: $group,
-				today: (new DateTimeImmutable())->format('Y-m-d')
+				today: date('Y-m-d')
 			),
 		]);
 	}//end hideGroup()
@@ -145,7 +147,7 @@ class PersonalQueueController extends Controller {
 			'hiddenGroups' => $this->view->showAgain(
 				userId: $userId,
 				group: $group,
-				today: (new DateTimeImmutable())->format('Y-m-d')
+				today: date('Y-m-d')
 			),
 		]);
 	}//end showGroup()
@@ -222,6 +224,9 @@ class PersonalQueueController extends Controller {
 	/**
 	 * Set the caller's own stage on one case.
 	 *
+	 * Only on a case the caller may read: a label on a case they cannot see,
+	 * or on an id that names no case, is refused (403) before anything is stored.
+	 *
 	 * @param string $caseId The case.
 	 *
 	 * @return JSONResponse The stage now stored.
@@ -233,6 +238,11 @@ class PersonalQueueController extends Controller {
 		$userId = $this->caller();
 		if ($userId === '') {
 			return $this->unauthenticated();
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null || $this->caseAccess === null || $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === false) {
+			return new JSONResponse(['error' => 'Not authorized'], Http::STATUS_FORBIDDEN);
 		}
 
 		return new JSONResponse([

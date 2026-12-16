@@ -170,4 +170,20 @@ class EmailTemplateVersionListenerTest extends TestCase {
 		$this->assertSame(2, $event->getModifiedData()['version']);
 		$this->assertSame(1, array_values($this->store->all('emailTemplate'))[0]['version']);
 	}//end testAnUnversionedTemplateBecomesVersionTwo()
+
+	/**
+	 * A create in another schema, or with no schema, gets no version.
+	 *
+	 * @return void
+	 */
+	public function testACreateOutsideTheTemplateSchemaGetsNoVersion(): void {
+		$other = new ObjectCreatingEvent($this->entity(['name' => 'Zaak'], 'case'));
+		$none = new ObjectCreatingEvent($this->entity(['name' => 'Zaak'], ''));
+
+		$this->listener()->handle($other);
+		$this->listener()->handle($none);
+
+		$this->assertSame([], $other->getModifiedData());
+		$this->assertSame([], $none->getModifiedData());
+	}//end testACreateOutsideTheTemplateSchemaGetsNoVersion()
 }//end class

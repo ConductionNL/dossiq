@@ -56,7 +56,6 @@ class SchemaKeyCoverageTest extends TestCase {
 		'besluit_schema' => 'The ZGW Besluit projection. BesluitMaterialisationService falls back to the slug `decision`, so it resolves by accident rather than by configuration.',
 		'case_decision_schema' => 'Case-level decision link. Unmapped.',
 		'dso_samenwerkverzoek_schema' => 'DSO samenwerkingsverzoek. Unmapped since the dso-omgevingsloket register landed.',
-		'email_message_schema' => 'Inbound and outbound email records. Unmapped.',
 	];
 
 	/**

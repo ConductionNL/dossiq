@@ -52,8 +52,9 @@ import {
 	seedCase,
 	seedStateMachine,
 	seedSuspendableCaseType,
+	showObject,
 } from './helpers/fixtures.ts'
-import { PAGE_LOAD } from './helpers/nav.ts'
+import { caseActOption, clickHeaderAction, PAGE_LOAD } from './helpers/nav.ts'
 import { orApiPattern } from './helpers/orApiPath.ts'
 
 /** OpenRegister's own API, which owns the timeline. */
@@ -365,6 +366,7 @@ test.describe('REQ-TL-14 the standard notes are administered text', () => {
 })
 
 test.describe('REQ-TL-10 the case carries one timeline', () => {
+	// @e2e case-history-surface::a-pinned-entry-is-read-first
 	test('the Timeline tab lists the entries newest first with pinned ones on top', async ({
 		page,
 		request,
@@ -393,8 +395,13 @@ test.describe('REQ-TL-10 the case carries one timeline', () => {
 
 		const entries = timeline.getByTestId('cn-timeline-entry')
 		await expect(entries.first()).toContainText('pin me')
+		await expect(entries.first()).toHaveClass(/cn-timeline-manage__entry--pinned/)
+		// The pinned entry is NOT the newest: the note written after it is, and
+		// it comes straight below, so the pin moved it rather than the date.
+		await expect(entries.nth(1)).toContainText('newer than the pinned one')
 	})
 
+	// @e2e case-history-surface::a-read-that-fails-is-not-an-empty-case
 	test('a read that fails says so rather than showing an empty case', async ({
 		page,
 	}) => {
@@ -588,5 +595,239 @@ test.describe('REQ-TL-16 every term event records itself on the timeline', () =>
 		expect(String(fields.dueAt ?? '')).not.toBe('')
 		expect(String(fields.occurredAt ?? '')).not.toBe('')
 		expect(entries[0].message).toContain('aanvulling gevraagd')
+	})
+})
+
+/**
+ * WHAT A HANDLER READS. The suites above prove the entries are WRITTEN; the
+ * scenarios below are about what the History tab then SHOWS. Each test seeds a
+ * case of its own, so the order it asserts is not disturbed by the entries
+ * the suites above hang on the shared case.
+ */
+test.describe('REQ-TL-10 to REQ-TL-14 what a handler reads on the History tab', () => {
+	/**
+	 * A fresh case of this run, for a test that asserts an order.
+	 *
+	 * @param api   The request context.
+	 * @param label What the case is for, in its title.
+	 *
+	 * @return The case uuid.
+	 */
+	async function freshCase(api: APIRequestContext, label: string): Promise<string> {
+		const caseTypeId = (await ensureCaseType(api, token)).id
+		return objectId(
+			await seedCase(api, token, {
+				title: `${RUN_PREFIX} ${label}`,
+				caseType: caseTypeId,
+			}),
+		)
+	}
+
+	/**
+	 * Wait past the second the last entry was stamped in, so the next entry
+	 * is unambiguously newer and the order asserted is the date's.
+	 */
+	async function nextSecond(): Promise<void> {
+		await new Promise((resolve) => setTimeout(resolve, 1_100))
+	}
+
+	// @e2e case-history-surface::a-handler-reads-one-order-instead-of-four-tabs
+	test('a note, a logged call and a sent mail read as one list, newest first, each naming its kind and author', async ({
+		page,
+		request,
+	}) => {
+		const id = await freshCase(request, 'one order')
+
+		const note = await writeEntry(request, id, {
+			message: `${RUN_PREFIX} order note`,
+		})
+		expect(note.status()).toBe(201)
+		await nextSecond()
+		const call = await writeEntry(request, id, {
+			kind: 'contactmoment',
+			message: `${RUN_PREFIX} order call`,
+			fields: { channel: 'phone', direction: 'inbound' },
+		})
+		expect(call.status()).toBe(201)
+		await nextSecond()
+		const mail = await writeEntry(request, id, {
+			kind: 'mail-uitgaand',
+			message: `${RUN_PREFIX} order mail`,
+			fields: { recipient: 'burger@example.org', subject: 'Beschikking' },
+		})
+		expect(mail.status()).toBe(201)
+
+		const timeline = await openTimelineTab(page, id)
+		const entries = timeline.getByTestId('cn-timeline-entry')
+		await expect(entries.filter({ hasText: 'order ' })).toHaveCount(3, PAGE_LOAD)
+
+		// One list, in the order they happened, newest on top.
+		const messages = await entries.locator('.cn-timeline-manage__message').allTextContents()
+		const at = (text: string) => messages.findIndex((line) => line.includes(text))
+		expect(at('order mail'), 'the mail is listed').toBeGreaterThanOrEqual(0)
+		expect(at('order mail')).toBeLessThan(at('order call'))
+		expect(at('order call')).toBeLessThan(at('order note'))
+
+		// Each names its kind, and the three kinds are told apart.
+		const kindOf = (text: string) =>
+			entries.filter({ hasText: text }).locator('.cn-timeline-manage__kind')
+		await expect(kindOf('order note')).toHaveText('Note')
+		const kinds = [
+			(await kindOf('order note').textContent())?.trim(),
+			(await kindOf('order call').textContent())?.trim(),
+			(await kindOf('order mail').textContent())?.trim(),
+		]
+		for (const kind of kinds) {
+			expect(kind, 'every entry names its kind').toBeTruthy()
+		}
+		expect(new Set(kinds).size, `three kinds read apart: ${kinds.join(', ')}`).toBe(3)
+
+		// And its author: the admin wrote all three.
+		const admin = process.env.ADMIN_USER ?? 'admin'
+		for (const text of ['order note', 'order call', 'order mail']) {
+			await expect(
+				entries.filter({ hasText: text }).locator('.cn-timeline-manage__author'),
+			).toHaveText(admin)
+		}
+	})
+
+	// @e2e case-history-surface::an-entry-that-is-on-other-cases-says-so
+	test('an entry carried by three cases says it is also written on two others', async ({
+		page,
+		request,
+	}) => {
+		const id = await freshCase(request, 'three cases')
+		const second = await freshCase(request, 'three cases second')
+		const third = await freshCase(request, 'three cases third')
+
+		const written = await writeEntry(request, id, {
+			message: `${RUN_PREFIX} about three cases`,
+			relatedObjects: [
+				{ register: REGISTER, schema: SCHEMA, id: second },
+				{ register: REGISTER, schema: SCHEMA, id: third },
+			],
+		})
+		expect(written.status()).toBe(201)
+
+		// Read on one of the OTHER cases, so the line is not only drawn where
+		// the entry was first written.
+		const timeline = await openTimelineTab(page, third)
+		const entry = timeline
+			.getByTestId('cn-timeline-entry')
+			.filter({ hasText: 'about three cases' })
+		await expect(entry).toHaveCount(1, PAGE_LOAD)
+		await expect(entry.getByTestId('cn-timeline-siblings')).toHaveText(
+			/Also written on 2 other records/,
+		)
+
+		// A plain note on one case says nothing of the kind.
+		await writeEntry(request, third, { message: `${RUN_PREFIX} only here` })
+		const alone = await openTimelineTab(page, third)
+		await expect(
+			alone
+				.getByTestId('cn-timeline-entry')
+				.filter({ hasText: 'only here' })
+				.getByTestId('cn-timeline-siblings'),
+		).toHaveCount(0)
+	})
+
+	// @e2e case-history-surface::a-standard-note-is-inserted-with-the-case-filled-in
+	test('a standard note picked in the composer is sent by name and saved with the case number', async ({
+		page,
+		request,
+	}) => {
+		const id = await freshCase(request, 'standard note')
+		const identifier = String((await showObject(request, 'case', id))?.identifier ?? '')
+		expect(identifier, 'the seeded case carries a case number').not.toBe('')
+
+		await openTimelineTab(page, id)
+		const composer = page.getByTestId('cn-timeline-composer').first()
+		await expect(composer).toBeVisible(PAGE_LOAD)
+
+		await composer.getByTestId('cn-timeline-block').locator('input').first().click()
+		await page.locator('[role="option"]').filter({ hasText: 'Terugbelverzoek' }).first().click()
+		await expect(composer.getByTestId('cn-timeline-draft')).not.toHaveValue('')
+
+		const posted = page.waitForRequest(
+			(req) => req.method() === 'POST' && /\/timeline$/.test(new URL(req.url()).pathname),
+		)
+		await composer.getByTestId('cn-timeline-save').click()
+		const payload = (await posted).postDataJSON()
+
+		// The BLOCK is sent, not its body: the server substitutes the case.
+		expect(payload.textBlock).toBe('dossiq-terugbelverzoek')
+		expect(payload.message).toBeUndefined()
+
+		const list = page.locator(
+			'[data-testid="cn-timeline-manage"]:not(.cn-timeline-manage--composer-only)',
+		)
+		const written = list
+			.getByTestId('cn-timeline-entry')
+			.filter({ hasText: 'terug te bellen' })
+		await expect(written).toHaveCount(1, PAGE_LOAD)
+		await expect(written).toContainText(identifier)
+		await expect(written).not.toContainText('{{identifier}}')
+	})
+
+	// @e2e case-history-surface::a-suspended-term-reaches-the-timeline
+	test('suspending the case from the Actions menu puts the term event on the History tab', async ({
+		page,
+		request,
+	}) => {
+		test.setTimeout(120_000)
+		const caseTypeId = await seedSuspendableCaseType(request, token)
+		const id = objectId(
+			await seedCase(request, token, {
+				title: `${RUN_PREFIX} suspended from the menu`,
+				caseType: caseTypeId,
+			}),
+		)
+		const termId = objectId(
+			await createObject(request, token, 'deadlineInstance', {
+				case: id,
+				status: 'lopend',
+				startDate: '2026-01-05T09:00:00+00:00',
+				endDateCalculated: '2026-03-02',
+				endDateCurrent: '2026-03-02',
+			}),
+		)
+		seededTerms.push(termId)
+
+		// The handler's gesture: Actions, Suspend, a reason and the days the
+		// applicant is given.
+		await page.goto(`/apps/dossiq/cases/${id}`, PAGE_LOAD)
+		await clickHeaderAction(page, 'cn-action-case-lifecycle-menu')
+		await expect(page.getByTestId('case-acts-list')).toBeVisible({ timeout: 25_000 })
+		const suspend = caseActOption(page, 'suspend')
+		await expect(suspend).toBeEnabled()
+		await suspend.click()
+		const dialog = page.getByTestId('case-acts-dialog')
+		await dialog.getByTestId('case-act-reason-input').fill(`${RUN_PREFIX} aanvulling gevraagd`)
+		await dialog.getByRole('spinbutton', { name: 'Days the applicant is given' }).fill('14')
+		await page.getByTestId('case-acts-confirm').click()
+		await expect(dialog).toHaveCount(0, { timeout: 25_000 })
+
+		// What the handler reads: the event, in the term's own kind, by them.
+		const timeline = await openTimelineTab(page, id)
+		const entry = timeline
+			.getByTestId('cn-timeline-entry')
+			.filter({ hasText: 'aanvulling gevraagd' })
+		await expect(entry).toHaveCount(1, PAGE_LOAD)
+		await expect(entry.locator('.cn-timeline-manage__kind')).toHaveText(/Deadline|Termijn/)
+		await expect(entry.locator('.cn-timeline-manage__author')).toHaveText(
+			process.env.ADMIN_USER ?? 'admin',
+		)
+
+		// The entry carries what the tab does not draw: the event, the new due
+		// date and the term it belongs to. Read back from the same timeline.
+		const [written] = await entriesOfKind(request, id, 'termijngebeurtenis')
+		expect(written, 'the gesture wrote a termijngebeurtenis entry').toBeTruthy()
+		const fields = written.fields ?? {}
+		expect(fields.event).toBe('pause')
+		expect(fields.termijnId).toBe(termId)
+		// Fourteen days on top of 2 March: the due date MOVED, it was not
+		// merely restated.
+		expect(String(fields.dueAt ?? '')).not.toBe('')
+		expect(String(fields.dueAt).slice(0, 10) > '2026-03-02', `dueAt ${fields.dueAt}`).toBeTruthy()
 	})
 })

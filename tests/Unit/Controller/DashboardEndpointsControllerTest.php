@@ -54,11 +54,37 @@ class DashboardEndpointsControllerTest extends TestCase {
 		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
 		$terms->expects($this->once())->method('list')->with(7)->willReturn(['available' => true, 'terms' => []]);
 
-		$response = $this->endingFirst(terms: $terms, inAudience: true)->index(limit: 7);
+		$response = $this->endingFirst(terms: $terms, inAudience: true)->index(limit: '7');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertTrue(condition: $response->getData()['available']);
 	}//end testEndingFirstAnswersTheTerms()
+
+	/**
+	 * A limit that is no number gives the default; a number out of range is passed on for the list to clamp,
+	 * instead of the framework's 1..500 check answering a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-lists-and-dashboards-as-drawn/specs/termijn-reporting/spec.md#requirement-the-term-dashboard-lists-the-terms-that-end-first
+	 */
+	public function testEndingFirstReadsTheLimitAsText(): void {
+		$asked = [];
+		$terms = $this->createMock(originalClassName: TermsEndingFirst::class);
+		$terms->method('list')->willReturnCallback(
+			static function (int $limit) use (&$asked): array {
+				$asked[] = $limit;
+				return ['available' => true, 'terms' => []];
+			}
+		);
+
+		$controller = $this->endingFirst(terms: $terms, inAudience: true);
+		foreach (['', 'many', '-3', '0', '1000', ' 12 '] as $limit) {
+			$this->assertSame(expected: Http::STATUS_OK, actual: $controller->index(limit: $limit)->getStatus());
+		}
+
+		$this->assertSame(expected: [5, 5, 5, 0, 1000, 12], actual: $asked);
+	}//end testEndingFirstReadsTheLimitAsText()
 
 	/**
 	 * Ending first refuses a caller outside the audience and reads nothing.

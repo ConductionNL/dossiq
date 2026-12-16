@@ -65,6 +65,7 @@ class NotifierWordingGoldenTest extends TestCase {
 				'used' => 80,
 				'reason' => ' Verhuisd ',
 				'act' => 'answer',
+				'activities' => 'Experimenteel gebruik 2025',
 			],
 			'one' => ['daysOverdue' => 1, 'count' => 1, 'daysRemaining' => 1, 'act' => 'withdraw', 'quotaType' => 'storage', 'limit' => 1, 'used' => 1],
 			'negative' => ['daysOverdue' => -2, 'daysRemaining' => -1, 'act' => 'unknown', 'transitionLabel' => '  ', 'message' => '', 'reason' => ''],

@@ -81,6 +81,7 @@ class SubstitutionAuditService implements SubstitutionAuditServiceInterface {
 	 *
 	 * @spec openspec/specs/handler-vervanging-waarneming/spec.md
 	 */
+	#[Override]
 	public function stampIfSubstituted(string $caseId, string $actorId, string $action): ?array {
 		$stamp = new CapacityStamp();
 		$stamp->caseId = $caseId;

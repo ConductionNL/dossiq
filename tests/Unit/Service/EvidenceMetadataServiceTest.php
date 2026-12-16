@@ -179,4 +179,23 @@ class EvidenceMetadataServiceTest extends TestCase {
 		// Sensorless fallback because no reading was supplied.
 		$this->assertSame(52.10, $payload['gpsLocation']['lat']);
 	}//end testBuildPhotoPayloadNotApplicable()
+
+	/**
+	 * A photo over the compression target and a memo over five minutes are refused, each in its own words.
+	 *
+	 * @return void
+	 */
+	public function testACaptureOverItsLimitIsRefusedInItsOwnWords(): void {
+		$refusals = [];
+		foreach ([['photo', ['byteSize' => 3 * 1024 * 1024]], ['voice_memo', ['durationSeconds' => 301]]] as [$type, $extra]) {
+			try {
+				$this->service->buildEvidencePayload('inspect-1', $type, $extra, null, null);
+				$this->fail($type . ' over its limit was accepted');
+			} catch (\InvalidArgumentException $e) {
+				$refusals[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(['Photo size exceeds 2 MB compression target', 'Voice memo duration exceeds 5-minute limit'], $refusals);
+	}//end testACaptureOverItsLimitIsRefusedInItsOwnWords()
 }//end class

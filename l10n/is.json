@@ -62,6 +62,7 @@
         "On track": "Á réttri leið",
         "Onderwerp": "Efni",
         "Onderwerp is verplicht": "Efni er skyldubundið",
+        "Only published case types can be set as default": "Aðeins er hægt að stilla birtar máltegundir sem sjálfgefnar",
         "Ontvangstbevestiging": "Móttökustaðfesting",
         "OpenRegister is not available": "OpenRegister er ekki aðgengilegt",
         "Opstellen": "Semja",
@@ -173,10 +174,6 @@
         "_%n day late_::_%n days late_": [
             "%n degi of seint",
             "%n dögum of seint"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dagur eftir",
-            "%n dagar eftir"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dagur eftir",

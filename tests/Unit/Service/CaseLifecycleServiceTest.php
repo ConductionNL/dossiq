@@ -458,11 +458,14 @@ class CaseLifecycleServiceTest extends TestCase {
 		$this->case['endDate'] = '2026-09-08';
 		$this->case['archiveNomination'] = 'vernietigen';
 		$this->case['archiveActionDate'] = '2031-09-08';
+		$this->case['endingAct'] = 'finish';
 		$this->store->method('writeStatusRecord')->willReturn(['id' => 'rec-1']);
 
 		$this->service->reopen(caseId: 'case-1', reason: 'Nieuw feit');
 
 		$this->assertSame('', $this->case['endDate']);
+		// The ending lives on in the reopen entry; the case itself is no longer ended.
+		$this->assertNull($this->case['endingAct']);
 		$this->assertNull($this->case['archiveNomination']);
 		$this->assertNull($this->case['archiveActionDate']);
 	}//end testReopenWithdrawsTheArchivalClaim()

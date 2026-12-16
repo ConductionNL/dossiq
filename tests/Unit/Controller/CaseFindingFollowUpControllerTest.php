@@ -167,4 +167,19 @@ class CaseFindingFollowUpControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $notDue->getStatus());
 		self::assertSame('The verdict is not approved yet.', $notDue->getData()['message']);
 	}//end testLetterRefusals()
+
+	/**
+	 * A letter that fails for any other reason answers 503 without its message.
+	 *
+	 * @return void
+	 */
+	public function testALetterThatCannotBeMadeAnswers503(): void {
+		$this->caseAccess->method('allowsHandle')->willReturn(true);
+		$this->letter->method('write')->willThrowException(new \RuntimeException('docgen down'));
+
+		$response = $this->controller()->letter(caseId: ' case-1 ', findingId: 'finding-1');
+
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		self::assertSame(['message' => 'The letter could not be made. Try again later.'], $response->getData());
+	}//end testALetterThatCannotBeMadeAnswers503()
 }//end class

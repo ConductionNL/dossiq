@@ -148,18 +148,4 @@ class LogWozAdapter implements WozAdapterInterface {
 			],
 		);
 	}//end deferred()
-
-	/**
-	 * Report whether this adapter is dormant.
-	 *
-	 * @inheritDoc
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	#[Override]
-	public function isDormant(): bool {
-		return true;
-	}//end isDormant()
 }//end class

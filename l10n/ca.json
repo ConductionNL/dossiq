@@ -48,6 +48,7 @@
         "Name": "Nom",
         "On track": "En bon camí",
         "Onderwerp": "Assumpte",
+        "Only published case types can be set as default": "Només els tipus de cas publicats es poden establir per defecte",
         "Ontvangstbevestiging": "Confirmació de recepció",
         "OpenRegister is not available": "OpenRegister no està disponible",
         "Opstellen": "Redacta",
@@ -156,10 +157,6 @@
         "_%n day late_::_%n days late_": [
             "%n dia de retard",
             "%n dies de retard"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n dia restant",
-            "%n dies restants"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n dia restant",

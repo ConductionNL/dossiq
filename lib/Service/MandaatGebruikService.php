@@ -131,7 +131,7 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-05-case-decision-integration/tasks.md
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	#[Override]
 	public function getDecisionAuditTrail(string $caseId): array {
@@ -154,7 +154,7 @@ class MandaatGebruikService implements MandaatGebruikServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	private static function decidiqUse(array $use, string $caseId): array {
 		$cents = null;

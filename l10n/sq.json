@@ -100,6 +100,7 @@
         "Monthly SLA Trend": "Trendi mujor i SLA",
         "Name": "Emri",
         "Onderwerp is verplicht": "Subjekti është i detyrueshëm",
+        "Only published case types can be set as default": "Vetëm llojet e publikuara të çështjeve mund të caktohen si parazgjedhje",
         "Other": "Tjetër",
         "Outcome": "Rezultati",
         "pending": "në pritje",
@@ -170,10 +171,6 @@
         "_%n day late_::_%n days late_": [
             "%n ditë vonesë",
             "%n ditë vonesë"
-        ],
-        "_%n day left_::_%n days left_": [
-            "%n ditë e mbetur",
-            "%n ditë të mbetura"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "%n ditë e mbetur",

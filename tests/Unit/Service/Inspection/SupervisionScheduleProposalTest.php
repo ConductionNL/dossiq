@@ -175,4 +175,16 @@ class SupervisionScheduleProposalTest extends TestCase {
 		$this->assertSame(expected: [0, 0], actual: array_column($over['categories'], 'proposed'));
 		$this->assertSame(expected: 0.0, actual: $over['proposedHours']);
 	}//end testTheFirstDayIsTodayUnlessGiven()
+
+	/**
+	 * A plan for next year starts on its first of January, not today.
+	 *
+	 * @return void
+	 */
+	public function testANextYearsPlanStartsOnItsFirstDay(): void {
+		$next = $this->propose(plan: ['year' => 2027], from: '');
+
+		$this->assertSame(expected: '2027-01-01', actual: $next['categories'][0]['visits'][0]['date']);
+		$this->assertSame(expected: '2027-01-01', actual: $next['categories'][0]['firstDate']);
+	}//end testANextYearsPlanStartsOnItsFirstDay()
 }//end class

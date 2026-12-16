@@ -120,7 +120,7 @@ class PortalInboxChannelTest extends TestCase {
 		$store = $this->store(['id' => 'msg-1']);
 
 		$answer = $this->channel()->deliver(
-			case: ['id' => 'case-1', 'identifier' => 'ZAAK-2026-1', 'portalSubject' => ' ps-1 '],
+			case: ['id' => 'case-1', 'identifier' => 'ZAAK-2026-1', 'title' => 'Verhuizing doorgeven', 'portalSubject' => ' ps-1 '],
 			notice: ['subject' => 'Verlenging', 'body' => 'Uw termijn is verlengd.'],
 			store: [$store, 'reg', 'msgs']
 		);
@@ -133,7 +133,7 @@ class PortalInboxChannelTest extends TestCase {
 		unset($message['sentAt']);
 		self::assertSame(
 			[
-				'caseId' => 'case-1', 'caseReference' => 'ZAAK-2026-1', 'recipientRef' => 'ps-1', 'senderRef' => 'dossiq', 'senderType' => 'medewerker',
+				'caseId' => 'case-1', 'caseReference' => 'ZAAK-2026-1', 'caseTitle' => 'Verhuizing doorgeven', 'recipientRef' => 'ps-1', 'senderRef' => 'dossiq', 'senderType' => 'medewerker',
 				'senderName' => 'Gemeente', 'subject' => 'Verlenging', 'content' => 'Uw termijn is verlengd.', 'direction' => 'handler_to_citizen',
 			],
 			$message

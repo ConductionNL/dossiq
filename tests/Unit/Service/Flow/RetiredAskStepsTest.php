@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Flow;
 
-use OCA\Dossiq\Flow\OrganisationRolePrincipalResolver;
+use OCA\Dossiq\Flow\OrganisationRoleMembers;
 use OCA\Dossiq\Service\Flow\RetiredAskSteps;
 use OCA\Dossiq\Service\Flow\RetiredNodeMap;
 use OCA\Dossiq\Service\Flow\RetiredNodeRewriter;
@@ -48,7 +48,7 @@ class RetiredAskStepsTest extends TestCase {
 		$groups->method('groupExists')->willReturnCallback(
 			static fn (string $gid): bool => in_array($gid, ['behandelaars', 'vergunningen-team'], true)
 		);
-		$roles = $this->createMock(OrganisationRolePrincipalResolver::class);
+		$roles = $this->createMock(OrganisationRoleMembers::class);
 		$roles->method('resolve')->willReturnCallback(
 			static fn (string $id): array => ($id === 'Afdelingshoofd' ? ['marieke'] : [])
 		);
@@ -112,6 +112,10 @@ class RetiredAskStepsTest extends TestCase {
 		$role = $this->steps()->userTask(config: ['question' => 'Akkoord geven', 'assignee' => 'Afdelingshoofd']);
 		self::assertSame(['type' => 'role', 'id' => 'Afdelingshoofd'], $role['config']['assignee']);
 		self::assertArrayNotHasKey('dueAt', $role['config']);
+		self::assertArrayNotHasKey('routingFallback', $role['config']);
+
+		$withFallback = $this->steps()->userTask(config: ['question' => 'Akkoord geven', 'assignee' => 'Afdelingshoofd', 'assigneeFallback' => 'behandelaars']);
+		self::assertSame(['type' => 'group', 'id' => 'behandelaars'], $withFallback['config']['routingFallback']);
 	}//end testAFilledCastAreaAndARole()
 
 	/**
@@ -147,6 +151,7 @@ class RetiredAskStepsTest extends TestCase {
 			'templated fallback' => [['question' => 'Q', 'assignee' => '{{ case.assignee }}', 'assigneeFallback' => '{{ x }}'], 'assigneeFallback'],
 			'templated days' => [['question' => 'Q', 'assignee' => 'behandelaars', 'dueInDays' => '{{ termijn }}'], 'whole number'],
 			'no question' => [['assignee' => 'behandelaars'], 'asks nothing'],
+			'no assignee' => [['question' => 'Q'], 'it names no assignee'],
 			'unknown key' => [['question' => 'Q', 'assignee' => 'behandelaars', 'priority' => 'high'], 'priority'],
 		];
 

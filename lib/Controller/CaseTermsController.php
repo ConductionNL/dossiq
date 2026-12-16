@@ -315,7 +315,9 @@ class CaseTermsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function aanvullingsverzoeken(string $caseId): JSONResponse {
-		$denied = $this->refuseUnlessSignedIn();
+		// The case's read guard, as on every sibling read: a caller who may not
+		// read the case got 200 with an empty list (cov-newman-5, 10 Dec).
+		$denied = $this->refuseUnlessMayRead(caseId: $caseId);
 		if ($denied !== null) {
 			return $denied;
 		}

@@ -382,7 +382,7 @@ class EmailTemplateControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
+	 * @spec openspec/specs/case-email-integration/spec.md#requirement-a-handler-attaches-case-documents-to-a-mail-from-the-case-req-crs-33
 	 */
 	public function testPrefillDraftHandsThePickedDocumentsToMail(): void {
 		$this->signIn(uid: 'handler');

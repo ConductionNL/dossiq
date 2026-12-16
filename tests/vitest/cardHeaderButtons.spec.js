@@ -35,7 +35,7 @@ describe('the card head buttons', () => {
 	])('%s opens a tab the page has', (id, label, tab) => {
 		const [button] = caseTypeCard(id).headerActions
 		expect(nl[button.label]).toBe(label)
-		expect(button.action).toEqual({ type: 'navigate', target: `/settings/case-types/@objectId#${tab}` })
+		expect(button.action).toEqual({ type: 'open-tab', tab })
 		expect(tabIds).toContain(tab)
 	})
 })

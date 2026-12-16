@@ -610,6 +610,7 @@ test.describe('Case detail — KPI row, tabbed panels, right column', () => {
 		}
 	})
 
+	// @e2e openspec/specs/case-dashboard-view/spec.md#every-folded-panel-still-renders-inside-the-tab-it-moved-to
 	test('every folded panel still renders, inside the tab it moved to', async ({
 		page,
 	}) => {

@@ -81,6 +81,31 @@ import { caseActOption, clickHeaderAction, PAGE_LOAD, trackDossiqErrors } from '
 const DAY = 24 * 60 * 60 * 1000
 
 /**
+ * A planned end date about 30 days out, on a Wednesday that is off the
+ * fixed-date public holidays, as is the same date 14 days on.
+ *
+ * The extension test expects the end date to move by exactly the case type's
+ * 14 days, and the Algemene termijnenwet moves a term that ends on a Saturday,
+ * Sunday or public holiday to the next working day. Seeded at "today + 30",
+ * the test went red on every day that put both dates on a weekend (on
+ * 10 Dec 2026 the case ended Saturday 9 Jan, the extension ran to Monday
+ * 25 Jan, and the term moved 16 days, which is the law and not a bug).
+ *
+ * @return The date as `YYYY-MM-DD`.
+ */
+function weekdayEnd(): string {
+	const holidays = ['01-01', '04-27', '05-05', '12-25', '12-26']
+	let t = Date.now() + 30 * DAY
+	const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+	while (new Date(t).getUTCDay() !== 3
+		|| holidays.includes(iso(t).slice(5))
+		|| holidays.includes(iso(t + 14 * DAY).slice(5))) {
+		t += DAY
+	}
+	return iso(t)
+}
+
+/**
  * Open the one lifecycle menu on the case page.
  *
  * Since lifecycle-acts-on-the-case there is one entry in the header actions
@@ -253,7 +278,7 @@ test.describe('Case lifecycle on the case page', () => {
 			]),
 		})
 
-		const seed = async (key: string, status: string) => {
+		const seed = async (key: string, status: string, resultTypeId?: string) => {
 			// Created in its lifecycle's initial state, THEN moved to this run's
 			// status: OpenRegister refuses a create that sets any other state
 			// ("A new object starts in <initial>; <status> cannot be set when it
@@ -263,10 +288,9 @@ test.describe('Case lifecycle on the case page', () => {
 				title: `${RUN_PREFIX} ${key}`,
 				caseType: caseTypeId,
 				startDate: new Date().toISOString().slice(0, 10),
-				plannedEndDate: new Date(Date.now() + 30 * DAY)
-					.toISOString()
-					.slice(0, 10),
+				plannedEndDate: weekdayEnd(),
 				status,
+				...(resultTypeId ? { resultTypeId } : {}),
 			})
 			cases[key] = objectId(row)
 		}
@@ -276,7 +300,7 @@ test.describe('Case lifecycle on the case page', () => {
 		await seed('roles', statusProgress)
 		await seed('close', statusProgress)
 		await seed('noresult', statusProgress)
-		await seed('closed', statusDone)
+		await seed('closed', statusDone, resultGranted)
 		await seed('suspend', statusReceived)
 		await seed('extend', statusReceived)
 

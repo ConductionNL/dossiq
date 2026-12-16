@@ -133,4 +133,22 @@ class SupervisionPlannedMapTest extends TestCase {
 		$this->assertEqualsWithDelta(expected: 0.4, actual: $north['km'], delta: 0.05);
 		$this->assertSame(expected: [4, 5], actual: [$map['clusters'][1]['first'], $map['clusters'][1]['last']]);
 	}//end testThePlacedInspectionsAreClusteredForARoute()
+
+	/**
+	 * An address without a house number is its own street in the cluster's streets.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressWithoutANumberIsItsOwnStreet(): void {
+		$map = (new SupervisionPlannedMap())->place(
+			inspections: [
+				['caseRef' => 'm1', 'planCategory' => 'cat-1', 'scheduledAt' => '2026-11-02', 'location' => ' Marktplein ', 'inspectorRef' => 'insp-1'],
+			],
+			categories: [['id' => 'cat-1', 'name' => 'Horeca']],
+			locations: ['m1' => ['lat' => 52.1, 'lng' => 5.3, 'address' => '']],
+			month: new DateTimeImmutable('2026-11-01')
+		);
+
+		$this->assertSame(expected: ['Marktplein'], actual: $map['clusters'][0]['streets']);
+	}//end testAnAddressWithoutANumberIsItsOwnStreet()
 }//end class

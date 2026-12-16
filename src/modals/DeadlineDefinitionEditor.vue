@@ -155,6 +155,17 @@ import {
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import { savingFormEditor } from '../mixins/formEditor.js'
 
+/**
+ * A definition's duration in days: its days, else its weeks times seven, else an older field.
+ *
+ * @param {object|null} def The definition.
+ * @return {number} The days, 0 when it names none.
+ */
+function durationDaysOf(def) {
+	const days = Number(def?.standardDurationDays) || Number(def?.standardDurationWeeks) * 7
+	return days || def?.duurDagen || def?.duur || 0
+}
+
 export default {
 	name: 'DeadlineDefinitionEditor',
 	components: {
@@ -186,13 +197,17 @@ export default {
 		return {
 			saving: false,
 			errors: {},
+			// A stored definition carries the schema's names (caseType,
+			// legalBasis, standardDurationDays or -Weeks, extensionCapacity);
+			// the older names are read too, so a row written before them
+			// still opens filled.
 			form: {
-				case_type: this.definition?.case_type || '',
-				basis: this.definition?.basis || '',
-				duurDagen: this.definition?.duurDagen || this.definition?.duur || 0,
+				case_type: this.definition?.caseType || this.definition?.case_type || '',
+				basis: this.definition?.legalBasis || this.definition?.basis || '',
+				duurDagen: durationDaysOf(this.definition),
 				category: this.definition?.category || 'beslis',
-				extendable: this.definition?.extendable || false,
-				maxExtensionDagen: this.definition?.maxExtensionDagen || 0,
+				extendable: Number(this.definition?.extensionCapacity) > 0 || this.definition?.extendable || false,
+				maxExtensionDagen: Number(this.definition?.extensionCapacity) || this.definition?.maxExtensionDagen || 0,
 				// Calendar days unless the definition says otherwise, so a new
 				// version of a term nobody has administered keeps counting the
 				// way it counted yesterday.

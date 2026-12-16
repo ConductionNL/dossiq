@@ -34,7 +34,7 @@
 		<NcEmptyContent
 			v-else-if="ownSubstitutions.length === 0"
 			:name="t('dossiq', 'No substitutions')"
-			:description="t('dossiq', 'You have not registered any waarnemer yet.')">
+			:description="t('dossiq', 'You have not registered anyone to cover for you yet.')">
 			<template #icon>
 				<AccountSwitch :size="48" />
 			</template>

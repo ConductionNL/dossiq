@@ -30,7 +30,7 @@ describe('Kadaster opened from its row', () => {
 
 	it('links each connection row to its card on the same page', () => {
 		const columns = admin.slice(admin.indexOf('connectionColumns() {'), admin.indexOf('intakeActivitySource() {'))
-		expect(columns).toMatch(/key: 'title',[\s\S]*?widget: 'link',[\s\S]*?widgetProps: \{ href: '\{settingsUrl\}', target: '_self' \}/)
+		expect(columns).toMatch(/key: 'title',[\s\S]*?widget: 'link',[\s\S]*?widgetProps: \{ href: `\$\{connectionUrlBase\(\)\}\{settingsUrl\}`, target: '_self' \}/)
 	})
 
 	it('reads a switched-off connection as Off', () => {

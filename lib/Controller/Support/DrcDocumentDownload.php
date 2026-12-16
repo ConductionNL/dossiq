@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Service\Zgw\MappedObjectCalls;
 use OCA\Dossiq\Support\NormalisesObjectRows;
+use OCA\Dossiq\Http\RangeStreamResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -77,20 +78,25 @@ final class DrcDocumentDownload {
 	/**
 	 * The document's stored file, or the 404 that says what is missing.
 	 *
-	 * @param string $uuid The document UUID.
+	 * A request with a `Range` header gets the requested slice (206, REQ-ZAK-009);
+	 * without one the whole file is answered as before.
 	 *
-	 * @return DataDownloadResponse|JSONResponse
+	 * @param string $uuid        The document UUID.
+	 * @param string $rangeHeader The request's `Range` header, empty without one.
+	 *
+	 * @return DataDownloadResponse|RangeStreamResponse|JSONResponse
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/specs/document-zaakdossier/spec.md#requirement-req-zak-009-zgw-drc-compatible-download-must-support-http-range-requests-for-resumable-streaming
 	 */
-	public function download(string $uuid): DataDownloadResponse|JSONResponse {
+	public function download(string $uuid, string $rangeHeader=''): DataDownloadResponse|RangeStreamResponse|JSONResponse {
 		$mappingConfig = $this->mappings->getMapping('enkelvoudiginformatieobject');
 		if ($mappingConfig === null) {
 			return new JSONResponse(data: ['detail' => 'Document mapping not configured'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		try {
-			return $this->downloadStoredFile(uuid: $uuid, mappingConfig: $mappingConfig);
+			return $this->downloadStoredFile(uuid: $uuid, mappingConfig: $mappingConfig, rangeHeader: $rangeHeader);
 		} catch (\Throwable $e) {
 			return $this->downloadFailure(e: $e);
 		}//end try
@@ -120,12 +126,13 @@ final class DrcDocumentDownload {
 	 *
 	 * @param string $uuid The document UUID.
 	 * @param array $mappingConfig The EIO mapping.
+	 * @param string $rangeHeader The request's `Range` header, empty without one.
 	 *
-	 * @return DataDownloadResponse|JSONResponse
+	 * @return DataDownloadResponse|RangeStreamResponse|JSONResponse
 	 *
 	 * @throws \Throwable When the document or its file cannot be read.
 	 */
-	private function downloadStoredFile(string $uuid, array $mappingConfig): DataDownloadResponse|JSONResponse {
+	private function downloadStoredFile(string $uuid, array $mappingConfig, string $rangeHeader): DataDownloadResponse|RangeStreamResponse|JSONResponse {
 		$object = $this->objects->find(objectService: $this->openRegister->objectService(), uuid: $uuid, mapping: $mappingConfig);
 		$objectData = $this->objectToArray(row: $object);
 
@@ -141,6 +148,10 @@ final class DrcDocumentDownload {
 		}
 
 		$content = $this->documents->getContent(uuid: $uuid, fileName: $fileName);
+
+		if (trim($rangeHeader) !== '') {
+			return new RangeStreamResponse(content: $content, fileName: $fileName, contentType: (string)$format, rangeHeader: $rangeHeader);
+		}
 
 		return new DataDownloadResponse(data: $content, filename: $fileName, contentType: $format);
 	}//end downloadStoredFile()

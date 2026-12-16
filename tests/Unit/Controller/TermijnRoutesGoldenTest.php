@@ -94,6 +94,7 @@ class TermijnRoutesGoldenTest extends TestCase {
 			'bad-date' => '{"aanvullingDatum":"not a date","newEinddatum":"not a date","voltooiDatum":"not a date"}',
 			'service-throws' => '{"caseId":"case-1","caseType":"bezwaar"}',
 			'not-found' => '{}',
+			'completed' => '{}',
 		];
 
 		$cases = [];
@@ -182,6 +183,10 @@ class TermijnRoutesGoldenTest extends TestCase {
 
 			if ($scenario === 'not-found') {
 				return null;
+			}
+
+			if ($scenario === 'completed') {
+				return ['id' => 'inst-1', 'status' => 'completed', 'answeredBy' => $method];
 			}
 
 			return ['id' => 'inst-1', 'answeredBy' => $method];

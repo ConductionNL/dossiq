@@ -171,4 +171,31 @@ class AdvisoryBodyControllerContractTest extends TestCase {
 
 		$this->assertSame(['results' => []], $response->getData());
 	}//end testSearchCoercesAnAbsentQueryToAnEmptyStringRatherThanNull()
+	/**
+	 * The list answers the directory's bodies to a signed-in caller.
+	 *
+	 * @return void
+	 */
+	public function testListAnswersTheDirectory(): void {
+		$this->signIn();
+		$bodies = [['id' => 'ab-1', 'name' => 'Welstandscommissie']];
+		$this->advisoryBodyService->expects($this->once())->method('findAll')->willReturn($bodies);
+
+		$response = $this->controller->listAdvisoryBodies();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['results' => $bodies], $response->getData());
+	}//end testListAnswersTheDirectory()
+
+	/**
+	 * Without a session the list answers 401 and never reads the directory.
+	 *
+	 * @return void
+	 */
+	public function testListRefusesAnUnauthenticatedCaller(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->advisoryBodyService->expects($this->never())->method('findAll');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->listAdvisoryBodies()->getStatus());
+	}//end testListRefusesAnUnauthenticatedCaller()
 }//end class

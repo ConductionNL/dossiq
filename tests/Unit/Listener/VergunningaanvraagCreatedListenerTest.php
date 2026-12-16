@@ -358,4 +358,36 @@ class VergunningaanvraagCreatedListenerTest extends TestCase {
 
 		$this->listener->handle(event: new ObjectCreatedEvent($entity));
 	}//end testARecordWithoutAnIdMakesNoCase()
+
+	/**
+	 * A record that names no schema at all is not an intake and is never compared to the config.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutASchemaMakesNoCase(): void {
+		$this->appConfig->expects($this->never())->method('getValueString');
+		$this->dsoCaseService->expects($this->never())->method('createZaakFromVergunningaanvraag');
+		$entity = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'no-schema-1', 'status' => 'mapped']);
+
+		$this->listener->handle(event: new ObjectCreatedEvent($entity));
+	}//end testARecordWithoutASchemaMakesNoCase()
+
+	/**
+	 * A flat payload with a top-level `schema` is matched against the configured schema.
+	 *
+	 * @return void
+	 */
+	public function testATopLevelSchemaReferenceIsRecognised(): void {
+		$this->configureVerzoekSchema();
+		$record = ['id' => 'flat-schema-1', 'schema' => 60, 'status' => 'mapped'];
+		$this->dsoCaseService->expects($this->once())
+			->method('createZaakFromVergunningaanvraag')
+			->with('flat-schema-1', $record)
+			->willReturn([]);
+		$entity = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($record);
+
+		$this->listener->handle(event: new ObjectCreatedEvent($entity));
+	}//end testATopLevelSchemaReferenceIsRecognised()
 }//end class

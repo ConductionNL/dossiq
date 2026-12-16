@@ -104,6 +104,7 @@
         "Name": "Ime",
         "Normal": "Običajno",
         "Onderwerp is verplicht": "Zadeva je obvezna",
+        "Only published case types can be set as default": "Kot privzete je mogoče nastaviti le objavljene vrste zadev",
         "Other": "Drugo",
         "Outcome": "Izid",
         "pending": "v čakanju",
@@ -198,12 +199,6 @@
             "%n dneva zamude",
             "%n dni zamude",
             "%n dni zamude"
-        ],
-        "_%n day left_::_%n days left_": [
-            "Še %n dan",
-            "Še %n dneva",
-            "Še %n dni",
-            "Še %n dni"
         ],
         "_%n day remaining_::_%n days remaining_": [
             "Še %n dan",

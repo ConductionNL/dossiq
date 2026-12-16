@@ -85,21 +85,6 @@ class StaatssteunClassifier {
 	}//end deMinimisHeadroom()
 
 	/**
-	 * Whether a state-aid ground is required for an amount: any aid above
-	 * the de-minimis ceiling needs an explicit ground (REQ-SUB-008).
-	 *
-	 * @param float $amount The proposed grant amount.
-	 * @param float $eerdereDeMinimis The cumulative prior de-minimis aid.
-	 *
-	 * @return bool True when a state-aid ground must be recorded.
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/specs.md
-	 */
-	public function requiresStaatssteunGrondslag(float $amount, float $eerdereDeMinimis): bool {
-		return $this->fitsDeMinimis(newAmount: $amount, eerdereDeMinimis: $eerdereDeMinimis) === false;
-	}//end requiresStaatssteunGrondslag()
-
-	/**
 	 * Whether an AGVV article is one of the supported classifications.
 	 *
 	 * @param string $artikel The AGVV article token.

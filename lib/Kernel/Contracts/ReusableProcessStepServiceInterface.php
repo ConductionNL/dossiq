@@ -71,6 +71,18 @@ interface ReusableProcessStepServiceInterface {
 	public function delete(string $stepId): array;
 
 	/**
+	 * Save one step of a case type as a reusable step, and point the case type at it.
+	 *
+	 * @param string               $caseTypeId The case type the step comes from.
+	 * @param array<string, mixed> $step       The step: name, description, leadTimeDays, assigneeRole.
+	 *
+	 * @return array{ok: bool, reason: string, id: string} What happened, and the new step's id.
+	 *
+	 * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+	 */
+	public function saveAsReusable(string $caseTypeId, array $step): array;
+
+	/**
 	 * The case types that use one reusable step.
 	 *
 	 * @param string $stepId The step's id.

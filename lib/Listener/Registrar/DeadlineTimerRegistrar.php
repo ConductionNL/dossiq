@@ -39,8 +39,10 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
+use OCA\Dossiq\Listener\AdviceBottleneckTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerFiredListener;
 use OCA\Dossiq\Listener\AdviceTimerListener;
+use OCA\Dossiq\Listener\CaseMilestoneProgressListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerFiredListener;
 use OCA\Dossiq\Listener\MilestoneStallTimerListener;
 use OCA\Dossiq\Listener\RoutedCaseAcceptanceListener;
@@ -49,6 +51,7 @@ use OCA\Dossiq\Listener\OneStatutoryTermPerCaseListener;
 use OCA\Dossiq\Listener\TermInstanceMovesCaseDeadlineListener;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -67,6 +70,7 @@ class DeadlineTimerRegistrar {
 	 * @var array<int, class-string>
 	 */
 	private const FIRED = [
+		AdviceBottleneckTimerFiredListener::class,
 		AdviceTimerFiredListener::class,
 		MilestoneStallTimerFiredListener::class,
 		TakeBackTimerFiredListener::class,
@@ -101,6 +105,11 @@ class DeadlineTimerRegistrar {
 		foreach (self::SAVED as $listener) {
 			$context->registerEventListener(event: ObjectCreatedEvent::class, listener: $listener);
 			$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: $listener);
+		}
+
+		// A milestone reached, changed or reversed rewrites its case's progress line (dossiq#5322).
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: CaseMilestoneProgressListener::class);
 		}
 
 		// Accepting a routed case is an edit of it, so only updates count.

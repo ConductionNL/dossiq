@@ -45,7 +45,9 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T07** R4 subsidie package
   - Open (5 Dec 2026): hydra R4 runs after R3 ships C16 (T06). The `subsidie` package itself ships (T02); left is the grant code onto configuration.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T08** R5 decision document, frozen record, numbered series, reference guard
+- [x] **T08** R5 decision document, frozen record, numbered series, reference guard
+  - Done 10 Dec 2026 (helper-dossiq-1): paths 1 (beschikking) and 2 (grant) are on the core; path 3 (bezwaar) is
+    T10's and path 4 (Woo) is T11's, as the path order below says.
   - Open (5 Dec 2026): hydra R5 moves wait on `dossiq-decisions-to-decidiq` (lane dossiq-3).
   - Re-measured 7 Dec 2026 (app lane dossiq-p1, development): the wait is gone. `dossiq-decisions-to-decidiq` has one
     open task left, the `decisionTable` schema retirement, which waits on a drain and touches none of these classes.
@@ -71,10 +73,80 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
        yet. That binding is T12 (decidiq mandate registry, `DecidiqMandates` in dossiq#8879, leased). Starts when
        T12 merges: bind the authority, then `akkoord`/`onderteken`/`verzend`/`archive` call `transition()`, and
        `approved-mandate` and `received-confirmation` stay as the beschikking kind's extra edges.
+       7 Dec 2026 (dossiq-p1): T12's ask side is built (mandate-matrix-asks-decidiq 1.1 to 1.5, dossiq#9051), and
+       `DecisionAuthority` is now bound to decidiq (`Mandate/DecidiqDecisionAuthority`: decidiq's check on the
+       definition's `authorityAct` and the document's `feeAmount`; 403 not authorised, 503 cannot answer). What is
+       left of path 1 is moving `akkoord`/`onderteken`/`verzend`/`archive` onto `DecisionDocumentLifecycle::transition()`.
+       Note for that move: the core's `decisionDocuments[].authorityAct` is one act per document kind, while the
+       beschikking's approval asks per kind of decision (`caseType.decisionActs`, decided 7 Dec 2026 option (c)).
+       Keep `decisionActs` as the beschikking kind's act source (falling back to `authorityAct` only if the coordinator
+       decides so), or the toekenning/rejection split is lost.
+       7 Dec 2026 (dossiq-p1): done on the core. `DecisionDocumentDefinition::actFor()` answers the act for a
+       document's `decisionType` from the kind's `decisionActs`, else the case type's `decisionActs`, else
+       `authorityAct`, and the lifecycle's approval asks that act (REQ-DDC-003). Left of path 1: the beschikking's
+       stored statuses (`approved-mandate`, `received-confirmation`) next to the core's generic ones, then
+       `akkoord`/`onderteken`/`verzend`/`archive` onto `transition()`.
+       8 Dec 2026 (helper-dossiq-1): `akkoord` is on the core. A kind may store a generic status under its
+       own name (`statusNames`; the beschikking stores `approved` as `approved-mandate`) and may require an
+       act (`authorityRequired`); `DecisionAuthority` answers decidiq's allocation, so the core's approval
+       records `approvedAct` and `approvedUnder` and `akkoord` writes `mandateGranted` from them.
+       `MandaatVerifier::definitionFor()` gives the beschikking kind (defaults under the case type's
+       `decisionDocuments.beschikking`) and no longer asks decidiq itself. Left of path 1: `onderteken`
+       (filinq's signing request, then the core's `signed`), `verzend` and `archive` onto `transition()`;
+       `received-confirmation` has no generic status and stays the beschikking's extra edge.
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9059): `verzend` asks the core too. `DecisionApproval` is now
+       `DecisionDocumentSteps` (approve and send). Before anything is dispatched, `DecisionDocumentSending` has it
+       check the declared lifecycle and ask the core for the sent status, so a refusal leaves nothing sent; the
+       status stored and logged is the name the core answers.
+       When the letter went out stays the transport's `dispatch.sentAt`. Left of path 1: `onderteken` (filinq's
+       signing request; the core's `signed` needs the signature, which filinq's conclusion brings) and
+       `archive` (the core allows `sent -> archived` only; the beschikking also archives from
+       `received-confirmation`, which needs an extra-edge design first).
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9060): `archive` asks the core too. A kind may declare stored
+       statuses that act as a generic one (`statusAliases`; the beschikking's `received-confirmation` acts as
+       `sent`), so a confirmed receipt archives as a sent beschikking. `DecisionDocumentArchive` has
+       `DecisionDocumentSteps` check the declared lifecycle and ask the core before anything is ingested, and log
+       the move as the system. Left of path 1: `onderteken` (the core's `signed` needs the signature that filinq's
+       conclusion brings, so the core's step belongs in `SigningConclusionRecorder`, not in the request) and the
+       move into `received-confirmation`, which nothing in dossiq makes today.
+       8 Dec 2026 (helper-dossiq-1, on dossiq#9061): signing asks the core too, so **path 1 is done**: every
+       status change of a beschikking (approval, the signature filinq concludes, sending, archiving) is the
+       core's `transition()`, behind the declared lifecycle's guard. `SigningConclusionRecorder` writes the
+       signature, has `DecisionDocumentSteps` ask the core for `signed` (which needs that signature), and records
+       the request as not concluded when the core refuses. The beschikking kind names no number series: it is
+       numbered at birth (decision 167), so the core does not number it again at signing. `onderteken` itself
+       only asks filinq and moves no status. Next is path 2 (grant), which waits on the DqGrant board answer.
     2. **Grant** (`Grant/GrantDecisionService`) has no approval step and stores `status` draft/granted/withdrawn on
        `subsidieBeschikking`, not `currentStatus`. Moving it adds an approval step the grant board DqGrant does not
        draw and migrates stored grant decisions, so it follows the board answer of question Q1 (design.md, Screens).
+       Decided 8 Dec 2026 (coordinator, delegated by Ruben; option (a)): a grant kind on the core with
+       `authorityRequired` false, `statusNames` granted = sent, withdrawal as the grant's own edge, and a repair step
+       moving the stored `status` to `currentStatus`. DqGrant stays as drawn.
+       10 Dec 2026 (helper-dossiq-1): **path 2 is done**. `Grant/DecisionStatusMoves` is the grant kind on the core
+       (no mandate act, no remedy clause, the signer recorded from the session is the signature; `sent` stored as
+       `granted`; `withdrawn` reads as `archived`, so a withdrawn grant moves nowhere). Signing asks the core for
+       `approved` (as the signer, since DqGrant draws no approval step) and then `signed`; granting asks it for
+       `sent`; a signed or granted grant is not signed or granted again (400 with the core's sentence).
+       `subsidieBeschikking` 1.1.0 carries `currentStatus` (and `approvedBy`, `approvedAt`, `signedAt`, `sentAt`);
+       the older `status` is kept in step (the current status where it knows it, else draft), because the subsidy
+       register and its feed filter on `status` = granted. The repair step `MoveDecisionStatusOntoCurrentStatus`
+       gives stored grants their `currentStatus` (a signed draft is `signed`), once (app config key
+       `grant_decision_current_status_moved`). No code withdraws a grant today; when one does, it writes
+       `withdrawn`, which the core reads as terminal.
     3. **Bezwaar** (`Objection/DecisionService`) is T10's order (R7), after this.
+       11 Dec 2026 (helper-dossiq-1): **path 3 is on the core.** `Objection/DecisionStatusMoves` is the bezwaar
+       kind (no mandate act here, since the decision app decides; the remedy clause is `appealNotice`, which
+       `DecisionValidator` checks; no filinq signature). `publish()` asks the core for `approved`, stored as
+       `awaiting-decidesk`, before anything is raised, so a raised or published decision is refused and raises
+       nothing twice. The decision app's conclusion (`ObjectionDecisionOutcomeListener` ->
+       `ConcludedObjectionDecision`, only for the decision whose `decisionRef` it is): adopted is the core's
+       `signed` then `sent`, stored as `published` with `publishedAt`; rejected or withdrawn is `draft` again
+       without its `decisionRef`. Before this nothing moved a decision out of `awaiting-decidesk`.
+       `bezwaarDecision` 1.1.0 (register 0.20.136) declares `currentStatus`, `approvedBy`, `approvedAt`,
+       `signedAt`, `sentAt` and `decisionRef`, which publish() wrote while undeclared; the older `status` is
+       kept in step (the objection guard reads it). Stored rows need no repair: an absent `currentStatus` reads
+       the older `status`. Left of T10: the C11 to C14 and C24 moves (relation core, decidiq meetings and
+       governance bodies, legal hold), one change per capability.
     4. **Woo** (`DisclosureDecisionService`) is T11 (R8), last.
 - [x] **T09** R6 one term capability and notice templates
   - Open (5 Dec 2026): its own change, `one-term-capability`. Measured on development 20fef421: of the `termijn` rows,
@@ -89,7 +161,10 @@ Lane order, waits and file coordination: hydra `openspec/changes/procedures-are-
 - [ ] **T11** R8 woo-verzoek package on C06 to C10, C22, C23
   - Open (5 Dec 2026): hydra R8 is last, after R1, R5 and R6.
   - 7 Dec 2026, laptop lane localhost-1: the drains and repair counts this row waits on are measured zero on the laptop demo host (dossiq#8889: portaalVerzoek, soft-deleted cases, embedded objection audit, tenancy unmigrated, inspection carry-over, one-term unbound rows, CMMN case plans). What is left is build work for a cloud lane, handed back in COORDINATOR-QUEUE.md.
-- [ ] **T12** R9 mandate registry in decidiq
+- [x] **T12** R9 mandate registry in decidiq
+  - Closed 10 Dec 2026 (dossiq-a5): mandate questions ask decidiq (mandate-matrix-asks-decidiq groups 1 and 2), and
+    without decidiq the local matrix answers (Ruben, 10 Dec: decidiq stays optional, the matrix stays as fallback), so
+    the Mandaat* classes and the three stored keys stay with that fallback instead of moving.
   - Carries admin-dead-settings-cards-removed 4 (mandate half, moved 4 Dec 2026): the stored keys
     `mandaat_decidesk_connection`, `mandaat_default_extension_days` and `mandaat_auto_finalize_approved` have no
     reader in dossiq; they get one in decidiq's registry or are retired with it (stored values kept until then).

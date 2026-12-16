@@ -44,6 +44,8 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SubsidieController;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Service\Grant\GrantDecisionService;
 use OCA\Dossiq\Service\Grant\GrantService;
 use OCA\Dossiq\Service\Grant\TussenrapportageService;
@@ -99,6 +101,27 @@ class SubsidieControllerContractTest extends TestCase {
 	private IUserSession $userSession;
 
 	/**
+	 * Whether the caller handles the case (#829); true unless a test says otherwise.
+	 *
+	 * @var boolean
+	 */
+	private bool $handles = true;
+
+	/**
+	 * The case the subsidy records resolve to; null when the chain breaks.
+	 *
+	 * @var string|null
+	 */
+	private ?string $owningCaseId = 'case-1';
+
+	/**
+	 * The resolver calls made, as [objectId, hops, schemaKey].
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $resolved = [];
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var SubsidieController
@@ -126,8 +149,103 @@ class SubsidieControllerContractTest extends TestCase {
 			tussenrapportage: $this->tussenrapportage,
 			determinationService: $this->determinationService,
 			userSession: $this->userSession,
+			caseAccess: $this->caseAccess(),
+			owningCase: $this->owningCaseResolver(),
 		);
 	}//end setUp()
+
+	/**
+	 * A case access question that answers $this->handles for case-1 and user alice.
+	 *
+	 * @return CaseAccessQuestionInterface
+	 */
+	private function caseAccess(): CaseAccessQuestionInterface {
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->method('allowsUserToHandle')->willReturnCallback(
+			fn (string $caseId, string $userId): bool => ($this->handles === true && $caseId === 'case-1' && $userId === 'alice')
+		);
+
+		return $access;
+	}//end caseAccess()
+
+	/**
+	 * A resolver that records each chain and answers $this->owningCaseId.
+	 *
+	 * @return OwningCaseResolverInterface
+	 */
+	private function owningCaseResolver(): OwningCaseResolverInterface {
+		$resolver = $this->createMock(originalClassName: OwningCaseResolverInterface::class);
+		$resolver->method('resolveAlong')->willReturnCallback(
+			function (string $objectId, array $hops, string $schemaKey, string $caseField = 'case'): ?string {
+				$this->resolved[] = [$objectId, array_column($hops, 'schema'), $schemaKey];
+				return $this->owningCaseId;
+			}
+		);
+
+		return $resolver;
+	}//end owningCaseResolver()
+
+	/**
+	 * #829: the four money and decision writes refuse a caller who does not
+	 * handle the case, and a record whose case cannot be found.
+	 *
+	 * @return void
+	 */
+	public function testTheDecisionWritesRefuseACallerWhoDoesNotHandleTheCase(): void {
+		$this->authenticate();
+		$this->withParams(params: []);
+		$this->decisionService->expects($this->never())->method('publish');
+		$this->decisionService->expects($this->never())->method('sign');
+		$this->tussenrapportage->expects($this->never())->method('approveReport');
+		$this->determinationService->expects($this->never())->method('finalize');
+
+		foreach ([false, true] as $chainBreaks) {
+			$this->handles = $chainBreaks;
+			$this->owningCaseId = 'case-1';
+			if ($chainBreaks === true) {
+				$this->owningCaseId = null;
+			}
+
+			$responses = [
+				$this->controller->publishBeschikking(decisionId: 'besch-1'),
+				$this->controller->signBeschikking(decisionId: 'besch-1'),
+				$this->controller->approveTussenrapportage(reportId: 'rap-1'),
+				$this->controller->finalizeVaststelling(determinationId: 'vast-1'),
+			];
+			foreach ($responses as $response) {
+				$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+			}
+		}
+
+		$this->assertSame(
+			expected: [
+				['besch-1', ['subsidie_beschikking_schema'], 'subsidie_aanvraag_schema'],
+				['besch-1', ['subsidie_beschikking_schema'], 'subsidie_aanvraag_schema'],
+				['rap-1', ['tussenrapportage_schema', 'subsidie_uitvoering_schema'], 'subsidie_aanvraag_schema'],
+				['vast-1', ['subsidie_vaststelling_schema', 'subsidie_uitvoering_schema'], 'subsidie_aanvraag_schema'],
+			],
+			actual: array_slice($this->resolved, 0, 4)
+		);
+	}//end testTheDecisionWritesRefuseACallerWhoDoesNotHandleTheCase()
+
+	/**
+	 * #829: without a case access question the writes fail closed.
+	 *
+	 * @return void
+	 */
+	public function testTheDecisionWritesFailClosedWithoutTheQuestion(): void {
+		$this->authenticate();
+		$controller = new SubsidieController(
+			request: $this->request,
+			subsidyService: $this->createMock(originalClassName: GrantService::class),
+			decisionService: $this->decisionService,
+			tussenrapportage: $this->tussenrapportage,
+			determinationService: $this->determinationService,
+			userSession: $this->userSession,
+		);
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->signBeschikking(decisionId: 'besch-1')->getStatus());
+	}//end testTheDecisionWritesFailClosedWithoutTheQuestion()
 
 	/**
 	 * Mark the session as authenticated for caseworker `alice`.

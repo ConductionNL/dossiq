@@ -16,7 +16,7 @@
 	unresolved `@objectId` token, as every open-modal dialog on a detail page
 	must (open-modal forwards props verbatim).
 
-	@spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+	@spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 -->
 <template>
 	<CnDialog
@@ -143,7 +143,7 @@ export default {
 		 * The task this dialog assigns: the prop when it holds an id, else the route's.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		resolvedTaskId() {
 			const given = String(this.taskId || '')
@@ -162,7 +162,7 @@ export default {
 		 *
 		 * @param {string} kind `user` or `group`.
 		 * @return {void}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		setKind(kind) {
 			if (this.kind === kind) {
@@ -182,7 +182,7 @@ export default {
 		 * Find the colleagues or teams the reader may mean.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		async search() {
 			const term = this.query.trim()
@@ -207,7 +207,7 @@ export default {
 		 * Ask the engine to assign the task, and show its refusal as it said it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-the-whole-capability/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-capability-rows-say-the-whole-capability/tasks.md
 		 */
 		async confirm() {
 			if (this.target === '' || this.resolvedTaskId === '') {

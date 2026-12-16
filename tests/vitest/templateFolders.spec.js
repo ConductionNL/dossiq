@@ -5,7 +5,7 @@
  * You group templates in folders: the Templates page shows a folder per
  * category its templates carry, All templates on top (REQ-CRS-39, row 11.23).
  *
- * @spec openspec/changes/capability-rows-say-the-whole-capability/specs/property-definition-management/spec.md
+ * @spec openspec/specs/property-definition-management/spec.md
  */
 import fs from 'fs'
 import path from 'path'

@@ -100,12 +100,21 @@ class DraftCaseActs {
 	 *
 	 * @return array<string, mixed> How the case now reads.
 	 *
-	 * @throws RefusedException When the case cannot be read or is already ended.
+	 * @throws RefusedException When the case cannot be read, is already ended, or is already a draft.
 	 *
 	 * @spec openspec/specs/case-management/spec.md
 	 */
 	public function begin(string $caseId): array {
 		$case = $this->load(caseId: $caseId);
+		if ($this->isDraft(case: $case) === true) {
+			// The first draft record stays: a second begin would reset
+			// draftCreatedAt and hide how long the draft has waited.
+			throw new RefusedException(
+				rule: 'case-already-draft',
+				sentence: 'This case is already a draft.',
+				status: RefusedException::STATUS_REFUSED,
+			);
+		}
 
 		$case[self::DRAFT_FIELD] = true;
 		$case[self::BEGUN_FIELD] = (new DateTimeImmutable())->format('c');

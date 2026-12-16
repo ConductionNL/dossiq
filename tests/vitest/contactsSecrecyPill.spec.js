@@ -24,9 +24,9 @@ describe('contacts list secrecy pill (DqContacts)', () => {
 		expect(nl['Data protection']).toBe('Geheimhouding')
 	})
 
-	it('wraps the BSN cell, so the pill shows under the masked BSN in the board\'s 211px column (live, 28 Nov: "*****0792..." hid it)', () => {
+	it('gives the BSN 240px and wraps it, so "Data protection" fits beside the masked BSN and is never cut by the ellipsis (dossiq#5820)', () => {
 		const bsn = contacts.columns.find((column) => column.key === 'citizenServiceNumber')
-		expect(bsn.width).toBe('211px')
+		expect(bsn.width).toBe('240px')
 		expect(bsn.cellClass).toBe('cn-cell--wrap')
 	})
 })

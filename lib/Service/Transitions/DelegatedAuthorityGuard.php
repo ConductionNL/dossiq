@@ -42,6 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Service\Transitions;
 
+use OCA\Dossiq\Service\Mandate\LocalMandates;
 use OCA\Dossiq\Support\FleetAppId;
 use Psr\Container\ContainerInterface;
 use OCP\IL10N;
@@ -69,11 +70,13 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 * @param ContainerInterface $container The server container, for the duck-typed decidiq lookup.
 	 * @param LoggerInterface    $logger    The logger.
 	 * @param IL10N              $l10n      Translates the refusals.
+	 * @param LocalMandates|null $local     Answers from the local matrix when decidiq is not installed.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
+		private readonly ?LocalMandates $local=null,
 	) {
 	}//end __construct()
 
@@ -247,7 +250,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 			relative: 'Service\\DelegatedAuthorityCheck'
 		);
 		if ($check === null) {
-			return $this->registerAbsent();
+			return $this->askLocal(actor: $actor, asked: $asked);
 		}
 
 		try {
@@ -258,6 +261,33 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 
 		return $this->verdictOf(answer: $answer, use: ['actor' => $actor, 'act' => $act, 'amountCents' => ($asked['amountCents'] ?? null)]);
 	}//end ask()
+
+	/**
+	 * Ask the local matrix when decidiq is not installed; refuse when it cannot answer either.
+	 *
+	 * Decidiq stays optional (Ruben, 10 Dec 2026): its absence falls back to
+	 * dossiq's own matrix instead of refusing every move.
+	 *
+	 * @param string                                                         $actor The acting account.
+	 * @param array{act: string, amount: float|null, amountCents: int|null} $asked The act key, the amount in euro and in cents.
+	 *
+	 * @return GuardResult
+	 *
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
+	 */
+	private function askLocal(string $actor, array $asked): GuardResult {
+		if ($this->local === null) {
+			return $this->registerAbsent();
+		}
+
+		$cents  = ($asked['amountCents'] ?? null);
+		$answer = $this->local->check(actor: $actor, act: $asked['act'], amountCents: $cents);
+		if ($answer === null) {
+			return $this->registerAbsent();
+		}
+
+		return $this->verdictOf(answer: $answer, use: ['actor' => $actor, 'act' => $asked['act'], 'amountCents' => $cents]);
+	}//end askLocal()
 
 	/**
 	 * The refusal when decidiq is not installed.
@@ -301,7 +331,7 @@ class DelegatedAuthorityGuard implements GuardEvaluatorInterface {
 	 *
 	 * @return GuardResult The verdict.
 	 *
-	 * @spec openspec/changes/mandate-matrix-asks-decidiq/tasks.md#1-ask-decidiq
+	 * @spec openspec/specs/mandate-matrix/spec.md#requirement-every-mandate-question-is-asked-of-decidiq
 	 */
 	private function verdictOf(mixed $answer, array $use): GuardResult {
 		if (is_array($answer) === true && ($answer['authorised'] ?? false) === true) {

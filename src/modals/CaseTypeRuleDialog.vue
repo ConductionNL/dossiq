@@ -44,6 +44,7 @@
 				v-model="form.conditions"
 				:fields="fields"
 				:label="t('dossiq', 'If')"
+				:emptyText="conditionsEmptyText"
 				data-testid="rule-conditions" />
 
 			<NcSelect
@@ -145,6 +146,21 @@ export default {
 				{ id: 'created', label: t('dossiq', 'When the case is created') },
 				{ id: 'statusEntered', label: t('dossiq', 'When the case enters a status') },
 			]
+		},
+
+		/**
+		 * What the condition list says while it has no conditions. With no
+		 * field to name, Add condition is disabled, so it says why and where
+		 * to add one (#6421); otherwise the library's own line stands.
+		 *
+		 * @spec openspec/specs/case-types/spec.md#requirement-the-rules-tab-reads-and-writes-the-case-types-rules
+		 * @return {string|undefined}
+		 */
+		conditionsEmptyText() {
+			if (this.fields.length > 0) {
+				return undefined
+			}
+			return t('dossiq', 'This case type has no fields, statuses or document types yet, so a rule cannot test anything. Add them on the Fields and Statuses tabs.')
 		},
 
 		whenOption() {

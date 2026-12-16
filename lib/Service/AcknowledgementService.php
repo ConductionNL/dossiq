@@ -459,7 +459,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	public function recordMetAnotherWay(string $caseId, string $how, string $recordedBy): array {
 		$case = $this->cases->readable(caseId: $caseId, sentence: 'We could not read the case, so nothing was recorded.');
-		$how = (new AcknowledgementRefusals())->howStated(how: $how);
+		$refusals = new AcknowledgementRefusals();
+		$how = $refusals->howStated(how: $how);
+		$refusals->notYetMet(case: $case, metStatus: self::STATUS_MET);
 
 		$duty = (new AcknowledgementOnCase())->metByHand(recordedBy: $recordedBy, how: $how, status: self::STATUS_MET);
 

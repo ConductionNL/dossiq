@@ -10,10 +10,13 @@
  * @spec openspec/specs/enforcement-advice/spec.md
  */
 
+import fs from 'fs'
+import path from 'path'
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
 import manifest from '../../src/manifest.json'
 
+const ROUTES = fs.readFileSync(path.resolve(__dirname, '../../appinfo/routes.php'), 'utf8')
 const page = manifest.pages.find((p) => p.id === 'LhsRecommendationDetail')
 const matrix = page.config.widgets.find((w) => w.id === 'lhs-matrix')
 
@@ -83,11 +86,19 @@ describe('the LHS matrix on the enforcement advice', () => {
 		expect(page.config.layout[0].widgetId).toBe('lhs-matrix')
 	})
 
-	it('shows the violation from the inspection run behind the advice, read through the case', () => {
+	it('shows the violation from the inspection behind the advice, and whether it is legalised', () => {
+		// @spec openspec/changes/archive/2026-12-08-legalised-from-a-linked-permit-case/tasks.md
 		const violation = page.config.widgets.find((w) => w.id === 'lhs-violation')
-		// inspection-checklists-onto-task: a run is an OpenRegister task, so the card reads it from the case's checklist-results.
-		expect(violation.content.source).toEqual({ url: '/apps/dossiq/api/cases/@object.case/checklist-results/@object.inspection' })
-		expect(violation.content.fields.find((f) => f.label === 'Where').path).toBe('location.address')
+		expect(violation.content.source).toEqual({ url: '/apps/dossiq/api/lhs/recommendations/@objectId/violation' })
+		expect(ROUTES).toContain("'url' => '/api/lhs/recommendations/{id}/violation'")
+		const paths = violation.content.fields.map((field) => field.path ?? field.key)
+		expect(paths).toEqual(['remarks', 'location', 'established', 'result', 'legalisation', 'legalisationCase.identifier'])
+		const legalised = violation.content.fields.find((field) => field.path === 'legalisation')
+		expect(Object.keys(legalised.map)).toEqual(['none', 'pending', 'refused', 'legalised'])
+		expect(nl.translations[legalised.label]).toBe('Gelegaliseerd')
+		expect(nl.translations[legalised.map.none]).toBe('Nee, geen aanvraag ingediend')
+		const application = violation.content.fields.find((field) => field.path === 'legalisationCase.identifier')
+		expect(application.route).toEqual({ name: 'CaseDetail', params: { id: '@source.legalisationCase.id' } })
 		expect(page.config.layout.find((l) => l.widgetId === 'lhs-violation').gridY).toBe(6)
 	})
 

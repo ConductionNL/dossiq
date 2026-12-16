@@ -24,6 +24,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\RequestBodyFields;
 use OCP\AppFramework\Http;
+use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,4 +68,15 @@ class RequestBodyFieldsTest extends TestCase {
 		self::assertSame(expected: ' ', actual: $fields->optionalString(body: ['notes' => ' '], key: 'notes'));
 		self::assertSame(expected: '2026', actual: $fields->optionalString(body: ['notes' => 2026], key: 'notes'));
 	}//end testAnOptionalStringIsNullOnlyWhenAbsent()
+	/**
+	 * The body is the request's JSON object, decoded.
+	 *
+	 * @return void
+	 */
+	public function testReadDecodesTheJsonBody(): void {
+		$request = $this->getMockBuilder(IRequest::class)->addMethods(['getContent'])->getMockForAbstractClass();
+		$request->method('getContent')->willReturn('{"outcome":"granted","notes":"ok"}');
+
+		self::assertSame(expected: ['outcome' => 'granted', 'notes' => 'ok'], actual: (new RequestBodyFields())->read(request: $request));
+	}//end testReadDecodesTheJsonBody()
 }//end class

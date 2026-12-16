@@ -1,0 +1,31 @@
+{
+  "_note": "dossiq#3188 part 2: a case type's field that names a register in propertySource (bag, brp, kvk; picked from integriq's providers since #9238) is forwarded to the case form as OpenRegister's x-openregister-property-source, so the form offers a type-ahead over that provider and stores the picked identifier as the answer. OpenRegister's property vocabulary holds the key (PropertyValidatorHandler PASSTHROUGH), so ExtendingFormDeclaration accepts the role. @conduction/nextcloud-vue reads the role from nextcloud-vue#3396 on; an older library ignores it and the field stays a plain input.",
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V."
+  },
+  "components": {
+    "schemas": {
+      "case": {
+        "version": "1.93.0",
+        "properties": {
+          "caseType": {
+            "x-openregister-extends-form": {
+              "map": {
+                "x-openregister-property-source": "propertySource"
+              }
+            }
+          }
+        }
+      },
+      "propertyDefinition": {
+        "version": "1.13.0",
+        "properties": {
+          "propertySource": {
+            "description": "The register this field's values come from, such as bag. The case form offers a type-ahead over that register through integriq and stores the identifier picked. Without integriq the field is a plain input. dossiq ships no resolver of its own."
+          }
+        }
+      }
+    }
+  }
+}

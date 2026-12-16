@@ -1,0 +1,15 @@
+{
+    "status": 409,
+    "data": {
+        "message": "This term is already completed.",
+        "rule": "term-completed"
+    },
+    "calls": [
+        {
+            "call": "term::getTermijnInstance",
+            "args": [
+                "inst-1"
+            ]
+        }
+    ]
+}

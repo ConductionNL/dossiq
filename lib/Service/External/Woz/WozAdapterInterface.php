@@ -124,14 +124,4 @@ interface WozAdapterInterface {
 	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
 	 */
 	public function lookupByWozObjectNummer(string $wozobjectnummer, array $context = []): WozLookupResult;
-
-	/**
-	 * Whether the adapter is dormant — i.e. wired but not contacting
-	 * Kadaster.
-	 *
-	 * @return bool TRUE when the adapter is a log-only stub.
-	 *
-	 * @spec openspec/changes/archive/2026-07-14-brk-woz-register-adapters/proposal.md
-	 */
-	public function isDormant(): bool;
 }//end interface

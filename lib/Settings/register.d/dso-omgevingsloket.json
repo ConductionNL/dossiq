@@ -21,6 +21,10 @@
             "type": "string",
             "title": "Procedure type",
             "enum": ["reguliere", "uitgebreide"],
+            "x-enum-labels": {
+              "reguliere": "Regular",
+              "uitgebreide": "Extended"
+            },
             "description": "DSO procedure type: reguliere (8 wk) or uitgebreide (26 wk)",
             "visible": false
           },

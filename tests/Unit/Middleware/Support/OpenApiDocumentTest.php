@@ -114,4 +114,16 @@ class OpenApiDocumentTest extends TestCase {
 	private static function shape(string $path): string {
 		return (string) preg_replace('#\{[^}]+\}#', '{}', $path);
 	}//end shape()
+
+	/**
+	 * A request path under the app root, even behind index.php, reads as the app-relative path.
+	 *
+	 * @return void
+	 */
+	public function testARequestPathUnderTheAppRootIsMadeAppRelative(): void {
+		$paths = new StandardProtocolPaths();
+
+		$this->assertSame(expected: '/api/zgw/zaken/v1/zaken', actual: $paths->appRelative(path: '/index.php/apps/dossiq/api/zgw/zaken/v1/zaken'));
+		$this->assertSame(expected: '/api/cases', actual: $paths->appRelative(path: 'api/cases'));
+	}//end testARequestPathUnderTheAppRootIsMadeAppRelative()
 }//end class

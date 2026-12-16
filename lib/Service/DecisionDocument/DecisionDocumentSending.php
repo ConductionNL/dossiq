@@ -31,7 +31,6 @@ namespace OCA\Dossiq\Service\DecisionDocument;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentRepository;
 use OCA\Dossiq\Service\DecisionDocument\DecisionDocumentSendRun;
-use OCA\Dossiq\Service\DecisionMoves;
 use RuntimeException;
 
 /**
@@ -48,18 +47,18 @@ class DecisionDocumentSending {
 	/**
 	 * Constructor.
 	 *
-	 * @param DecisionMoves      $stateMachine  The state-machine guard.
 	 * @param DecisionDocumentRepository    $repository    Beschikking persistence.
 	 * @param DecisionDocumentDispatch      $dispatch      The transport, and what its outcome puts on the case timeline.
 	 * @param DecisionObjectionTerm $objectionTerm The declared days, the term and the clock a send starts.
+	 * @param DecisionDocumentSteps $steps The declared lifecycle's guard, the core's answer to the move and the log (T08).
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DecisionMoves $stateMachine,
 		private readonly DecisionDocumentRepository $repository,
 		private readonly DecisionDocumentDispatch $dispatch,
 		private readonly DecisionObjectionTerm $objectionTerm,
+		private readonly DecisionDocumentSteps $steps,
 	) {
 	}//end __construct()
 
@@ -77,8 +76,9 @@ class DecisionDocumentSending {
 	 * @return array<string, mixed> The updated beschikking.
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
-	 * @throws RefusedException When no transport took the beschikking.
+	 * @throws RefusedException When no transport took the beschikking, or the decision-document core refused the move.
 	 *
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 * @spec openspec/changes/archive/2026-06-13-beschikking-generatie/tasks.md#T09
 	 * @spec openspec/specs/burger-notifications/spec.md#requirement-a-requester-notice-goes-out-through-a-real-channel-or-is-recorded-as-not-sent-req-wrn-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-records-the-day-its-decision-was-sent-req-cap-001
@@ -93,12 +93,7 @@ class DecisionDocumentSending {
 		$saved = $this->repository->save(decision: $this->sentDecision(run: $run));
 		$this->objectionTerm->start(run: $run);
 
-		$this->stateMachine->logTransition(
-			$decisionId,
-			$run->current,
-			'sent',
-			['actor' => $actor, 'actorType' => 'employee', 'trigger' => 'manual'],
-		);
+		$this->steps->logSent(run: $run);
 
 		$this->dispatch->delivered(run: $run, saved: $saved);
 
@@ -106,24 +101,23 @@ class DecisionDocumentSending {
 	}//end send()
 
 	/**
-	 * Read the beschikking, refuse a send its status does not allow, and read the declared term.
+	 * Read the beschikking, refuse a send its status does not allow, ask the core for the sent status, and read the declared term.
 	 *
 	 * @param DecisionDocumentSendRun $run The send.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException On a missing beschikking or invalid transition.
+	 * @throws RefusedException When the decision-document core refuses the move; nothing has gone out then.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
+	 * @spec openspec/changes/procedures-are-configuration-dossiq/tasks.md#T08
 	 */
 	private function prepareSending(DecisionDocumentSendRun $run): void {
 		$run->decision = $this->repository->requireBeschikking(decisionId: $run->decisionId);
 		$run->current = (string)($run->decision['currentStatus'] ?? '');
 
-		if ($this->stateMachine->allowsMove(decisionId: $run->decisionId, nextStatus: 'sent') === false) {
-			throw new RuntimeException('invalid_transition');
-		}
-
+		$this->steps->prepareSend(run: $run);
 		$this->objectionTerm->readDeclaredDays(run: $run);
 	}//end prepareSending()
 
@@ -149,7 +143,7 @@ class DecisionDocumentSending {
 		$decision['announcementDate'] = $run->announcedOn;
 		$decision['objectionTermEndDate'] = $run->term['endDate'];
 		$decision['reminderDate'] = $run->term['herinnering'];
-		$decision['currentStatus'] = 'sent';
+		$decision['currentStatus'] = $run->sentStatus;
 
 		return $decision;
 	}//end sentDecision()
