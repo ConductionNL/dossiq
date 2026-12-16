@@ -58,6 +58,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  */
 class ObjectListenerRegistrarTest extends TestCase {
 
