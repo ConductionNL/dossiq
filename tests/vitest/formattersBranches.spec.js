@@ -10,7 +10,7 @@
  * @spec openspec/specs/case-types/spec.md
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const objectStore = {
 	collections: {},
@@ -225,5 +225,57 @@ describe('the own label lookup', () => {
 		await flush()
 		formatters.statusTypeName('s-9')
 		expect(objectStore.fetchCollectionForOptions).toHaveBeenCalledTimes(2)
+	})
+})
+
+describe('the single read of an id the lookup did not hold', () => {
+	beforeEach(() => {
+		resetRelatedLabels()
+		objectStore.fetchCollectionForOptions.mockReset()
+		objectStore.fetchCollectionForOptions.mockResolvedValue([
+			{ id: 's-1', name: 'Open' },
+		])
+		objectStore.fetchObject = vi.fn()
+	})
+
+	afterEach(() => {
+		delete objectStore.fetchObject
+	})
+
+	it('reads the missing row once and shows its name, never the raw id', async () => {
+		objectStore.fetchObject.mockResolvedValue({
+			id: 's-700',
+			name: 'In behandeling',
+		})
+		formatters.statusTypeName('s-700')
+		await flush()
+		expect(formatters.statusTypeName('s-700')).toBe('')
+		await flush()
+		expect(formatters.statusTypeName('s-700')).toBe('In behandeling')
+		formatters.statusTypeName('s-700')
+		expect(objectStore.fetchObject).toHaveBeenCalledTimes(1)
+		expect(objectStore.fetchObject).toHaveBeenCalledWith('statusType', 's-700')
+	})
+
+	it('falls back to the raw id when the row is not found or the read fails', async () => {
+		objectStore.fetchObject
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('down'))
+		formatters.statusTypeName('s-404')
+		formatters.statusTypeName('s-500')
+		await flush()
+		formatters.statusTypeName('s-404')
+		formatters.statusTypeName('s-500')
+		await flush()
+		expect(formatters.statusTypeName('s-404')).toBe('s-404')
+		expect(formatters.statusTypeName('s-500')).toBe('s-500')
+		expect(objectStore.fetchObject).toHaveBeenCalledTimes(2)
+	})
+
+	it('does not read a row the lookup already holds', async () => {
+		formatters.statusTypeName('s-1')
+		await flush()
+		expect(formatters.statusTypeName('s-1')).toBe('Open')
+		expect(objectStore.fetchObject).not.toHaveBeenCalled()
 	})
 })

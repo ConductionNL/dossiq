@@ -4,7 +4,7 @@
  *
  * The personal queue page as DqYourQueue draws it: the header carries
  * "Iets inplannen" and the buildiq square, no Actions menu, and the
- * planning dialog addresses the reader as "u", as every Dq board does.
+ * planning dialog addresses the reader as "je", as the Conduction voice does.
  *
  * @spec openspec/specs/werkvoorraad-intelligent-queue/spec.md
  */
@@ -35,13 +35,13 @@ describe('DqYourQueue', () => {
 		])
 	})
 
-	it('says "u" in the planning dialog', () => {
+	it('says "je" in the planning dialog', () => {
 		const subtitle = queue.config.headerActions[0].props.config.subtitle
 		expect(nl[subtitle]).toBe(
-			'Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak.',
+			'Dit komt in je eigen agenda en in je wachtrij. Het is geen zaak.',
 		)
 		expect(nlJs).toContain(
-			`"${subtitle}": "Dit komt in uw eigen agenda en in uw wachtrij. Het is geen zaak."`,
+			`"${subtitle}": "Dit komt in je eigen agenda en in je wachtrij. Het is geen zaak."`,
 		)
 	})
 

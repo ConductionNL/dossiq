@@ -62,7 +62,7 @@ describe('the covered-for line', () => {
 			'{total} cases in your name[, {rows:coveredFor} of them as a substitute] · most urgent first',
 		)
 		expect(nl[myWork.overrides.headerMeta]).toBe(
-			'{total} zaken op uw naam[, waarvan {rows:coveredFor} als waarnemer] · meest urgente eerst',
+			'{total} zaken op je naam[, waarvan {rows:coveredFor} als waarnemer] · meest urgente eerst',
 		)
 	})
 })
