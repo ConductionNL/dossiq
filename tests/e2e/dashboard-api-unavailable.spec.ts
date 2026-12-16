@@ -32,8 +32,11 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 
 const DASHBOARD_URL = '/index.php/apps/dossiq/dashboard'
 // Every dashboard data call, but not the visibility check that decides which tiles exist.
-function KPIS (url: URL): boolean {
-  return url.pathname.includes('/api/dashboard/') && !url.pathname.includes('/widget-visibility')
+function KPIS(url: URL): boolean {
+	return (
+		url.pathname.includes('/api/dashboard/')
+		&& !url.pathname.includes('/widget-visibility')
+	)
 }
 const FAILURE = 'Dashboard data is unavailable'
 

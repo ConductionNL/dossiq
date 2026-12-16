@@ -168,12 +168,18 @@ test.describe("A case type's processing deadline, edited on its page", () => {
 		const type = await seedType('Weekstermijn', { processingDeadline: 'P56D' })
 		const dialog = await openEdit(page, type.id)
 		const field = dialog.locator('[data-cn-field="processingDeadline"]')
-		await expect(field.locator('input[type="text"]:not(.vs__search)')).toHaveCount(0)
+		await expect(
+			field.locator('input[type="text"]:not(.vs__search)'),
+		).toHaveCount(0)
 
 		await field.locator('.vs__dropdown-toggle').click()
 		const options = page.getByRole('option')
-		await expect(options.filter({ hasText: /^\s*(days|dagen)\s*$/ })).toHaveCount(1)
-		await expect(options.filter({ hasText: /^\s*(months|maanden)\s*$/ })).toHaveCount(1)
+		await expect(
+			options.filter({ hasText: /^\s*(days|dagen)\s*$/ }),
+		).toHaveCount(1)
+		await expect(
+			options.filter({ hasText: /^\s*(months|maanden)\s*$/ }),
+		).toHaveCount(1)
 		await options.filter({ hasText: /^\s*(weeks|weken)\s*$/ }).click()
 		await field.locator('input[type="number"]').fill('8')
 		await dialog.getByRole('button', { name: /^\s*(Save|Opslaan)\s*$/ }).click()
