@@ -759,6 +759,7 @@ $extra = [
         // A checklist run on a case: submit one, read them all.
     ['name' => 'taskChecklist#submit', 'url' => '/api/cases/{id}/checklist-results', 'verb' => 'POST'],
     ['name' => 'taskChecklist#runs',   'url' => '/api/cases/{id}/checklist-results', 'verb' => 'GET'],
+    ['name' => 'taskChecklist#run',    'url' => '/api/cases/{id}/checklist-results/{runId}', 'verb' => 'GET'],
     // An external inspector's run is a portal task (inspection-checklists-onto-task 4.3).
     ['name' => 'externalInspectionRun#assign', 'url' => '/api/cases/{id}/checklist-runs/external', 'verb' => 'POST'],
         // deprecated alias: /api/cases/{id}/checklist-results, remove after the

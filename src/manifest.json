@@ -5985,24 +5985,31 @@
 							"op": "notEmpty"
 						},
 						"content": {
+							"_note": "inspection-checklists-onto-task: a run is one OpenRegister task, created and completed in one request (design D2-D4), so the run reads the checklist template the case type names and holds every answer until Finish, which posts them all to the case's checklist-results (InspectionRunService::submit). Nothing is written while the run is open. Photos follow when that endpoint takes uploads; until then an item whose photo rule needs one is refused with its reason, as the portal inspector's run is.",
 							"record": {
 								"register": "dossiq",
-								"schema": "inspectionChecklistRun",
+								"schema": "inspectionChecklistTemplate",
 								"filter": {
-									"case": "@objectId"
-								},
-								"sort": {
-									"field": "startedAt",
-									"dir": "desc"
+									"id": "@context.caseType.inspectionChecklist"
 								}
 							},
-							"emptyText": "No inspection has been started on this case yet",
-							"questionsPath": "templateSnapshot.sections",
+							"answersOnFinish": true,
+							"recordIdField": "checklistId",
+							"finishAction": {
+								"type": "api-call",
+								"url": "/apps/dossiq/api/cases/@objectId/checklist-results",
+								"method": "POST",
+								"successMessage": "Inspection saved",
+								"errorMessage": "The inspection could not be saved"
+							},
+							"keepOffline": true,
+							"emptyText": "This case type names no inspection checklist",
+							"questionsPath": "sections",
 							"itemsKey": "items",
 							"groupLabelField": "name",
 							"orderField": "order",
 							"fields": {
-								"id": "id",
+								"id": "order",
 								"text": "label",
 								"type": "responseType",
 								"options": "choices",
@@ -6035,18 +6042,7 @@
 									"whenAnswer": "nee"
 								}
 							},
-							"answersPath": "responses",
-							"answerKey": "itemId",
-							"answerFields": {
-								"value": "value",
-								"number": "numericValue",
-								"choice": "choice",
-								"note": "comment",
-								"photos": "photos",
-								"at": "respondedAt"
-							},
-							"recordPhotosField": "photos",
-							"caption": "{templateSnapshot.name} version {templateVersion}"
+							"caption": "{name} version {version}"
 						}
 					},
 					{
@@ -12626,12 +12622,10 @@
 						"type": "facts",
 						"title": "The violation",
 						"icon": "AlertOutline",
-						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspectieRapport (`inspection`). Behaviour and consequence are in the side card Violation class.",
+						"_note": "DqEnforcement De overtreding: what the inspection behind this advice established, read from that inspection run (`inspection`: the run's task, or the older inspection report it was carried over from) through the case's checklist-results, since a run is an OpenRegister task and not a register object (inspection-checklists-onto-task). Behaviour and consequence are in the side card Violation class.",
 						"content": {
 							"source": {
-								"register": "dossiq",
-								"schema": "inspectieRapport",
-								"id": "@object.inspection"
+								"url": "/apps/dossiq/api/cases/@object.case/checklist-results/@object.inspection"
 							},
 							"columns": 2,
 							"fields": [
@@ -12640,7 +12634,7 @@
 									"label": "What"
 								},
 								{
-									"path": "location",
+									"path": "location.address",
 									"label": "Where"
 								},
 								{

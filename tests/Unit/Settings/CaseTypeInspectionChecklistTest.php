@@ -106,9 +106,14 @@ class CaseTypeInspectionChecklistTest extends TestCase {
 			['field' => '@context.caseType.inspectionChecklist', 'op' => 'notEmpty'],
 			$widget['visibleWhen']
 		);
+		// inspection-checklists-onto-task: the run reads the template the case type names and posts every answer
+		// to the case's checklist-results on Finish, because a run is one task created and completed in one request.
 		$this->assertSame(
-			['register' => 'dossiq', 'schema' => 'inspectionChecklistRun', 'filter' => ['case' => '@objectId'], 'sort' => ['field' => 'startedAt', 'dir' => 'desc']],
+			['register' => 'dossiq', 'schema' => 'inspectionChecklistTemplate', 'filter' => ['id' => '@context.caseType.inspectionChecklist']],
 			$widget['content']['record']
 		);
+		$this->assertTrue($widget['content']['answersOnFinish']);
+		$this->assertSame('checklistId', $widget['content']['recordIdField']);
+		$this->assertSame('/apps/dossiq/api/cases/@objectId/checklist-results', $widget['content']['finishAction']['url']);
 	}//end testTheCasePagePlacesTheChecklistByThePropertyTheCaseTypeDeclares()
 }//end class

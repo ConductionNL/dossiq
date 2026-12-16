@@ -83,9 +83,11 @@ describe('the LHS matrix on the enforcement advice', () => {
 		expect(page.config.layout[0].widgetId).toBe('lhs-matrix')
 	})
 
-	it('shows the violation from the inspection behind the advice', () => {
+	it('shows the violation from the inspection run behind the advice, read through the case', () => {
 		const violation = page.config.widgets.find((w) => w.id === 'lhs-violation')
-		expect(violation.content.source).toEqual({ register: 'dossiq', schema: 'inspectieRapport', id: '@object.inspection' })
+		// inspection-checklists-onto-task: a run is an OpenRegister task, so the card reads it from the case's checklist-results.
+		expect(violation.content.source).toEqual({ url: '/apps/dossiq/api/cases/@object.case/checklist-results/@object.inspection' })
+		expect(violation.content.fields.find((f) => f.label === 'Where').path).toBe('location.address')
 		expect(page.config.layout.find((l) => l.widgetId === 'lhs-violation').gridY).toBe(6)
 	})
 

@@ -108,7 +108,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 	#[Override]
 	public function submit(string $caseId, string $templateId, array $payload, string $actor): array {
 		$template = $this->templateFor(templateId: $templateId);
-		$answers = $this->answers->fromPayload(payload: $payload);
+		$answers = $this->answers->keyedTo(snapshot: $template, answers: $this->answers->fromPayload(payload: $payload));
 		$violations = $this->answers->violations(snapshot: $template, answers: $answers);
 		if ($violations !== []) {
 			throw new RuntimeException(implode(' ', $violations));
@@ -263,6 +263,7 @@ class InspectionRunService implements InspectionRunServiceInterface {
 			'location' => ($metadata['location'] ?? null),
 			'photos' => ($task['evidence'] ?? []),
 			'state' => (string)($task['state'] ?? ''),
+			'legacyRef' => (string)($metadata['legacyRef'] ?? ''),
 		];
 	}//end runFindings()
 

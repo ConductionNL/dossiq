@@ -77,6 +77,7 @@ class InspectionRunShapeTest extends TestCase {
 				'location' => ['lat' => 52.1, 'lon' => 5.1],
 				'photos' => [['file' => 'p-1']],
 				'state' => 'completed',
+				'legacyRef' => '',
 			],
 			$run
 		);
