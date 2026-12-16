@@ -8,6 +8,7 @@
  */
 
 import type { APIRequestContext } from '@playwright/test'
+import type { StateMachine } from './helpers/fixtures.ts'
 
 import { expect, test } from '@playwright/test'
 import {
@@ -21,7 +22,6 @@ import {
 	seedCase,
 	seedStateMachine,
 } from './helpers/fixtures.ts'
-import type { StateMachine } from './helpers/fixtures.ts'
 import { dismissSupportDialog } from './helpers/nav.ts'
 
 let api: APIRequestContext
