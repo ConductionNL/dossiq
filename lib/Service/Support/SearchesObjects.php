@@ -300,7 +300,6 @@ trait SearchesObjects {
 	 * @param int|string $register      Register id, UUID or slug.
 	 * @param int|string $schema        Schema id, UUID or slug.
 	 * @param string     $id            The object id.
-	 * @param bool       $scoped        False reads past RBAC and tenancy, as {@see findObjectAsArrayUnscoped()}.
 	 *
 	 * @return array<string,mixed>|null The object, or null when it does not exist.
 	 *
@@ -311,14 +310,13 @@ trait SearchesObjects {
 		int|string $register,
 		int|string $schema,
 		string $id,
-		bool $scoped = true,
 	): ?array {
 		try {
 			$object = $objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(register: $register, schema: $schema, render: false),
-				_rbac: $scoped,
-				_multitenancy: $scoped
+				_rbac: true,
+				_multitenancy: true
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return null;
@@ -326,6 +324,41 @@ trait SearchesObjects {
 
 		return $this->objectToArrayOrNull(value: $object);
 	}//end findStoredObjectAsArray()
+
+	/**
+	 * Find one object as an array without its render, past RBAC and tenancy.
+	 *
+	 * The unscoped twin of findStoredObjectAsArray(), as findObjectAsArrayUnscoped()
+	 * is to findObjectAsArray().
+	 *
+	 * @param object     $objectService The OpenRegister object service.
+	 * @param int|string $register      Register id, UUID or slug.
+	 * @param int|string $schema        Schema id, UUID or slug.
+	 * @param string     $id            The object id.
+	 *
+	 * @return array<string,mixed>|null The object, or null when it does not exist.
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	protected function findStoredObjectAsArrayUnscoped(
+		object $objectService,
+		int|string $register,
+		int|string $schema,
+		string $id,
+	): ?array {
+		try {
+			$object = $objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: $register, schema: $schema, render: false),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			return null;
+		}
+
+		return $this->objectToArrayOrNull(value: $object);
+	}//end findStoredObjectAsArrayUnscoped()
 
 	/**
 	 * Persist an object and return it as an array.
