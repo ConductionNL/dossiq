@@ -13,6 +13,7 @@ on:
       - 'docs/**'
       - '.github/workflows/documentation.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'docs/**'
@@ -23,6 +24,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     # The callee's deploy job pushes gh-pages and its image job pushes to GHCR.
     permissions:
       contents: write
