@@ -25,7 +25,11 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
+import {
+	dismissSupportDialog,
+	openSettingsFoldout,
+	PAGE_LOAD,
+} from './helpers/nav.ts'
 
 /**
  * Open the case-types index by ROUTE, not by sidebar label.
@@ -41,6 +45,7 @@ import { dismissSupportDialog, PAGE_LOAD } from './helpers/nav.ts'
 async function gotoCaseTypes(page: Page): Promise<void> {
 	await page.goto('/index.php/apps/dossiq', PAGE_LOAD)
 	await dismissSupportDialog(page)
+	await openSettingsFoldout(page)
 	const href = await page.evaluate(() => {
 		const nav = document.querySelector('[id^="app-navigation"]')
 		const link = nav
