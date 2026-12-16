@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\AppInfo;
 
-use OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar;
+use OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar;
 use OCA\Dossiq\Service\ContractDecisionDelegationService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -116,7 +116,7 @@ class CrossAppEventNamesTest extends TestCase {
 	 */
 	public static function crossAppEventConstants(): array {
 		return [
-			[WorkflowListenerRegistrar::class, 'DECISION_CONCLUDED_EVENTS'],
+			[DecisionListenerRegistrar::class, 'DECISION_CONCLUDED_EVENTS'],
 			[ContractDecisionDelegationService::class, 'DECISION_REQUESTED_EVENTS'],
 		];
 	}

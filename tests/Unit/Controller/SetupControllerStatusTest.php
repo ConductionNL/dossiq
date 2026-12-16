@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Controller\SetupController;
+use OCA\Dossiq\Controller\Support\DatasetLoad;
 use OCA\Dossiq\Controller\Support\RegisterInstall;
 use OCA\Dossiq\Service\DemoDataService;
 use OCA\Dossiq\Service\CaseDefinition\InstalledPackageExamples;
@@ -176,15 +177,16 @@ class SetupControllerStatusTest extends TestCase {
 				);
 		}
 
+		$caseTypes = new CaseTypePackageChoice(packages: $packages, appConfig: $appConfig, examples: $examples);
 		$controller = new SetupController(
 			appName: 'dossiq',
 			request: $request,
 			appConfig: $appConfig,
-			demoDataService: $demo,
+			datasets: new DatasetLoad(appConfig: $appConfig, demoDataService: $demo, caseTypes: $caseTypes),
 			register: new RegisterInstall(appConfig: $appConfig, settingsService: $settings, packages: $packages),
 			readiness: new FirstRunReadiness(settingsService: $settings, appConfig: $appConfig),
 			organisationProfile: ($profile ?? $this->namedOrganisation()),
-			caseTypes: new CaseTypePackageChoice(packages: $packages, appConfig: $appConfig, examples: $examples),
+			caseTypes: $caseTypes,
 		);
 
 		return ['controller' => $controller, 'written' => &$written, 'settings' => $settings, 'asked' => &$asked];

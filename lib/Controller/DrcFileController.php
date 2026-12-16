@@ -32,14 +32,13 @@ namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Controller\Support\DrcDocumentActs;
 use OCA\Dossiq\Controller\Support\DrcDocumentDownload;
-use OCA\Dossiq\Http\RangeStreamResponse;
 use OCA\Dossiq\Kernel\Contracts\ZgwDocumentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\ZgwServiceInterface;
 use OCA\Dossiq\Service\Settings\OpenRegisterBridge;
 use OCA\Dossiq\Support\MapsZgwRows;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -120,7 +119,7 @@ class DrcFileController extends ZgwController {
 	 *
 	 * @param string $uuid The document UUID.
 	 *
-	 * @return DataDownloadResponse|RangeStreamResponse|JSONResponse
+	 * @return Response A DataDownloadResponse, a RangeStreamResponse (206) or a JSONResponse refusal.
 	 *
 	 * @NoCSRFRequired
 	 * @PublicPage
@@ -130,7 +129,7 @@ class DrcFileController extends ZgwController {
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_WRITE, period: 60)]
-	public function download(string $uuid): DataDownloadResponse|RangeStreamResponse|JSONResponse {
+	public function download(string $uuid): Response {
 		$objectService = $this->authorisedObjectService();
 		if ($objectService instanceof JSONResponse) {
 			return $objectService;
