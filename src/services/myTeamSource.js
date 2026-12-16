@@ -100,7 +100,7 @@ export async function fetchMyTeamName() {
 /**
  * Hand the name loader to the library, when it offers the hook.
  *
- * @param {Function|undefined} register The library's `registerMyTeamNameSource`.
+ * @param {(function(object): unknown)|undefined} register The library's `registerMyTeamNameSource`.
  * @return {boolean} Whether it was registered.
  *
  * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
@@ -116,7 +116,7 @@ export function installMyTeamNameSource(register) {
 /**
  * Hand the loader to the library, when it offers the hook.
  *
- * @param {Function|undefined} register The library's `registerMyTeamSource`.
+ * @param {(function(object): unknown)|undefined} register The library's `registerMyTeamSource`.
  * @return {boolean} Whether it was registered.
  *
  * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team

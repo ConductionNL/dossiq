@@ -533,9 +533,19 @@ foreach ($integriqStubEvents as $stubEvent) {
 // class_exists guard so dossiq stays installable without portaliq; without
 // these stubs the guard could only ever answer false and the listeners could
 // never be exercised against the real getter names.
-foreach (['PortalClientWriteEvent', 'PortalClientWithdrawalEvent'] as $stubEvent) {
+foreach (['PortalClientWriteEvent', 'PortalClientWithdrawalEvent', 'PortalContactDetailsChangedEvent', 'PortalReportRevealedEvent'] as $stubEvent) {
 	if (class_exists('\\OCA\\Portaliq\\Event\\' . $stubEvent) === false) {
 		include_once __DIR__ . '/Stubs/Portaliq/Event/' . $stubEvent . '.php';
+	}
+}
+
+// Nextcloud Forms' submission fact (leaf-integrations), which
+// FormSubmittedListener hears by FQN string. Without the stub the class can
+// never be loaded here, so the dispatch test could only skip. The abstract
+// parent goes first: the subclass extends it.
+foreach (['AbstractFormEvent', 'FormSubmittedEvent'] as $stubEvent) {
+	if (class_exists('\\OCA\\Forms\\Events\\' . $stubEvent) === false) {
+		include_once __DIR__ . '/Stubs/Forms/Events/' . $stubEvent . '.php';
 	}
 }
 

@@ -229,6 +229,6 @@ class LocalMandates {
 			return null;
 		}
 
-		return (int)round(((float)$euro) * 100);
+		return (int)round(((float)$euro) * 100.0);
 	}//end ceilingCents()
 }//end class

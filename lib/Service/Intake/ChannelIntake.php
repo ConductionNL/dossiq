@@ -149,7 +149,7 @@ class ChannelIntake implements ChannelIntakeInterface {
 	 * @param array<string, mixed> $message       The message, as integriq stored it.
 	 * @param array<string, mixed> $targetPayload The rule's field mapping, already applied.
 	 * @param string               $ruleName      The rule that matched, for the log.
-	 * @param array<int, mixed>    $files         The message's attachments and media, bytes included; filed on a case it opens.
+	 * @param array<array-key, mixed> $files         The message's attachments and media, bytes included; filed on a case it opens.
 	 *
 	 * @return string The case id, or '' when no case was opened.
 	 *

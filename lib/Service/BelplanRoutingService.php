@@ -226,15 +226,18 @@ class BelplanRoutingService implements BelplanRoutingServiceInterface {
 
 		try {
 			if ($pastReadRules === true) {
-				$results = $this->searchObjectsAsArraysPastReadRules(
-					objectService: $objectService,
-					register: $register,
-					schema: $schema,
-					filters: ['_limit' => 200]
+				return $this->withExpertise(
+					results: $this->searchObjectsAsArraysPastReadRules(
+						objectService: $objectService,
+						register: $register,
+						schema: $schema,
+						filters: ['_limit' => 200]
+					),
+					vaardigheid: $vaardigheid
 				);
-			} else {
-				$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
 			}
+
+			$results = $this->searchObjectsAsArrays(objectService: $objectService, register: $register, schema: $schema, filters: ['_limit' => 200]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Dossiq: failed to fetch specialist beschikbaarheid: ' . $e->getMessage(),

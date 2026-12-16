@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Enforcement;
 use OCA\Dossiq\Kernel\Contracts\CaseRelationServiceInterface;
 use OCA\Dossiq\Service\Archival\ReadsConfiguredRows;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Derives the legalisation state of a case from its linked cases.
@@ -73,6 +74,7 @@ class CaseLegalisation {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through the legalisation read that calls it
 	 */
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

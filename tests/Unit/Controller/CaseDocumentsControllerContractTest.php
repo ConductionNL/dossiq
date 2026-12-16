@@ -188,6 +188,8 @@ class CaseDocumentsControllerContractTest extends TestCase {
 	private function signIn(string $uid = 'handler'): IUser {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
+		// An unstubbed mock answers null where the server's IUser declares no return type.
+		$user->method('getDisplayName')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 
 		return $user;

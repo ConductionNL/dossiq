@@ -8,7 +8,9 @@
  * delete, search and audit trail routes of every Zaken resource
  * (method-decomposition slice 8zr4). The
  * zaakeigenschappen routes still run ZrcController's own path, so their
- * checks, mapping and answers are the zaak resource's.
+ * checks, mapping and answers are the zaak resource's; the zaak in the URL
+ * scopes them: the list holds that zaak's zaakeigenschappen only, and a
+ * zaakeigenschap of another zaak is not found under it.
  *
  * @category Controller
  * @package  OCA\Dossiq\Controller
@@ -88,12 +90,13 @@ class ZrcNestedController extends ZgwController {
 	 * @PublicPage
 	 * @CORS
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $zaakUuid required by route pattern
-	 *
 	 * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
 	 */
 	#[AnonRateLimit(limit: ZgwServiceInterface::RATE_LIMIT_READ, period: 60)]
 	public function zaakeigenschappenIndex(string $zaakUuid): JSONResponse {
+		// The list reads the zaakUuid path parameter as its `zaak` filter (ZgwQueryFilters::PATH_SCOPES).
+		unset($zaakUuid);
+
 		return $this->zaken->index(resource: self::ZAAKEIGENSCHAPPEN);
 	}//end zaakeigenschappenIndex()
 

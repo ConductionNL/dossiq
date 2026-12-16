@@ -43,6 +43,7 @@ use OCA\Dossiq\Service\CaseTypeStore;
 use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,6 +89,7 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/case-types/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$check = new PreSaveCheck(logger: $this->logger);
 		$check->inspect(event: $event, inspect: $this->inspect(...));

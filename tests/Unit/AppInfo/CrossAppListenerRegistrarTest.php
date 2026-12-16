@@ -290,9 +290,7 @@ class CrossAppListenerRegistrarTest extends TestCase {
 	 * @dataProvider crossAppEvents
 	 */
 	public function testTheRealEventReachesItsListener(string $listener, string $event): void {
-		if (class_exists($event) === false) {
-			$this->markTestSkipped($event . ' has no stub here; its registration is covered by name above.');
-		}
+		$this->assertTrue(class_exists($event), $event . ' needs a contract-exact stub in tests/Stubs, loaded by tests/bootstrap.php');
 
 		$dispatcher = new InMemoryEventDispatcher();
 		$received = [];

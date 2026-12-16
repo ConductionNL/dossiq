@@ -82,6 +82,31 @@ export function sidebarNav(page: Page) {
 }
 
 /**
+ * Build the Settings foldout's entries, so its links are in the DOM.
+ *
+ * CnAppNav renders the `section: "settings"` entries (Case types, Flows, ...)
+ * only after the foldout is first opened (`settingsListBuilt`); closed, the
+ * list is not in the DOM at all. A reader that looks for those hrefs has to
+ * open it first. Clicking the foldout's own button is what a user does; an app
+ * without a Settings foldout is left alone.
+ *
+ * @param page The page.
+ */
+export async function openSettingsFoldout(page: Page): Promise<void> {
+	const foldout = page.locator('[data-testid="cn-nav-settings"]').first()
+	if ((await foldout.count()) === 0) {
+		return
+	}
+	if ((await foldout.locator('.cn-app-nav__settings-list').count()) > 0) {
+		return
+	}
+	await foldout.locator('button').first().click()
+	await foldout
+		.locator('.cn-app-nav__settings-list')
+		.waitFor({ state: 'attached', timeout: 10_000 })
+}
+
+/**
  * Close a modal by testid if it is open, tolerating its absence.
  *
  * @param page   The page.
@@ -132,6 +157,7 @@ export async function dismissSupportDialog(page: Page): Promise<void> {
 async function readNavLinks(
 	page: Page,
 ): Promise<Array<{ label: string; href: string | null }>> {
+	await openSettingsFoldout(page)
 	return await sidebarNav(page)
 		.locator('a')
 		.evaluateAll((els) =>

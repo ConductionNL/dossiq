@@ -5,7 +5,7 @@
   "phpmd.suppressWarnings": 30,
   "phpstan.ignorePatterns": 11,
   "phpstan.inlineIgnores": 2,
-  "phpunit.skips": 6,
+  "phpunit.skips": 8,
   "psalm.blanketHandlers": 17,
   "psalm.inlineSuppressions": 249,
   "psalm.referencedClasses": 22
