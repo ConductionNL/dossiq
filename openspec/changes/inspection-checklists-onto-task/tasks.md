@@ -146,9 +146,10 @@ delta specs and validates strictly.
     named by `order`; `InspectionAnswers::keyedTo()` moves them onto the template's item key (`id`, else `order`), and the
     answer shape `{questionId, value, note, location}` is read beside the older ones. No photos yet in this mode, so an
     item whose photo rule needs one is refused with its reason (as the portal inspector's run).
-    (2) The LHS advice page's violation card reads the run through `GET /api/cases/{id}/checklist-results/{runId}`
-    (task uuid, or the older inspectieRapport uuid it was carried from via `legacyRef`). Its two side-card "Inspection"
-    rows still resolve `inspectieRapport` and go with the removal PR.
+    (2) The LHS advice page's violation card (`GET /api/lhs/recommendations/{id}/violation`, `ViolationFacts`) reads the
+    run the advice names through `InspectionRunService::runOfCase()` (task uuid, or the older inspectieRapport uuid it was
+    carried from via `legacyRef`), and only falls back to the report schema for a report never carried; the fallback goes
+    with the removal. Its two side-card "Inspection" rows still resolve `inspectieRapport` and go with the removal PR.
     Still before the removal: the Field inspection page's middle frame (DqInspection) and its sync frame (`syncQueue` /
     `conflictRecord` naming `inspectionChecklistRun`) and the zuiddrecht set's in-progress runs, whose half-answered state
     has no server record in the task model (D3: the device holds it); the side-card rows; the deep links; then the
