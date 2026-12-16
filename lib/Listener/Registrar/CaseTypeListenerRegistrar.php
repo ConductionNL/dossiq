@@ -30,9 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Listener\Registrar;
 
-use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
-use OCA\Dossiq\Listener\CasePortalFactsListener;
-use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
@@ -159,18 +156,9 @@ class CaseTypeListenerRegistrar {
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
 			(new PreSaveBlock())->register(context: $context, event: $event, listener: MilestoneDependencyCycleListener::class);
-			// A case carries its case type's portal theme, the field the
-			// portal's theme page reads it by.
-			(new PreSaveBlock())->register(context: $context, event: $event, listener: CasePortalThemeListener::class);
-			// A case carries the properties its case type shows the resident,
-			// the field the portal's case page reads them by.
-			(new PreSaveBlock())->register(context: $context, event: $event, listener: CasePortalFactsListener::class);
-			// A case carries its case type's governance body, the body a
-			// decision a flow raises about it in decidiq is decided under.
-			(new PreSaveBlock())->register(context: $context, event: $event, listener: CaseGovernanceBodyListener::class);
-			// A case carries its case type's extension rule, the fields the
-			// deadline card reads to offer Extend (CM-06e/06f).
-			(new PreSaveBlock())->register(context: $context, event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeExtensionStampListener');
+			// A case carries its case type's portal theme, resident facts,
+			// governance body and extension rule.
+			(new CaseTypeCarryRegistrar())->register(context: $context, event: $event);
 		}
 
 		// A new case type without an identifier gets one from its title (CT-01a).
