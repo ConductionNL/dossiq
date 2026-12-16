@@ -8,6 +8,9 @@ on:
     branches: [main, 'stable*']
   pull_request:
     branches: [main, 'stable*']
+    # ready_for_review: leaving draft starts the full run (ADR-144). A draft
+    # itself runs no CI.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
   schedule:
     - cron: '35 5 * * 0'
@@ -21,13 +24,16 @@ permissions:
 
 jobs:
   # Job id `quality` is load-bearing: the rulesets require `quality / ...`.
+  # No draft condition here on purpose: quality.yml's route job gives a draft
+  # run=false, so every leg and the Quality Report report skipped instead of
+  # pending (ADR-144).
   quality:
     permissions:
       contents: write
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@46212f8f2ac3e482dbb82184af4ee8dc76920883
+    uses: ConductionNL/.github/.github/workflows/quality.yml@574c3d046ba25d970efded073865c6c51cd53515
     with:
       app-name: dossiq
       php-version: '8.3'
@@ -58,18 +64,22 @@ jobs:
 
   # Job id `branch-protection` is load-bearing: the rulesets require
   # `branch-protection / check-branch`.
+  # No draft condition here: the reusable job skips a draft itself, so the
+  # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@46212f8f2ac3e482dbb82184af4ee8dc76920883
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@574c3d046ba25d970efded073865c6c51cd53515
     with:
       branch-model: main
 
   checks:
+    # A draft pull request runs no CI (ADR-144).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     permissions:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@46212f8f2ac3e482dbb82184af4ee8dc76920883
+    uses: ConductionNL/.github/.github/workflows/ci.yml@574c3d046ba25d970efded073865c6c51cd53515
     with:
       app-name: dossiq
       l10n: true
