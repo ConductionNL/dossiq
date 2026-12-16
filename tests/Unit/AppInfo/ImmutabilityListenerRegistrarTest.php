@@ -50,6 +50,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\IntakeValidationListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\SubsystemListenerRegistrars
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
  */
 class ImmutabilityListenerRegistrarTest extends TestCase {
 
