@@ -10,7 +10,7 @@
  * @spec openspec/specs/my-work/spec.md
  */
 
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { ensureUser, login } from './helpers/auth.ts'
@@ -48,7 +48,7 @@ let token: string
  * @return The signed-in page on My Work.
  */
 async function openMyWorkAs(
-	browser: import('@playwright/test').Browser,
+	browser: Browser,
 	baseURL: string | undefined,
 	uid: string,
 ): Promise<Page> {

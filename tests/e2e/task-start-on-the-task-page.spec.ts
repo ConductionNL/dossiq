@@ -66,16 +66,19 @@ test.describe('Starting a task on its page', () => {
 
 		await page.goto(`/apps/dossiq/tasks/${id}`)
 		await dismissSupportDialog(page)
-		await expect(
-			page.getByRole('heading', { name: title }).first(),
-		).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{ timeout: 30_000 },
+		)
 		await expect(page.getByText('In execution')).toHaveCount(0)
 		const before = await api.get(`${FLOW_TASKS_BASE}/${id}`, {
 			headers: { 'OCS-APIRequest': 'true' },
 		})
 		expect((await before.json()).state).toBe('available')
 
-		await page.getByRole('button', { name: /^Pick up/ }).first().click()
+		await page
+			.getByRole('button', { name: /^Pick up/ })
+			.first()
+			.click()
 
 		await expect(page.getByText('In execution').first()).toBeVisible({
 			timeout: 20_000,

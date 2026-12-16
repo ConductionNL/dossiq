@@ -42,7 +42,9 @@ test.describe('REQ-PORTAL-004 the retired portal surfaces', () => {
 	})
 
 	// @e2e portal-contribution::retired-portal-nav-entries-no-longer-render
-	test('no supplier, citizen or inspection entry is left in the sidebar', async ({ page }) => {
+	test('no supplier, citizen or inspection entry is left in the sidebar', async ({
+		page,
+	}) => {
 		const nav = sidebarNav(page)
 		await expect(nav).toBeVisible()
 

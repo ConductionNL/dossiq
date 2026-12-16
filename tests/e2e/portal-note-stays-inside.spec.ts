@@ -78,13 +78,20 @@ async function writeNote(page: Page, text: string, visible: boolean): Promise<vo
 	await history.getByTestId('cn-timeline-add-note').click()
 	await note.getByTestId('cn-timeline-draft').fill(text)
 
-	const box = note.getByRole('checkbox', { name: /visible to the (requester|applicant)|zichtbaar voor/i })
+	const box = note.getByRole('checkbox', {
+		name: /visible to the (requester|applicant)|zichtbaar voor/i,
+	})
 	if (visible) {
 		// The input sits under its own label, which takes the click.
-		await note.getByText(/visible to the (requester|applicant)|zichtbaar voor/i).click()
+		await note
+			.getByText(/visible to the (requester|applicant)|zichtbaar voor/i)
+			.click()
 		await expect(box).toBeChecked()
 	} else {
-		await expect(box, 'the box starts unticked: a note is internal by default').not.toBeChecked()
+		await expect(
+			box,
+			'the box starts unticked: a note is internal by default',
+		).not.toBeChecked()
 	}
 
 	await note.getByTestId('cn-timeline-save').click()
