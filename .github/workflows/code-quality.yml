@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     # `beta` IS IN THIS LIST, and `master` is out. Both halves matter.
     #
     # `master` does not exist in this repository, so it filtered nothing. What
@@ -167,7 +168,7 @@ jobs:
     # Every PR into main and stable* runs. The ADR-122 migration had made this
     # `github.event_name != 'pull_request'`, which skipped every PR; only a PR
     # headed by a leftover development branch is skipped.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # `e2e-shards` below is declared by ConductionNL/.github#758 (merged
     # 2026-09-11). This call must stay at @main: an input the called workflow
     # does not declare makes the whole call fail, so pinning to a ref that

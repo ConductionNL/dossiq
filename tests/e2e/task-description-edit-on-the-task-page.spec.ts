@@ -87,33 +87,45 @@ test.describe("Updating a task's description on its page", () => {
 	})
 
 	// @e2e task-management::update-a-task-s-description
-	test('saving a new description stores it and the page shows it', async ({ page }) => {
+	test('saving a new description stores it and the page shows it', async ({
+		page,
+	}) => {
 		const { id, title } = await availableTask('Beschrijving wijzigen')
 		await page.goto(`/apps/dossiq/tasks/${id}`)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
 		await dialog.locator('#cn-form-description').fill(NEW_TEXT)
 		await dialog.getByRole('button', { name: 'Save' }).click()
 
-		await expect(page.getByText(NEW_TEXT).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(NEW_TEXT).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		expect((await readTask(id)).description).toBe(NEW_TEXT)
 		await page.reload()
-		await expect(page.getByText(NEW_TEXT).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(NEW_TEXT).first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e task-management::update-a-task-s-description
-	test('cancelling the edit leaves the stored description alone', async ({ page }) => {
+	test('cancelling the edit leaves the stored description alone', async ({
+		page,
+	}) => {
 		const { id, title } = await availableTask('Beschrijving behouden')
 		await page.goto(`/apps/dossiq/tasks/${id}`)
 		await dismissSupportDialog(page)
-		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(page.getByRole('heading', { name: title }).first()).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
