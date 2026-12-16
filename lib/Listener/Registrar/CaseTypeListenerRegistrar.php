@@ -31,9 +31,6 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Listener\Registrar;
 
 use OCA\Dossiq\Listener\CaseInheritedDeadlineListener;
-use OCA\Dossiq\Listener\CaseGovernanceBodyListener;
-use OCA\Dossiq\Listener\CasePortalFactsListener;
-use OCA\Dossiq\Listener\CasePortalThemeListener;
 use OCA\Dossiq\Listener\CaseTypeParentCycleListener;
 use OCA\Dossiq\Listener\CaseTypeStatusActionKeysListener;
 use OCA\Dossiq\Listener\RequestReadsForgetListener;
@@ -159,15 +156,9 @@ class CaseTypeListenerRegistrar {
 			// closes a loop is refused by the edit that creates it, not by
 			// whatever touches the case type next.
 			$context->registerEventListener(event: $event, listener: MilestoneDependencyCycleListener::class);
-			// A case carries its case type's portal theme, the field the
-			// portal's theme page reads it by.
-			$context->registerEventListener(event: $event, listener: CasePortalThemeListener::class);
-			// A case carries the properties its case type shows the resident,
-			// the field the portal's case page reads them by.
-			$context->registerEventListener(event: $event, listener: CasePortalFactsListener::class);
-			// A case carries its case type's governance body, the body a
-			// decision a flow raises about it in decidiq is decided under.
-			$context->registerEventListener(event: $event, listener: CaseGovernanceBodyListener::class);
+			// A case carries its case type's portal theme, the properties it
+			// shows the resident and its governance body.
+			(new CaseTypeCarriedFactsRegistrar())->register(context: $context, event: $event);
 			// A case carries its case type's extension rule, the fields the
 			// deadline card reads to offer Extend (CM-06e/06f).
 			$context->registerEventListener(event: $event, listener: 'OCA\\Dossiq\\Listener\\CaseTypeExtensionStampListener');
