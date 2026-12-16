@@ -35,6 +35,7 @@ use OCA\Dossiq\Kernel\Contracts\IntakeTermStartInterface;
 use OCA\Dossiq\Kernel\Contracts\TermServiceInterface;
 use OCA\Dossiq\Listener\CreatedCase;
 use OCA\Dossiq\Listener\NewCaseIdentity;
+use OCA\Dossiq\Service\Term\NewCaseTermContext;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -62,6 +63,19 @@ final class NewCaseTermBinding {
 		private readonly ?IntakeTermStartInterface $intake = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The resolution context of a new case: its organisation, service and priority.
+	 *
+	 * @param array<string, mixed> $payload The case payload.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/termijn-binding/spec.md
+	 */
+	public function contextFor(array $payload): array {
+		return (new NewCaseTermContext())->contextFor(payload: $payload);
+	}//end contextFor()
 
 	/**
 	 * Bind the statutory term and the other clocks to a new case.

@@ -77,6 +77,6 @@ class CaseActivityListenerRegistrar {
 		}
 
 		// A new case gets its stamp inside the create, so the post-create stamp has nothing to write.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: CaseCreationActivityStampListener::class);
+		(new PreSaveBlock())->register(context: $context, event: ObjectCreatingEvent::class, listener: CaseCreationActivityStampListener::class);
 	}//end register()
 }//end class

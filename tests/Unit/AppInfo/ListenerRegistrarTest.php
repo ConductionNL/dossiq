@@ -12,7 +12,6 @@ namespace OCA\Dossiq\Tests\Unit\AppInfo;
 use OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\BulkActionRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseMergeRegistrar;
-use OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\CrossAppListenerRegistrar;
 use OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar;
@@ -37,7 +36,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
- * @uses \OCA\Dossiq\Listener\Registrar\CasePriorityListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\UnnarrowedListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\WorkflowListenerRegistrar
@@ -52,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseLinkListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
  * @uses \OCA\Dossiq\Listener\Registrar\CaseRequesterListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypeIntakeListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTypePortalGuardRegistrar
@@ -79,7 +78,6 @@ class ListenerRegistrarTest extends TestCase {
 			new ObjectListenerRegistrar(),
 			new ImmutabilityListenerRegistrar(),
 			new CaseTypeListenerRegistrar(),
-			new CasePriorityListenerRegistrar(),
 			new DerivedStatusListenerRegistrar(),
 			new UnnarrowedListenerRegistrar(),
 			new WorkflowListenerRegistrar(),

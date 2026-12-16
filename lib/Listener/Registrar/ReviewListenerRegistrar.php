@@ -47,11 +47,11 @@ class ReviewListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: PagesSeenGuard::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: PagesSeenGuard::class);
 		}
 
 		foreach ([ObjectUpdatingEvent::class, ObjectDeletingEvent::class, ObjectLeavingEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: StoppingRuleGuard::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: StoppingRuleGuard::class);
 		}
 	}//end register()
 }//end class
