@@ -220,6 +220,9 @@ function queueSubCaseCount(store, uuid) {
 // read only from there stays a raw UUID.
 const relatedLabels = reactive({})
 const relatedFetchStarted = {}
+// Ids the type-wide lookup did not hold, each read once on its own: by
+// `type::uuid`, true while the read runs, false once it found nothing.
+const relatedSingleReads = {}
 
 /**
  * Resolve a related object's UUID to its human label: from the store's
@@ -251,7 +254,53 @@ function lookupRelatedName(type, uuid) {
 	if (!relatedFetchStarted[type] && canLookUp(store, type)) {
 		startRelatedLookup(store, type)
 	}
-	return relatedFetchStarted[type] && relatedLabels[type] === undefined ? '' : uuid
+	if (relatedFetchStarted[type] && relatedLabels[type] === undefined) {
+		return ''
+	}
+	return singleReadLabel(store, type, uuid)
+}
+
+/**
+ * The label of one id the type-wide lookup did not hold. That lookup reads
+ * a capped page, and an install with many case types has more status types
+ * than fit in it, so a list showed raw status ids (env sweep D1). The row is
+ * read on its own, once, and its label joins the label map.
+ *
+ * @param {object} store The object store.
+ * @param {string} type Registered object type.
+ * @param {string} uuid The related object's UUID.
+ * @return {string} '' while the read runs; the raw UUID when it cannot run
+ *   or found nothing.
+ */
+function singleReadLabel(store, type, uuid) {
+	const key = `${type}::${uuid}`
+	if (relatedSingleReads[key] === undefined && relatedLabels[type] !== undefined && typeof store.fetchObject === 'function') {
+		relatedSingleReads[key] = true
+		Promise.resolve(store.fetchObject(type, uuid))
+			.then((row) => {
+				const label = rowLabel(row)
+				settleSingleRead(type, uuid, label)
+			})
+			.catch(() => {
+				settleSingleRead(type, uuid, undefined)
+			})
+	}
+	return relatedSingleReads[key] === true ? '' : uuid
+}
+
+/**
+ * Record a single read's answer. The label map is replaced either way, so a
+ * cell that showed '' while the read ran renders again: with the label, or
+ * with the raw UUID when nothing was found.
+ *
+ * @param {string} type Registered object type.
+ * @param {string} uuid The related object's UUID.
+ * @param {string|undefined} label The label the read found.
+ * @return {void}
+ */
+function settleSingleRead(type, uuid, label) {
+	relatedSingleReads[`${type}::${uuid}`] = Boolean(label)
+	relatedLabels[type] = label ? { ...relatedLabels[type], [uuid]: label } : { ...relatedLabels[type] }
 }
 
 /**
@@ -434,6 +483,9 @@ export function resetRelatedLabels() {
 	}
 	for (const key of Object.keys(relatedFetchStarted)) {
 		delete relatedFetchStarted[key]
+	}
+	for (const key of Object.keys(relatedSingleReads)) {
+		delete relatedSingleReads[key]
 	}
 }
 
