@@ -92,7 +92,7 @@ class MandaatCsvParser {
 			return [];
 		}
 
-		$header = str_getcsv($lines[0]);
+		$header = str_getcsv($lines[0], ',', '"', '');
 		$missing = array_diff(self::REQUIRED_COLUMNS, $header);
 		if (count($missing) > 0) {
 			throw new RuntimeException('Missing required CSV columns: ' . implode(', ', $missing));
@@ -106,7 +106,7 @@ class MandaatCsvParser {
 				continue;
 			}
 
-			$values = str_getcsv($line);
+			$values = str_getcsv($line, ',', '"', '');
 			$rows[] = array_combine($header, array_pad($values, count($header), ''));
 		}
 
