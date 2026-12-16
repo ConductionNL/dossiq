@@ -40,7 +40,6 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Dossiq\Service\Support\LanguageMapText;
 use OCA\Dossiq\Service\CaseTypeStore;
-use OCA\Dossiq\Listener\Support\SchemaMembership;
 use OCA\Dossiq\Listener\Support\PreSaveCheck;
 use OCA\Dossiq\Kernel\Contracts\SettingsServiceInterface;
 use Override;
@@ -117,9 +116,12 @@ class StatusTypeUniqueNameListener implements IEventListener {
 	 * @spec openspec/specs/case-types/spec.md
 	 */
 	private function inspect(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity): void {
-		$payload = (new PreSaveCheck(logger: $this->logger))->read(entity: $entity, check: 'status name check');
-		$expected = (string)$this->settingsService->getConfigValue('status_type_schema');
-		if ($payload === null || (new SchemaMembership())->belongsTo(object: $payload, expected: $expected) === false) {
+		$payload = (new PreSaveCheck(logger: $this->logger))->readOfSchema(
+			entity: $entity,
+			check: 'status name check',
+			expected: (string)$this->settingsService->getConfigValue('status_type_schema')
+		);
+		if ($payload === null) {
 			return;
 		}
 

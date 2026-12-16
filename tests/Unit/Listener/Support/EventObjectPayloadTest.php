@@ -28,6 +28,10 @@ use OCA\Dossiq\Listener\CasePhaseTermListener;
 use OCA\Dossiq\Listener\CustodyCaseCreatedListener;
 use OCA\Dossiq\Listener\PortalMessageTimelineListener;
 use OCA\Dossiq\Listener\Support\EventObjectPayload;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -81,6 +85,21 @@ class EventObjectPayloadTest extends TestCase {
 			$this->assertSame($expected, $read->invoke($listener, $event), $name);
 		}
 	}//end testTheListenerReadsEveryShape()
+
+	/**
+	 * A creation reads true, an update false and any other event null.
+	 *
+	 * @return void
+	 */
+	public function testCreatedOrUpdatedNamesTheWriteKind(): void {
+		$payload = new EventObjectPayload();
+		$entity = new ObjectEntity();
+
+		$this->assertTrue($payload->createdOrUpdated(event: new ObjectCreatedEvent($entity)));
+		$this->assertFalse($payload->createdOrUpdated(event: new ObjectUpdatedEvent($entity, $entity)));
+		$this->assertNull($payload->createdOrUpdated(event: new ObjectDeletedEvent($entity)));
+		$this->assertNull($payload->createdOrUpdated(event: new Event()));
+	}//end testCreatedOrUpdatedNamesTheWriteKind()
 
 	/**
 	 * The shared read answers every event shape.

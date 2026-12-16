@@ -160,7 +160,7 @@
       "order": 2,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
-      "colour": "purple",
+      "colour": "blue-light",
       "role": "in-progress"
     },
     {
@@ -177,7 +177,7 @@
       "order": 3,
       "isFinal": false,
       "caseType": "0be24be1-2157-58fb-9e70-3757dbe32f61",
-      "colour": "orange",
+      "colour": "purple",
       "role": "in-progress"
     },
     {
