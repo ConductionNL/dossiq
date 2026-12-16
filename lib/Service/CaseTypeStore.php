@@ -320,7 +320,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 			return [];
 		}
 
-		return $this->asRows(value: $found);
+		return (new SerialisedResult())->rowsOf(value: $found);
 	}//end everyCaseType()
 
 	/**
@@ -422,7 +422,7 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 			return [];
 		}
 
-		$this->kept[$key] = $this->asRows(value: $found);
+		$this->kept[$key] = (new SerialisedResult())->rowsOf(value: $found);
 		return $this->kept[$key];
 	}//end search()
 
@@ -491,35 +491,4 @@ class CaseTypeStore implements CaseTypeStoreInterface {
 	public function asRow(mixed $value): array {
 		return (new SerialisedResult())->arrayOf(value: $value);
 	}//end asRow()
-
-	/**
-	 * Normalise a store search answer into plain rows.
-	 *
-	 * The store answers with either a bare list or a paged envelope; reading
-	 * one shape only is how a reader finds nothing on an instance that answers
-	 * the other way.
-	 *
-	 * @param mixed $value The answer.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function asRows(mixed $value): array {
-		if (is_array($value) === true && isset($value['results']) === true) {
-			$value = $value['results'];
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($value as $row) {
-			$row = $this->asRow(value: $row);
-			if ($row !== []) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
-	}//end asRows()
 }//end class

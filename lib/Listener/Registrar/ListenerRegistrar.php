@@ -60,7 +60,6 @@ class ListenerRegistrar {
 		(new ObjectListenerRegistrar())->register(context: $context);
 		(new ImmutabilityListenerRegistrar())->register(context: $context);
 		(new CaseTypeListenerRegistrar())->register(context: $context);
-		(new CasePriorityListenerRegistrar())->register(context: $context);
 		(new DerivedStatusListenerRegistrar())->register(context: $context);
 		(new UnnarrowedListenerRegistrar())->register(context: $context);
 		(new WorkflowListenerRegistrar())->register(context: $context);

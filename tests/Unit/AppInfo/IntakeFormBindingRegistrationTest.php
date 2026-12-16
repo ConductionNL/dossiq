@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Form\FormDestination;
 use OCA\Dossiq\Tests\Support\SchemaRow;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The registered listener refuses a case type whose intake form the case schema refuses.
@@ -74,7 +75,8 @@ class IntakeFormBindingRegistrationTest extends TestCase {
 
 		(new IntakeListenerRegistrar())->register(context: $context);
 
-		return ($registered[$event] ?? []);
+		// The priority-0 pre-save listeners come from the pre-save block at boot.
+		return PreSaveBlockRows::withBlock(registered: $registered, event: $event);
 	}//end registeredFor()
 
 	/**

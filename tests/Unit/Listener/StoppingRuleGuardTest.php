@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * Direct OpenRegister writes to the stopping rule, through the OpenRegister event classes.
@@ -153,7 +154,8 @@ class StoppingRuleGuardTest extends TestCase {
 
 		(new ReviewListenerRegistrar())->register(context: $context);
 
-		$this->assertContains([ObjectUpdatingEvent::class, StoppingRuleGuard::class], $bound);
+		// The update side is subscribed at boot in the pre-save block.
+		$this->assertTrue(PreSaveBlock::holds(event: ObjectUpdatingEvent::class, listener: StoppingRuleGuard::class));
 		$this->assertContains([ObjectDeletingEvent::class, StoppingRuleGuard::class], $bound);
 	}//end testTheRegistrarBindsTheGuard()
 }//end class

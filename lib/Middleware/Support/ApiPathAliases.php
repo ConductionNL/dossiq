@@ -96,11 +96,18 @@ final class ApiPathAliases {
 	public const FOLDED_PREFIX = '/api{action}';
 
 	/**
-	 * What the version variable of a folded route matches: nothing or `/v1`.
+	 * Folds a route into the version-capturing form and back.
 	 *
-	 * @var string
+	 * @var FoldedApiRoute
 	 */
-	private const VERSION_REQUIREMENT = '(?:/v1)?';
+	private readonly FoldedApiRoute $folding;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->folding = new FoldedApiRoute();
+	}//end __construct()
 
 	/**
 	 * Whether a path is an unversioned API path, deprecated in favour of its `/api/v1/` alias.
@@ -227,7 +234,7 @@ final class ApiPathAliases {
 			}
 
 			if ($index < $capturing) {
-				$table[] = $this->folded(route: $route);
+				$table[] = $this->folding->folded(route: $route);
 				continue;
 			}
 
@@ -262,15 +269,15 @@ final class ApiPathAliases {
 		$aliases = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$alias = $this->aliasOf(route: $route);
-			if ($alias !== null && $this->isFolded(route: $route) === false) {
+			if ($alias !== null && $this->folding->isFolded(route: $route) === false) {
 				$aliases[serialize($alias)] = true;
 			}
 		}
 
 		$plain = [];
 		foreach (array_values($routes['routes'] ?? []) as $route) {
-			if ($this->isFolded(route: $route) === true) {
-				$plain[] = $this->unfolded(route: $route);
+			if ($this->folding->isFolded(route: $route) === true) {
+				$plain[] = $this->folding->unfolded(route: $route);
 				continue;
 			}
 
@@ -283,17 +290,6 @@ final class ApiPathAliases {
 
 		return $this->withVersionedAliases(routes: $routes);
 	}//end expanded()
-
-	/**
-	 * Whether a route is a folded route.
-	 *
-	 * @param array<array-key,mixed> $route The route.
-	 *
-	 * @return bool True when its url starts with the folded prefix.
-	 */
-	private function isFolded(array $route): bool {
-		return str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::FOLDED_PREFIX) === true;
-	}//end isFolded()
 
 	/**
 	 * The position of the first route at or after a position that could match a `/api/v1/` path.
@@ -318,53 +314,6 @@ final class ApiPathAliases {
 
 		return $count;
 	}//end firstVersionCapturing()
-
-	/**
-	 * One route answering both the unversioned path and its `/api/v1/` form.
-	 *
-	 * @param array<array-key,mixed> $route An unversioned API route.
-	 *
-	 * @return array<array-key,mixed> The folded route.
-	 */
-	private function folded(array $route): array {
-		$url   = (string) ($route['url'] ?? '');
-		$slash = '';
-		if (str_starts_with($url, '/') === true) {
-			$slash = '/';
-		}
-
-		$route['url']          = $slash.ltrim(self::FOLDED_PREFIX, '/').substr(ltrim($url, '/'), strlen('api'));
-		$route['requirements'] = (($route['requirements'] ?? []) + [self::VERSION_VARIABLE => self::VERSION_REQUIREMENT]);
-		$route['defaults']     = (($route['defaults'] ?? []) + [self::VERSION_VARIABLE => '']);
-
-		return $route;
-	}//end folded()
-
-	/**
-	 * The unversioned route a folded route came from.
-	 *
-	 * @param array<array-key,mixed> $route A folded route.
-	 *
-	 * @return array<array-key,mixed> The unversioned route.
-	 */
-	private function unfolded(array $route): array {
-		$url   = (string) $route['url'];
-		$slash = '';
-		if (str_starts_with($url, '/') === true) {
-			$slash = '/';
-		}
-
-		$route['url'] = $slash.'api'.substr(ltrim($url, '/'), (strlen(self::FOLDED_PREFIX) - 1));
-		unset($route['requirements'][self::VERSION_VARIABLE], $route['defaults'][self::VERSION_VARIABLE]);
-
-		foreach (['requirements', 'defaults'] as $part) {
-			if (($route[$part] ?? null) === []) {
-				unset($route[$part]);
-			}
-		}
-
-		return $route;
-	}//end unfolded()
 
 	/**
 	 * The key of every route the declaration already holds.
