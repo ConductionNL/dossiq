@@ -35,9 +35,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
-use InvalidArgumentException;
 use OCA\Dossiq\Controller\Support\CaseAccessRefusal;
 use OCA\Dossiq\Controller\Support\ReadsJsonRequests;
+use OCA\Dossiq\Controller\Support\ReadsRequestDates;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseDateNormaliserInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeSlugResolverInterface;
@@ -62,6 +62,7 @@ use Throwable;
  */
 class TermijnController extends Controller {
 	use ReadsJsonRequests;
+	use ReadsRequestDates;
 
 	/**
 	 * Constructor.
@@ -113,6 +114,15 @@ class TermijnController extends Controller {
 
 		return null;
 	}//end ensureAuthenticated()
+
+	/**
+	 * The one date write path the posted dates go through.
+	 *
+	 * @return CaseDateNormaliserInterface
+	 */
+	protected function requestDates(): CaseDateNormaliserInterface {
+		return $this->dates;
+	}//end requestDates()
 
 	/**
 	 * Create a TermijnInstance for a zaak.
@@ -265,13 +275,9 @@ class TermijnController extends Controller {
 
 		$body = $this->jsonBody();
 		$when = (string)($body['aanvullingDatum'] ?? '');
-		$resumeAt = null;
-		if ($when !== '') {
-			try {
-				$resumeAt = $this->dates->parse($when, 'aanvullingDatum');
-			} catch (InvalidArgumentException $e) {
-				return $this->badRequest(msg: $e->getMessage());
-			}
+		$resumeAt = $this->optionalRequestDate(value: $when, field: 'aanvullingDatum');
+		if ($resumeAt instanceof JSONResponse) {
+			return $resumeAt;
 		}
 
 		try {
@@ -305,7 +311,9 @@ class TermijnController extends Controller {
 		}
 
 		$body = $this->jsonBody();
-		$newEndDate = $this->newEndDate(value: (string)($body['newEinddatum'] ?? ''));
+		// The new end date is normalised here, once, before any arithmetic. An absent
+		// value stays absent: the service owns the 'a new deadline is required' rule.
+		$newEndDate = $this->optionalRequestCalendarDate(value: (string)($body['newEinddatum'] ?? ''), field: 'newEinddatum');
 		if ($newEndDate instanceof JSONResponse) {
 			return $newEndDate;
 		}
@@ -317,32 +325,6 @@ class TermijnController extends Controller {
 			return $this->error(e: $e, log: 'Verleng failed');
 		}
 	}//end verleng()
-
-	/**
-	 * The requested new end date as a calendar date, or the 400 refusal.
-	 *
-	 * The extension service used to take this as a raw string and parse it
-	 * its own way. It is normalised here, once, before it reaches any
-	 * arithmetic. An absent value stays absent: the service owns the
-	 * "a new deadline is required" rule and states it in Awb terms.
-	 *
-	 * @param string $value The posted `newEinddatum`, empty when absent.
-	 *
-	 * @return string|JSONResponse
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-termijnbewaking-dwangsom-engine-10-bezwaar-rest-api/tasks.md
-	 */
-	private function newEndDate(string $value): string|JSONResponse {
-		if ($value === '') {
-			return $value;
-		}
-
-		try {
-			return $this->dates->toCalendarDate($value, 'newEinddatum');
-		} catch (InvalidArgumentException $e) {
-			return $this->badRequest(msg: $e->getMessage());
-		}
-	}//end newEndDate()
 
 	/**
 	 * Ask for the extension: the supervisor path only when the body explicitly asks for it.
@@ -390,9 +372,9 @@ class TermijnController extends Controller {
 		$body = $this->jsonBody();
 		$when = (string)($body['voltooiDatum'] ?? '');
 		$documentLink = (string)($body['documentLink'] ?? '');
-		[$completedAt, $refusal] = $this->completedAtOf(when: $when);
-		if ($refusal !== null) {
-			return $refusal;
+		$completedAt = $this->optionalRequestDate(value: $when, field: 'voltooiDatum');
+		if ($completedAt instanceof JSONResponse) {
+			return $completedAt;
 		}
 
 		try {
@@ -401,26 +383,6 @@ class TermijnController extends Controller {
 			return $this->error(e: $e, log: 'Voltooi failed');
 		}
 	}//end voltooi()
-
-	/**
-	 * The voltooiDatum a request sends, parsed; null when it sends none.
-	 *
-	 * @param string $when The raw voltooiDatum.
-	 *
-	 * @return array{0: \DateTimeImmutable|null, 1: JSONResponse|null} The parsed date (null when none was sent), and any refusal.
-	 */
-	private function completedAtOf(string $when): array {
-		$completedAt = null;
-		if ($when !== '') {
-			try {
-				$completedAt = $this->dates->parse($when, 'voltooiDatum');
-			} catch (InvalidArgumentException $e) {
-				return [null, $this->badRequest(msg: $e->getMessage())];
-			}
-		}
-
-		return [$completedAt, null];
-	}//end completedAtOf()
 
 	/**
 	 * Mark a termijn completed and answer the updated row.
