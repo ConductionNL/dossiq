@@ -32,29 +32,23 @@ use OCP\AppFramework\Http\JSONResponse;
  */
 trait ReadsRequestDates {
 	/**
-	 * The one date write path the posted dates go through.
-	 *
-	 * @return CaseDateNormaliserInterface
-	 */
-	abstract protected function requestDates(): CaseDateNormaliserInterface;
-
-	/**
 	 * A posted date-time, parsed; null when the request sent none, a 400 when it cannot be read.
 	 *
-	 * @param string $value The posted value, empty when absent.
-	 * @param string $field The request field, named in the refusal.
+	 * @param CaseDateNormaliserInterface $dates The one date write path.
+	 * @param string                      $value The posted value, empty when absent.
+	 * @param string                      $field The request field, named in the refusal.
 	 *
 	 * @return DateTimeImmutable|JSONResponse|null
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	private function optionalRequestDate(string $value, string $field): DateTimeImmutable|JSONResponse|null {
+	private function optionalRequestDate(CaseDateNormaliserInterface $dates, string $value, string $field): DateTimeImmutable|JSONResponse|null {
 		if ($value === '') {
 			return null;
 		}
 
 		try {
-			return $this->requestDates()->parse($value, $field);
+			return $dates->parse($value, $field);
 		} catch (InvalidArgumentException $e) {
 			return $this->badRequest(msg: $e->getMessage());
 		}
@@ -63,20 +57,21 @@ trait ReadsRequestDates {
 	/**
 	 * A posted calendar date as `Y-m-d`; empty when the request sent none, a 400 when it cannot be read.
 	 *
-	 * @param string $value The posted value, empty when absent.
-	 * @param string $field The request field, named in the refusal.
+	 * @param CaseDateNormaliserInterface $dates The one date write path.
+	 * @param string                      $value The posted value, empty when absent.
+	 * @param string                      $field The request field, named in the refusal.
 	 *
 	 * @return string|JSONResponse
 	 *
 	 * @spec openspec/specs/termijn-pause-extension/spec.md
 	 */
-	private function optionalRequestCalendarDate(string $value, string $field): string|JSONResponse {
+	private function optionalRequestCalendarDate(CaseDateNormaliserInterface $dates, string $value, string $field): string|JSONResponse {
 		if ($value === '') {
 			return $value;
 		}
 
 		try {
-			return $this->requestDates()->toCalendarDate($value, $field);
+			return $dates->toCalendarDate($value, $field);
 		} catch (InvalidArgumentException $e) {
 			return $this->badRequest(msg: $e->getMessage());
 		}

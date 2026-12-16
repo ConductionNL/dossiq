@@ -116,15 +116,6 @@ class TermijnController extends Controller {
 	}//end ensureAuthenticated()
 
 	/**
-	 * The one date write path the posted dates go through.
-	 *
-	 * @return CaseDateNormaliserInterface
-	 */
-	protected function requestDates(): CaseDateNormaliserInterface {
-		return $this->dates;
-	}//end requestDates()
-
-	/**
 	 * Create a TermijnInstance for a zaak.
 	 *
 	 * @NoAdminRequired
@@ -275,7 +266,7 @@ class TermijnController extends Controller {
 
 		$body = $this->jsonBody();
 		$when = (string)($body['aanvullingDatum'] ?? '');
-		$resumeAt = $this->optionalRequestDate(value: $when, field: 'aanvullingDatum');
+		$resumeAt = $this->optionalRequestDate(dates: $this->dates, value: $when, field: 'aanvullingDatum');
 		if ($resumeAt instanceof JSONResponse) {
 			return $resumeAt;
 		}
@@ -313,7 +304,7 @@ class TermijnController extends Controller {
 		$body = $this->jsonBody();
 		// The new end date is normalised here, once, before any arithmetic. An absent
 		// value stays absent: the service owns the 'a new deadline is required' rule.
-		$newEndDate = $this->optionalRequestCalendarDate(value: (string)($body['newEinddatum'] ?? ''), field: 'newEinddatum');
+		$newEndDate = $this->optionalRequestCalendarDate(dates: $this->dates, value: (string)($body['newEinddatum'] ?? ''), field: 'newEinddatum');
 		if ($newEndDate instanceof JSONResponse) {
 			return $newEndDate;
 		}
@@ -372,7 +363,7 @@ class TermijnController extends Controller {
 		$body = $this->jsonBody();
 		$when = (string)($body['voltooiDatum'] ?? '');
 		$documentLink = (string)($body['documentLink'] ?? '');
-		$completedAt = $this->optionalRequestDate(value: $when, field: 'voltooiDatum');
+		$completedAt = $this->optionalRequestDate(dates: $this->dates, value: $when, field: 'voltooiDatum');
 		if ($completedAt instanceof JSONResponse) {
 			return $completedAt;
 		}
