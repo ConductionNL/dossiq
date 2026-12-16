@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The cases list says per view what it shows under its title: the table
- * "8 van 48 lopende zaken in uw teams · gesorteerd op termijn" (DqCases), the
+ * "8 van 48 lopende zaken in je teams · gesorteerd op termijn" (DqCases), the
  * board view "· bordweergave per status" (DqWorkBoard), the map only the count,
  * before the library adds "· 5 met een adres op de kaart" (DqCasesMap).
  * Needs nextcloud-vue `countTextByView` (count-text-per-view).
@@ -35,17 +35,17 @@ describe('the cases count line per view', () => {
 
 	it('reads them in Dutch as the boards draw them', () => {
 		expect(nl.translations[config.countText]).toBe(
-			'{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn',
+			'{shown} van {total} lopende zaken in je teams · gesorteerd op termijn',
 		)
 		expect(nl.translations[config.countTextByView.board]).toBe(
-			'{shown} van {total} lopende zaken in uw teams · bordweergave per status',
+			'{shown} van {total} lopende zaken in je teams · bordweergave per status',
 		)
 		expect(nl.translations[config.countTextByView.map]).toBe(
-			'{shown} van {total} lopende zaken in uw teams',
+			'{shown} van {total} lopende zaken in je teams',
 		)
 		// DqCasesSort: the cards view says the direction too.
 		expect(nl.translations[config.countTextByView.cards]).toBe(
-			'{shown} van {total} lopende zaken in uw teams · gesorteerd op termijn, oplopend',
+			'{shown} van {total} lopende zaken in je teams · gesorteerd op termijn, oplopend',
 		)
 	})
 

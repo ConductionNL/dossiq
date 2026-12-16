@@ -41,7 +41,7 @@ describe('Ontvangst bevestigd vastleggen against DqCaseDialogs', () => {
 		const action = withId(manifest, 'case-acknowledgement-met')
 		expect(action.confirm).toBe(true)
 		expect(nl.translations[action.confirmMessage]).toBe(
-			'Weet u het zeker? De bevestiging ging buiten dossiq om, bijvoorbeeld per brief. De termijn van Awb 4:3a geldt dan als gehaald.',
+			'Weet je het zeker? De bevestiging ging buiten dossiq om, bijvoorbeeld per brief. De termijn van Awb 4:3a geldt dan als gehaald.',
 		)
 		expect(nl.translations[action.confirmLabel]).toBe('Vastleggen')
 		expect(action.confirmIcon).toBe('Check')

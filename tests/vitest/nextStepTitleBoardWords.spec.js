@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * DqNextStep titles the lifecycle menu "Wat u met deze zaak kunt doen"
+ * DqNextStep titles the lifecycle menu "Wat je met deze zaak kunt doen"
  * (coordinator 24 Oct: the board's words; only this string).
  *
  * @spec exclude board wording of one dialog title (DqNextStep), translation only
@@ -19,7 +19,7 @@ const nl = JSON.parse(
 describe('the lifecycle menu title', () => {
 	it('reads as the board draws it', () => {
 		expect(nl['What you can do with this case']).toBe(
-			'Wat u met deze zaak kunt doen',
+			'Wat je met deze zaak kunt doen',
 		)
 	})
 })
