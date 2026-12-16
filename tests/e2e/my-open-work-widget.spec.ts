@@ -110,6 +110,7 @@ test.describe('Mijn werk on the start page', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#items-reach-a-host-without-dossiqs-bundle
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015b-my-work-widget
 	test('answers a cases row and a tasks row through the item API', async ({
 		playwright,
 		baseURL,
