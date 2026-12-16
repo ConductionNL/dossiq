@@ -231,6 +231,7 @@ const relatedSingleReads = {}
  * rendering component tracks the reactive read, so the cell re-renders with
  * the label once it arrives.
  *
+ * @spec openspec/specs/case-management/spec.md
  * @param {string} type Registered object type ('caseType' / 'statusType').
  * @param {string} uuid The related object's UUID.
  * @return {string} The label; '' while the lookup is under way, so a list
@@ -266,6 +267,7 @@ function lookupRelatedName(type, uuid) {
  * than fit in it, so a list showed raw status ids (env sweep D1). The row is
  * read on its own, once, and its label joins the label map.
  *
+ * @spec openspec/specs/case-management/spec.md
  * @param {object} store The object store.
  * @param {string} type Registered object type.
  * @param {string} uuid The related object's UUID.
@@ -293,6 +295,7 @@ function singleReadLabel(store, type, uuid) {
  * cell that showed '' while the read ran renders again: with the label, or
  * with the raw UUID when nothing was found.
  *
+ * @spec openspec/specs/case-management/spec.md
  * @param {string} type Registered object type.
  * @param {string} uuid The related object's UUID.
  * @param {string|undefined} label The label the read found.
@@ -475,6 +478,7 @@ function lookupDue(store, type) {
 /**
  * Forget the related labels (tests).
  *
+ * @spec openspec/specs/case-management/spec.md
  * @return {void}
  */
 export function resetRelatedLabels() {
