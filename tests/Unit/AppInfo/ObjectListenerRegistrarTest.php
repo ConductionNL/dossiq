@@ -35,6 +35,7 @@ use OCA\Dossiq\Listener\LateSubmissionAdmissionGuard;
 use OCA\Dossiq\Listener\SubmissionClosingDateMarker;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * @covers \OCA\Dossiq\Listener\Registrar\ObjectListenerRegistrar
@@ -73,17 +74,17 @@ class ObjectListenerRegistrarTest extends TestCase {
 
 		$this->assertContains(
 			needle: SubmissionClosingDateMarker::class,
-			haystack: ($registered['OCA\OpenRegister\Event\ObjectCreatingEvent'] ?? []),
+			haystack: PreSaveBlockRows::withBlock(registered: $registered, event: 'OCA\OpenRegister\Event\ObjectCreatingEvent'),
 			message: 'a submission is marked on time or late before it is written',
 		);
 		$this->assertNotContains(
 			needle: SubmissionClosingDateMarker::class,
-			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
+			haystack: PreSaveBlockRows::withBlock(registered: $registered, event: 'OCA\OpenRegister\Event\ObjectUpdatingEvent'),
 			message: 'what came in on time stays on time',
 		);
 		$this->assertContains(
 			needle: LateSubmissionAdmissionGuard::class,
-			haystack: ($registered['OCA\OpenRegister\Event\ObjectUpdatingEvent'] ?? []),
+			haystack: PreSaveBlockRows::withBlock(registered: $registered, event: 'OCA\OpenRegister\Event\ObjectUpdatingEvent'),
 			message: 'a late submission is admitted only with a reason',
 		);
 	}//end testTheClosingDateMarkerIsOnTheCreateAndTheAdmissionGuardOnTheUpdate()

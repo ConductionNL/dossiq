@@ -42,6 +42,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The case type guards run before both kinds of save, the inherited
@@ -90,6 +91,8 @@ class CaseTypeListenerRegistrarTest extends TestCase {
 		$expected[] = [ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0];
 		$expected[] = [ObjectCreatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
 		$expected[] = [ObjectUpdatingEvent::class, TermSaveMovesCaseDeadlineListener::class, -1000];
+		// The priority-0 pre-save listeners are subscribed at boot in the pre-save block.
+		$expected = PreSaveBlockRows::outside(rows: $expected);
 		foreach (RequestReadsForgetListener::EVENTS as $event) {
 			$expected[] = [$event, RequestReadsForgetListener::class, CaseTypeListenerRegistrar::STORE_FORGET_PRIORITY];
 		}

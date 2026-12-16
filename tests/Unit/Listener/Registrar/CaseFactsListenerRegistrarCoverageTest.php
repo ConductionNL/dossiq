@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\TestCase;
+use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
 
 /**
  * The case facts listeners are registered in order, each with its priority.
@@ -56,13 +57,14 @@ class CaseFactsListenerRegistrarCoverageTest extends TestCase {
 		(new CaseFactsListenerRegistrar())->register(context: $this->recordingContext());
 
 		$this->assertSame(
-			expected: [
+			// The priority-0 pre-save rows are subscribed at boot in the pre-save block.
+			expected: PreSaveBlockRows::outside(rows: [
 				[ObjectCreatingEvent::class, CaseOpeningDefaultsListener::class, 0],
 				[ObjectCreatingEvent::class, CaseFlowPinListener::class, 0],
 				[ObjectCreatingEvent::class, RequestCaseFactsListener::class, 0],
 				[ObjectCreatedEvent::class, CaseTeamAccessListener::class, 0],
 				[ObjectUpdatedEvent::class, CaseTeamAccessListener::class, 0],
-			],
+			]),
 			actual: $this->listeners
 		);
 	}//end testRegistersEveryCaseFactsListenerInOrder()

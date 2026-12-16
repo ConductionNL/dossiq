@@ -36,6 +36,7 @@ use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
 
 /**
  * @covers \OCA\Dossiq\Listener\CaseInheritedDeadlineListener
@@ -285,7 +286,9 @@ class CaseInheritedDeadlineListenerTest extends TestCase {
 		(new CaseTypeListenerRegistrar())->register($context);
 
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
-			$this->assertContains([$event, CaseTypeParentCycleListener::class, 0], $registered);
+			// Subscribed at boot in the pre-save block, at priority 0.
+			$this->assertTrue(PreSaveBlock::holds(event: $event, listener: CaseTypeParentCycleListener::class));
+			$this->assertNotContains([$event, CaseTypeParentCycleListener::class, 0], $registered);
 		}
 
 		// The inherited deadline subscribes from boot(); without an OpenRegister
