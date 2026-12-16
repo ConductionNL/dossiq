@@ -34,7 +34,9 @@ let caseTypeId = ''
  * @return The stored task.
  */
 async function readTask(id: string): Promise<any> {
-	const res = await api.get(`${FLOW_TASKS_BASE}/${id}`, { headers: { 'OCS-APIRequest': 'true' } })
+	const res = await api.get(`${FLOW_TASKS_BASE}/${id}`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(res.ok()).toBeTruthy()
 	return res.json()
 }
@@ -46,7 +48,12 @@ async function readTask(id: string): Promise<any> {
  * @return The task uuid.
  */
 async function pooledTask(label: string): Promise<string> {
-	const onCase = objectId(await seedCase(api, token, { title: `${RUN_PREFIX} ${label} case`, caseType: caseTypeId }))
+	const onCase = objectId(
+		await seedCase(api, token, {
+			title: `${RUN_PREFIX} ${label} case`,
+			caseType: caseTypeId,
+		}),
+	)
 	return seedFlowTask(api, token, {
 		title: `${RUN_PREFIX} ${label}`,
 		objectUuid: onCase,
@@ -64,7 +71,9 @@ async function pooledTask(label: string): Promise<string> {
 async function openTask(page: Page, id: string, title: string): Promise<void> {
 	await page.goto(`/apps/dossiq/tasks/${id}`)
 	await dismissSupportDialog(page)
-	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: title }).first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('Picking up a pooled task', () => {
@@ -75,7 +84,10 @@ test.describe('Picking up a pooled task', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const caseTypes = await adoptableCaseTypes(api)
-		expect(caseTypes.length, 'the instance must ship a published case type').toBeGreaterThan(0)
+		expect(
+			caseTypes.length,
+			'the instance must ship a published case type',
+		).toBeGreaterThan(0)
 		caseTypeId = objectId(caseTypes[0])
 	})
 
@@ -85,22 +97,33 @@ test.describe('Picking up a pooled task', () => {
 	})
 
 	// @e2e task-management::start-a-task-available-to-active
-	test('Pick up moves a pooled task into execution and gives it to me', async ({ page }) => {
+	test('Pick up moves a pooled task into execution and gives it to me', async ({
+		page,
+	}) => {
 		const title = `${RUN_PREFIX} Controleer bouwtekeningen`
 		const id = await pooledTask('Controleer bouwtekeningen')
 		await openTask(page, id, title)
 		expect((await readTask(id)).state).toBe('available')
 
-		await page.getByRole('button', { name: 'Pick up', exact: true }).first().click()
+		await page
+			.getByRole('button', { name: 'Pick up', exact: true })
+			.first()
+			.click()
 
-		await expect(page.getByText('In execution').first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('In execution').first()).toBeVisible({
+			timeout: 20_000,
+		})
 		const stored = await readTask(id)
 		expect(stored.state).toBe('active')
 		expect(String(stored.assignee ?? stored.assignedTo ?? '')).toBe(ME)
 
 		// Once picked up there is nothing left to pick up.
 		await page.reload()
-		await expect(page.getByText('In execution').first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: 'Pick up', exact: true })).toHaveCount(0)
+		await expect(page.getByText('In execution').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByRole('button', { name: 'Pick up', exact: true }),
+		).toHaveCount(0)
 	})
 })

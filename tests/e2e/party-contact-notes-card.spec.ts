@@ -23,9 +23,12 @@ import { dismissSupportDialog } from './helpers/nav.ts'
 let api: APIRequestContext
 let token = ''
 let contactId = ''
-const TEMPLATES = ['Eerste contact', 'Terugbelgesprek', 'Klachtafhandeling', 'Afspraak gemaakt'].map(
-	(n) => `${RUN_PREFIX} ${n}`,
-)
+const TEMPLATES = [
+	'Eerste contact',
+	'Terugbelgesprek',
+	'Klachtafhandeling',
+	'Afspraak gemaakt',
+].map((n) => `${RUN_PREFIX} ${n}`)
 
 test.describe('the notes card on a contact page', () => {
 	test.setTimeout(120_000)
@@ -77,13 +80,19 @@ test.describe('the notes card on a contact page', () => {
 		await dismissSupportDialog(page)
 		const card = page.getByTestId('cn-tabs-widget-stack-contact-notes')
 		await expect(card).toBeVisible({ timeout: 30_000 })
-		await card.getByRole('button', { name: /Add note|Notitie toevoegen/ }).click()
+		await card
+			.getByRole('button', { name: /Add note|Notitie toevoegen/ })
+			.click()
 		await card.getByText(/Start from a template|Begin met een sjabloon/).click()
 		// The picker ellipsises long names in the middle and splits them with
 		// breaks, so compare the names with their whitespace removed.
 		const offered = page.getByRole('option').filter({ hasText: RUN_PREFIX })
 		await expect(offered).toHaveCount(TEMPLATES.length)
-		const names = (await offered.allInnerTexts()).map((n) => n.replace(/\s/g, ''))
-		expect(names.sort()).toEqual(TEMPLATES.map((n) => n.replace(/\s/g, '')).sort())
+		const names = (await offered.allInnerTexts()).map((n) =>
+			n.replace(/\s/g, ''),
+		)
+		expect(names.sort()).toEqual(
+			TEMPLATES.map((n) => n.replace(/\s/g, '')).sort(),
+		)
 	})
 })

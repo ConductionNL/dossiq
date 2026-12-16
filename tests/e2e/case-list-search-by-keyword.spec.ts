@@ -70,8 +70,14 @@ test.describe('REQ-CM-04: the Cases list searches by keyword', () => {
 		api = await playwright.request.newContext({ baseURL })
 		token = await getRequestToken(api)
 		const machine = await seedStateMachine(api, token)
-		await seedCase(api, token, { title: TITLE_KEIZER, caseType: machine.caseTypeId })
-		await seedCase(api, token, { title: TITLE_PRINS, caseType: machine.caseTypeId })
+		await seedCase(api, token, {
+			title: TITLE_KEIZER,
+			caseType: machine.caseTypeId,
+		})
+		await seedCase(api, token, {
+			title: TITLE_PRINS,
+			caseType: machine.caseTypeId,
+		})
 		await seedCase(api, token, {
 			title: TITLE_SUBSIDIE,
 			caseType: machine.caseTypeId,

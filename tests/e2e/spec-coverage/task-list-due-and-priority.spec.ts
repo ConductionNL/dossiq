@@ -67,7 +67,9 @@ test.describe('Task list: due date and priority order', () => {
 	})
 
 	// @e2e openspec/specs/task-management/spec.md#priority-affects-sort-order
-	test('the list sorted by priority puts urgent before high before normal', async ({ page }) => {
+	test('the list sorted by priority puts urgent before high before normal', async ({
+		page,
+	}) => {
 		// The due dates are chosen so the list's own opening order (latest due
 		// first) is high, urgent, normal: neither the expected ranking, nor
 		// alphabetical either way. Only a real priority ranking can produce
@@ -100,7 +102,9 @@ test.describe('Task list: due date and priority order', () => {
 
 		// Sort by the Priority column, as a reader does: each click moves to the
 		// next direction, so one of the first two lands on the ranking.
-		const header = page.getByRole('columnheader', { name: /^(Priority|Prioriteit)\b/ })
+		const header = page.getByRole('columnheader', {
+			name: /^(Priority|Prioriteit)\b/,
+		})
 		const urgentFirst = 'Draft besluit|Review documenten|Verzamel info'
 		let reached = false
 		for (let click = 0; click < 3 && !reached; click++) {
@@ -108,13 +112,20 @@ test.describe('Task list: due date and priority order', () => {
 			reached = await expect
 				.poll(titles, { timeout: 8_000 })
 				.toBe(urgentFirst)
-				.then(() => true, () => false)
+				.then(
+					() => true,
+					() => false,
+				)
 		}
-		expect(reached, 'sorted by priority the order is urgent, high, normal').toBe(true)
+		expect(reached, 'sorted by priority the order is urgent, high, normal').toBe(
+			true,
+		)
 	})
 
 	// @e2e openspec/specs/task-management/spec.md#set-a-due-date-on-a-task
-	test('setting a due date on an undated task shows the date on the task', async ({ page }) => {
+	test('setting a due date on an undated task shows the date on the task', async ({
+		page,
+	}) => {
 		const title = `${TOKEN} Controleer bouwtekeningen`
 		const id = await seedFlowTask(api, csrf, {
 			title,
@@ -126,7 +137,12 @@ test.describe('Task list: due date and priority order', () => {
 		await expect(page.getByTestId('cn-detail-page')).toBeVisible(PAGE_LOAD)
 
 		const verb = page.getByTestId('cn-detail-page-verb-edit')
-		if (await verb.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)) {
+		if (
+			await verb.waitFor({ state: 'visible', timeout: 15_000 }).then(
+				() => true,
+				() => false,
+			)
+		) {
 			await verb.click()
 		} else {
 			await openHeaderActionsMenu(page)
@@ -136,8 +152,14 @@ test.describe('Task list: due date and priority order', () => {
 			has: page.locator('[data-testid-modal="cn-form-dialog"]'),
 		})
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await dialog.locator('[data-cn-field="dueAt"] input').first().fill('2099-02-26')
-		await dialog.getByRole('button', { name: /^(Save|Opslaan|Update)/ }).last().click()
+		await dialog
+			.locator('[data-cn-field="dueAt"] input')
+			.first()
+			.fill('2099-02-26')
+		await dialog
+			.getByRole('button', { name: /^(Save|Opslaan|Update)/ })
+			.last()
+			.click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
 		// The date is stored on the task: the engine now answers the due instant.

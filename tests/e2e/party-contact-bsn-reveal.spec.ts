@@ -65,12 +65,16 @@ test.describe('the BSN on a contact page', () => {
 		const row = identity.getByTestId('cn-fact-citizenServiceNumber')
 		await expect(row).toContainText('*****1243')
 		await expect(row).not.toContainText(BSN)
-		await expect(identity).toContainText(/Showing the BSN is logged|Het tonen van het BSN wordt gelogd/)
+		await expect(identity).toContainText(
+			/Showing the BSN is logged|Het tonen van het BSN wordt gelogd/,
+		)
 		requests.length = 0
 		await identity.getByTestId('cn-fact-reveal-citizenServiceNumber').click()
 		await expect(row).toContainText(BSN)
 		// One press is one reveal read: the server records the reveal on that GET.
-		const reveals = requests.filter((r) => r.includes('_reveal=citizenServiceNumber'))
+		const reveals = requests.filter((r) =>
+			r.includes('_reveal=citizenServiceNumber'),
+		)
 		expect(reveals).toHaveLength(1)
 	})
 })
