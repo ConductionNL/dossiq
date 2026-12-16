@@ -46,7 +46,6 @@ use OCA\Dossiq\Service\Advice\AdviceTransitionGuards;
 use OCA\Dossiq\Service\Advice\AdviceTransitionWriter;
 use OCA\Dossiq\Service\AdviceDelegationService;
 use OCA\Dossiq\Service\Audit\RecordEntryTrail;
-use OCA\Dossiq\Service\Audit\StatutoryEntryTags;
 use OCA\Dossiq\Service\Governance\GovernanceBodyReader;
 use OCA\Dossiq\Service\InternalWriteMarker;
 use OCA\Dossiq\Service\SettingsService;
@@ -697,36 +696,11 @@ class AdvisoryCommitteeService implements AdvisoryCommitteeServiceInterface {
 
 		// Outside the try on purpose: an entry that cannot be written goes to
 		// the caller, which logs it with the entry (REQ-BAT-003).
-		$this->recordDeviationEntry(
+		$this->writer->recordDeviation(
 			store: $store,
 			entry: ['request' => $requestId, 'decision' => $decisionId, 'motivatie' => $rationaleRef]
 		);
 	}//end recordCouncilDeviation()
-
-	/**
-	 * Write the council-deviation entry on the advice request's audit trail.
-	 *
-	 * @param array{objectService: object, register: string, schema: string} $store The advice-request store.
-	 * @param array{request: string, decision: string, motivatie: string}     $entry The advice request, the besluit op bezwaar
-	 *                                                                               and the motivation reference.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException A EntryNotWrittenException when the entry could not be written.
-	 */
-	private function recordDeviationEntry(array $store, array $entry): void {
-		$this->auditTrail->record(
-			register: $store['register'],
-			schema: $store['schema'],
-			objectUuid: $entry['request'],
-			event: 'council-deviation-recorded',
-			payload: [
-				'decision' => $entry['decision'],
-				'motivatie' => $entry['motivatie'],
-			],
-			tag: StatutoryEntryTags::TAG_BAC_REFERRAL,
-		);
-	}//end recordDeviationEntry()
 
 	/**
 	 * Assert that the requested advice-status transition is permitted by the
