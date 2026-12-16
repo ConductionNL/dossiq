@@ -235,6 +235,24 @@ async function errorColour(page: Page): Promise<string> {
 	})
 }
 
+/**
+ * The warning colour the theme resolves, the colour a case due within three
+ * days reads in.
+ *
+ * @param page The page.
+ * @return The computed `rgb(...)` colour.
+ */
+async function warningColour(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const probe = document.createElement('span')
+		probe.style.color = 'var(--color-text-warning, var(--color-warning-text))'
+		document.body.appendChild(probe)
+		const colour = getComputedStyle(probe).color
+		probe.remove()
+		return colour
+	})
+}
+
 test.describe("the order of dossiq's signal widgets on the Nextcloud Dashboard", () => {
 	test.setTimeout(180_000)
 
@@ -340,6 +358,7 @@ test.describe("the order of dossiq's signal widgets on the Nextcloud Dashboard",
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-001a-cases-approaching-deadline-within-warning-threshold
+	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-v1-001b-overdue-cases-displayed-above-at-risk-cases
 	// @e2e openspec/specs/dashboard/spec.md#scenario-dash-015c-overdue-cases-in-the-deadline-signals-widget
 	test('Deadline signals lists the late cases first, the latest on top, then the near ones, nearest first, and not the far one', async () => {
 		const page = handlerPage
@@ -362,6 +381,7 @@ test.describe("the order of dossiq's signal widgets on the Nextcloud Dashboard",
 			.toEqual(expected.map((seeded) => seeded.title))
 
 		const red = await errorColour(page)
+		const amber = await warningColour(page)
 		for (const seeded of expected) {
 			const row = bodyRows(list).filter({ hasText: seeded.title })
 			// Board DqNextcloudDashboard: "#number · case type" under the title,
@@ -384,6 +404,10 @@ test.describe("the order of dossiq's signal widgets on the Nextcloud Dashboard",
 					words,
 					`${seeded.title} is not late, not in the error colour`,
 				).not.toHaveCSS('color', red)
+				await expect(
+					words,
+					`${seeded.title} is due within three days, in the warning colour`,
+				).toHaveCSS('color', amber)
 			}
 		}
 		await expect(
