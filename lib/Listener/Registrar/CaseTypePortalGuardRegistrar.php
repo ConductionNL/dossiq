@@ -61,7 +61,7 @@ class CaseTypePortalGuardRegistrar {
 	 */
 	public function register(IRegistrationContext $context, string $event): void {
 		foreach (self::GUARDS as $guard) {
-			$context->registerEventListener(event: $event, listener: $guard);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: $guard);
 		}
 	}//end register()
 }//end class

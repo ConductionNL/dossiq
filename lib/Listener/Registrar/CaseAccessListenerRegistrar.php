@@ -68,7 +68,7 @@ class CaseAccessListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		foreach (self::EVENTS as $event) {
-			$context->registerEventListener(event: $event, listener: CaseReassignGuardListener::class);
+			(new PreSaveBlock())->register(context: $context, event: $event, listener: CaseReassignGuardListener::class);
 		}
 
 		// REQ-CRA-006: OpenRegister asks who may change another reviewer's
