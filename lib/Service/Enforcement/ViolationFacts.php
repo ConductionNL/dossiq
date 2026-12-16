@@ -27,6 +27,7 @@ namespace OCA\Dossiq\Service\Enforcement;
 
 use OCA\Dossiq\Service\Archival\ReadsConfiguredRows;
 use OCA\Dossiq\Service\SettingsService;
+use Override;
 
 /**
  * Reads an advice's inspection and the legalisation of its case in one answer.
@@ -64,6 +65,7 @@ class ViolationFacts {
 	 * @spec exclude infrastructure plumbing with no requirement of its own; it is
 	 *   exercised through the violation read that calls it
 	 */
+	#[Override]
 	protected function settings(): SettingsService {
 		return $this->settingsService;
 	}//end settings()

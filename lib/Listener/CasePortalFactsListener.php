@@ -41,6 +41,8 @@ use Throwable;
  * (board rijkshuisstijl/PtCase 'Uw verzoek'). A case without properties, or
  * whose facts did not change, is left as it is.
  *
+ * @template-implements IEventListener<Event>
+ *
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-case-shows-the-resident-the-properties-its-case-type-names-req-portal-036
  */
 class CasePortalFactsListener implements IEventListener {
