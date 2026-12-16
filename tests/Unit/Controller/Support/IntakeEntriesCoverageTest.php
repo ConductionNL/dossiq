@@ -57,6 +57,8 @@ class IntakeEntriesCoverageTest extends TestCase {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(originalClassName: IUser::class);
+			// OCP\IUser::getUID() declares no return type on every supported server, so an unstubbed mock answers null.
+			$user->method('getUID')->willReturn('handler');
 		}
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
