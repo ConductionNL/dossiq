@@ -50,6 +50,7 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses   \OCA\Dossiq\Exception\RefusedException
  * @uses \OCA\Dossiq\Listener\Registrar\ImmutabilityListenerRegistrar
  * @uses \OCA\Dossiq\Service\FrozenRecord\CanonicalValue
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class FrozenRecordListenerTest extends TestCase {
 

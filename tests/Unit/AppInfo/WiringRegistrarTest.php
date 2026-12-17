@@ -112,6 +112,8 @@ use ReflectionClass;
  * @uses \OCA\Dossiq\Service\Registrar\SubstitutableAdapterRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\WozRegistrar
  * @uses \OCA\Dossiq\Service\Registrar\ZgwPartsRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 final class WiringRegistrarTest extends TestCase {
 

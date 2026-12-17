@@ -45,6 +45,8 @@ use RuntimeException;
  * @covers \OCA\Dossiq\Listener\Support\NewCaseTermBinding
  * @uses   \OCA\Dossiq\Listener\CreatedCase
  * @uses   \OCA\Dossiq\Listener\NewCaseIdentity
+ * @uses \OCA\Dossiq\Service\Support\ReferencedUuid
+ * @uses \OCA\Dossiq\Service\Term\NewCaseTermContext
  */
 final class NewCaseTermBindingTest extends TestCase {
 

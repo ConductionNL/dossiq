@@ -118,6 +118,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Dossiq\Service\Term\NoticeTemplates
  * @uses \OCA\Dossiq\Service\Term\TermStarts
  * @uses \OCA\Dossiq\Service\Term\TermTimerConfigs
+ * @uses \OCA\Dossiq\Service\Term\MirroredCaseDeadline
+ * @uses \OCA\Dossiq\Service\Term\StatutoryTermReading
  */
 class AssessedCaseControllerExtensionNoticeTest extends TestCase {
 	use MakesCaseDateNormaliser;
