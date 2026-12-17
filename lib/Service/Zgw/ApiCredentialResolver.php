@@ -39,7 +39,6 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
-use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserManager;
@@ -100,7 +99,6 @@ class ApiCredentialResolver {
 	 * @param LoggerInterface    $logger          Logger.
 	 * @param ContainerInterface $container       Finds OpenRegister's ConsumerMapper on first use.
 	 * @param object|null        $consumerMapper  OpenRegister's ConsumerMapper; looked up on first use when null.
-	 * @param IAppManager|null   $appManager      Tells whether OpenRegister is installed before its consumers are read.
 	 */
 	public function __construct(
 		private readonly ZgwJwtValidator $jwtValidator,
@@ -112,7 +110,6 @@ class ApiCredentialResolver {
 		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
 		?object $consumerMapper = null,
-		private readonly ?IAppManager $appManager = null,
 	) {
 		$this->consumerMapper = $consumerMapper;
 	}//end __construct()
@@ -344,7 +341,7 @@ class ApiCredentialResolver {
 	 */
 	private function consumers(): array {
 		// No OpenRegister means no consumers to check against: refuse, never pass.
-		if ($this->appManager?->isInstalled('openregister') === false) {
+		if ($this->openRegisterInstalled() === false) {
 			$this->logger->warning('ApiCredentialResolver: OpenRegister is not installed, so the consumers cannot be read');
 			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');
 		}
@@ -358,6 +355,25 @@ class ApiCredentialResolver {
 			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');
 		}
 	}//end consumers()
+
+	/**
+	 * Whether OpenRegister is installed, asked of the app manager in the container.
+	 *
+	 * Looked up by name, like the ConsumerMapper, so this class does not take one
+	 * more injected type. A container without an app manager does not refuse here:
+	 * the consumer lookup below still fails closed.
+	 *
+	 * @return bool False only when the app manager says OpenRegister is not installed.
+	 */
+	private function openRegisterInstalled(): bool {
+		try {
+			$apps = $this->container->get('OCP\App\IAppManager');
+		} catch (Throwable $e) {
+			return true;
+		}
+
+		return is_object($apps) === false || $apps->isInstalled('openregister') !== false;
+	}//end openRegisterInstalled()
 
 	/**
 	 * Bind the consumer's Nextcloud user to the request, when it has a known one.
