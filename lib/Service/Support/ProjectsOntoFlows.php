@@ -195,6 +195,8 @@ trait ProjectsOntoFlows {
 	 * A user of this trait overrides it to name what it projects.
 	 *
 	 * @return string The log message.
+	 *
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	protected function flowWriteFailureMessage(): string {
 		return 'Dossiq: could not project onto a flow';

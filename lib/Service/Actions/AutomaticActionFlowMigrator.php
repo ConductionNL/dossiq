@@ -273,6 +273,8 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	 * is the trait's.
 	 *
 	 * @return string The log message.
+	 *
+	 * @spec openspec/specs/workflow-definitions-to-flow/spec.md
 	 */
 	protected function flowWriteFailureMessage(): string {
 		return 'Dossiq: could not migrate an automaticAction to a flow';
