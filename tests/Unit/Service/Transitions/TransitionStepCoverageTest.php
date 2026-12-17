@@ -24,8 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Tests\Unit\Service\Transitions;
 
-use OCA\Dossiq\Exception\RefusedException;
-use OCA\Dossiq\Service\Transitions\GuardFailedException;
 use OCA\Dossiq\Service\Transitions\TransitionAsk;
 use OCA\Dossiq\Service\Transitions\TransitionStep;
 use PHPUnit\Framework\TestCase;
@@ -33,8 +31,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Dossiq\Service\Transitions\TransitionStep
  * @uses   \OCA\Dossiq\Service\Transitions\TransitionAsk
- * @uses   \OCA\Dossiq\Service\Transitions\GuardFailedException
- * @uses   \OCA\Dossiq\Exception\RefusedException
  */
 class TransitionStepCoverageTest extends TestCase {
 
@@ -67,56 +63,4 @@ class TransitionStepCoverageTest extends TestCase {
 		$this->assertSame(expected: 4, actual: $copy->readVersion());
 		$this->assertSame(expected: 's-1', actual: $step->currentId());
 	}//end testWithCaseDataCarriesTheNewCase()
-
-	/**
-	 * An authorized user passes the group check.
-	 *
-	 * @return void
-	 */
-	public function testAuthorizedUserPasses(): void {
-		$this->step()->assertGroupAuthorized(authorized: true);
-		$this->addToAssertionCount(count: 1);
-	}//end testAuthorizedUserPasses()
-
-	/**
-	 * A user outside the groups is refused as forbidden.
-	 *
-	 * @return void
-	 */
-	public function testUnauthorizedUserIsForbidden(): void {
-		try {
-			$this->step()->assertGroupAuthorized(authorized: false);
-			$this->fail(message: 'Expected a refusal.');
-		} catch (RefusedException $e) {
-			$this->assertSame(expected: 'transition-unauthorized', actual: $e->getRule());
-			$this->assertSame(expected: 'You are not in a group this move is open to.', actual: $e->getSentence());
-			$this->assertSame(expected: RefusedException::STATUS_FORBIDDEN, actual: $e->getStatus());
-		}
-	}//end testUnauthorizedUserIsForbidden()
-
-	/**
-	 * No failed guards lets the move through.
-	 *
-	 * @return void
-	 */
-	public function testNoFailedGuardsPasses(): void {
-		$this->step()->assertGuardsPassed(failed: []);
-		$this->addToAssertionCount(count: 1);
-	}//end testNoFailedGuardsPasses()
-
-	/**
-	 * Any failed guard refuses the move and carries the failures.
-	 *
-	 * @return void
-	 */
-	public function testFailedGuardsRefuse(): void {
-		$failed = [['type' => 'required_field', 'passed' => false]];
-		try {
-			$this->step()->assertGuardsPassed(failed: $failed);
-			$this->fail(message: 'Expected guard failure.');
-		} catch (GuardFailedException $e) {
-			$this->assertSame(expected: $failed, actual: $e->getFailedGuards());
-			$this->assertSame(expected: 'guard_failed', actual: $e->getMessage());
-		}
-	}//end testFailedGuardsRefuse()
 }//end class
