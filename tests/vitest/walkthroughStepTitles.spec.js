@@ -26,7 +26,8 @@ const en = readJson('l10n', 'source', 'en.json').translations
 const nl = readJson('l10n', 'source', 'nl.json').translations
 
 // Titles that are the same word in Dutch, so an identical entry is a translation.
-const SAME_IN_DUTCH = ['Dashboard']
+// "Flows" is the Dutch menu label as well (the Flows page under Advanced).
+const SAME_IN_DUTCH = ['Dashboard', 'Flows']
 
 const steps = (manifest.walkthrough?.tours ?? []).flatMap((tour) =>
 	tour.steps.map((step, index) => ({ tour: tour.id, number: index + 1, ...step })),
