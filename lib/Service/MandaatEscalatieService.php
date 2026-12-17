@@ -3,10 +3,10 @@
 /**
  * Dossiq MandaatEscalatieService.
  *
- * Escalation engine for mandate-denied decisions: creates an escalation
- * row pointing at the next-higher mandate holder, supports approval and
- * rejection, and auto-reroutes open escalations when the resolved
- * mandate holder changes.
+ * Escalation engine for mandate-denied decisions: resolves the next-higher
+ * mandate holder, approves and rejects escalation rows, and auto-reroutes
+ * open escalations when the resolved mandate holder changes. New
+ * escalations are opened by CaseMandates::escalate().
  *
  * @category Service
  * @package  OCA\Dossiq\Service
@@ -63,65 +63,6 @@ class MandaatEscalatieService implements MandaatEscalatieServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * Create a new escalation.
-	 *
-	 * @param string $caseId Case id.
-	 * @param string $decisionType Decision type.
-	 * @param string $initiatorId Initiating user id.
-	 * @param string $escalationReason Escalation reason.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
-	 */
-	#[Override]
-	public function createEscalatie(string $caseId, string $decisionType, string $initiatorId, string $escalationReason): array {
-		$path = $this->resolveEscalatiePath(decisionType: $decisionType, escalationReason: $escalationReason);
-		$asked = ['caseId' => $caseId, 'decisionType' => $decisionType, 'initiatorId' => $initiatorId, 'escalationReason' => $escalationReason];
-
-		return $this->saveCreated(row: $asked + $this->openTarget(path: $path));
-	}//end createEscalatie()
-
-	/**
-	 * Where an escalation goes, opened now.
-	 *
-	 * @param array<string, mixed> $path The escalation path, with its `mandaatId` and `userId`.
-	 *
-	 * @return array<string, mixed> The target mandate and user, the open status and the creation moment.
-	 */
-	private function openTarget(array $path): array {
-		return [
-			// Key = schema property (renamed). Value = an INTERNAL array key
-			// returned by resolveEscalationPath() in this same class, which is
-			// not a schema property and does not move here.
-			'targetMandateId' => $path['mandaatId'],
-			'targetUserId' => $path['userId'],
-			'status' => 'open',
-			'createdAt' => (new DateTimeImmutable())->format('Y-m-d\TH:i:sP'),
-		];
-	}//end openTarget()
-
-	/**
-	 * Save a new escalation and log that it was created.
-	 *
-	 * @param array<string, mixed> $row The escalation row.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function saveCreated(array $row): array {
-		$saved = $this->save(schemaConfigKey: 'mandaat_escalatie_schema', object: $row);
-		$this->logger->info(
-			'Mandaat escalation created',
-			[
-				'caseId' => $row['caseId'],
-				'reason' => $row['escalationReason'],
-				'target' => $row['targetUserId'],
-			]
-		);
-		return $saved;
-	}//end saveCreated()
 
 	/**
 	 * Resolve the next-higher mandate holder for a decision type.

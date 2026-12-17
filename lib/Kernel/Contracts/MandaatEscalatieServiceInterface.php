@@ -52,20 +52,6 @@ interface MandaatEscalatieServiceInterface {
 	public function approveEscalatie(string $escalationId, string $mandaathouderUserId): array;
 
 	/**
-	 * Create a new escalation.
-	 *
-	 * @param string $caseId Case id.
-	 * @param string $decisionType Decision type.
-	 * @param string $initiatorId Initiating user id.
-	 * @param string $escalationReason Escalation reason.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-06-13-mandaat-matrix-03-escalation-engine/tasks.md
-	 */
-	public function createEscalatie(string $caseId, string $decisionType, string $initiatorId, string $escalationReason): array;
-
-	/**
 	 * Reject an open escalation.
 	 *
 	 * @param string $escalationId Escalation id.
