@@ -39,6 +39,7 @@ namespace OCA\Dossiq\Service\Zgw;
 use OCA\Dossiq\Service\SettingsService;
 use OCA\Dossiq\Service\ZgwAuthValidationException;
 use OCA\Dossiq\Service\ZgwJwtValidator;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserManager;
@@ -99,6 +100,7 @@ class ApiCredentialResolver {
 	 * @param LoggerInterface    $logger          Logger.
 	 * @param ContainerInterface $container       Finds OpenRegister's ConsumerMapper on first use.
 	 * @param object|null        $consumerMapper  OpenRegister's ConsumerMapper; looked up on first use when null.
+	 * @param IAppManager|null   $appManager      Tells whether OpenRegister is installed before its consumers are read.
 	 */
 	public function __construct(
 		private readonly ZgwJwtValidator $jwtValidator,
@@ -110,6 +112,7 @@ class ApiCredentialResolver {
 		private readonly LoggerInterface $logger,
 		private readonly ContainerInterface $container,
 		?object $consumerMapper = null,
+		private readonly ?IAppManager $appManager = null,
 	) {
 		$this->consumerMapper = $consumerMapper;
 	}//end __construct()
@@ -340,6 +343,12 @@ class ApiCredentialResolver {
 	 * @throws ZgwAuthValidationException When OpenRegister cannot be asked.
 	 */
 	private function consumers(): array {
+		// No OpenRegister means no consumers to check against: refuse, never pass.
+		if ($this->appManager?->isInstalled('openregister') === false) {
+			$this->logger->warning('ApiCredentialResolver: OpenRegister is not installed, so the consumers cannot be read');
+			throw new ZgwAuthValidationException(message: 'Authorization service is unavailable');
+		}
+
 		try {
 			$this->consumerMapper ??= $this->container->get('OCA\OpenRegister\Db\ConsumerMapper');
 			return array_values((array)$this->consumerMapper->findAll());
