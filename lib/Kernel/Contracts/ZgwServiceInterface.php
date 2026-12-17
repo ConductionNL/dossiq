@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Kernel\Contracts;
 
-use OCA\Dossiq\Service\Zgw\ZgwAuditTrail;
+use OCA\Dossiq\Service\Zgw\ZgwTrailReader;
 use OCA\Dossiq\Service\Zgw\ZgwCallerAuth;
 use OCA\Dossiq\Service\Zgw\ZgwErrorAnswers;
 use OCA\Dossiq\Service\Zgw\ZgwFieldMapping;
@@ -151,11 +151,11 @@ interface ZgwServiceInterface {
 	/**
 	 * The audit trail of the ZGW objects: the answer to a list and to one entry.
 	 *
-	 * @return ZgwAuditTrail
+	 * @return ZgwTrailReader
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-zgw-service-split-by-concern/tasks.md
 	 */
-	public function auditTrail(): ZgwAuditTrail;
+	public function auditTrail(): ZgwTrailReader;
 
 	/**
 	 * The notifications of ZGW creates, updates and deletes.

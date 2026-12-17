@@ -439,7 +439,7 @@ use OCA\Dossiq\Kernel\Contracts\TaskAttachmentServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TaskEffectsInterface;
 use OCA\Dossiq\Kernel\Contracts\TaskToolsInterface;
 use OCA\Dossiq\Kernel\Contracts\TemplateLibraryServiceInterface;
-use OCA\Dossiq\Kernel\Contracts\TenantAuditTrailServiceInterface;
+use OCA\Dossiq\Kernel\Contracts\TenantAuditLogServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantAuthenticationServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantBillingServiceInterface;
 use OCA\Dossiq\Kernel\Contracts\TenantContextInterface;
@@ -1287,7 +1287,7 @@ final class ContractBindings {
 		TaskEffectsInterface::class => TaskEffects::class,
 		TaskToolsInterface::class => TaskTools::class,
 		TemplateLibraryServiceInterface::class => TemplateLibraryService::class,
-		TenantAuditTrailServiceInterface::class => TenantAuditTrailService::class,
+		TenantAuditLogServiceInterface::class => TenantAuditTrailService::class,
 		TenantAuthenticationServiceInterface::class => TenantAuthenticationService::class,
 		TenantBillingServiceInterface::class => TenantBillingService::class,
 		TenantContextInterface::class => TenantContext::class,
