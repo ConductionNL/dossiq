@@ -3,7 +3,7 @@
 /**
  * Supplier qualifications the reader has to get renewed.
  *
- * The reminder `qualificationExpiringOfficers` (supplierQualification, REQ-SUP-004)
+ * The reminder `qualificationExpiringOfficers` (procurementSupplierQualification, REQ-SUP-004)
  * tells the account manager of each of a supplier's contracts, within 90 days
  * of the qualification's end, to get it renewed. A notification is read once
  * and gone; this source keeps the same qualifications on the account
@@ -132,7 +132,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 		$horizon = (new DateTimeImmutable('today'))->add(new DateInterval(self::AHEAD))->format('Y-m-d');
 		$items = [];
 		foreach ($this->managedSuppliers(userId: $userId) as $supplierId) {
-			foreach ($this->rows(schema: 'supplierQualification', filters: ['supplier' => $supplierId]) as $row) {
+			foreach ($this->rows(schema: 'procurementSupplierQualification', filters: ['supplier' => $supplierId]) as $row) {
 				$validUntil = substr((string)($row['validUntil'] ?? ''), 0, 10);
 				if ($validUntil === '' || $validUntil > $horizon) {
 					continue;
@@ -178,7 +178,7 @@ class QualificationRenewalSource extends RegisterBackedSource {
 
 		return new QueueItem(
 			source: $this->name(),
-			subjectType: 'supplierQualification',
+			subjectType: 'procurementSupplierQualification',
 			subjectId: $id,
 			title: (string)($row['title'] ?? $id),
 			priority: '',
