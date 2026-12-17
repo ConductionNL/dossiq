@@ -120,7 +120,6 @@ import DatabaseCogOutline from 'vue-material-design-icons/DatabaseCogOutline.vue
 import Delete from 'vue-material-design-icons/Delete.vue'
 import DeleteClockOutline from 'vue-material-design-icons/DeleteClockOutline.vue'
 import DesktopClassic from 'vue-material-design-icons/DesktopClassic.vue'
-import DesktopClassicOff from 'vue-material-design-icons/DesktopClassicOff.vue'
 import Domain from 'vue-material-design-icons/Domain.vue'
 import DomainSwitch from 'vue-material-design-icons/DomainSwitch.vue'
 import Download from 'vue-material-design-icons/Download.vue'
@@ -189,7 +188,6 @@ import HumanMaleChild from 'vue-material-design-icons/HumanMaleChild.vue'
 import HumanWheelchair from 'vue-material-design-icons/HumanWheelchair.vue'
 import InboxOutline from 'vue-material-design-icons/InboxOutline.vue'
 import LayersOutline from 'vue-material-design-icons/LayersOutline.vue'
-import LicenseOutline from 'vue-material-design-icons/LicenseOutline.vue'
 import Lightbulb from 'vue-material-design-icons/Lightbulb.vue'
 import Link from 'vue-material-design-icons/Link.vue'
 import LinkVariant from 'vue-material-design-icons/LinkVariant.vue'
@@ -395,7 +393,6 @@ export default {
 	Delete,
 	DeleteClockOutline,
 	DesktopClassic,
-	DesktopClassicOff,
 	Domain,
 	DomainSwitch,
 	Download,
@@ -464,7 +461,6 @@ export default {
 	HumanWheelchair,
 	InboxOutline,
 	LayersOutline,
-	LicenseOutline,
 	Lightbulb,
 	Link,
 	LinkVariant,
