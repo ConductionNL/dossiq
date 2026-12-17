@@ -87730,6 +87730,73 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "the dossier is empty again once the letter is unlinked",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/dossiq/api/cases/{{flow_dd_case}}/dossier",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"dossiq",
+								"api",
+								"cases",
+								"{{flow_dd_case}}",
+								"dossier"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"no document left\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.total).to.eql(0);",
+									"    pm.expect(b.informatieobjecten).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
