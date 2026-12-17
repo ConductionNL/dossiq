@@ -29,6 +29,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 use Throwable;
 
 /**
@@ -78,6 +79,7 @@ class MyTeamInitialStateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/my-team/spec.md#requirement-the-team-queue-opens-on-the-readers-team
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		$this->provideOnOwnPage(
 			event: $event,

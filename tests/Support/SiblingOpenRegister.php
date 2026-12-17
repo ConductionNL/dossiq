@@ -40,6 +40,13 @@ final class SiblingOpenRegister {
 	public const ROOT = __DIR__ . '/../../../openregister';
 
 	/**
+	 * The Nextcloud server tree the app sits in (`server/apps/dossiq`), relative to this file.
+	 *
+	 * @var string
+	 */
+	public const SERVER_ROOT = __DIR__ . '/../../../..';
+
+	/**
 	 * The absolute path of a file or directory in the checkout.
 	 *
 	 * @param string $relative Path inside the checkout, e.g. `lib` or `vendor/autoload.php`.
@@ -57,6 +64,34 @@ final class SiblingOpenRegister {
 
 		return $path;
 	}//end path()
+
+	/**
+	 * Doctrine DBAL's source, for a test that runs OpenRegister's real query code.
+	 *
+	 * The checkout's own `vendor/` when it was composer-installed; otherwise the
+	 * Nextcloud server's `3rdparty/`, the DBAL OpenRegister runs against in
+	 * production. CI checks openregister out beside the app without running
+	 * composer install in it, so only the second exists there.
+	 *
+	 * @return string The resolved `src` directory; the calling test fails when neither exists.
+	 */
+	public static function dbalSource(): string {
+		$candidates = [
+			self::ROOT . '/vendor/doctrine/dbal/src',
+			self::SERVER_ROOT . '/3rdparty/doctrine/dbal/src',
+		];
+		foreach ($candidates as $candidate) {
+			$path = realpath($candidate);
+			if ($path !== false && is_dir($path) === true) {
+				return $path;
+			}
+		}
+
+		Assert::fail(
+			'No Doctrine DBAL source at ' . implode(' or ', $candidates)
+			. '. Run composer install in the openregister checkout, or run the tests inside a Nextcloud server tree.'
+		);
+	}//end dbalSource()
 
 	/**
 	 * Load one OpenRegister namespace from the checkout, ahead of the stubs.
