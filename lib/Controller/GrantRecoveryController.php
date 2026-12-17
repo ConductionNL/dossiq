@@ -113,19 +113,46 @@ class GrantRecoveryController extends Controller {
 	 * @return JSONResponse|null
 	 */
 	private function guardImpose(string $userId, string $recoveryId): ?JSONResponse {
-		if ($this->groupManager !== null && $this->groupManager->isAdmin($userId) === true) {
+		if ($this->mayImpose(userId: $userId, recoveryId: $recoveryId) === true) {
 			return null;
 		}
 
-		$forbidden = new JSONResponse(
+		return new JSONResponse(
 			['error' => 'Geen toestemming: je behandelt de zaak van deze terugvordering niet.'],
 			Http::STATUS_FORBIDDEN
 		);
-		if ($this->caseAccess === null || $this->owningCase === null) {
-			return $forbidden;
+	}//end guardImpose()
+
+	/**
+	 * Whether the caller is an admin or handles the case the recovery belongs to.
+	 *
+	 * @param string $userId     The caller's uid.
+	 * @param string $recoveryId The terugvordering id.
+	 *
+	 * @return bool
+	 */
+	private function mayImpose(string $userId, string $recoveryId): bool {
+		if ($this->groupManager?->isAdmin($userId) === true) {
+			return true;
 		}
 
-		$caseId = $this->owningCase->resolveAlong(
+		$caseId = $this->caseOfRecovery(recoveryId: $recoveryId);
+		if ($caseId === null) {
+			return false;
+		}
+
+		return $this->caseAccess?->allowsUserToHandle(caseId: $caseId, userId: $userId) === true;
+	}//end mayImpose()
+
+	/**
+	 * The case of a recovery: terugvordering -> uitvoering -> aanvraag -> case.
+	 *
+	 * @param string $recoveryId The terugvordering id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfRecovery(string $recoveryId): ?string {
+		return $this->owningCase?->resolveAlong(
 			objectId: $recoveryId,
 			hops: [
 				['schema' => 'terugvordering_schema', 'link' => 'subsidieuitvoering'],
@@ -133,10 +160,5 @@ class GrantRecoveryController extends Controller {
 			],
 			schemaKey: 'subsidie_aanvraag_schema',
 		);
-		if ($caseId === null || $this->caseAccess->allowsUserToHandle(caseId: $caseId, userId: $userId) === false) {
-			return $forbidden;
-		}
-
-		return null;
-	}//end guardImpose()
+	}//end caseOfRecovery()
 }//end class

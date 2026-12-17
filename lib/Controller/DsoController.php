@@ -115,22 +115,8 @@ class DsoController extends Controller {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$activiteitgroep = $this->request->getParam('activiteitgroep', '');
-		$regelkwalificatie = $this->request->getParam('regelkwalificatie', '');
-		$location = $this->request->getParam('location', '');
-
-		$params = $this->dashboardParams();
-
 		try {
-			$outcome = $this->cases->dashboard(
-				params: $params,
-				filters: [
-					'activiteitgroep' => (string)$activiteitgroep,
-					'regelkwalificatie' => (string)$regelkwalificatie,
-					'location' => (string)$location,
-				],
-				reader: $user
-			);
+			$outcome = $this->cases->dashboard(params: $this->dashboardParams(), filters: $this->dashboardFilters(), reader: $user);
 
 			return $this->dashboardAnswer(outcome: $outcome);
 		} catch (\Throwable $e) {
@@ -138,6 +124,19 @@ class DsoController extends Controller {
 			return new JSONResponse(['error' => 'Could not load dashboard'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 	}//end dashboard()
+
+	/**
+	 * The DSO filters of the dashboard request, as strings.
+	 *
+	 * @return array{activiteitgroep: string, regelkwalificatie: string, location: string}
+	 */
+	private function dashboardFilters(): array {
+		return [
+			'activiteitgroep' => (string)$this->request->getParam('activiteitgroep', ''),
+			'regelkwalificatie' => (string)$this->request->getParam('regelkwalificatie', ''),
+			'location' => (string)$this->request->getParam('location', ''),
+		];
+	}//end dashboardFilters()
 
 	/**
 	 * The dashboard query: the DSO cases, narrowed by the request's filters.
