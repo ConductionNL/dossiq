@@ -74,12 +74,10 @@ class CaseVersionMoves {
 	 */
 	public function writer(string $caseId): ?IUser {
 		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
 		try {
-			$this->accessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
+			if ($user !== null) {
+				$this->accessGuard->assertAllowsHandle(caseId: $caseId, user: $user);
+			}
 		} catch (OCSForbiddenException) {
 			return null;
 		}
