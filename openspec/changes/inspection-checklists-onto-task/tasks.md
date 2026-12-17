@@ -138,3 +138,19 @@ delta specs and validates strictly.
     is still v0.4.0. Step 5 becomes due once a beta after v0.4.77 has shipped.
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, dossiq development 1ced3477, OpenRegister main 9b45fde8, zuiddrecht example set, 94 cases): the carry-over ran: `CarryInspectionRunsOntoTasks` 3 carried, 0 failed; `FoldInspectionChecklistTemplates` 0 left for a person; `RepointFieldInspectionTemplates` 3 already on a template, 0 left. The six inspection schemas and checklistResult hold 0 rows. The removal is handed back to a cloud lane.
   - 7 Dec 2026 (helper-filinq-1, overflow, development 1f360363): not a removal alone yet. Three readers still ask a store for the retiring slugs, so undeclaring the schemas breaks them: (1) `src/manifest.json` CaseDetail widget `case-inspection-checklist` (type `checklist-run`) reads `inspectionChecklistRun` by `case`, and `src/manifest.d/72-field-inspection.json` (board DqInspection) places the run in its middle device frame; (2) page `LhsRecommendationDetail` resolves two side-column fields and its source widget against `inspectieRapport`, and deep links 41-43 name `inspectieRapport`, `inspectionChecklistRun`, `inspectionResult`; (3) the zuiddrecht example set (`zuiddrecht.json`, `zuiddrecht.d/64-inspection-conflict.json`) still seeds `inspectionChecklistRun`/`inspectieRapport` rows, which is why the laptop's carry-over found 3 to carry. Before step 5: the case widget and the field-inspection frame read the `inspection` Task (its `responses` and `metadata`) instead of the run, against board DqInspection; the LHS page reads the task; the example set seeds inspection tasks. Then the six schemas, `checklistResult`, `ChecklistRunImmutabilityListener`, the stack C paths, the portal's `inspectieRapporten`/`checklistRuns`/`submitChecklistRun`, the deep links and the carry-over repair steps go in one PR.
+  - 16 Dec 2026 (b-learniq, lease help-dossiq-inspection-checklists-onto-task): two of the three readers moved off the run schemas, step 5 itself still open.
+    (1) The case page's `case-inspection-checklist` reads the template the case type names (`inspectionChecklistTemplate`,
+    `id` = `@context.caseType.inspectionChecklist`) and, with nextcloud-vue's `answersOnFinish` (nextcloud-vue#3245,
+    change checklist-run-sends-answers-on-finish), holds every answer until Finish, which posts them all to
+    `POST /api/cases/{id}/checklist-results` with `checklistId`: the run becomes one completed task, as D2-D4 say. Items are
+    named by `order`; `InspectionAnswers::keyedTo()` moves them onto the template's item key (`id`, else `order`), and the
+    answer shape `{questionId, value, note, location}` is read beside the older ones. No photos yet in this mode, so an
+    item whose photo rule needs one is refused with its reason (as the portal inspector's run).
+    (2) The LHS advice page's violation card (`GET /api/lhs/recommendations/{id}/violation`, `ViolationFacts`) reads the
+    run the advice names through `InspectionRunService::runOfCase()` (task uuid, or the older inspectieRapport uuid it was
+    carried from via `legacyRef`), and only falls back to the report schema for a report never carried; the fallback goes
+    with the removal. Its two side-card "Inspection" rows still resolve `inspectieRapport` and go with the removal PR.
+    Still before the removal: the Field inspection page's middle frame (DqInspection) and its sync frame (`syncQueue` /
+    `conflictRecord` naming `inspectionChecklistRun`) and the zuiddrecht set's in-progress runs, whose half-answered state
+    has no server record in the task model (D3: the device holds it); the side-card rows; the deep links; then the
+    schemas, the listener, the stack C paths and the portal collections in one PR.
