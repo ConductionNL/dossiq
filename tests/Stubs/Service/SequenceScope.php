@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * The scope of one running-number counter.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class SequenceScope {
 
@@ -50,7 +50,7 @@ final class SequenceScope {
 	 *
 	 * @return array{registerId: int, schemaId: int, scopeKey: string}
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function toArray(): array {
 		return ['registerId' => $this->registerId, 'schemaId' => $this->schemaId, 'scopeKey' => $this->scopeKey];

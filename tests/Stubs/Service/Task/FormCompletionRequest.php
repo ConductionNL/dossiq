@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Task;
  * The task, its completion answer and the declared field values written to
  * its subject, as {@see TaskFormCompletionInterface::complete()} takes them.
  *
- * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final class FormCompletionRequest {
 

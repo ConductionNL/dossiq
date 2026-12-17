@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Case;
 /**
  * The object a plan is anchored to: its uuid, and its register and schema when known.
  *
- * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 final readonly class CaseAnchor {
 

@@ -28,7 +28,7 @@ use OCP\EventDispatcher\Event;
 /**
  * A question about a decision that a listening app may answer.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+ * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
  */
 abstract class AbstractDecisionRequestEvent extends Event {
 	/**
@@ -38,7 +38,7 @@ abstract class AbstractDecisionRequestEvent extends Event {
 	 * @param ReviewPolicyInterface $policy  The review policy that applies.
 	 * @param array<string, mixed>  $subject What the decision is about.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function __construct(
 		private readonly string $actorId,
@@ -53,7 +53,7 @@ abstract class AbstractDecisionRequestEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getActorId(): string {
 		return $this->actorId;
@@ -64,7 +64,7 @@ abstract class AbstractDecisionRequestEvent extends Event {
 	 *
 	 * @return ReviewPolicyInterface
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getPolicy(): ReviewPolicyInterface {
 		return $this->policy;
@@ -75,7 +75,7 @@ abstract class AbstractDecisionRequestEvent extends Event {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec exclude A declaration-only mirror of OpenRegister's class; the requirement lives in OpenRegister.
 	 */
 	public function getSubject(): array {
 		return $this->subject;
