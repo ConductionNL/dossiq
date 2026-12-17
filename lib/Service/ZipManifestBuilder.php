@@ -94,14 +94,14 @@ class ZipManifestBuilder {
 			return '';
 		}
 
-		fputcsv($handle, self::MANIFEST_COLUMNS);
+		fputcsv($handle, self::MANIFEST_COLUMNS, ',', '"', '');
 		foreach ($documents as $doc) {
 			$row = [];
 			foreach (self::MANIFEST_COLUMNS as $column) {
 				$row[] = (string)($doc[$column] ?? '');
 			}
 
-			fputcsv($handle, $row);
+			fputcsv($handle, $row, ',', '"', '');
 		}
 
 		rewind($handle);
