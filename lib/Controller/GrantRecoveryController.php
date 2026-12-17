@@ -28,12 +28,15 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Controller;
 
 use OCA\Dossiq\Kernel\AppIdentity;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -52,17 +55,25 @@ class GrantRecoveryController extends Controller {
 	 * @param IRequest              $request         The request.
 	 * @param TerugvorderingService $recoveryService The recovery service.
 	 * @param IUserSession          $userSession     The user session.
+	 * @param IGroupManager|null    $groupManager    Tells whether the caller is an admin.
+	 * @param CaseAccessQuestionInterface|null $caseAccess Asks OpenRegister whether the caller may handle a case.
+	 * @param OwningCaseResolverInterface|null $owningCase Finds the case a recovery belongs to.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly TerugvorderingService $recoveryService,
 		private readonly IUserSession $userSession,
+		private readonly ?IGroupManager $groupManager = null,
+		private readonly ?CaseAccessQuestionInterface $caseAccess = null,
+		private readonly ?OwningCaseResolverInterface $owningCase = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * Impose a recovery the settlement proposed (the manager approves the draft).
+	 *
+	 * Only an admin or a caller who handles the case of the recovery may impose it.
 	 *
 	 * @param string $recoveryId The terugvordering id.
 	 *
@@ -72,8 +83,14 @@ class GrantRecoveryController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function impose(string $recoveryId): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
 			return new JSONResponse(['error' => 'Authenticatie vereist'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$refusal = $this->guardImpose(userId: $user->getUID(), recoveryId: $recoveryId);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -84,4 +101,42 @@ class GrantRecoveryController extends Controller {
 
 		return new JSONResponse($recovery);
 	}//end impose()
+
+	/**
+	 * The 403 for a caller who is no admin and does not handle the case the recovery belongs to, else null.
+	 *
+	 * Fails closed: no case, or no one to ask, refuses a caller who is no admin.
+	 *
+	 * @param string $userId     The caller's uid.
+	 * @param string $recoveryId The terugvordering id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function guardImpose(string $userId, string $recoveryId): ?JSONResponse {
+		if ($this->groupManager !== null && $this->groupManager->isAdmin($userId) === true) {
+			return null;
+		}
+
+		$forbidden = new JSONResponse(
+			['error' => 'Geen toestemming: je behandelt de zaak van deze terugvordering niet.'],
+			Http::STATUS_FORBIDDEN
+		);
+		if ($this->caseAccess === null || $this->owningCase === null) {
+			return $forbidden;
+		}
+
+		$caseId = $this->owningCase->resolveAlong(
+			objectId: $recoveryId,
+			hops: [
+				['schema' => 'terugvordering_schema', 'link' => 'subsidieuitvoering'],
+				['schema' => 'subsidie_uitvoering_schema', 'link' => 'subsidieaanvraag'],
+			],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+		if ($caseId === null || $this->caseAccess->allowsUserToHandle(caseId: $caseId, userId: $userId) === false) {
+			return $forbidden;
+		}
+
+		return null;
+	}//end guardImpose()
 }//end class

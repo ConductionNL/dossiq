@@ -24,6 +24,9 @@ use OCA\Dossiq\Controller\GrantRecoveryController;
 use OCA\Dossiq\Service\Grant\TerugvorderingService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCA\Dossiq\Kernel\Contracts\OwningCaseResolverInterface;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -54,6 +57,27 @@ class GrantRecoveryControllerTest extends TestCase {
 	private IUserSession $session;
 
 	/**
+	 * Whether the caller handles the case of the recovery.
+	 *
+	 * @var boolean
+	 */
+	private bool $handles = true;
+
+	/**
+	 * Whether the caller is an admin.
+	 *
+	 * @var boolean
+	 */
+	private bool $admin = false;
+
+	/**
+	 * The case of the recovery, null when none is found.
+	 *
+	 * @var string|null
+	 */
+	private ?string $caseId = 'case-1';
+
+	/**
 	 * Mock the collaborators.
 	 *
 	 * @return void
@@ -69,10 +93,20 @@ class GrantRecoveryControllerTest extends TestCase {
 	 * @return GrantRecoveryController
 	 */
 	private function controller(): GrantRecoveryController {
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
+		$access = $this->createMock(originalClassName: CaseAccessQuestionInterface::class);
+		$access->method('allowsUserToHandle')->willReturnCallback(fn (): bool => $this->handles);
+		$resolver = $this->createMock(originalClassName: OwningCaseResolverInterface::class);
+		$resolver->method('resolveAlong')->willReturnCallback(fn (): ?string => $this->caseId);
+
 		return new GrantRecoveryController(
 			request: $this->createMock(originalClassName: IRequest::class),
 			recoveryService: $this->recoveries,
 			userSession: $this->session,
+			groupManager: $groups,
+			caseAccess: $access,
+			owningCase: $resolver,
 		);
 	}//end controller()
 
@@ -102,6 +136,37 @@ class GrantRecoveryControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: $imposed, actual: $response->getData());
 	}//end testItImposesTheRoutedRecovery()
+
+	/**
+	 * A caller who neither handles the case nor is an admin gets 403 and nothing is imposed.
+	 *
+	 * @return void
+	 */
+	public function testACallerOutsideTheCaseIsForbidden(): void {
+		$this->signIn();
+		$this->recoveries->expects(matcher: $this->never())->method('impose');
+
+		$this->handles = false;
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->impose(recoveryId: 'r-1')->getStatus());
+
+		$this->handles = true;
+		$this->caseId  = null;
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller()->impose(recoveryId: 'r-1')->getStatus());
+	}//end testACallerOutsideTheCaseIsForbidden()
+
+	/**
+	 * An admin may impose a recovery without handling its case.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminMayImpose(): void {
+		$this->signIn();
+		$this->admin   = true;
+		$this->handles = false;
+		$this->recoveries->expects(matcher: $this->once())->method('impose')->willReturn(value: ['id' => 'r-1']);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller()->impose(recoveryId: 'r-1')->getStatus());
+	}//end testAnAdminMayImpose()
 
 	/**
 	 * A refusal is answered as 400 with the service's sentence.
