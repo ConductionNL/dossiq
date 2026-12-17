@@ -96,9 +96,9 @@ class CaseTakeoverController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function ask(string $caseId): JSONResponse {
-		$user = $this->caller()->reader(caseId: $caseId);
+		$user = $this->guardedCaller()->reader(caseId: $caseId);
 		if ($user === null) {
-			return $this->caller()->notYours();
+			return $this->guardedCaller()->notYours();
 		}
 
 		$reason = trim((string)$this->request->getParam('reason', ''));
@@ -130,9 +130,9 @@ class CaseTakeoverController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function accept(string $caseId, string $takeoverId): JSONResponse {
-		$user = $this->caller()->writer(caseId: $caseId);
+		$user = $this->guardedCaller()->writer(caseId: $caseId);
 		if ($user === null) {
-			return $this->caller()->notYours();
+			return $this->guardedCaller()->notYours();
 		}
 
 		try {
@@ -156,9 +156,9 @@ class CaseTakeoverController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function refuse(string $caseId, string $takeoverId): JSONResponse {
-		$user = $this->caller()->writer(caseId: $caseId);
+		$user = $this->guardedCaller()->writer(caseId: $caseId);
 		if ($user === null) {
-			return $this->caller()->notYours();
+			return $this->guardedCaller()->notYours();
 		}
 
 		$reason = trim((string)$this->request->getParam('reason', ''));
@@ -189,8 +189,8 @@ class CaseTakeoverController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function onCase(string $caseId): JSONResponse {
-		if ($this->caller()->reader(caseId: $caseId) === null) {
-			return $this->caller()->notYours();
+		if ($this->guardedCaller()->reader(caseId: $caseId) === null) {
+			return $this->guardedCaller()->notYours();
 		}
 
 		$requests = $this->names->withNames(rows: $this->takeovers->onCase(caseId: $caseId));
@@ -203,7 +203,7 @@ class CaseTakeoverController extends Controller {
 	 *
 	 * @return CaseCaller
 	 */
-	private function caller(): CaseCaller {
+	private function guardedCaller(): CaseCaller {
 		return new CaseCaller(userSession: $this->userSession, accessGuard: $this->accessGuard);
-	}//end caller()
+	}//end guardedCaller()
 }//end class
