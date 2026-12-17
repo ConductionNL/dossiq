@@ -28,7 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\RefusesUnreadableCaseTypes;
 use OCA\Dossiq\Kernel\Contracts\CaseTypeRightsByRoleInterface;
+use OCA\Dossiq\Kernel\Contracts\ReadableObjectsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -42,12 +44,15 @@ use OCP\IRequest;
  */
 class CaseTypeRightsController extends Controller {
 
+	use RefusesUnreadableCaseTypes;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param string               $appName The app name.
 	 * @param IRequest             $request The request.
 	 * @param CaseTypeRightsByRoleInterface $rights  Reads the rights matrix per role.
+	 * @param ReadableObjectsInterface      $readable Tells whether the caller may read a case type.
 	 *
 	 * @spec openspec/changes/archive/2026-12-04-case-type-rights-by-role/specs/case-types/spec.md
 	 */
@@ -55,6 +60,7 @@ class CaseTypeRightsController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly CaseTypeRightsByRoleInterface $rights,
+		private readonly ReadableObjectsInterface $readable,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -62,9 +68,9 @@ class CaseTypeRightsController extends Controller {
 	/**
 	 * The rights of a case type, one row per role.
 	 *
-	 * `#[NoAdminRequired]` with no body guard, as the blueprint read beside it:
-	 * this READS a case type, which ordinary users do on the case page, and
-	 * OpenRegister applies its own read authority underneath. Nothing is written.
+	 * `#[NoAdminRequired]`: this READS a case type, which ordinary users do on
+	 * the case page, so it answers only a caller who may read that case type
+	 * (the guard its terms and rules reads share). Nothing is written.
 	 *
 	 * @param string $id The case type id.
 	 *
@@ -74,6 +80,11 @@ class CaseTypeRightsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $id): JSONResponse {
+		$refusal = $this->caseTypeRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		$rows = $this->rights->rowsFor(caseTypeId: $id);
 		if ($rows === null) {
 			return new JSONResponse(['error' => 'Case type not found'], Http::STATUS_NOT_FOUND);
