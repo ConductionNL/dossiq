@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Dossiq\Tests\Unit\Controller;
 
 use OCA\Dossiq\Kernel\Contracts\ActiveOrganisationProfileInterface;
+use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
 use OCA\Dossiq\Kernel\Contracts\CaseTimelineInterface;
 use OCA\Dossiq\Exception\RefusedException;
 use OCA\Dossiq\Controller\DsoController;
@@ -394,6 +395,13 @@ class DsoControllerContractTest extends TestCase {
 	private CaseTimelineInterface $timeline;
 
 	/**
+	 * Which case ids the signed-in caller may read; the dashboard keeps only those.
+	 *
+	 * @var CaseAccessQuestionInterface&MockObject
+	 */
+	private CaseAccessQuestionInterface $caseAccess;
+
+	/**
 	 * The LoggerInterface mock.
 	 *
 	 * @var LoggerInterface|MockObject
@@ -416,6 +424,10 @@ class DsoControllerContractTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->timeline = $this->createMock(CaseTimelineInterface::class);
+		$this->caseAccess = $this->createMock(CaseAccessQuestionInterface::class);
+		$this->caseAccess->method('allowsRead')->willReturnCallback(
+			static fn (string $caseId): bool => ($caseId !== 'zaak-hidden')
+		);
 		$this->organisation = $this->createMock(ActiveOrganisationProfileInterface::class);
 	}//end setUp()
 
@@ -437,6 +449,7 @@ class DsoControllerContractTest extends TestCase {
 				decisionService: $this->decisionService,
 				doorsturenNotifier: $this->doorsturenNotifier,
 				timeline: $this->timeline,
+				caseAccess: $this->caseAccess,
 			),
 			samenwerking: new CooperationRequestActions(
 				repository: $this->repository,
@@ -521,6 +534,24 @@ class DsoControllerContractTest extends TestCase {
 		$this->assertSame(100, $captured['params']['_limit']);
 		$this->assertSame('bouwen', $captured['activiteitgroep']);
 	}//end testDashboardScopesTheQueryToDsoCases()
+
+	/**
+	 * The dashboard lists only the cases the caller may read.
+	 *
+	 * @return void
+	 */
+	public function testDashboardLeavesOutCasesTheCallerMayNotRead(): void {
+		$this->signIn();
+		$this->repository->method('fetchDashboard')->willReturn(
+			['error' => null, 'results' => [['id' => 'zaak-1'], ['id' => 'zaak-hidden'], ['title' => 'no id']]]
+		);
+
+		$response = $this->controllerWith()->dashboard();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['id' => 'zaak-1']], $response->getData()['results']);
+		$this->assertSame(1, $response->getData()['count']);
+	}//end testDashboardLeavesOutCasesTheCallerMayNotRead()
 
 	/**
 	 * Without a status filter the dashboard reads every DSO status.

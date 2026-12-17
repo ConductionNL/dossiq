@@ -84,11 +84,14 @@ class SubsidieController extends Controller {
 	}//end __construct()
 
 	/**
-	 * List subsidieaanvragen with optional filters.
+	 * List subsidieaanvragen with optional filters, those of cases the caller may read.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Takes no object id: readableAanvragen() leaves out every aanvraag whose case the
+	 *   caller may not read (CaseAccessGuard::allowsRead()), and any aanvraag without a case.
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
@@ -109,7 +112,7 @@ class SubsidieController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse(['results' => $results]);
+		return new JSONResponse(['results' => $this->readableAanvragen(rows: $results)]);
 	}//end index()
 
 	/**
@@ -413,6 +416,36 @@ class SubsidieController extends Controller {
 			schemaKey: 'subsidie_aanvraag_schema',
 		);
 	}//end caseOfDecision()
+
+	/**
+	 * The aanvragen whose case the caller may read.
+	 *
+	 * Fails closed: an aanvraag without a case, or no one to ask, is left out.
+	 *
+	 * @param array<int|string, mixed> $rows The aanvragen the service listed.
+	 *
+	 * @return list<mixed>
+	 */
+	private function readableAanvragen(array $rows): array {
+		$user = $this->userSession->getUser();
+		if ($user === null || $this->caseAccess === null) {
+			return [];
+		}
+
+		$readable = [];
+		foreach ($rows as $row) {
+			$caseId = null;
+			if (is_array($row) === true) {
+				$caseId = ($row['case'] ?? null);
+			}
+
+			if (is_string($caseId) === true && $caseId !== '' && $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === true) {
+				$readable[] = $row;
+			}
+		}
+
+		return $readable;
+	}//end readableAanvragen()
 
 	/**
 	 * The case of a grant execution: uitvoering -> aanvraag -> case.

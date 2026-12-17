@@ -95,12 +95,14 @@ class DsoController extends Controller {
 	 * Return a filtered list of DSO omgevingsvergunning cases for the dashboard.
 	 *
 	 * Reads filter params from the query string and returns matching cases.
-	 * No per-object auth required for listing: all authenticated users may
-	 * view the dashboard overview.
+	 * Only the cases the signed-in caller may read are listed.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Takes no object id: GuardedCaseActions::dashboard() keeps only the cases the
+	 *   caller may read (CaseAccessGuard::allowsRead()).
 	 *
 	 * @spec openspec/changes/archive/2026-06-13-dso-omgevingsloket/tasks.md#T07
 	 *
@@ -108,7 +110,8 @@ class DsoController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function dashboard(): JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
@@ -125,7 +128,8 @@ class DsoController extends Controller {
 					'activiteitgroep' => (string)$activiteitgroep,
 					'regelkwalificatie' => (string)$regelkwalificatie,
 					'location' => (string)$location,
-				]
+				],
+				reader: $user
 			);
 
 			return $this->dashboardAnswer(outcome: $outcome);
