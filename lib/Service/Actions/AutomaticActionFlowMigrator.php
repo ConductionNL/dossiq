@@ -266,35 +266,18 @@ class AutomaticActionFlowMigrator implements AutomaticActionFlowMigratorInterfac
 	}//end flowDocument()
 
 	/**
-	 * Write (or rewrite) the flow, converting a throw into a failed row.
+	 * The log line for an automaticAction whose flow could not be written.
 	 *
-	 * One unusable action must never abort the rest of the migration. Kept over
-	 * the ProjectsOntoFlows copy because the log line names automatic actions.
+	 * Overrides the ProjectsOntoFlows default so the log names automatic
+	 * actions; the write itself, including the draft for a published flow,
+	 * is the trait's.
 	 *
-	 * @param object $flowService OpenRegister's FlowService.
-	 * @param array<string, mixed> $document The flow document.
-	 * @param string $marker The provenance marker.
-	 * @param string|null $uuid The existing flow uuid, or null to create.
-	 *
-	 * @return array{outcome: string, marker: string, detail: string} The outcome row.
+	 * @return string The log message.
 	 */
-	private function writeFlow(object $flowService, array $document, string $marker, ?string $uuid): array {
-		try {
-			$flow = $flowService->save($document, $uuid);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Dossiq: could not migrate an automaticAction to a flow',
-				['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $e->getMessage()]
-			);
-			return ['outcome' => 'failed', 'marker' => $marker, 'detail' => $e->getMessage()];
-		}
+	protected function flowWriteFailureMessage(): string {
+		return 'Dossiq: could not migrate an automaticAction to a flow';
 
-		return [
-			'outcome' => $this->outcomeFor(uuid: $uuid),
-			'marker' => $marker,
-			'detail' => 'flow ' . (string)$flow->getUuid(),
-		];
-	}//end writeFlow()
+	}//end flowWriteFailureMessage()
 
 
 

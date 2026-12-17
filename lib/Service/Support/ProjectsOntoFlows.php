@@ -169,7 +169,7 @@ trait ProjectsOntoFlows {
 			}
 		} catch (Throwable $e) {
 			$this->logger->error(
-				'Dossiq: could not project onto a flow',
+				$this->flowWriteFailureMessage(),
 				['app' => AppIdentity::APP_ID, 'marker' => $marker, 'exception' => $e->getMessage()]
 			);
 
@@ -188,6 +188,18 @@ trait ProjectsOntoFlows {
 		];
 
 	}//end writeFlow()
+
+	/**
+	 * The log line for a flow that could not be written.
+	 *
+	 * A user of this trait overrides it to name what it projects.
+	 *
+	 * @return string The log message.
+	 */
+	protected function flowWriteFailureMessage(): string {
+		return 'Dossiq: could not project onto a flow';
+
+	}//end flowWriteFailureMessage()
 
 	/**
 	 * Whether a save was refused because the flow's head is a published version.
