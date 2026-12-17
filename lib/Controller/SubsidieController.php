@@ -264,12 +264,9 @@ class SubsidieController extends Controller {
 	/**
 	 * Schedule an interim report on a grant execution, in status "expected".
 	 *
-	 * The auth posture mirrors createBeschikking() deliberately: the two are the
-	 * same shape — an authenticated caseworker drafting a new lifecycle record
-	 * on an existing parent, with the parent id coming from the route and the
-	 * properties from the body. The service is IDOR-safe (register/schema are
-	 * resolved server-side), so a stricter guard here would be inconsistent with
-	 * every other create on this controller rather than safer.
+	 * Only a caller who handles the case of the execution may schedule a report
+	 * on it, as for approving one; the parent id comes from the route and the
+	 * properties from the body.
 	 *
 	 * `status` and `amendementTeller` are set by the service, not the body.
 	 *
@@ -282,8 +279,13 @@ class SubsidieController extends Controller {
 	 * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
 	 */
 	public function createTussenrapportage(string $uitvoeringId): JSONResponse {
-		if ($this->requireUser() === null) {
+		$userId = $this->requireUser();
+		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		if ($this->mayHandle(userId: $userId, caseId: $this->caseOfExecution(id: $uitvoeringId)) === false) {
+			return $this->forbidden();
 		}
 
 		try {
@@ -411,6 +413,21 @@ class SubsidieController extends Controller {
 			schemaKey: 'subsidie_aanvraag_schema',
 		);
 	}//end caseOfDecision()
+
+	/**
+	 * The case of a grant execution: uitvoering -> aanvraag -> case.
+	 *
+	 * @param string $id The subsidieuitvoering id.
+	 *
+	 * @return string|null
+	 */
+	private function caseOfExecution(string $id): ?string {
+		return $this->owningCase?->resolveAlong(
+			objectId: $id,
+			hops: [['schema' => 'subsidie_uitvoering_schema', 'link' => 'subsidieaanvraag']],
+			schemaKey: 'subsidie_aanvraag_schema',
+		);
+	}//end caseOfExecution()
 
 	/**
 	 * The case of an interim report: report -> uitvoering -> aanvraag -> case.
