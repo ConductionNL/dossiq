@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Service\Transitions\ClosingResultRemover
  *
- * @spec openspec/specs/status-transitions/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class ClosingResultRemoverTest extends TestCase {
 

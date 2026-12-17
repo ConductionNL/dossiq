@@ -6,7 +6,7 @@
  * that page has no way back to case types, object types, organisations or
  * departments. The "Settings" crumb stays as text, as the boards draw it.
  *
- * @spec openspec/specs/page-header/spec.md#requirement-a-list-dashboard-or-settings-page-can-show-a-breadcrumb-and-a-meta-note
+ * @spec openspec/specs/case-types-header-crumb-row/spec.md
  */
 
 import fs from 'fs'

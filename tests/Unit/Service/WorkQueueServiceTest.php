@@ -837,7 +837,7 @@ class WorkQueueServiceTest extends TestCase {
 	/**
 	 * DASH-013a/013b: each handler's overdue part, and the open cases nobody holds apart.
 	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 * @spec openspec/specs/dashboard/spec.md#REQ-DASH-013
 	 *
 	 * @return void
 	 */

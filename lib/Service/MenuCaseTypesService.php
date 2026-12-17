@@ -26,7 +26,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+ * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
  * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
  */
 
@@ -48,7 +48,7 @@ use Override;
 /**
  * Reads and writes the per-user list of case types in the menu.
  *
- * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+ * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
  *
  */
 class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
@@ -127,7 +127,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @return array<int, array{id: string, title: string, icon?: string}> The offered case types.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 */
 	#[Override]
@@ -196,7 +196,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 * @return array<int, array{id: string, title: string, icon?: string}> The case types; empty when
 	 *   OpenRegister is unavailable or the register or schema is unconfigured.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 */
 	#[Override]
 	public function visibleCaseTypes(): array {
@@ -241,7 +241,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 * @return array<int, array{id: string, title: string, identifier: string, icon: string, description: string, teams: array<int, string>}>
 	 *         The case types.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 * @spec openspec/specs/case-types/spec.md#requirement-a-case-type-names-the-teams-that-handle-it-req-ct-44
 	 * @spec openspec/specs/case-type-navigation/spec.md
 	 */
@@ -318,7 +318,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @return array<int, array{id: string, title: string}> The chosen case types in menu order.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 */
 	#[Override]
 	public function chosen(string $userId, array $visible): array {
@@ -351,7 +351,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @return array<int, array{id: string, title: string}> The kept case types in order.
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-004
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 */
 	private function keepVisible(array $ids, array $visible): array {
 		$byId = array_column($visible, null, 'id');
@@ -385,7 +385,7 @@ class MenuCaseTypesService implements MenuCaseTypesServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/case-type-navigation/spec.md#requirement-req-ctn-006-the-picker-says-how-many-open-cases-each-case-type-has
+	 * @spec openspec/specs/case-type-navigation/spec.md#REQ-CTN-001
 	 */
 	private function rememberSuperseded(array $row): void {
 		$old = $this->entries->uuidOf(object: $row);

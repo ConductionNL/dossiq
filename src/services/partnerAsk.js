@@ -8,7 +8,7 @@
  * account from the KvK number and e-mail address, and puts the task in the
  * partner's portal inbox with the due date and upload rules frozen on it.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude The requirement lives in ConductionNL/portaliq (partner-tasks-in-the-portal, REQ-PTP-002).
  */
 
 import axios from '@nextcloud/axios'

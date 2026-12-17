@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/specs/status-transitions/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * moves the status. When OpenRegister refuses the move the case is put
  * back, and the result it no longer points at goes with it.
  *
- * @spec openspec/specs/status-transitions/spec.md
+ * @spec openspec/specs/status-transition-engine/spec.md
  */
 class ClosingResultRemover {
 
@@ -62,7 +62,7 @@ class ClosingResultRemover {
 	 *
 	 * @throws \Throwable When OpenRegister cannot delete it; the caller decides whether that matters.
 	 *
-	 * @spec openspec/specs/status-transitions/spec.md
+	 * @spec openspec/specs/status-transition-engine/spec.md
 	 */
 	public function remove(string $resultId): void {
 		$objectService = $this->settingsService->getObjectService();

@@ -6,7 +6,7 @@
  * before sending, the body portaliq's ask route receives, and the sentence
  * for each refusal it answers with.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude The requirement lives in ConductionNL/portaliq (partner-tasks-in-the-portal, REQ-PTP-002).
  */
 
 import { describe, expect, it, vi } from 'vitest'

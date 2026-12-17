@@ -103,7 +103,7 @@ import { askPayload, askRefusal, emptyAsk, sendAsk } from '../services/partnerAs
  * `ask-partner` action, offered on the case page. A refusal keeps the dialog
  * open with the reason; `sent` carries portaliq's answer.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude The requirement lives in ConductionNL/portaliq (partner-tasks-in-the-portal, REQ-PTP-002).
  */
 export default {
 	name: 'PartnerAskDialog',

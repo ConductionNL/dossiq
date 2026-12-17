@@ -80,7 +80,7 @@ interface WorkQueueServiceInterface {
 	 *     unassigned: array{openCaseCount: int, overdueCount: int}
 	 * }
 	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-dash-013-workload-distribution-v1
+	 * @spec openspec/specs/dashboard/spec.md#REQ-DASH-013
 	 */
 	public function computeTeamWorkload(?DateTimeImmutable $now = null): array;
 }//end interface

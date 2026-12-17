@@ -7,7 +7,7 @@
  * without sending, sends a complete one to portaliq and closes, and keeps
  * itself open with portaliq's refusal.
  *
- * @spec openspec/specs/partner-tasks-in-the-portal/spec.md (portaliq, REQ-PTP-002)
+ * @spec exclude The requirement lives in ConductionNL/portaliq (partner-tasks-in-the-portal, REQ-PTP-002).
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
