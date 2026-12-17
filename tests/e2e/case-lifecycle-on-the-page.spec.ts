@@ -477,6 +477,7 @@ test.describe('Case lifecycle on the case page', () => {
 	})
 
 	// @e2e openspec/specs/status-transition-engine/spec.md#a-handler-advances-a-case
+	// @e2e case-management::cm-07d-status-timeline-clickable-for-status-change
 	test('a handler advances the case by clicking the next stage', async ({
 		page,
 		request,
