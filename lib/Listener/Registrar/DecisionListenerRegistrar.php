@@ -33,8 +33,6 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the decision-outcome listeners.
  *
- * @psalm-suppress UnusedClass
- *
  * @spec openspec/changes/archive/2026-09-09-dossiq-delegation-via-events/specs/contract-decision-delegation/spec.md#requirement-req-pdcd-003-the-zgw-besluit-is-materialised-from-the-decisionconcludedevent
  */
 class DecisionListenerRegistrar {
