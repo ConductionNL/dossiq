@@ -18,10 +18,10 @@
             "items": {
               "type": "object",
               "properties": {
-                "label": { "type": "string", "maxLength": 255 },
-                "labels": { "type": "object" },
-                "value": { "type": "string", "maxLength": 2000 },
-                "render": { "type": "string", "enum": ["text", "number", "date"] }
+                "label": { "title": "Label", "description": "The fact's label in the source language.", "type": "string", "maxLength": 255 },
+                "labels": { "title": "Labels per language", "description": "The fact's label per language code, so each resident reads it in their own language.", "type": "object" },
+                "value": { "title": "Value", "description": "The value of the case property, as text.", "type": "string", "maxLength": 2000 },
+                "render": { "title": "Shown as", "description": "How the portal draws the value: as text, a number or a date.", "type": "string", "enum": ["text", "number", "date"] }
               }
             }
           }

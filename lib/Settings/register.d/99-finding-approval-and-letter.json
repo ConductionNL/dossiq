@@ -63,17 +63,23 @@
             "description": "The letter that answers a finding of this type: a Filinq template by slug and namespace, the block the template reads (block) and, per key of that block, the case fields that fill it, the first one holding a value (fields). The finding adds verdict, verdictLabel and motivation; date, signatory (the approver) and organisation are added too. Leave it empty and no letter is offered.",
             "properties": {
               "template": {
+                "title": "Letter template",
+                "description": "The Filinq template that writes the letter, by slug and namespace.",
                 "type": "object",
                 "properties": {
-                  "slug": {"type": "string", "maxLength": 255},
-                  "namespace": {"type": "string", "maxLength": 255}
+                  "slug": { "title": "Template slug", "description": "The slug of the Filinq template.","type": "string", "maxLength": 255},
+                  "namespace": { "title": "Template namespace", "description": "The namespace the Filinq template lives in.","type": "string", "maxLength": 255}
                 }
               },
               "block": {
+                "title": "Template block",
+                "description": "The block of data the template reads.",
                 "type": "string",
                 "maxLength": 100
               },
               "fields": {
+                "title": "Fields per key",
+                "description": "Per key of the block, the case fields that fill it; the first one holding a value is used.",
                 "type": "object"
               }
             }

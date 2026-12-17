@@ -54,6 +54,8 @@
         "version": "1.59.0",
         "properties": {
           "nextStep": {
+            "title": "What now, per stage",
+            "description": "The \"What now?\" card of a case of this type, per stage: a title, a checklist and what follows. Empty keeps the case page's own texts.",
             "type": "object",
             "properties": {
               "field": {

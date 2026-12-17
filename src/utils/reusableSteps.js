@@ -13,7 +13,7 @@
  */
 
 import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
-import { showError, showSuccess } from '@nextcloud/dialogs'
+import { showConfirmation, showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { deleteStep } from '../services/starterApi.js'
@@ -43,28 +43,46 @@ export function deleteRefusalText(answer, name) {
 }
 
 /**
+ * Ask in a Nextcloud dialog whether to delete; closing the dialog counts as no.
+ *
+ * @param {string} question The question to show.
+ * @return {Promise<boolean>} True when the user confirmed.
+ * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
+ */
+async function askToDelete(question) {
+	try {
+		return await showConfirmation({
+			name: t('dossiq', 'Delete step'),
+			text: question,
+			labelConfirm: t('dossiq', 'Delete'),
+			labelReject: t('dossiq', 'Cancel'),
+			severity: 'warning',
+		})
+	} catch {
+		return false
+	}
+}
+
+/**
  * Row action: delete a reusable step, unless a case type still uses it.
  *
  * @param {{item: object}} scope The row the action was used on.
- * @param {(question: string) => boolean} [confirmFn] Asks before deleting.
+ * @param {(question: string) => boolean|Promise<boolean>} [confirmFn] Asks before deleting; defaults to a Nextcloud confirmation dialog.
  * @return {Promise<boolean>} True when deleted.
  * @spec openspec/changes/starter-content-and-templates/specs/template-library/spec.md
  */
-export async function deleteReusableStep(
-	{ item },
-	confirmFn = (question) => window.confirm(question),
-) {
+export async function deleteReusableStep({ item }, confirmFn = askToDelete) {
 	const id = String(item?.id ?? item?.['@self']?.id ?? '')
 	if (id === '') {
 		return false
 	}
 	const name = String(item?.name ?? '')
 	if (
-		!confirmFn(
+		!(await confirmFn(
 			t('dossiq', 'Delete the reusable step {name}?', { name }, undefined, {
 				escape: false,
 			}),
-		)
+		))
 	) {
 		return false
 	}

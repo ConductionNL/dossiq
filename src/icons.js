@@ -13,6 +13,7 @@
 // vue-material-design-icons.
 
 import Account from 'vue-material-design-icons/Account.vue'
+import AccountArrowLeft from 'vue-material-design-icons/AccountArrowLeft.vue'
 import AccountArrowRight from 'vue-material-design-icons/AccountArrowRight.vue'
 import AccountArrowRightOutline from 'vue-material-design-icons/AccountArrowRightOutline.vue'
 import AccountCheckOutline from 'vue-material-design-icons/AccountCheckOutline.vue'
@@ -41,7 +42,9 @@ import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 import ArrowULeftTop from 'vue-material-design-icons/ArrowULeftTop.vue'
 import ArrowUpBoldCircle from 'vue-material-design-icons/ArrowUpBoldCircle.vue'
 import At from 'vue-material-design-icons/At.vue'
+import Autorenew from 'vue-material-design-icons/Autorenew.vue'
 import BadgeAccountOutline from 'vue-material-design-icons/BadgeAccountOutline.vue'
+import BankOutline from 'vue-material-design-icons/BankOutline.vue'
 import BankTransfer from 'vue-material-design-icons/BankTransfer.vue'
 import BellBadgeOutline from 'vue-material-design-icons/BellBadgeOutline.vue'
 import BellCogOutline from 'vue-material-design-icons/BellCogOutline.vue'
@@ -56,10 +59,13 @@ import BriefcaseAccountOutline from 'vue-material-design-icons/BriefcaseAccountO
 import BriefcaseOutline from 'vue-material-design-icons/BriefcaseOutline.vue'
 import BriefcaseSearchOutline from 'vue-material-design-icons/BriefcaseSearchOutline.vue'
 import BriefcaseVariantOutline from 'vue-material-design-icons/BriefcaseVariantOutline.vue'
+import BugOutline from 'vue-material-design-icons/BugOutline.vue'
+import Bullhorn from 'vue-material-design-icons/Bullhorn.vue'
 import Calculator from 'vue-material-design-icons/Calculator.vue'
 import Calendar from 'vue-material-design-icons/Calendar.vue'
 import CalendarArrowRight from 'vue-material-design-icons/CalendarArrowRight.vue'
 import CalendarBlankOutline from 'vue-material-design-icons/CalendarBlankOutline.vue'
+import CalendarCheckOutline from 'vue-material-design-icons/CalendarCheckOutline.vue'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
 import CalendarClockOutline from 'vue-material-design-icons/CalendarClockOutline.vue'
 import CalendarPlus from 'vue-material-design-icons/CalendarPlus.vue'
@@ -82,6 +88,7 @@ import CheckboxMarkedOutline from 'vue-material-design-icons/CheckboxMarkedOutli
 import CheckboxOutline from 'vue-material-design-icons/CheckboxOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import CheckDecagram from 'vue-material-design-icons/CheckDecagram.vue'
+import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
 import ClipboardAccountOutline from 'vue-material-design-icons/ClipboardAccountOutline.vue'
 import ClipboardCheckMultipleOutline from 'vue-material-design-icons/ClipboardCheckMultipleOutline.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
@@ -94,6 +101,7 @@ import ClockAlertOutline from 'vue-material-design-icons/ClockAlertOutline.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import ClockPlusOutline from 'vue-material-design-icons/ClockPlusOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
+import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
 import CloudUploadOutline from 'vue-material-design-icons/CloudUploadOutline.vue'
 import CodeJson from 'vue-material-design-icons/CodeJson.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
@@ -111,11 +119,13 @@ import CurrencyEur from 'vue-material-design-icons/CurrencyEur.vue'
 import DatabaseCogOutline from 'vue-material-design-icons/DatabaseCogOutline.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import DeleteClockOutline from 'vue-material-design-icons/DeleteClockOutline.vue'
+import DesktopClassic from 'vue-material-design-icons/DesktopClassic.vue'
 import Domain from 'vue-material-design-icons/Domain.vue'
 import DomainSwitch from 'vue-material-design-icons/DomainSwitch.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Earth from 'vue-material-design-icons/Earth.vue'
 import EmailAlert from 'vue-material-design-icons/EmailAlert.vue'
+import EmailEditOutline from 'vue-material-design-icons/EmailEditOutline.vue'
 import EmailMarkAsUnread from 'vue-material-design-icons/EmailMarkAsUnread.vue'
 import EmailNewsletter from 'vue-material-design-icons/EmailNewsletter.vue'
 import EmailOpenOutline from 'vue-material-design-icons/EmailOpenOutline.vue'
@@ -125,6 +135,7 @@ import EmoticonSad from 'vue-material-design-icons/EmoticonSad.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import Factory from 'vue-material-design-icons/Factory.vue'
 import FileAlertOutline from 'vue-material-design-icons/FileAlertOutline.vue'
+import FileCancelOutline from 'vue-material-design-icons/FileCancelOutline.vue'
 import FileCertificateOutline from 'vue-material-design-icons/FileCertificateOutline.vue'
 import FileChartOutline from 'vue-material-design-icons/FileChartOutline.vue'
 import FileCheckOutline from 'vue-material-design-icons/FileCheckOutline.vue'
@@ -157,12 +168,16 @@ import FolderZipOutline from 'vue-material-design-icons/FolderZipOutline.vue'
 import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue'
 import FormatListBulletedType from 'vue-material-design-icons/FormatListBulletedType.vue'
 import FormatListChecks from 'vue-material-design-icons/FormatListChecks.vue'
+import FormatListNumbered from 'vue-material-design-icons/FormatListNumbered.vue'
+import FormTextboxLock from 'vue-material-design-icons/FormTextboxLock.vue'
 import Forum from 'vue-material-design-icons/Forum.vue'
+import FunctionVariant from 'vue-material-design-icons/FunctionVariant.vue'
 import Gauge from 'vue-material-design-icons/Gauge.vue'
 import GaugeFull from 'vue-material-design-icons/GaugeFull.vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import GestureTapButton from 'vue-material-design-icons/GestureTapButton.vue'
 import HandBackRightOutline from 'vue-material-design-icons/HandBackRightOutline.vue'
+import HandCoin from 'vue-material-design-icons/HandCoin.vue'
 import HandHeartOutline from 'vue-material-design-icons/HandHeartOutline.vue'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
 import Headset from 'vue-material-design-icons/Headset.vue'
@@ -198,6 +213,8 @@ import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutli
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed.vue'
 import PaperclipCheck from 'vue-material-design-icons/PaperclipCheck.vue'
+import PartyPopper from 'vue-material-design-icons/PartyPopper.vue'
+import PassportBiometric from 'vue-material-design-icons/PassportBiometric.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
@@ -236,6 +253,7 @@ import SitemapOutline from 'vue-material-design-icons/SitemapOutline.vue'
 import SourceBranch from 'vue-material-design-icons/SourceBranch.vue'
 import StairsUp from 'vue-material-design-icons/StairsUp.vue'
 import Star from 'vue-material-design-icons/Star.vue'
+import StarCheckOutline from 'vue-material-design-icons/StarCheckOutline.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
 import StopCircleOutline from 'vue-material-design-icons/StopCircleOutline.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
@@ -258,6 +276,8 @@ import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import TrayArrowDown from 'vue-material-design-icons/TrayArrowDown.vue'
 import TrayArrowUp from 'vue-material-design-icons/TrayArrowUp.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
+import TruckDeliveryOutline from 'vue-material-design-icons/TruckDeliveryOutline.vue'
+import TruckOutline from 'vue-material-design-icons/TruckOutline.vue'
 import Tune from 'vue-material-design-icons/Tune.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import ViewColumnOutline from 'vue-material-design-icons/ViewColumnOutline.vue'
@@ -266,6 +286,7 @@ import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline
 
 export default {
 	Account,
+	AccountArrowLeft,
 	AccountArrowRight,
 	AccountArrowRightOutline,
 	AccountCheckOutline,
@@ -290,11 +311,13 @@ export default {
 	ArchiveArrowDownOutline,
 	ArchiveArrowUpOutline,
 	ArchiveOutline,
-	ArrowULeftTop,
 	ArrowRight,
+	ArrowULeftTop,
 	ArrowUpBoldCircle,
 	At,
+	Autorenew,
 	BadgeAccountOutline,
+	BankOutline,
 	BankTransfer,
 	BellBadgeOutline,
 	BellCogOutline,
@@ -309,10 +332,13 @@ export default {
 	BriefcaseOutline,
 	BriefcaseSearchOutline,
 	BriefcaseVariantOutline,
+	BugOutline,
+	Bullhorn,
 	Calculator,
 	Calendar,
 	CalendarArrowRight,
 	CalendarBlankOutline,
+	CalendarCheckOutline,
 	CalendarClock,
 	CalendarClockOutline,
 	CalendarPlus,
@@ -320,9 +346,9 @@ export default {
 	CallMerge,
 	CallSplit,
 	CameraOutline,
+	CardAccountDetailsOutline,
 	Cash,
 	CashFast,
-	CardAccountDetailsOutline,
 	CashMultiple,
 	CashRefund,
 	CashRegister,
@@ -332,6 +358,7 @@ export default {
 	Check,
 	CheckCircleOutline,
 	CheckDecagram,
+	CheckDecagramOutline,
 	CheckboxMarkedCircleOutline,
 	CheckboxMarkedOutline,
 	CheckboxOutline,
@@ -347,6 +374,7 @@ export default {
 	ClockOutline,
 	ClockPlusOutline,
 	Close,
+	CloseCircleOutline,
 	CloudUploadOutline,
 	CodeJson,
 	Cog,
@@ -362,10 +390,15 @@ export default {
 	CubeOutline,
 	CurrencyEur,
 	DatabaseCogOutline,
+	Delete,
+	DeleteClockOutline,
+	DesktopClassic,
 	Domain,
 	DomainSwitch,
+	Download,
 	Earth,
 	EmailAlert,
+	EmailEditOutline,
 	EmailMarkAsUnread,
 	EmailNewsletter,
 	EmailOpenOutline,
@@ -375,6 +408,7 @@ export default {
 	EyeOutline,
 	Factory,
 	FileAlertOutline,
+	FileCancelOutline,
 	FileCertificateOutline,
 	FileChartOutline,
 	FileCheckOutline,
@@ -393,29 +427,30 @@ export default {
 	FileQuestionOutline,
 	FileSign,
 	FileTreeOutline,
-	Delete,
-	DeleteClockOutline,
-	Download,
 	FilterVariant,
 	FlagCheckered,
 	FlagOutline,
-	FolderAccountOutline,
-	FolderMultipleOutline,
-	FolderCogOutline,
 	Folder,
+	FolderAccountOutline,
+	FolderCogOutline,
+	FolderMultipleOutline,
 	FolderOutline,
 	FolderPlusOutline,
 	FolderTextOutline,
 	FolderZipOutline,
+	FormTextboxLock,
 	FormatListBulleted,
 	FormatListBulletedType,
 	FormatListChecks,
+	FormatListNumbered,
 	Forum,
+	FunctionVariant,
 	Gauge,
 	GaugeFull,
 	Gavel,
 	GestureTapButton,
 	HandBackRightOutline,
+	HandCoin,
 	HandHeartOutline,
 	HandshakeOutline,
 	Headset,
@@ -437,8 +472,8 @@ export default {
 	MagnifyScan,
 	MapMarker,
 	MapMarkerOutline,
-	MapMarkerPlusOutline,
 	MapMarkerPath,
+	MapMarkerPlusOutline,
 	MapOutline,
 	MessageAlertOutline,
 	MessageOutline,
@@ -451,6 +486,8 @@ export default {
 	OpenInNew,
 	PackageVariantClosed,
 	PaperclipCheck,
+	PartyPopper,
+	PassportBiometric,
 	PauseCircleOutline,
 	Pencil,
 	PencilOutline,
@@ -489,6 +526,7 @@ export default {
 	SourceBranch,
 	StairsUp,
 	Star,
+	StarCheckOutline,
 	StarOutline,
 	StopCircleOutline,
 	StoreOutline,
@@ -511,6 +549,8 @@ export default {
 	TrayArrowDown,
 	TrayArrowUp,
 	TrayFull,
+	TruckDeliveryOutline,
+	TruckOutline,
 	Tune,
 	Upload,
 	ViewColumnOutline,
