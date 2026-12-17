@@ -37,6 +37,7 @@ use ReflectionMethod;
  * @covers \OCA\Dossiq\Controller\CaseActsController
  * @uses \OCA\Dossiq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Dossiq\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\Dossiq\Middleware\Support\FoldedApiRoute
  */
 class CaseArchiveControllerTest extends TestCase {
 

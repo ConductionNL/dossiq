@@ -50,6 +50,10 @@ use OCA\Dossiq\Listener\Registrar\PreSaveBlock;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseMarkerListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\DerivedStatusListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\IntakeListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class PlatformHookRegistrarTest extends TestCase {
 

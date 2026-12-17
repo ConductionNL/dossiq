@@ -39,6 +39,7 @@ use RuntimeException;
  * Which object is inspected, and how its payload reads.
  *
  * @covers \OCA\Dossiq\Listener\Support\PreSaveCheck
+ * @uses \OCA\Dossiq\Listener\Support\SchemaMembership
  */
 class PreSaveCheckTest extends TestCase {
 

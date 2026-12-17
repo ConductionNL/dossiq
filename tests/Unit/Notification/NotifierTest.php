@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Dossiq\Notification\Notifier
  * @uses   \OCA\Dossiq\Service\QuotaLimitLabel
+ * @uses \OCA\Dossiq\Notification\DeadlineNotificationWording
  */
 class NotifierTest extends TestCase {
 

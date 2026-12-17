@@ -58,6 +58,7 @@ use OCA\Dossiq\Tests\Support\PreSaveBlockRows;
  * @uses \OCA\Dossiq\Listener\Registrar\CaseTermListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\CaseFactsListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\PrioritisedSubscription
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class CaseTypeListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;

@@ -71,6 +71,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Dossiq\Listener\Registrar\TaskListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TenderListenerRegistrar
  * @uses \OCA\Dossiq\Listener\Registrar\TemplateAndLayerListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\DecisionListenerRegistrar
+ * @uses \OCA\Dossiq\Listener\Registrar\PreSaveBlock
  */
 class ListenerRegistrarTest extends TestCase {
 	use RecordsRegistrations;

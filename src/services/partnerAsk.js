@@ -48,6 +48,8 @@ export function emptyAsk() {
  * @param {object} form The ask form.
  * @param {string} caseId The case the ask hangs on.
  * @return {string} The sentence.
+ *
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 export function askRefusal(form, caseId) {
 	if (String(caseId || '') === '') {
@@ -104,6 +106,8 @@ export function askPayload(form, caseId) {
  *
  * @param {number|undefined} status The HTTP status, undefined when there was no answer.
  * @return {string} The sentence.
+ *
+ * @spec exclude the ask is specified in portaliq (partner-tasks-in-the-portal, REQ-PTP-002); dossiq holds no spec of its own for this caller's sentences.
  */
 export function askFailure(status) {
 	if (status === 403) {
