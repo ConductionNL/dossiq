@@ -1,10 +1,10 @@
 <?php
 
 /**
- * DsoRequestSummary Unit Tests
+ * IntakeRequestSummary Unit Tests
  *
  * @category Tests
- * @package  OCA\Dossiq\Tests\Unit\Service\Dso
+ * @package  OCA\Dossiq\Tests\Unit\Service\Intake
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\Dossiq\Tests\Unit\Service\Dso;
+namespace OCA\Dossiq\Tests\Unit\Service\Intake;
 
-use OCA\Dossiq\Service\Dso\DsoRequestSummary;
+use OCA\Dossiq\Service\Intake\IntakeRequestSummary;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/dso-omgevingsloket/spec.md
  */
-class DsoRequestSummaryTest extends TestCase {
+class IntakeRequestSummaryTest extends TestCase {
 
 	/**
 	 * A legacy vergunningaanvraag gives its activities with their rule qualification,
@@ -36,7 +36,7 @@ class DsoRequestSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testLegacyVergunningaanvraag(): void {
-		$summary = (new DsoRequestSummary())->summarize(
+		$summary = (new IntakeRequestSummary())->summarize(
 			record: [
 				'identificatie' => 'OLO-2026-0042',
 				'status' => 'in_behandeling',
@@ -73,7 +73,7 @@ class DsoRequestSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegriqVerzoekReadsMappedActivitiesAndRawRequest(): void {
-		$summary = (new DsoRequestSummary())->summarize(
+		$summary = (new IntakeRequestSummary())->summarize(
 			record: [
 				'submissionDate' => '2026-12-01T09:30:00+01:00',
 				'mappedActivities' => [
@@ -106,12 +106,12 @@ class DsoRequestSummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testReferencesAndEmptyRecord(): void {
-		$summary = (new DsoRequestSummary())->summarize(record: ['activiteiten' => ['act-uuid-1', '', ['naam' => '']]]);
+		$summary = (new IntakeRequestSummary())->summarize(record: ['activiteiten' => ['act-uuid-1', '', ['naam' => '']]]);
 
 		self::assertSame([['name' => 'act-uuid-1', 'group' => '', 'ruleQualification' => '']], $summary['activities']);
 		self::assertSame('', $summary['identifier']);
 		self::assertSame('', $summary['location']);
 		self::assertSame('', $summary['applicant']);
-		self::assertSame([], (new DsoRequestSummary())->summarize(record: [])['activities']);
+		self::assertSame([], (new IntakeRequestSummary())->summarize(record: [])['activities']);
 	}//end testReferencesAndEmptyRecord()
 }//end class
