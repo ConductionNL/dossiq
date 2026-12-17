@@ -291,6 +291,7 @@ export default {
 		 *
 		 * @param {string} id The flow id.
 		 * @return {void}
+		 * @spec openspec/specs/vth-admin-settings/spec.md
 		 */
 		download(id) {
 			const flow = this.flows.find((object) => String(object?.id) === id)

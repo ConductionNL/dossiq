@@ -343,6 +343,7 @@ export default {
 		 * Whether the plan names someone whose files are searched, and a system.
 		 *
 		 * @return {boolean} True when both are given.
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		custodianAndSystemNamed() {
 			return (
@@ -355,6 +356,7 @@ export default {
 		 * Whether the period is two dates and does not end before it starts.
 		 *
 		 * @return {boolean} True when the period is complete.
+		 * @spec openspec/specs/woo-case-type/spec.md#requirement-a-search-plan-is-recorded-before-collection-req-wrc-001
 		 */
 		periodComplete() {
 			return (
