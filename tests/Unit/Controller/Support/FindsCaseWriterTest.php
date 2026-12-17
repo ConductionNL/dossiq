@@ -20,6 +20,7 @@ namespace OCA\Dossiq\Tests\Unit\Controller\Support;
 
 use OCA\Dossiq\Controller\Support\FindsCaseWriter;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,9 @@ class FindsCaseWriterTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$guard = $this->createMock(CaseAccessQuestionInterface::class);
-		$guard->method('allowsHandle')->willReturn($access);
+		if ($access === false) {
+			$guard->method('assertAllowsHandle')->willThrowException(new OCSForbiddenException());
+		}
 
 		return new class ($session, $guard) {
 			use FindsCaseWriter;
