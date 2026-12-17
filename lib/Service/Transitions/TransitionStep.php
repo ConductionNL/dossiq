@@ -140,42 +140,4 @@ final class TransitionStep {
 			);
 		}
 	}//end assertStartsFromCurrent()
-
-	/**
-	 * Refuse a move by a user outside the groups it is open to.
-	 *
-	 * @param bool $authorized Whether the acting user is in one of those groups.
-	 *
-	 * @return void
-	 *
-	 * @throws RefusedException When the user is not.
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	public function assertGroupAuthorized(bool $authorized): void {
-		if ($authorized === false) {
-			throw new RefusedException(
-				rule: 'transition-unauthorized',
-				sentence: 'You are not in a group this move is open to.',
-				status: RefusedException::STATUS_FORBIDDEN,
-			);
-		}
-	}//end assertGroupAuthorized()
-
-	/**
-	 * Refuse a move whose server-side guard evaluation failed.
-	 *
-	 * @param array<int, array<string, mixed>> $failed The failed guards, in evaluation order.
-	 *
-	 * @return void
-	 *
-	 * @throws GuardFailedException When any guard failed.
-	 *
-	 * @spec openspec/specs/status-transition-engine/spec.md
-	 */
-	public function assertGuardsPassed(array $failed): void {
-		if (count($failed) > 0) {
-			throw new GuardFailedException(failedGuards: $failed);
-		}
-	}//end assertGuardsPassed()
 }//end class
