@@ -47,6 +47,8 @@ use OCP\IUser;
  * @spec openspec/changes/archive/2026-12-05-method-decomposition/tasks.md
  */
 class GuardedCaseActions {
+	use KeepsReadableCaseRows;
+
 
 	/**
 	 * Reads optional fields of the request body.
@@ -111,26 +113,10 @@ class GuardedCaseActions {
 	 * @param IUser                $reader The signed-in caller.
 	 * @param array<int, mixed>    $cases  The cases the dashboard query found.
 	 *
-	 * @return array<int, mixed>
+	 * @return list<mixed>
 	 */
 	private function readableBy(IUser $reader, array $cases): array {
-		if ($this->caseAccess === null) {
-			return [];
-		}
-
-		$readable = [];
-		foreach ($cases as $case) {
-			$caseId = null;
-			if (is_array($case) === true) {
-				$caseId = ($case['id'] ?? null);
-			}
-
-			if (is_string($caseId) === true && $caseId !== '' && $this->caseAccess->allowsRead(caseId: $caseId, user: $reader) === true) {
-				$readable[] = $case;
-			}
-		}
-
-		return $readable;
+		return $this->rowsWithReadableCase(reader: $reader, rows: $cases, key: 'id');
 	}//end readableBy()
 
 	/**

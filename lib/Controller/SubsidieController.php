@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Dossiq\Controller;
 
+use OCA\Dossiq\Controller\Support\KeepsReadableCaseRows;
 use OCA\Dossiq\Controller\Support\RequiresSignedInUid;
 use OCA\Dossiq\Kernel\AppIdentity;
 use OCA\Dossiq\Kernel\Contracts\CaseAccessQuestionInterface;
@@ -56,6 +57,7 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-13-subsidieverlening-keten/tasks.md#TASK-SUB-06
  */
 class SubsidieController extends Controller {
+	use KeepsReadableCaseRows;
 	use RequiresSignedInUid;
 
 	/**
@@ -292,10 +294,7 @@ class SubsidieController extends Controller {
 		}
 
 		try {
-			$report = $this->tussenrapportage->createExpected(
-				uitvoeringId: $uitvoeringId,
-				payload: $this->bodyParams(),
-			);
+			$report = $this->tussenrapportage->createExpected(uitvoeringId: $uitvoeringId, payload: $this->bodyParams());
 		} catch (OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -428,23 +427,11 @@ class SubsidieController extends Controller {
 	 */
 	private function readableAanvragen(array $rows): array {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->caseAccess === null) {
+		if ($user === null) {
 			return [];
 		}
 
-		$readable = [];
-		foreach ($rows as $row) {
-			$caseId = null;
-			if (is_array($row) === true) {
-				$caseId = ($row['case'] ?? null);
-			}
-
-			if (is_string($caseId) === true && $caseId !== '' && $this->caseAccess->allowsRead(caseId: $caseId, user: $user) === true) {
-				$readable[] = $row;
-			}
-		}
-
-		return $readable;
+		return $this->rowsWithReadableCase(reader: $user, rows: $rows, key: 'case');
 	}//end readableAanvragen()
 
 	/**
